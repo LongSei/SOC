@@ -1,0 +1,127 @@
+version: "v0.1.0"
+status: "proposed"
+tasks:
+  -
+    task_id: "v0.1.0-A"
+    owner: "A"
+    reviewer: "B"
+    title: "Audit UNSW và tạo replay tối thiểu."
+    owned_paths:
+      - "data/"
+      - "simulator/"
+      - "evaluation/"
+      - "tests/data/"
+      - "tests/simulator/"
+      - "tests/evaluation/"
+    interfaces:
+      - "Event producer"
+      - "evaluator outputs consumer"
+    deliverables:
+      - "Manifest nguồn/checksum/split; replay không nhãn; ground truth riêng; simulator gửi HTTP."
+    development_can_start_with: "Event fixture và replay nhỏ không nhãn; không phụ thuộc model/UI/LLM."
+    integration_dependencies: []
+    acceptance_ids:
+      - "v0.1.0-A"
+    status: "planned"
+    assignee: null
+    target: "Cuối tuần 4; contract fixture cần trước phần integration."
+    handoff_record:
+      - "commit_sha"
+      - "contract_version"
+      - "fixture_or_run_id"
+      - "output_location"
+      - "test_report"
+      - "known_limitations"
+  -
+    task_id: "v0.1.0-B"
+    owner: "B"
+    reviewer: "A"
+    title: "Baseline đầu và predict adapter."
+    owned_paths:
+      - "ml/"
+      - "tests/ml/"
+    interfaces:
+      - "Event features consumer"
+      - "Prediction producer"
+      - "model/policy producer"
+    deliverables:
+      - "Preprocessing fit train; baseline đầu; Prediction mock và adapter thật có cùng interface."
+    development_can_start_with: "Nhận feature fixture từ contract; train bằng split phát triển đã xác nhận; chưa cần app."
+    integration_dependencies: []
+    acceptance_ids:
+      - "v0.1.0-B"
+    status: "planned"
+    assignee: null
+    target: "Cuối tuần 4; contract fixture cần trước phần integration."
+    handoff_record:
+      - "commit_sha"
+      - "contract_version"
+      - "fixture_or_run_id"
+      - "output_location"
+      - "test_report"
+      - "known_limitations"
+  -
+    task_id: "v0.1.0-C"
+    owner: "C"
+    reviewer: "D"
+    title: "Ingestion và lưu alert."
+    owned_paths:
+      - "app/backend/"
+      - "app/ui/shell/"
+      - "app/ui/alerts/"
+      - "app/ui/actions/"
+      - "tests/app/"
+      - "deployment/"
+    interfaces:
+      - "Event/Prediction/BriefResult consumer"
+      - "Alert/BriefJob producer"
+    deliverables:
+      - "Validation; event/alert store; policy mock; dashboard tối thiểu; worker interface."
+    development_can_start_with: "Mock Prediction và BriefResult để xây API/UI; thay adapter mà không đổi consumer."
+    integration_dependencies:
+      -
+        dependency: "Producer adapters A/B/D của mốc"
+        needed_for: "integration thật theo implementation_mode"
+        fallback: "Dựng app với mocks theo contract v1."
+    acceptance_ids:
+      - "v0.1.0-C"
+      - "v0.1.0-INTEGRATION"
+    status: "planned"
+    assignee: null
+    target: "Cuối tuần 4; contract fixture cần trước phần integration."
+    handoff_record:
+      - "commit_sha"
+      - "contract_version"
+      - "fixture_or_run_id"
+      - "output_location"
+      - "test_report"
+      - "known_limitations"
+  -
+    task_id: "v0.1.0-D"
+    owner: "D"
+    reviewer: "C"
+    title: "Brief schema và mock worker."
+    owned_paths:
+      - "llm/"
+      - "app/ui/brief/"
+      - "tests/llm/"
+    interfaces:
+      - "BriefJob consumer"
+      - "BriefResult producer"
+    deliverables:
+      - "BriefJob/BriefResult; mock output; cấu trúc corpus; danh sách quyết định playbook."
+    development_can_start_with: "Mock BriefJob và API stub; corpus fixture chỉ dùng development; không đợi model/UI."
+    integration_dependencies: []
+    acceptance_ids:
+      - "v0.1.0-D"
+    status: "planned"
+    assignee: null
+    target: "Cuối tuần 4; contract fixture cần trước phần integration."
+    handoff_record:
+      - "commit_sha"
+      - "contract_version"
+      - "fixture_or_run_id"
+      - "output_location"
+      - "test_report"
+      - "known_limitations"
+shared_file_rule: "Contracts/schema/config dùng issue riêng với một editor, producer+consumer reviewers; không nhận sửa ngầm toàn folder."

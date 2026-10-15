@@ -1,0 +1,99 @@
+contract_version: "1.0.0"
+status: "proposed_not_executable_schema"
+owner_review_required: true
+contracts:
+  Event:
+    producer: "A"
+    consumer:
+      - "C"
+      - "B qua feature projection"
+    fields:
+      - "run_id"
+      - "event_id"
+      - "schema_version"
+      - "replay_timestamp"
+      - "features"
+    rules:
+      - "Features theo allowlist đã xác nhận, không label/attack_cat."
+      - "IP/port/original_timestamp chỉ có khi nguồn cung cấp."
+      - "Idempotency key (run_id,event_id); cùng payload retry không tạo alert trùng; khác payload báo conflict."
+  Prediction:
+    producer: "B"
+    consumer:
+      - "C"
+    fields:
+      - "run_id"
+      - "event_id"
+      - "status"
+      - "binary_prediction"
+      - "score"
+      - "score_type"
+      - "model_version"
+      - "preprocessing_version"
+      - "feature_schema_version"
+      - "error_code"
+    rules:
+      - "Success có binary_prediction và score hợp lệ; error không có Normal giả."
+      - "Score semantics và chiều điểm phải thống nhất; không tự gọi xác suất."
+  Alert:
+    producer: "C"
+    consumer:
+      - "D"
+      - "UI"
+      - "A evaluator"
+    fields:
+      - "run_id"
+      - "event_id"
+      - "alert_id"
+      - "priority"
+      - "score"
+      - "policy_version"
+      - "case_status"
+      - "brief_status"
+    rules:
+      - "Case status và brief status tách biệt."
+      - "Chỉ C ghi event/alert/case/audit state."
+  BriefJob:
+    producer: "C"
+    consumer:
+      - "D"
+    fields:
+      - "job_id"
+      - "run_id"
+      - "event_id"
+      - "alert_id"
+      - "allowed_evidence"
+      - "prediction"
+      - "priority"
+    rules:
+      - "Không chứa ground truth; không cho worker đọc evaluator store."
+      - "Prediction và priority là giá trị đã lưu, D không ghi đè."
+  BriefResult:
+    producer: "D"
+    consumer:
+      - "C"
+    fields:
+      - "job_id"
+      - "run_id"
+      - "event_id"
+      - "alert_id"
+      - "status"
+      - "schema_version"
+      - "summary"
+      - "checklist"
+      - "uncertainty"
+      - "source_references"
+      - "error_code"
+      - "model_version"
+      - "prompt_version"
+      - "corpus_version"
+      - "index_version"
+    rules:
+      - "Success theo schema brief; failure có lý do rõ."
+      - "Source tồn tại chưa tự chứng minh hỗ trợ ngữ nghĩa; rubric vẫn bắt buộc."
+      - "Retry/result cũ phải theo policy job/version để không ghi đè kết quả mới."
+must_resolve_before_freeze:
+  - "Field types/nullability, enums, bounds, unit/tolerance, timestamps và exact error codes."
+  - "Feature allowlist/units theo UNSW protocol được xác nhận."
+  - "Chuyển catalog thành JSON Schema/OpenAPI và fixture hợp lệ/không hợp lệ."
+fixture_rule: "Fixtures dev mang fixture schema riêng nếu protocol chưa chốt; không giả là benchmark UNSW hợp lệ."

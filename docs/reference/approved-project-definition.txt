@@ -1,0 +1,228 @@
+CHỦ ĐỀ 6
+Project: Intelligent Network Intrusion Detection & Incident Triage
+Áp dụng: Nhóm 6 
+
+1. Product Definition & Scope
+1.1. Mục tiêu
+Xây dựng một hệ thống AI-assisted Security Operations Copilot hỗ trợ chuyên viên an ninh mạng (SOC Analyst) phát hiện, ưu tiên và điều tra các sự kiện mạng có dấu hiệu bất thường hoặc tấn công.
+Hệ thống kết hợp:
+Non-generative ML: phân tích network-flow data để phát hiện traffic có dấu hiệu tấn công và hỗ trợ xếp hạng rủi ro.
+LLM + Retrieval: tổng hợp thông tin sự kiện, truy xuất security playbook và tạo Incident Brief/Investigation Checklist có căn cứ.
+Human oversight: SOC Analyst xem xét bằng chứng, xác minh cảnh báo và quyết định các bước xử lý tiếp theo.
+Giá trị mong muốn: Giúp phát hiện và ưu tiên những sự kiện đáng ngờ, giảm thời gian tổng hợp thông tin điều tra, kiểm soát cảnh báo sai và hỗ trợ quyết định có căn cứ.
+1.2. Stakeholders
+Primary user: SOC Analyst – chuyên viên giám sát và phân tích an ninh mạng.
+Other users: SOC Lead – người giám sát hoạt động xử lý cảnh báo.
+Other stakeholders: Admin, nhóm vận hành hạ tầng và tổ chức sử dụng hệ thống.
+1.3. Scope
+In scope:
+Tiếp nhận network-flow events từ dataset hoặc traffic simulator.
+Kiểm tra và chuẩn hóa dữ liệu trước khi ML inference.
+Sử dụng ML để phân loại Normal/Malicious và tạo risk score.
+Xác định các sự kiện cần cảnh báo và ưu tiên xem xét.
+Cung cấp SOC Dashboard và hàng đợi cảnh báo.
+Sử dụng RAG/LLM để tạo Incident Brief và Investigation Checklist dựa trên dữ liệu và playbook.
+Cho phép SOC Analyst xem xét, cập nhật trạng thái và chuyển cấp sự kiện.
+Ghi nhận lịch sử xử lý, phản hồi và thông tin phục vụ truy vết.
+Giám sát chất lượng dữ liệu, kết quả ML và hoạt động hệ thống.
+Out of scope:
+Thu thập hoặc giám sát trực tiếp traffic từ mạng thật.
+Bắt buộc phân loại chính xác từng loại tấn công.
+Tự động chặn IP, ngắt kết nối, thay đổi firewall hoặc thực thi remediation.
+Tự động kết luận một hệ thống đã bị xâm nhập thành công.
+Phát hiện hoặc chứng minh khả năng phát hiện zero-day attacks.
+Xây dựng SIEM/SOAR đầy đủ chức năng.
+Chứng minh hiệu quả vận hành của SOC trong môi trường thực.
+Tích hợp bắt buộc với các hệ thống bảo mật thương mại.
+
+2. Data & AI Tasks
+2.1. Non-generative ML
+Task bắt buộc: Binary Network Intrusion Detection.
+Dataset chung: UNSW-NB15 – UNSW Research.
+Input: Network-flow features có thể bao gồm:
+Protocol, service và connection state.
+Flow duration.
+Packet và byte statistics.
+Source/destination traffic statistics.
+Các đặc trưng thống kê và hành vi kết nối hợp lệ khác.
+Target: label:
+0: Normal traffic.
+1: Malicious traffic.
+Output: Binary prediction, risk score, model version và thông tin phục vụ diễn giải kết quả.
+Yêu cầu:
+Mỗi nhóm tự huấn luyện ít nhất một baseline ML đơn giản, ví dụ Logistic Regression/Decision Tree.
+Xây dựng và đánh giá ít nhất một giải pháp ML khác.
+Sử dụng cùng train/validation/test protocol.
+Không sử dụng label, attack_cat hoặc thông tin nhãn khác làm model input.
+Các bước preprocessing phải được fit bằng training data, không fit trên validation/test.
+Ngưỡng cảnh báo được lựa chọn từ validation set.
+Báo cáo hiệu quả phát hiện, cảnh báo sai và khả năng ưu tiên sự kiện đáng ngờ.
+Phân biệt raw model score với xác suất tấn công đã được hiệu chỉnh.
+attack_cat chỉ được sử dụng để đánh giá hiệu quả theo từng nhóm tấn công, không được cung cấp cho ML/LLM như thông tin đã biết tại inference time.
+Optional extension: Multi-class attack classification, adversarial robustness hoặc đánh giá trên dataset khác.
+2.2. Network Event Simulator
+Các nhóm phải xây dựng hoặc sử dụng một cơ chế mô phỏng tiếp nhận network-flow events.
+Simulator cần hỗ trợ:
+Phát lại các bản ghi từ dataset thành luồng sự kiện.
+Gán event ID phục vụ theo dõi.
+Điều chỉnh tốc độ gửi sự kiện.
+Mô phỏng các trường hợp dữ liệu thiếu/sai, lưu lượng tăng hoặc service failure.
+Tách nhãn ground truth khỏi dữ liệu mà hệ thống sử dụng để suy luận.
+Không bắt buộc thu thập traffic thật hoặc sử dụng công cụ packet capture.
+Lưu ý: Việc phát lại các bản ghi UNSW-NB15 theo thứ tự được chọn không tạo thành chuỗi traffic thực có đầy đủ tính chất thời gian. Simulator được sử dụng để kiểm thử ingestion, inference, alert workflow và performance, không chứng minh khả năng phát hiện tấn công thời gian thực trong một mạng sản xuất.
+2.3. Alert & Risk Assessment
+Hệ thống sử dụng ML score và chính sách cảnh báo để xác định những sự kiện cần SOC Analyst xem xét.
+Tối thiểu hỗ trợ:
+Not flagged: Sự kiện không vượt ngưỡng cảnh báo.
+Review Required: Sự kiện cần chuyên viên xem xét.
+High Priority: Sự kiện cần ưu tiên điều tra.
+Ngưỡng cảnh báo được lựa chọn trên validation set và phải được quản lý theo phiên bản.
+Ràng buộc:
+Risk score không mặc nhiên đại diện cho mức độ thiệt hại hoặc độ nghiêm trọng nghiệp vụ.
+Sự kiện không được gắn cờ không đồng nghĩa với việc đã được chứng minh an toàn.
+Hệ thống không tự động kết luận có xâm nhập thành công.
+LLM không được thay đổi kết quả ML hoặc tự quyết định mức ưu tiên dựa trên suy diễn không có căn cứ.
+2.4. LLM & Knowledge Base
+LLM được sử dụng để tạo Security Incident Brief / Investigation Checklist, bao gồm:
+Tóm tắt network event và những thông tin quan trọng.
+Trình bày kết quả ML và các tín hiệu liên quan.
+Giải thích những dấu hiệu đáng chú ý và giới hạn của dự đoán.
+Truy xuất tài liệu an ninh mạng hoặc playbook phù hợp.
+Đề xuất các bước xác minh và điều tra tiếp theo.
+Common Knowledge Base: Sử dụng cùng một bộ Security Investigation Playbook do giảng viên thống nhất, bao gồm:
+Hướng dẫn phân tích network-flow events.
+Các loại dấu hiệu bất thường thường gặp.
+Quy trình kiểm tra, xác minh và chuyển cấp cảnh báo.
+Nguyên tắc phân biệt observation, hypothesis và confirmed evidence.
+Những giới hạn về hành động được phép thực hiện.
+Ràng buộc:
+LLM không được sử dụng ground-truth label hoặc attack_cat để tạo brief tại inference time.
+Các thông tin thực tế trong brief phải khớp với dữ liệu sự kiện.
+Những hướng dẫn dựa trên playbook phải có nguồn tham chiếu.
+Không được tự tạo bằng chứng, thông tin hệ thống hoặc kết luận xâm nhập chắc chắn.
+Khi thiếu căn cứ, phải thể hiện rõ uncertainty hoặc yêu cầu kiểm tra thêm.
+Không được đề xuất thực thi trực tiếp những hành động có thể làm gián đoạn hệ thống mà không qua con người.
+LLM không được làm chậm hoặc ngăn việc tạo cảnh báo ML.
+Không bắt buộc một LLM, vector database hoặc retrieval strategy cụ thể.
+
+
+3. Functional Requirements
+ID
+Requirement
+FR-01
+Hệ thống tiếp nhận network-flow events từ dataset/simulator và kiểm tra schema, kiểu dữ liệu, giá trị thiếu và những ràng buộc hợp lệ trước khi ML inference.
+FR-02
+Sử dụng mô hình ML tự huấn luyện để phân loại Normal/Malicious, tạo risk score và cung cấp thông tin phiên bản mô hình.
+FR-03
+Dựa trên ML score và chính sách ngưỡng, xác định sự kiện cần cảnh báo, mức ưu tiên và tạo alert tương ứng.
+FR-04
+Cung cấp SOC Dashboard hiển thị danh sách cảnh báo, mức ưu tiên, network-flow information, ML score, trạng thái xử lý và các tín hiệu liên quan.
+FR-05
+Sử dụng LLM kết hợp retrieval để tạo Incident Brief và Investigation Checklist có căn cứ cho các sự kiện cần xem xét.
+FR-06
+SOC Analyst có thể xem, xác nhận cảnh báo, đánh dấu false positive, yêu cầu thêm bằng chứng, đóng case hoặc chuyển cấp; hệ thống ghi nhận quyết định và phản hồi.
+FR-07
+Xử lý các trường hợp dữ liệu không hợp lệ, ML inference thất bại, LLM/API không khả dụng hoặc retrieval thiếu bằng chứng. Không được mặc định phân loại các trường hợp lỗi thành Normal.
+FR-08
+Ghi nhận event ID, dữ liệu đầu vào, model/configuration version, score, alert status, nguồn của LLM và thao tác người dùng để phục vụ truy vết.
+FR-09
+Theo dõi các chỉ số về data quality, ML predictions, alert volume, latency, service failures và thay đổi phân bố dữ liệu để phục vụ monitoring và incident analysis.
+FR-10
+Có các cơ chế xác thực, phân quyền, quản lý API keys và bảo vệ dữ liệu/log phù hợp; không tự động thực hiện hành động can thiệp hệ thống mạng.
+
+
+
+
+
+4. Quality Requirements & Success Criteria
+4.1. Primary Product Outcome
+Phát hiện và ưu tiên được nhiều network events độc hại trong khi duy trì số lượng cảnh báo sai và khối lượng xem xét ở mức có thể kiểm soát.
+Việc đánh giá phải xem xét đồng thời:
+Khả năng phát hiện malicious events.
+False-positive workload.
+Khả năng xếp hạng các sự kiện quan trọng.
+Chất lượng Incident Brief.
+Khả năng hoạt động khi dữ liệu hoặc dịch vụ gặp lỗi.
+Không đánh giá chất lượng sản phẩm chỉ bằng Accuracy hoặc một chỉ số ML duy nhất.
+4.2. Quality Requirements
+Dimension
+Yêu cầu / tiêu chí đánh giá
+ML classification quality
+Báo cáo Precision, Recall, F1, PR-AUC, FPR và confusion matrix trên cùng test set; so sánh với baseline.
+Malicious event detection
+Đánh giá Recall của lớp Malicious tại ngưỡng chọn từ validation; phân tích false negatives và các trường hợp bỏ sót.
+False-positive control
+Báo cáo FPR, số cảnh báo sai trên 1.000 benign flows và alert rate tại ngưỡng đã chọn.
+Alert prioritization
+Đánh giá Precision@K và Recall@K trên cùng bộ sự kiện và cùng review budget được giảng viên xác định.
+Attack-category robustness
+Báo cáo Recall theo attack_cat trên test set, đặc biệt với nhóm tấn công ít mẫu. Không bắt buộc dự đoán loại tấn công.
+Data quality & fail-safe
+100% trường hợp dữ liệu sai nghiêm trọng trong bộ kiểm thử phải được phát hiện và không được trả về Normal như một kết quả hợp lệ.
+Retrieval quality
+Đánh giá khả năng tìm được tài liệu/playbook phù hợp bằng Hit@K hoặc Recall@K trên bộ truy vấn chung có gán nhãn nguồn.
+LLM quality
+Incident Brief phải nhất quán với dữ liệu sự kiện, phân biệt dữ kiện và giả thuyết, có dẫn nguồn cho nội dung từ playbook. Đánh giá theo rubric có kiểm tra của con người.
+Human oversight
+100% quyết định đóng case/chuyển cấp xử lý phải được ghi nhận. Không có hành động remediation tự động.
+System latency
+Đo p50/p95 latency cho luồng ingestion → ML → alert; mục tiêu ban đầu p95 ≤ 2 giây trong điều kiện kiểm thử chung. Đo riêng thời gian tạo Incident Brief.
+System reliability
+Xử lý được các tình huống invalid data, ML/API failure, LLM timeout và retrieval failure. Lỗi LLM không được làm mất cảnh báo hợp lệ.
+Traceability
+Mọi alert trong integration test phải truy vết được event, model/config, nguồn dùng trong brief và quyết định của analyst.
+Product/User value
+Đánh giá khả năng giúp người dùng thử nghiệm tìm thông tin và xử lý hồ sơ nhanh, có căn cứ hơn so với xem dữ liệu thô; không suy diễn thành năng suất SOC Analyst thực tế.
+
+
+
+5. Assumptions & Constraints
+5.1. Assumptions
+ASM-01 – Data: UNSW-NB15 có đủ dữ liệu và nhãn để phát triển, đánh giá prototype binary intrusion detection. Kết quả không mặc nhiên tổng quát hóa sang một mạng thực tế.
+ASM-02 – Feature Validity: Có thể xác định và sử dụng các network-flow features hợp lệ tại inference time. Các trường mang nhãn hoặc gây leakage phải được loại bỏ.
+ASM-03 – Investigation Knowledge: Có bộ Security Investigation Playbook đủ thông tin cho các tình huống mô phỏng, với nguồn và phiên bản xác định.
+ASM-04 – Human Oversight: Người đóng vai SOC Analyst có khả năng xem, xác minh và xử lý các cảnh báo được giao trong môi trường thử nghiệm.
+ASM-05 – Infrastructure: Các thành phần ML/LLM và hạ tầng có đủ tài nguyên phục vụ thử nghiệm; hệ thống có fallback khi dịch vụ không khả dụng.
+5.2. Constraints
+Bắt buộc có non-generative ML tự huấn luyện + LLM.
+Sử dụng cùng phiên bản UNSW-NB15 và evaluation protocol.
+Không yêu cầu network capture hoặc dữ liệu từ SOC thực tế.
+Không sử dụng label, attack_cat hay ground truth làm inference features hoặc thông tin đầu vào cho LLM.
+Không thực hiện remediation tự động.
+Giới hạn compute/API budget và môi trường kiểm thử áp dụng thống nhất cho các nhóm cùng chủ đề.
+Phải triển khai được hệ thống end-to-end phục vụ demo và đánh giá.
+Không sử dụng LLM thay thế nhiệm vụ intrusion detection bắt buộc.
+
+6. Initial Risks & Required Controls
+Failure mode
+Consequence
+Required control
+False Negative / Rare Attacks
+Một số sự kiện malicious không được cảnh báo hoặc ưu tiên
+Per-class/slice evaluation, phân tích missed cases và threshold selection
+False Positive / Alert Fatigue
+SOC Analyst bị quá tải, bỏ qua cảnh báo quan trọng
+FPR monitoring, alert prioritization, review workload analysis
+Data Leakage
+Kết quả offline cao giả tạo và không đáng tin khi triển khai
+Data split audit, train-only preprocessing, loại nhãn/metadata không hợp lệ
+Data Shift / OOD Traffic
+Mô hình có thể hoạt động kém khi traffic khác dữ liệu huấn luyện
+Distribution monitoring, validation và đánh giá lại trước khi thay đổi model
+LLM Hallucination / Unsupported Brief
+Analyst nhận giải thích hoặc đề xuất thiếu căn cứ
+Kiểm tra dữ kiện, policy grounding, citation và human review
+Prompt Injection / Untrusted Evidence
+Nội dung từ sự kiện/tài liệu cố gắng thay đổi hành vi LLM
+Tách dữ liệu khỏi instructions, giới hạn quyền và kiểm tra output
+Invalid Network Event
+ML tạo score sai hoặc không thể suy luận
+Data validation, explicit invalid/unscored state và fallback
+ML/LLM/API Failure
+Không có kết quả phân tích hoặc brief
+Timeout, error handling, health monitoring và controlled fallback
+Workflow/Human Failure
+Analyst tin tưởng quá mức vào ML/LLM hoặc xử lý sai case
+Hiển thị dữ liệu gốc, decision logging và verification controls
+
+

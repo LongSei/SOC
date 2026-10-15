@@ -1,0 +1,143 @@
+spec_format_version: "1.1.0"
+version: "v0.5.0"
+status: "proposed"
+target_week: 8
+title: "Benchmark và deployment demo"
+goal: "Có kết quả nghiệm thu cùng package tái lập được"
+previous_milestone: "v0.4.0"
+cumulative_scope: true
+previous_scope_rule: "Bao gồm năng lực các mốc trước; dùng cùng snapshot Git khi freeze."
+shared_policy: "../../shared/policy.v1.yaml"
+ownership: "../../shared/ownership.v1.yaml"
+contract_catalog: "../../contracts/v1/catalog.yaml"
+implementation_mode:
+  ml: "real"
+  llm: "real_for_demo_and_benchmark"
+  retrieval: "common_playbook_required"
+  ci_llm: "deterministic_stub"
+requirements_in_scope:
+  - "FR-01"
+  - "FR-02"
+  - "FR-03"
+  - "FR-04"
+  - "FR-05"
+  - "FR-06"
+  - "FR-07"
+  - "FR-08"
+  - "FR-09"
+  - "FR-10"
+acceptance:
+  -
+    id: "v0.5.0-A"
+    owner: "A"
+    criterion: "Targets/protocol đã xác nhận; không bỏ ca lỗi; results gắn run và version"
+  -
+    id: "v0.5.0-B"
+    owner: "B"
+    criterion: "Cùng split/ngưỡng đã khóa; đủ mẫu số; báo Đạt/Không đạt theo mục tiêu"
+  -
+    id: "v0.5.0-C"
+    owner: "C"
+    criterion: "Test chức năng/quyền/lỗi; alert p95 theo tải chung; D01/H01/T01 đủ bằng chứng"
+  -
+    id: "v0.5.0-D"
+    owner: "D"
+    criterion: "Ground truth không vào LLM; brief lỗi vẫn tính mẫu số; user results không suy ra năng suất SOC"
+  -
+    id: "v0.5.0-INTEGRATION"
+    owner: "C"
+    criterion: "Có kết quả nghiệm thu cùng package tái lập được"
+    required_evidence:
+      - "schema_fixture_test_report"
+      - "integration_run_report"
+      - "cohort_reconciliation"
+      - "peer_review_record"
+  -
+    id: "v0.5.0-OUTCOME"
+    owner: "A"
+    criterion: "Recall@K và Precision@K trên N/K/cohort đã khóa, so baseline."
+    required_evidence:
+      - "evaluation_report"
+      - "evaluation_manifest"
+      - "peer_review_record"
+  -
+    id: "v0.5.0-GUARDRAILS"
+    owner: "A"
+    criterion: "FPR cùng recall; lỗi brief nghiêm trọng và mẫu số theo spec."
+    required_evidence:
+      - "evaluation_report"
+      - "evaluation_manifest"
+      - "peer_review_record"
+  -
+    id: "v0.5.0-SYSTEM_USER"
+    owner: "C"
+    criterion: "Alert/brief latency riêng, completion, U01–U03 A/B cùng n/timeout và giới hạn."
+    required_evidence:
+      - "evaluation_report"
+      - "evaluation_manifest"
+      - "peer_review_record"
+  -
+    id: "v0.5.0-ML"
+    owner: "B"
+    criterion: "Precision/Recall/F1/AP/PR-AUC/FPR/confusion matrix và rare slices cùng baseline."
+    required_evidence:
+      - "evaluation_report"
+      - "evaluation_manifest"
+      - "peer_review_record"
+  -
+    id: "v0.5.0-LLM"
+    owner: "D"
+    criterion: "Hit@k, rubric A/B, L01–L06, critical errors, missing outputs và điểm chấm đôi."
+    required_evidence:
+      - "evaluation_report"
+      - "evaluation_manifest"
+      - "peer_review_record"
+release_gate:
+  criterion: "Có kết quả nghiệm thu cùng package tái lập được"
+  peer_review_required: true
+  quality_targets_must_be_resolved: true
+  all_required_results_must_pass: true
+  evidence_commit_required: true
+  contract_gate: "schema_and_fixture_tests_required"
+documentation: "docs.md"
+release_record: "release.yaml"
+implementation:
+  A: "implementation/A.md"
+  B: "implementation/B.md"
+  C: "implementation/C.md"
+  D: "implementation/D.md"
+actual_progress: "not_assessed"
+decision_log: "../../docs/decisions.yaml"
+implementation_tasks: "implementation/tasks.yaml"
+freeze_pins:
+  shared_policy_sha256: null
+  ownership_sha256: null
+  contract_catalog_sha256: null
+  documentation_sha256: null
+  implementation_tasks_sha256: null
+  implementation_documents_sha256:
+    A: null
+    B: null
+    C: null
+    D: null
+freeze_rule: "Trước freeze khi spec còn proposed, copy closure của policy/ownership/contracts vào snapshot riêng của version, cập nhật references rồi ghi hashes và freeze. Sau freeze không đổi snapshot hoặc references. Spec kế tiếp dùng shared version mới; Git tag/commit giữ lịch sử."
+required_protocol_keys:
+  - "dataset_files_and_checksums"
+  - "split_protocol"
+  - "feature_allowlist_and_units"
+  - "review_budget_K"
+  - "batch_N"
+  - "recall_target"
+  - "fpr_max_alpha"
+  - "recall_at_K_target"
+  - "playbook_and_query_versions"
+  - "retrieval_k"
+  - "hit_at_k_target"
+  - "brief_pass_rate_target"
+  - "completion_target"
+  - "brief_latency_target"
+  - "load_and_hardware"
+  - "timeout_retry_and_api_budget"
+  - "rubric_and_tolerance"
+  - "user_sample_case_count_and_time_limit"
+regression_requirements: "Từ mốc sau phải chạy lại các hành vi trước chịu tác động. FR-01–10 đầy đủ từ v0.4.0; v0.5.0 trở đi có gates riêng cho cả 5 nhóm metrics."

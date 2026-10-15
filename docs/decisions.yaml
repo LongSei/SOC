@@ -1,0 +1,66 @@
+status: "open"
+decisions:
+  -
+    id: "DEC01"
+    question: "Dataset và protocol"
+    owner: "A+B"
+    due: "Đầu tuần 4"
+    status: "open"
+    value: null
+    confirmation_evidence: null
+  -
+    id: "DEC02"
+    question: "Executable contracts và stack"
+    owner: "A–D"
+    due: "Cuối tuần 4"
+    status: "open"
+    value: null
+    confirmation_evidence: null
+  -
+    id: "DEC03"
+    question: "Playbook và queries chung"
+    owner: "D+A"
+    due: "Trước benchmark RAG"
+    status: "open"
+    value: null
+    confirmation_evidence: null
+  -
+    id: "DEC04"
+    question: "ML ranking targets và policy"
+    owner: "A+B"
+    due: "Trước freeze v0.4.0"
+    status: "open"
+    value: null
+    confirmation_evidence: null
+  -
+    id: "DEC05"
+    question: "Tải hardware timeouts budget"
+    owner: "B+C+D"
+    due: "Trước freeze v0.4.0"
+    status: "open"
+    value: null
+    confirmation_evidence: null
+  -
+    id: "DEC06"
+    question: "Rubric và brief targets"
+    owner: "D+A"
+    due: "Trước freeze v0.4.0"
+    status: "open"
+    value: null
+    confirmation_evidence: null
+  -
+    id: "DEC07"
+    question: "User study số người case và time limit"
+    owner: "D+C"
+    due: "Trước freeze v0.4.0"
+    status: "open"
+    value: null
+    confirmation_evidence: null
+  -
+    id: "DEC08"
+    question: "Tên A–D nguồn lực và lịch demo"
+    owner: "A–D"
+    due: "Đầu tuần 4"
+    status: "open"
+    value: null
+    confirmation_evidence: null

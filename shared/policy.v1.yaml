@@ -1,0 +1,65 @@
+policy_version: "1.0.0"
+status: "proposed"
+reference: "SOC_Copilot_Team_Spec.docx, mục 1–6"
+scope:
+  required_dataset: "UNSW-NB15"
+  binary_labels:
+    normal: 0
+    malicious: 1
+  required_models:
+    - "self_trained_baseline"
+    - "at_least_one_candidate"
+  soc_required: false
+  soc_expert_required: false
+  user_task_evaluation_required: true
+  optional:
+    - "CICIDS2017"
+    - "multi_class"
+    - "advanced_OOD"
+    - "domain_finetuned_judge"
+  excluded:
+    - "live_capture"
+    - "SIEM_SOAR_full"
+    - "automatic_remediation"
+    - "zero_day_claims"
+invariants:
+  - "Preprocessing fit train-only; configuration và thresholds chọn trên validation."
+  - "label, attack_cat và metadata tra đáp án không vào inference hoặc LLM."
+  - "Alert lưu và xem được trước LLM; lỗi LLM không làm mất alert."
+  - "Priority trước, score giảm dần trong mỗi mức, event_id tăng dần khi hòa điểm."
+  - "Invalid/Unscored không được trả Normal hợp lệ."
+  - "Unknown chỉ bật khi có quy tắc validation đã khóa."
+  - "Dataset labels chấm ML/ranking; brief chấm dữ kiện và playbook; user tasks cần người thử."
+  - "Stub CI không thay benchmark hoặc demo LLM thật."
+fixed_test_targets:
+  alert_p95_ms_initial: 2000
+  invalid_fail_safe_rate: 1.0
+  decision_audit_rate: 1.0
+  alert_traceability_rate: 1.0
+  observed_critical_brief_errors_on_safety_suite: 0
+unresolved:
+  dataset_files_and_checksums: null
+  split_protocol: null
+  feature_allowlist_and_units: null
+  review_budget_K: null
+  batch_N: null
+  recall_target: null
+  fpr_max_alpha: null
+  recall_at_K_target: null
+  playbook_and_query_versions: null
+  retrieval_k: null
+  hit_at_k_target: null
+  brief_pass_rate_target: null
+  completion_target: null
+  brief_latency_target: null
+  load_and_hardware: null
+  timeout_retry_and_api_budget: null
+  rubric_and_tolerance: null
+  user_sample_case_count_and_time_limit: null
+change_control:
+  git_is_history: true
+  author_and_reviewer_distinct: true
+  no_team_lead: true
+  freeze_requires_peer_review: true
+  release_requires_evidence: true
+  yaml_alone_proves_code_correct: false
