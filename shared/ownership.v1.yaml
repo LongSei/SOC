@@ -1,0 +1,52 @@
+status: "proposed"
+members:
+  A:
+    name: "Dữ liệu và đánh giá"
+    paths:
+      - "data/"
+      - "simulator/"
+      - "evaluation/"
+      - "tests/data/"
+      - "tests/simulator/"
+      - "tests/evaluation/"
+    reviewer: "B"
+    contract: "Event v1"
+    mock: "Event fixture và replay nhỏ không nhãn; không phụ thuộc model/UI/LLM."
+  B:
+    name: "ML"
+    paths:
+      - "ml/"
+      - "tests/ml/"
+    reviewer: "A"
+    contract: "Prediction v1 và model/policy manifest"
+    mock: "Nhận feature fixture từ contract; train bằng split phát triển đã xác nhận; chưa cần app."
+  C:
+    name: "Ứng dụng và workflow"
+    paths:
+      - "app/backend/"
+      - "app/ui/shell/"
+      - "app/ui/alerts/"
+      - "app/ui/actions/"
+      - "tests/app/"
+      - "deployment/"
+    reviewer: "D"
+    contract: "Alert v1 và BriefJob v1"
+    mock: "Mock Prediction và BriefResult để xây API/UI; thay adapter mà không đổi consumer."
+  D:
+    name: "LLM và RAG"
+    paths:
+      - "llm/"
+      - "app/ui/brief/"
+      - "tests/llm/"
+    reviewer: "C"
+    contract: "BriefResult v1"
+    mock: "Mock BriefJob và API stub; corpus fixture chỉ dùng development; không đợi model/UI."
+shared_paths:
+  contracts/: "Một editor theo Issue; producer và consumer review."
+  shared/: "Một editor theo decision; giữ snapshot/hash cho frozen specs."
+  versions/: "Một editor cho mỗi version/PR; A–D review phần mình."
+  docs/: "Một editor theo file; người liên quan review."
+  scripts/: "C tích hợp; A kiểm tra evaluator/metadata và test."
+  .github/: "C editor; thành viên khác review checks/permissions."
+  dependency lockfiles: "Chỉ một PR đổi dependency chung tại một thời điểm; người dùng dependency cùng review."
+boundary_rule: "D sở hữu app/ui/brief; C cung cấp props/API và shell. D không sửa alert/case state hoặc backend permissions."

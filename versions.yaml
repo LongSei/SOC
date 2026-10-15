@@ -1,0 +1,60 @@
+plan_version: "1.0.0"
+status: "proposed"
+current_week_reported: 4
+milestones:
+  -
+    version: "v0.1.0"
+    target_week: 4
+    title: "Nền tảng và tích hợp bằng mock"
+    spec: "versions/v0.1.0/spec.yaml"
+    docs: "versions/v0.1.0/docs.md"
+    release: "versions/v0.1.0/release.yaml"
+    status: "proposed"
+  -
+    version: "v0.2.0"
+    target_week: 5
+    title: "ML thật và alert"
+    spec: "versions/v0.2.0/spec.yaml"
+    docs: "versions/v0.2.0/docs.md"
+    release: "versions/v0.2.0/release.yaml"
+    status: "proposed"
+  -
+    version: "v0.3.0"
+    target_week: 6
+    title: "Luồng end to end thật"
+    spec: "versions/v0.3.0/spec.yaml"
+    docs: "versions/v0.3.0/docs.md"
+    release: "versions/v0.3.0/release.yaml"
+    status: "proposed"
+  -
+    version: "v0.4.0"
+    target_week: 7
+    title: "Hoàn thiện chức năng và khóa đánh giá"
+    spec: "versions/v0.4.0/spec.yaml"
+    docs: "versions/v0.4.0/docs.md"
+    release: "versions/v0.4.0/release.yaml"
+    status: "proposed"
+  -
+    version: "v0.5.0"
+    target_week: 8
+    title: "Benchmark và deployment demo"
+    spec: "versions/v0.5.0/spec.yaml"
+    docs: "versions/v0.5.0/docs.md"
+    release: "versions/v0.5.0/release.yaml"
+    status: "proposed"
+  -
+    version: "v0.6.0"
+    target_week: 9
+    title: "Monitoring và phục hồi"
+    spec: "versions/v0.6.0/spec.yaml"
+    docs: "versions/v0.6.0/docs.md"
+    release: "versions/v0.6.0/release.yaml"
+    status: "proposed"
+  -
+    version: "v1.0.0"
+    target_week: 10
+    title: "Demo và engineering review"
+    spec: "versions/v1.0.0/spec.yaml"
+    docs: "versions/v1.0.0/docs.md"
+    release: "versions/v1.0.0/release.yaml"
+    status: "proposed"

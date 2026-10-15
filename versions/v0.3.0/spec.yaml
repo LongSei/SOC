@@ -1,0 +1,89 @@
+spec_format_version: "1.1.0"
+version: "v0.3.0"
+status: "proposed"
+target_week: 6
+title: "Luồng end to end thật"
+goal: "Replay đến brief và dashboard với model cùng LLM thật"
+previous_milestone: "v0.2.0"
+cumulative_scope: true
+previous_scope_rule: "Bao gồm năng lực các mốc trước; dùng cùng snapshot Git khi freeze."
+shared_policy: "../../shared/policy.v1.yaml"
+ownership: "../../shared/ownership.v1.yaml"
+contract_catalog: "../../contracts/v1/catalog.yaml"
+implementation_mode:
+  ml: "real"
+  llm: "real_for_demo_and_benchmark"
+  retrieval: "common_playbook_required"
+  ci_llm: "deterministic_stub"
+requirements_in_scope:
+  - "FR-01"
+  - "FR-02"
+  - "FR-03"
+  - "FR-04"
+  - "FR-05"
+  - "FR-06"
+  - "FR-07"
+  - "FR-08"
+  - "FR-10"
+acceptance:
+  -
+    id: "v0.3.0-A"
+    owner: "A"
+    criterion: "Mọi event có terminal state hoặc timeout được ghi; đối chiếu count"
+  -
+    id: "v0.3.0-B"
+    owner: "B"
+    criterion: "Cùng bundle/input cho transform/prediction nhất quán theo tolerance đã chốt"
+  -
+    id: "v0.3.0-C"
+    owner: "C"
+    criterion: "Tắt LLM vẫn còn alert; retry không làm trùng state; auth bảo vệ API"
+  -
+    id: "v0.3.0-D"
+    owner: "D"
+    criterion: "Schema đúng; không nhãn; 2 người chấm pilot; thiếu nguồn/timeout xử lý rõ"
+  -
+    id: "v0.3.0-INTEGRATION"
+    owner: "C"
+    criterion: "Replay đến brief và dashboard với model cùng LLM thật"
+    required_evidence:
+      - "schema_fixture_test_report"
+      - "integration_run_report"
+      - "cohort_reconciliation"
+      - "peer_review_record"
+release_gate:
+  criterion: "Replay đến brief và dashboard với model cùng LLM thật"
+  peer_review_required: true
+  quality_targets_must_be_resolved: false
+  all_required_results_must_pass: true
+  evidence_commit_required: true
+  contract_gate: "schema_and_fixture_tests_required"
+documentation: "docs.md"
+release_record: "release.yaml"
+implementation:
+  A: "implementation/A.md"
+  B: "implementation/B.md"
+  C: "implementation/C.md"
+  D: "implementation/D.md"
+actual_progress: "not_assessed"
+decision_log: "../../docs/decisions.yaml"
+implementation_tasks: "implementation/tasks.yaml"
+freeze_pins:
+  shared_policy_sha256: null
+  ownership_sha256: null
+  contract_catalog_sha256: null
+  documentation_sha256: null
+  implementation_tasks_sha256: null
+  implementation_documents_sha256:
+    A: null
+    B: null
+    C: null
+    D: null
+freeze_rule: "Trước freeze khi spec còn proposed, copy closure của policy/ownership/contracts vào snapshot riêng của version, cập nhật references rồi ghi hashes và freeze. Sau freeze không đổi snapshot hoặc references. Spec kế tiếp dùng shared version mới; Git tag/commit giữ lịch sử."
+required_protocol_keys:
+  - "dataset_files_and_checksums"
+  - "split_protocol"
+  - "feature_allowlist_and_units"
+  - "playbook_and_query_versions"
+  - "timeout_retry_and_api_budget"
+regression_requirements: "Từ mốc sau phải chạy lại các hành vi trước chịu tác động. FR-01–10 đầy đủ từ v0.4.0; v0.5.0 trở đi có gates riêng cho cả 5 nhóm metrics."

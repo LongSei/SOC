@@ -1,0 +1,32 @@
+version: "v1.0.0"
+status: "not_released"
+code_commit_sha: null
+spec_snapshot_commit: null
+contract_schema_digest: null
+shared_policy_digest: null
+dataset_manifest_digest: null
+model_bundle_digest: null
+policy_digest: null
+prompt_digest: null
+corpus_digest: null
+index_digest: null
+environment_manifest: null
+acceptance_results: []
+reviewer: null
+release_timestamp: null
+known_limitations: []
+rule: "N/A chỉ dùng cho artifact trong allow_not_applicable của mốc, kèm lý do. Ghi actual results tại acceptance_results; mỗi criterion phải có status, evidence file/digest và code commit. Validator chỉ kiểm tra metadata/tính toàn vẹn, người review vẫn phải chấm nội dung."
+author: null
+review_record: null
+artifact_applicability:
+  always_required:
+    - "code_commit_sha"
+    - "spec_snapshot_commit"
+    - "contract_schema_digest"
+    - "shared_policy_digest"
+    - "environment_manifest"
+    - "author"
+    - "reviewer"
+    - "review_record"
+    - "release_timestamp"
+  allow_not_applicable: []
