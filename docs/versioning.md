@@ -21,7 +21,7 @@ Git giữ lịch sử chỉnh sửa. Trước freeze có thể sửa hồ sơ đ
 
 ## Nguồn sự thật
 
-`spec.yaml` kiểm soát phạm vi và gates của mốc. Shared policy được pin bằng path/hash lúc freeze. docs.md giải thích, implementation phân công; cả ba phải được sửa cùng PR khi ý nghĩa thay đổi. Nếu bất đồng, ghi issue và giải quyết trước merge; không để YAML âm thầm ghi đè yêu cầu giảng viên. Contract catalog hiện là thiết kế: cần chuyển thành schema/fixture máy kiểm tra được trong tuần 4.
+`spec.yaml` kiểm soát phạm vi và gates của mốc. Shared policy được pin bằng path/hash lúc freeze. docs.md giải thích, implementation phân công; cả ba phải được sửa cùng PR khi ý nghĩa thay đổi. Nếu bất đồng, ghi rõ trong task/handoff hoặc PR và giải quyết trước merge; không để YAML âm thầm ghi đè yêu cầu giảng viên. Contract catalog hiện là thiết kế: cần chuyển thành schema/fixture máy kiểm tra được trong tuần 4.
 
 ## Làm song song
 

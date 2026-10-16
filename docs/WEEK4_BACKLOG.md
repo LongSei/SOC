@@ -1,6 +1,6 @@
-# Các Issue cần mở cho tuần 4
+# Backlog công việc tuần 4
 
-Đây là backlog đề xuất; chưa có Issue nào được tạo trên GitHub và chưa gán tên thật.
+Đây là backlog đề xuất để chia nhỏ tasks.yaml; không bắt buộc tạo GitHub Issues. Chưa gán tên thật.
 
 | ID | Editor | Review | Bàn giao và điều kiện |
 |---|---|---|---|
