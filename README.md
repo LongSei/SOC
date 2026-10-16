@@ -2,7 +2,7 @@
 
 Prototype hỗ trợ phát hiện và ưu tiên network-flow events, tạo Incident Brief/Investigation Checklist theo playbook và cho người thử xem xét bằng chứng. Dữ liệu chính là UNSW-NB15; không capture traffic thật hoặc tự remediation.
 
-**Trạng thái:** hồ sơ triển khai đề xuất, chưa có application code trong gói này. Nhóm đang ở tuần 4; tập trung v0.1.0. Các mốc v0.2.0–v1.0.0 là kế hoạch, chưa release. Chưa upload hoặc tạo Issues trên GitHub.
+**Trạng thái:** hồ sơ triển khai đề xuất, chưa có application code trong gói này. Nhóm đang ở tuần 4; tập trung v0.1.0. Các mốc v0.2.0–v1.0.0 là kế hoạch, chưa release. Repo đã có bộ hồ sơ khởi tạo; công việc theo dõi bằng task manifest và PR, không bắt buộc Issues.
 
 ## Bắt đầu
 
@@ -10,9 +10,9 @@ Prototype hỗ trợ phát hiện và ưu tiên network-flow events, tạo Incid
 - [Kiến trúc và chia component](docs/architecture.md)
 - [Spec tuần 4](versions/v0.1.0/spec.yaml)
 - [Phân công tuần 4](versions/v0.1.0/implementation/tasks.yaml)
-- [Backlog để mở Issues](docs/WEEK4_BACKLOG.md)
+- [Backlog tuần 4](docs/WEEK4_BACKLOG.md)
 - [Đánh giá](docs/evaluation.md) và [quyết định còn mở](docs/decisions.yaml)
-- [Quy tắc cộng tác](CONTRIBUTING.md)
+- [Quy tắc cộng tác](CONTRIBUTING.md) và [hướng dẫn agent dùng chung](AGENTS.md)
 - [Cách quản lý version và kiểm tra metadata](docs/versioning.md)
 
 ## Các mốc dự kiến

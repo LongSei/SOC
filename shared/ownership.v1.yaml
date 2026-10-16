@@ -42,7 +42,7 @@ members:
     contract: "BriefResult v1"
     mock: "Mock BriefJob và API stub; corpus fixture chỉ dùng development; không đợi model/UI."
 shared_paths:
-  contracts/: "Một editor theo Issue; producer và consumer review."
+  contracts/: "Một editor theo task; producer và consumer review."
   shared/: "Một editor theo decision; giữ snapshot/hash cho frozen specs."
   versions/: "Một editor cho mỗi version/PR; A–D review phần mình."
   docs/: "Một editor theo file; người liên quan review."
