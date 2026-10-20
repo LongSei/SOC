@@ -15,7 +15,7 @@ Bàn giao: Manifest nguồn/checksum/split; replay không nhãn; ground truth ri
 - `tests/simulator/`
 - `tests/evaluation/`
 
-Contract đầu ra liên quan: Event v1. Shared contracts cần producer/consumer cùng review. Không sửa implementation component khác để né contract. Nếu cần hỗ trợ ngoài vùng, thống nhất issue trước và ghi người sửa; quyền sở hữu state không đổi.
+Contract đầu ra liên quan: Event v1. Shared contracts cần producer/consumer cùng review. Không sửa implementation component khác để né contract. Nếu cần hỗ trợ ngoài vùng, thống nhất task trước và ghi người sửa; quyền sở hữu state không đổi.
 
 ## Đầu vào và cách tránh đợi
 
@@ -47,4 +47,4 @@ Nếu task chạm contract: producer và mọi consumer chịu tác động ki�
 
 ## Task được theo dõi
 
-Task ID: `v0.1.0-A`. Input/output, dependencies, ownership và acceptance IDs có trong `tasks.yaml`. Gán tên thực tế trước khi chuyển sang in_progress; target là dự kiến. Mọi status thực tế ghi ở task manifest/issue, kết quả nghiệm thu chỉ ghi tại release.yaml.
+Task ID: `v0.1.0-A`. Input/output, dependencies, ownership và acceptance IDs có trong `tasks.yaml`. Gán tên thực tế trước khi chuyển sang in_progress; target là dự kiến. Mọi status thực tế ghi ở task manifest/PR, kết quả nghiệm thu chỉ ghi tại release.yaml.

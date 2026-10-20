@@ -124,4 +124,4 @@ tasks:
       - "output_location"
       - "test_report"
       - "known_limitations"
-shared_file_rule: "Contracts/schema/config dùng issue riêng với một editor, producer+consumer reviewers; không nhận sửa ngầm toàn folder."
+shared_file_rule: "Contracts/schema/config dùng task/PR riêng với một editor, producer+consumer reviewers; không nhận sửa ngầm toàn folder."
