@@ -1,0 +1,39 @@
+{
+  "task_id": "v0.1.0-A",
+  "code_commit_sha": "4ce154c520db75073fa8a25d8271c0abb973ac75",
+  "run_id": "a-event-contract-20261020T154017Z",
+  "timestamp_utc": "2026-10-20T15:40:17.031549+00:00",
+  "environment": {
+    "python": "3.14.3",
+    "platform": "macOS-15.7.7-arm64-arm-64bit-Mach-O",
+    "dependencies": [
+      "attrs==26.1.0",
+      "jsonschema==4.26.0",
+      "jsonschema-specifications==2025.9.1",
+      "PyYAML==6.0.3",
+      "referencing==0.37.0",
+      "rpds-py==2026.9.1"
+    ]
+  },
+  "checks": [
+    {
+      "command": "python -m unittest discover -s tests/data -p test_*.py -v",
+      "exit_code": 0,
+      "output": "test_ground_truth_and_metadata_rejected_at_both_levels (test_event_contract.EventContractTests.test_ground_truth_and_metadata_rejected_at_both_levels) ... ok\ntest_identity_version_and_calendar (test_event_contract.EventContractTests.test_identity_version_and_calendar) ... ok\ntest_openapi_request_resolves_to_same_fixture_schema (test_event_contract.EventContractTests.test_openapi_request_resolves_to_same_fixture_schema) ... ok\ntest_required_envelope_and_features (test_event_contract.EventContractTests.test_required_envelope_and_features) ... ok\ntest_schema_and_valid_fixture (test_event_contract.EventContractTests.test_schema_and_valid_fixture) ... ok\ntest_types_bounds_and_untrusted_text (test_event_contract.EventContractTests.test_types_bounds_and_untrusted_text) ... ok\ntest_zero_and_safe_integer_boundaries (test_event_contract.EventContractTests.test_zero_and_safe_integer_boundaries) ... ok\ntest_accepted_and_duplicate_are_http_specific (test_event_contract.ReceiptContractTests.test_accepted_and_duplicate_are_http_specific) ... ok\ntest_details_do_not_accept_raw_values_or_stack_traces (test_event_contract.ReceiptContractTests.test_details_do_not_accept_raw_values_or_stack_traces) ... ok\ntest_http_error_codes_and_retryability (test_event_contract.ReceiptContractTests.test_http_error_codes_and_retryability) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.017s\n\nOK\n"
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "output": "test_duplicate_result (__main__.ValidationTests.test_duplicate_result) ... ok\ntest_empty_criteria (__main__.ValidationTests.test_empty_criteria) ... ok\ntest_empty_milestones (__main__.ValidationTests.test_empty_milestones) ... ok\ntest_evidence_wrong_commit (__main__.ValidationTests.test_evidence_wrong_commit) ... ok\ntest_evidence_wrong_digest (__main__.ValidationTests.test_evidence_wrong_digest) ... ok\ntest_fake_schema_status (__main__.ValidationTests.test_fake_schema_status) ... ok\ntest_frozen_implementation_changed (__main__.ValidationTests.test_frozen_implementation_changed) ... ok\ntest_frozen_open_protocol (__main__.ValidationTests.test_frozen_open_protocol) ... ok\ntest_frozen_shared_changed (__main__.ValidationTests.test_frozen_shared_changed) ... ok\ntest_incomplete_active_task (__main__.ValidationTests.test_incomplete_active_task) ... ok\ntest_mandatory_na (__main__.ValidationTests.test_mandatory_na) ... ok\ntest_missing_member (__main__.ValidationTests.test_missing_member) ... ok\ntest_missing_metric_gate (__main__.ValidationTests.test_missing_metric_gate) ... ok\ntest_nonexistent_evidence (__main__.ValidationTests.test_nonexistent_evidence) ... ok\ntest_outside_reference (__main__.ValidationTests.test_outside_reference) ... ok\ntest_overlap (__main__.ValidationTests.test_overlap) ... ok\ntest_proposed_package (__main__.ValidationTests.test_proposed_package) ... ok\ntest_removed_required_protocol (__main__.ValidationTests.test_removed_required_protocol) ... ok\ntest_same_reviewer (__main__.ValidationTests.test_same_reviewer) ... ok\ntest_synthetic_release_metadata (__main__.ValidationTests.test_synthetic_release_metadata) ... ok\n\n----------------------------------------------------------------------\nRan 20 tests in 0.580s\n\nOK\n"
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0,
+      "output": "Planning metadata valid. Product tests, benchmark quality, real Git identity and review remain separate checks.\n"
+    }
+  ],
+  "limitations": [
+    "Schema/fixtures and metadata only; backend/simulator/data split not implemented or tested.",
+    "No B/C peer review; development feature profile is not approved UNSW benchmark schema."
+  ]
+}
