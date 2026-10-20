@@ -1,0 +1,50 @@
+No.,Name,Type,Description,column
+1,srcip,nominal,Source IP address,srcip
+2,sport,integer,Source port number,sport
+3,dstip,nominal,Destination IP address,dstip
+4,dsport,integer,Destination port number,dsport
+5,proto,nominal,Transaction protocol,proto
+6,state,nominal,"Indicates to the state and its dependent protocol, e.g. ACC, CLO, CON, ECO, ECR, FIN, INT, MAS, PAR, REQ, RST, TST, TXD, URH, URN, and (-) (if not used state)",state
+7,dur,Float,Record total duration,dur
+8,sbytes,Integer,Source to destination transaction bytes ,sbytes
+9,dbytes,Integer,Destination to source transaction bytes,dbytes
+10,sttl,Integer,Source to destination time to live value ,sttl
+11,dttl,Integer,Destination to source time to live value,dttl
+12,sloss,Integer,Source packets retransmitted or dropped ,sloss
+13,dloss,Integer,Destination packets retransmitted or dropped,dloss
+14,service,nominal,"http, ftp, smtp, ssh, dns, ftp-data ,irc  and (-) if not much used service",service
+15,Sload,Float,Source bits per second,sload
+16,Dload,Float,Destination bits per second,dload
+17,Spkts,integer,Source to destination packet count ,spkts
+18,Dpkts,integer,Destination to source packet count,dpkts
+19,swin,integer,Source TCP window advertisement value,swin
+20,dwin,integer,Destination TCP window advertisement value,dwin
+21,stcpb,integer,Source TCP base sequence number,stcpb
+22,dtcpb,integer,Destination TCP base sequence number,dtcpb
+23,smeansz,integer,Mean of the ?ow packet size transmitted by the src ,smeansz
+24,dmeansz,integer,Mean of the ?ow packet size transmitted by the dst ,dmeansz
+25,trans_depth,integer,Represents the pipelined depth into the connection of http request/response transaction,trans_depth
+26,res_bdy_len,integer,Actual uncompressed content size of the data transferred from the server’s http service.,res_bdy_len
+27,Sjit,Float,Source jitter (mSec),sjit
+28,Djit,Float,Destination jitter (mSec),djit
+29,Stime,Timestamp,record start time,stime
+30,Ltime,Timestamp,record last time,ltime
+31,Sintpkt,Float,Source interpacket arrival time (mSec),sintpkt
+32,Dintpkt,Float,Destination interpacket arrival time (mSec),dintpkt
+33,tcprtt,Float,"TCP connection setup round-trip time, the sum of ’synack’ and ’ackdat’.",tcprtt
+34,synack,Float,"TCP connection setup time, the time between the SYN and the SYN_ACK packets.",synack
+35,ackdat,Float,"TCP connection setup time, the time between the SYN_ACK and the ACK packets.",ackdat
+36,is_sm_ips_ports,Binary,"If source (1) and destination (3)IP addresses equal and port numbers (2)(4)  equal then, this variable takes value 1 else 0",is_sm_ips_ports
+37,ct_state_ttl,Integer,No. for each state (6) according to specific range of values for source/destination time to live (10) (11).,ct_state_ttl
+38,ct_flw_http_mthd,Integer,No. of flows that has methods such as Get and Post in http service.,ct_flw_http_mthd
+39,is_ftp_login,Binary,If the ftp session is accessed by user and password then 1 else 0. ,is_ftp_login
+40,ct_ftp_cmd,integer,No of flows that has a command in ftp session.,ct_ftp_cmd
+41,ct_srv_src,integer,No. of connections that contain the same service (14) and source address (1) in 100 connections according to the last time (26).,ct_srv_src
+42,ct_srv_dst,integer,No. of connections that contain the same service (14) and destination address (3) in 100 connections according to the last time (26).,ct_srv_dst
+43,ct_dst_ltm,integer,No. of connections of the same destination address (3) in 100 connections according to the last time (26).,ct_dst_ltm
+44,ct_src_ ltm,integer,No. of connections of the same source address (1) in 100 connections according to the last time (26).,ct_src_ltm
+45,ct_src_dport_ltm,integer,No of connections of the same source address (1) and the destination port (4) in 100 connections according to the last time (26).,ct_src_dport_ltm
+46,ct_dst_sport_ltm,integer,No of connections of the same destination address (3) and the source port (2) in 100 connections according to the last time (26).,ct_dst_sport_ltm
+47,ct_dst_src_ltm,integer,No of connections of the same source (1) and the destination (3) address in in 100 connections according to the last time (26).,ct_dst_src_ltm
+48,attack_cat,nominal,"The name of each attack category. In this data set , nine categories e.g. Fuzzers, Analysis, Backdoors, DoS Exploits, Generic, Reconnaissance, Shellcode and Worms",attack_cat
+49,Label,binary,0 for normal and 1 for attack records,label

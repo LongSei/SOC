@@ -1,0 +1,8 @@
+column,original_token,count,interpretation,decimal_value,within_port_range
+sport,0x000c,4,hexadecimal,12.0,True
+sport,0x000b,2,hexadecimal,11.0,True
+sport,-,2,needs_review,,
+dsport,0xcc09,241,hexadecimal,52233.0,True
+dsport,0xc0a8,54,hexadecimal,49320.0,True
+dsport,-,7,needs_review,,
+dsport,0x20205321,2,hexadecimal,538989345.0,False
