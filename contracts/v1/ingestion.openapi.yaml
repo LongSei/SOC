@@ -1,0 +1,337 @@
+openapi: 3.1.0
+info:
+  title: SOC Copilot Event ingestion — development proposal
+  version: 0.1.0
+  description: 'Editor A; B+C review pending. Contract only: backend chưa triển khai. Features profile event.dev.v1
+    chỉ cho mock; không benchmark UNSW.'
+servers:
+- url: http://localhost:8000
+  description: Local đề xuất; thay base URL khi triển khai.
+security:
+- ingestBearer: []
+paths:
+  /api/v1/events:
+    post:
+      operationId: ingestEvent
+      summary: Nhận một Event, idempotency theo (run_id,event_id).
+      description: Xem event-ingestion.md cho parser limits, equality, durable ACK và retry. Auth yêu cầu quyền
+        events:write. 202 không xác nhận ML thành công.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./event.dev.schema.json
+            example:
+              run_id: 7b094c4f-0bc4-422c-9395-e303c26f9630
+              event_id: evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+              schema_version: event.dev.v1
+              replay_timestamp: '2026-10-20T03:00:00.000Z'
+              features:
+                dur: 0.25
+                proto: tcp
+                service: http
+                state: FIN
+                spkts: 12
+                dpkts: 8
+                sbytes: 720
+                dbytes: 960
+      responses:
+        '202':
+          description: Đã lưu bền event và inference job; chưa có ML result.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Receipt'
+                - properties:
+                    status:
+                      const: accepted
+        '200':
+          description: Payload đã nhận trước đó; không tạo job/alert mới.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Receipt'
+                - properties:
+                    status:
+                      const: duplicate
+        '400':
+          description: INVALID_JSON
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - INVALID_JSON
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - UNAUTHORIZED
+                        details:
+                          maxItems: 0
+                    run_id:
+                      type: 'null'
+                    event_id:
+                      type: 'null'
+          headers:
+            WWW-Authenticate:
+              required: true
+              schema:
+                type: string
+              description: Bearer
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - FORBIDDEN
+                        details:
+                          maxItems: 0
+                    run_id:
+                      type: 'null'
+                    event_id:
+                      type: 'null'
+        '409':
+          description: EVENT_CONFLICT
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - EVENT_CONFLICT
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - PAYLOAD_TOO_LARGE
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+        '422':
+          description: UNSUPPORTED_SCHEMA_VERSION, INVALID_EVENT
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - UNSUPPORTED_SCHEMA_VERSION
+                          - INVALID_EVENT
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - RATE_LIMITED
+                        details:
+                          maxItems: 0
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: string
+              description: delta-seconds hoặc HTTP-date; client chờ ít nhất khoảng thời gian này.
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - INTERNAL_ERROR
+                        details:
+                          maxItems: 0
+        '503':
+          description: INGESTION_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/IngestionError'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - INGESTION_UNAVAILABLE
+                        details:
+                          maxItems: 0
+      x-required-permission: events:write
+      x-max-request-bytes: 65536
+      x-implementation-status: not_implemented
+      x-contract-review: pending_B_C
+components:
+  securitySchemes:
+    ingestBearer:
+      type: http
+      scheme: bearer
+  schemas:
+    Receipt:
+      type: object
+      additionalProperties: false
+      required:
+      - request_id
+      - run_id
+      - event_id
+      - status
+      properties:
+        request_id: &id001
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        run_id: *id001
+        event_id: &id002
+          type: string
+          pattern: ^evt_[0-9a-f]{64}$
+        status:
+          enum:
+          - accepted
+          - duplicate
+    IngestionError:
+      type: object
+      additionalProperties: false
+      required:
+      - request_id
+      - run_id
+      - event_id
+      - status
+      - error
+      properties:
+        request_id: *id001
+        run_id:
+          anyOf:
+          - *id001
+          - type: 'null'
+        event_id:
+          anyOf:
+          - *id002
+          - type: 'null'
+        status:
+          const: rejected
+        error:
+          type: object
+          additionalProperties: false
+          required:
+          - code
+          - message
+          - retryable
+          - details
+          properties:
+            code:
+              enum:
+              - INVALID_JSON
+              - UNAUTHORIZED
+              - FORBIDDEN
+              - EVENT_CONFLICT
+              - PAYLOAD_TOO_LARGE
+              - UNSUPPORTED_MEDIA_TYPE
+              - UNSUPPORTED_SCHEMA_VERSION
+              - INVALID_EVENT
+              - RATE_LIMITED
+              - INTERNAL_ERROR
+              - INGESTION_UNAVAILABLE
+            message:
+              type: string
+              minLength: 1
+              maxLength: 256
+            retryable:
+              type: boolean
+            details:
+              type: array
+              maxItems: 20
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - path
+                - code
+                properties:
+                  path:
+                    type: string
+                    maxLength: 256
+                    pattern: ^(|/(?:[^~/]|~[01])*(?:/(?:[^~/]|~[01])*)*)$
+                  code:
+                    enum:
+                    - REQUIRED
+                    - INVALID_TYPE
+                    - INVALID_FORMAT
+                    - OUT_OF_RANGE
+                    - UNKNOWN_FIELD
+          allOf:
+          - if:
+              properties:
+                code:
+                  enum:
+                  - RATE_LIMITED
+                  - INTERNAL_ERROR
+                  - INGESTION_UNAVAILABLE
+            then:
+              properties:
+                retryable:
+                  const: true
+            else:
+              properties:
+                retryable:
+                  const: false

@@ -2,6 +2,12 @@
 
 Mục tiêu dự kiến tuần 4: Contracts v1 và luồng mock chạy được. Hồ sơ đang đề xuất; trạng thái chạy thực tế xem release.yaml, không suy ra hoàn thành từ nội dung tài liệu.
 
+## Khởi động task A ngày 2026-10-20
+
+Task `v0.1.0-A` giữ assignee `A`, trạng thái `in_progress` theo yêu cầu người dùng. Chọn tỷ lệ train/validation/test 80/10/10; nguồn và protocol còn chờ audit/review trong [protocol](../../data/protocols/unsw-nb15-80-10-10.v1.yaml).
+
+[Event/API](../../contracts/v1/event-ingestion.md) có JSON Schema và OpenAPI cho profile phát triển `event.dev.v1`: `POST http://localhost:8000/api/v1/events`. B/C review để viết adapter; chưa có backend, simulator hoặc integration run. Cổng 8000 không ấn định stack. Acceptance và mode của spec giữ nguyên.
+
 ## Hành vi và kiến trúc của mốc
 
 Cumulative scope giữ các năng lực mốc trước. Luồng chung: simulator → ingestion/validation → ML adapter → policy/store → UI; brief worker chạy riêng sau alert. Mốc này dùng ML `mock`, LLM `mock_or_stub`. Stub CI không thay output thật trong demo hoặc benchmark.

@@ -6,6 +6,8 @@
 
 Bàn giao: Manifest nguồn/checksum/split; replay không nhãn; ground truth riêng; simulator gửi HTTP.
 
+Khởi động ngày 2026-10-20: assignee `A` theo yêu cầu người dùng. Xem [protocol 80/10/10](../../../data/protocols/unsw-nb15-80-10-10.v1.yaml), [Event/API](../../../contracts/v1/event-ingestion.md), [handoff](../../../handoffs/v0.1.0/v0.1.0-A-event-contract.md). Nhánh nhận task và chuẩn bị contract/fixtures; CSV audit, split và simulator chưa hoàn thành. B+C review shared Event/API; B review dữ liệu.
+
 ## Phạm vi được sửa
 
 - `data/`

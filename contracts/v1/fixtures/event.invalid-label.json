@@ -1,0 +1,17 @@
+{
+  "run_id": "7b094c4f-0bc4-422c-9395-e303c26f9630",
+  "event_id": "evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "schema_version": "event.dev.v1",
+  "replay_timestamp": "2026-10-20T03:00:00.000Z",
+  "features": {
+    "dur": 0.25,
+    "proto": "tcp",
+    "service": "http",
+    "state": "FIN",
+    "spkts": 12,
+    "dpkts": 8,
+    "sbytes": 720,
+    "dbytes": 960,
+    "label": 1
+  }
+}

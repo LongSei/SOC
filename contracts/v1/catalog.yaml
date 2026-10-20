@@ -1,6 +1,14 @@
 contract_version: "1.0.0"
 status: "proposed_not_executable_schema"
 owner_review_required: true
+development_artifacts:
+  status: "proposed_pending_B_C_review"
+  editor: "A"
+  event_schema: "event.dev.schema.json"
+  event_api: "ingestion.openapi.yaml"
+  event_semantics: "event-ingestion.md"
+  fixture: "fixtures/event.valid.json"
+  rule: "event.dev.v1 chỉ cho tích hợp mock; chưa phải features UNSW đã audit hoặc frozen contracts."
 contracts:
   Event:
     producer: "A"

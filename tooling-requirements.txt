@@ -1,2 +1,3 @@
 # Dependency for the metadata checker. Resolve and lock it in the team's repository.
 PyYAML>=6,<7
+jsonschema>=4.18,<5

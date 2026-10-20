@@ -1,0 +1,33 @@
+protocol_version: "unsw-nb15-80-10-10.v1"
+status: "draft_pending_source_audit_and_B_review"
+owner: "A"
+reviewer: "B"
+dataset: "UNSW-NB15"
+source_reference: "https://research.unsw.edu.au/projects/unsw-nb15-dataset"
+ratio: {train: 0.8, validation: 0.1, test: 0.1}
+ratio_authority: "Thành viên A chọn 8/1/1 ngày 2026-10-20; không tự coi là protocol chung môn học."
+source_files_and_sha256: null
+source_pool: null
+source_rule: "Chốt file/checksums và protocol với B trước split. Không tự trộn official training/testing để ép 80/10/10. Nếu môn học yêu cầu test có sẵn, giữ test và giải quyết khác biệt qua review."
+proposed_algorithm:
+  seed: 42
+  seed_status: "Mặc định kỹ thuật đề xuất, chờ B review."
+  target_stratification: "label"
+  duplicate_group_key: "SHA256 của raw inference feature vector theo allowlist đã audit, không gồm label/attack_cat/ID/metadata."
+  grouping: "Cùng fingerprint phải ở cùng split; báo label conflicts, không âm thầm bỏ dòng."
+  allocation: "Gán cả nhóm với seed cố định để gần 80/10/10 và cân bằng label; chưa có implementation. Lưu thuật toán/library version và row-to-split mapping."
+  rounding: "Group và lớp hiếm có thể gây lệch; báo actual counts/ratios, không tuyên bố tỷ lệ tuyệt đối."
+  rare_slices: "Báo counts theo attack_cat từng split trong evaluator; attack_cat không vào runtime."
+rules:
+  - "Chia trước preprocessing; encoder/imputer/scaler/feature selection chỉ fit trên train."
+  - "Chọn model/config/threshold trên validation; test khóa trước tuning và chỉ đánh giá cuối."
+  - "Ground truth và source mapping ở evaluator, join theo event_id, không expose cho app/ML/LLM."
+  - "Không tự fill missing bằng 0 hoặc tạo IP/time không có trong nguồn."
+  - "Báo đầy đủ dòng thiếu/sai/duplicate/conflict và disposition; không giảm mẫu số để tăng metrics."
+required_split_manifest:
+  - "Nguồn CSV, checksums, source_pool, protocol và allowlist digest"
+  - "Seed, algorithm/library versions, source-row-to-split mapping digest"
+  - "Actual counts/ratios, label/attack_cat distributions"
+  - "Duplicate-group overlap checks, conflicts, missing/rejected records"
+  - "Artifact locations/checksums; không commit dataset lớn"
+execution_status: "not_run_no_dataset_selected"

@@ -6,7 +6,11 @@ decisions:
     owner: "A+B"
     due: "Đầu tuần 4"
     status: "open"
-    value: null
+    value:
+      split_ratio: {train: 0.8, validation: 0.1, test: 0.1}
+      ratio_authority: "Thành viên A chọn 8/1/1 ngày 2026-10-20; chưa phải xác nhận protocol chung của giảng viên."
+      protocol_draft: "data/protocols/unsw-nb15-80-10-10.v1.yaml"
+      remaining: "Nguồn CSV/checksums, audit leakage và xác nhận của B/protocol môn học."
     confirmation_evidence: null
   -
     id: "DEC02"
@@ -14,7 +18,11 @@ decisions:
     owner: "A–D"
     due: "Cuối tuần 4"
     status: "open"
-    value: null
+    value:
+      event_api_draft: "contracts/v1/event-ingestion.md"
+      openapi: "contracts/v1/ingestion.openapi.yaml"
+      shared_file_editor: "A cho PR v0.1/a-event-contract; B+C review Event/API."
+      remaining: "B+C review; stack và bốn contracts còn lại chưa chốt."
     confirmation_evidence: null
   -
     id: "DEC03"
