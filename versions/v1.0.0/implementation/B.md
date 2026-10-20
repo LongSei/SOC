@@ -11,7 +11,7 @@ Bàn giao: Bundle/policy; train/eval instructions; baseline comparison; failure 
 - `ml/`
 - `tests/ml/`
 
-Contract đầu ra liên quan: Prediction v1 và model/policy manifest. Shared contracts cần producer/consumer cùng review. Không sửa implementation component khác để né contract. Nếu cần hỗ trợ ngoài vùng, thống nhất issue trước và ghi người sửa; quyền sở hữu state không đổi.
+Contract đầu ra liên quan: Prediction v1 và model/policy manifest. Shared contracts cần producer/consumer cùng review. Không sửa implementation component khác để né contract. Nếu cần hỗ trợ ngoài vùng, thống nhất task trước và ghi người sửa; quyền sở hữu state không đổi.
 
 ## Đầu vào và cách tránh đợi
 
@@ -43,4 +43,4 @@ Nếu task chạm contract: producer và mọi consumer chịu tác động ki�
 
 ## Task được theo dõi
 
-Task ID: `v1.0.0-B`. Input/output, dependencies, ownership và acceptance IDs có trong `tasks.yaml`. Gán tên thực tế trước khi chuyển sang in_progress; target là dự kiến. Mọi status thực tế ghi ở task manifest/issue, kết quả nghiệm thu chỉ ghi tại release.yaml.
+Task ID: `v1.0.0-B`. Input/output, dependencies, ownership và acceptance IDs có trong `tasks.yaml`. Gán tên thực tế trước khi chuyển sang in_progress; target là dự kiến. Mọi status thực tế ghi ở task manifest/PR, kết quả nghiệm thu chỉ ghi tại release.yaml.

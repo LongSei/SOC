@@ -1,0 +1,20 @@
+# Credentials and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Runtime and generated data
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+/data/raw/
+/data/processed/
+/data/replay/
+/artifacts/
+/runs/
+/logs/
+*.log
+# Source manifests, small development fixtures and evidence reports are tracked deliberately.

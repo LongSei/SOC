@@ -12,7 +12,7 @@ Mục tiêu là prototype end-to-end trên UNSW-NB15, không cần SOC hoặc ch
 
 ## Việc đầu tiên
 
-Gán tên A–D và reviewer; kiểm tra protocol/playbook đã nhận; chọn stack. Cả nhóm chốt contract types/errors, chuẩn bị valid/invalid fixtures trước khi ghép. Mỗi editor làm phần mình bằng mock để không chờ model/LLM hoàn tất. Mở Issues theo docs/WEEK4_BACKLOG.md; một người nhận mỗi task, một reviewer độc lập.
+Gán tên A–D và reviewer; kiểm tra protocol/playbook đã nhận; chọn stack. Cả nhóm chốt contract types/errors, chuẩn bị valid/invalid fixtures trước khi ghép. Mỗi editor làm phần mình bằng mock để không chờ model/LLM hoàn tất. Nhận task trong implementation/tasks.yaml và dùng docs/WEEK4_BACKLOG.md để chia nhỏ; không cần mở Issues. Một người nhận mỗi task, một reviewer độc lập. Đọc AGENTS.md trước khi giao agent triển khai.
 
 ## Môi trường và lệnh chạy
 
@@ -21,3 +21,7 @@ Chưa có application code hoặc stack đã chốt trong bộ hồ sơ này. Kh
 ## Luồng bàn giao
 
 Schema + fixture → adapter/unit test → PR + consumer test → review → integration smoke → evidence. Cuối tuần demo luồng mock; chưa đạt ghi rõ lỗi và người xử lý, không gắn tag release đạt.
+
+## Branch và bàn giao
+
+Dùng branch ngắn theo version/task, push lên branch riêng và bàn giao PR có task ID. Agent không tự push main hoặc merge. Khi chờ review giữ in_progress; done chỉ sau merge và đủ acceptance. Handoff riêng tại handoffs/<version>/<task-id>-<slug>.md; quy trình chi tiết trong AGENTS.md và CONTRIBUTING.md.
