@@ -6,7 +6,7 @@
   ],
   "status": "executed_ready_for_B_review",
   "git_base_commit": "f310ae6dfe34388dfd9dcb1336bc63d70a1b77a3",
-  "code_commit_sha": null,
+  "code_commit_sha": "5b93088fe78f35bb9f630eeff8cd2ff9f1290324",
   "source_notebook": {
     "path": "data/notebooks/01_unsw_data_audit.ipynb",
     "sha256": "1c0b7b67e2392576fffbe62accb2529e45f6a64161e42546b94d5f9e00bdd4e3"
@@ -39,5 +39,6 @@
     "expected_reviewer": "B",
     "status": "not_reviewed"
   },
-  "verified_at_utc": "2026-10-20T16:43:04.017049+00:00"
+  "verified_at_utc": "2026-10-20T16:43:04.017049+00:00",
+  "git_note": "Source notebook and reports are recorded at code_commit_sha; later changes only link provenance and refresh checksums."
 }

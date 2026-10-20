@@ -1,8 +1,8 @@
 {
   "task_id": "v0.1.0-A",
   "verified_at_utc": "2026-10-20T16:44:11.229639+00:00",
-  "code_commit_sha": null,
-  "code_note": "Current uncommitted files, identified by SHA256 below.",
+  "code_commit_sha": "5b93088fe78f35bb9f630eeff8cd2ff9f1290324",
+  "code_note": "Checks identify the source files stored at code_commit_sha by SHA256; subsequent provenance-only changes do not change audited code.",
   "checked_code_sha256": {
     "scripts/validate_specs.py": "f58bbf405f3733523e92b8d6e8d022d3844c4113be539d73a499ee1deb01bb5c",
     "scripts/test_validate_specs.py": "c3ac913ef118c47b6990231c66ad1eba1252af065fd572e1bc73342a07024f40",
