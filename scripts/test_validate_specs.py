@@ -73,4 +73,35 @@ class ValidationTests(unittest.TestCase):
     def test_fake_schema_status(self):self.release_first();self.data['contracts/v1/catalog.yaml']['schemas']={};self.assertTrue(self.errors())
     def test_incomplete_active_task(self):self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['status']='in_progress';self.assertTrue(self.errors())
 
+    def test_existing_handoff_path(self):
+        path=self.root/'handoffs/v0.1.0/v0.1.0-A-data-audit.md'
+        path.parent.mkdir(parents=True);path.write_text('Synthetic handoff; not runtime evidence.')
+        self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=[str(path.relative_to(self.root))]
+        self.assertEqual(self.errors(),[])
+
+    def test_handoff_paths_must_be_list(self):
+        self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']='handoff.md'
+        self.assertTrue(self.errors())
+
+    def test_missing_handoff_path(self):
+        self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=['handoffs/missing.md']
+        self.assertTrue(self.errors())
+
+    def test_handoff_path_rejects_absolute_and_traversal(self):
+        for relative in (str(self.root/'README.md'),'../escape.md'):
+            with self.subTest(path=relative):
+                self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=[relative]
+                self.assertTrue(self.errors())
+
+    def test_duplicate_handoff_paths(self):
+        path=self.root/'handoff.md';path.write_text('Synthetic handoff.')
+        self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=['handoff.md','handoff.md']
+        self.assertTrue(self.errors())
+
+    def test_invalid_handoff_path_type(self):
+        for relative in (None,{},''):
+            with self.subTest(path=relative):
+                self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=[relative]
+                self.assertTrue(self.errors())
+
 if __name__=='__main__':unittest.main(verbosity=2)
