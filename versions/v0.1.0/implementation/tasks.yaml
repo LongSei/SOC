@@ -22,8 +22,8 @@ tasks:
     integration_dependencies: []
     acceptance_ids:
       - "v0.1.0-A"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "A"
     target: "Cuối tuần 4; contract fixture cần trước phần integration."
     handoff_record:
       - "commit_sha"
