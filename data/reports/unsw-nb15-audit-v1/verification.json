@@ -2,11 +2,11 @@
   "task_id": "v0.1.0-A",
   "verified_at_utc": "2026-10-20T16:44:11.229639+00:00",
   "code_commit_sha": "5b93088fe78f35bb9f630eeff8cd2ff9f1290324",
-  "code_note": "Checks identify the source files stored at code_commit_sha by SHA256; subsequent provenance-only changes do not change audited code.",
+  "code_note": "code_commit_sha identifies audited cell sources and scripts. checked_code_sha256 identifies current files, including the notebook with retained outputs; cell sources match the audited commit.",
   "checked_code_sha256": {
     "scripts/validate_specs.py": "f58bbf405f3733523e92b8d6e8d022d3844c4113be539d73a499ee1deb01bb5c",
     "scripts/test_validate_specs.py": "c3ac913ef118c47b6990231c66ad1eba1252af065fd572e1bc73342a07024f40",
-    "data/notebooks/01_unsw_data_audit.ipynb": "1c0b7b67e2392576fffbe62accb2529e45f6a64161e42546b94d5f9e00bdd4e3"
+    "data/notebooks/01_unsw_data_audit.ipynb": "fb8068f1741cce94d7abab4169925dd9f0bcae4afbea944f892b97b7f92088ac"
   },
   "checks": [
     {
