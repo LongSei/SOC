@@ -1,0 +1,446 @@
+"""Repository for SOC Copilot application state.
+
+Enforces:
+- Idempotency key (run_id, event_id): duplicate payload is ignored gracefully, differing payload raises conflict.
+- Sorting invariant: Priority (Critical > High > Medium > Low > Unscored), then Score DESC, then Event ID ASC.
+- Full audit and traceability records.
+"""
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from typing import Any, Dict, List, Optional, Tuple
+
+from app.backend.core.database import db_transaction
+from app.backend.models.contracts import (
+    ActionType,
+    AlertOutput,
+    BriefJob,
+    BriefResultInput,
+    BriefStatus,
+    CaseStatus,
+    EventInput,
+    PredictionResult,
+    PriorityLevel,
+)
+
+
+class ConflictError(Exception):
+    """Raised when an event ID exists with a conflicting payload."""
+    pass
+
+
+class SOCRepository:
+    def __init__(self, db_path: Optional[str] = None):
+        self.db_path = db_path
+
+    # ====================================================
+    # EVENTS & IDEMPOTENCY
+    # ====================================================
+    def save_event(self, event: EventInput) -> Tuple[bool, str]:
+        """Save an incoming event.
+
+        Returns (is_new, status):
+        - (True, "created") if newly inserted.
+        - (False, "duplicate") if identical payload already exists (idempotent).
+        Raises ConflictError if (run_id, event_id) exists with different features.
+        """
+        now_ms = int(time.time() * 1000)
+        features_json = json.dumps(event.features, sort_keys=True)
+
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT features_json FROM events WHERE run_id = ? AND event_id = ?",
+                (event.run_id, event.event_id),
+            ).fetchone()
+
+            if row:
+                existing_features = row["features_json"]
+                if existing_features == features_json:
+                    return False, "duplicate"
+                raise ConflictError(
+                    f"Conflict: Event ({event.run_id}, {event.event_id}) already exists with different payload."
+                )
+
+            conn.execute(
+                """
+                INSERT INTO events (run_id, event_id, schema_version, replay_timestamp, features_json, created_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    event.run_id,
+                    event.event_id,
+                    event.schema_version,
+                    event.replay_timestamp,
+                    features_json,
+                    now_ms,
+                ),
+            )
+            return True, "created"
+
+    def get_event(self, run_id: str, event_id: str) -> Optional[Dict[str, Any]]:
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT * FROM events WHERE run_id = ? AND event_id = ?",
+                (run_id, event_id),
+            ).fetchone()
+            if not row:
+                return None
+            return {
+                "run_id": row["run_id"],
+                "event_id": row["event_id"],
+                "schema_version": row["schema_version"],
+                "replay_timestamp": row["replay_timestamp"],
+                "features": json.loads(row["features_json"]),
+                "created_at_ms": row["created_at_ms"],
+            }
+
+    # ====================================================
+    # PREDICTIONS
+    # ====================================================
+    def save_prediction(self, pred: PredictionResult) -> None:
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO predictions 
+                (run_id, event_id, status, binary_prediction, score, score_type, model_version, preprocessing_version, feature_schema_version, error_code, created_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    pred.run_id,
+                    pred.event_id,
+                    pred.status,
+                    pred.binary_prediction,
+                    pred.score,
+                    pred.score_type,
+                    pred.model_version,
+                    pred.preprocessing_version,
+                    pred.feature_schema_version,
+                    pred.error_code,
+                    now_ms,
+                ),
+            )
+
+    # ====================================================
+    # ALERTS
+    # ====================================================
+    def save_alert(
+        self,
+        alert_id: str,
+        run_id: str,
+        event_id: str,
+        priority: PriorityLevel,
+        score: Optional[float],
+        policy_version: str,
+        case_status: CaseStatus = CaseStatus.OPEN,
+        brief_status: BriefStatus = BriefStatus.NOT_REQUESTED,
+    ) -> AlertOutput:
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO alerts 
+                (alert_id, run_id, event_id, priority, score, policy_version, case_status, brief_status, created_at_ms, updated_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    alert_id,
+                    run_id,
+                    event_id,
+                    priority.value,
+                    score,
+                    policy_version,
+                    case_status.value,
+                    brief_status.value,
+                    now_ms,
+                    now_ms,
+                ),
+            )
+        return self.get_alert(alert_id)  # type: ignore
+
+    def get_alert(self, alert_id: str) -> Optional[AlertOutput]:
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute(
+                """
+                SELECT a.*, e.features_json 
+                FROM alerts a
+                LEFT JOIN events e ON a.run_id = e.run_id AND a.event_id = e.event_id
+                WHERE a.alert_id = ?
+                """,
+                (alert_id,),
+            ).fetchone()
+            if not row:
+                return None
+            features = json.loads(row["features_json"]) if row["features_json"] else None
+            return AlertOutput(
+                alert_id=row["alert_id"],
+                run_id=row["run_id"],
+                event_id=row["event_id"],
+                priority=PriorityLevel(row["priority"]),
+                score=row["score"],
+                policy_version=row["policy_version"],
+                case_status=CaseStatus(row["case_status"]),
+                brief_status=BriefStatus(row["brief_status"]),
+                created_at_ms=row["created_at_ms"],
+                updated_at_ms=row["updated_at_ms"],
+                flow_features=features,
+            )
+
+    def get_alert_by_event(self, run_id: str, event_id: str) -> Optional[AlertOutput]:
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT alert_id FROM alerts WHERE run_id = ? AND event_id = ?",
+                (run_id, event_id),
+            ).fetchone()
+            if not row:
+                return None
+            return self.get_alert(row["alert_id"])
+
+    def list_alerts(
+        self,
+        priority: Optional[str] = None,
+        case_status: Optional[str] = None,
+        brief_status: Optional[str] = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> List[AlertOutput]:
+        """List alerts according to policy invariant:
+
+        Order: Priority (Critical > High > Medium > Low > Unscored), then Score DESC, then Event ID ASC.
+        """
+        priority_order = """
+        CASE a.priority
+            WHEN 'Critical' THEN 1
+            WHEN 'High' THEN 2
+            WHEN 'Medium' THEN 3
+            WHEN 'Low' THEN 4
+            WHEN 'Unscored' THEN 5
+            ELSE 6
+        END ASC
+        """
+        clauses = []
+        params: List[Any] = []
+
+        if priority:
+            clauses.append("a.priority = ?")
+            params.append(priority)
+        if case_status:
+            clauses.append("a.case_status = ?")
+            params.append(case_status)
+        if brief_status:
+            clauses.append("a.brief_status = ?")
+            params.append(brief_status)
+
+        where_clause = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        query = f"""
+        SELECT a.*, e.features_json 
+        FROM alerts a
+        LEFT JOIN events e ON a.run_id = e.run_id AND a.event_id = e.event_id
+        {where_clause}
+        ORDER BY {priority_order}, a.score DESC, a.event_id ASC
+        LIMIT ? OFFSET ?
+        """
+        params.extend([min(limit, 500), offset])
+
+        with db_transaction(self.db_path) as conn:
+            rows = conn.execute(query, params).fetchall()
+            items = []
+            for r in rows:
+                features = json.loads(r["features_json"]) if r["features_json"] else None
+                items.append(
+                    AlertOutput(
+                        alert_id=r["alert_id"],
+                        run_id=r["run_id"],
+                        event_id=r["event_id"],
+                        priority=PriorityLevel(r["priority"]),
+                        score=r["score"],
+                        policy_version=r["policy_version"],
+                        case_status=CaseStatus(r["case_status"]),
+                        brief_status=BriefStatus(r["brief_status"]),
+                        created_at_ms=r["created_at_ms"],
+                        updated_at_ms=r["updated_at_ms"],
+                        flow_features=features,
+                    )
+                )
+            return items
+
+    def update_alert_case_status(self, alert_id: str, new_status: CaseStatus) -> bool:
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            res = conn.execute(
+                "UPDATE alerts SET case_status = ?, updated_at_ms = ? WHERE alert_id = ?",
+                (new_status.value, now_ms, alert_id),
+            )
+            return res.rowcount > 0
+
+    def update_alert_brief_status(self, alert_id: str, new_status: BriefStatus) -> bool:
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            res = conn.execute(
+                "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE alert_id = ?",
+                (new_status.value, now_ms, alert_id),
+            )
+            return res.rowcount > 0
+
+    # ====================================================
+    # BRIEF JOBS & RESULTS (Component D Integration)
+    # ====================================================
+    def save_brief_job(self, job: BriefJob) -> None:
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO brief_jobs
+                (job_id, alert_id, run_id, event_id, allowed_evidence_json, prediction_json, priority, created_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    job.job_id,
+                    job.alert_id,
+                    job.run_id,
+                    job.event_id,
+                    json.dumps(job.allowed_evidence),
+                    json.dumps(job.prediction),
+                    job.priority,
+                    now_ms,
+                ),
+            )
+            # Update brief_status to pending
+            conn.execute(
+                "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE alert_id = ?",
+                (BriefStatus.PENDING.value, now_ms, job.alert_id),
+            )
+
+    def save_brief_result(self, res: BriefResultInput) -> None:
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO brief_results
+                (job_id, alert_id, run_id, event_id, status, schema_version, summary, checklist_json, uncertainty, source_references_json, error_code, model_version, prompt_version, corpus_version, index_version, created_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    res.job_id,
+                    res.alert_id,
+                    res.run_id,
+                    res.event_id,
+                    res.status,
+                    res.schema_version,
+                    res.summary,
+                    json.dumps(res.checklist),
+                    res.uncertainty,
+                    json.dumps(res.source_references),
+                    res.error_code,
+                    res.model_version,
+                    res.prompt_version,
+                    res.corpus_version,
+                    res.index_version,
+                    now_ms,
+                ),
+            )
+            new_status = BriefStatus.READY if res.status == "success" else BriefStatus.FAILED
+            conn.execute(
+                "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE alert_id = ?",
+                (new_status.value, now_ms, res.alert_id),
+            )
+
+    def get_brief_for_alert(self, alert_id: str) -> Optional[Dict[str, Any]]:
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT * FROM brief_results WHERE alert_id = ? ORDER BY created_at_ms DESC LIMIT 1",
+                (alert_id,),
+            ).fetchone()
+            if not row:
+                return None
+            return {
+                "job_id": row["job_id"],
+                "alert_id": row["alert_id"],
+                "run_id": row["run_id"],
+                "event_id": row["event_id"],
+                "status": row["status"],
+                "schema_version": row["schema_version"],
+                "summary": row["summary"],
+                "checklist": json.loads(row["checklist_json"]),
+                "uncertainty": row["uncertainty"],
+                "source_references": json.loads(row["source_references_json"]),
+                "error_code": row["error_code"],
+                "model_version": row["model_version"],
+                "prompt_version": row["prompt_version"],
+                "corpus_version": row["corpus_version"],
+                "index_version": row["index_version"],
+                "created_at_ms": row["created_at_ms"],
+            }
+
+    # ====================================================
+    # ANALYST ACTIONS & AUDIT LOGS (FR-06, FR-08, FR-10)
+    # ====================================================
+    def record_action(
+        self,
+        alert_id: str,
+        action_type: ActionType,
+        user_id: str,
+        reason: Optional[str] = None,
+    ) -> str:
+        now_ms = int(time.time() * 1000)
+        action_id = f"act-{uuid.uuid4().hex[:12]}"
+        with db_transaction(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT INTO analyst_actions (action_id, alert_id, action_type, reason, user_id, created_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (action_id, alert_id, action_type.value, reason or "", user_id, now_ms),
+            )
+        self.record_audit(
+            event_type="ANALYST_ACTION",
+            entity_id=alert_id,
+            user_id=user_id,
+            details={"action_id": action_id, "action_type": action_type.value, "reason": reason},
+        )
+        return action_id
+
+    def record_audit(
+        self,
+        event_type: str,
+        entity_id: str,
+        user_id: str,
+        details: Dict[str, Any],
+    ) -> str:
+        now_ms = int(time.time() * 1000)
+        log_id = f"aud-{uuid.uuid4().hex[:12]}"
+        with db_transaction(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT INTO audit_logs (log_id, event_type, entity_id, user_id, details_json, created_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (log_id, event_type, entity_id, user_id, json.dumps(details), now_ms),
+            )
+        return log_id
+
+    def list_audit_logs(self, entity_id: Optional[str] = None, limit: int = 100) -> List[Dict[str, Any]]:
+        with db_transaction(self.db_path) as conn:
+            if entity_id:
+                rows = conn.execute(
+                    "SELECT * FROM audit_logs WHERE entity_id = ? ORDER BY created_at_ms DESC LIMIT ?",
+                    (entity_id, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM audit_logs ORDER BY created_at_ms DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+            return [
+                {
+                    "log_id": r["log_id"],
+                    "event_type": r["event_type"],
+                    "entity_id": r["entity_id"],
+                    "user_id": r["user_id"],
+                    "details": json.loads(r["details_json"]),
+                    "created_at_ms": r["created_at_ms"],
+                }
+                for r in rows
+            ]
