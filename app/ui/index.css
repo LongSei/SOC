@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-feature-settings: 'cv01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Surfaces (60% Base) */
+  --page: #f1f4f9;
+  --bg: #fbfcfe;
+  --surface: #fbfcfe;
+  --surface-2: #f5f8fc;
+
+  /* Borders */
+  --border: #d5deea;
+  --border-strong: #c5d1e1;
+
+  /* Header strips (30% Tier) */
+  --structure: #e8eff9;
+  --structure-2: #dce6f5;
+  --structure-border: #d5deea;
+  --structure-text: #22304a;
+
+  /* Frame (30% Tier) */
+  --frame: #e4ebf5;
+  --frame-hover: #d9e3f2;
+  --frame-border: #d0dae8;
+  --frame-active: #d4e1f5;
+
+  /* Typography / Text Ink */
+  --text: #162033;
+  --muted: #4f5b70;
+  --faint: #56617a;
+
+  /* Accent (10% Tier - OtelTrace Cobalt) */
+  --accent: #1e56d8;
+  --accent-soft: #dbe7fd;
+
+  /* Semantic Status Colors (AA contrast >= 4.5:1) */
+  --good: #14733a;
+  --good-bg: #f0fdf4;
+  --good-bd: #bbf7d0;
+
+  --bad: #b91c1c;
+  --bad-bg: #fef2f2;
+  --bad-bd: #fecaca;
+
+  --warn: #9e4b08;
+  --warn-bg: #fffbeb;
+  --warn-bd: #fde68a;
+
+  --info: #1e56d8;
+  --info-bg: #eff6ff;
+  --info-bd: #bfdbfe;
+
+  --flat: #5b6678;
+  --flat-bg: #edf1f7;
+  --flat-bd: #d5deea;
+
+  /* Controls & Chips */
+  --chip-bg: #edf2f9;
+  --chip-bd: #d5deea;
+  --chip-text: #22304a;
+  --btn-bg: #ffffff;
+
+  /* Shadows */
+  --shadow: 0 1px 3px 0 rgba(22, 32, 51, 0.06), 0 1px 2px -1px rgba(22, 32, 51, 0.06);
+  --shadow-pop: 0 10px 15px -3px rgba(22, 32, 51, 0.12), 0 4px 6px -4px rgba(22, 32, 51, 0.1);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--page);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+/* Custom scrollbars matching OtelTrace */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
