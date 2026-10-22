@@ -1,10 +1,10 @@
 # Report Final và nguồn yêu cầu
 
-Report Final đầy đủ ([PDF](SOC_Copilot_Final_Report.pdf) · [Word](SOC_Copilot_Final_Report.docx)) là bản report 50 trang, gồm đặc tả, 7 sơ đồ, metrics/rubric và kế hoạch tuần 4–10. Bản này được sao chép nguyên nội dung từ Team Spec mới nhất để nhóm có file mang tên Final dễ nhận diện.
+Report Final đầy đủ ([PDF](SOC_Copilot_Final_Report.pdf) · [Word](SOC_Copilot_Final_Report.docx)) là bản report 51 trang, gồm đặc tả, 8 sơ đồ, metrics/rubric và kế hoạch tuần 4–10. Report và Team Spec được cập nhật đồng thời để giữ cùng nội dung. Bốn workflow A–D có màu và điểm bàn giao rõ ràng; nguồn SVG/PNG nằm trong [thư mục sơ đồ](../diagrams/README.md).
 
 “Final” là tên bản tài liệu để tham chiếu, không xác nhận sản phẩm đã triển khai hoặc vượt qua nghiệm thu. Kế hoạch và các quyết định chưa chốt trong tài liệu vẫn giữ nguyên trạng thái.
 
-PDF được xuất từ cùng nội dung Word và có 50 trang A4. Dùng PDF để đọc trực tiếp, Word để chỉnh sửa. Khi thay đổi report, xuất lại PDF trong cùng PR để hai định dạng nhất quán.
+PDF được xuất từ cùng nội dung Word và có 51 trang A4. Dùng PDF để đọc trực tiếp, Word để chỉnh sửa. Khi thay đổi report, xuất lại PDF trong cùng PR để hai định dạng nhất quán.
 
 ## Các tài liệu liên quan
 
