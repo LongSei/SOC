@@ -6,6 +6,8 @@ Prototype hỗ trợ phát hiện và ưu tiên network-flow events, tạo Incid
 
 ## Bắt đầu
 
+- [Report Final đầy đủ](docs/reference/SOC_Copilot_Final_Report.docx)
+
 - [Hướng dẫn bắt đầu](docs/START_HERE.md)
 - [Kiến trúc và chia component](docs/architecture.md)
 - [Spec tuần 4](versions/v0.1.0/spec.yaml)
