@@ -1,0 +1,54 @@
+export type PriorityLevel = "Critical" | "High" | "Medium" | "Low" | "Unscored";
+
+export type CaseStatus =
+  | "open"
+  | "acknowledged"
+  | "investigating"
+  | "false_positive"
+  | "escalated"
+  | "closed";
+
+export type BriefStatus = "not_requested" | "pending" | "ready" | "failed";
+
+export interface Alert {
+  alert_id: string;
+  run_id: string;
+  event_id: string;
+  priority: PriorityLevel;
+  score: number | null;
+  policy_version: string;
+  case_status: CaseStatus;
+  brief_status: BriefStatus;
+  created_at_ms: number;
+  updated_at_ms: number;
+  flow_features?: Record<string, any>;
+}
+
+export interface BriefResult {
+  job_id: string;
+  alert_id: string;
+  run_id: string;
+  event_id: string;
+  status: "success" | "failure";
+  schema_version: string;
+  summary: string;
+  checklist: string[];
+  uncertainty?: string;
+  source_references: string[];
+  error_code?: string;
+  model_version?: string;
+  prompt_version?: string;
+  corpus_version?: string;
+  index_version?: string;
+  created_at_ms: number;
+}
+
+export interface SystemHealth {
+  status: string;
+  service: string;
+  version: string;
+  database: string;
+  model_version: string;
+  policy_version: string;
+  timestamp_ms: number;
+}

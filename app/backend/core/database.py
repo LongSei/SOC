@@ -1,0 +1,112 @@
+"""Database connection and transaction context for SOC Copilot (Component C).
+
+Designed following the OtelTrace db_context pattern:
+- Transactional context manager (db_transaction) yielding an active database connection
+- Automatic WAL mode, busy timeout, and foreign key enforcement for SQLite
+- Clean row-mapping compatible with standard dictionary / tuple access
+- Prepared for Supabase / PostgreSQL migration via standardized schema queries
+"""
+from __future__ import annotations
+
+import logging
+import sqlite3
+import threading
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterator, Optional, Sequence
+
+from app.backend.core.config import settings
+
+log = logging.getLogger("soc-copilot-db")
+
+_thread_local = threading.local()
+_global_memory_conn: Optional[sqlite3.Connection] = None
+_conn_lock = threading.Lock()
+
+
+def get_sqlite_path(custom_url: Optional[str] = None) -> str:
+    url = custom_url or settings.database_url
+    if url.startswith("sqlite:///"):
+        path = url.replace("sqlite:///", "")
+        if path == ":memory:":
+            return ":memory:"
+        p = Path(path).resolve()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return str(p)
+    return ":memory:"
+
+
+def create_connection(db_path: Optional[str] = None) -> sqlite3.Connection:
+    target = db_path or get_sqlite_path()
+    conn = sqlite3.connect(
+        target,
+        timeout=10.0,
+        check_same_thread=False,
+    )
+    conn.row_factory = sqlite3.Row
+    # Enforce SQLite performance & integrity standards
+    if target != ":memory:":
+        conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
+    return conn
+
+
+def reset_memory_db() -> None:
+    """Reset in-memory database between test cases."""
+    global _global_memory_conn
+    with _conn_lock:
+        if _global_memory_conn is not None:
+            try:
+                _global_memory_conn.close()
+            except Exception:
+                pass
+            _global_memory_conn = None
+
+
+def get_connection(db_path: Optional[str] = None) -> sqlite3.Connection:
+    global _global_memory_conn
+    target = db_path or get_sqlite_path()
+    
+    # In-memory connections are shared across worker threads for test runs
+    if target == ":memory:":
+        with _conn_lock:
+            if _global_memory_conn is None:
+                _global_memory_conn = create_connection(":memory:")
+            return _global_memory_conn
+
+    conns = getattr(_thread_local, "connections", None)
+    if conns is None:
+        conns = {}
+        _thread_local.connections = conns
+
+    conn = conns.get(target)
+    if conn is None:
+        conn = create_connection(target)
+        conns[target] = conn
+    return conn
+
+
+@contextmanager
+def db_transaction(db_path: Optional[str] = None) -> Iterator[sqlite3.Connection]:
+    """Execute a block within an atomic transaction.
+
+    Commits upon normal completion; rolls back on exception.
+    """
+    conn = get_connection(db_path)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+
+
+def init_db(db_path: Optional[str] = None) -> None:
+    """Initialize database tables and indexes."""
+    from app.backend.repositories.schema import DDL_STATEMENTS
+
+    with db_transaction(db_path) as conn:
+        for ddl in DDL_STATEMENTS:
+            conn.execute(ddl)
+    log.info("SOC Copilot database initialized successfully.")
