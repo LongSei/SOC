@@ -1,0 +1,63 @@
+import React from "react";
+import { ShieldAlert, RefreshCw, Send, CheckCircle2, AlertTriangle } from "lucide-react";
+import type { SystemHealth } from "../types";
+
+interface HeaderProps {
+  health: SystemHealth | null;
+  onRefresh: () => void;
+  onSimulate: () => void;
+  isSimulating: boolean;
+}
+
+export const Header: React.FC<HeaderProps> = ({ health, onRefresh, onSimulate, isSimulating }) => {
+  return (
+    <header className="border-b border-line bg-surface px-5 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow-subtle">
+      <div className="flex items-center gap-3">
+        <div className="flex items-center justify-center w-8 h-8 rounded-inner bg-accent-soft text-accent border border-accent/30 font-bold">
+          <ShieldAlert className="w-5 h-5" />
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-base font-bold text-ink tracking-tight">SOC Copilot</h1>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-ctl bg-structure text-structure-ink border border-line uppercase font-semibold">
+              Component C • v0.1.0
+            </span>
+          </div>
+          <p className="text-[11.5px] text-muted font-normal">Intelligent Network Intrusion Detection & Incident Triage — UNSW-NB15</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        {health ? (
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-ctl bg-good-bg border border-good-bd text-good text-xs font-mono">
+            <CheckCircle2 className="w-3.5 h-3.5 text-good" />
+            <span>Backend: Healthy ({health.policy_version})</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-ctl bg-bad-bg border border-bad-bd text-bad text-xs font-mono">
+            <AlertTriangle className="w-3.5 h-3.5 text-bad" />
+            <span>Connecting...</span>
+          </div>
+        )}
+
+        <button
+          onClick={onSimulate}
+          disabled={isSimulating}
+          className="flex items-center gap-1.5 h-8 px-3 rounded-ctl border border-line bg-surface hover:bg-structure text-ink text-xs font-medium transition disabled:opacity-50 shadow-sm"
+          title="Gửi sự kiện mô phỏng từ traffic simulator để kiểm tra"
+        >
+          <Send className={`w-3.5 h-3.5 text-accent ${isSimulating ? "animate-pulse" : ""}`} />
+          <span>Gửi Test Event</span>
+        </button>
+
+        <button
+          onClick={onRefresh}
+          className="flex items-center gap-1.5 h-8 px-3 rounded-ctl bg-accent text-white hover:opacity-95 text-xs font-semibold shadow-sm transition"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Làm mới</span>
+        </button>
+      </div>
+    </header>
+  );
+};
