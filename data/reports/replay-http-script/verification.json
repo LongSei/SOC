@@ -1,0 +1,63 @@
+{
+  "task_id": "v0.1.0-A",
+  "verified_at_utc": "2026-10-26T13:47:22.664053+00:00",
+  "base_commit": "bd992b3eb6e93f4b1b31a899295856e3d43d2909",
+  "working_tree_sources": {
+    "simulator/test_http.sh": "c98be2ac5405bc823b4ddfa9dd2b8a5539af81c06135e92d07b75edbc17ab119",
+    "tests/simulator/c_http_smoke.py": "cfbc35f83ed9cebff2404c8283daf7dbba756d14b22a8502a9c12b119ab99637"
+  },
+  "commands": [
+    {
+      "command": "bash -n simulator/test_http.sh",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONOPTIMIZE=1 PYTHON=/Users/longsei1208/miniconda3/bin/python bash simulator/test_http.sh <output_dir> origin/main",
+      "exit_code": 0,
+      "unit_tests_passed": 19
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "tests_passed": 26
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0
+    }
+  ],
+  "integration": {
+    "status": "pass",
+    "c_commit": "4820bd93fc05609c017c809d868d33c8b9f447fe",
+    "source_ref": "origin/main",
+    "isolated_server": true,
+    "user_server_modified": false,
+    "sent_logical_events": 50,
+    "first_http_accepted": 50,
+    "first_alert_returned": 50,
+    "duplicate_http_accepted": 50,
+    "same_alert_ids_on_repeat": true,
+    "stored_alert_count_after_repeat": 50,
+    "missing_event_ids": [],
+    "unexpected_event_ids": [],
+    "duplicate_event_ids": [],
+    "all_feature_values_match_replay": true,
+    "brief_ready_with_matching_ids": 50,
+    "conflicting_payload_status": 409,
+    "label_injection_status": 422,
+    "limits": [
+      "C ML/brief are mock; no detection or LLM quality evaluated",
+      "C policy, 43-feature validation and synchronous brief gaps are not fixed by this transport smoke",
+      "Developer replay has fixed virtual timestamps; actual HTTP times logged separately"
+    ]
+  },
+  "ui_automated": false,
+  "peer_review": "not_performed",
+  "milestone_accepted": false,
+  "note": "Final script was tested on the working tree identified by source hashes. Runtime logs stay in outputs/http-script-check-20261026-final. Current C mock expects one alert and synchronous mock brief per flow; this is not full policy or detection acceptance.",
+  "assertions_enabled_with_optimized_parent_environment": true,
+  "overwrite_existing_output": {
+    "exit_code": 2,
+    "existing_output_preserved": true
+  }
+}

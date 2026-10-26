@@ -1,5 +1,7 @@
 """Chạy replay qua HTTP tới snapshot C riêng, không chạm server/DB của người dùng."""
 import argparse
+from collections import Counter
+from copy import deepcopy
 import io
 import json
 import os
@@ -58,7 +60,7 @@ def smoke(repo, replay, output, source_ref="origin/main"):
                 expected = {e["event_id"]: e["alert_id"] for e in first["events"]}
                 assert expected == {e["event_id"]: e["alert_id"] for e in second["events"]}
                 events, _, _ = load_replay(replay)
-                event = events[0]; event["run_id"] = run_id
+                event = deepcopy(events[0]); event["run_id"] = run_id
                 def post_status(value):
                     request = urllib.request.Request(base + "/api/v1/events", data=canonical_bytes(value),
                                                      headers={"Content-Type": "application/json", "X-API-Key": key})
@@ -74,12 +76,33 @@ def smoke(repo, replay, output, source_ref="origin/main"):
                 with urllib.request.urlopen(base + "/api/v1/alerts?limit=500", timeout=5) as response:
                     alerts = json.load(response)
                 assert len(alerts) == len(events)
+                expected_keys = {(run_id, e["event_id"]) for e in events}
+                stored_keys = Counter((a["run_id"], a["event_id"]) for a in alerts)
+                missing = sorted(expected_keys - stored_keys.keys())
+                unexpected = sorted(stored_keys.keys() - expected_keys)
+                duplicates = sorted(k for k, count in stored_keys.items() if count > 1)
+                assert not missing and not unexpected and not duplicates
+                assert expected == {a["event_id"]: a["alert_id"] for a in alerts}
+                source_features = {e["event_id"]: e["features"] for e in events}
+                brief_count = 0
+                for alert in alerts:
+                    assert alert["flow_features"] == source_features[alert["event_id"]]
+                    with urllib.request.urlopen(base + "/api/v1/alerts/" + alert["alert_id"] + "/brief",
+                                                timeout=5) as response:
+                        brief = json.load(response)
+                    assert all(brief[k] == alert[k] for k in ["run_id", "event_id", "alert_id"])
+                    assert brief["status"] == "success" and alert["brief_status"] == "ready"
+                    brief_count += 1
                 result = {"status": "pass", "c_commit": revision, "source_ref": source_ref,
                           "isolated_server": True, "user_server_modified": False,
                           "sent_logical_events": len(events), "first_http_accepted": first["http_accepted"],
                           "first_alert_returned": first["alert_returned"],
                           "duplicate_http_accepted": second["http_accepted"],
                           "same_alert_ids_on_repeat": True, "stored_alert_count_after_repeat": len(alerts),
+                          "missing_event_ids": missing, "unexpected_event_ids": unexpected,
+                          "duplicate_event_ids": duplicates,
+                          "all_feature_values_match_replay": True,
+                          "brief_ready_with_matching_ids": brief_count,
                           "conflicting_payload_status": conflict, "label_injection_status": label_reject,
                           "limits": ["C ML/brief are mock; no detection or LLM quality evaluated",
                                      "C policy, 43-feature validation and synchronous brief gaps are not fixed by this transport smoke",
