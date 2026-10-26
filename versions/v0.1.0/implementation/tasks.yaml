@@ -29,6 +29,7 @@ tasks:
       - "handoffs/v0.1.0/v0.1.0-A-data-audit.md"
       - "handoffs/v0.1.0/v0.1.0-A-prepare-split.md"
       - "handoffs/v0.1.0/v0.1.0-A-dataset-v2.md"
+      - "handoffs/v0.1.0/v0.1.0-A-replay-http.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"
