@@ -1,0 +1,16 @@
+{
+  "purpose": "development_integration_only_not_final_benchmark",
+  "dataset_version": "2.0.0",
+  "source_split": "train",
+  "source_dataset_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+  "source_train_features_sha256": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+  "sample_method": "uniform_row_sample_without_replacement",
+  "sample_seed": 42,
+  "event_count": 50,
+  "run_id": "dev-unsw-v2-50",
+  "schema_file": "event.schema.json",
+  "schema_status": "A_development_fixture_not_shared_contract_freeze",
+  "schema_sha256": "322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409",
+  "replay_sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67",
+  "clock_note": "Fixed virtual replay clock; actual HTTP send/receive times are recorded separately; not original traffic time"
+}
