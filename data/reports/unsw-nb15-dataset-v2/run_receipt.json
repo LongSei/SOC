@@ -1,0 +1,22 @@
+{
+  "task_id": "v0.1.0-A",
+  "dataset_version": "2.0.0",
+  "git_base_commit": "c21d3ab73714db74bbc2a226e643e2686695223c",
+  "source_hashes": {
+    "data/prepare_grouped.py": "05973caac965d82479fd2f04d0b591abc167bd958786eb48baf9da7c772ddb41",
+    "data/prepare_split.py": "d4e9f0fedb6e2c6095baace5a1ce865ef677238a8bf602147cca8a286d0c0bdc",
+    "data/verify_prepared.py": "94f29526081561028961e368caf14e20eb639c661f0bad5efa064e9521855ac9",
+    "data/load_dataset.py": "84f00e9e4d722cc68f581686160392413ead37d7e681302312f5b3e2e439d2dd",
+    "data/protocols/unsw-nb15-prepare-split.v2.yaml": "f764f1beeb8bbeee5ec9bb040bc7e3ff412c4d11651b02d8ccfd805527ad382e",
+    "data/notebooks/03_unsw_canonical_dataset_v2.ipynb": "7ee4034ee8ee2377a1688cfd657429bc81cf4a5e8a33974e1f5cc519d7fdb5cb",
+    "tests/data/test_grouped_split.py": "cb8991fdd1936cfebe00d6d9d90e3caa7feb7d50cedc3e75dc4e6c7f2bf4323d"
+  },
+  "execution": {
+    "completed_at_utc": "2026-10-26T08:58:06.844657+00:00",
+    "engine": "local_python_exec_cells",
+    "started_at_utc": "2026-10-26T08:56:07.452375+00:00"
+  },
+  "code_cells_executed": 5,
+  "error_cells": 0,
+  "note": "Executed on uncommitted working tree; base commit is historical, source hashes identify actual code. A/user decision does not imply peer review or milestone acceptance."
+}
