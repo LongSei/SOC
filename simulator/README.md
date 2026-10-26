@@ -44,6 +44,24 @@ Builder được đọc targets train để tạo kho evaluator riêng; simulato
 
 ## Kiểm tra
 
+Chạy cả unit tests và HTTP integration bằng một lệnh từ root repo:
+
+```sh
+bash simulator/test_http.sh
+```
+
+Script cần Python có `jsonschema` và dependencies backend C (`fastapi`, `pydantic`, `uvicorn`). Chọn interpreter bằng `PYTHON=/path/to/venv/bin/python`; script không tự cài packages. Snapshot C mặc định là `origin/main` đã fetch; không tự fetch, checkout hoặc sửa branch. Ví dụ chỉ định nơi lưu và Git ref:
+
+```sh
+PYTHON=/path/to/venv/bin/python bash simulator/test_http.sh /tmp/soc-http-check origin/main
+```
+
+Script dùng cổng localhost, key và SQLite tạm riêng; dừng server đó sau test. Kiểm gửi 50 flow, gửi lặp cùng payload, không thiếu/thừa/trùng cặp run/event, alert IDs ổn định, mọi giá trị features khớp replay, 50 mock brief khớp IDs, conflict 409 và chặn nhãn 422. Mặc định output ở `runs/http-check-<UTC>-<PID>/`, không ghi đè; `integration_report.json` pin commit C, `first/` và `duplicate/` có log/report gửi. Exit 0 và dòng PASS chỉ xuất hiện khi mọi kiểm tra đạt; lỗi làm script dừng và trả exit khác 0. Không đưa raw runtime logs vào Git.
+
+Đây là kiểm tra backend với mock C hiện hành (mỗi flow tạo alert, brief trả ngay); đổi policy/worker cần cập nhật expectation phù hợp contract. Script không tự kiểm UI, chất lượng ML/LLM hoặc thay review/acceptance. Có thể xem UI demo riêng như lần chạy thủ công; script không gửi vào demo cổng 30100.
+
+Các lệnh riêng nếu cần debug:
+
 ```sh
 python -m unittest discover -s tests/simulator -p 'test_*.py' -v
 PYTHONPATH=. python tests/simulator/c_http_smoke.py --replay data/fixtures/unsw-v2-development/runtime/replay.jsonl --output-root runs/c-http-smoke-001 --source-ref origin/main
