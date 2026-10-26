@@ -1,0 +1,43 @@
+"""Pytest configuration and fixtures for SOC Copilot Application (tests/app)."""
+import os
+import pytest
+from fastapi.testclient import TestClient
+
+# Force in-memory database for tests
+os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+
+from app.backend.application import create_app
+from app.backend.core.database import init_db, reset_memory_db
+
+
+@pytest.fixture(scope="function")
+def client():
+    """Create a clean TestClient with fresh in-memory SQLite schema."""
+    reset_memory_db()
+    init_db(":memory:")
+    app = create_app()
+    with TestClient(app) as test_client:
+        yield test_client
+    reset_memory_db()
+
+
+@pytest.fixture
+def sample_event():
+    return {
+        "run_id": "run-test-01",
+        "event_id": "evt-001",
+        "schema_version": "1.0.0",
+        "replay_timestamp": "2026-10-22T01:00:00Z",
+        "features": {
+            "dur": 0.000011,
+            "proto": "udp",
+            "service": "-",
+            "state": "INT",
+            "spkts": 2,
+            "dpkts": 0,
+            "sbytes": 496,
+            "dbytes": 0,
+            "sttl": 254,
+            "ct_dst_src_ltm": 35,
+        },
+    }

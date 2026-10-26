@@ -8,7 +8,7 @@
 | ML | Precision, Recall, F1, AP/PR-AUC theo protocol, FPR, confusion matrix, rare slices |
 | LLM | Hit@k, evidence/completeness/citation/grounding, rubric, tỷ lệ brief đạt, chấm đôi và bất đồng |
 
-Spec đầy đủ và rubric tại docs/reference/SOC_Copilot_Team_Spec.docx. Source requirements tại docs/reference/approved-project-definition.txt. Các target chưa có giá trị nằm trong shared policy; chốt cùng protocol trước freeze v0.4.0. Không tự điền tỷ lệ minh họa thành yêu cầu giảng viên.
+Report Final đầy đủ và rubric tại docs/reference/SOC_Copilot_Final_Report.docx; bản Team Spec nguồn được giữ trong cùng thư mục để đối chiếu. Source requirements tại docs/reference/approved-project-definition.txt. Các target chưa có giá trị nằm trong shared policy; chốt cùng protocol trước freeze v0.4.0. Không tự điền tỷ lệ minh họa thành yêu cầu giảng viên.
 
 Preprocessing fit train-only; thresholds/prompt tuning dùng development/validation. Không optimize bằng test cuối. Fault-mutated events có expected behavior riêng, không mặc nhiên giữ nhãn detection. Detection, performance, faults, brief và user tasks có manifest/mẫu số riêng. Báo missing/timeout/fallback; không âm thầm bỏ lỗi.
 
