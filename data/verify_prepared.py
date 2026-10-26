@@ -75,12 +75,23 @@ def verify_prepared(root: Path, input_root: Path | None = None):
     source_order = ids.sort_values(["source_file", "source_row"]).index.to_numpy()
     source_ids = ids.record_id.iloc[source_order].reset_index(drop=True)
     source_truth = truth.iloc[source_order].reset_index(drop=True)
-    again = split_rows(source_truth, manifest["seed"])
+    is_grouped = manifest.get("split_method") == "stratified_feature_groups_v2"
+    if is_grouped:
+        from data.prepare_grouped import grouped_split
+        ordered_features = pd.concat(frames, ignore_index=True).iloc[source_order].reset_index(drop=True)
+        again = grouped_split(ordered_features, source_truth, manifest["seed"])
+        del ordered_features
+    else:
+        again = split_rows(source_truth, manifest["seed"])
     for name, indexes in again.items():
         expected = source_ids.iloc[indexes].tolist()
         if expected != ids.record_id.iloc[positions[name]].tolist():
             raise ValueError(f"Seed/order not reproducible: {name}")
     overlap = inspect_overlap(pd.concat(frames, ignore_index=True), truth, positions)
+    if is_grouped:
+        overlap["split_changed_to_remove_overlap"] = True
+        if not overlap["benchmark_ready"]:
+            raise ValueError("Canonical v2 feature groups overlap")
     if overlap != manifest["feature_overlap"]:
         raise ValueError("Serialized feature overlap differs from manifest")
     if input_root is not None:

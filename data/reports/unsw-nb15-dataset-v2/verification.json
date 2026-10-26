@@ -1,0 +1,76 @@
+{
+  "status": "pass",
+  "checks": [
+    "all twelve artifact checksums match",
+    "43 model columns; no labels, IP/time or ID",
+    "row counts and ground truth ID order match",
+    "IDs are unique and disjoint across splits",
+    "metadata has no targets and has the same record_id order as features/ids/ground truth",
+    "raw/dedup/split row counts reconcile",
+    "binary labels and category mapping valid",
+    "missing values retained; normalized ports within declared domain",
+    "seed 42 stratified split reproduced from source row order",
+    "exact overlap reproduced from exported CSV files"
+  ],
+  "metadata_source_values_verified": true,
+  "feature_overlap": {
+    "comparison": "all_43_parsed_features; equal nulls; exact pandas grouping",
+    "unique_feature_groups": 2032395,
+    "pairs": {
+      "train__validation": {
+        "shared_feature_groups": 0,
+        "train_rows": 0,
+        "validation_rows": 0
+      },
+      "train__test": {
+        "shared_feature_groups": 0,
+        "train_rows": 0,
+        "test_rows": 0
+      },
+      "validation__test": {
+        "shared_feature_groups": 0,
+        "validation_rows": 0,
+        "test_rows": 0
+      }
+    },
+    "groups_with_conflicting_binary_labels": 0,
+    "split_changed_to_remove_overlap": true,
+    "benchmark_ready": true
+  },
+  "benchmark_ready": true,
+  "source_cohort_and_targets_identical_to_v1": true,
+  "verified_at_utc": "2026-10-26T09:00:15.995333+00:00",
+  "test_commands": [
+    {
+      "command": "python -m unittest discover -s tests/data -p test_*.py -v",
+      "exit_code": 0,
+      "output": "Cleaned ports/categories; retained numeric missing; 43 model features\nRaw exact dedup: 200 -> 200; removed 0\nCleaned ports/categories; retained numeric missing; 43 model features\nRaw exact dedup: 200 -> 200; removed 0\nCleaned ports/categories; retained numeric missing; 43 model features\nChecking exact feature groups across splits...\nWrote train: 160 rows\nWrote validation: 20 rows\nWrote test: 20 rows\nRaw exact dedup: 200 -> 200; removed 0\nCleaned ports/categories; retained numeric missing; 43 model features\nChecking exact feature groups across splits...\nWrote train: 160 rows\nWrote validation: 20 rows\nWrote test: 20 rows\nChecking exact feature groups across splits...\nRaw exact dedup: 200 -> 200; removed 0\nRaw exact dedup: 200 -> 200; removed 0\nCleaned ports/categories; retained numeric missing; 43 model features\nCleaned ports/categories; retained numeric missing; 43 model features\nRaw exact dedup: 200 -> 200; removed 0\nCleaned ports/categories; retained numeric missing; 43 model features\nChecking exact feature groups across splits...\nRaw exact dedup: 4 -> 3; removed 1\nCleaned ports/categories; retained numeric missing; 43 model features\ntest_b_loader_blocks_test_targets (test_grouped_split.GroupedSplitTests.test_b_loader_blocks_test_targets) ... ok\ntest_b_loader_keeps_metadata_and_categories_outside_model_features (test_grouped_split.GroupedSplitTests.test_b_loader_keeps_metadata_and_categories_outside_model_features) ... ok\ntest_conflicting_binary_labels_fail_instead_of_inventing_target (test_grouped_split.GroupedSplitTests.test_conflicting_binary_labels_fail_instead_of_inventing_target) ... ok\ntest_exact_class_quotas_coverage_and_disjoint_groups (test_grouped_split.GroupedSplitTests.test_exact_class_quotas_coverage_and_disjoint_groups) ... ok\ntest_group_too_large_fails_without_breaking_group (test_grouped_split.GroupedSplitTests.test_group_too_large_fails_without_breaking_group) ... ok\ntest_seed_reproduces_same_group_membership_and_order (test_grouped_split.GroupedSplitTests.test_seed_reproduces_same_group_membership_and_order) ... ok\ntest_changed_source_fails_checksum_before_loading (test_prepare_split.PrepareSplitTests.test_changed_source_fails_checksum_before_loading) ... ok\ntest_clean_preserves_missing_and_separates_ground_truth (test_prepare_split.PrepareSplitTests.test_clean_preserves_missing_and_separates_ground_truth) ... ok\ntest_duplicate_split_positions_fail_before_export (test_prepare_split.PrepareSplitTests.test_duplicate_split_positions_fail_before_export) ... ok\ntest_export_verifier_rejects_reordered_metadata_even_with_new_checksum (test_prepare_split.PrepareSplitTests.test_export_verifier_rejects_reordered_metadata_even_with_new_checksum) ... ok\ntest_exports_align_have_checksums_and_refuse_overwrite (test_prepare_split.PrepareSplitTests.test_exports_align_have_checksums_and_refuse_overwrite) ... ok\ntest_invalid_binary_label_is_not_truncated_to_zero (test_prepare_split.PrepareSplitTests.test_invalid_binary_label_is_not_truncated_to_zero) ... ok\ntest_metadata_preserves_raw_ip_time_proto_ports_without_targets (test_prepare_split.PrepareSplitTests.test_metadata_preserves_raw_ip_time_proto_ports_without_targets) ... ok\ntest_metadata_reordered_ids_fail_before_export (test_prepare_split.PrepareSplitTests.test_metadata_reordered_ids_fail_before_export) ... ok\ntest_nonblank_numeric_error_is_not_silently_imputed (test_prepare_split.PrepareSplitTests.test_nonblank_numeric_error_is_not_silently_imputed) ... ok\ntest_port_boundaries_hex_invalid_and_missing (test_prepare_split.PrepareSplitTests.test_port_boundaries_hex_invalid_and_missing) ... ok\ntest_port_report_keeps_protocol_context_without_changing_rule (test_prepare_split.PrepareSplitTests.test_port_report_keeps_protocol_context_without_changing_rule) ... ok\ntest_positive_missing_category_is_not_invented (test_prepare_split.PrepareSplitTests.test_positive_missing_category_is_not_invented) ... ok\ntest_projection_overlap_and_label_conflict_are_reported (test_prepare_split.PrepareSplitTests.test_projection_overlap_and_label_conflict_are_reported) ... ok\ntest_raw_dedup_keeps_first_and_does_not_merge_changed_ip (test_prepare_split.PrepareSplitTests.test_raw_dedup_keeps_first_and_does_not_merge_changed_ip) ... ok\ntest_split_is_reproducible_disjoint_complete_and_stratified (test_prepare_split.PrepareSplitTests.test_split_is_reproducible_disjoint_complete_and_stratified) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.390s\n\nOK\n"
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "output": "test_duplicate_handoff_paths (__main__.ValidationTests.test_duplicate_handoff_paths) ... ok\ntest_duplicate_result (__main__.ValidationTests.test_duplicate_result) ... ok\ntest_empty_criteria (__main__.ValidationTests.test_empty_criteria) ... ok\ntest_empty_milestones (__main__.ValidationTests.test_empty_milestones) ... ok\ntest_evidence_wrong_commit (__main__.ValidationTests.test_evidence_wrong_commit) ... ok\ntest_evidence_wrong_digest (__main__.ValidationTests.test_evidence_wrong_digest) ... ok\ntest_existing_handoff_path (__main__.ValidationTests.test_existing_handoff_path) ... ok\ntest_fake_schema_status (__main__.ValidationTests.test_fake_schema_status) ... ok\ntest_frozen_implementation_changed (__main__.ValidationTests.test_frozen_implementation_changed) ... ok\ntest_frozen_open_protocol (__main__.ValidationTests.test_frozen_open_protocol) ... ok\ntest_frozen_shared_changed (__main__.ValidationTests.test_frozen_shared_changed) ... ok\ntest_handoff_path_rejects_absolute_and_traversal (__main__.ValidationTests.test_handoff_path_rejects_absolute_and_traversal) ... ok\ntest_handoff_paths_must_be_list (__main__.ValidationTests.test_handoff_paths_must_be_list) ... ok\ntest_incomplete_active_task (__main__.ValidationTests.test_incomplete_active_task) ... ok\ntest_invalid_handoff_path_type (__main__.ValidationTests.test_invalid_handoff_path_type) ... ok\ntest_mandatory_na (__main__.ValidationTests.test_mandatory_na) ... ok\ntest_missing_handoff_path (__main__.ValidationTests.test_missing_handoff_path) ... ok\ntest_missing_member (__main__.ValidationTests.test_missing_member) ... ok\ntest_missing_metric_gate (__main__.ValidationTests.test_missing_metric_gate) ... ok\ntest_nonexistent_evidence (__main__.ValidationTests.test_nonexistent_evidence) ... ok\ntest_outside_reference (__main__.ValidationTests.test_outside_reference) ... ok\ntest_overlap (__main__.ValidationTests.test_overlap) ... ok\ntest_proposed_package (__main__.ValidationTests.test_proposed_package) ... ok\ntest_removed_required_protocol (__main__.ValidationTests.test_removed_required_protocol) ... ok\ntest_same_reviewer (__main__.ValidationTests.test_same_reviewer) ... ok\ntest_synthetic_release_metadata (__main__.ValidationTests.test_synthetic_release_metadata) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 0.738s\n\nOK\n"
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0,
+      "output": "Planning metadata valid. Product tests, benchmark quality, real Git identity and review remain separate checks.\n"
+    }
+  ],
+  "source_hashes": {
+    "data/prepare_grouped.py": "05973caac965d82479fd2f04d0b591abc167bd958786eb48baf9da7c772ddb41",
+    "data/prepare_split.py": "d4e9f0fedb6e2c6095baace5a1ce865ef677238a8bf602147cca8a286d0c0bdc",
+    "data/verify_prepared.py": "94f29526081561028961e368caf14e20eb639c661f0bad5efa064e9521855ac9",
+    "data/load_dataset.py": "84f00e9e4d722cc68f581686160392413ead37d7e681302312f5b3e2e439d2dd",
+    "data/protocols/unsw-nb15-prepare-split.v2.yaml": "f764f1beeb8bbeee5ec9bb040bc7e3ff412c4d11651b02d8ccfd805527ad382e",
+    "data/notebooks/03_unsw_canonical_dataset_v2.ipynb": "7ee4034ee8ee2377a1688cfd657429bc81cf4a5e8a33974e1f5cc519d7fdb5cb",
+    "tests/data/test_grouped_split.py": "cb8991fdd1936cfebe00d6d9d90e3caa7feb7d50cedc3e75dc4e6c7f2bf4323d"
+  },
+  "milestone_accepted": false,
+  "consumer_bundle_smoke": {
+    "command": "python load_example.py (from extracted B bundle)",
+    "exit_code": 0,
+    "output": "train (1647531, 43) validation (205941, 43) test (205942, 43)\nFit preprocessing only on train. Keep IDs aligned; do not re-split.\n",
+    "test_ground_truth_excluded": true
+  }
+}
