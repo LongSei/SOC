@@ -1,0 +1,25 @@
+{
+  "job_id": "dev-job-001",
+  "run_id": "dev-run-001",
+  "event_id": "dev-event-001",
+  "alert_id": "dev-alert-001",
+  "allowed_evidence": {
+    "run_id": "dev-run-001",
+    "event_id": "dev-event-001",
+    "features": {
+      "proto": "tcp",
+      "service": "http",
+      "dur": 0.25,
+      "spkts": 6,
+      "dpkts": 4,
+      "sbytes": 680,
+      "dbytes": 1420
+    }
+  },
+  "prediction": {
+    "binary_prediction": 1,
+    "score": 0.8,
+    "model_version": "development-mock"
+  },
+  "priority": "High"
+}
