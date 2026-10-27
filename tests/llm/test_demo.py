@@ -22,9 +22,10 @@ class DemoGenerator:
         self.calls += 1
         if self.fail:
             raise GenerationError("ERR_LLM_TIMEOUT")
-        source = json.loads(payload)["passages"][0]["source_id"]
+        step = json.loads(payload)["allowed_checklist_items"][0]
+        source = step.rsplit("[", 1)[1].rstrip("]")
         return json.dumps({"summary": "Flow development.",
-                           "checklist": [f"Xác minh [{source}]"],
+                           "checklist": [step],
                            "uncertainty": "Chưa có kết luận, corpus development.",
                            "source_references": [source]})
 

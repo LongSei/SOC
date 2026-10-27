@@ -18,7 +18,7 @@ class FakeGenerator:
     def __init__(self, output=None, error=None):
         self.output = output or json.dumps({
             "summary": "Quan sát flow development, chưa xác nhận intrusion.",
-            "checklist": [f"Đối chiếu thống kê byte [{SOURCE}]"],
+            "checklist": [f"Đối chiếu sbytes và dbytes có trong evidence; nếu thiếu thống kê packet hoặc ngữ cảnh dịch vụ, yêu cầu bổ sung trước khi suy luận mục đích lưu lượng. [{SOURCE}]"],
             "uncertainty": "Thiếu ngữ cảnh; corpus development chưa được duyệt.",
             "source_references": [SOURCE],
         })

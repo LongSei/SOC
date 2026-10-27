@@ -114,3 +114,20 @@ Kết quả đã chạy: 12/12 case được ghi; 9/9 live qua schema/citation c
 Core v2 gắn event ID và ML output/priority từ job vào summary, disclaimer corpus development vào uncertainty. Không đổi contract hoặc priority/state; nội dung model vẫn cần review để phát hiện mâu thuẫn/nguồn không hỗ trợ. Prompt version dev-brief-v2; không gọi kết quả UI v1 cũ là đã chạy trên v2.
 
 Handoff: `handoffs/v0.3.0/v0.3.0-D-rag-worker.md`. Task giữ in_progress. Chưa có hai người chấm, common playbook/query benchmark hoặc acceptance toàn hệ thống.
+
+## Hoàn thiện sau pilot: prompt v3 và checklist có ràng buộc
+
+`quality.py` lấy các bước từ mục `### Bước xác minh development` trong passages. Payload gửi allowed_checklist_items, model chỉ chọn nguyên văn; core reject bước tự thêm hoặc trùng. Corpus ghi rõ điều kiện thiếu dữ kiện/ngữ cảnh/quyền truy cập. Tập bước là development do agent soạn, chưa được human duyệt; exact-match không thay kiểm tra điều kiện/semantic review.
+
+Rule development chặn đơn vị thời gian tự gán khi job có dur, chặn IPv4 mới ngoài evidence và fail khi corpus không có guidance. Rule units bảo thủ và chưa bao phủ mọi cách diễn đạt/đơn vị. Header/disclaimer của v2 vẫn giữ. Prompt hiện dev-brief-v3; contract với C không đổi.
+
+Run mới stage5-dev-v2: 12 case ghi đủ; 8/9 live chấp nhận, 1 live bị chặn vì units; no-source và 2 forced faults đúng lỗi. 79 tests D+C đạt. Xem `pilot/RESULTS.dev.v2.md`; giữ report v1 để đối chiếu, không coi số success cũ là đã qua rules mới.
+
+Bản server mới riêng cổng 30102 dùng DB `artifacts/runs/stage5-final-demo.db`, tránh tự dừng server cũ. Real E2E event final-byte-flow-001 đã pending → ready qua Gemini và callback C, score/priority không đổi, process trùng 409. Khởi chạy bản mới:
+
+```powershell
+$env:DATABASE_URL='sqlite:///./artifacts/runs/stage5-final-demo.db'
+python -X utf8 -m llm.demo --port 30102 --env-file llm/.env
+```
+
+Human pilot và reviewer C vẫn cần thực hiện; không tự đánh dấu task done hoặc phát hành.
