@@ -1,0 +1,81 @@
+protocol_version: 2.0.0
+task_id: v0.1.0-A
+scope: 'Canonical A input for B: flow classification, overlap-free feature groups;
+  benchmark acceptance remains separate.'
+decision_source: '2026-10-26: người dùng giao A chốt dữ liệu/interface để B tiêu thụ,
+  không chờ xác nhận B. v2 thay đổi split IDs, giữ bản v1 để đối chiếu.'
+source_manifest: data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv
+feature_inventory: data/reports/unsw-nb15-audit-v1/feature_inventory.csv
+raw_files:
+- UNSW-NB15_1.csv
+- UNSW-NB15_2.csv
+- UNSW-NB15_3.csv
+- UNSW-NB15_4.csv
+read_as_strings_before_dedup: true
+dedup:
+  columns: all_49_original_columns
+  equality: exact_csv_strings_before_any_value_normalization
+  keep: first_in_file_and_row_order
+split:
+  seed: 42
+  stratify: label
+  ratios:
+    train: 0.8
+    validation: 0.1
+    test: 0.1
+  method: 'stratified_feature_groups_v2: exact binary class quotas của 80/10/10; nhóm
+    theo 43 features đã parse; multi-row groups size-desc/seeded weighted capacity;
+    singletons fill quotas; shuffle seed42'
+  input_order: Giữ thứ tự bốn file và dòng sau dedup; không sort lại theo nhãn.
+exclude_from_model:
+- srcip
+- dstip
+- stime
+- ltime
+- label
+- attack_cat
+port_rule:
+  columns:
+  - sport
+  - dsport
+  valid_range_inclusive:
+  - 0
+  - 65535
+  hexadecimal: 0x/0X -> decimal integer
+  invalid_or_out_of_range: -1
+  semantics_status: 'Chốt encoding input A: parse token số theo rule v1, -1 là sentinel.
+    ICMP/ESP không được coi là TCP/UDP ports; raw token/proto giữ trong metadata;
+    B tiêu thụ encoding này nhất quán ở train và serving.'
+  preserve_original: Giữ proto/sport_raw/dsport_raw trong metadata, thống kê token
+    theo proto/state trong manifest.
+label_rule:
+  positive: 1
+  negative: 0
+  trim_attack_category: true
+  mapping:
+    Backdoors: Backdoor
+  empty_attack_cat_for_label_0: Normal
+missing:
+  numeric_blank_representation: null/blank; không impute; không đổi '-' trong service
+    thành missing
+  imputer_owner: B; chỉ fit train, áp dụng transform đã lưu cho validation/test/inference
+artifacts:
+  features: '{split}_features.csv: đúng 43 cột, không ID/IP/time/nhãn'
+  ids: '{split}_ids.csv: record_id,source_file,source_row; cùng thứ tự features'
+  metadata: '{split}_metadata.csv: record_id,srcip,dstip,stime,ltime,proto,sport_raw,dsport_raw;
+    giữ chuỗi gốc, không nhãn'
+  ground_truth: '{split}_ground_truth.csv: record_id,label,attack_cat; cùng thứ tự
+    ids'
+  join: features row i <-> ids row i <-> metadata row i <-> ground_truth row i; kiểm
+    checksum và thứ tự trước khi dùng
+  time_semantics: IP/time chỉ là metadata replay/trace; không thêm vào model hoặc
+    đổi stratified split sang time-series. Unit/clock và thời điểm replay cần chốt
+    khi làm simulator.
+  runtime_access: Simulator/inference không đọc ground_truth; B được đọc target train/validation;
+    test labels chỉ evaluator.
+overlap:
+  inspect: Nhóm bằng nhau trên toàn bộ 43 features sau parse numeric/port; missing
+    bằng nhau.
+  action: 'Không cho cùng nhóm 43 features vào hai split. Binary target mâu thuẫn
+    trong nhóm: fail, không tự sửa nhãn. Giữ mọi dòng sau exact raw dedup; không tự
+    gộp attack categories.'

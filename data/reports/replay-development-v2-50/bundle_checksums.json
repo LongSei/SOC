@@ -1,0 +1,10 @@
+{
+  "SOC-replay-v2-runtime.zip": {
+    "sha256": "262a631d337b60f707f61e544171383585d614e9439262c1fb2131a5c2e608b0",
+    "size_bytes": 14018
+  },
+  "SOC-replay-v2-evaluator.zip": {
+    "sha256": "42cba9df554bfe20079a6614a8c9edff831edc66f6aa0068c6bf42e2557bf1c0",
+    "size_bytes": 2475
+  }
+}

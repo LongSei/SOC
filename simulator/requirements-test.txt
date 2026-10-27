@@ -1,0 +1,2 @@
+# Chỉ dùng để kiểm chứng JSON Schema độc lập; simulator HTTP dùng Python stdlib.
+jsonschema==4.26.0

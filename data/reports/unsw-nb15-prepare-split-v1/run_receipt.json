@@ -1,0 +1,27 @@
+{
+  "task_id": "v0.1.0-A",
+  "branch": "v0.1/a-data-audit",
+  "git_base_commit": "507ca64f202f3bbb3acb8081ad2d37b592c67c49",
+  "changes_uncommitted": true,
+  "execution": {
+    "completed_at_utc": "2026-10-26T08:37:53.651562+00:00",
+    "engine": "local_python_exec_cells",
+    "started_at_utc": "2026-10-26T08:36:32.401719+00:00"
+  },
+  "code_cells_executed": 6,
+  "error_cells": 0,
+  "source_sha256": {
+    "data/prepare_split.py": "d4e9f0fedb6e2c6095baace5a1ce865ef677238a8bf602147cca8a286d0c0bdc",
+    "data/verify_prepared.py": "62850a9067a541babf9315fdffa9312961fdf32e9f25d6714c495da10f968d3e",
+    "data/protocols/unsw-nb15-prepare-split.v1.yaml": "1819d772c0b2fd532ee8ffa1996024452c70aade83c256f71459eb411bcb94d9",
+    "data/notebooks/02_unsw_prepare_split.ipynb": "ef6abde8a8ae2d5103ff00923a8f5c917c599ce8ada303f8a8b8d19b0ca7488b",
+    "tests/data/test_prepare_split.py": "b37eea4c6059b75a5676f70e9577840a63ba0c2e63907cf597cd3167ea43c08c",
+    "data/requirements-prepare-split.txt": "96ab0c13f6b2b8b91516d634859313389b8984b3010be259587b0770f25dda07"
+  },
+  "split_manifest_sha256": "e9db3778fad63ad0449eb9f036d37c0adb24dad4b13f497fa2865f62899afdfa",
+  "output_location_relative_to_chat_workspace": "outputs/unsw-nb15-prepare-split-v1-metadata",
+  "benchmark_ready": false,
+  "model_trained": false,
+  "imputer_fitted": false,
+  "notes": "Source hashes identify this uncommitted review draft; do not interpret git_base_commit as containing the new code."
+}

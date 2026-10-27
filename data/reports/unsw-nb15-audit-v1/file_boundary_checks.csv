@@ -1,0 +1,4 @@
+previous_file,current_file,previous_row_1based,current_row_1based,identical_all_columns
+UNSW-NB15_1.csv,UNSW-NB15_2.csv,700001,1,True
+UNSW-NB15_2.csv,UNSW-NB15_3.csv,700001,1,True
+UNSW-NB15_3.csv,UNSW-NB15_4.csv,700001,1,True

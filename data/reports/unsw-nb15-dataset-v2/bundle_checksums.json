@@ -1,0 +1,10 @@
+{
+  "SOC-UNSW-v2-for-B.zip": {
+    "sha256": "affc2dcf9acee26e76cae1f943166647b2deb098cb23e263787db5e0ec1db77f",
+    "size_bytes": 224840469
+  },
+  "SOC-UNSW-v2-evaluator-A.zip": {
+    "sha256": "1d269410fb4ac93d98f55563876d253654dac192688d2c81d3df6d077ed2aa08",
+    "size_bytes": 958181
+  }
+}
