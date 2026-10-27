@@ -1,3 +1,4 @@
+import time
 import json
 import joblib
 import pandas as pd
@@ -6,6 +7,8 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
 class PredictionAdapter:
+    SUPPORTED_SCHEMA_VERSIONS = {"1.0.0", "2.0.0"}
+
     def __init__(self, bundle_dir: Path = None):
         if bundle_dir is None:
             bundle_dir = ROOT_DIR / "ml" / "bundle"
@@ -15,11 +18,9 @@ class PredictionAdapter:
         model_path = self.bundle_dir / "model.joblib"
         prep_path = self.bundle_dir / "preprocessor.joblib"
 
-        # Khong dung mock fallback: Bắt buộc dừng nếu thiếu Model Bundle thật
         if not (meta_path.exists() and model_path.exists() and prep_path.exists()):
             raise FileNotFoundError(
-                f"[ERROR] Khong tim thấy Model Bundle tai {self.bundle_dir}. "
-                "Quy định SOC: Bat buoc dung mo hinh that duoc huan luyen tu UNSW-NB15 v2!"
+                f"[ERROR] Khong tim thấy Model Bundle tai {self.bundle_dir}."
             )
 
         with open(meta_path, "r", encoding="utf-8") as f:
@@ -27,12 +28,12 @@ class PredictionAdapter:
 
         self.model = joblib.load(model_path)
         self.preprocessor = joblib.load(prep_path)
-        self.threshold = float(self.metadata.get("threshold", 0.5))
-        self.model_version = self.metadata.get("model_version", "v0.2.0")
+        self.threshold = float(self.metadata.get("threshold", 0.85))
+        self.model_version = self.metadata.get("model_version", "v0.2.0_f2_optimized")
         self.preprocessing_version = self.metadata.get("preprocessing_version", "preproc_v0.2.0")
 
     def predict_proba_df(self, df: pd.DataFrame) -> pd.Series:
-        """Dự đoán xác suất cho DataFrame."""
+        """Dự đoán xác suất theo batch (DataFrame)."""
         df_clean = self.preprocessor.transform(df)
         for col in df_clean.select_dtypes(include=['object', 'category']).columns:
             df_clean[col] = df_clean[col].astype('category')
@@ -40,23 +41,41 @@ class PredictionAdapter:
         return pd.Series(probs, index=df.index)
 
     def predict_df(self, df: pd.DataFrame) -> pd.Series:
-        """Dự đoán nhãn nhị phân (0/1) dựa theo threshold tối ưu F2."""
+        """Dự đoán nhãn nhị phân theo batch (DataFrame)."""
         probs = self.predict_proba_df(df)
         return (probs >= self.threshold).astype(int)
 
     def predict(self, event_payload: dict) -> dict:
-        """API tuân thủ Prediction v1 contract cho 1 mẫu payload."""
+        """API tuân thủ Prediction v1 contract (Single Event Serving)."""
+        start_time = time.perf_counter()
+
         run_id = event_payload.get("run_id", "unknown_run")
         event_id = event_payload.get("event_id", "unknown_event")
         schema_version = event_payload.get("schema_version", "1.0.0")
 
-        # Trích xuất các trường feature ngoại trừ metadata
+        # KIỂM TRA VERSION MISMATCH
+        if schema_version not in self.SUPPORTED_SCHEMA_VERSIONS:
+            return {
+                "run_id": run_id,
+                "event_id": event_id,
+                "status": "error",
+                "binary_prediction": None,
+                "score": None,
+                "score_type": "probability",
+                "model_version": self.model_version,
+                "preprocessing_version": self.preprocessing_version,
+                "feature_schema_version": schema_version,
+                "error_code": f"VERSION_MISMATCH: Unsupported schema version '{schema_version}'"
+            }
+
         forbidden = {"run_id", "event_id", "schema_version", "srcip", "dstip", "stime", "ltime", "record_id", "label", "attack_cat"}
         features = {k: v for k, v in event_payload.items() if k not in forbidden}
         
         df_single = pd.DataFrame([features])
         score = float(self.predict_proba_df(df_single).iloc[0])
         binary_pred = int(score >= self.threshold)
+        
+        latency_ms = (time.perf_counter() - start_time) * 1000
 
         return {
             "run_id": run_id,
@@ -68,5 +87,6 @@ class PredictionAdapter:
             "model_version": self.model_version,
             "preprocessing_version": self.preprocessing_version,
             "feature_schema_version": schema_version,
+            "inference_latency_ms": round(latency_ms, 3),
             "error_code": None
         }
