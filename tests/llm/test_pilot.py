@@ -17,9 +17,10 @@ class PilotGenerator:
         self.calls += 1
         if self.fail:
             raise RuntimeError("private message")
-        source = json.loads(payload)["passages"][0]["source_id"]
+        step = json.loads(payload)["allowed_checklist_items"][0]
+        source = step.rsplit("[", 1)[1].rstrip("]")
         return json.dumps({"summary": "Quan sát development.",
-                           "checklist": [f"Xác minh [{source}]"],
+                           "checklist": [step],
                            "uncertainty": "Thiếu ngữ cảnh.", "source_references": [source]})
 
 

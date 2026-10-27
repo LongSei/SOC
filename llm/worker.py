@@ -13,6 +13,7 @@ from llm.gemini import GenerationError, GeminiGenerator
 from llm.input_validation import load_job, validate_job
 from llm.prompt import GeneratedBrief, PROMPT_VERSION, build_payload
 from llm.retrieval import DEFAULT_CORPUS, Retriever
+from llm.quality import checklist_candidates, validate_quality
 
 
 class Generator(Protocol):
@@ -42,6 +43,8 @@ class BriefWorker:
             code = "ERR_RETRIEVAL_NO_EVIDENCE"
         else:
             try:
+                if not checklist_candidates(passages):
+                    raise GenerationError("ERR_RETRIEVAL_NO_GUIDANCE")
                 payload = build_payload(job, passages)
                 if len(payload.encode("utf-8")) > 60_000:
                     raise GenerationError("ERR_LLM_INPUT_SIZE")
@@ -58,6 +61,7 @@ class BriefWorker:
                     raise GenerationError("ERR_LLM_CITATION")
                 if not brief.summary.strip() or not brief.uncertainty.strip():
                     raise GenerationError("ERR_LLM_OUTPUT_SCHEMA")
+                validate_quality(job, brief, passages)
                 # Các trường cốt lõi là dữ liệu hệ thống, không phụ thuộc LLM nhớ
                 # trình bày đủ. Header không xác nhận prediction là ground truth.
                 details = brief.model_dump()
