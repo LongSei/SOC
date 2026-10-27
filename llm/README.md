@@ -99,3 +99,18 @@ Harness khóa trạng thái job trong bộ nhớ để chặn xử lý lặp ở
 Actual real run: event `stage4-flow-002`, run `stage4-real-demo-v2`, pending → Gemini success → callback 200 → ready; score/priority giữ nguyên, process lần hai trả 409. Evidence local: `artifacts/runs/stage4-integration.json`. Chưa coi đây là acceptance toàn bộ v0.3 hoặc pilot chất lượng.
 
 Kiểm tra UI bằng browser AX đã đọc modal Incident Brief & Playbook Checklist của job `job-13a56f54a2e1`, alert `alt-5f582ef121f7`: summary, checklist, source references, uncertainty và prompt/corpus version hiển thị khớp kết quả API. Tổng 69 tests D+C đạt; frontend build đạt. Metadata validator đạt, metadata suite riêng còn 19 lỗi đường dẫn Windows. Chưa có review hai người hoặc benchmark chung.
+
+## Chặng 5: pilot development và bàn giao
+
+`pilot/cases.dev.json` định nghĩa 12 case trước run: 9 live Gemini, 1 no-source, 2 fault injection. `pilot.py` chạy tuần tự, ghi incremental tất cả case, không ghi đè run cũ, kiểm tra request budget trước API và tạo CSV chấm đôi trống. Pilot yêu cầu retry=0.
+
+```powershell
+# Có phí API: tối đa 9 request, dùng folder mới cho mỗi run.
+python -X utf8 -m llm.pilot --live --max-requests 9 --env-file llm/.env --output-dir artifacts/pilot/my-new-run
+```
+
+Kết quả đã chạy: 12/12 case được ghi; 9/9 live qua schema/citation checks; expected errors 3/3; development retrieval hit@3 9/9 có nguồn gán trước. Không phải rubric pass-rate/benchmark chung. `pilot/RESULTS.dev.md` ghi cả vấn đề về support/units; `pilot/RUBRIC.md` hướng dẫn hai người thật chấm theo báo cáo nguồn. Hiện chưa có điểm người chấm.
+
+Core v2 gắn event ID và ML output/priority từ job vào summary, disclaimer corpus development vào uncertainty. Không đổi contract hoặc priority/state; nội dung model vẫn cần review để phát hiện mâu thuẫn/nguồn không hỗ trợ. Prompt version dev-brief-v2; không gọi kết quả UI v1 cũ là đã chạy trên v2.
+
+Handoff: `handoffs/v0.3.0/v0.3.0-D-rag-worker.md`. Task giữ in_progress. Chưa có hai người chấm, common playbook/query benchmark hoặc acceptance toàn hệ thống.

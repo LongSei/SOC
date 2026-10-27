@@ -125,6 +125,8 @@ tasks:
     status: "in_progress"
     assignee: "HungND"
     target: "Cuối tuần 6; contract fixture cần trước phần integration."
+    handoff_paths:
+      - "handoffs/v0.3.0/v0.3.0-D-rag-worker.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"

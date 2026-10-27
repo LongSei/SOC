@@ -58,7 +58,21 @@ class BriefWorker:
                     raise GenerationError("ERR_LLM_CITATION")
                 if not brief.summary.strip() or not brief.uncertainty.strip():
                     raise GenerationError("ERR_LLM_OUTPUT_SCHEMA")
-                return BriefResultInput(**common, status="success", **brief.model_dump())
+                # Các trường cốt lõi là dữ liệu hệ thống, không phụ thuộc LLM nhớ
+                # trình bày đủ. Header không xác nhận prediction là ground truth.
+                details = brief.model_dump()
+                details["summary"] = (
+                    f"Sự kiện {job.event_id}. Kết quả ML đầu vào (không phải ground truth): "
+                    f"binary_prediction={json.dumps(job.prediction.get('binary_prediction'))}; "
+                    f"score={json.dumps(job.prediction.get('score'))}; priority={job.priority}. "
+                    "Giá trị null nghĩa là chưa có kết quả; score không mặc nhiên là xác suất.\n"
+                    + brief.summary
+                )
+                details["uncertainty"] = (
+                    "Corpus development chưa được duyệt, không phải playbook chung. "
+                    + brief.uncertainty
+                )
+                return BriefResultInput(**common, status="success", **details)
             except ValidationError:
                 code = "ERR_LLM_OUTPUT_SCHEMA"
             except GenerationError as exc:
