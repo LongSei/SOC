@@ -1,0 +1,41 @@
+"""Cấu hình D; không log secret, không thay môi trường toàn tiến trình."""
+from dataclasses import dataclass, field
+import os
+from pathlib import Path
+import re
+
+from dotenv import dotenv_values
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@dataclass(frozen=True)
+class Settings:
+    api_key: str = field(repr=False)
+    model: str = "gemini-3.1-flash-lite"
+    timeout_seconds: float = 30
+    max_retries: int = 0
+    max_output_tokens: int = 2048
+
+    def __post_init__(self):
+        if not self.api_key.strip():
+            raise ValueError("Thiếu GEMINI_API_KEY trong môi trường hoặc .env local.")
+        if not re.fullmatch(r"[a-zA-Z0-9.-]+", self.model):
+            raise ValueError("GEMINI_MODEL không hợp lệ.")
+        if not 1 <= self.timeout_seconds <= 60:
+            raise ValueError("Timeout phải từ 1 đến 60 giây.")
+        if not 0 <= self.max_retries <= 2:
+            raise ValueError("Retries phải từ 0 đến 2.")
+        if not 128 <= self.max_output_tokens <= 4096:
+            raise ValueError("Output token budget phải từ 128 đến 4096.")
+
+    @classmethod
+    def load(cls, env_path: Path = ROOT / ".env"):
+        values = {**dotenv_values(env_path, interpolate=False), **os.environ}
+        return cls(
+            api_key=values.get("GEMINI_API_KEY") or "",
+            model=values.get("GEMINI_MODEL") or "gemini-3.1-flash-lite",
+            timeout_seconds=float(values.get("D_LLM_TIMEOUT_SECONDS", "30")),
+            max_retries=int(values.get("D_LLM_MAX_RETRIES", "0")),
+            max_output_tokens=int(values.get("D_LLM_MAX_OUTPUT_TOKENS", "2048")),
+        )

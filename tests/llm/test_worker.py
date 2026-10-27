@@ -1,0 +1,108 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from llm.gemini import GenerationError
+from llm.input_validation import load_job, UnsafeJobError
+from llm.retrieval import Retriever
+from llm.worker import BriefWorker
+
+FIXTURE = Path(__file__).parent / "fixtures" / "brief_job.dev.json"
+SOURCE = "development.md#byte-statistics"
+
+
+class FakeGenerator:
+    model_version = "test-generator-not-gemini"
+
+    def __init__(self, output=None, error=None):
+        self.output = output or json.dumps({
+            "summary": "Quan sát flow development, chưa xác nhận intrusion.",
+            "checklist": [f"Đối chiếu thống kê byte [{SOURCE}]"],
+            "uncertainty": "Thiếu ngữ cảnh; corpus development chưa được duyệt.",
+            "source_references": [SOURCE],
+        })
+        self.error = error
+        self.calls = []
+
+    def generate(self, payload):
+        self.calls.append(payload)
+        if self.error:
+            raise GenerationError(self.error)
+        return self.output
+
+
+def test_success_preserves_identity_and_does_not_modify_job():
+    job = load_job(FIXTURE)
+    before = job.model_dump()
+    gen = FakeGenerator()
+    result = BriefWorker(Retriever(), gen).process(job)
+    assert result.status == "success"
+    assert result.error_code is None
+    for field in ("job_id", "run_id", "event_id", "alert_id"):
+        assert getattr(result, field) == getattr(job, field)
+    assert job.model_dump() == before
+    sent = json.loads(gen.calls[0])
+    assert sent["prediction"] == job.prediction
+    assert sent["priority"] == job.priority
+    assert "job_id" not in sent
+
+
+def test_no_evidence_skips_generation(tmp_path):
+    path = tmp_path / "empty.md"
+    path.write_text("# Empty", encoding="utf-8")
+    gen = FakeGenerator()
+    result = BriefWorker(Retriever(path), gen).process(load_job(FIXTURE))
+    assert result.status == "failure"
+    assert result.error_code == "ERR_RETRIEVAL_NO_EVIDENCE"
+    assert not gen.calls
+
+
+@pytest.mark.parametrize("code", ["ERR_LLM_TIMEOUT", "ERR_LLM_HTTP_429", "ERR_LLM_NETWORK"])
+def test_generation_errors_return_explicit_failure(code):
+    result = BriefWorker(Retriever(), FakeGenerator(error=code)).process(load_job(FIXTURE))
+    assert result.status == "failure"
+    assert result.error_code == code
+    assert result.checklist == result.source_references == []
+
+
+@pytest.mark.parametrize("output", ["not-json", "{}", '{"summary":123}'])
+def test_invalid_output_schema(output):
+    result = BriefWorker(Retriever(), FakeGenerator(output=output)).process(load_job(FIXTURE))
+    assert result.error_code == "ERR_LLM_OUTPUT_SCHEMA"
+
+
+@pytest.mark.parametrize("change", ["fake-source", "uncited-item", "extra-priority", "blank-summary"])
+def test_output_rejects_unsupported_citations_or_fields(change):
+    data = json.loads(FakeGenerator().output)
+    expected = "ERR_LLM_CITATION"
+    if change == "fake-source":
+        data["source_references"] = ["invented.md#source"]
+    elif change == "uncited-item":
+        data["checklist"] = ["Làm việc không có nguồn"]
+    elif change == "extra-priority":
+        data["priority"] = "Critical"
+        expected = "ERR_LLM_OUTPUT_SCHEMA"
+    else:
+        data["summary"] = " "
+        expected = "ERR_LLM_OUTPUT_SCHEMA"
+    result = BriefWorker(Retriever(), FakeGenerator(output=json.dumps(data))).process(load_job(FIXTURE))
+    assert result.error_code == expected
+
+
+def test_labels_rejected_before_generator():
+    job = load_job(FIXTURE)
+    job.allowed_evidence["nested"] = {"label": 1}
+    gen = FakeGenerator()
+    with pytest.raises(UnsafeJobError):
+        BriefWorker(Retriever(), gen).process(job)
+    assert not gen.calls
+
+
+def test_input_budget_skips_generation():
+    job = load_job(FIXTURE)
+    job.allowed_evidence["note"] = "x" * 60_001
+    gen = FakeGenerator()
+    result = BriefWorker(Retriever(), gen).process(job)
+    assert result.error_code == "ERR_LLM_INPUT_SIZE"
+    assert not gen.calls
