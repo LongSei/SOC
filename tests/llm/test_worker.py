@@ -39,6 +39,9 @@ def test_success_preserves_identity_and_does_not_modify_job():
     result = BriefWorker(Retriever(), gen).process(job)
     assert result.status == "success"
     assert result.error_code is None
+    assert "binary_prediction=1; score=0.8; priority=High" in result.summary
+    assert job.event_id in result.summary
+    assert "Corpus development chưa được duyệt" in result.uncertainty
     for field in ("job_id", "run_id", "event_id", "alert_id"):
         assert getattr(result, field) == getattr(job, field)
     assert job.model_dump() == before
