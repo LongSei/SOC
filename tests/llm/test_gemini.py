@@ -17,6 +17,13 @@ def test_config_local_file_env_precedence_and_secret_repr(tmp_path, monkeypatch)
     assert "env-secret" not in repr(settings)
 
 
+def test_empty_environment_key_does_not_hide_selected_local_file(tmp_path, monkeypatch):
+    path = tmp_path / ".env"
+    path.write_text("GEMINI_API_KEY=file-secret", encoding="utf-8")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    assert Settings.load(path).api_key == "file-secret"
+
+
 @pytest.mark.parametrize("kwargs", [
     {"api_key": ""}, {"api_key": "fake", "timeout_seconds": 0},
     {"api_key": "fake", "max_retries": 3},
