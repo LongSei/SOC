@@ -25,6 +25,18 @@ Chạy từ root với môi trường có Pydantic v2 và pytest:
 python -m pytest tests/llm -q -p no:cacheprovider
 ```
 
-Chưa có worker generation, retrieval, Gemini adapter hoặc harness. Kiểm tra trường nhãn không bảo đảm phát hiện ground truth bị giấu trong văn bản; vẫn cần allowlist/protocol chung và review evidence.
+Chưa có worker generation, Gemini adapter hoặc harness. Kiểm tra trường nhãn không bảo đảm phát hiện ground truth bị giấu trong văn bản; vẫn cần allowlist/protocol chung và review evidence.
 
 Thiết kế tiếp theo: adapter nhận job → core xử lý job → adapter gửi kết quả; core không phụ thuộc queue hoặc database của C.
+
+## Chặng 2: corpus development và retrieval
+
+`corpus/development.md` là tài liệu development do agent soạn theo ràng buộc repo cho task của HungND; chưa được human review, không giả là playbook chung. Mỗi heading cấp 2 là một đoạn có source ID. SHA256 nội dung tạo corpus version; index version mô tả thuật toán.
+
+`retrieval.py` tìm đoạn bằng số token trùng, sắp xếp ổn định theo source ID khi hòa điểm. Điểm không phải confidence/xác suất. Truy vấn từ job hiện chỉ dùng tên feature; đây là baseline đơn giản, chưa hiểu ý nghĩa hoặc mức bất thường của giá trị. Không có token trùng trả danh sách rỗng; caller phải xử lý thiếu nguồn. File thiếu là lỗi cấu hình rõ ràng.
+
+```powershell
+python -m llm.retrieval --job tests/llm/fixtures/brief_job.dev.json --k 3
+```
+
+Lệnh chạy local, không đọc API key hoặc gọi Gemini. Output có text nguồn, ID, score và version. Test byte-query chỉ là kiểm tra hành vi development, không phải Hit@k benchmark; DEC03/playbook/query chung vẫn còn thiếu. Các passage truy xuất không tự bảo đảm đủ mọi chỉ dẫn an toàn: bước prompt phải có instructions bất biến riêng.
