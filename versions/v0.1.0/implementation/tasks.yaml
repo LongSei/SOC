@@ -22,9 +22,14 @@ tasks:
     integration_dependencies: []
     acceptance_ids:
       - "v0.1.0-A"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "A"
     target: "Cuối tuần 4; contract fixture cần trước phần integration."
+    handoff_paths:
+      - "handoffs/v0.1.0/v0.1.0-A-data-audit.md"
+      - "handoffs/v0.1.0/v0.1.0-A-prepare-split.md"
+      - "handoffs/v0.1.0/v0.1.0-A-dataset-v2.md"
+      - "handoffs/v0.1.0/v0.1.0-A-replay-http.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"

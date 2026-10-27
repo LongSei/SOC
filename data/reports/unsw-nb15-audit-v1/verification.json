@@ -1,0 +1,138 @@
+{
+  "task_id": "v0.1.0-A",
+  "verified_at_utc": "2026-10-20T16:44:11.229639+00:00",
+  "code_commit_sha": "5b93088fe78f35bb9f630eeff8cd2ff9f1290324",
+  "code_note": "code_commit_sha identifies audited cell sources and scripts. checked_code_sha256 identifies current files, including the notebook with retained outputs; cell sources match the audited commit.",
+  "checked_code_sha256": {
+    "scripts/validate_specs.py": "f58bbf405f3733523e92b8d6e8d022d3844c4113be539d73a499ee1deb01bb5c",
+    "scripts/test_validate_specs.py": "c3ac913ef118c47b6990231c66ad1eba1252af065fd572e1bc73342a07024f40",
+    "data/notebooks/01_unsw_data_audit.ipynb": "fb8068f1741cce94d7abab4169925dd9f0bcae4afbea944f892b97b7f92088ac"
+  },
+  "checks": [
+    {
+      "check": "raw row count reconciles across files",
+      "status": "pass"
+    },
+    {
+      "check": "all rows accounted for in binary label counts",
+      "status": "pass"
+    },
+    {
+      "check": "all rows accounted for in attack counts",
+      "status": "pass"
+    },
+    {
+      "check": "label/attack pairs reconcile",
+      "status": "pass"
+    },
+    {
+      "check": "full-row duplicate count reconciles",
+      "status": "pass"
+    },
+    {
+      "check": "non-label duplicate count reconciles",
+      "status": "pass"
+    },
+    {
+      "check": "duplicate check covered all raw rows",
+      "status": "pass"
+    },
+    {
+      "check": "boundary overlap matches observed discrepancy",
+      "status": "pass"
+    },
+    {
+      "check": "all 8 source checksums match pinned source manifest",
+      "status": "pass"
+    },
+    {
+      "check": "port report covers all 312 non-decimal occurrences",
+      "status": "pass"
+    },
+    {
+      "check": "301 in-range hex occurrences; 2 out-of-range; 9 unresolved dash",
+      "status": "pass"
+    },
+    {
+      "check": "no source rows removed or model/split performed",
+      "status": "pass"
+    },
+    {
+      "check": "all 9 code cells executed without error",
+      "status": "pass"
+    },
+    {
+      "check": "executed cell source matches handed-off notebook",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/notebooks/01_unsw_data_audit.ipynb",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/audit_summary.json",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/column_audit.csv",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/feature_inventory.csv",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/label_counts.csv",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/attack_category_counts.csv",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/label_attack_counts.csv",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/file_boundary_checks.csv",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/port_value_review.csv",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/run_receipt.json",
+      "status": "pass"
+    },
+    {
+      "check": "handoff link exists: ../../data/reports/unsw-nb15-audit-v1/artifact_checksums.json",
+      "status": "pass"
+    },
+    {
+      "check": "python scripts/test_validate_specs.py",
+      "status": "pass"
+    },
+    {
+      "check": "python scripts/validate_specs.py",
+      "status": "pass"
+    }
+  ],
+  "metadata_commands": [
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "output": "test_duplicate_handoff_paths (__main__.ValidationTests.test_duplicate_handoff_paths) ... ok\ntest_duplicate_result (__main__.ValidationTests.test_duplicate_result) ... ok\ntest_empty_criteria (__main__.ValidationTests.test_empty_criteria) ... ok\ntest_empty_milestones (__main__.ValidationTests.test_empty_milestones) ... ok\ntest_evidence_wrong_commit (__main__.ValidationTests.test_evidence_wrong_commit) ... ok\ntest_evidence_wrong_digest (__main__.ValidationTests.test_evidence_wrong_digest) ... ok\ntest_existing_handoff_path (__main__.ValidationTests.test_existing_handoff_path) ... ok\ntest_fake_schema_status (__main__.ValidationTests.test_fake_schema_status) ... ok\ntest_frozen_implementation_changed (__main__.ValidationTests.test_frozen_implementation_changed) ... ok\ntest_frozen_open_protocol (__main__.ValidationTests.test_frozen_open_protocol) ... ok\ntest_frozen_shared_changed (__main__.ValidationTests.test_frozen_shared_changed) ... ok\ntest_handoff_path_rejects_absolute_and_traversal (__main__.ValidationTests.test_handoff_path_rejects_absolute_and_traversal) ... ok\ntest_handoff_paths_must_be_list (__main__.ValidationTests.test_handoff_paths_must_be_list) ... ok\ntest_incomplete_active_task (__main__.ValidationTests.test_incomplete_active_task) ... ok\ntest_invalid_handoff_path_type (__main__.ValidationTests.test_invalid_handoff_path_type) ... ok\ntest_mandatory_na (__main__.ValidationTests.test_mandatory_na) ... ok\ntest_missing_handoff_path (__main__.ValidationTests.test_missing_handoff_path) ... ok\ntest_missing_member (__main__.ValidationTests.test_missing_member) ... ok\ntest_missing_metric_gate (__main__.ValidationTests.test_missing_metric_gate) ... ok\ntest_nonexistent_evidence (__main__.ValidationTests.test_nonexistent_evidence) ... ok\ntest_outside_reference (__main__.ValidationTests.test_outside_reference) ... ok\ntest_overlap (__main__.ValidationTests.test_overlap) ... ok\ntest_proposed_package (__main__.ValidationTests.test_proposed_package) ... ok\ntest_removed_required_protocol (__main__.ValidationTests.test_removed_required_protocol) ... ok\ntest_same_reviewer (__main__.ValidationTests.test_same_reviewer) ... ok\ntest_synthetic_release_metadata (__main__.ValidationTests.test_synthetic_release_metadata) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 0.765s\n\nOK\n"
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0,
+      "output": "Planning metadata valid. Product tests, benchmark quality, real Git identity and review remain separate checks.\n"
+    }
+  ],
+  "peer_review": "not_performed"
+}

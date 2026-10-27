@@ -1,0 +1,6 @@
+# Môi trường đã có sẵn, ghi phiên bản để tái lập; không sửa dependency chung.
+pandas==2.3.0
+numpy==2.2.6
+scikit-learn==1.9.0
+pyarrow==25.0.0
+PyYAML==6.0.3

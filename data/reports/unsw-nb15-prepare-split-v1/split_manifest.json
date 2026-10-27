@@ -1,0 +1,369 @@
+{
+  "task_id": "v0.1.0-A",
+  "created_at_utc": "2026-10-26T08:37:21.388675+00:00",
+  "protocol_sha256": "1819d772c0b2fd532ee8ffa1996024452c70aade83c256f71459eb411bcb94d9",
+  "code_sha256": "d4e9f0fedb6e2c6095baace5a1ce865ef677238a8bf602147cca8a286d0c0bdc",
+  "source_checksums": {
+    "NUSW-NB15_features.csv": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+    "UNSW-NB15_1.csv": "7d851bbeabd27894ce39c8e78835c73341fc946652fb7743b9eff193b55eb511",
+    "UNSW-NB15_2.csv": "6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8",
+    "UNSW-NB15_3.csv": "ae990a96c3dfcd425ce2801aadb1727a34d5e0ae6d8215dbcdae60dedfaef640",
+    "UNSW-NB15_4.csv": "cdf563692d51d405541dd659ddcdad9fa01f001f05fe9fc4b67f00ca12fbc96a",
+    "UNSW-NB15_LIST_EVENTS.csv": "5b40f8128e2c87e691157c76debde04c328b0eb66bab97f1e7e17625f84497f2",
+    "UNSW_NB15_testing-set.csv": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "UNSW_NB15_training-set.csv": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559"
+  },
+  "raw_rows": 2540047,
+  "metadata_columns": [
+    "record_id",
+    "srcip",
+    "dstip",
+    "stime",
+    "ltime",
+    "proto",
+    "sport_raw",
+    "dsport_raw"
+  ],
+  "port_semantics_status": "B_review_pending: numeric parsing is not proof of TCP/UDP port semantics for ICMP/ESP; -1 is a sentinel",
+  "rows_after_exact_raw_dedup": 2059414,
+  "rows_removed": 480633,
+  "feature_columns": [
+    "sport",
+    "dsport",
+    "proto",
+    "state",
+    "dur",
+    "sbytes",
+    "dbytes",
+    "sttl",
+    "dttl",
+    "sloss",
+    "dloss",
+    "service",
+    "sload",
+    "dload",
+    "spkts",
+    "dpkts",
+    "swin",
+    "dwin",
+    "stcpb",
+    "dtcpb",
+    "smeansz",
+    "dmeansz",
+    "trans_depth",
+    "res_bdy_len",
+    "sjit",
+    "djit",
+    "sintpkt",
+    "dintpkt",
+    "tcprtt",
+    "synack",
+    "ackdat",
+    "is_sm_ips_ports",
+    "ct_state_ttl",
+    "ct_flw_http_mthd",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_srv_src",
+    "ct_srv_dst",
+    "ct_dst_ltm",
+    "ct_src_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm"
+  ],
+  "seed": 42,
+  "stratify": "label",
+  "label_mapping_counts_after_dedup": {
+    "Backdoors_to_Backdoor": 299,
+    "blank_benign_to_Normal": 1959771
+  },
+  "port_repairs_after_dedup": [
+    {
+      "original_token": "0x000c",
+      "count": 4,
+      "output_value": 12,
+      "rule": "hex_to_decimal",
+      "column": "sport",
+      "proto": "icmp",
+      "state": "PAR"
+    },
+    {
+      "original_token": "0x000b",
+      "count": 2,
+      "output_value": 11,
+      "rule": "hex_to_decimal",
+      "column": "sport",
+      "proto": "icmp",
+      "state": "TXD"
+    },
+    {
+      "original_token": "-",
+      "count": 1,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "sport",
+      "proto": "esp",
+      "state": "INT"
+    },
+    {
+      "original_token": "-",
+      "count": 1,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "sport",
+      "proto": "icmp",
+      "state": "ECR"
+    },
+    {
+      "original_token": "0xcc09",
+      "count": 232,
+      "output_value": 52233,
+      "rule": "hex_to_decimal",
+      "column": "dsport",
+      "proto": "icmp",
+      "state": "ECO"
+    },
+    {
+      "original_token": "0xc0a8",
+      "count": 54,
+      "output_value": 49320,
+      "rule": "hex_to_decimal",
+      "column": "dsport",
+      "proto": "icmp",
+      "state": "URH"
+    },
+    {
+      "original_token": "-",
+      "count": 1,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "dsport",
+      "proto": "icmp",
+      "state": "MAS"
+    },
+    {
+      "original_token": "-",
+      "count": 2,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "dsport",
+      "proto": "icmp",
+      "state": "PAR"
+    },
+    {
+      "original_token": "-",
+      "count": 1,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "dsport",
+      "proto": "icmp",
+      "state": "TST"
+    },
+    {
+      "original_token": "-",
+      "count": 1,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "dsport",
+      "proto": "icmp",
+      "state": "TXD"
+    },
+    {
+      "original_token": "-",
+      "count": 1,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "dsport",
+      "proto": "icmp",
+      "state": "URN"
+    },
+    {
+      "original_token": "-",
+      "count": 1,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "dsport",
+      "proto": "icmp",
+      "state": "no"
+    },
+    {
+      "original_token": "0x20205321",
+      "count": 2,
+      "output_value": -1,
+      "rule": "sentinel_minus_one",
+      "column": "dsport",
+      "proto": "esp",
+      "state": "INT"
+    }
+  ],
+  "environment": {
+    "python": "3.13.2",
+    "pandas": "2.3.0",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.9.0",
+    "pyarrow": "25.0.0"
+  },
+  "splits": {
+    "train": {
+      "rows": 1647531,
+      "fraction": 0.7999999028849955,
+      "label_counts": {
+        "0": 1567817,
+        "1": 79714
+      },
+      "attack_category_counts": {
+        "Analysis": 1729,
+        "Backdoor": 1543,
+        "DoS": 4551,
+        "Exploits": 22113,
+        "Fuzzers": 17443,
+        "Generic": 20260,
+        "Normal": 1567817,
+        "Reconnaissance": 10739,
+        "Shellcode": 1201,
+        "Worms": 135
+      },
+      "missing_by_feature": {
+        "ct_flw_http_mthd": 747029,
+        "is_ftp_login": 811140,
+        "ct_ftp_cmd": 811140
+      },
+      "id_order_sha256": "d5077fde897394391532641367bff3b8c402d9d258858d0efb0ef6027aed22c5"
+    },
+    "validation": {
+      "rows": 205941,
+      "fraction": 0.09999980576999089,
+      "label_counts": {
+        "0": 195977,
+        "1": 9964
+      },
+      "attack_category_counts": {
+        "Analysis": 234,
+        "Backdoor": 227,
+        "DoS": 572,
+        "Exploits": 2685,
+        "Fuzzers": 2142,
+        "Generic": 2647,
+        "Normal": 195977,
+        "Reconnaissance": 1289,
+        "Shellcode": 153,
+        "Worms": 15
+      },
+      "missing_by_feature": {
+        "ct_flw_http_mthd": 93307,
+        "is_ftp_login": 101661,
+        "ct_ftp_cmd": 101661
+      },
+      "id_order_sha256": "34dd8c45cd1fa10f76fc5b1f7a6cbdd5fd4a6908a28782526de0d6f400b03386"
+    },
+    "test": {
+      "rows": 205942,
+      "fraction": 0.10000029134501368,
+      "label_counts": {
+        "0": 195977,
+        "1": 9965
+      },
+      "attack_category_counts": {
+        "Analysis": 221,
+        "Backdoor": 213,
+        "DoS": 542,
+        "Exploits": 2801,
+        "Fuzzers": 2210,
+        "Generic": 2471,
+        "Normal": 195977,
+        "Reconnaissance": 1329,
+        "Shellcode": 157,
+        "Worms": 21
+      },
+      "missing_by_feature": {
+        "ct_flw_http_mthd": 93267,
+        "is_ftp_login": 101364,
+        "ct_ftp_cmd": 101364
+      },
+      "id_order_sha256": "41add0eeae8e3e6d1a26b196f6f0cb996dbe7b71eca3d0c31ffccf05c849cb0c"
+    }
+  },
+  "feature_overlap": {
+    "comparison": "all_43_parsed_features; equal nulls; exact pandas grouping",
+    "unique_feature_groups": 2032395,
+    "pairs": {
+      "train__validation": {
+        "shared_feature_groups": 2629,
+        "train_rows": 10928,
+        "validation_rows": 3399
+      },
+      "train__test": {
+        "shared_feature_groups": 2645,
+        "train_rows": 10961,
+        "test_rows": 3429
+      },
+      "validation__test": {
+        "shared_feature_groups": 968,
+        "validation_rows": 1385,
+        "test_rows": 1410
+      }
+    },
+    "groups_with_conflicting_binary_labels": 0,
+    "split_changed_to_remove_overlap": false,
+    "benchmark_ready": false
+  },
+  "artifacts": {
+    "test_features.csv": {
+      "sha256": "c0f3857ce208cd650ee8597e163d3068768c3c354c529c5829734635a234c220",
+      "size_bytes": 39524066
+    },
+    "test_ground_truth.csv": {
+      "sha256": "6e55b12fee530ebd00c8fe01b0a28a434feaf5d554960d0f5d1b864ecaa0d536",
+      "size_bytes": 5339570
+    },
+    "test_ids.csv": {
+      "sha256": "ba2a02e35bcbf928cc36a4fc9287bf0e2b37bb8cced45a6edd19b7d181c1696d",
+      "size_bytes": 8166601
+    },
+    "test_metadata.csv": {
+      "sha256": "c4847d9a4383d23e3b998387c0fee2729ce9ed99ef87153f1cd05bcb7f94618b",
+      "size_bytes": 16121777
+    },
+    "train_features.csv": {
+      "sha256": "ef2909c55547d91eb2ea9c2bcc9f1c66db2620cfc94153afb43d58248bd0d5ca",
+      "size_bytes": 316154255
+    },
+    "train_ground_truth.csv": {
+      "sha256": "25892c365e21c22bc4a32be32083838a317227dacb3b229308b1d64ba8bbc243",
+      "size_bytes": 42714759
+    },
+    "train_ids.csv": {
+      "sha256": "d874ed5e20d6bfed4799cd421fe422a98537a6e38cf0ab7949fce537164e3836",
+      "size_bytes": 65330725
+    },
+    "train_metadata.csv": {
+      "sha256": "14bb25b9da3ffff92339f799d8f8beea2c9803700d5a76577037d60fa70a6ebc",
+      "size_bytes": 128974985
+    },
+    "validation_features.csv": {
+      "sha256": "f57dc725691d084efeb0e8fbebf2ecf0667dbf5478226691c5ac6bbeb988e62c",
+      "size_bytes": 39517065
+    },
+    "validation_ground_truth.csv": {
+      "sha256": "4def35ff3b4ebe68b1aa315d40b5b2d17a2432732bda1b144982d09ddcc52fa8",
+      "size_bytes": 5338652
+    },
+    "validation_ids.csv": {
+      "sha256": "f4c3ebda7760c0010b6c1b6e92b303bb0eecdb3dcc0929360a1ed668a4465b86",
+      "size_bytes": 8165749
+    },
+    "validation_metadata.csv": {
+      "sha256": "e24dffc65c199467bc21fc2edcfee4807ab592d2d7020e30321b281a23733e8c",
+      "size_bytes": 16120379
+    }
+  },
+  "limitations": [
+    "Raw exact dedup does not guarantee disjoint model features; see overlap report before B trains/benchmarks.",
+    "No imputer/scaler/encoder/model fitted. Numeric missing remains blank in CSV; service '-' is unchanged.",
+    "Features contain no ID; align rows with ids.csv and ground_truth.csv using pinned checksums/order.",
+    "Metadata preserves original IP/time/proto/port tokens separately; no automatic time-series or original-clock claims.",
+    "Special hexadecimal tokens occur in ICMP and ESP records; -1 merges uninterpreted values under B's rule, not confirmed corrupt transport ports.",
+    "No model evaluation performed; class/overlap checks are dataset preparation diagnostics only."
+  ]
+}
