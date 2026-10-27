@@ -10,6 +10,9 @@ __pycache__/
 .venv/
 .pytest_cache/
 .DS_Store
+# Frontend dependencies and build output
+/app/ui/node_modules/
+/app/ui/dist/
 /data/raw/
 /data/processed/
 /data/replay/

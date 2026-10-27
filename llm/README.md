@@ -60,3 +60,42 @@ ID/version do code gắn, model chỉ trả summary/checklist/uncertainty/source
 `--env-file` chọn file cấu hình; không truyền thì đọc `.env` root. Ví dụ trên dùng `llm/.env` local của HungND; file này được Git bỏ qua. Không đưa giá trị key vào command line.
 
 API reference: https://ai.google.dev/api/generate-content ; structured output: https://ai.google.dev/gemini-api/docs/structured-output . Một run thật đã trả success và giữ đúng ID/citation; JSON/evidence ở artifacts local. Review sơ bộ: dữ kiện fixture khớp, có uncertainty, chưa trình bày ML output và chưa nêu giới hạn corpus development. Đây chưa phải rubric pass hoặc human pilot; không dùng unit tests thay real run.
+
+## Chặng 4: harness C–D và dashboard
+
+`llm/demo.py` tạo app demo riêng từ factory C. Chỉ override dependency ingestion trong instance demo: dispatcher giữ job trong bộ nhớ và trả sentinel Deferred; repository adapter bỏ qua sentinel đó, không ghi brief giả. C vẫn tạo/lưu job, alert ở pending. Không sửa source backend C.
+
+`POST /demo/jobs/{job_id}/process` gọi core D rồi gửi kết quả tới callback C thật qua HTTPX ASGITransport trong cùng tiến trình. Đây là gọi API handler thật, chưa kiểm chứng network delivery giữa hai service. Dashboard đọc cùng database SQLite, không phải DB in-memory riêng của TestClient.
+
+Setup mới dùng venv và `llm/requirements-demo.txt`; dependencies hiện là version ranges, chưa có lockfile tái lập hoàn toàn. Build UI theo package-lock C, không sửa dependencies sản phẩm:
+
+```powershell
+# Terminal 1, root repo:
+$env:DATABASE_URL='sqlite:///./artifacts/runs/stage4-demo.db'
+python -X utf8 -m llm.demo --port 30101 --env-file llm/.env
+```
+
+Server chỉ bind 127.0.0.1, một worker. CLI từ chối database nằm ngoài artifacts. Nếu cổng đã dùng, kiểm tra server đang chạy; không tự dừng tiến trình lạ. Dừng server do mình chạy bằng Ctrl+C ở terminal đó.
+
+```powershell
+# Build UI nếu chưa có dist (terminal riêng):
+Push-Location app/ui
+npm.cmd ci --ignore-scripts
+npm.cmd run build
+Pop-Location
+
+# Tạo một event demo mới, sau đó xử lý job (một lần gọi Gemini nếu config hợp lệ):
+$demoEvent = @{ run_id='hungnd-demo'; event_id=('flow-' + [guid]::NewGuid().ToString('N')); features=@{proto='tcp';service='http';dur=0.25;spkts=6;dpkts=4;sbytes=680;dbytes=1420} }
+$demoAlert = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:30101/api/v1/events' -ContentType 'application/json' -Body ($demoEvent | ConvertTo-Json -Depth 6)
+$demoJobs = Invoke-RestMethod -Uri 'http://127.0.0.1:30101/demo/jobs'
+$demoJob = $demoJobs | Where-Object { $_.alert_id -eq $demoAlert.alert_id }
+Invoke-RestMethod -Method Post -Uri ('http://127.0.0.1:30101/demo/jobs/' + $demoJob.job_id + '/process')
+```
+
+Nếu C có cấu hình ingest key, cần dùng header phù hợp khi gửi event; không in hoặc hard-code key. Mở http://127.0.0.1:30101, tìm event/alert vừa tạo và chọn Xem Brief. Không dùng nút tạo event UI như thể nó tự gọi D: harness vẫn cần bước process riêng.
+
+Harness khóa trạng thái job trong bộ nhớ để chặn xử lý lặp ở cùng process. Khi callback lỗi, trả 502 và không auto retry để tránh gọi/ghi trùng. Đây chưa phải idempotency production; restart mất hàng job trong RAM, không tự phục hồi từ DB. Callback auth/liên kết ID/stale result của C vẫn cần hoàn thiện. Không dùng server demo để public hoặc nhiều worker.
+
+Actual real run: event `stage4-flow-002`, run `stage4-real-demo-v2`, pending → Gemini success → callback 200 → ready; score/priority giữ nguyên, process lần hai trả 409. Evidence local: `artifacts/runs/stage4-integration.json`. Chưa coi đây là acceptance toàn bộ v0.3 hoặc pilot chất lượng.
+
+Kiểm tra UI bằng browser AX đã đọc modal Incident Brief & Playbook Checklist của job `job-13a56f54a2e1`, alert `alt-5f582ef121f7`: summary, checklist, source references, uncertainty và prompt/corpus version hiển thị khớp kết quả API. Tổng 69 tests D+C đạt; frontend build đạt. Metadata validator đạt, metadata suite riêng còn 19 lỗi đường dẫn Windows. Chưa có review hai người hoặc benchmark chung.

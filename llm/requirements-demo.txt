@@ -1,0 +1,5 @@
+# Dependencies cho harness cùng backend C, dùng trong venv riêng.
+-r requirements.txt
+fastapi>=0.115,<1
+httpx>=0.27,<1
+uvicorn>=0.30,<1

@@ -31,9 +31,12 @@ class Settings:
 
     @classmethod
     def load(cls, env_path: Path = ROOT / ".env"):
-        values = {**dotenv_values(env_path, interpolate=False), **os.environ}
+        file_values = dotenv_values(env_path, interpolate=False)
+        values = {**file_values, **os.environ}
         return cls(
-            api_key=values.get("GEMINI_API_KEY") or "",
+            # C có thể load root .env với key rỗng vào os.environ.
+            # Key môi trường rỗng không che key trong file D được chọn rõ ràng.
+            api_key=os.environ.get("GEMINI_API_KEY") or file_values.get("GEMINI_API_KEY") or "",
             model=values.get("GEMINI_MODEL") or "gemini-3.1-flash-lite",
             timeout_seconds=float(values.get("D_LLM_TIMEOUT_SECONDS", "30")),
             max_retries=int(values.get("D_LLM_MAX_RETRIES", "0")),
