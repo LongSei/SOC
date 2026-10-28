@@ -1,0 +1,104 @@
+{
+  "created_at_utc": "2026-10-28T05:34:34.254296+00:00",
+  "base_commit": "5c329b990271472682ea1a0eb88736391365f2c3",
+  "branch": "fix/b-serving-metrics",
+  "revision_state": "uncommitted local patch; source hashes below",
+  "checks": [
+    {
+      "command": "python -m pip check",
+      "exit_code": 0,
+      "log": "outputs/b-serving-fixes-verification/check-1.log"
+    },
+    {
+      "command": "python -m pytest tests/ml -q --tb=short -p no:cacheprovider",
+      "exit_code": 0,
+      "log": "outputs/b-serving-fixes-verification/check-2.log"
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "log": "outputs/b-serving-fixes-verification/check-3.log"
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0,
+      "log": "outputs/b-serving-fixes-verification/check-4.log"
+    }
+  ],
+  "ml_tests": {
+    "passed": 25,
+    "warnings": 80,
+    "warnings_summary": [
+      "legacy preprocessor pandas fillna downcasting FutureWarning",
+      "physical CPU detection fallback"
+    ]
+  },
+  "metadata_tests": {
+    "passed": 26
+  },
+  "clean_ml_environment": {
+    "requirements": "ml/requirements-test.txt",
+    "system_site_packages": false,
+    "pip_check_exit_code": 0,
+    "versions": {
+      "python": "3.13.2",
+      "numpy": "2.2.6",
+      "pandas": "2.3.0",
+      "scipy": "1.15.3",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.5.3",
+      "threadpoolctl": "3.6.0",
+      "pyarrow": "25.0.0",
+      "PyYAML": "6.0.3"
+    }
+  },
+  "source_sha256": {
+    "ml/adapter.py": "ecb44ebfeb0facbdf935a8e18fdd4bc5c8a6ad305fd394f23f010ad18e0623e8",
+    "ml/benchmark.py": "54098494ebb883d3239dc48efb9897e5a94c56aeb9d1a2e852ab53306cdf3617",
+    "ml/evaluate.py": "bef53565b02a0897a6be59c0d7fbd8fc1810fc62fdc692710e2bbd6aec345535",
+    "ml/evaluate_test.py": "0ba9f4f94483528231d449c8c9da33954a08ce0d6fa2082e30008d6ae204e3e9",
+    "ml/features.py": "db2ee9132f392cacbb12f0ba466ac0be8e307359f523f3cfa276fa382fbf9699",
+    "ml/metrics.py": "a59f6d7a1ce698f16bdd5c9d5bcf811b1166c3f23b04664d9393223665c185d4",
+    "ml/requirements-test.txt": "550d4f2ab6b82165ec8a11259956c69c931835c0487e3be7dbfce1319275638a",
+    "ml/requirements.txt": "07992fe3c86426345b2c574eb2de6af00fbd24c97160f6d254a77f748d79448b",
+    "ml/train.py": "455ea9c08598b03d85da5563de8381be56d45d8257ec5fa23224db93044b08fa",
+    "tests/ml/test_adapter.py": "d349dd50feeb732df0d5fd52271a8501bc169019fa5dda949fdaf079be497901",
+    "tests/ml/test_bundle.py": "51fbd5f05437e596831a109ab250813b58a1e7278ddf593c1d5614622ae20bc6",
+    "tests/ml/test_features.py": "03573c0ac6cdaae74804c5e6409d71fb415e70c2dc3fb62d2adf1c853c310036",
+    "tests/ml/test_metrics.py": "b5d6e1f8535d13a14b600b5012f8c0ae1253923e14bd36c857837503389ab291",
+    "tests/ml/test_v030_b.py": "6a584c890272d2fe3c2d6b79c9771aae684a261fc308304200e9890b334f5d9a"
+  },
+  "bundle_unchanged_from_base_sha256": {
+    "ml/bundle/model.joblib": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+    "ml/bundle/preprocessor.joblib": "ce07d097f98421418156507d45d33675f7f983f4b8f4ea10c122b7ed8abfa295",
+    "ml/bundle/metadata.json": "174147bb7e290893012d2231b3adf3edadecdc1f4b622d08378a095429f08443"
+  },
+  "consumer_schema_probe": {
+    "event_count": 50,
+    "success": 50,
+    "consumer_schema": "app.backend.models.contracts.PredictionResult",
+    "c_runtime_integration": "not_wired_by_this_patch",
+    "model_version": "v0.2.0_f2_optimized"
+  },
+  "consumer_probe_environment": "Separate integration environment with Pydantic and sklearn 1.9.1; not the clean ML requirements environment",
+  "consumer_probe_method": "For each of 50 tracked replay Events, call PredictionAdapter.predict, require success and matching run_id/event_id, then PredictionResult.model_validate(result).",
+  "report_sha256": {
+    "ml/reports/validation-serving-fix.json": "0f5f7b7f0e48e13f3f3dcccb580cf5d6f6c34aeb777b254c7dcb7ba99f5c1c60",
+    "ml/reports/latency-serving-fix-sequential.json": "5b9eca994ccc6f2d77421a5468a928113f823f0e023aaa200b5e4abf70a4152e",
+    "ml/reports/latency-serving-fix.json": "40a45288c8289763398b55e400acf4b19cfe40a743e14d6139857b6b3e07e208"
+  },
+  "report_provenance": {
+    "validation": "Full validation only, fixed existing threshold; source/bundle/data hashes in report",
+    "latency-serving-fix-sequential.json": "Started after validation and checks completed; adapter only, 100 sequential successes, 1 warmup",
+    "latency-serving-fix.json": "Initial diagnostic overlapped validation; preserved but not claimed as standalone latency"
+  },
+  "limitations": [
+    "No retraining; training path source updated but no training job executed",
+    "No final test read",
+    "No baseline/candidate or ranking benchmark",
+    "No real C runtime wiring",
+    "No milestone acceptance or independent review",
+    "No commit/push or live PR description update"
+  ],
+  "external_logs_directory": "/Users/longsei1208/Documents/Codex/2026-10-20/re/outputs/b-serving-fixes-verification"
+}

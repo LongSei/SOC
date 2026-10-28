@@ -1,0 +1,16 @@
+{
+  "measured_events": 100,
+  "successful_events": 100,
+  "failed_events": 0,
+  "distinct_fixture_events": 50,
+  "warmup_events": 1,
+  "mean_ms": 14.527639634907246,
+  "p50_ms": 9.929499996360391,
+  "p95_ms": 28.787729726172955,
+  "max_ms": 139.3833749461919,
+  "method": "sequential wall-clock adapter.predict; excludes HTTP/store/LLM",
+  "latency_target_ms": null,
+  "target_status": "not_assessed",
+  "machine": "arm64",
+  "platform": "macOS-15.7.7-arm64-arm-64bit-Mach-O"
+}
