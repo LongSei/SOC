@@ -1,4 +1,5 @@
-﻿import unittest
+import unittest
+from copy import deepcopy
 from ml.adapter import PredictionAdapter
 
 class TestPredictionAdapter(unittest.TestCase):
@@ -37,6 +38,18 @@ class TestPredictionAdapter(unittest.TestCase):
         res = self.adapter.predict(self.valid_payload)
         self.assertEqual(res['status'], 'error')
         self.assertIn('VERSION_MISMATCH', res['error_code'])
+
+    def test_alias_mapping_does_not_change_caller_payload(self):
+        before = deepcopy(self.valid_payload)
+        self.assertEqual(self.adapter.predict(self.valid_payload)['status'], 'success')
+        self.assertEqual(self.valid_payload, before)
+
+    def test_malformed_features_return_error_instead_of_raising(self):
+        self.valid_payload['features'] = 'not-an-object'
+        res = self.adapter.predict(self.valid_payload)
+        self.assertEqual(res['status'], 'error')
+        self.assertIsNone(res['score'])
+        self.assertIsNone(res['binary_prediction'])
 
 if __name__ == '__main__':
     unittest.main()

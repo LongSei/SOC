@@ -1,8 +1,10 @@
 import time
 import json
+import hashlib
 import joblib
 import pandas as pd
 from pathlib import Path
+from ml.features import transform_for_model
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
@@ -23,6 +25,14 @@ class PredictionAdapter:
                 f"[ERROR] Khong tim thấy Model Bundle tai {self.bundle_dir}."
             )
 
+        manifest_path = self.bundle_dir / "manifest.json"
+        if manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text())
+            for name in ["model.joblib", "preprocessor.joblib", "metadata.json"]:
+                expected = manifest["artifacts"][name]["sha256"]
+                if hashlib.sha256((self.bundle_dir / name).read_bytes()).hexdigest() != expected:
+                    raise ValueError("Bundle checksum mismatch: " + name)
+
         with open(meta_path, "r", encoding="utf-8") as f:
             self.metadata = json.load(f)
 
@@ -34,9 +44,7 @@ class PredictionAdapter:
 
     def predict_proba_df(self, df: pd.DataFrame) -> pd.Series:
         """Dự đoán xác suất theo batch (DataFrame)."""
-        df_clean = self.preprocessor.transform(df)
-        for col in df_clean.select_dtypes(include=['object', 'category', 'str']).columns:
-            df_clean[col] = df_clean[col].astype('category')
+        df_clean = transform_for_model(self.preprocessor, df, self.model.feature_names_in_)
         probs = self.model.predict_proba(df_clean)[:, 1]
         return pd.Series(probs, index=df.index)
 
@@ -54,7 +62,7 @@ class PredictionAdapter:
         schema_version = event_payload.get("schema_version", "1.0.0")
 
         # KIỂM TRA VERSION MISMATCH
-        if schema_version not in self.SUPPORTED_SCHEMA_VERSIONS:
+        if not isinstance(schema_version, str) or schema_version not in self.SUPPORTED_SCHEMA_VERSIONS:
             return {
                 "run_id": run_id, "event_id": event_id, "status": "error",
                 "binary_prediction": None, "score": None, "score_type": "probability",
@@ -63,27 +71,21 @@ class PredictionAdapter:
                 "error_code": f"VERSION_MISMATCH: Unsupported schema version '{schema_version}'"
             }
 
-        # SỬA LỖI DICT: Trích xuất đúng nested object "features" theo contract của Component A
-       # SỬA LỖI DICT: Trích xuất đúng nested object "features"
-        raw_features = event_payload.get("features", {})
-        if not raw_features:
+        # Copy để mapping alias không làm đổi Event/payload của caller.
+        if "features" in event_payload:
+            raw_features = event_payload["features"]
+        else:
             forbidden = {"run_id", "event_id", "schema_version", "replay_timestamp", "srcip", "dstip", "stime", "ltime", "record_id", "label", "attack_cat"}
             raw_features = {k: v for k, v in event_payload.items() if k not in forbidden}
-        
-        # MAPPING CÁC TRƯỜNG KHÁC TÊN CÓ CƠ SỞ (Runtime Schema -> Training Schema)
-        feature_mapping = {
-            "response_body_len": "res_bdy_len",
-            "smean": "smeansz",
-            "dmean": "dmeansz"
-        }
-        for k_runtime, k_model in feature_mapping.items():
-            if k_runtime in raw_features:
-                raw_features[k_model] = raw_features.pop(k_runtime)
-                
-        # B tự động chuyển đổi thành DataFrame ở luồng nội bộ
-        df_single = pd.DataFrame([raw_features])
-        
         try:
+            if not isinstance(raw_features, dict):
+                raise ValueError("Event features must be an object")
+            raw_features = dict(raw_features)
+            feature_mapping = {"response_body_len": "res_bdy_len", "smean": "smeansz", "dmean": "dmeansz"}
+            for k_runtime, k_model in feature_mapping.items():
+                if k_runtime in raw_features:
+                    raw_features[k_model] = raw_features.pop(k_runtime)
+            df_single = pd.DataFrame([raw_features])
             score = float(self.predict_proba_df(df_single).iloc[0])
             binary_pred = int(score >= self.threshold)
             status = "success"
