@@ -1,0 +1,3 @@
+# Dependencies trực tiếp của D; backend C có dependencies riêng.
+pydantic>=2.10,<3
+python-dotenv>=1.0,<2
