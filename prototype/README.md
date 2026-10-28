@@ -1,0 +1,62 @@
+# Prototype end-to-end local
+
+Nhánh `prototype/e2e`, từ main đã merge PR #7 (`33a166c`), bàn giao qua draft PR để team chạy thử/review. UI chính chưa sửa. Đây là harness tích hợp, không phải release v0.3 accepted.
+
+![Viewer prototype: danh sách Event, workflow và input/output thực tế](screenshots/ml-output.jpg)
+
+## Đường chạy
+
+A `simulator.http_replay` gửi Event không nhãn qua HTTP → C validate bằng schema A → B bundle thật → C policy development + repository thật → background job → D retrieval/worker/quality guard → callback HTTP loopback có worker key → C lưu BriefResult. Trang `/prototype` là viewer riêng để đọc input/output, không ghép vào React UI hiện tại.
+
+Generator mặc định **stub xác định, ghi nhãn `prototype-deterministic-stub-v1`** theo yêu cầu để key sau. Retrieval lấy passages thật từ corpus development; chưa được coi là playbook chung đã duyệt. Không gọi Gemini, không bịa kết quả real LLM. Có thể chuyển `PROTOTYPE_LLM_MODE=gemini` sau khi điền `GEMINI_API_KEY` trong `.env` root repo. Mẫu cấu hình: `prototype/.env.example`. Không gửi key trong chat hoặc commit.
+
+## Chạy
+
+Từ root repo, dùng Python 3.13.2 và venv riêng:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r prototype/requirements.lock.txt
+cp prototype/.env.example .env  # chỉ khi chưa có .env; không ghi đè key/config đang có
+.venv/bin/python -m prototype.server --port 30110 --database artifacts/prototype/state.sqlite
+```
+
+Mở `http://127.0.0.1:30110/prototype`. Terminal khác:
+
+```sh
+.venv/bin/python -m prototype.run_demo --url http://127.0.0.1:30110 --run-id dev-unsw-v2-50 --output artifacts/prototype/run-001
+```
+
+Chọn output directory mới mỗi lượt. Chạy lại cùng run giữ Event IDs/payload và không nhân đôi alert/job; muốn một cohort mới dùng `--run-id` khác. Không sửa test cuối, không cần tải dữ liệu lớn.
+
+Để minh hoạ một brief failure có chủ đích: khởi động server với `--fail-brief-for evt-0042`. Node hiện `fault-injection`, mã `ERR_LLM_TIMEOUT_INJECTED`. Không gán nó thành timeout thực của nhà cung cấp. Mode `--llm-mode disabled` giữ alert và ghi `ERR_LLM_DISABLED`. Mode `gemini` mà thiếu key ghi `ERR_LLM_CONFIG`, không tự dùng stub.
+
+## API và evidence
+
+- `POST /api/v1/events`: Event đơn hoặc batch (batch trả 207 và kết quả từng item); fingerprint toàn Event, không chỉ features. Các request cùng payload trả receipt cũ, khác payload 409. Invalid 422 trước inference.
+- `GET /prototype/runs`, `/prototype/runs/{run}/events`: gồm cả Not flagged/invalid/unscored, không chỉ alert.
+- `GET /prototype/runs/{run}/events/{event}`: input/output/status/mode/timing của mọi boundary.
+- `GET /prototype/runs/{run}/reconciliation`: đối soát đúng 50 ID fixture A, terminal/missing/extra, không dùng nhãn detection. Cohort accounted không đồng nghĩa brief luôn thành công.
+- `GET /prototype/export`: trace và versions để xuất evidence.
+- `GET /api/v1/alerts/{alert_id}` và `/brief`: API đọc C dùng đúng SQLite development.
+- `POST /api/v1/briefs/results`: callback kiểm key nội bộ + job/run/event/alert/version/state; result lặp giống nhau idempotent, khác result 409. Key không được trả trong trace/API/viewer.
+
+`run_demo` lưu report A simulator, 50 trace JSON riêng, full export, summary, source/artifact hashes, retry và timestamp conflict. Viewer đọc API thật, chọn Event trong list, kéo/pan/zoom node và xem input/output. Màu/mode phân biệt failure, skipped, stub và real.
+
+## Policy và giới hạn
+
+Giữ threshold binary đã có trong bundle B. `binary=0` → Not flagged và bỏ qua brief. `binary=1` → Review Required/Medium và tạo job. ML lỗi → Unscored alert, không Normal. **High Priority chưa bật**, vì chưa có policy/ngưỡng validation được duyệt; không tự bịa ngưỡng mới để demo đẹp. Policy `prototype-binary-review-v1` được ghi trong trace; không phải benchmark acceptance.
+
+SQLite dùng repository C, trace/job tables phụ do harness C ghi. D chỉ trả result. Queue hai thread, một process; pending/processing sau restart bị ghi interrupted/failed, không tự gọi LLM lại. Chưa phải queue bền vững/distributed. Nếu callback lỗi, đánh failed có mã delivery và giữ alert; không retry mù. Phần Event/Prediction/outcome nhiều bước chưa là một transaction nguyên tử toàn pipeline; còn cần recovery/idempotency production sau prototype.
+
+Server bind **127.0.0.1**, không triển khai public. Ingest key theo cấu hình C khi bật; callback luôn có key nội bộ. Không có key trong URL, JSON trace hoặc logs. Runtime data/SQLite nằm ngoài Git. Không auto remediation, không gán score là xác suất calibrated, không dùng labels trong runtime/LLM.
+
+## Kiểm tra
+
+```sh
+.venv/bin/python -m pytest tests/prototype tests/ml tests/app tests/llm -q
+.venv/bin/python scripts/test_validate_specs.py
+.venv/bin/python scripts/validate_specs.py
+```
+
+Tests generator deterministic, không gọi API trả phí. Source/versions/report phải được lưu đúng actual run. Release/task status không tự đổi done/accepted.
