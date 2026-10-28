@@ -35,7 +35,7 @@ class PredictionAdapter:
     def predict_proba_df(self, df: pd.DataFrame) -> pd.Series:
         """Dự đoán xác suất theo batch (DataFrame)."""
         df_clean = self.preprocessor.transform(df)
-        for col in df_clean.select_dtypes(include=['object', 'category']).columns:
+        for col in df_clean.select_dtypes(include=['object', 'category', 'str']).columns:
             df_clean[col] = df_clean[col].astype('category')
         probs = self.model.predict_proba(df_clean)[:, 1]
         return pd.Series(probs, index=df.index)
@@ -64,12 +64,22 @@ class PredictionAdapter:
             }
 
         # SỬA LỖI DICT: Trích xuất đúng nested object "features" theo contract của Component A
+       # SỬA LỖI DICT: Trích xuất đúng nested object "features"
         raw_features = event_payload.get("features", {})
         if not raw_features:
-            # Fallback nếu event bị flat sai chuẩn
             forbidden = {"run_id", "event_id", "schema_version", "replay_timestamp", "srcip", "dstip", "stime", "ltime", "record_id", "label", "attack_cat"}
             raw_features = {k: v for k, v in event_payload.items() if k not in forbidden}
         
+        # MAPPING CÁC TRƯỜNG KHÁC TÊN CÓ CƠ SỞ (Runtime Schema -> Training Schema)
+        feature_mapping = {
+            "response_body_len": "res_bdy_len",
+            "smean": "smeansz",
+            "dmean": "dmeansz"
+        }
+        for k_runtime, k_model in feature_mapping.items():
+            if k_runtime in raw_features:
+                raw_features[k_model] = raw_features.pop(k_runtime)
+                
         # B tự động chuyển đổi thành DataFrame ở luồng nội bộ
         df_single = pd.DataFrame([raw_features])
         

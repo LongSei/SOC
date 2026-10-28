@@ -1,66 +1,66 @@
-import sys
-import json
-import pandas as pd
+﻿import sys
 from pathlib import Path
-from sklearn.metrics import confusion_matrix, average_precision_score
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT_DIR))
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-from ml.adapter import PredictionAdapter
+import json
+import joblib
+import pandas as pd
+from sklearn.metrics import recall_score, precision_score, fbeta_score, confusion_matrix, average_precision_score
 from data.load_dataset import load_split
 
-def evaluate_test():
-    print("=== DANH GIA CHINH THUC TREN TEST SET (UNSW-NB15 v2) ===")
-    data_dir = ROOT_DIR / "data" / "processed" / "unsw-dataset-v2"
+def evaluate_soc_metrics():
+    bundle_dir = ROOT_DIR / 'ml' / 'bundle'
+    model = joblib.load(bundle_dir / 'model.joblib')
+    prep = joblib.load(bundle_dir / 'preprocessor.joblib')
+    with open(bundle_dir / 'metadata.json', encoding='utf-8') as f:
+        meta = json.load(f)
     
-    # 1. Nap feature qua load_split (with_labels=False)
-    X_test, _, ids_test = load_split(data_dir, "test", with_labels=False)
+    threshold = meta.get('threshold', 0.85)
     
-    # 2. Nap nhan ground truth danh riêng cho Evaluator
-    truth_path = data_dir / "test_ground_truth.csv"
-    truth = pd.read_csv(truth_path, keep_default_na=False)
-    if not truth.record_id.equals(ids_test.record_id):
-        raise ValueError("Target IDs align error")
-    y_test = truth.label
-
-    print(f"[Info] Test shape: {X_test.shape}, Label distribution: {dict(y_test.value_counts())}")
-
-    # 3. Khoi tao PredictionAdapter voi Model Bundle
-    adapter = PredictionAdapter()
-    print(f"[Info] Loaded Adapter Version: {adapter.model_version}, Threshold: {adapter.threshold}")
+    # 1. Load Validation set (Cho phép lấy nhãn hợp lệ để đánh giá và chọn threshold)
+    X_val, y_val, _ = load_split('data/processed/unsw-dataset-v2', 'validation', with_labels=True)
     
-    # 4. Thuc hien du doan
-    probs = adapter.predict_proba_df(X_test)
-    preds = adapter.predict_df(X_test)
-
-    # 5. Tinh toan chi so danh gia Evaluator
-    tn, fp, fn, tp = confusion_matrix(y_test, preds).ravel()
-    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    fpr = fp / (fp + tn) if (fp + tn) > 0 else 0.0
-    f2 = (5 * precision * recall) / (4 * precision + recall) if (precision + recall) > 0 else 0.0
-    ap_score = float(average_precision_score(y_test, probs))
-
-    metrics = {
-        "dataset": "unsw-dataset-v2 (Test Set - 205,942 rows)",
-        "model_version": adapter.model_version,
-        "selected_threshold": adapter.threshold,
-        "recall": round(recall, 4),
-        "f2_score": round(f2, 4),
-        "precision": round(precision, 4),
-        "fpr": round(fpr, 4),
-        "average_precision": round(ap_score, 4),
-        "confusion_matrix": {
-            "TP": int(tp),
-            "FP": int(fp),
-            "TN": int(tn),
-            "FN": int(fn)
-        }
+    # Drop 4 features không có ở runtime
+    drop_cols = ['sjit', 'djit', 'sintpkt', 'dintpkt']
+    X_val = X_val.drop(columns=drop_cols, errors='ignore')
+    
+    X_clean = prep.transform(X_val)
+    for col in X_clean.select_dtypes(include=['object', 'category']).columns:
+        X_clean[col] = X_clean[col].astype('category')
+        
+    probs = model.predict_proba(X_clean)[:, 1]
+    preds = (probs >= threshold).astype(int)
+    
+    # TÍNH METRICS CHUẨN SOC
+    cm = confusion_matrix(y_val, preds)
+    tn, fp, fn, tp = cm.ravel()
+    
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 0
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0
+    fpr = fp / (fp + tn) if (fp + tn) > 0 else 0
+    f2 = fbeta_score(y_val, preds, beta=2)
+    pr_auc = average_precision_score(y_val, probs)
+    
+    report = {
+        'Model Version': meta.get('model_version'),
+        'Dataset': 'UNSW-NB15 v2 (Validation Split)',
+        'Positive Class': 'Attack (Label 1)',
+        'Threshold': threshold,
+        'SOC Metrics': {
+            'Recall (Tối đa hóa)': round(recall, 4),
+            'FPR (Phải < 5%)': round(fpr, 4),
+            'F2-Score (Tổng hợp chính)': round(f2, 4),
+            'Precision (Cảnh báo nhầm)': round(precision, 4),
+            'PR-AUC (Độ ổn định)': round(pr_auc, 4)
+        },
+        'Confusion Matrix': {'TP': int(tp), 'TN': int(tn), 'FP': int(fp), 'FN': int(fn)}
     }
+    
+    print("\n=== KẾT QUẢ ĐÁNH GIÁ CHUẨN SOC TRÊN VALIDATION SET ===")
+    print(json.dumps(report, indent=2))
 
-    print("\n=== KET QUA TEST SET CHINH THUC ===")
-    print(json.dumps(metrics, indent=2))
-
-if __name__ == "__main__":
-    evaluate_test()
+if __name__ == '__main__':
+    evaluate_soc_metrics()

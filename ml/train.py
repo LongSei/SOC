@@ -38,6 +38,9 @@ def train_baseline():
     print(f"[Info] Nap du lieu Train & Validation that tu {data_dir}...")
     X_train, y_train, _ = load_split(data_dir, "train", with_labels=True)
     X_val, y_val, _ = load_split(data_dir, "validation", with_labels=True)
+    drop_cols = ['sjit', 'djit', 'sintpkt', 'dintpkt']
+    X_train = X_train.drop(columns=drop_cols, errors='ignore')
+    X_val = X_val.drop(columns=drop_cols, errors='ignore')
 
     print(f"[Info] Train label distribution : {dict(y_train.value_counts())}")
     print(f"[Info] Val label distribution   : {dict(y_val.value_counts())}")
