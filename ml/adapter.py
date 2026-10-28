@@ -56,37 +56,46 @@ class PredictionAdapter:
         # KIỂM TRA VERSION MISMATCH
         if schema_version not in self.SUPPORTED_SCHEMA_VERSIONS:
             return {
-                "run_id": run_id,
-                "event_id": event_id,
-                "status": "error",
-                "binary_prediction": None,
-                "score": None,
-                "score_type": "probability",
-                "model_version": self.model_version,
-                "preprocessing_version": self.preprocessing_version,
-                "feature_schema_version": schema_version,
+                "run_id": run_id, "event_id": event_id, "status": "error",
+                "binary_prediction": None, "score": None, "score_type": "probability",
+                "model_version": self.model_version, "preprocessing_version": self.preprocessing_version,
+                "feature_schema_version": schema_version, "inference_latency_ms": 0.0,
                 "error_code": f"VERSION_MISMATCH: Unsupported schema version '{schema_version}'"
             }
 
-        forbidden = {"run_id", "event_id", "schema_version", "srcip", "dstip", "stime", "ltime", "record_id", "label", "attack_cat"}
-        features = {k: v for k, v in event_payload.items() if k not in forbidden}
+        # SỬA LỖI DICT: Trích xuất đúng nested object "features" theo contract của Component A
+        raw_features = event_payload.get("features", {})
+        if not raw_features:
+            # Fallback nếu event bị flat sai chuẩn
+            forbidden = {"run_id", "event_id", "schema_version", "replay_timestamp", "srcip", "dstip", "stime", "ltime", "record_id", "label", "attack_cat"}
+            raw_features = {k: v for k, v in event_payload.items() if k not in forbidden}
         
-        df_single = pd.DataFrame([features])
-        score = float(self.predict_proba_df(df_single).iloc[0])
-        binary_pred = int(score >= self.threshold)
+        # B tự động chuyển đổi thành DataFrame ở luồng nội bộ
+        df_single = pd.DataFrame([raw_features])
+        
+        try:
+            score = float(self.predict_proba_df(df_single).iloc[0])
+            binary_pred = int(score >= self.threshold)
+            status = "success"
+            error_code = None
+        except Exception as e:
+            score = None
+            binary_pred = None
+            status = "error"
+            error_code = f"INFERENCE_FAILED: {str(e)}"
         
         latency_ms = (time.perf_counter() - start_time) * 1000
 
         return {
             "run_id": run_id,
             "event_id": event_id,
-            "status": "success",
+            "status": status,
             "binary_prediction": binary_pred,
-            "score": round(score, 4),
+            "score": score if score is None else round(score, 4),
             "score_type": "probability",
             "model_version": self.model_version,
             "preprocessing_version": self.preprocessing_version,
             "feature_schema_version": schema_version,
             "inference_latency_ms": round(latency_ms, 3),
-            "error_code": None
+            "error_code": error_code
         }
