@@ -1,0 +1,103 @@
+import json
+
+from fastapi.testclient import TestClient
+import pytest
+
+from app.backend.core.database import init_db
+from app.backend.repositories.db import SOCRepository
+from llm.demo import create_demo_app
+from llm.retrieval import Retriever
+from llm.worker import BriefWorker
+from llm.gemini import GenerationError
+
+
+class DemoGenerator:
+    model_version = "fake-demo-generator"
+
+    def __init__(self, fail=False):
+        self.calls = 0
+        self.fail = fail
+
+    def generate(self, payload):
+        self.calls += 1
+        if self.fail:
+            raise GenerationError("ERR_LLM_TIMEOUT")
+        step = json.loads(payload)["allowed_checklist_items"][0]
+        source = step.rsplit("[", 1)[1].rstrip("]")
+        return json.dumps({"summary": "Flow development.",
+                           "checklist": [step],
+                           "uncertainty": "Chưa có kết luận, corpus development.",
+                           "source_references": [source]})
+
+
+@pytest.fixture
+def demo_factory(tmp_path, monkeypatch):
+    # C lưu thật qua repository của C; chỉ đổi DB path cho app test riêng.
+    db_path = str(tmp_path / "demo.db")
+    monkeypatch.setattr("app.backend.core.database.get_sqlite_path", lambda *a: db_path)
+    init_db()
+
+    def make(fail=False):
+        generator = DemoGenerator(fail)
+        app = create_demo_app(BriefWorker(Retriever(), generator))
+        return TestClient(app), generator
+    return make
+
+
+def event():
+    return {"run_id": "demo-integration", "event_id": "flow-001",
+            "features": {"sbytes": 680, "dbytes": 1420}}
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_pending_alert_then_real_c_callback_and_read(fail, demo_factory):
+    client, generator = demo_factory(fail)
+    with client:
+        alert = client.post("/api/v1/events", json=event()).json()
+        assert alert["brief_status"] == "pending"
+        assert generator.calls == 0
+        assert client.get(f"/api/v1/alerts/{alert['alert_id']}/brief").status_code == 404
+        job = client.get("/demo/jobs").json()[0]
+        response = client.post(f"/demo/jobs/{job['job_id']}/process")
+        assert response.status_code == 200
+        assert response.json()["callback_status"] == 200
+        saved = client.get(f"/api/v1/alerts/{alert['alert_id']}").json()
+        assert saved["brief_status"] == ("failed" if fail else "ready")
+        assert saved["score"] == alert["score"]
+        assert saved["priority"] == alert["priority"]
+        brief = client.get(f"/api/v1/alerts/{alert['alert_id']}/brief").json()
+        assert brief["job_id"] == job["job_id"]
+        assert brief["status"] == ("failure" if fail else "success")
+        assert generator.calls == 1
+        assert client.post(f"/demo/jobs/{job['job_id']}/process").status_code == 409
+        assert generator.calls == 1
+
+
+def test_duplicate_event_does_not_enqueue_twice_and_unknown_job_404(demo_factory):
+    client, generator = demo_factory()
+    with client:
+        first = client.post("/api/v1/events", json=event()).json()
+        second = client.post("/api/v1/events", json=event()).json()
+        assert first["alert_id"] == second["alert_id"]
+        assert len(client.get("/demo/jobs").json()) == 1
+        assert client.post("/demo/jobs/missing/process").status_code == 404
+        assert generator.calls == 0
+
+
+def test_callback_failure_keeps_alert_and_does_not_regenerate(demo_factory, monkeypatch):
+    client, generator = demo_factory()
+    with client:
+        alert = client.post("/api/v1/events", json=event()).json()
+        job = client.get("/demo/jobs").json()[0]
+
+        def fail_callback(self, result):
+            raise RuntimeError("secret must not appear in error response")
+
+        monkeypatch.setattr(SOCRepository, "save_brief_result", fail_callback)
+        response = client.post(f"/demo/jobs/{job['job_id']}/process")
+        assert response.status_code == 502
+        assert "secret" not in response.text
+        assert client.get(f"/api/v1/alerts/{alert['alert_id']}").status_code == 200
+        assert client.get("/demo/jobs").json()[0]["state"] == "delivery_or_processing_failed"
+        assert client.post(f"/demo/jobs/{job['job_id']}/process").status_code == 409
+        assert generator.calls == 1
