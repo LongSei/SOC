@@ -1,0 +1,14 @@
+column,proto,state,original_token,count,output_value,rule
+sport,icmp,PAR,0x000c,4,12,hex_to_decimal
+sport,icmp,TXD,0x000b,2,11,hex_to_decimal
+sport,esp,INT,-,1,-1,sentinel_minus_one
+sport,icmp,ECR,-,1,-1,sentinel_minus_one
+dsport,icmp,ECO,0xcc09,232,52233,hex_to_decimal
+dsport,icmp,URH,0xc0a8,54,49320,hex_to_decimal
+dsport,icmp,MAS,-,1,-1,sentinel_minus_one
+dsport,icmp,PAR,-,2,-1,sentinel_minus_one
+dsport,icmp,TST,-,1,-1,sentinel_minus_one
+dsport,icmp,TXD,-,1,-1,sentinel_minus_one
+dsport,icmp,URN,-,1,-1,sentinel_minus_one
+dsport,icmp,no,-,1,-1,sentinel_minus_one
+dsport,esp,INT,0x20205321,2,-1,sentinel_minus_one

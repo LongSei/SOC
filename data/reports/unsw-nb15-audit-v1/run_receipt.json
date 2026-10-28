@@ -1,0 +1,44 @@
+{
+  "task_id": "v0.1.0-A",
+  "steps": [
+    "2: data source",
+    "3: data audit"
+  ],
+  "status": "executed_ready_for_B_review",
+  "git_base_commit": "f310ae6dfe34388dfd9dcb1336bc63d70a1b77a3",
+  "code_commit_sha": "5b93088fe78f35bb9f630eeff8cd2ff9f1290324",
+  "source_notebook": {
+    "path": "data/notebooks/01_unsw_data_audit.ipynb",
+    "sha256": "fb8068f1741cce94d7abab4169925dd9f0bcae4afbea944f892b97b7f92088ac"
+  },
+  "execution": {
+    "completed_at_utc": "2026-10-20T16:39:27.235507+00:00",
+    "engine": "local_python_exec_cells",
+    "source_outputs_cleared": false,
+    "started_at_utc": "2026-10-20T16:37:29.818449+00:00",
+    "code_cells_executed": 9,
+    "error_cells": 0,
+    "python": "3.13.2",
+    "pandas": "2.3.0",
+    "numpy": "2.2.6"
+  },
+  "execution_config": {
+    "chunk_size": 100000,
+    "sample_rows_per_file": 5000,
+    "source_rows_removed": 0,
+    "input_location": "temporary local extraction of selected dataset ZIP",
+    "outputs_location": "data/reports/unsw-nb15-audit-v1/"
+  },
+  "dataset": {
+    "ref": "mrwellsdavid/unsw-nb15",
+    "version_reported": 1,
+    "manifest": "data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv",
+    "checksums_match_source_manifest": true
+  },
+  "review": {
+    "expected_reviewer": "B",
+    "status": "not_reviewed"
+  },
+  "verified_at_utc": "2026-10-20T16:43:04.017049+00:00",
+  "git_note": "Audited cell sources are recorded at code_commit_sha. The handed-off notebook now retains outputs from that same execution; cell sources and reports are unchanged."
+}

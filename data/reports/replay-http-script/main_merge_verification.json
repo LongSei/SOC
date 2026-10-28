@@ -1,0 +1,171 @@
+{
+  "task_id": "v0.1.0-A",
+  "verified_at_utc": "2026-10-26T14:08:55.148462+00:00",
+  "a_parent_commit": "1f793099a8866e6f4e25aceab652c220e8c6357d",
+  "main_parent_commit": "4820bd93fc05609c017c809d868d33c8b9f447fe",
+  "source_hashes": {
+    "app/backend/__init__.py": "58c27713d4aa122410a7ec53231bcdd25ad038fbd4ac5900e1c71067d13fb0ff",
+    "app/backend/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/backend/api/actions.py": "21d426d668a5475983f64a508f7da778556414588da9bf47a16a1ec5e4e934d2",
+    "app/backend/api/alerts.py": "707abe146c2a4742a24fbcc19757ac522ae3108bed7880a092ecf6776e37c884",
+    "app/backend/api/audit.py": "25987debc363653c39821728b70ca338adf666f74fa36bc9b1f14952e72984e2",
+    "app/backend/api/briefs.py": "f7a99351b564e0a57590d40bf1eaf2237791bd7c8d7e8086a58d8f488f53b1e3",
+    "app/backend/api/health.py": "38c3fb29082f55e841a9ad02c0245d91a4aac096962cb4ae8be3e21d5a753b0e",
+    "app/backend/api/ingest.py": "8a2fdc62494f3b55e7458054004c3df1bf68a34b10b8b2b85e3422f197e85c2c",
+    "app/backend/application.py": "c7a733828a9a13b6bea7dc898a4bb45b0a3134bc9b9f18b8fe738bdadba4311a",
+    "app/backend/core/__init__.py": "972e83a9aa28aa4bf8b1c35255bec3874dfd493d943b4be0e9cd9d9b20371351",
+    "app/backend/core/config.py": "1b3f5988892c503099328875abf3bfd4d673ac2e51179d394eddc80586f94ef3",
+    "app/backend/core/database.py": "6d0a5a9483f57c68261be990a53c7a4df808e29a9183aac1ef7599f5b43bccb1",
+    "app/backend/core/security.py": "a028ee18a16c162981113661d6781853485c6ea028bcc590d2d5fe9d87708140",
+    "app/backend/main.py": "60993582c90d6fb28bbf4badb2d1715d9b4882554a72b20cddbc69b1192ee190",
+    "app/backend/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/backend/models/contracts.py": "3b3d7cadd9404a42c6820c0ec5aac4ac9e0f47bba3dbe46d7dc23ac43395ad90",
+    "app/backend/repositories/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/backend/repositories/db.py": "d18d5491ffcde06451e3b774aa746e433f47f1cedb276cb9113534bd4c84c454",
+    "app/backend/repositories/schema.py": "cd228bc0e25c857eae17114dcfaa5946a91aa4dace54a97bcbd662046041381e",
+    "app/backend/services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/backend/services/action_service.py": "ce454d72bce3037ebaefd7e1a6abbdd151a19f83677188427b3cdfaca3f56f73",
+    "app/backend/services/brief_dispatcher.py": "f81eb34954b06a950521f2937f8ce28c6b4c3460deb2bb4a772e40572d34efdd",
+    "app/backend/services/ingest_service.py": "0002a7a61996efa93d309ee9647c77e2ba9e8cd385f5145bba9d4ff620e74592",
+    "app/backend/services/ml_adapter.py": "374a8dbe23919bb545604e5b425a954b35bd615067091243dc54812fce50c303",
+    "app/backend/services/policy_engine.py": "6d549f8d3749ff56e3ab36d1d10dfad656f56b1c1a2493e3b11751d28fc9972e",
+    "data/load_dataset.py": "84f00e9e4d722cc68f581686160392413ead37d7e681302312f5b3e2e439d2dd",
+    "data/prepare_grouped.py": "05973caac965d82479fd2f04d0b591abc167bd958786eb48baf9da7c772ddb41",
+    "data/prepare_split.py": "d4e9f0fedb6e2c6095baace5a1ce865ef677238a8bf602147cca8a286d0c0bdc",
+    "data/verify_prepared.py": "94f29526081561028961e368caf14e20eb639c661f0bad5efa064e9521855ac9",
+    "scripts/test_validate_specs.py": "c3ac913ef118c47b6990231c66ad1eba1252af065fd572e1bc73342a07024f40",
+    "scripts/validate_specs.py": "f58bbf405f3733523e92b8d6e8d022d3844c4113be539d73a499ee1deb01bb5c",
+    "simulator/__init__.py": "756b267a8c1db6c3828c2c4daf4975046ced2a3723bc3b0733c68e85015bd078",
+    "simulator/build_replay.py": "6fc6a1ecbae7a3282121450b81df37f8999ef0543a4c0dea014903e58d806ebf",
+    "simulator/events.py": "fc315910b399188ef0059309efaa5d3919edab4232d4eddce1f6f155feebdd91",
+    "simulator/http_replay.py": "a1ac75ddcbc74f07dcc446ed33e90e86c1487a2a2c58a4d9461fbed324a5bc6c",
+    "simulator/test_http.sh": "c98be2ac5405bc823b4ddfa9dd2b8a5539af81c06135e92d07b75edbc17ab119",
+    "tests/app/conftest.py": "37f447e86f9ccd9fc1fe2cf605221dae03fe751d2a39ea11763a1f50866c803b",
+    "tests/app/test_actions_and_audit.py": "fc68946358835715f84239a4ab324dcdd99a58c76aaa5530bb3e8aae803a0065",
+    "tests/app/test_alerts_and_sorting.py": "892fadf1c9dcf0e9acc9971c6459fb4f467f69c4cf54e479c06921747d207928",
+    "tests/app/test_failsafe_and_brief.py": "b33991b5e9eb931f66ad837940a61ebab5b2b5484f841d391be874faab848ca8",
+    "tests/app/test_ingest_and_validation.py": "3198162433d13afb1a2c8a5c03029266acb074b89256e46ebd57f180e44209c2",
+    "tests/data/test_grouped_split.py": "cb8991fdd1936cfebe00d6d9d90e3caa7feb7d50cedc3e75dc4e6c7f2bf4323d",
+    "tests/data/test_prepare_split.py": "b37eea4c6059b75a5676f70e9577840a63ba0c2e63907cf597cd3167ea43c08c",
+    "tests/simulator/c_http_smoke.py": "cfbc35f83ed9cebff2404c8283daf7dbba756d14b22a8502a9c12b119ab99637",
+    "tests/simulator/test_http_replay.py": "19fef5eaffb7a7ca3321a540ea1d2ebc9c10d9785ed2648557bf4eea94ade4a8",
+    "data/fixtures/unsw-v2-development/runtime/replay.jsonl": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67",
+    "data/fixtures/unsw-v2-development/runtime/event.schema.json": "322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409",
+    "data/fixtures/unsw-v2-development/runtime/manifest.json": "8c57cb2cc57e938801ad2d63e2a1bd9762361d08833bb540dba27cae999e5d28"
+  },
+  "checks": {
+    "data": {
+      "tests_passed": 21,
+      "commands": [
+        {
+          "command": [
+            "/Users/longsei1208/miniconda3/bin/python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests/data",
+            "-p",
+            "test_*.py",
+            "-v"
+          ],
+          "exit_code": 0,
+          "log": "data-1.log"
+        }
+      ]
+    },
+    "metadata": {
+      "tests_passed": 26,
+      "commands": [
+        {
+          "command": [
+            "/Users/longsei1208/miniconda3/bin/python",
+            "scripts/test_validate_specs.py"
+          ],
+          "exit_code": 0,
+          "log": "metadata-1.log"
+        },
+        {
+          "command": [
+            "/Users/longsei1208/miniconda3/bin/python",
+            "scripts/validate_specs.py"
+          ],
+          "exit_code": 0,
+          "log": "metadata-2.log"
+        }
+      ]
+    },
+    "app": {
+      "tests_passed": 12,
+      "commands": [
+        {
+          "command": [
+            "/Users/longsei1208/miniconda3/bin/python",
+            "-m",
+            "pytest",
+            "tests/app",
+            "-q"
+          ],
+          "exit_code": 0,
+          "log": "app-1.log"
+        }
+      ]
+    },
+    "http": {
+      "tests_passed": 19,
+      "commands": [
+        {
+          "command": [
+            "bash",
+            "simulator/test_http.sh",
+            "/Users/longsei1208/Documents/Codex/2026-10-20/re/outputs/a-pr-main-integration-20261026/http",
+            "origin/main"
+          ],
+          "exit_code": 0,
+          "log": "http-1.log"
+        }
+      ]
+    }
+  },
+  "total_tests_passed": 78,
+  "http_integration": {
+    "status": "pass",
+    "c_commit": "4820bd93fc05609c017c809d868d33c8b9f447fe",
+    "source_ref": "origin/main",
+    "isolated_server": true,
+    "user_server_modified": false,
+    "sent_logical_events": 50,
+    "first_http_accepted": 50,
+    "first_alert_returned": 50,
+    "duplicate_http_accepted": 50,
+    "same_alert_ids_on_repeat": true,
+    "stored_alert_count_after_repeat": 50,
+    "missing_event_ids": [],
+    "unexpected_event_ids": [],
+    "duplicate_event_ids": [],
+    "all_feature_values_match_replay": true,
+    "brief_ready_with_matching_ids": 50,
+    "conflicting_payload_status": 409,
+    "label_injection_status": 422,
+    "limits": [
+      "C ML/brief are mock; no detection or LLM quality evaluated",
+      "C policy, 43-feature validation and synchronous brief gaps are not fixed by this transport smoke",
+      "Developer replay has fixed virtual timestamps; actual HTTP times logged separately"
+    ]
+  },
+  "environment": {
+    "python": "3.13.2",
+    "pandas": "2.3.0",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.9.0",
+    "jsonschema": "4.26.0",
+    "fastapi": "0.115.12",
+    "pydantic": "2.13.4",
+    "uvicorn": "0.34.3",
+    "pytest": "9.1.1",
+    "PyYAML": "6.0.3"
+  },
+  "peer_review": "pending",
+  "milestone_accepted": false,
+  "note": "Tests ran on the merged working tree identified by source hashes. Only this evidence, handoff text and package manifest were added afterwards. Runtime logs are outside Git in outputs/a-pr-main-integration-20261026."
+}
