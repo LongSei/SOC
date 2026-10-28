@@ -1,0 +1,220 @@
+{
+  "evaluated_at_utc": "2026-10-28T05:26:11.087963+00:00",
+  "split": "validation",
+  "model_version": "v0.2.0_f2_optimized",
+  "preprocessing_version": "preproc_v0.2.0",
+  "threshold_selection": "unchanged value from existing bundle metadata; not tuned in this run",
+  "dataset_version": "2.0.0",
+  "split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+  "input_artifacts": {
+    "validation_features.csv": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+    "validation_ids.csv": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+    "validation_ground_truth.csv": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee"
+  },
+  "bundle_sha256": {
+    "model.joblib": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+    "preprocessor.joblib": "ce07d097f98421418156507d45d33675f7f983f4b8f4ea10c122b7ed8abfa295",
+    "metadata.json": "174147bb7e290893012d2231b3adf3edadecdc1f4b622d08378a095429f08443"
+  },
+  "source_sha256": {
+    "ml/adapter.py": "ecb44ebfeb0facbdf935a8e18fdd4bc5c8a6ad305fd394f23f010ad18e0623e8",
+    "ml/features.py": "db2ee9132f392cacbb12f0ba466ac0be8e307359f523f3cfa276fa382fbf9699",
+    "ml/preprocess.py": "c9886920b69c11ac2500bbae247666e72e94a8f946a2a2acaedd8d3c8ff11df6",
+    "ml/metrics.py": "a59f6d7a1ce698f16bdd5c9d5bcf811b1166c3f23b04664d9393223665c185d4",
+    "ml/evaluate.py": "bef53565b02a0897a6be59c0d7fbd8fc1810fc62fdc692710e2bbd6aec345535"
+  },
+  "model_feature_columns": [
+    "proto",
+    "state",
+    "dur",
+    "sbytes",
+    "dbytes",
+    "sttl",
+    "dttl",
+    "sloss",
+    "dloss",
+    "service",
+    "sload",
+    "dload",
+    "spkts",
+    "dpkts",
+    "swin",
+    "dwin",
+    "stcpb",
+    "dtcpb",
+    "smeansz",
+    "dmeansz",
+    "trans_depth",
+    "res_bdy_len",
+    "tcprtt",
+    "synack",
+    "ackdat",
+    "is_sm_ips_ports",
+    "ct_state_ttl",
+    "ct_flw_http_mthd",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_srv_src",
+    "ct_srv_dst",
+    "ct_dst_ltm",
+    "ct_src_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm"
+  ],
+  "unused_A_feature_columns": [
+    "sport",
+    "dsport",
+    "sjit",
+    "djit",
+    "sintpkt",
+    "dintpkt"
+  ],
+  "environment": {
+    "python": "3.13.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.0",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0",
+    "pyarrow": "25.0.0",
+    "PyYAML": "6.0.3"
+  },
+  "metrics": {
+    "samples": 205941,
+    "positive_samples": 9964,
+    "negative_samples": 195977,
+    "positive_prevalence": 0.048382789245463506,
+    "threshold": 0.8500000000000002,
+    "precision": 0.8364549633917929,
+    "recall": 0.9860497792051385,
+    "fpr": 0.00980217066288391,
+    "f1": 0.9051128512206357,
+    "f2": 0.9519979845742413,
+    "average_precision": 0.9846747617166208,
+    "pr_auc_trapezoid": 0.9846754213441646,
+    "confusion_matrix": {
+      "TP": 9825,
+      "FP": 1921,
+      "TN": 194056,
+      "FN": 139
+    }
+  },
+  "metric_definitions": {
+    "average_precision": "sklearn average_precision_score; non-interpolated AP",
+    "pr_auc_trapezoid": "precision_recall_curve then trapezoidal auc on reversed recall/precision",
+    "zero_denominators": "null (not evaluated), not fabricated as 0 or 1"
+  },
+  "attack_recall_slices": [
+    {
+      "attack_cat": "Analysis",
+      "samples": 223,
+      "TP": 199,
+      "FN": 24,
+      "recall": 0.8923766816143498,
+      "recall_wilson_95": [
+        0.8448595218354134,
+        0.9266043935784265
+      ]
+    },
+    {
+      "attack_cat": "Backdoor",
+      "samples": 204,
+      "TP": 204,
+      "FN": 0,
+      "recall": 1.0,
+      "recall_wilson_95": [
+        0.981517360191317,
+        1.0
+      ]
+    },
+    {
+      "attack_cat": "DoS",
+      "samples": 611,
+      "TP": 610,
+      "FN": 1,
+      "recall": 0.9983633387888707,
+      "recall_wilson_95": [
+        0.9907882131074833,
+        0.9997110306619622
+      ]
+    },
+    {
+      "attack_cat": "Exploits",
+      "samples": 2790,
+      "TP": 2782,
+      "FN": 8,
+      "recall": 0.9971326164874552,
+      "recall_wilson_95": [
+        0.9943518108095218,
+        0.9985463335150063
+      ]
+    },
+    {
+      "attack_cat": "Fuzzers",
+      "samples": 2133,
+      "TP": 2030,
+      "FN": 103,
+      "recall": 0.9517112048757619,
+      "recall_wilson_95": [
+        0.9417734964233465,
+        0.9600248059474322
+      ]
+    },
+    {
+      "attack_cat": "Generic",
+      "samples": 2514,
+      "TP": 2513,
+      "FN": 1,
+      "recall": 0.9996022275258553,
+      "recall_wilson_95": [
+        0.9977501935945666,
+        0.9999297799398154
+      ]
+    },
+    {
+      "attack_cat": "Reconnaissance",
+      "samples": 1343,
+      "TP": 1341,
+      "FN": 2,
+      "recall": 0.9985107967237528,
+      "recall_wilson_95": [
+        0.9945863785205813,
+        0.9995915117059637
+      ]
+    },
+    {
+      "attack_cat": "Shellcode",
+      "samples": 122,
+      "TP": 122,
+      "FN": 0,
+      "recall": 1.0,
+      "recall_wilson_95": [
+        0.969473821610987,
+        1.0
+      ]
+    },
+    {
+      "attack_cat": "Worms",
+      "samples": 24,
+      "TP": 24,
+      "FN": 0,
+      "recall": 1.0,
+      "recall_wilson_95": [
+        0.8620237953250198,
+        1.0
+      ]
+    }
+  ],
+  "slice_interval": "95% Wilson binomial interval; descriptive validation slices, not a future-performance guarantee",
+  "fpr_max_alpha": null,
+  "fpr_target_status": "not_assessed",
+  "pending": [
+    "baseline/candidate comparison",
+    "ranking: N/K and policy protocol not confirmed",
+    "locked final-test evaluation",
+    "producer/consumer review and milestone acceptance"
+  ],
+  "milestone_accepted": false
+}

@@ -16,6 +16,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
 
 from ml.preprocess import Preprocessor
+from ml.features import transform_for_model
 from data.load_dataset import load_split
 
 def calculate_f2(precision, recall):
@@ -48,13 +49,9 @@ def train_baseline():
     # 2. Tien xu ly du lieu (Fit CHI TRÊN TRAIN)
     print("[Info] Chay Preprocessor fit-transform tren tap Train...")
     preprocessor = Preprocessor()
-    X_train_clean = preprocessor.fit(X_train).transform(X_train)
-    X_val_clean = preprocessor.transform(X_val)
-
-    # Ep kieu categorical
-    for col in X_train_clean.select_dtypes(include=['object', 'category']).columns:
-        X_train_clean[col] = X_train_clean[col].astype('category')
-        X_val_clean[col] = X_val_clean[col].astype('category')
+    preprocessor.fit(X_train)
+    X_train_clean = transform_for_model(preprocessor, X_train)
+    X_val_clean = transform_for_model(preprocessor, X_val, X_train_clean.columns)
 
     # 3. Huan luyen (Sử dụng class_weight='balanced' do mat can bang label)
     print("[Info] Huan luyen HistGradientBoostingClassifier (Baseline)...")

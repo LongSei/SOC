@@ -1,0 +1,33 @@
+{
+  "measured_events": 100,
+  "successful_events": 100,
+  "failed_events": 0,
+  "distinct_fixture_events": 50,
+  "warmup_events": 1,
+  "mean_ms": 13.720449990360066,
+  "p50_ms": 13.144708471372724,
+  "p95_ms": 18.555038166232407,
+  "max_ms": 21.0377499461174,
+  "method": "sequential wall-clock adapter.predict; excludes HTTP/store/LLM",
+  "latency_target_ms": null,
+  "target_status": "not_assessed",
+  "machine": "arm64",
+  "platform": "macOS-15.7.7-arm64-arm-64bit-Mach-O",
+  "model_version": "v0.2.0_f2_optimized",
+  "preprocessing_version": "preproc_v0.2.0",
+  "threshold": 0.8500000000000002,
+  "replay_sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67",
+  "bundle_sha256": {
+    "model.joblib": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+    "preprocessor.joblib": "ce07d097f98421418156507d45d33675f7f983f4b8f4ea10c122b7ed8abfa295",
+    "metadata.json": "174147bb7e290893012d2231b3adf3edadecdc1f4b622d08378a095429f08443"
+  },
+  "environment": {
+    "python": "3.13.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.0",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.5.3",
+    "scipy": "1.15.3"
+  }
+}

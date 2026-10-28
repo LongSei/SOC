@@ -1,82 +1,73 @@
-import sys
-import time
-import pandas as pd
+"""Contract/serving tests dùng replay development A; không cần dataset lớn hoặc final test."""
+from copy import deepcopy
+import json
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT_DIR))
+import numpy as np
+import pandas as pd
+import pytest
 
 from ml.adapter import PredictionAdapter
-from data.load_dataset import load_split
+from ml.benchmark import measure_inference
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def replay_events():
+    path = ROOT / 'data/fixtures/unsw-v2-development/runtime/replay.jsonl'
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
 
 def test_batch_serving_equivalence():
-    """Kiểm tra tính nhất quán giữa Batch prediction và Serving prediction."""
     adapter = PredictionAdapter()
-    data_dir = ROOT_DIR / "data" / "processed" / "unsw-dataset-v2"
-    
-    # Đọc 50 mẫu ngẫu nhiên từ tập validation
-    X_val, _, _ = load_split(data_dir, "validation", with_labels=False)
-    sample_df = X_val.head(50)
+    events = replay_events()
+    before = deepcopy(events)
+    frame = pd.DataFrame([event['features'] for event in events])
+    batch_scores = adapter.predict_proba_df(frame).to_numpy()
+    batch_preds = adapter.predict_df(frame).to_numpy()
+    for i, event in enumerate(events):
+        result = adapter.predict(event)
+        assert result['status'] == 'success', result['error_code']
+        assert result['error_code'] is None
+        assert all(result[name] == event[name] for name in ['run_id', 'event_id'])
+        assert abs(batch_scores[i] - result['score']) < 1e-3
+        assert batch_preds[i] == result['binary_prediction']
+    assert events == before
 
-    # 1. Dự đoán theo Batch
-    batch_scores = adapter.predict_proba_df(sample_df).tolist()
-    batch_preds = adapter.predict_df(sample_df).tolist()
-
-    # 2. Dự đoán theo Serving từng mẫu (Payload)
-    serving_scores = []
-    serving_preds = []
-    for idx, row in sample_df.iterrows():
-        payload = row.to_dict()
-        payload["event_id"] = f"event_{idx}"
-        payload["schema_version"] = "2.0.0"
-        
-        res = adapter.predict(payload)
-        assert res["status"] == "success"
-        serving_scores.append(res["score"])
-        serving_preds.append(res["binary_prediction"])
-
-    # Đảm bảo độ đồng nhất tuyệt đối giữa Batch và Serving
-    for i in range(len(sample_df)):
-        assert abs(batch_scores[i] - serving_scores[i]) < 1e-3, f"Mismatch score tại mẫu {i}"
-        assert batch_preds[i] == serving_preds[i], f"Mismatch binary_prediction tại mẫu {i}"
-    
-    print("\n[PASS] Batch vs Serving equivalence test passed 100%!")
 
 def test_version_mismatch_handling():
-    """Kiểm tra xử lý lỗi khi version schema không tương thích."""
-    adapter = PredictionAdapter()
-    invalid_payload = {
-        "event_id": "test_err",
-        "schema_version": "999.0.0" # Version không tồn tại
-    }
-    res = adapter.predict(invalid_payload)
-    assert res["status"] == "error"
-    assert "VERSION_MISMATCH" in res["error_code"]
-    print("[PASS] Version mismatch handling test passed!")
+    event = replay_events()[0]
+    event['schema_version'] = '999.0.0'
+    result = PredictionAdapter().predict(event)
+    assert result['status'] == 'error'
+    assert result['score'] is result['binary_prediction'] is None
+    assert 'VERSION_MISMATCH' in result['error_code']
+
 
 def test_inference_latency_benchmark():
-    """Đo đạc độ trễ suy luận (Inference Latency)."""
-    adapter = PredictionAdapter()
-    data_dir = ROOT_DIR / "data" / "processed" / "unsw-dataset-v2"
-    X_val, _, _ = load_split(data_dir, "validation", with_labels=False)
-    
-    single_payload = X_val.iloc[0].to_dict()
-    single_payload["schema_version"] = "2.0.0"
+    report = measure_inference(PredictionAdapter(), replay_events(), repeats=100)
+    assert report['successful_events'] == report['measured_events'] == 100
+    assert report['failed_events'] == 0
+    assert report['distinct_fixture_events'] == 50
+    assert 0 <= report['mean_ms'] <= report['max_ms']
+    assert np.isfinite(report['p50_ms']) and np.isfinite(report['p95_ms'])
+    print(report)  # Không tự coi 50ms là target chung đã được chốt.
 
-    # Warmup
-    _ = adapter.predict(single_payload)
 
-    # Benchmark 100 lượt
-    latencies = []
-    for _ in range(100):
-        res = adapter.predict(single_payload)
-        latencies.append(res["inference_latency_ms"])
+def test_latency_rejects_fast_inference_errors():
+    class FastErrorAdapter:
+        def predict(self, event):
+            return {'status': 'error', 'score': None, 'binary_prediction': None,
+                    'error_code': 'INFERENCE_FAILED', 'inference_latency_ms': 0,
+                    'run_id': event['run_id'], 'event_id': event['event_id']}
+    with pytest.raises(RuntimeError, match='Serving failed'):
+        measure_inference(FastErrorAdapter(), replay_events(), repeats=10)
 
-    avg_latency = sum(latencies) / len(latencies)
-    print(f"\n[BENCHMARK] Inference Latency trung bình cho 1 Event: {avg_latency:.2f} ms")
-    assert avg_latency < 50.0, "Độ trễ xử lý quá cao (> 50ms)"
 
-if __name__ == "__main__":
-    test_batch_serving_equivalence()
-    test_version_mismatch_handling()
-    test_inference_latency_benchmark()
+def test_latency_rejects_result_for_wrong_event():
+    class WrongIdAdapter:
+        def predict(self, event):
+            return {'status': 'success', 'score': .8, 'binary_prediction': 1,
+                    'error_code': None, 'run_id': event['run_id'], 'event_id': 'wrong'}
+    with pytest.raises(RuntimeError, match='Serving failed'):
+        measure_inference(WrongIdAdapter(), replay_events(), repeats=10)
