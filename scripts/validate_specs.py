@@ -153,6 +153,18 @@ def validate(root, loader):
             check(task.get('status') in {'planned','in_progress','blocked','done'}, f'{version}: invalid task status')
             if task.get('status') != 'planned':
                 check(bool(task.get('assignee')), f'{version}: active task needs named assignee')
+            handoff_paths = task.get('handoff_paths', [])
+            if check(isinstance(handoff_paths, list), f'{version}:{owner}: handoff_paths must be a list'):
+                seen_handoffs = set()
+                for relative in handoff_paths:
+                    if not check(isinstance(relative, str) and bool(relative), f'{version}:{owner}: invalid handoff path'):
+                        continue
+                    if not check(not PurePosixPath(relative).is_absolute() and '..' not in PurePosixPath(relative).parts,
+                                 f'{version}:{owner}: handoff path must be package-relative without traversal'):
+                        continue
+                    check(relative not in seen_handoffs, f'{version}:{owner}: duplicate handoff path')
+                    seen_handoffs.add(relative)
+                    resolve(root, relative, f'{version}:{owner}:handoff')
         gate = spec.get('release_gate', {})
         for key in ('peer_review_required','all_required_results_must_pass','evidence_commit_required'):
             check(gate.get(key) is True, f'{version}: mandatory gate disabled {key}')

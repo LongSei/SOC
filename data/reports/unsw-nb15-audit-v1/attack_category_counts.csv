@@ -1,0 +1,12 @@
+attack_cat,count,percent
+<missing>,2218764,87.351
+Generic,215481,8.483
+Exploits,44525,1.753
+Fuzzers,24246,0.955
+DoS,16353,0.644
+Reconnaissance,13987,0.551
+Analysis,2677,0.105
+Backdoor,1795,0.071
+Shellcode,1511,0.059
+Backdoors,534,0.021
+Worms,174,0.007

@@ -1,0 +1,50 @@
+protocol_version: "1.0.0"
+task_id: "v0.1.0-A"
+scope: "Prepare và split development; chưa train hoặc nghiệm thu benchmark."
+decision_source: "Người dùng chuyển quyết định của B và xác nhận seed/dedup trong cuộc trao đổi ngày 2026-10-26."
+source_manifest: "data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv"
+feature_inventory: "data/reports/unsw-nb15-audit-v1/feature_inventory.csv"
+raw_files:
+  - "UNSW-NB15_1.csv"
+  - "UNSW-NB15_2.csv"
+  - "UNSW-NB15_3.csv"
+  - "UNSW-NB15_4.csv"
+read_as_strings_before_dedup: true
+dedup:
+  columns: "all_49_original_columns"
+  equality: "exact_csv_strings_before_any_value_normalization"
+  keep: "first_in_file_and_row_order"
+split:
+  seed: 42
+  stratify: "label"
+  ratios: {train: 0.8, validation: 0.1, test: 0.1}
+  method: "train_test_split: 80/20; split holdout 50/50; random_state=42 ở cả hai lần; shuffle=true"
+  input_order: "Giữ thứ tự bốn file và dòng sau dedup; không sort lại theo nhãn."
+exclude_from_model: [srcip, dstip, stime, ltime, label, attack_cat]
+port_rule:
+  columns: [sport, dsport]
+  valid_range_inclusive: [0, 65535]
+  hexadecimal: "0x/0X -> decimal integer"
+  invalid_or_out_of_range: -1
+  semantics_status: "Cần B review: các token hex đặc biệt thuộc ICMP/ESP; parse số không chứng minh đây là TCP/UDP port. -1 là sentinel theo rule đã chốt, không kết luận traffic/record lỗi."
+  preserve_original: "Giữ proto/sport_raw/dsport_raw trong metadata, thống kê token theo proto/state trong manifest."
+label_rule:
+  positive: 1
+  negative: 0
+  trim_attack_category: true
+  mapping: {Backdoors: Backdoor}
+  empty_attack_cat_for_label_0: "Normal"
+missing:
+  numeric_blank_representation: "null/blank; không impute; không đổi '-' trong service thành missing"
+  imputer_owner: "B; chỉ fit train, áp dụng transform đã lưu cho validation/test/inference"
+artifacts:
+  features: "{split}_features.csv: đúng 43 cột, không ID/IP/time/nhãn"
+  ids: "{split}_ids.csv: record_id,source_file,source_row; cùng thứ tự features"
+  metadata: "{split}_metadata.csv: record_id,srcip,dstip,stime,ltime,proto,sport_raw,dsport_raw; giữ chuỗi gốc, không nhãn"
+  ground_truth: "{split}_ground_truth.csv: record_id,label,attack_cat; cùng thứ tự ids"
+  join: "features row i <-> ids row i <-> metadata row i <-> ground_truth row i; kiểm checksum và thứ tự trước khi dùng"
+  time_semantics: "IP/time chỉ là metadata replay/trace; không thêm vào model hoặc đổi stratified split sang time-series. Unit/clock và thời điểm replay cần chốt khi làm simulator."
+  runtime_access: "Simulator/inference không đọc ground_truth; B được đọc target train/validation; test labels chỉ evaluator."
+overlap:
+  inspect: "Nhóm bằng nhau trên toàn bộ 43 features sau parse numeric/port; missing bằng nhau."
+  action: "Chỉ báo overlap và nhãn mâu thuẫn; không tự đổi split/dedup đã chốt; chưa coi split là benchmark sạch nếu còn overlap."
