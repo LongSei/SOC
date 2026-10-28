@@ -1,0 +1,90 @@
+{
+  "manifest_format_version": 1,
+  "bundle_source_commit": "5c329b990271472682ea1a0eb88736391365f2c3",
+  "training_provenance": "Existing bundle from B; not retrained here. Original complete training environment/run hashes were not recorded.",
+  "model_version": "v0.2.0_f2_optimized",
+  "preprocessing_version": "preproc_v0.2.0",
+  "threshold": 0.8500000000000002,
+  "event_schema_version": "1.0.0",
+  "dataset_version": "2.0.0",
+  "model_feature_columns": [
+    "proto",
+    "state",
+    "dur",
+    "sbytes",
+    "dbytes",
+    "sttl",
+    "dttl",
+    "sloss",
+    "dloss",
+    "service",
+    "sload",
+    "dload",
+    "spkts",
+    "dpkts",
+    "swin",
+    "dwin",
+    "stcpb",
+    "dtcpb",
+    "smeansz",
+    "dmeansz",
+    "trans_depth",
+    "res_bdy_len",
+    "tcprtt",
+    "synack",
+    "ackdat",
+    "is_sm_ips_ports",
+    "ct_state_ttl",
+    "ct_flw_http_mthd",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_srv_src",
+    "ct_srv_dst",
+    "ct_dst_ltm",
+    "ct_src_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm"
+  ],
+  "unused_A_features": [
+    "sport",
+    "dsport",
+    "sjit",
+    "djit",
+    "sintpkt",
+    "dintpkt"
+  ],
+  "aliases": {
+    "response_body_len": "res_bdy_len",
+    "smean": "smeansz",
+    "dmean": "dmeansz"
+  },
+  "artifacts": {
+    "model.joblib": {
+      "sha256": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+      "size_bytes": 423144
+    },
+    "preprocessor.joblib": {
+      "sha256": "ce07d097f98421418156507d45d33675f7f983f4b8f4ea10c122b7ed8abfa295",
+      "size_bytes": 656
+    },
+    "metadata.json": {
+      "sha256": "174147bb7e290893012d2231b3adf3edadecdc1f4b622d08378a095429f08443",
+      "size_bytes": 396
+    }
+  },
+  "verified_runtime": {
+    "python": "3.13.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.0",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0",
+    "narwhals": "2.24.0",
+    "pyarrow": "25.0.0",
+    "PyYAML": "6.0.3"
+  },
+  "score_semantics": "uncalibrated predict_proba for binary class 1; not business severity or a calibrated attack probability",
+  "policy_status": "existing binary threshold only; shared review/high policy, N/K and acceptance targets remain unconfirmed"
+}
