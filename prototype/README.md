@@ -1,5 +1,7 @@
 # Prototype end-to-end local
 
+**Bắt đầu tại [Tutorial chạy prototype và demo trên UI](TUTORIAL.md)** — từ clone/cài đặt đến Analyze, xem output, thử ca lỗi và xử lý sự cố.
+
 ## Demo tương tác trên nền UI C
 
 Branch `prototype/interactive-demo` mở workspace Analyze tại `/prototype` (và `/`).
