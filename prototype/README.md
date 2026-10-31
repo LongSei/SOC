@@ -2,6 +2,8 @@
 
 **Bắt đầu tại [Tutorial chạy prototype và demo trên UI](TUTORIAL.md)** — từ clone/cài đặt đến Analyze, xem output, thử ca lỗi và xử lý sự cố.
 
+**[Clip demo từng bước trên UI](demo/README.md)** — MP4 khoảng 2 phút 13 giây, có chú thích tiếng Việt và bảng mốc nội dung.
+
 ## Demo tương tác trên nền UI C
 
 Branch chung `prototype/e2e` (đã gộp PR #11) mở workspace Analyze tại `/prototype` (và `/`).

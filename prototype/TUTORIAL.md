@@ -4,6 +4,8 @@ Hướng dẫn cho nhánh chung **`prototype/e2e`**, đã gộp UI tương tác 
 
 **Chế độ mặc định trong tutorial:** model ML thật, retrieval thật, sinh brief giả lập (stub). Không cần Gemini key, tài khoản dịch vụ hoặc tải dataset lớn. 50 event development đã có sẵn trong repo.
 
+**[Xem clip demo từng bước (2 phút 13 giây)](demo/README.md)** — thao tác UI thực tế, có chú thích tiếng Việt; gồm luồng cảnh báo, Not flagged và dữ liệu sai.
+
 ![UI prototype: chọn event, Analyze, xem kết luận và Output từng bước](screenshots/interactive-demo.png)
 
 *Ảnh chạy thực tế với `evt-0013`: bên trái chọn event và bắt đầu Analyze; bên phải xem kết luận, tám bước xử lý và Output của model. Brief trong ảnh dùng chế độ giả lập.*
