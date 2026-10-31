@@ -4,6 +4,10 @@ Hướng dẫn cho nhánh **`prototype/interactive-demo`**, bàn giao trong [PR 
 
 **Chế độ mặc định trong tutorial:** model ML thật, retrieval thật, sinh brief giả lập (stub). Không cần Gemini key, tài khoản dịch vụ hoặc tải dataset lớn. 50 event development đã có sẵn trong repo.
 
+![UI prototype: chọn event, Analyze, xem kết luận và Output từng bước](screenshots/interactive-demo.png)
+
+*Ảnh chạy thực tế với `evt-0013`: bên trái chọn event và bắt đầu Analyze; bên phải xem kết luận, tám bước xử lý và Output của model. Brief trong ảnh dùng chế độ giả lập.*
+
 ## 1. Chuẩn bị
 
 - Git.
