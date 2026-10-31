@@ -13,6 +13,7 @@ import platform
 from dotenv import dotenv_values
 from fastapi import Body, Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.backend.api.alerts import get_repo, router as alerts_router
 from app.backend.core.security import require_ingest_key
@@ -40,6 +41,23 @@ def create_app(db_path,base_url,**kwargs):
     app.state.runtime=runtime
     app.include_router(alerts_router)
     app.dependency_overrides[get_repo]=lambda:runtime.repo
+    ui_dist = Path(__file__).with_name('ui') / 'dist'
+    if (ui_dist / 'assets').is_dir():
+        app.mount('/prototype/assets', StaticFiles(directory=ui_dist / 'assets'), name='prototype-assets')
+
+    @app.get('/prototype/samples')
+    def samples():
+        # Only tracked, label-free development inputs. Never include evaluator targets.
+        return [json.loads(line) for line in FIXTURE.read_text().splitlines()]
+
+    @app.get('/prototype/history')
+    def history():
+        traces = sorted(runtime.journal.list(), key=lambda t: t.get('updated_at', ''), reverse=True)
+        return [summary(trace) for trace in traces[:100]]
+
+    @app.get('/prototype/trace', include_in_schema=False)
+    def trace_viewer():
+        return FileResponse(Path(__file__).with_name('viewer.html'))
 
     @app.exception_handler(RuntimeErrorCode)
     async def runtime_error(request,exc):
@@ -114,7 +132,8 @@ def create_app(db_path,base_url,**kwargs):
     @app.get('/',include_in_schema=False)
     @app.get('/prototype',include_in_schema=False)
     def viewer():
-        return FileResponse(Path(__file__).with_name('viewer.html'))
+        return FileResponse(ui_dist / 'index.html' if (ui_dist / 'index.html').is_file()
+                            else Path(__file__).with_name('viewer.html'))
 
     return app
 

@@ -1,5 +1,34 @@
 # Prototype end-to-end local
 
+## Demo tương tác trên nền UI C
+
+Branch `prototype/interactive-demo` mở workspace Analyze tại `/prototype` (và `/`).
+Chọn event development hoặc nhập/mở file JSON → **Bắt đầu Analyze** → chọn bước và tab **Input / Output**.
+Mỗi lần Analyze tạo run ID mới, giữ event ID/features; đây là lượt xử lý thật qua API hiện có, không phải phát lại animation.
+Pipeline tự chạy toàn bộ; **Bước trước / Bước sau** chỉ duyệt kết quả, không dừng backend giữa các bước.
+Lịch sử giữ cả Not flagged, lỗi validation và Unscored; có thể xem alert, brief và tải trace JSON.
+Polling chỉ phản ánh trạng thái server; bước nhanh có thể hoàn tất trước lần đọc đầu tiên.
+
+UI import trực tiếp `Layout`, `IncidentBrief`, `FlowDetailsModal`, `PriorityBadge`, CSS và theme của C trong `app/ui/`, không sao chép hoặc sửa source C.
+Không có analyst mutation/action mới. Các key chỉ dùng trong bộ nhớ trang nếu ingestion yêu cầu auth.
+Generator stub vẫn được đánh dấu rõ; không dùng demo để tuyên bố Gemini/benchmark/release đã đạt.
+
+Build một lần từ root repo (Node đáp ứng `engines` của Vite trong lockfile C):
+
+```sh
+npm ci --prefix app/ui --no-audit --no-fund
+app/ui/node_modules/.bin/tsc -p prototype/ui/tsconfig.json
+node app/ui/node_modules/vite/bin/vite.js build --config prototype/ui/vite.config.mjs
+```
+
+Sau đó chạy Python server như bên dưới; mở `http://127.0.0.1:30110/prototype` và nhấn Analyze, không cần chạy replay qua terminal.
+Build output `prototype/ui/dist/` được ignore, cần build lại khi sửa UI; restart server sau lần build đầu để mount assets.
+Viewer workflow cũ giữ tại `/prototype/trace`. Nếu chưa build React, `/prototype` dùng viewer cũ làm fallback.
+API đọc mới: `/prototype/samples` chỉ trả 50 Event development không nhãn; `/prototype/history` trả tối đa 100 trace summary gần nhất.
+Contract chung, model, policy và entrypoint mặc định C giữ nguyên.
+
+---
+
 Nhánh `prototype/e2e`, từ main đã merge PR #7 (`33a166c`), bàn giao qua draft PR để team chạy thử/review. UI chính chưa sửa. Đây là harness tích hợp, không phải release v0.3 accepted.
 
 ![Viewer prototype: danh sách Event, workflow và input/output thực tế](screenshots/ml-output.jpg)
