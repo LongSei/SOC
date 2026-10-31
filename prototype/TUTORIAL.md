@@ -1,6 +1,6 @@
 # Tutorial: chạy và demo SOC Copilot prototype
 
-Hướng dẫn cho nhánh **`prototype/interactive-demo`**, bàn giao trong [PR #11](https://github.com/LongSei/SOC/pull/11). Chạy trên máy cá nhân, mở trình duyệt để chọn event và Analyze; không cần gửi event bằng terminal.
+Hướng dẫn cho nhánh chung **`prototype/e2e`**, đã gộp UI tương tác từ [PR #11](https://github.com/LongSei/SOC/pull/11). Chạy trên máy cá nhân, mở trình duyệt để chọn event và Analyze; không cần gửi event bằng terminal.
 
 **Chế độ mặc định trong tutorial:** model ML thật, retrieval thật, sinh brief giả lập (stub). Không cần Gemini key, tài khoản dịch vụ hoặc tải dataset lớn. 50 event development đã có sẵn trong repo.
 
@@ -33,7 +33,7 @@ Nếu Python 3.13 trên máy có tên `python3`, xác nhận `python3 --version`
 Để có một bản riêng, không ảnh hưởng thư mục đang làm việc của C:
 
 ```sh
-git clone --branch prototype/interactive-demo https://github.com/LongSei/SOC.git SOC-prototype
+git clone --branch prototype/e2e https://github.com/LongSei/SOC.git SOC-prototype
 cd SOC-prototype
 ```
 
@@ -153,7 +153,7 @@ Các job đang dở khi restart có thể được ghi `interrupted`/failed, kh�
 | Vite báo Node không được hỗ trợ | Đổi sang Node đáp ứng yêu cầu ở bước 1, sau đó chạy lại `npm ci` và build. |
 | Không mở được localhost | Kiểm tra terminal còn chạy server và có dòng `Uvicorn running`; URL phải dùng đúng cổng. |
 | Cổng 30110 đã được dùng | Kiểm tra có server prototype cũ đang chạy không; dừng đúng terminal đó. Hoặc đổi `--port 30111` và mở URL cổng 30111. |
-| Vẫn thấy viewer cũ với nút “Nạp Event” | Kiểm tra đang ở nhánh `prototype/interactive-demo`; build bước 4, restart server, tải lại trình duyệt. |
+| Vẫn thấy viewer cũ với nút “Nạp Event” | Kiểm tra đang ở nhánh `prototype/e2e`; build bước 4, restart server, tải lại trình duyệt. |
 | UI trắng / assets 404 | Build lại và restart server, nhất là nếu server khởi động trước lần build đầu. Kiểm tra `prototype/ui/dist/index.html` tồn tại. |
 | Server yêu cầu khóa ingestion | Nhập khóa cấu hình của server vào ô khóa xuất hiện trên UI. Trang chỉ giữ khóa trong bộ nhớ; không đưa khóa vào JSON event. |
 | Không đọc được tiến trình | Nhấn **Kết nối lại**. Lần chạy có thể vẫn đang xử lý; đừng coi lỗi kết nối là kết quả ML. |

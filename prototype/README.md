@@ -4,7 +4,7 @@
 
 ## Demo tương tác trên nền UI C
 
-Branch `prototype/interactive-demo` mở workspace Analyze tại `/prototype` (và `/`).
+Branch chung `prototype/e2e` (đã gộp PR #11) mở workspace Analyze tại `/prototype` (và `/`).
 Chọn event development hoặc nhập/mở file JSON → **Bắt đầu Analyze** → chọn bước và tab **Input / Output**.
 Mỗi lần Analyze tạo run ID mới, giữ event ID/features; đây là lượt xử lý thật qua API hiện có, không phải phát lại animation.
 Pipeline tự chạy toàn bộ; **Bước trước / Bước sau** chỉ duyệt kết quả, không dừng backend giữa các bước.
