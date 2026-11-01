@@ -1,6 +1,6 @@
 # A — Nhận dữ liệu và kiểm lại bàn giao v0.1.0
 
-Đây là hướng dẫn nhận **dataset v2.0.0** cho input ML và fixture/replay A phục vụ v0.1.0. Dataset version không phải Event schema version hoặc milestone release. Task A vẫn `in_progress`, chờ review của B và consumer C.
+Đây là hướng dẫn nhận **dataset v2.0.0** cho input ML và fixture/replay A phục vụ v0.1.0. Dataset version không phải Event schema version hoặc milestone release. Task A vẫn `in_progress`, chờ review của B và consumer C. Theo dõi việc đã làm/chưa làm tại **[Issue #16](https://github.com/LongSei/SOC/issues/16)**; checklist snapshot nằm trong handoff A.
 
 ## Gói cần nhận
 
