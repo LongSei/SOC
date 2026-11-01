@@ -52,7 +52,18 @@ Kết quả đã kiểm lại:
 
 `load_split(..., 'test', with_labels=True)` phải báo lỗi. Metadata/IP/time, labels/category và IDs tách khỏi X. Model B có thể project 37 features của bundle bên trong adapter; không sửa gói A hoặc tự chia lại split để khớp model.
 
-Lần consumer-load check mới dùng Python 3.13.9, pandas 2.3.0, numpy 2.2.6, sklearn 1.9.1 và pyarrow 25.0.0 trong môi trường kiểm thử tích hợp. Requirements prepare gốc của A pin sklearn 1.9.0; không thay lock này hoặc gọi lượt check là một clean install theo lock gốc. Không train hoặc dùng test targets để chọn cấu hình.
+Lần kiểm đầu dùng môi trường tích hợp sklearn 1.9.1, được giữ trong báo cáo lịch sử. Lượt bổ sung đã cài sạch đúng requirements prepare gốc với **sklearn 1.9.0**, Python 3.13.9, pandas 2.3.0, numpy 2.2.6, pyarrow 25.0.0; load cả ba split và chặn nhãn test đạt. Không train hoặc dùng test targets để chọn cấu hình.
+
+Để tái lập đúng môi trường A đã kiểm, có thể dùng profile khóa cả dependencies gián tiếp (đã thử trên macOS arm64 / Python 3.13.9, chưa kiểm hệ điều hành khác):
+
+```sh
+python3.13 -m venv artifacts/venvs/a-handoff
+artifacts/venvs/a-handoff/bin/python -m pip install -r data/requirements-handoff-clean.lock.txt
+artifacts/venvs/a-handoff/bin/python -m pip check
+artifacts/venvs/a-handoff/bin/python -m pytest tests/data tests/simulator -q
+```
+
+Đây là môi trường riêng cho A, không thay dependencies sản phẩm B/C. Kết quả: **50 tests + 9 subtests đạt**, metadata **26 tests đạt**, validator valid và pip check không có lỗi dependency.
 
 ## Replay và fixture biên cho C
 
@@ -83,6 +94,7 @@ Baseline smoke `33a166c` đã đạt 50 Event + gửi lặp, DB giữ 50 alerts/
 
 - [Kiểm delivery ZIP/CSV/helpers](reports/v0.1.0-A-readiness/delivery-verification.json).
 - [Kiểm loader ba split và chặn nhãn test](reports/v0.1.0-A-readiness/consumer-loader-verification.json).
+- [Kiểm cài đặt sạch, tests A và loader với sklearn 1.9.0](reports/v0.1.0-A-readiness/clean-environment-verification.json).
 - [Boundary actual vs expected](reports/v0.1.0-A-readiness/app-boundary-verification.json).
 - [HTTP smoke baseline](reports/v0.1.0-A-readiness/baseline-http-smoke.json).
 - [Handoff readiness](../handoffs/v0.1.0/v0.1.0-A-acceptance-readiness.md).
