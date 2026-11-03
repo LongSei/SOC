@@ -29,7 +29,7 @@ Sau đó chạy Python server như bên dưới; mở `http://127.0.0.1:30110/pr
 Build output `prototype/ui/dist/` được ignore, cần build lại khi sửa UI; restart server sau lần build đầu để mount assets.
 Viewer workflow cũ giữ tại `/prototype/trace`. Nếu chưa build React, `/prototype` dùng viewer cũ làm fallback.
 API đọc mới: `/prototype/samples` chỉ trả 50 Event development không nhãn; `/prototype/history` trả tối đa 100 trace summary gần nhất.
-Contract chung, model, policy và entrypoint mặc định C giữ nguyên.
+Contract chung, model và policy của harness giữ nguyên. Entrypoint mặc định C (`app.backend`) đã được bổ sung các bất biến ingest/policy/callback ở commit `5915636` (xem `handoffs/v0.1.0/v0.1.0-C-workflow-hardening-prototype.md`); harness `prototype/` không đổi.
 
 ---
 
