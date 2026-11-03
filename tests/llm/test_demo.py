@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 import pytest
 
 from app.backend.core.database import init_db
+from app.backend.core.database import db_transaction
 from app.backend.repositories.db import SOCRepository
 from llm.demo import create_demo_app
 from llm.retrieval import Retriever
@@ -58,6 +59,12 @@ def test_pending_alert_then_real_c_callback_and_read(fail, demo_factory):
         assert generator.calls == 0
         assert client.get(f"/api/v1/alerts/{alert['alert_id']}/brief").status_code == 404
         job = client.get("/demo/jobs").json()[0]
+        original_job = client.app.state.demo_jobs[job["job_id"]]["job"].model_dump()
+        with db_transaction() as conn:
+            prediction_before = dict(conn.execute(
+                "SELECT * FROM predictions WHERE run_id=? AND event_id=?",
+                (alert["run_id"], alert["event_id"]),
+            ).fetchone())
         response = client.post(f"/demo/jobs/{job['job_id']}/process")
         assert response.status_code == 200
         assert response.json()["callback_status"] == 200
@@ -66,7 +73,19 @@ def test_pending_alert_then_real_c_callback_and_read(fail, demo_factory):
         assert saved["score"] == alert["score"]
         assert saved["priority"] == alert["priority"]
         brief = client.get(f"/api/v1/alerts/{alert['alert_id']}/brief").json()
-        assert brief["job_id"] == job["job_id"]
+        for key in ("job_id", "run_id", "event_id", "alert_id"):
+            assert brief[key] == original_job[key]
+        assert original_job["run_id"] == alert["run_id"] == event()["run_id"]
+        assert original_job["event_id"] == alert["event_id"] == event()["event_id"]
+        assert original_job["alert_id"] == alert["alert_id"] == saved["alert_id"]
+        assert client.app.state.demo_jobs[job["job_id"]]["job"].model_dump() == original_job
+        with db_transaction() as conn:
+            prediction_after = dict(conn.execute(
+                "SELECT * FROM predictions WHERE run_id=? AND event_id=?",
+                (alert["run_id"], alert["event_id"]),
+            ).fetchone())
+        assert prediction_after == prediction_before
+        assert saved["case_status"] == alert["case_status"]
         assert brief["status"] == ("failure" if fail else "success")
         assert generator.calls == 1
         assert client.post(f"/demo/jobs/{job['job_id']}/process").status_code == 409
