@@ -38,3 +38,14 @@ async def require_ingest_key(x_api_key: str | None = Header(default=None)) -> No
     expected = settings.ingest_api_key or settings.api_key
     if expected and (x_api_key is None or not hmac.compare_digest(x_api_key, expected)):
         raise HTTPException(status_code=401, detail="Valid X-API-Key required for event ingestion")
+
+
+async def require_worker_key(x_worker_key: str | None = Header(default=None)) -> None:
+    """Require X-Worker-Key on BriefResult callbacks when SOC_WORKER_API_KEY is set.
+
+    Key worker tách khỏi key analyst/ingest: key analyst không được ghi BriefResult và
+    key worker không được thực hiện analyst action.
+    """
+    expected = settings.worker_api_key
+    if expected and not key_matches(x_worker_key, expected):
+        raise HTTPException(status_code=401, detail="Valid X-Worker-Key required for brief callback")

@@ -78,6 +78,7 @@ d0d7cd4c8666aef0dbd160810725701073c4d97d62e773726f9ebe0b1413de07  evaluation/fix
 3ea1825df8c4794c3eb40eaf1723f54559e783e3fb8fd71ab45990bd825e2196  handoffs/v0.1.0/v0.1.0-A-dataset-v2.md
 071d173c75127dc4aaf7d988caeb830f673dca6e386d2a3a32c190622e3c4700  handoffs/v0.1.0/v0.1.0-A-prepare-split.md
 1d67ef93f4f22bbda02dbab318d35ec658d9d764f64e90efa91da5ec8ad33092  handoffs/v0.1.0/v0.1.0-A-replay-http.md
+e0b3f320aec3eacd914c3682c5695f3f7428e38563fee95dfdd3f641f580b72d  handoffs/v0.1.0/v0.1.0-C-workflow-hardening-prototype.md
 c3ac913ef118c47b6990231c66ad1eba1252af065fd572e1bc73342a07024f40  scripts/test_validate_specs.py
 f58bbf405f3733523e92b8d6e8d022d3844c4113be539d73a499ee1deb01bb5c  scripts/validate_specs.py
 6e2dbb310896c24b9ed1588955b9553e306eb04cdcc89ef80e90a68b69d2198d  shared/ownership.v1.yaml
@@ -101,7 +102,7 @@ ff59192e85a1b56ce303519911627f1949d84bc83d20751e637bd4b1f163ff9f  versions/v0.1.
 d30f680bcd64aaab2a5ad658e07a589bb73f0bbd62c5a5ac9a06e03cae6a01fb  versions/v0.1.0/implementation/B.md
 09b22a2362770c2a92e1f3fe0a0706ca991be3f0ac93b23e8977a77155fd4543  versions/v0.1.0/implementation/C.md
 a213c2d233c0bc4c2f07fe0b2db8a38226ccfb28db79fcc304694f0c79428e1e  versions/v0.1.0/implementation/D.md
-7e207b0e01ff726e8f5d3d54a0b69813470dbd4579c198c4d54e0ebdf93d89c5  versions/v0.1.0/implementation/tasks.yaml
+718285957571d1424397a6c79adb360f206d9e149a81cfa9c2f2cd1dc2c8a68f  versions/v0.1.0/implementation/tasks.yaml
 efd83326394f775a29032ebdea1cae62509baa28ab0f673bb35ee6e6fa268958  versions/v0.1.0/release.yaml
 e44fa3c9963943f4d9ca38801ab6acdbd3d995fac1429fab940b90c42bbed443  versions/v0.1.0/spec.yaml
 edfed66824faa82b103700f0d92e61f40adb239320b55265e0bfcef2f7c29c50  versions/v0.2.0/docs.md
@@ -109,7 +110,7 @@ fc80c4cf686cefe9ba49d420617905fa6a2d473d0ff030bae0b92fbeb5d04c49  versions/v0.2.
 ab5d734af0fea22a47fb5ec1d967d6e8551b851b81751ea520c1544c45213c80  versions/v0.2.0/implementation/B.md
 c17d752f052304d09851c09493c1b3dd0afe4e1f46321397f210a1d671347774  versions/v0.2.0/implementation/C.md
 a905a4a6e734123f1e790e48a7ce2eb1bf511448addb875e46472621c1a9908d  versions/v0.2.0/implementation/D.md
-718355aefafae0312863b198cbce1aab4194fc603ce8a4407087319482759824  versions/v0.2.0/implementation/tasks.yaml
+2ea8021cb6ec66f940735e8c1b77665645773a0e4ba7edd1f3cc1b0c21b23f67  versions/v0.2.0/implementation/tasks.yaml
 0a590af80c5b0e15657904150b528bb7e596779a38189892bcd052ceec9d43ee  versions/v0.2.0/release.yaml
 882522688c274fedaedd453803b39ae948c8216ccf242e96b2ca2adc06197660  versions/v0.2.0/spec.yaml
 c25757c31f728955d26c54522da55795da9b490a6f431027b2141e8e2a2453cc  versions/v0.3.0/docs.md
@@ -168,7 +169,7 @@ c028591bbdb01315d10dd2fa267f081a45b1b8ec7e3630aad68a231161533b0d  llm/pilot.py
 6c3916c41a67ff3cc13fb680a71acfed035db6c4cf0c826c2150e82feb640b1d  llm/pilot/cases.dev.json
 b63ba60c6a7c19a6cb11704e3cb8994c22469eb95af7eb1af2db7aba478b7993  llm/pilot/RUBRIC.md
 62caa6d3799ccc8a249f5637e43c968aef4fa846af944650c18f2b7ce2d155a5  llm/pilot/RESULTS.dev.md
-6cdc3b8e46bfc47ef7bc39162f0c49d99d8a1abce2ce485b981f6238b60a65cd  versions/v0.3.0/implementation/tasks.yaml
+0f18201eedbcd673d51a75e88e6e6a5323566c6280d742154ed066716784b263  versions/v0.3.0/implementation/tasks.yaml
 bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419  llm/corpus/development.md
 5743b49a8fcc7f221023cb3b9a851d262dbc6c3e80673dd25fd63cd1a3d2bd8a  llm/quality.py
 f86e9f6ace93e90907173ae04d2c96a0e290890a929c054603153c931511ec6f  llm/prompt.py
