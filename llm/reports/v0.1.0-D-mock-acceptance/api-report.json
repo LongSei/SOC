@@ -1,0 +1,257 @@
+{
+  "task_id": "v0.1.0-D",
+  "run_id": "v010-d-20261103T014648Z-382bd7",
+  "code_commit_sha": "d756e21fbe60a9809cbd77f7952cc9991ed98818",
+  "working_tree": "",
+  "python": "3.12.10",
+  "modes": {
+    "ml": "mock C",
+    "generator": "mock",
+    "retrieval": "development"
+  },
+  "dependencies": {
+    "fastapi": "0.162.0",
+    "httpx": "0.28.1",
+    "pydantic": "2.14.2",
+    "uvicorn": "0.54.0",
+    "PyYAML": "6.0.3"
+  },
+  "source_sha256": {
+    "llm/mock_acceptance.py": "153fdc77947752a9a09b71186830bf09012da7c59fdc05e0216518534948dc41",
+    "llm/demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "llm/worker.py": "ba988a285e0e4759a18d990a61f4bdbd510be69b9b46a7c16c796436ed23fccb",
+    "llm/retrieval.py": "baba9156c1744d4a79f4361295fd742e335fde01a053037c08226efcd6689afb",
+    "app/ui/brief/IncidentBrief.tsx": "4150330ca9436b76330434705cc26ae72ee22d54c14e634653826ccae116dd45",
+    "app/backend/models/contracts.py": "0bb1770a5c50fe808f43c9992801cece94d42a56b921deec06d53b2514233ba8",
+    "app/backend/repositories/db.py": "7bdb72c4c8d7ac73c4f9b216f0706fe9fde10f397ece0a65c6b170f493e37560"
+  },
+  "cases": [
+    {
+      "case": "success",
+      "ids": {
+        "job_id": "job-452805552181",
+        "run_id": "v010-d-20261103T014648Z-382bd7",
+        "event_id": "mock-brief-success",
+        "alert_id": "alt-5c246897f194"
+      },
+      "checks": {
+        "all_four_ids_match": true,
+        "alert_saved_before_brief": true,
+        "prediction_unchanged": true,
+        "job_prediction_matches_store": true,
+        "job_priority_matches_alert": true,
+        "score_priority_case_unchanged": true,
+        "alert_still_readable": true,
+        "expected_brief_status": true,
+        "mock_provenance": true,
+        "callback_accepted": true,
+        "expected_error": true,
+        "failed_brief_has_no_checklist": true
+      },
+      "alert_before": {
+        "alert_id": "alt-5c246897f194",
+        "run_id": "v010-d-20261103T014648Z-382bd7",
+        "event_id": "mock-brief-success",
+        "priority": "Critical",
+        "score": 0.95,
+        "policy_version": "1.0.0",
+        "case_status": "open",
+        "brief_status": "pending",
+        "created_at_ms": 1793670409167,
+        "updated_at_ms": 1793670409169,
+        "flow_features": {
+          "dbytes": 1420,
+          "proto": "tcp",
+          "sbytes": 680,
+          "service": "http",
+          "sttl": 255
+        }
+      },
+      "alert_after": {
+        "alert_id": "alt-5c246897f194",
+        "run_id": "v010-d-20261103T014648Z-382bd7",
+        "event_id": "mock-brief-success",
+        "priority": "Critical",
+        "score": 0.95,
+        "policy_version": "1.0.0",
+        "case_status": "open",
+        "brief_status": "ready",
+        "created_at_ms": 1793670409167,
+        "updated_at_ms": 1793670409209,
+        "flow_features": {
+          "dbytes": 1420,
+          "proto": "tcp",
+          "sbytes": 680,
+          "service": "http",
+          "sttl": 255
+        }
+      },
+      "prediction_before": [
+        {
+          "run_id": "v010-d-20261103T014648Z-382bd7",
+          "event_id": "mock-brief-success",
+          "status": "success",
+          "binary_prediction": 1,
+          "score": 0.95,
+          "score_type": "risk_score",
+          "model_version": "v0.1.0-baseline-mock",
+          "preprocessing_version": "v0.1.0-unsw-mock",
+          "feature_schema_version": "1.0.0",
+          "error_code": null,
+          "created_at_ms": 1793670409164
+        }
+      ],
+      "prediction_after": [
+        {
+          "run_id": "v010-d-20261103T014648Z-382bd7",
+          "event_id": "mock-brief-success",
+          "status": "success",
+          "binary_prediction": 1,
+          "score": 0.95,
+          "score_type": "risk_score",
+          "model_version": "v0.1.0-baseline-mock",
+          "preprocessing_version": "v0.1.0-unsw-mock",
+          "feature_schema_version": "1.0.0",
+          "error_code": null,
+          "created_at_ms": 1793670409164
+        }
+      ],
+      "brief": {
+        "job_id": "job-452805552181",
+        "alert_id": "alt-5c246897f194",
+        "run_id": "v010-d-20261103T014648Z-382bd7",
+        "event_id": "mock-brief-success",
+        "status": "success",
+        "schema_version": "1.0.0",
+        "summary": "Sự kiện mock-brief-success. Kết quả ML đầu vào (không phải ground truth): binary_prediction=1; score=0.95; priority=Critical. Giá trị null nghĩa là chưa có kết quả; score không mặc nhiên là xác suất.\nBrief mock dùng để kiểm tích hợp, chưa gọi LLM thật.",
+        "checklist": [
+          "Đối chiếu sbytes và dbytes có trong evidence; nếu thiếu thống kê packet hoặc ngữ cảnh dịch vụ, yêu cầu bổ sung trước khi suy luận mục đích lưu lượng. [development.md#byte-statistics]"
+        ],
+        "uncertainty": "Corpus development chưa được duyệt, không phải playbook chung. Dữ liệu và corpus development; chưa có kết luận điều tra.",
+        "source_references": [
+          "development.md#byte-statistics"
+        ],
+        "error_code": null,
+        "model_version": "mock-v0.1.0-d",
+        "prompt_version": "dev-brief-v3",
+        "corpus_version": "dev-sha256:75c809e375bb1361a22aee54d45bf5f3a7772685d3153f8ea2135e660942ca8a",
+        "index_version": "keyword-overlap-v1",
+        "created_at_ms": 1793670409209
+      },
+      "fault_injection": false
+    },
+    {
+      "case": "failure",
+      "ids": {
+        "job_id": "job-d4795771dbcf",
+        "run_id": "v010-d-20261103T014648Z-382bd7",
+        "event_id": "mock-brief-failure",
+        "alert_id": "alt-8f673223b954"
+      },
+      "checks": {
+        "all_four_ids_match": true,
+        "alert_saved_before_brief": true,
+        "prediction_unchanged": true,
+        "job_prediction_matches_store": true,
+        "job_priority_matches_alert": true,
+        "score_priority_case_unchanged": true,
+        "alert_still_readable": true,
+        "expected_brief_status": true,
+        "mock_provenance": true,
+        "callback_accepted": true,
+        "expected_error": true,
+        "failed_brief_has_no_checklist": true
+      },
+      "alert_before": {
+        "alert_id": "alt-8f673223b954",
+        "run_id": "v010-d-20261103T014648Z-382bd7",
+        "event_id": "mock-brief-failure",
+        "priority": "Critical",
+        "score": 0.95,
+        "policy_version": "1.0.0",
+        "case_status": "open",
+        "brief_status": "pending",
+        "created_at_ms": 1793670409243,
+        "updated_at_ms": 1793670409245,
+        "flow_features": {
+          "dbytes": 1420,
+          "proto": "tcp",
+          "sbytes": 680,
+          "service": "http",
+          "sttl": 255
+        }
+      },
+      "alert_after": {
+        "alert_id": "alt-8f673223b954",
+        "run_id": "v010-d-20261103T014648Z-382bd7",
+        "event_id": "mock-brief-failure",
+        "priority": "Critical",
+        "score": 0.95,
+        "policy_version": "1.0.0",
+        "case_status": "open",
+        "brief_status": "failed",
+        "created_at_ms": 1793670409243,
+        "updated_at_ms": 1793670409266,
+        "flow_features": {
+          "dbytes": 1420,
+          "proto": "tcp",
+          "sbytes": 680,
+          "service": "http",
+          "sttl": 255
+        }
+      },
+      "prediction_before": [
+        {
+          "run_id": "v010-d-20261103T014648Z-382bd7",
+          "event_id": "mock-brief-failure",
+          "status": "success",
+          "binary_prediction": 1,
+          "score": 0.95,
+          "score_type": "risk_score",
+          "model_version": "v0.1.0-baseline-mock",
+          "preprocessing_version": "v0.1.0-unsw-mock",
+          "feature_schema_version": "1.0.0",
+          "error_code": null,
+          "created_at_ms": 1793670409239
+        }
+      ],
+      "prediction_after": [
+        {
+          "run_id": "v010-d-20261103T014648Z-382bd7",
+          "event_id": "mock-brief-failure",
+          "status": "success",
+          "binary_prediction": 1,
+          "score": 0.95,
+          "score_type": "risk_score",
+          "model_version": "v0.1.0-baseline-mock",
+          "preprocessing_version": "v0.1.0-unsw-mock",
+          "feature_schema_version": "1.0.0",
+          "error_code": null,
+          "created_at_ms": 1793670409239
+        }
+      ],
+      "brief": {
+        "job_id": "job-d4795771dbcf",
+        "alert_id": "alt-8f673223b954",
+        "run_id": "v010-d-20261103T014648Z-382bd7",
+        "event_id": "mock-brief-failure",
+        "status": "failure",
+        "schema_version": "1.0.0",
+        "summary": "Chưa tạo được Incident Brief hợp lệ.",
+        "checklist": [],
+        "uncertainty": "Không có kết luận điều tra từ lần xử lý này; cần kiểm tra lỗi hoặc bổ sung bằng chứng.",
+        "source_references": [],
+        "error_code": "ERR_LLM_TIMEOUT_INJECTED",
+        "model_version": "mock-v0.1.0-d",
+        "prompt_version": "dev-brief-v3",
+        "corpus_version": "dev-sha256:75c809e375bb1361a22aee54d45bf5f3a7772685d3153f8ea2135e660942ca8a",
+        "index_version": "keyword-overlap-v1",
+        "created_at_ms": 1793670409266
+      },
+      "fault_injection": true
+    }
+  ],
+  "independent_review": "pending",
+  "release_acceptance": false,
+  "all_checks_passed": true
+}

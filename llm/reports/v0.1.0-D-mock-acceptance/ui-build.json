@@ -1,0 +1,6 @@
+{
+  "code_commit_sha": "d756e21fbe60a9809cbd77f7952cc9991ed98818",
+  "command": "npm.cmd run build --prefix app/ui",
+  "exit_code": 0,
+  "ui_sha256": "4150330ca9436b76330434705cc26ae72ee22d54c14e634653826ccae116dd45"
+}
