@@ -23,11 +23,12 @@
     "C dashboard retains failed alert but does not open failed brief modal"
   ],
   "evidence_sha256": {
-    "api-report.json": "dd0bb85562e7043478cf6537167d245bbe0cb50b63560ff824f7da689413e9bd",
+    "api-report.json": "f4de62c3db0f972d2b6555f55f77aeeee751c2f82995455ba461e51ba6900e4f",
     "browser-tests.xml": "f846b401963b28c26c3e4fa680c5af08d5f75655649bf81b890b20560528f8aa",
-    "checks.json": "3282f310c643cb8e80b1dcf8fa236d028441f15b0cdd1daf0a8d5c421c808087",
-    "ui-build.json": "bddcf52074b5b2aaf1a4a5ff8f909b293fa91d41c3bc43652e8c825cceddc31d",
+    "checks.json": "c3139d36e6f27d125297dd79829128db70290165a1e5c5d362640cb0bdab4523",
+    "ui-build.json": "2f5b4addd11bb8be064ac62a44cadbe6d873af527e51904f7e79e9a8a2a958d4",
     "ui-failure-alert.png": "a7d04c5f9d814d78bf47cf006bce114495dd5adab1598fe3bd98a5ed2ee1fa1b",
     "ui-success.png": "831c324aa999db7221c9424adc5d8c2c00d2ee221be0b0d728646b702e43856e"
-  }
+  },
+  "published_json_format": "LF normalized copies; JSON content equals original local run artifacts"
 }

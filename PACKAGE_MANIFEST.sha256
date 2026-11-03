@@ -234,10 +234,10 @@ bfc7a390872466fa89a3f66ea2855dc96b02b6c5fc809cbcb6fcefe99e7bb8f6  prototype/demo
 153fdc77947752a9a09b71186830bf09012da7c59fdc05e0216518534948dc41  llm/mock_acceptance.py
 211364082a15c59d89c1b062303b9833cb01249c1b0ac98b36fd6edd08a63da6  tests/llm/test_mock_acceptance_ui.py
 71154af5995187746bbc25d753bfb0b995a44cf6daf01d76a5febfee77806373  handoffs/v0.1.0/v0.1.0-D-mock-acceptance.md
-dd0bb85562e7043478cf6537167d245bbe0cb50b63560ff824f7da689413e9bd  llm/reports/v0.1.0-D-mock-acceptance/api-report.json
+f4de62c3db0f972d2b6555f55f77aeeee751c2f82995455ba461e51ba6900e4f  llm/reports/v0.1.0-D-mock-acceptance/api-report.json
 f846b401963b28c26c3e4fa680c5af08d5f75655649bf81b890b20560528f8aa  llm/reports/v0.1.0-D-mock-acceptance/browser-tests.xml
-3282f310c643cb8e80b1dcf8fa236d028441f15b0cdd1daf0a8d5c421c808087  llm/reports/v0.1.0-D-mock-acceptance/checks.json
-bddcf52074b5b2aaf1a4a5ff8f909b293fa91d41c3bc43652e8c825cceddc31d  llm/reports/v0.1.0-D-mock-acceptance/ui-build.json
+c3139d36e6f27d125297dd79829128db70290165a1e5c5d362640cb0bdab4523  llm/reports/v0.1.0-D-mock-acceptance/checks.json
+2f5b4addd11bb8be064ac62a44cadbe6d873af527e51904f7e79e9a8a2a958d4  llm/reports/v0.1.0-D-mock-acceptance/ui-build.json
 a7d04c5f9d814d78bf47cf006bce114495dd5adab1598fe3bd98a5ed2ee1fa1b  llm/reports/v0.1.0-D-mock-acceptance/ui-failure-alert.png
 831c324aa999db7221c9424adc5d8c2c00d2ee221be0b0d728646b702e43856e  llm/reports/v0.1.0-D-mock-acceptance/ui-success.png
-f84f63c074cc8e8183903c103759ee681644db7bad4f153e9330458ffbf0b51a  llm/reports/v0.1.0-D-mock-acceptance/verification.json
+397850bbc880360b041b569da158e9f9f08189baf7cbc1aaa7094b793ab40002  llm/reports/v0.1.0-D-mock-acceptance/verification.json
