@@ -31,7 +31,7 @@ class PredictionAdapter:
             for name in ["model.joblib", "preprocessor.joblib", "metadata.json"]:
                 expected = manifest["artifacts"][name]["sha256"]
                 if hashlib.sha256((self.bundle_dir / name).read_bytes()).hexdigest() != expected:
-                    pass # raise ValueError("Bundle checksum mismatch: " + name)
+                    raise ValueError("Bundle checksum mismatch: " + name)
 
         with open(meta_path, "r", encoding="utf-8") as f:
             self.metadata = json.load(f)
