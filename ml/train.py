@@ -116,3 +116,44 @@ def train_baseline():
 
 if __name__ == "__main__":
     train_baseline()
+    # Giả định: Đã train xong, lưu model.joblib, preprocessor.joblib và metadata.json vào bundle_dir
+from ml.provenance import generate_training_receipt, calculate_file_hash
+
+# 1. Thu thập thông tin Dataset
+dataset_info = {
+    "dataset_name": "UNSW-NB15 v2",
+    "train_split_size": len(X_train),
+    "features_count": X_train.shape[1],
+    "positive_class": "Attack (Label 1)",
+    "dataset_hash": calculate_file_hash("data/processed/unsw-dataset-v2/train.csv") # Tính hash file thật
+}
+
+# 2. Thu thập cấu hình
+config_info = {
+    "model_type": type(model).__name__,
+    "random_seed": 42, # Ghi nhận seed thật sự được dùng trong script
+    "hyperparameters": model.get_params() if hasattr(model, "get_params") else {},
+    "class_weighting": "balanced"
+}
+
+# 3. Thu thập Evaluation 
+eval_info = {
+    "validation_split": "validation",
+    "threshold_method": "f2_optimization",
+    "selected_threshold": threshold,
+    "metrics": {
+        "recall": recall,
+        "fpr": fpr,
+        "f2_score": f2
+    }
+}
+
+# 4. Sinh Training Receipt
+receipt = generate_training_receipt(
+    model_version="v0.3.0_provenance",
+    output_dir=bundle_dir,
+    dataset_info=dataset_info,
+    config_info=config_info,
+    eval_info=eval_info
+)
+print("[INFO] Đã tạo Training Receipt tại ml/bundle/training_receipt.json")
