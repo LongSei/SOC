@@ -65,6 +65,7 @@ type Row = {
 };
 type Health = {
   llm: string;
+  llm_configured?: boolean;
   ml: string;
   retrieval: string;
   model_version: string;
@@ -423,9 +424,9 @@ function App() {
           </div>
         </div>
         <div className="flex gap-2 items-center flex-wrap">
-          <span className={`badge ${health ? "green" : ""}`}>
+          <span className={`badge ${health?.llm_configured === false ? "amber" : health ? "green" : ""}`}>
             <Activity size={13} />
-            {health ? "Hệ thống sẵn sàng" : "Đang kết nối"}
+            {health?.llm_configured === false ? "Gemini chưa được cấu hình" : health ? "Hệ thống sẵn sàng" : "Đang kết nối"}
           </span>
           <a
             className="btn"
@@ -597,6 +598,7 @@ function App() {
                   disabled={
                     submitting ||
                     !health ||
+                    (health.llm === "gemini" && health.llm_configured === false) ||
                     !samples.length ||
                     !!(trace && !done && !pollError)
                   }
@@ -620,6 +622,12 @@ function App() {
                 )}
               </div>
             </Panel>
+            {health?.llm === "gemini" && health.llm_configured === false && (
+              <div role="alert" className="notice error">
+                Gemini chưa nhận được API key hợp lệ. Khởi động lại server từ Terminal
+                có GEMINI_API_KEY hoặc GEMINI_KEY, rồi tải lại trang. Không nhập key vào event JSON.
+              </div>
+            )}
             <div className="notice">
               <strong>Chế độ demo</strong>
               <br />

@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from app.backend.api.alerts import get_repo, router as alerts_router
 from app.backend.core.security import require_ingest_key
 from app.backend.models.contracts import BriefResultInput
+from llm.config import Settings as LLMSettings
 from prototype.runtime import POLICY, ROOT, Runtime, RuntimeErrorCode
 
 FIXTURE=ROOT/'data/fixtures/unsw-v2-development/runtime/replay.jsonl'
@@ -65,7 +66,15 @@ def create_app(db_path,base_url,**kwargs):
 
     @app.get('/health')
     def health():
+        llm_configured = True
+        if runtime.llm_mode == 'gemini':
+            try:
+                LLMSettings.load(runtime.env_file)
+            except ValueError:
+                llm_configured = False
         return {'status':'ok','ml':'real','retrieval':'real','llm':runtime.llm_mode,
+                'llm_configured':llm_configured,
+                'llm_error_code':None if llm_configured else 'ERR_LLM_CONFIG',
                 'model_version':runtime.adapter.model_version,'policy':POLICY,
                 'fault_event_ids':sorted(runtime.fault_event_ids),'database':'development SQLite',
                 'callback_delivery':'loopback HTTP','queue':'two threads, single process; manual interrupted recovery',

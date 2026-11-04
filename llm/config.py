@@ -19,7 +19,7 @@ class Settings:
 
     def __post_init__(self):
         if not self.api_key.strip():
-            raise ValueError("Thiếu GEMINI_API_KEY trong môi trường hoặc .env local.")
+            raise ValueError("Thiếu GEMINI_API_KEY hoặc GEMINI_KEY trong môi trường hoặc .env local.")
         if not re.fullmatch(r"[a-zA-Z0-9.-]+", self.model):
             raise ValueError("GEMINI_MODEL không hợp lệ.")
         if not 1 <= self.timeout_seconds <= 60:
@@ -33,10 +33,14 @@ class Settings:
     def load(cls, env_path: Path = ROOT / ".env"):
         file_values = dotenv_values(env_path, interpolate=False)
         values = {**file_values, **os.environ}
+        api_key = next((value.strip() for value in (
+            os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_KEY"),
+            file_values.get("GEMINI_API_KEY"), file_values.get("GEMINI_KEY"),
+        ) if value and value.strip()), "")
         return cls(
             # C có thể load root .env với key rỗng vào os.environ.
             # Key môi trường rỗng không che key trong file D được chọn rõ ràng.
-            api_key=os.environ.get("GEMINI_API_KEY") or file_values.get("GEMINI_API_KEY") or "",
+            api_key=api_key,
             model=values.get("GEMINI_MODEL") or "gemini-3.1-flash-lite",
             timeout_seconds=float(values.get("D_LLM_TIMEOUT_SECONDS", "30")),
             max_retries=int(values.get("D_LLM_MAX_RETRIES", "0")),
