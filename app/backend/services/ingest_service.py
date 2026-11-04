@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import uuid
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
@@ -49,9 +51,28 @@ class InvalidEventError(Exception):
 
 @lru_cache(maxsize=4)
 def _load_schema_validator(path: str):
-    from jsonschema import Draft202012Validator
+    from jsonschema import Draft202012Validator, FormatChecker
 
-    return Draft202012Validator(json.loads(Path(path).read_text(encoding="utf-8")))
+    # FormatChecker mặc định có thể bỏ qua date-time khi thiếu dependency tùy chọn.
+    # Đăng ký riêng để profile Event của A được kiểm như nhau trong mọi môi trường.
+    formats = FormatChecker(formats=[])
+
+    @formats.checks("date-time", raises=ValueError)
+    def valid_datetime(value):
+        if not isinstance(value, str):
+            return True  # Kiểu dữ liệu do keyword "type" của JSON Schema kiểm tra.
+        if not re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}"
+            r"(?:\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+            value,
+        ):
+            return False
+        datetime.fromisoformat(value.upper().replace("Z", "+00:00"))
+        return True
+
+    return Draft202012Validator(
+        json.loads(Path(path).read_text(encoding="utf-8")), format_checker=formats
+    )
 
 
 class IngestService:
