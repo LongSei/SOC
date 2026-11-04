@@ -1,5 +1,5 @@
 import React from "react";
-import { BookOpen, CheckSquare, AlertCircle, FileText, ExternalLink, X } from "lucide-react";
+import { BookOpen, CheckSquare, FileText, ExternalLink, X } from "lucide-react";
 import type { BriefResult } from "../types";
 
 interface IncidentBriefProps {
@@ -90,16 +90,6 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
               </div>
             )}
 
-            {/* Uncertainty & Provenance */}
-            <div className="pt-3 border-t border-line text-[11px] text-muted flex flex-wrap justify-between items-center gap-2">
-              <div className="flex items-center gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 text-warn" />
-                <span>{brief.uncertainty || "Đánh giá sơ bộ bởi LLM worker."}</span>
-              </div>
-              <div className="font-mono text-[10px] text-muted">
-                Prompt: {brief.prompt_version || "N/A"} • Corpus: {brief.corpus_version || "N/A"}
-              </div>
-            </div>
           </div>
 
           <div className="px-5 py-3 border-t border-line bg-structure flex justify-end">

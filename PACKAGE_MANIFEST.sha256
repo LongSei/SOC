@@ -233,3 +233,4 @@ b019a81c8cc9bac692377f4572882cdacdbc7140fad2aeeb8d62f818c60c1ddb  prototype/demo
 bfc7a390872466fa89a3f66ea2855dc96b02b6c5fc809cbcb6fcefe99e7bb8f6  prototype/demo/soc-copilot-step-by-step.mp4
 bb8287b2016bf9fcce6fb12b3d86b2befab96caee4b229134a527b7264bbe00e  tests/llm/test_gemini_key_alias.py
 f6d7e1376189343b8d480fb392a87030b0f54389f0518a8688048f2b8167b6ca  handoffs/v0.1.0/v0.1.0-prototype-gemini-config.md
+c90ff118cbb582fce1ed957380899ce39521e92b8d81fbf096cce1d27043f1cc  app/ui/brief/IncidentBrief.tsx
