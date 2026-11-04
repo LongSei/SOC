@@ -22,6 +22,18 @@ class Generator(Protocol):
     def generate(self, payload: str) -> str: ...
 
 
+def summary_context(job: BriefJob) -> str:
+    """Kết luận do hệ thống gắn, không để LLM thay prediction/priority."""
+    binary = job.prediction.get("binary_prediction")
+    if binary is None:
+        return "Luồng này chưa có kết quả phân loại đầy đủ để kết luận."
+    if binary == 0:
+        return "Mô hình chưa gắn cờ luồng này; cần đối chiếu thêm ngữ cảnh để đánh giá."
+    priority = {"Critical": "khẩn cấp", "High": "cao", "Medium": "trung bình",
+                "Low": "thấp", "Unscored": "chưa chấm điểm"}.get(job.priority, job.priority)
+    return f"Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên {priority}."
+
+
 class BriefWorker:
     def __init__(self, retriever: Retriever, generator: Generator):
         self.retriever = retriever
@@ -62,16 +74,9 @@ class BriefWorker:
                 if not brief.summary.strip() or not brief.uncertainty.strip():
                     raise GenerationError("ERR_LLM_OUTPUT_SCHEMA")
                 validate_quality(job, brief, passages)
-                # Các trường cốt lõi là dữ liệu hệ thống, không phụ thuộc LLM nhớ
-                # trình bày đủ. Header không xác nhận prediction là ground truth.
+                # Kết luận phân loại lấy từ hệ thống; lời tóm tắt không lặp raw metadata.
                 details = brief.model_dump()
-                details["summary"] = (
-                    f"Sự kiện {job.event_id}. Kết quả ML đầu vào (không phải ground truth): "
-                    f"binary_prediction={json.dumps(job.prediction.get('binary_prediction'))}; "
-                    f"score={json.dumps(job.prediction.get('score'))}; priority={job.priority}. "
-                    "Giá trị null nghĩa là chưa có kết quả; score không mặc nhiên là xác suất.\n"
-                    + brief.summary
-                )
+                details["summary"] = summary_context(job) + " " + brief.summary.strip()
                 details["uncertainty"] = (
                     "Corpus development chưa được duyệt, không phải playbook chung. "
                     + brief.uncertainty

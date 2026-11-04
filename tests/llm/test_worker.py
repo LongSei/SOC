@@ -39,8 +39,9 @@ def test_success_preserves_identity_and_does_not_modify_job():
     result = BriefWorker(Retriever(), gen).process(job)
     assert result.status == "success"
     assert result.error_code is None
-    assert "binary_prediction=1; score=0.8; priority=High" in result.summary
-    assert job.event_id in result.summary
+    assert "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên cao." in result.summary
+    assert "binary_prediction=" not in result.summary
+    assert "score=" not in result.summary
     assert "Corpus development chưa được duyệt" in result.uncertainty
     for field in ("job_id", "run_id", "event_id", "alert_id"):
         assert getattr(result, field) == getattr(job, field)
@@ -49,6 +50,36 @@ def test_success_preserves_identity_and_does_not_modify_job():
     assert sent["prediction"] == job.prediction
     assert sent["priority"] == job.priority
     assert "job_id" not in sent
+
+
+def test_replay_time_and_routing_ids_not_sent_as_event_observations():
+    job = load_job(FIXTURE)
+    job.allowed_evidence.update(observed_at="2026-10-26T00:00:12Z",
+                                replay_timestamp="2026-10-26T00:00:12Z",
+                                run_id=job.run_id, event_id=job.event_id)
+    before = job.model_dump()
+    gen = FakeGenerator()
+    assert BriefWorker(Retriever(), gen).process(job).status == "success"
+    sent = json.loads(gen.calls[0])
+    assert sent["evidence"]["features"] == job.allowed_evidence["features"]
+    assert not {"observed_at", "replay_timestamp", "run_id", "event_id"} & sent["evidence"].keys()
+    assert sent["time_context"] == {"original_event_time_available": False}
+    assert job.model_dump() == before
+
+
+@pytest.mark.parametrize("binary,expected", [
+    (0, "Mô hình chưa gắn cờ"),
+    (None, "chưa có kết quả phân loại đầy đủ"),
+])
+def test_summary_does_not_invent_flagged_result(binary, expected):
+    job = load_job(FIXTURE)
+    job.prediction["binary_prediction"] = binary
+    gen = FakeGenerator()
+    result = BriefWorker(Retriever(), gen).process(job)
+    assert result.status == "success"
+    assert expected in result.summary
+    assert "Mô hình gắn cờ luồng này" not in result.summary
+    assert json.loads(gen.calls[0])["prediction"] == job.prediction
 
 
 def test_no_evidence_skips_generation(tmp_path):
