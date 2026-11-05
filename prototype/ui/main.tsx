@@ -24,6 +24,7 @@ import { FlowDetailsModal } from "../../app/ui/alerts/FlowDetailsModal";
 import { PriorityBadge } from "../../app/ui/alerts/PriorityBadge";
 import type { Alert, BriefResult } from "../../app/ui/types";
 import "./demo.css";
+import { AutomatedEvaluation } from "./AutomatedEvaluation";
 
 type Event = {
   run_id: string;
@@ -968,6 +969,7 @@ function App() {
             </div>
           </Panel>
         </div>
+                <AutomatedEvaluation />
       </Layout>
       {inputOpen && (
         <div
