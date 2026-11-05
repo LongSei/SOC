@@ -108,8 +108,12 @@ def evaluate(suite_path, corpus_path, output_dir, *, generator=None, max_request
     if mode == "offline" and generator is not None:
         raise ValueError("Offline mode must not have a generator")
     suite_path, output_dir = Path(suite_path), Path(output_dir)
-    retriever = Retriever(corpus_path)
     suite = read_json(suite_path)
+    config = suite.get("retrieval_config", {})
+    if not isinstance(config, dict) or set(config) - {"min_query_coverage"}:
+        raise ValueError("Unknown retrieval_config")
+    # Suite must be self-contained: ambient server settings cannot change evaluation.
+    retriever = Retriever(corpus_path, min_query_coverage=config.get("min_query_coverage", 0))
     validate_suite(suite, retriever)
     output_dir.mkdir(parents=True, exist_ok=False)
     k = suite.get("k", 3)

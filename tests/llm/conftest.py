@@ -20,6 +20,7 @@ def source_manifest(tmp_path):
     metadata = dict(document_id="test-source", title="Synthetic test source", publisher="Test fixture only",
                     url="https://example.org/test-playbook", revision="test-v1", retrieved_at="2026-11-05",
                     path="source.md", sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                    document_role="test-reference", usage_limits="Synthetic examples are never Event evidence.",
                     guidance=[dict(step_id="verify-logs", instruction="Đối chiếu nhật ký và bằng chứng mạng.",
                                    conditions="Nếu có quyền và nhật ký phù hợp,", source_quote="Review network traffic evidence and compare service logs before drawing conclusions.",
                                    reviewed=True, reviewed_by="synthetic-test-reviewer-not-human-approval")])

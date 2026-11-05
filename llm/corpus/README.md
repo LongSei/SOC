@@ -4,6 +4,57 @@ Pipeline: file local → extraction → section/page → chunks → BM25 → Bri
 → BriefResult v1. Không ghi database C và không thay contract. Corpus legacy vẫn ở
 `development.md`; source build chỉ được bật khi cấu hình rõ, không tự giả là corpus thật.
 
+## Snapshot PDF người dùng đã cung cấp
+
+`sources.v1.json` pin ba file nhận ngày 05/11/2026: CISA tháng 11/2021, NIST
+SP 800-61r3 tháng 04/2025, và bản in `conn.log` của Zeek 9.0.1. Tổng 101 trang,
+122 chunks với config 400/60 words. Không commit PDF/chunks; người nhận cần ba file
+đúng tên và SHA256 trong manifest. URL CISA trả 403 khi kiểm, nên không khẳng định
+bytes local trùng bản hiện hành trên mạng. Tên/phiên bản lấy từ PDF và nguồn chính thức.
+
+```powershell
+# Dùng folder output mới; tên v1 dưới đây đã có trong workspace hiện tại.
+.venv/Scripts/python.exe -X utf8 -m llm.corpus_build --manifest llm/corpus/sources.v1.json --output-dir artifacts/corpus/builds/public-pdfs-v1 --max-words 400 --overlap-words 60
+.venv/Scripts/python.exe -X utf8 -m llm.prepare_evaluation --spans llm/evaluation/public-pdfs-spans.v1.json --corpus artifacts/corpus/builds/public-pdfs-v1/corpus.json --output artifacts/corpus/suites/public-pdfs-dev-v1.json --partition dev
+.venv/Scripts/python.exe -X utf8 -m llm.prepare_evaluation --spans llm/evaluation/public-pdfs-spans.v1.json --corpus artifacts/corpus/builds/public-pdfs-v1/corpus.json --output artifacts/corpus/suites/public-pdfs-eval-v1.json --partition eval
+.venv/Scripts/python.exe -X utf8 -m llm.evaluate --suite artifacts/corpus/suites/public-pdfs-dev-v1.json --corpus artifacts/corpus/builds/public-pdfs-v1/corpus.json --mode offline --output-dir artifacts/evaluation/public-pdfs-dev-v1
+.venv/Scripts/python.exe -X utf8 -m llm.evaluate --suite artifacts/corpus/suites/public-pdfs-eval-v1.json --corpus artifacts/corpus/builds/public-pdfs-v1/corpus.json --mode offline --output-dir artifacts/evaluation/public-pdfs-eval-v1
+```
+
+Actual report: `llm/reports/v0.3.0-D-public-pdfs-v1/`. Dev Hit@3=7/8; eval=8/8.
+**Cả hai fail** vì out-of-scope abstention=0/2 mỗi tập. Một ca Zeek packet fields
+dev cũng miss. Giữ report và mẫu số; không sửa targets để xanh. Cả hai tập đã được
+quan sát, không tiếp tục gọi eval v1 là blind test khi tuning sau này.
+Queries khác nhau nhưng cùng tài liệu/tác giả/chủ đề, không chứng minh generalization.
+
+Sau baseline, protocol `llm/evaluation/coverage-protocol.v1.json` thử coverage
+0/0.25/0.5/0.75 **chỉ trên dev**, chọn ngưỡng nhỏ nhất đạt các gates dev đã có:
+
+```powershell
+.venv/Scripts/python.exe -X utf8 -m llm.calibrate_retrieval --suite artifacts/corpus/suites/public-pdfs-dev-v1.json --corpus artifacts/corpus/builds/public-pdfs-v1/corpus.json --protocol llm/evaluation/coverage-protocol.v1.json --output-dir artifacts/evaluation/public-pdfs-coverage-dev-v1
+```
+
+Đề xuất development: `min_query_coverage=0.75`, Hit@3 vẫn 7/8, abstention 2/2 trên
+dev. Cả bốn kết quả được giữ, gồm các lần fail. **Chưa đánh giá độc lập ngưỡng này**;
+không dùng eval v1 để chọn hoặc công bố holdout pass. Một ca dev miss vẫn còn.
+Coverage là tỷ lệ từ query xuất hiện đâu đó trong corpus, không chứng minh đoạn top-k
+trả lời được câu hỏi; có thể bỏ sót truy vấn hợp lệ hoặc nhận sai câu ngoài phạm vi.
+
+Chọn cấu hình rõ khi thử nghiệm: `Retriever(path, min_query_coverage=0.75)`, CLI
+retrieval `--min-query-coverage 0.75`, hoặc environment `D_RETRIEVAL_MIN_COVERAGE=0.75`
+trước start server. Mặc định server vẫn 0 để không tự thay policy của consumer.
+Evaluator lấy `retrieval_config.min_query_coverage` từ suite (mặc định 0), bỏ qua
+environment server để giữ protocol tái lập. Index hash pin coverage và corpus.
+
+Sáu guidance draft vẫn `reviewed: false`; đọc `GUIDANCE_REVIEW.v1.md` trước khi
+ghi nhận người review thật. Worker với build này sẽ fail no-guidance, không âm thầm
+dùng legacy hoặc gọi Gemini với bước chưa review. Chưa có brief live trên corpus mới.
+
+Metadata `document_role`/`usage_limits` đi kèm passages/resolver. Zeek chỉ là field
+reference, không xác nhận mapping/units UNSW; IP/time/commands trong tài liệu là ví dụ.
+Prompt `source-brief-v6` nêu rõ giới hạn này và không dùng priority trong bảng NIST
+để thay priority alert. Đây là kiểm soát prompt, không phải bằng chứng semantic safety.
+
 ## 1. Đặt file và khai báo nguồn
 
 Đặt PDF/DOCX/MD/TXT/HTML trong `artifacts/corpus/raw/` (được Git ignore). Không sửa

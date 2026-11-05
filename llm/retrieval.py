@@ -79,6 +79,7 @@ class Retriever:
         path = Path(corpus_path or os.environ.get("D_CORPUS_PATH") or DEFAULT_CORPUS)
         self.built = path.suffix.lower() == ".json"
         self._chunks = {}
+        self._documents = {}
         self.disclaimer = "Corpus development chưa được duyệt, không phải playbook chung. "
         if self.built:
             from llm.corpus_build import load_build, digest
@@ -87,6 +88,7 @@ class Retriever:
             self.index_version = "bm25-v1:" + digest(dict(corpus=self.corpus_version, k1=1.5, b=0.75,
                                                           tokenizer="nfkc-word-stop-en-v1"))[:16]
             self._chunks = {c["source_id"]: c for c in body["chunks"]}
+            self._documents = {document["document_id"]: document for document in body["documents"]}
             self.passages = [Passage(c["source_id"], c["text"]) for c in body["chunks"]]
             self._terms = {p.source_id: Counter(bm25_tokens(p.text)) for p in self.passages}
             self._df = Counter(term for terms in self._terms.values() for term in terms)
@@ -129,6 +131,9 @@ class Retriever:
                 if score > 0:
                     chunk = self._chunks[passage.source_id]
                     meta = {key: chunk[key] for key in ("document_id", "title", "url", "revision", "section", "page", "char_start", "char_end", "source_sha256")}
+                    document = self._documents[chunk["document_id"]]
+                    meta.update(document_role=document.get("document_role", "unspecified"),
+                                usage_limits=document.get("usage_limits", "Reference text is not Event evidence."))
                     hits.append(RetrievedPassage(passage.source_id, passage.text, score, meta, tuple(deepcopy(chunk["guidance"]))))
             return sorted(hits, key=lambda item: (-item.score, item.source_id))[:k]
         query_tokens = tokens(query)
@@ -157,7 +162,8 @@ class Retriever:
             if source_id not in self._chunks:
                 raise KeyError("Unknown source_id")
             # JSON copy để caller không thể mutate index/guidance trong worker.
-            return json.loads(json.dumps(self._chunks[source_id]))
+            chunk = self._chunks[source_id]
+            return json.loads(json.dumps(dict(chunk, document=self._documents[chunk["document_id"]])))
         for passage in self.passages:
             if passage.source_id == source_id:
                 return asdict(passage)

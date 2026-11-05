@@ -62,6 +62,8 @@ def test_bm25_query_source_resolve_and_worker(corpus_bundle, monkeypatch):
     hit = retriever.search("network traffic", k=1)[0]
     assert hit.metadata["section"] == "Network incident analysis"
     assert hit.metadata["url"] == "https://example.org/test-playbook"
+    assert hit.metadata["document_role"] == "test-reference"
+    assert "never Event evidence" in hit.metadata["usage_limits"]
     assert checklist_candidates([hit])
     assert retriever.search("zzznomatch123") == []
     monkeypatch.setenv("D_CORPUS_PATH", str(path))
@@ -140,5 +142,23 @@ def test_source_resolver_is_copy_and_rejects_unknown(corpus_bundle):
     source = retriever.resolve(source_id)
     source["text"] = "tampered by caller"
     assert retriever.resolve(source_id)["text"] != source["text"]
+    assert retriever.resolve(source_id)["document"]["publisher"] == "Test fixture only"
     with pytest.raises(KeyError):
         retriever.resolve("forged#source")
+
+
+def test_coverage_gate_and_index_provenance(corpus_bundle, monkeypatch):
+    plain = Retriever(corpus_bundle[0], min_query_coverage=0)
+    guarded = Retriever(corpus_bundle[0], min_query_coverage=.75)
+    assert plain.search("network zzzunsupported123")
+    assert guarded.search("network zzzunsupported123") == []
+    assert guarded.search("network traffic")
+    assert guarded.index_version != plain.index_version
+    monkeypatch.setenv("D_RETRIEVAL_MIN_COVERAGE", "0.75")
+    assert Retriever(corpus_bundle[0]).index_version == guarded.index_version
+
+
+@pytest.mark.parametrize("value", [-1, 1.1, True, float("nan"), float("inf")])
+def test_invalid_coverage_fails_configuration(corpus_bundle, value):
+    with pytest.raises(ValueError):
+        Retriever(corpus_bundle[0], min_query_coverage=value)

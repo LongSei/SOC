@@ -1,5 +1,12 @@
 # Component D — triển khai theo chặng
 
+**Cập nhật 05/11/2026:** đã nhập 3 PDF người dùng cung cấp, tạo 122 chunks và chạy
+baseline retrieval + chọn coverage trên dev. Xem [runbook corpus](corpus/README.md),
+[sáu guidance draft cần review](corpus/GUIDANCE_REVIEW.v1.md) và
+[handoff PDF](../handoffs/v0.3.0/v0.3.0-D-public-pdf-ingestion.md).
+Nguồn thật đã build nhưng guidance chưa được người review duyệt; chưa gọi Gemini
+v6 với corpus mới. Các chặng/pilot Gemini bên dưới là lịch sử, không phải kết quả v6.
+
 Task: `v0.3.0-D`; assignee: `HungND`; reviewer dự kiến: C. Dùng Gemini `gemini-3.1-flash-lite` và corpus development. Chặng 3 đã có một case gọi Gemini thật thành công; chưa tích hợp callback/dashboard hoặc đạt rubric pilot.
 
 ## Đặt API key local
