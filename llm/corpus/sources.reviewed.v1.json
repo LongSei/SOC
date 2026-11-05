@@ -1,0 +1,123 @@
+{
+  "corpus_id": "soc-d-public-sources-v1",
+  "scope": "User-supplied public PDF snapshots for development; not the instructor-approved common corpus.",
+  "received_at": "2026-11-05",
+  "sources": [
+    {
+      "document_id": "cisa-ir-2021",
+      "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+      "publisher": "Cybersecurity and Infrastructure Security Agency",
+      "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+      "retrieved_at": "2026-11-05",
+      "path": "../../artifacts/corpus/raw/Federal-Government-Cybersecurity-Incident-and-Vulnerability-Response-Playbooks.pdf",
+      "sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+      "document_role": "incident-response-playbook",
+      "provenance_note": "Received local file on this date; original download timestamp is unknown. Official URL referenced by NIST; direct remote access returned HTTP 403, bytes not compared with current remote PDF.",
+      "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow.",
+      "guidance": [
+        {
+          "step_id": "deconflict-authorized-activity",
+          "page": 10,
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity",
+          "instruction": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố.",
+          "conditions": "Nếu có quyền và thông tin quản trị liên quan; nếu thiếu, yêu cầu bổ sung ngữ cảnh.",
+          "reviewed": true,
+          "reviewed_by": "LongSei",
+          "proposed_by": "Codex; source-aligned draft, not human approval",
+          "review_basis": "User explicitly confirmed LongSei reviewed the six checklist steps",
+          "reviewed_at": "2026-11-05"
+        },
+        {
+          "step_id": "preserve-investigation-evidence",
+          "page": 10,
+          "source_quote": "Collect and preserve data for incident verification,",
+          "instruction": "Lưu dữ liệu đầu vào và các bằng chứng liên quan theo quy trình lưu giữ của nhóm; không thay đổi nguồn gốc hoặc nội dung bằng chứng.",
+          "conditions": "Chỉ thu thập dữ liệu được phép và có sẵn; ghi rõ dữ liệu nào còn thiếu.",
+          "reviewed": true,
+          "reviewed_by": "LongSei",
+          "proposed_by": "Codex; source-aligned draft, not human approval",
+          "review_basis": "User explicitly confirmed LongSei reviewed the six checklist steps",
+          "reviewed_at": "2026-11-05"
+        },
+        {
+          "step_id": "document-findings-timeline",
+          "page": 11,
+          "source_quote": "Create a \ntimeline of all relevant findings.",
+          "instruction": "Ghi lại các phát hiện và bước xác minh thành timeline; phân biệt thời gian nguồn, thời gian replay và thời gian xử lý.",
+          "conditions": "Khi có mốc thời gian nguồn đáng tin; nếu chưa có, ghi thiếu dữ kiện thay vì suy ra thời điểm xảy ra sự kiện từ replay.",
+          "reviewed": true,
+          "reviewed_by": "LongSei",
+          "proposed_by": "Codex; includes explicit repo constraint about replay time",
+          "review_basis": "User explicitly confirmed LongSei reviewed the six checklist steps",
+          "reviewed_at": "2026-11-05"
+        }
+      ]
+    },
+    {
+      "document_id": "nist-ir-2025",
+      "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "publisher": "National Institute of Standards and Technology",
+      "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+      "revision": "Final, April 2025",
+      "retrieved_at": "2026-11-05",
+      "path": "../../artifacts/corpus/raw/NIST.SP.800-61r3.pdf",
+      "sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+      "document_role": "incident-response-guidance",
+      "provenance_note": "Received local file; DOI/title/authors/April 2025 match official publication. The snapshot hash pins supplied bytes, not a download performed by this agent.",
+      "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority.",
+      "guidance": [
+        {
+          "step_id": "retain-uncertainty",
+          "page": 33,
+          "source_quote": "Anomalies may have benign \nor malicious foundations.",
+          "instruction": "Đối chiếu thêm ngữ cảnh và bằng chứng trước khi kết luận; phân biệt quan sát, giả thuyết và bằng chứng đã xác nhận.",
+          "conditions": "Khi mới có dấu hiệu bất thường hoặc ML gắn cờ; không xem score hay nhãn dự đoán là xác nhận xâm nhập.",
+          "reviewed": true,
+          "reviewed_by": "LongSei",
+          "proposed_by": "Codex; source-aligned draft, not human approval",
+          "review_basis": "User explicitly confirmed LongSei reviewed the six checklist steps",
+          "reviewed_at": "2026-11-05"
+        },
+        {
+          "step_id": "authorized-record-access",
+          "page": 37,
+          "source_quote": "ensure that only authorized personnel have \naccess.",
+          "instruction": "Lưu hồ sơ điều tra tại vị trí được phép và giới hạn người có quyền truy cập; không công khai log hoặc dữ liệu nhạy cảm.",
+          "conditions": "Theo quy định lưu giữ và phân quyền của nhóm hoặc tổ chức; không mặc định đã có quyền đọc hệ thống khác.",
+          "reviewed": true,
+          "reviewed_by": "LongSei",
+          "proposed_by": "Codex; source-aligned draft, not human approval",
+          "review_basis": "User explicitly confirmed LongSei reviewed the six checklist steps",
+          "reviewed_at": "2026-11-05"
+        },
+        {
+          "step_id": "validate-incident-criteria",
+          "page": 34,
+          "source_quote": "consider known false positives \nto determine whether an incident should \nbe declared.",
+          "instruction": "Đối chiếu phát hiện với tiêu chí sự cố và các trường hợp false positive đã biết, rồi chuyển cho người có thẩm quyền quyết định.",
+          "conditions": "Nếu nhóm hoặc tổ chức đã có tiêu chí phù hợp; nếu chưa, ghi rõ giới hạn và yêu cầu review, không tự thay priority.",
+          "reviewed": true,
+          "reviewed_by": "LongSei",
+          "proposed_by": "Codex; source-aligned draft, not human approval",
+          "review_basis": "User explicitly confirmed LongSei reviewed the six checklist steps",
+          "reviewed_at": "2026-11-05"
+        }
+      ]
+    },
+    {
+      "document_id": "zeek-conn-9-0-1",
+      "title": "conn.log — Book of Zeek (9.0.1)",
+      "publisher": "Zeek Project",
+      "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+      "revision": "9.0.1, browser print PDF created 2026-11-05",
+      "retrieved_at": "2026-11-05",
+      "path": "../../artifacts/corpus/raw/conn.log — Book of Zeek (9.0.1).pdf",
+      "sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+      "document_role": "field-reference-only",
+      "provenance_note": "Print PDF title and official current page both identify Book of Zeek 9.0.1 at inspection. URL is mutable; exact local snapshot pinned by SHA256.",
+      "usage_limits": "Zeek field semantics are not an approved mapping to UNSW-NB15. IPs, domains, timestamps, packet counts and commands in examples are reference data, never Event evidence. Some horizontal code is clipped in the supplied print PDF. No checklist instruction is approved from this document.",
+      "guidance": []
+    }
+  ]
+}

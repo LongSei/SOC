@@ -1,5 +1,11 @@
 # Corpus có nguồn và đánh giá tự động — v0.3.0-D
 
+Snapshot mới nhất: `sources.reviewed.v1.json`, sáu guidance được LongSei review
+theo xác nhận trực tiếp của người dùng ngày 05/11/2026. Build local ở
+`artifacts/corpus/builds/public-pdfs-reviewed-v1/`; kết quả Gemini thật và các lỗi
+ở `llm/reports/v0.3.0-D-live-reviewed/report.md`. Các mục unreviewed bên dưới mô tả
+snapshot lịch sử `sources.v1.json`, không phải trạng thái snapshot mới.
+
 Pipeline: file local → extraction → section/page → chunks → BM25 → BriefWorker/Gemini
 → BriefResult v1. Không ghi database C và không thay contract. Corpus legacy vẫn ở
 `development.md`; source build chỉ được bật khi cấu hình rõ, không tự giả là corpus thật.

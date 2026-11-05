@@ -29,7 +29,7 @@ Zeek không có bước checklist được đề xuất: dùng làm field refere
 mapping được duyệt từ UNSW sang Zeek; không mượn IP/time/numbers trong ví dụ tài liệu
 để điền Event. Các bản PDF và trang render nằm local, không commit vào Git.
 
-## Trạng thái hiện tại
+## Trạng thái snapshot v1 trước review
 
 - Nguồn: 3 PDF, 101 trang có text, 122 chunks, hash snapshot được pin.
 - Đã đối chiếu trực quan 9 trang: CISA 10/11/12, NIST 33/34/37, Zeek 1/7/10.
@@ -37,3 +37,8 @@ mapping được duyệt từ UNSW sang Zeek; không mượn IP/time/numbers tro
   phải cho mở PDF gốc. Zeek có code clipping ngay trong print PDF nguồn.
 - Retrieval development có report thật nhưng abstention ngoài phạm vi chưa đạt.
 - Chưa có human sign-off, live Gemini v6, semantic rubric hoặc E2E C trên corpus này.
+# Cập nhật review ngày 05/11/2026
+
+Người dùng xác nhận **LongSei** là reviewer của sáu bước bên trên. Đã ghi nhận ở
+`sources.reviewed.v1.json`; manifest `sources.v1.json` giữ nguyên làm snapshot cũ.
+Xác nhận này áp dụng cho guidance, không phải điểm human rubric của actual briefs.

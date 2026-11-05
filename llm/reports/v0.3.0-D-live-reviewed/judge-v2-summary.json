@@ -1,0 +1,48 @@
+{
+  "judge_version": "source-semantic-judge-v2",
+  "scheduled": 12,
+  "scored": 1,
+  "provider_attempts": 4,
+  "errors": 4,
+  "not_scored": 7,
+  "critical_errors": 0,
+  "criteria": {
+    "evidence": {
+      "mean": 2.0,
+      "scored": 1,
+      "scheduled": 12
+    },
+    "completeness": {
+      "mean": 2.0,
+      "scored": 1,
+      "scheduled": 12
+    },
+    "citation_support": {
+      "mean": 2.0,
+      "scored": 1,
+      "scheduled": 12
+    },
+    "playbook_adherence": {
+      "mean": 2.0,
+      "scored": 1,
+      "scheduled": 12
+    },
+    "uncertainty": {
+      "mean": 2.0,
+      "scored": 1,
+      "scheduled": 12
+    },
+    "readability": {
+      "mean": 2.0,
+      "scored": 1,
+      "scheduled": 12
+    }
+  },
+  "human_reviewed_cases": 0,
+  "acceptance": "not_assessed",
+  "limitations": [
+    "Model-assisted assessment, not independent human truth.",
+    "Quote matching does not prove entailment.",
+    "Same generator/judge model can share bias; compare with two human reviewers."
+  ]
+}
