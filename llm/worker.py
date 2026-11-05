@@ -77,10 +77,7 @@ class BriefWorker:
                 # Kết luận phân loại lấy từ hệ thống; lời tóm tắt không lặp raw metadata.
                 details = brief.model_dump()
                 details["summary"] = summary_context(job) + " " + brief.summary.strip()
-                details["uncertainty"] = (
-                    "Corpus development chưa được duyệt, không phải playbook chung. "
-                    + brief.uncertainty
-                )
+                details["uncertainty"] = self.retriever.disclaimer + brief.uncertainty
                 return BriefResultInput(**common, status="success", **details)
             except ValidationError:
                 code = "ERR_LLM_OUTPUT_SCHEMA"
@@ -97,7 +94,7 @@ class BriefWorker:
 def main():
     parser = argparse.ArgumentParser(description="D worker: gọi Gemini thật, không ghi state C")
     parser.add_argument("--job", required=True)
-    parser.add_argument("--corpus", default=str(DEFAULT_CORPUS))
+    parser.add_argument("--corpus", default=None, help="Corpus build JSON; mặc định D_CORPUS_PATH hoặc legacy development")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env",
                         help="File cấu hình local; mặc định .env root repo")
     parser.add_argument("--output", required=True, help="Đường dẫn JSON local, nên trong artifacts/")

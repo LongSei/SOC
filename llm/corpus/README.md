@@ -1,0 +1,132 @@
+# Corpus có nguồn và đánh giá tự động — v0.3.0-D
+
+Pipeline: file local → extraction → section/page → chunks → BM25 → BriefWorker/Gemini
+→ BriefResult v1. Không ghi database C và không thay contract. Corpus legacy vẫn ở
+`development.md`; source build chỉ được bật khi cấu hình rõ, không tự giả là corpus thật.
+
+## 1. Đặt file và khai báo nguồn
+
+Đặt PDF/DOCX/MD/TXT/HTML trong `artifacts/corpus/raw/` (được Git ignore). Không sửa
+bytes nguồn. Sao chép `sources.example.json` thành manifest riêng, thay mọi placeholder.
+`path` tương đối với thư mục chứa manifest. Hash nguồn lấy bằng:
+
+```powershell
+Get-FileHash -Algorithm SHA256 artifacts/corpus/raw/your-playbook.pdf
+```
+
+Ghi publisher, URL chính thức, revision, ngày nhận và SHA256 thật. Có tài liệu không
+đồng nghĩa được quyền chia sẻ nguyên bản; raw và build ở artifacts, chỉ commit metadata
+được phép. Ví dụ JSON cố ý chưa hợp lệ để build, không phải tài liệu đã nhập.
+
+Với PDF, cài dependency riêng trong venv D:
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r llm/requirements-corpus.txt
+```
+
+Để chạy toàn bộ tests D, dùng `llm/requirements-test.txt` (dependencies trực tiếp,
+chưa phải lock toàn môi trường). Consumer prototype/ML cần requirements B riêng.
+
+Pypdf trích text, không OCR ảnh; extraction có thể sai bảng/thứ tự. Phải đọc
+`extracted.json` và đối chiếu trang nguồn. Tham khảo [pypdf extraction](https://pypdf.readthedocs.io/en/stable/user/extract-text.html).
+PDF page là trang vật lý 1-based, không phải số trang in. DOCX/HTML/TXT không đoán page.
+
+## 2. Build rồi review guidance
+
+Lần đầu để `guidance: []` để xem extraction/chunks trước. Không giữ quote placeholder.
+
+```powershell
+.venv/Scripts/python.exe -X utf8 -m llm.corpus_build --manifest llm/corpus/sources.local.json --output-dir artifacts/corpus/builds/review-001 --max-words 400 --overlap-words 60
+```
+
+Đây là **whitespace words**, không phải tokens. Chunks không vượt section/page; ưu tiên
+ranh giới câu/đoạn khi chia cửa sổ. Mỗi chunk giữ offset trong extracted section, URL,
+source hash và text hash; IDs ổn định với cùng bytes/config. Build mới không ghi đè cũ.
+`empty_sections` cho biết các trang/section không có text: cần kiểm blank/scan, không tự
+coi là đã OCR đầy đủ. Bước kiểm tính toàn vẹn không chứng minh extraction đúng nghĩa.
+
+Để có checklist từ nguồn, thêm guidance: `step_id`, `source_quote` nguyên văn nằm
+trong một chunk, `instruction` (có thể chuyển ngữ), `conditions`. Đọc nguồn và điều kiện
+áp dụng trước khi điền `reviewed: true` và **tên người review thật**. Không tự ghi human
+approval bằng agent. Cờ này chỉ ghi nhận metadata được cung cấp, không xác minh danh tính.
+Quote sai hoặc cắt qua nhiều chunk bị từ chối; điều chỉnh chunking hoặc chọn span gọn,
+không bịa quote. Giữ điều kiện/quyền của bước, không chuyển thành lệnh remediation.
+
+Build lại vào folder mới sau review. Chỉ guidance đã review được đưa vào prompt.
+Không có guidance → `ERR_RETRIEVAL_NO_GUIDANCE`, không gọi provider.
+
+## 3. Tìm nguồn và nối worker
+
+```powershell
+.venv/Scripts/python.exe -X utf8 -m llm.retrieval --corpus artifacts/corpus/builds/review-001/corpus.json --query "incident evidence analysis" --k 3
+.venv/Scripts/python.exe -X utf8 -m llm.retrieval --corpus artifacts/corpus/builds/review-001/corpus.json --resolve "your-playbook#CHUNK_ID"
+```
+
+BM25 không cần vector DB/API. Scores là lexical relevance, không confidence. Query
+builder cho job dùng proto/service được allowlist và observations numeric; không dùng
+labels, routing IDs, priority hoặc văn bản note tự do để đoán attack category.
+Hiện abstain khi không có token trùng; chưa có ngưỡng semantic relevance đã hiệu chỉnh.
+Tiếng Việt không tự dịch: query builder dùng vocabulary tiếng Anh cho tài liệu Anh;
+nguồn tiếng Việt cần benchmark/mapping phù hợp trước khi kết luận retrieval đạt.
+
+Core Python cho C giữ interface cũ:
+
+```python
+from llm.retrieval import Retriever
+from llm.worker import BriefWorker
+
+retriever = Retriever("artifacts/corpus/builds/review-001/corpus.json")
+worker = BriefWorker(retriever, generator)  # GeminiGenerator với key local
+result = worker.process(job)              # BriefResultInput v1; C lưu state
+source = retriever.resolve(result.source_references[0])  # chỉ khi success, có refs
+```
+
+Nếu harness C gọi `Retriever()` không truyền path, đặt `D_CORPUS_PATH` trong environment
+**trước khi start server**. Không tự load `.env` cho biến này và không sửa backend C.
+CLI worker có `--corpus`; không đặt sẽ đọc environment, sau đó fallback legacy.
+Phải kiểm `corpus_version` bắt đầu `source-sha256:` và `index_version` bắt đầu `bm25-v1:`
+trước live demo; legacy được giữ để tests/regression, chưa thay bằng nguồn thật mặc định.
+
+`resolve()` trả chunk/URL/section/page để C mở source viewer. API/UI source viewer C
+chưa được ghép trong thay đổi này; không có endpoint mới ngầm định.
+
+## 4. Khóa suite và đánh giá
+
+Sao chép `EVALUATION.example.json`, pin chính xác `corpus_version` từ build và gán
+relevant chunk IDs bằng cách đọc nguồn **trước khi xem ranking**. Đánh giá nhiều relevant
+chunks dùng Recall@k trên toàn gold. Không lấy top-k của retriever làm gold. Dùng suite
+dev riêng để chỉnh query/chunks; eval riêng sau khi khóa. Rebuild đổi version phải remap.
+Các target example là đề xuất development, không phải target shared/giảng viên.
+
+```powershell
+.venv/Scripts/python.exe -X utf8 -m llm.evaluate --suite llm/corpus/queries.local.json --corpus artifacts/corpus/builds/review-001/corpus.json --mode offline --output-dir artifacts/evaluation/offline-001
+```
+
+Offline chỉ retrieval và brief `recorded_result` nếu suite có. Brief không có output
+được giữ `not_run`, suite fail; không tạo brief giả để tính pass. Muốn chỉ đánh giá
+retrieval thì `briefs: []`, report ghi brief denominator=0, không tuyên bố brief đã đạt.
+
+Brief case có `case_id`, `job` đúng BriefJob, `expected_status`, `expected_error` khi
+failure; optional `recorded_result` đúng BriefResultInput. Cần thêm case IDs/faults
+theo dữ liệu thực, ví dụ no-source, timeout, citation/ID sai. Live dùng Gemini thật:
+
+```powershell
+# Có phí: chỉ chạy khi đã cho phép budget/key local; không phải lệnh offline.
+.venv/Scripts/python.exe -X utf8 -m llm.evaluate --suite llm/corpus/queries.local.json --corpus artifacts/corpus/builds/review-001/corpus.json --mode live --max-requests 5 --env-file llm/.env --output-dir artifacts/evaluation/live-001
+```
+
+Retry=0 bắt buộc cho CLI live. Calls lỗi cũng tính budget; hết budget tạo failure rõ,
+không giảm mẫu số. Không gọi lại để chọn output đẹp. No-source/no-guidance không gọi
+provider. Không dùng fault generator của tests làm bằng chứng provider outage.
+
+Output: `protocol.json` trước run, incremental `cases.json`, `summary.json`, `report.md`.
+Ghi commit + dirty flag + source hashes, corpus/index/prompt versions, case counts,
+Hit/Recall/MRR@k, abstention, error/not_run, per-case checks và brief latency. CLI exit 1
+khi gate fail. Ctrl+C vẫn tổng hợp phần đã chạy và các case not_run, đánh fail.
+Latency worker hoàn tất tính cả success/failure, timeout nằm trong case result; không
+thay HTTP ingestion→alert SLO hoặc evaluator toàn hệ thống của A/C.
+
+Checks xác minh cấu trúc, citations resolve, step/source mapping, IDs, versions và các
+rules an toàn hiện có. **Chưa có chấm semantic entailment/numeric factuality toàn văn,
+LLM judge hoặc human rubric tự động.** Không gán schema pass thành hallucination-free.
+Pilot hai người, common playbook/query và integration acceptance vẫn cần làm riêng.
