@@ -41,6 +41,8 @@ def prepare(spans_path, corpus_path, output_path, partition):
                 annotations_sha256=hashlib.sha256(spans_path.read_bytes()).hexdigest(),
                 corpus_version="source-sha256:" + corpus["corpus_sha256"], k=annotations["k"],
                 targets=annotations["targets"], retrieval=result, briefs=[])
+    if "retrieval_config" in annotations:
+        body["retrieval_config"] = annotations["retrieval_config"]
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_bytes((json.dumps(body, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     return body

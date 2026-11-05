@@ -240,7 +240,7 @@ b06de44f447aa1e88199991d8e3ea7b8fd5be0ba8ebbb3aca48854ab03a3e26b  handoffs/v0.1.
 0404411f106d5ffcae9dc31c3dfcf91b4b7ef3a3e2c4ca7699d1a25e794b80c2  handoffs/v0.3.0/v0.3.0-D-today-e2e-plan-2026-11-05.md
 9f5aeb565d7a457f6ac303f42a89c59bd6f93dfce9f0efe194dc9063588b21d5  handoffs/v0.3.0/v0.3.0-D-corpus-evaluation.md
 ef3712833c01a88f290e9a93cde6db2fd815920f68a1eda79f31b6b5d40a0a3b  llm/corpus/EVALUATION.example.json
-358c81d9f2e737b5eea4141de49390f9c93c5737a17290a24c8bdef8b2ea524c  llm/corpus/README.md
+1b973ae802a3e291c1ace5b3c6568ed767f29fd0968b7956675a4d5fcd0903d6  llm/corpus/README.md
 e66da7ab18b28a2127cc0b5869a5e3ab3a7df865c8453f86766f34b44b04cfb9  llm/corpus/sources.example.json
 c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce  llm/corpus_build.py
 ef236ff26d44478bc3390dfe651afd86fb467a4b80fa13920b4c3b93edef8f5b  llm/evaluate.py
@@ -256,7 +256,7 @@ a9b03485ebdeaa5c04a7b3832799a8a921c707d76d7d6af13aceec8306cf7900  llm/corpus/GUI
 af3d1a66fe168dd77eac7a3a70529eb30e7eba967abc91d696a77a9b0026e0ff  llm/corpus/sources.v1.json
 22049a2f465b78739b43560f150b61a56cf0abb9f6119efa360da5598f0b66f5  llm/evaluation/coverage-protocol.v1.json
 ffb3be49bf2a6ebacf271ac7c90bd7d6dec3cabcec7ae8a9857edf4e4146c945  llm/evaluation/public-pdfs-spans.v1.json
-2cd9f6ccef00f36f5b5527e3a5889fcb286ec17d92c8870fb164f008d2553e5c  llm/prepare_evaluation.py
+7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0  llm/prepare_evaluation.py
 c2f578a0082602cda0a3c7b10d9b0705145420d411d08a14da0a8d9168dc2a0a  llm/reports/v0.3.0-D-public-pdfs-v1/build-summary.json
 69664608316b50446d5aba27583985dc2405de031f3954c4cdc08ebae9b7650f  llm/reports/v0.3.0-D-public-pdfs-v1/coverage-dev/run-0/cases.json
 401ed9fa2356e197cd4f80ccc455f8a66d9d6234d7248df8558aec36a36879f9  llm/reports/v0.3.0-D-public-pdfs-v1/coverage-dev/run-0/protocol.json
@@ -290,4 +290,16 @@ d75d2aea6f5c4f3925cd5508ed0360a532312bc228ba9732d531933816f97896  llm/reports/v0
 b1a52636398f0f3a731155437ba350f9a88f73bbe01814efdde500a4ac5febe9  llm/reports/v0.3.0-D-public-pdfs-v1/eval/summary.json
 03ec94a09d55be80ac6151fffa5d1fe4f406d5affda3c03c928d1eacb9c9d1ef  llm/reports/v0.3.0-D-public-pdfs-v1/verification.json
 0295533cb4f26da1c06f0da0b8c639933e5f3b207dc2b1af700702b17b182383  tests/llm/test_calibrate_retrieval.py
-2bd6fe6cdd92e441f6c9eeb43f2fac64f62e07378fcade53d616147d33c48c76  tests/llm/test_prepare_evaluation.py
+da7940e752d0fc13cbd6f7b66d92e7d0f0b85efb4a930dfd14e372d0fad401eb  tests/llm/test_prepare_evaluation.py
+ca88c2e50f714963f5afb503b0c45a673f99f8d3c41a2d547b5ff906e220810b  handoffs/v0.3.0/v0.3.0-D-pilot-readiness.md
+b8d61ae89698760874dc4cdbcf093649c4e18449de1ff00d7e0cec07c30039ce  llm/evaluation/public-pdfs-spans.v2.json
+ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0  llm/prepare_pilot.py
+04440057807b1e5beded4f064c4669bb294d095e05914c7b17b24238f4ebf07b  llm/reports/v0.3.0-D-public-pdfs-v2/cases.json
+90b89f9cfd3eb19cdad358e388ee547052cff0d914a6db2c41b180e6205b8a50  llm/reports/v0.3.0-D-public-pdfs-v2/pilot-preparation.json
+00564e940c9ba46a3634d458515b4349f7eca588b7e02d5594f4270f50702f88  llm/reports/v0.3.0-D-public-pdfs-v2/protocol.json
+31769e218a844642f0108248b6a47491ab533de41d80c1b2a3e59aefef3335cf  llm/reports/v0.3.0-D-public-pdfs-v2/report.md
+7d7f39210171634ee0b1873995499a296ff95096cb32e4c3df9a0b4f2405c818  llm/reports/v0.3.0-D-public-pdfs-v2/summary.json
+51e390c27f60afb72ff40b8eac04940278a6e9cf2e8f6811cc1ae1b513f8485c  llm/reports/v0.3.0-D-public-pdfs-v2/verification.json
+8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e  llm/review_packet.py
+6f931652adb57aede0d017ddd6911fea9773fac575e6fe44353e24420070af35  tests/llm/test_prepare_pilot.py
+96b08eef0f3c96a86e4d68fce15f43cb6cf4e16cad41879a99b1a1987da2994d  tests/llm/test_review_packet.py

@@ -143,6 +143,11 @@ chưa được ghép trong thay đổi này; không có endpoint mới ngầm đ
 
 ## 4. Khóa suite và đánh giá
 
+Lượt sau chọn cấu hình: `public-pdfs-spans.v2.json` giữ coverage 0.75, 18 câu mới,
+Hit@3=12/12 nhưng abstention=3/6 nên **FAIL**. Report v2 được giữ riêng; không chỉnh
+threshold/gold theo các ca này hoặc gọi lại là blind test. Đây là các câu do agent
+soạn cùng nguồn, chưa thay tập đánh giá chung/independent human labels.
+
 Sao chép `EVALUATION.example.json`, pin chính xác `corpus_version` từ build và gán
 relevant chunk IDs bằng cách đọc nguồn **trước khi xem ranking**. Đánh giá nhiều relevant
 chunks dùng Recall@k trên toàn gold. Không lấy top-k của retriever làm gold. Dùng suite
@@ -181,3 +186,26 @@ Checks xác minh cấu trúc, citations resolve, step/source mapping, IDs, versi
 rules an toàn hiện có. **Chưa có chấm semantic entailment/numeric factuality toàn văn,
 LLM judge hoặc human rubric tự động.** Không gán schema pass thành hallucination-free.
 Pilot hai người, common playbook/query và integration acceptance vẫn cần làm riêng.
+
+## 5. Chuẩn bị pilot và gói chấm — chưa gọi API
+
+Sau khi build corpus đã ghi nhận review thật, có thể chuẩn bị 12 ca ở boundary D:
+
+```powershell
+.venv/Scripts/python.exe -X utf8 -m llm.prepare_pilot --replay data/fixtures/unsw-v2-development/runtime/replay.jsonl --corpus <reviewed-build>/corpus.json --output artifacts/corpus/suites/pilot-new-run.json --run-id <new-run-id>
+```
+
+Lệnh này cần requirements ML của B để chạy inference thật, không gọi provider và
+không sửa B. Quét đủ replay, fail nếu model lỗi hoặc có nhãn/NaN; không đổi ngưỡng
+để tạo đủ flagged cases. Suite pin replay/bundle hashes, ghi rõ ca biên tổng hợp.
+Chỉ dùng live khi `ready_for_live=true`, source/guidance đã review và budget được phép.
+Pilot IDs không tồn tại ở C; không dùng làm callback của app.
+
+Sau actual live/recorded evaluation, xuất input/output/source và CSV rubric trống:
+
+```powershell
+.venv/Scripts/python.exe -X utf8 -m llm.review_packet --run-dir <actual-evaluation-run> --corpus <same-build>/corpus.json --output-dir artifacts/pilot-review/new-packet
+```
+
+Tool không tự chấm hoặc điền tên reviewer. Source/index khác actual run bị từ chối;
+case chưa có output vẫn ghi not_run và không được coi là brief đã review.

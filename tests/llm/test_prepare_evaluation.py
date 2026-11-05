@@ -29,6 +29,15 @@ def test_compile_gold_from_exact_source_not_retriever(corpus_bundle, tmp_path):
         prepare(spans, path, out, "dev")
 
 
+def test_frozen_retrieval_config_survives_compilation(corpus_bundle, tmp_path):
+    spans = annotations(tmp_path, corpus_bundle[1])
+    data = json.loads(spans.read_text())
+    data["retrieval_config"] = {"min_query_coverage": .75}
+    spans.write_text(json.dumps(data))
+    suite = prepare(spans, corpus_bundle[0], tmp_path / "configured.json", "dev")
+    assert suite["retrieval_config"] == {"min_query_coverage": .75}
+
+
 def test_missing_gold_does_not_create_or_relax_suite(corpus_bundle, tmp_path):
     path, body = corpus_bundle
     spans = annotations(tmp_path, body)

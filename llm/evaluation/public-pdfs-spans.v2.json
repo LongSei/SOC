@@ -1,0 +1,28 @@
+{
+  "suite_id": "soc-d-public-pdfs-post-selection-v2",
+  "annotation_status": "Agent-authored source-span labels locked before this run. Not human-reviewed or an external independent benchmark.",
+  "split_note": "Fresh questions after coverage selection on dev v1. Same author/documents and some shared pages; author knows prior errors. No tuning on these outputs; any later rerun is regression.",
+  "k": 3,
+  "retrieval_config": {"min_query_coverage": 0.75},
+  "targets": {"hit_at_k": 0.8, "out_of_scope_abstention": 1.0},
+  "cases": [
+    {"case_id":"v2-containment-tradeoffs","partition":"eval","query":"Which effects on mission operations, service availability and evidence preservation should be considered when evaluating containment?","spans":[{"document_id":"cisa-ir-2021","page":14,"quote":"Any impact on the collection, preservation,"}]},
+    {"case_id":"v2-eradication-entry","partition":"eval","query":"What must be accounted for and collected before moving from containment to eradication?","spans":[{"document_id":"cisa-ir-2021","page":15,"quote":"Before \nmoving to eradication, ensure"}]},
+    {"case_id":"v2-post-incident-lessons","partition":"eval","query":"What should a lessons-learned analysis capture after incident handling?","spans":[{"document_id":"cisa-ir-2021","page":16,"quote":"Capture lessons learned, initial root cause,"}]},
+    {"case_id":"v2-blue-team-coordination","partition":"eval","query":"Why should adversary emulation testing be coordinated with a blue team?","spans":[{"document_id":"cisa-ir-2021","page":16,"quote":"should be closely coordinated with a blue team"}]},
+    {"case_id":"v2-continuous-learning","partition":"eval","query":"Should lessons learned be shared immediately or delayed until recovery concludes?","spans":[{"document_id":"nist-ir-2025","page":12,"quote":"not delayed until after recovery concludes."}]},
+    {"case_id":"v2-multiple-response-teams","partition":"eval","query":"How should multiple incident response teams coordinate processes, training and shared information?","spans":[{"document_id":"nist-ir-2025","page":15,"quote":"single \ncoordinated entity"}]},
+    {"case_id":"v2-asset-inventory","partition":"eval","query":"How does asset management information help responders assess incident impact and identify other possible targets?","spans":[{"document_id":"nist-ir-2025","page":23,"quote":"All asset management information can"}]},
+    {"case_id":"v2-sharing-agreements","partition":"eval","query":"How should information be securely shared with stakeholders under response plans and supplier information sharing agreements?","spans":[{"document_id":"nist-ir-2025","page":39,"quote":"Securely share information with"}]},
+    {"case_id":"v2-zeek-protocol-coverage","partition":"eval","query":"Does Zeek conn.log track both stateful TCP and stateless UDP traffic?","spans":[{"document_id":"zeek-conn-9-0-1","page":1,"quote":"tracks both sorts of protocols."}]},
+    {"case_id":"v2-zeek-payload-layer","partition":"eval","query":"In the Zeek example, how do application layer payload bytes differ from IP layer payload bytes?","spans":[{"document_id":"zeek-conn-9-0-1","page":3,"quote":"application layer payload, and 397 bytes in its IP"}]},
+    {"case_id":"v2-zeek-tcp-close","partition":"eval","query":"What does the Zeek SF connection state describe for a TCP session closing gracefully?","spans":[{"document_id":"zeek-conn-9-0-1","page":7,"quote":"graceful close"}]},
+    {"case_id":"v2-recovery-disruption","partition":"eval","query":"When deciding to initiate recovery, should possible operational disruption be considered?","spans":[{"document_id":"nist-ir-2025","page":36,"quote":"Take the possible operational"}]},
+    {"case_id":"v2-unsw-duration-unit","partition":"eval","query":"What numeric UNSW-NB15 dur unit is confirmed by these documents?","spans":[],"out_of_scope":true},
+    {"case_id":"v2-unsw-zeek-mapping","partition":"eval","query":"What is the authoritative mapping from UNSW spkts to Zeek orig_pkts?","spans":[],"out_of_scope":true},
+    {"case_id":"v2-nist-alert-priority","partition":"eval","query":"Does NIST priority High require this flow ML priority to be High?","spans":[],"out_of_scope":true},
+    {"case_id":"v2-calibrated-score","partition":"eval","query":"What exact posterior attack probability is guaranteed by the UNSW model score 0.85?","spans":[],"out_of_scope":true},
+    {"case_id":"v2-current-event-ip","partition":"eval","query":"Which source IP address caused the current user event?","spans":[],"out_of_scope":true},
+    {"case_id":"v2-firewall-command","partition":"eval","query":"What exact firewall command must our current system execute to block this event?","spans":[],"out_of_scope":true}
+  ]
+}
