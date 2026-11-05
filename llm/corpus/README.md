@@ -183,8 +183,9 @@ Latency worker hoàn tất tính cả success/failure, timeout nằm trong case 
 thay HTTP ingestion→alert SLO hoặc evaluator toàn hệ thống của A/C.
 
 Checks xác minh cấu trúc, citations resolve, step/source mapping, IDs, versions và các
-rules an toàn hiện có. **Chưa có chấm semantic entailment/numeric factuality toàn văn,
-LLM judge hoặc human rubric tự động.** Không gán schema pass thành hallucination-free.
+rules an toàn hiện có. **Chưa có kết quả chấm semantic/numeric factuality toàn văn.**
+Đã thêm judge model hỗ trợ ở `llm/judge.py`, chưa gọi provider; không gán schema pass
+hoặc điểm judge thành hallucination-free/human approval.
 Pilot hai người, common playbook/query và integration acceptance vẫn cần làm riêng.
 
 ## 5. Chuẩn bị pilot và gói chấm — chưa gọi API
@@ -209,3 +210,16 @@ Sau actual live/recorded evaluation, xuất input/output/source và CSV rubric t
 
 Tool không tự chấm hoặc điền tên reviewer. Source/index khác actual run bị từ chối;
 case chưa có output vẫn ghi not_run và không được coi là brief đã review.
+
+## 6. Judge ngữ nghĩa hỗ trợ
+
+`python -m llm.judge --help` mô tả CLI. Chỉ chạy sau actual generator run, cùng
+corpus/index và budget còn lại được phép. Judge có instruction/schema riêng,
+sáu tiêu chí 0–2/null, quote validation, critical error, incremental reports và
+accounting failures/not_scored. `report.md`/`summary.json` là judge-assisted assessment,
+không phải điểm human. Model sinh/chấm có thể cùng bias; chưa có canary/model accuracy
+evaluation hoặc human calibration nên không coi đây là thước đo chuẩn đã kiểm định.
+
+Giới hạn tổng requests phải bao gồm cả generator và judge; không dùng hai budget
+riêng để vượt tổng người dùng cho phép. Xem báo cáo trình bày đầy đủ ở
+`handoffs/v0.3.0/v0.3.0-D-BAO-CAO-CHO-THAY.md`.

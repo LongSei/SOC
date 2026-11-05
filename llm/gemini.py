@@ -15,17 +15,19 @@ class GenerationError(Exception):
 
 
 class GeminiGenerator:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, *, instruction=SYSTEM_INSTRUCTION, output_schema=None):
         self.settings = settings
         self.model_version = settings.model
+        self.instruction = instruction
+        self.output_schema = output_schema or GeneratedBrief.model_json_schema()
 
     def generate(self, payload: str) -> str:
         body = {
-            "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
+            "systemInstruction": {"parts": [{"text": self.instruction}]},
             "contents": [{"role": "user", "parts": [{"text": payload}]}],
             "generationConfig": {
                 "responseMimeType": "application/json",
-                "responseJsonSchema": GeneratedBrief.model_json_schema(),
+                "responseJsonSchema": self.output_schema,
                 "maxOutputTokens": self.settings.max_output_tokens,
             },
         }
