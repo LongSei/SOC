@@ -17,6 +17,8 @@ import {
   X,
   Upload,
   BookOpen,
+  Send,
+  ExternalLink,
 } from "lucide-react";
 import { Layout } from "../../app/ui/shell/Layout";
 import { IncidentBrief } from "../../app/ui/brief/IncidentBrief";
@@ -166,6 +168,152 @@ function StatusIcon({ status }: { status: string }) {
       className={`${status} ${status === "running" ? "spin" : ""}`}
       aria-hidden="true"
     />
+  );
+}
+type AReplay = {
+  state: "idle" | "running" | "completed" | "failed" | "not_configured";
+  run_id: string | null;
+  error?: string | null;
+  c_port?: number;
+  report?: {
+    event_count: number;
+    http_accepted: number;
+    alert_returned: number;
+    ack_only: number;
+    failed: number;
+    unknown: number;
+    elapsed_seconds: number;
+  } | null;
+  c?: {
+    reachable: boolean;
+    error?: string;
+    model_version?: string | null;
+    policy_mode?: string;
+    brief_worker?: { mode?: string; generator?: string; llm_real?: boolean };
+    alerts?: number;
+    priorities?: Record<string, number>;
+    brief_status?: Record<string, number>;
+  };
+};
+// Trang prototype đóng vai A: server chạy simulator A replay 50 event không nhãn tới backend C;
+// kết quả xem trên dashboard C. Không gửi URL/khóa từ trình duyệt.
+function AReplayPanel() {
+  const [status, setStatus] = useState<AReplay | null>(null),
+    [err, setErr] = useState(""),
+    [starting, setStarting] = useState(false);
+  const pending =
+    status?.state === "running" || !!status?.c?.brief_status?.pending;
+  const load = () =>
+    api<AReplay>("/prototype/a-replay")
+      .then((v) => {
+        setStatus(v);
+        setErr("");
+      })
+      .catch((e) => setErr("Không đọc được trạng thái replay A. " + e.message));
+  useEffect(() => {
+    load();
+  }, []);
+  useEffect(() => {
+    if (!pending) return;
+    const id = setInterval(load, 2500);
+    return () => clearInterval(id);
+  }, [pending]);
+  async function start() {
+    setStarting(true);
+    setErr("");
+    try {
+      setStatus(await api<AReplay>("/prototype/a-replay", { method: "POST" }));
+    } catch (e) {
+      const body = e instanceof ApiError ? (e.body as { detail?: string }) : null;
+      setErr(body?.detail || (e as Error).message);
+    } finally {
+      setStarting(false);
+    }
+  }
+  if (status?.state === "not_configured") return null;
+  const dashboard =
+    status?.c_port != null
+      ? `${window.location.protocol}//${window.location.hostname}:${status.c_port}/`
+      : null;
+  const r = status?.report,
+    c = status?.c;
+  const fmt = (m?: Record<string, number>) =>
+    m && Object.keys(m).length
+      ? Object.entries(m)
+          .map(([k, v]) => `${k} ${v}`)
+          .join(" · ")
+      : "—";
+  return (
+    <Panel
+      title="3. Kích hoạt A → Dashboard C"
+      tag={<span className="badge">{status?.state ?? "…"}</span>}
+    >
+      <div className="panel-body stack">
+        <div className="helper">
+          Simulator A gửi 50 event development không nhãn qua HTTP tới backend
+          C (model B thật, worker brief D). Kết quả xuất hiện trên dashboard C,
+          không ở trace bên phải.
+        </div>
+        <button
+          className="btn primary wide"
+          disabled={starting || status?.state === "running"}
+          onClick={start}
+        >
+          {starting || status?.state === "running" ? (
+            <Loader2 size={18} className="spin" />
+          ) : (
+            <Send size={18} />
+          )}{" "}
+          {status?.state === "running"
+            ? "A đang replay tới C…"
+            : "Chạy replay A → C (50 event)"}
+        </button>
+        {dashboard && (
+          <a className="btn wide" href={dashboard} target="_blank" rel="noopener noreferrer">
+            <ExternalLink size={18} /> Mở dashboard C
+          </a>
+        )}
+        {status?.run_id && (
+          <div className="notice" aria-live="polite">
+            <strong>Run</strong> <code>{status.run_id}</code>
+            {r && (
+              <>
+                <br />A gửi: {r.http_accepted}/{r.event_count} được C nhận
+                {r.failed ? ` · lỗi ${r.failed}` : ""}
+                {r.unknown ? ` · không rõ ${r.unknown}` : ""} ·{" "}
+                {r.elapsed_seconds.toFixed(1)} s
+                <br />C trả: alert {r.alert_returned} · không gắn cờ (ack){" "}
+                {r.ack_only}
+              </>
+            )}
+            {status.error && <><br />Lỗi replay: {status.error}</>}
+            {c &&
+              (c.reachable ? (
+                <>
+                  <br />Dashboard C: {c.alerts} alert ({fmt(c.priorities)}) ·
+                  brief {fmt(c.brief_status)}
+                  <br />
+                  <span className="helper">
+                    Model {c.model_version ?? "?"} · policy {c.policy_mode} ·
+                    brief {c.brief_worker?.mode}
+                    {c.brief_worker?.generator ? ` (${c.brief_worker.generator})` : ""}
+                    {c.brief_worker?.llm_real ? "" : " · chưa phải LLM thật"}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <br />Không đọc được backend C ({c.error}).
+                </>
+              ))}
+          </div>
+        )}
+        {err && (
+          <div role="alert" className="notice error">
+            {err}
+          </div>
+        )}
+      </div>
+    </Panel>
   );
 }
 function App() {
@@ -631,6 +779,7 @@ function App() {
               Không bị gắn cờ không đồng nghĩa an toàn. Hệ thống không tự thực
               thi xử lý sự cố.
             </div>
+            <AReplayPanel />
           </div>
           <div>
             <Panel

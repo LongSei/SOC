@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from app.backend.api.alerts import get_repo, router as alerts_router
 from app.backend.core.security import require_ingest_key
 from app.backend.models.contracts import BriefResultInput
+from prototype.a_trigger import AReplayTrigger, ReplayBusy
 from prototype.runtime import POLICY, ROOT, Runtime, RuntimeErrorCode
 
 FIXTURE=ROOT/'data/fixtures/unsw-v2-development/runtime/replay.jsonl'
@@ -31,8 +32,11 @@ def summary(trace):
         'stage_statuses':{stage['id']:stage['status'] for stage in trace['stages']}}
 
 
-def create_app(db_path,base_url,**kwargs):
+def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
     runtime=Runtime(db_path,base_url,**kwargs)
+    # Trang prototype đóng vai A: replay simulator A tới backend C (dashboard C) đã cấu hình.
+    if a_trigger is None and c_url:
+        a_trigger=AReplayTrigger(c_url,FIXTURE,Path(db_path).resolve().parent/'a-replays')
     @asynccontextmanager
     async def lifespan(app):
         yield
@@ -54,6 +58,21 @@ def create_app(db_path,base_url,**kwargs):
     def history():
         traces = sorted(runtime.journal.list(), key=lambda t: t.get('updated_at', ''), reverse=True)
         return [summary(trace) for trace in traces[:100]]
+
+    @app.post('/prototype/a-replay')
+    def a_replay_start():
+        if a_trigger is None:
+            return JSONResponse({'error_code':'A_TRIGGER_NOT_CONFIGURED'},status_code=503)
+        try:
+            return JSONResponse(a_trigger.start(),status_code=202)
+        except ReplayBusy as exc:
+            return JSONResponse({'error_code':'A_REPLAY_BUSY','detail':str(exc)},status_code=409)
+
+    @app.get('/prototype/a-replay')
+    def a_replay_status():
+        if a_trigger is None:
+            return {'state':'not_configured'}
+        return a_trigger.status()
 
     @app.get('/prototype/trace', include_in_schema=False)
     def trace_viewer():
@@ -145,12 +164,16 @@ def main():
     parser.add_argument('--env-file',type=Path,default=ROOT/'.env')
     parser.add_argument('--llm-mode',choices=['stub','gemini','disabled'])
     parser.add_argument('--fail-brief-for',action='append',default=[])
+    parser.add_argument('--c-url',default=os.environ.get('PROTOTYPE_C_URL'),
+                        help='Backend C (dashboard) nhận replay A, ví dụ http://127.0.0.1:30100')
+    parser.add_argument('--host',default='127.0.0.1',help='Mặc định chỉ localhost; 0.0.0.0 để public (không có auth)')
     args=parser.parse_args()
     config=dotenv_values(args.env_file,interpolate=False)
     mode=args.llm_mode or os.environ.get('PROTOTYPE_LLM_MODE') or config.get('PROTOTYPE_LLM_MODE') or 'stub'
-    app=create_app(args.database,f'http://127.0.0.1:{args.port}',llm_mode=mode,env_file=args.env_file,fault_event_ids=args.fail_brief_for)
+    app=create_app(args.database,f'http://127.0.0.1:{args.port}',llm_mode=mode,env_file=args.env_file,
+                   fault_event_ids=args.fail_brief_for,c_url=args.c_url)
     import uvicorn
-    uvicorn.run(app,host='127.0.0.1',port=args.port,workers=1)
+    uvicorn.run(app,host=args.host,port=args.port,workers=1)
 
 
 if __name__=='__main__':main()

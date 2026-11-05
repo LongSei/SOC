@@ -64,6 +64,20 @@ Chọn output directory mới mỗi lượt. Chạy lại cùng run giữ Event 
 
 Để minh hoạ một brief failure có chủ đích: khởi động server với `--fail-brief-for evt-0042`. Node hiện `fault-injection`, mã `ERR_LLM_TIMEOUT_INJECTED`. Không gán nó thành timeout thực của nhà cung cấp. Mode `--llm-mode disabled` giữ alert và ghi `ERR_LLM_DISABLED`. Mode `gemini` mà thiếu key ghi `ERR_LLM_CONFIG`, không tự dùng stub.
 
+## Kích hoạt A → dashboard C
+
+Chạy kèm `--c-url` để trang `/prototype` có khu **"3. Kích hoạt A → Dashboard C"**. Nút này gọi `POST /prototype/a-replay`: server chạy nguyên `simulator.http_replay.simulate` của A, replay 50 Event development không nhãn tới `<c-url>/api/v1/events` với `run_id` mới (`a-replay-<UTC>-<hex>`). Report A lưu tại `<thư mục database>/a-replays/<run_id>/`. `GET /prototype/a-replay` trả report tóm tắt và số alert/brief của run đó, đọc qua API công khai của C.
+
+```sh
+# Backend C chạy luồng thật (xem deployment/server.env.example), ví dụ cổng 30100
+.venv/bin/python -m prototype.server --port 30110 --database artifacts/prototype/state.sqlite \
+  --c-url http://127.0.0.1:30100 [--host 0.0.0.0]
+```
+
+- URL C cố định phía server, không nhận từ trình duyệt. Mỗi lần chỉ một replay, nghỉ tối thiểu 10 giây. Ingest key (nếu bật) lấy từ `SOC_INGEST_API_KEY` của server, không lộ ra API/UI.
+- Nút **Analyze** vẫn là trace từng bước trên runtime prototype, không gửi sang C. Tránh xử lý một event hai lần, vì với Gemini đó là hai lần gọi trả phí. Muốn alert lên dashboard C thì dùng replay A.
+- `--host` mặc định `127.0.0.1`. Dùng `0.0.0.0` là public và không có auth, chỉ dùng cho demo development.
+
 ## API và evidence
 
 - `POST /api/v1/events`: Event đơn hoặc batch (batch trả 207 và kết quả từng item); fingerprint toàn Event, không chỉ features. Các request cùng payload trả receipt cũ, khác payload 409. Invalid 422 trước inference.
