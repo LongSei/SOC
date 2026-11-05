@@ -100,5 +100,5 @@ def test_brief_schema_is_constrained_per_request_without_leaking_between_jobs(mo
     for (req,_),source in zip(opener.calls,["source-one","source-two"]):
         props=json.loads(req.data)["generationConfig"]["responseJsonSchema"]["properties"]
         assert props["source_references"]["items"]["enum"] == [source]
-        assert props["checklist"]["items"]["enum"] == [f"Keep evidence [{source}]"]
+        assert "enum" not in props["checklist"]["items"]
     assert "enum" not in generator.output_schema["properties"]["checklist"]["items"]

@@ -158,13 +158,13 @@ c57a8997406611d60d92d905df30ff49c405797a7713907dbcfabf95f9d91b77  tests/llm/fixt
 7f1e3003f92db27c97f013a3d4c5da180f25c10b7da9bf38df232c1d0e1c39d3  tests/llm/test_input_validation.py
 848f9af08592159ae0e4bfcebbb48ac73bde20e2092adefaf2d91f03e9bedf01  llm/retrieval.py
 9b7a9fd66a4146fc5cb4eda31ad6622569153c1d8006b64ce6f03ff75ce041ef  tests/llm/test_retrieval.py
-687477511fc3b68a34f64545b1e7ededf96cabc6de97690307b4e95fac7a4a30  llm/gemini.py
+78ca5b83fa772e002cbd7f0f24d30ef9e2d6e02c693f61419d6270de05c29c27  llm/gemini.py
 c5f9ad27b312e5b7f4a2d24c2698b6a13f382aafef7d21ffb8706eddacfb5b9a  llm/requirements.txt
 be5c0c1d7abd9a840a32517a061c6fb462b6e5994f51ca8cc3c523a3ee759777  llm/.env.example
 b965c082f09ea20bbe7e84acab45e701f54a55ae706eeb1f5db414ee32d2b056  llm/demo.py
 be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358  llm/config.py
 0e47f03f18e5117cab49862b0f8dccde6a46e45b27661049ee546d00ff638216  llm/requirements-demo.txt
-7d724be1f776196b64b75b4a647ff1451fad6a6e13efed55a836c6b7357a08ef  tests/llm/test_gemini.py
+6b0a65a0eaef42bc241c5b51e00b5c27d6ca70c113f0d2f992d84e490dc3d0e4  tests/llm/test_gemini.py
 c028591bbdb01315d10dd2fa267f081a45b1b8ec7e3630aad68a231161533b0d  llm/pilot.py
 6c3916c41a67ff3cc13fb680a71acfed035db6c4cf0c826c2150e82feb640b1d  llm/pilot/cases.dev.json
 b63ba60c6a7c19a6cb11704e3cb8994c22469eb95af7eb1af2db7aba478b7993  llm/pilot/RUBRIC.md
@@ -303,7 +303,7 @@ ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0  llm/prepare_pi
 8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e  llm/review_packet.py
 6f931652adb57aede0d017ddd6911fea9773fac575e6fe44353e24420070af35  tests/llm/test_prepare_pilot.py
 96b08eef0f3c96a86e4d68fce15f43cb6cf4e16cad41879a99b1a1987da2994d  tests/llm/test_review_packet.py
-bc944bd83fbaa53b5304961991b184dfd2b924ac366983f22a9a586e776029d2  handoffs/v0.3.0/v0.3.0-D-BAO-CAO-CHO-THAY.md
+9033b318cd36ffb4b87c3744dfdf4ee1d915b347081d9a280d1126e3e84cbf10  handoffs/v0.3.0/v0.3.0-D-BAO-CAO-CHO-THAY.md
 afd64cdf2765b65e3f5eff6f65632362dcaa79ef9986e52862e32f22c5d684fb  llm/judge.py
 6c077ebc6fa26e7728c7ae317ad5b3dc021ea68bf5b72584a012a19e63a08373  llm/reports/v0.3.0-D-judge-readiness/verification.json
 744cba4493fc30d08e35977f3a86665517b592e795de7a99c4eb18654149dd02  tests/llm/test_judge.py
@@ -329,3 +329,11 @@ f76e3f1ad9490669dbbf5ef13b05afd01d9cdc8a54e0d6fafdd41b8ac6c8fa91  llm/reports/v0
 030b8d3329e160522e065887fb79ae9a2806a5c5e07476cf33149f9ef6c390db  llm/reports/v0.3.0-D-offline-repair/summary.json
 54c1019e1f8df7eca28e3ebd5d0860d370b104af1b15c12b3e5e734688954b04  llm/reports/v0.3.0-D-offline-repair/verification.json
 dbef9878cf827a6c0ac67a1d45af406bd4de1570f47ce5cc25e4a35755827ef6  tests/llm/test_recording.py
+11b14d7deb5a6e81fbb4dd0f1f8ca550676a147c80eee9a873e959f43f187bbe  llm/reports/v0.3.0-D-live-v7/generation-cases.json
+b0713441e92286e47879f70d2e5d0e433eb37d275837235c991237529161e336  llm/reports/v0.3.0-D-live-v7/generation-summary.json
+ec1bce2cad7886892f20427848f10da46f7cd80c25d9310620c149e39f2f816b  llm/reports/v0.3.0-D-live-v7/http-ledger.json
+5a67bf94ba4dd897c7d4757f7b67c430e5ce68ad43892673e827f77c77dcca1b  llm/reports/v0.3.0-D-live-v7/initial-http400-summary.json
+672dafd5e6ac54ee76a2cb4afa0f2381971f29aa522343139f7a87b97022ae5a  llm/reports/v0.3.0-D-live-v7/judge-cases.json
+5b5baee4ac1a1d8b669110289768cc33c37251376ab03fe7d6ce2be39075bd63  llm/reports/v0.3.0-D-live-v7/judge-summary.json
+5a007a1b05e9117b0aa8b7d16b0a726b814af1ac7a6749d712ce6dcc91c4d79f  llm/reports/v0.3.0-D-live-v7/report.md
+63afc8e9231cf1ff1bf5e449c284f1f376b6a89ef3144ae1e7b78080036482ac  llm/reports/v0.3.0-D-live-v7/verification.json

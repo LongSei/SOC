@@ -1,0 +1,131 @@
+{
+  "authorized_maximum": 20,
+  "attempts": [
+    {
+      "attempt": 1,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "failure",
+      "error_code": "ERR_LLM_HTTP_400"
+    },
+    {
+      "attempt": 2,
+      "phase": "schema-diagnostic",
+      "state": "failure",
+      "model": "gemini-3.1-flash-lite",
+      "error_code": "ERR_LLM_HTTP_400"
+    },
+    {
+      "attempt": 3,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 4,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "failure",
+      "error_code": "ERR_LLM_TIMEOUT"
+    },
+    {
+      "attempt": 5,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 6,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 7,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 8,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 9,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 10,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 11,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 12,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 13,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 14,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 15,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 16,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "failure",
+      "error_code": "ERR_LLM_HTTP_503"
+    },
+    {
+      "attempt": 17,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 18,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 19,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 20,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    }
+  ],
+  "stop": false,
+  "billing_changes": false
+}

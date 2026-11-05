@@ -29,7 +29,8 @@ class GeminiGenerator:
             data = json.loads(payload)
             items = data.get("allowed_checklist_items")
             if isinstance(items, list) and items and all(isinstance(x, str) for x in items):
-                schema["properties"]["checklist"]["items"]["enum"] = list(dict.fromkeys(items))
+                # Long Vietnamese checklist enums caused INVALID_ARGUMENT in live
+                # Gemini requests. Exact reviewed-step validation remains in worker.
                 sources = [p["source_id"] for p in data.get("passages", []) if isinstance(p, dict) and isinstance(p.get("source_id"), str)]
                 if sources:
                     schema["properties"]["source_references"]["items"]["enum"] = list(dict.fromkeys(sources))
