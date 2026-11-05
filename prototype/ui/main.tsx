@@ -169,6 +169,16 @@ function StatusIcon({ status }: { status: string }) {
     />
   );
 }
+
+// crypto.randomUUID chỉ có trong secure context (HTTPS/localhost); khi mở qua http://<IP>
+// nó undefined và Analyze lỗi im lặng. getRandomValues có trong mọi context.
+function shortRandomId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID().slice(0, 8);
+  return Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 function App() {
   const [health, setHealth] = useState<Health | null>(null),
     [samples, setSamples] = useState<Event[]>([]),
@@ -283,7 +293,7 @@ function App() {
       "demo-" +
       new Date().toISOString().replace(/[:.]/g, "-") +
       "-" +
-      crypto.randomUUID().slice(0, 8);
+      shortRandomId();
     input = { ...input, run_id: run };
     const token = ++generation.current;
     busy.current = true;
