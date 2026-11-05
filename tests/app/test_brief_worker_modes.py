@@ -96,19 +96,26 @@ def test_duplicate_post_does_not_create_second_job(client, sample_event, worker_
     assert len(calls) == 1
 
 
-def test_async_worker_stores_result_after_response(client, sample_event, worker_mode, override_settings):
+def test_async_worker_stores_result_after_response(client, sample_event, worker_mode, override_settings, monkeypatch):
+    import threading
+
     worker_mode("stub")
     override_settings(brief_async=True)
     runner = get_brief_runner()
-    futures = []
-    original = runner.submit
-    runner.submit = lambda job, db: futures.append(original(job, db)) or futures[-1]
-    try:
-        alert = client.post("/api/v1/events", json=sample_event).json()
-        assert alert["brief_status"] == "pending"
-        futures[0].result(timeout=30)
-    finally:
-        del runner.submit
+    release, futures = threading.Event(), []
+    original_run, original_submit = runner.run, runner.submit
+
+    def gated_run(job):  # worker chỉ chạy sau khi request đã trả -> pending là xác định
+        assert release.wait(10)
+        return original_run(job)
+
+    monkeypatch.setattr(runner, "run", gated_run)
+    monkeypatch.setattr(runner, "submit", lambda job, db: futures.append(original_submit(job, db)) or futures[-1])
+    alert = client.post("/api/v1/events", json=sample_event).json()
+    assert alert["brief_status"] == "pending"
+    assert client.get(f"/api/v1/alerts/{alert['alert_id']}").json()["brief_status"] == "pending"
+    release.set()
+    futures[0].result(timeout=30)
     assert client.get(f"/api/v1/alerts/{alert['alert_id']}").json()["brief_status"] == "ready"
 
 
