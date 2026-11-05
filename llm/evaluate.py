@@ -236,6 +236,7 @@ def main():
     parser.add_argument("--mode", choices=("offline", "live"), default="offline")
     parser.add_argument("--max-requests", type=int, default=0)
     parser.add_argument("--env-file", type=Path, default=Path("llm/.env"))
+    parser.add_argument("--record-responses", type=Path, help="Opt-in local directory under artifacts; may contain sensitive candidates")
     args = parser.parse_args()
     generator = None
     if args.mode == "live":
@@ -244,6 +245,11 @@ def main():
         if settings.max_retries != 0:
             parser.error("Evaluation requires retries=0; every provider attempt counts")
         generator = GeminiGenerator(settings)
+        if args.record_responses:
+            from llm.recording import RecordingGenerator
+            generator = RecordingGenerator(generator, args.record_responses)
+    elif args.record_responses:
+        parser.error("Response recording requires live mode")
     result = evaluate(args.suite, args.corpus, args.output_dir, generator=generator,
                       max_requests=args.max_requests, mode=args.mode)
     print(json.dumps(result, ensure_ascii=False, indent=2))

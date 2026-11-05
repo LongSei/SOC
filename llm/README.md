@@ -138,3 +138,9 @@ python -X utf8 -m llm.demo --port 30102 --env-file llm/.env
 ```
 
 Human pilot và reviewer C vẫn cần thực hiện; không tự đánh dấu task done hoặc phát hành.
+# Bản sửa và cách chấm mới nhất
+
+Xem `handoffs/v0.3.0/v0.3.0-D-SUA-LOI-VA-VIEC-CAN-NGUOI.md`: judge v3,
+prompt v7, replay offline zero API và hướng dẫn human grading. Live reports cũ
+giữ nguyên; chưa có live validation prompt v7. CLI `llm.evaluate`/`llm.judge`
+có `--record-responses artifacts/<new-folder>` để chủ động lưu candidate local.

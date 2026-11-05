@@ -1,5 +1,6 @@
 """Gemini REST adapter; lỗi chỉ chứa code, không body hoặc API key."""
 import json
+import copy
 import socket
 import time
 from urllib import error, request
@@ -20,14 +21,24 @@ class GeminiGenerator:
         self.model_version = settings.model
         self.instruction = instruction
         self.output_schema = output_schema or GeneratedBrief.model_json_schema()
+        self.brief_schema = output_schema is None
 
     def generate(self, payload: str) -> str:
+        schema = copy.deepcopy(self.output_schema)
+        if self.brief_schema:
+            data = json.loads(payload)
+            items = data.get("allowed_checklist_items")
+            if isinstance(items, list) and items and all(isinstance(x, str) for x in items):
+                schema["properties"]["checklist"]["items"]["enum"] = list(dict.fromkeys(items))
+                sources = [p["source_id"] for p in data.get("passages", []) if isinstance(p, dict) and isinstance(p.get("source_id"), str)]
+                if sources:
+                    schema["properties"]["source_references"]["items"]["enum"] = list(dict.fromkeys(sources))
         body = {
             "systemInstruction": {"parts": [{"text": self.instruction}]},
             "contents": [{"role": "user", "parts": [{"text": payload}]}],
             "generationConfig": {
                 "responseMimeType": "application/json",
-                "responseJsonSchema": self.output_schema,
+                "responseJsonSchema": schema,
                 "maxOutputTokens": self.settings.max_output_tokens,
             },
         }
