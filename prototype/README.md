@@ -78,6 +78,21 @@ Chạy kèm `--c-url` để trang `/prototype` có khu **"3. Kích hoạt A → 
 - Nút **Analyze** vẫn là trace từng bước trên runtime prototype, không gửi sang C. Tránh xử lý một event hai lần, vì với Gemini đó là hai lần gọi trả phí. Muốn alert lên dashboard C thì dùng replay A.
 - `--host` mặc định `127.0.0.1`. Dùng `0.0.0.0` là public và không có auth, chỉ dùng cho demo development.
 
+## Dashboard C tại `/` (cùng database)
+
+Khi đã build dashboard C (`npm ci --prefix app/ui && npm run build --prefix app/ui`), server prototype phục vụ nó tại `/` (assets `/assets`). Nếu chưa build, `/` vẫn là trang prototype. Dashboard dùng chung repository với runtime:
+- alert từ Analyze hoặc replay A hiện ngay trên `/`;
+- action analyst (`POST /api/v1/alerts/{id}/actions`) ghi vào cùng SQLite.
+
+Demo một cổng, A kích hoạt từ `/prototype`, kết quả xem ở `/`:
+
+```sh
+.venv/bin/python -m prototype.server --port 30110 --database artifacts/prototype/state.sqlite \
+  --host 0.0.0.0 --c-url http://127.0.0.1:30110
+```
+
+Nút "Gửi Test Event" của dashboard gửi features tự đặt nên bị schema A từ chối (422, ghi là rejected). Event thật đi qua `/prototype`.
+
 ## API và evidence
 
 - `POST /api/v1/events`: Event đơn hoặc batch (batch trả 207 và kết quả từng item); fingerprint toàn Event, không chỉ features. Các request cùng payload trả receipt cũ, khác payload 409. Invalid 422 trước inference.

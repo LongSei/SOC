@@ -15,13 +15,17 @@ from fastapi import Body, Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.backend.api.actions import get_action_service, router as actions_router
 from app.backend.api.alerts import get_repo, router as alerts_router
 from app.backend.core.security import require_ingest_key
 from app.backend.models.contracts import BriefResultInput
+from app.backend.services.action_service import ActionService
 from prototype.a_trigger import AReplayTrigger, ReplayBusy
 from prototype.runtime import POLICY, ROOT, Runtime, RuntimeErrorCode
 
 FIXTURE=ROOT/'data/fixtures/unsw-v2-development/runtime/replay.jsonl'
+# Build dashboard C (app/ui, `npm run build`). Có thì phục vụ ở `/`, cùng database với runtime.
+DASHBOARD_DIST=ROOT/'app/ui/dist'
 TERMINAL={'not_flagged','brief_ready','brief_failed','unscored','rejected','callback_failed','interrupted','internal_error'}
 
 
@@ -45,6 +49,12 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
     app.state.runtime=runtime
     app.include_router(alerts_router)
     app.dependency_overrides[get_repo]=lambda:runtime.repo
+    # Dashboard C dùng chung repository: alert từ Analyze/replay A hiện ở `/`; action analyst ghi vào cùng DB.
+    app.include_router(actions_router)
+    app.dependency_overrides[get_action_service]=lambda:ActionService(runtime.repo)
+    dashboard=DASHBOARD_DIST if (DASHBOARD_DIST/'index.html').is_file() else None
+    if dashboard and (dashboard/'assets').is_dir():
+        app.mount('/assets',StaticFiles(directory=dashboard/'assets'),name='dashboard-assets')
     ui_dist = Path(__file__).with_name('ui') / 'dist'
     if (ui_dist / 'assets').is_dir():
         app.mount('/prototype/assets', StaticFiles(directory=ui_dist / 'assets'), name='prototype-assets')
@@ -88,7 +98,11 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
                 'model_version':runtime.adapter.model_version,'policy':POLICY,
                 'fault_event_ids':sorted(runtime.fault_event_ids),'database':'development SQLite',
                 'callback_delivery':'loopback HTTP','queue':'two threads, single process; manual interrupted recovery',
-                'release_accepted':False}
+                'release_accepted':False,
+                # Trường cho header dashboard C (cùng tên với /health của app.backend).
+                'policy_version':POLICY['version'],'policy_mode':'prototype-binary-review','ml_adapter':'bundle',
+                'event_schema_validation':True,
+                'brief_worker':{'mode':runtime.llm_mode,'llm_real':runtime.llm_mode=='gemini'}}
 
     @app.post('/api/v1/events',dependencies=[Depends(require_ingest_key)])
     def events(payload=Body(...)):
@@ -149,6 +163,10 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
                 'environment':{'python':platform.python_version(),**{p:version(p) for p in ['numpy','pandas','scikit-learn','fastapi','pydantic','httpx','jsonschema']}}}
 
     @app.get('/',include_in_schema=False)
+    def root():
+        # `/` = dashboard C khi đã build; nếu chưa build giữ hành vi cũ (trang prototype).
+        return FileResponse(dashboard/'index.html') if dashboard else viewer()
+
     @app.get('/prototype',include_in_schema=False)
     def viewer():
         return FileResponse(ui_dist / 'index.html' if (ui_dist / 'index.html').is_file()
