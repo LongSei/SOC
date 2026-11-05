@@ -25,6 +25,7 @@ from app.backend.api.audit import router as audit_router
 from app.backend.api.briefs import router as briefs_router
 from app.backend.api.health import router as health_router
 from app.backend.api.ingest import router as ingest_router
+from app.backend.api.references import router as references_router
 from app.backend.core.config import settings
 from app.backend.core.database import init_db
 from app.backend.repositories.db import SOCRepository
@@ -75,6 +76,7 @@ def create_app() -> FastAPI:
     app.include_router(actions_router)
     app.include_router(briefs_router)
     app.include_router(audit_router)
+    app.include_router(references_router)
 
     # Static SPA UI or fallback embedded dashboard
     dist_dir = Path(__file__).resolve().parent.parent / "ui" / "dist"
