@@ -50,5 +50,13 @@
     "errors": 28,
     "cause": "existing Windows/POSIX path-key mismatch; rerun confirmed"
   },
-  "release_acceptance": false
+  "release_acceptance": false,
+  "stage_recheck": {
+    "tests": 32,
+    "failures": 0,
+    "errors": 0,
+    "artifact": "artifacts/test-runs/d-public-pdfs-stage-check.xml",
+    "sha256": "1af7afe23848608652ffa8f36b4ad83dc90dfbe1741a8291b5f178989caf1a8c",
+    "source_exact_match_with_181_test_run": true
+  }
 }

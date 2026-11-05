@@ -75,8 +75,12 @@ def query_for_features(features):
 
 
 class Retriever:
-    def __init__(self, corpus_path: str | Path | None = None):
+    def __init__(self, corpus_path: str | Path | None = None, *, min_query_coverage: float | None = None):
         path = Path(corpus_path or os.environ.get("D_CORPUS_PATH") or DEFAULT_CORPUS)
+        configured = min_query_coverage if min_query_coverage is not None else float(os.environ.get("D_RETRIEVAL_MIN_COVERAGE", "0"))
+        if isinstance(configured, bool) or not isinstance(configured, (int, float)) or not math.isfinite(configured) or not 0 <= configured <= 1:
+            raise ValueError("min_query_coverage phải hữu hạn trong [0,1]")
+        self.min_query_coverage = float(configured)
         self.built = path.suffix.lower() == ".json"
         self._chunks = {}
         self._documents = {}
@@ -86,7 +90,8 @@ class Retriever:
             body = load_build(path)
             self.corpus_version = "source-sha256:" + body["corpus_sha256"]
             self.index_version = "bm25-v1:" + digest(dict(corpus=self.corpus_version, k1=1.5, b=0.75,
-                                                          tokenizer="nfkc-word-stop-en-v1"))[:16]
+                                                          tokenizer="nfkc-word-stop-en-v1",
+                                                          min_query_coverage=self.min_query_coverage))[:16]
             self._chunks = {c["source_id"]: c for c in body["chunks"]}
             self._documents = {document["document_id"]: document for document in body["documents"]}
             self.passages = [Passage(c["source_id"], c["text"]) for c in body["chunks"]]
@@ -119,11 +124,15 @@ class Retriever:
         if not isinstance(query, str):
             raise ValueError("Query phải là chuỗi")
         if self.built:
+            query_terms = set(bm25_tokens(query))
+            coverage = sum(term in self._df for term in query_terms) / len(query_terms) if query_terms else 0.0
+            if coverage < self.min_query_coverage:
+                return []
             hits = []
             for passage in self.passages:
                 terms = self._terms[passage.source_id]
                 length, score = sum(terms.values()), 0.0
-                for term in set(bm25_tokens(query)):
+                for term in query_terms:
                     frequency = terms.get(term, 0)
                     if frequency:
                         idf = math.log(1 + (len(self.passages) - self._df[term] + .5) / (self._df[term] + .5))
@@ -178,8 +187,9 @@ def main() -> None:
     inputs.add_argument("--resolve", help="Đọc chunk, URL, section/page và provenance theo source_id")
     parser.add_argument("--corpus", default=None, help="Corpus build JSON hoặc legacy Markdown; mặc định D_CORPUS_PATH")
     parser.add_argument("--k", type=int, default=3)
+    parser.add_argument("--min-query-coverage", type=float, default=None)
     args = parser.parse_args()
-    retriever = Retriever(args.corpus)
+    retriever = Retriever(args.corpus, min_query_coverage=args.min_query_coverage)
     if args.resolve:
         print(json.dumps(retriever.resolve(args.resolve), ensure_ascii=False, indent=2))
         return
