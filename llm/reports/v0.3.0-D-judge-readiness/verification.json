@@ -38,7 +38,7 @@
     "llm/corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
     "llm/demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
     "llm/evaluate.py": "ef236ff26d44478bc3390dfe651afd86fb467a4b80fa13920b4c3b93edef8f5b",
-    "llm/gemini.py": "3956d179d9c023ac8def98f3faa617b1c48428932338fcde7f3f204d53d4dcd0",
+    "llm/gemini.py": "e0e75cc554a5009dea36599ba139871841ad3cc7fdbab013e9f1a01076634d4f",
     "llm/input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
     "llm/judge.py": "149232616aff73e46b16578c9e34fcfd9be46949c5b818b807bed956393307c1",
     "llm/pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
@@ -56,5 +56,6 @@
   "human_reviews": 0,
   "reviewer_name": "pending user reply",
   "api_budget": "pending user reply",
-  "acceptance": "not_assessed"
+  "acceptance": "not_assessed",
+  "newline_cleanup": "Gemini adapter normalized to LF; 15 focused tests passed again, artifact artifacts/test-runs/d-final-judge-normalized.xml"
 }
