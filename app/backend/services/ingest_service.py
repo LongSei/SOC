@@ -29,6 +29,7 @@ from app.backend.models.contracts import (
 )
 from app.backend.repositories.db import ConflictError, SOCRepository  # noqa: F401 (re-export)
 from app.backend.services.brief_dispatcher import BriefDispatcher
+from app.backend.services.brief_worker import get_brief_runner
 from app.backend.services.ml_adapter import build_ml_adapter
 from app.backend.services.policy_engine import NOT_FLAGGED, PolicyEngine
 
@@ -165,14 +166,21 @@ class IngestService:
 
         # 5. Brief Job Dispatch (Component D Interface). Unscored: không có kết luận ML để tóm tắt.
         job_id = None
-        if settings.auto_dispatch_brief and outcome == OUTCOME_ALERT:
+        dispatch = settings.auto_dispatch_brief and settings.brief_worker != "disabled"
+        if dispatch and outcome == OUTCOME_ALERT:
             try:
                 job = self.brief_dispatcher.create_job(alert, event, pred)
-                self.repo.save_brief_job(job)
+                self.repo.save_brief_job(job)  # alert -> pending
                 job_id = job.job_id
 
-                brief_res = self.brief_dispatcher.execute_mock_worker(job)
-                self.repo.save_brief_result(brief_res)
+                if settings.brief_worker == "mock":
+                    self.repo.save_brief_result(self.brief_dispatcher.execute_mock_worker(job))
+                else:
+                    runner = get_brief_runner()
+                    if settings.brief_async:
+                        runner.submit(job, self.repo.db_path)  # kết quả ghi sau; alert giữ pending
+                    else:
+                        runner.run_and_store(job, self.repo.db_path)
             except Exception as e:
                 log.error("Brief generation failed for alert %s: %s", alert_id, type(e).__name__)
                 self.repo.update_alert_brief_status(alert_id, BriefStatus.FAILED)

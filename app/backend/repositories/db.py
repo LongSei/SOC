@@ -327,6 +327,16 @@ class SOCRepository:
             )
             return res.rowcount > 0
 
+    def fail_pending_briefs(self) -> int:
+        """Sau restart, job nền đang dở không còn worker: đánh failed, giữ alert, không tự gọi lại LLM."""
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            res = conn.execute(
+                "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE brief_status = ?",
+                (BriefStatus.FAILED.value, now_ms, BriefStatus.PENDING.value),
+            )
+            return res.rowcount
+
     # ====================================================
     # BRIEF JOBS & RESULTS (Component D Integration)
     # ====================================================

@@ -61,6 +61,11 @@ class Settings:
 
     # Mock latency & flags
     auto_dispatch_brief: bool = os.getenv("SOC_AUTO_DISPATCH_BRIEF", "true").lower() in ("1", "true", "yes")
+    # Worker brief: "mock" (mặc định, tests v0.1), "stub" (BriefWorker D + retrieval thật, generator
+    # xác định), "gemini" (BriefWorker D + Gemini; thiếu key -> failure, không fallback), "disabled".
+    brief_worker: str = os.getenv("SOC_BRIEF_WORKER", "mock").strip().lower()
+    # Chạy worker stub/gemini nền để request ingest không chờ LLM; tắt (false) chỉ cho tests.
+    brief_async: bool = os.getenv("SOC_BRIEF_ASYNC", "true").lower() in ("1", "true", "yes")
 
 
 settings = Settings()

@@ -12,6 +12,25 @@ LOG_FILE="$PROJECT_DIR/deployment/server.log"
 cd "$PROJECT_DIR"
 mkdir -p "$PROJECT_DIR/deployment"
 
+# Cấu hình chạy (adapter ML, policy, worker brief, database...) đặt trong deployment/server.env
+# (Git ignore; mẫu: deployment/server.env.example). Biến đã export từ shell được ưu tiên.
+ENV_FILE="${SOC_ENV_FILE:-$PROJECT_DIR/deployment/server.env}"
+if [ -f "$ENV_FILE" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in ''|'#'*) continue ;; esac
+    name=${line%%=*}
+    case "$name" in *[!A-Za-z0-9_]*|'') continue ;; esac
+    eval "is_set=\${$name+x}"
+    [ -n "$is_set" ] || export "$line"
+  done < "$ENV_FILE"
+fi
+
+# Ưu tiên Python của venv repo (cùng môi trường với tests); có thể ghi đè bằng SOC_PYTHON.
+if [ -z "${SOC_PYTHON:-}" ] && [ -x "$PROJECT_DIR/.venv/bin/python" ]; then
+  SOC_PYTHON="$PROJECT_DIR/.venv/bin/python"
+fi
+PYTHON="${SOC_PYTHON:-python3}"
+
 case "$ACTION" in
   run|dev)
     echo "=========================================================="
@@ -19,7 +38,7 @@ case "$ACTION" in
     echo "Địa chỉ: http://$SERVER_HOST:$SERVER_PORT"
     echo "Nhấn Ctrl + C để dừng server bất kỳ lúc nào."
     echo "=========================================================="
-    exec python3 -m uvicorn app.backend.main:app --host "$SERVER_HOST" --port "$SERVER_PORT" --reload
+    exec "$PYTHON" -m uvicorn app.backend.main:app --host "$SERVER_HOST" --port "$SERVER_PORT" --reload
     ;;
 
   start)
@@ -32,7 +51,7 @@ case "$ACTION" in
     fi
 
     echo "Khởi động SOC Copilot Server (Background trong shell bình thường)..."
-    setsid nohup python3 -m uvicorn app.backend.main:app --host "$SERVER_HOST" --port "$SERVER_PORT" </dev/null > "$LOG_FILE" 2>&1 &
+    setsid nohup "$PYTHON" -m uvicorn app.backend.main:app --host "$SERVER_HOST" --port "$SERVER_PORT" </dev/null > "$LOG_FILE" 2>&1 &
     PID=$!
     echo "$PID" > "$PID_FILE"
     sleep 1

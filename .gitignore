@@ -21,3 +21,6 @@ __pycache__/
 /logs/
 *.log
 # Source manifests, small development fixtures and evidence reports are tracked deliberately.
+
+# Cấu hình chạy local của deployment/run_server.sh
+deployment/server.env

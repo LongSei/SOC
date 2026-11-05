@@ -1,6 +1,7 @@
 """Health & Status API Router for SOC Copilot."""
 from __future__ import annotations
 
+import json
 import time
 from typing import Any, Dict
 
@@ -9,6 +10,29 @@ from fastapi import APIRouter
 from app.backend.core.config import settings
 from app.backend.core.database import get_sqlite_path
 from app.backend.services.policy_engine import POLICY_MODES
+
+
+def _bundle_model_version() -> Any:
+    """model_version thật của bundle B (đọc metadata, không tải model)."""
+    try:
+        from app.backend.services.brief_worker import ROOT
+
+        return json.loads((ROOT / "ml" / "bundle" / "metadata.json").read_text(encoding="utf-8")).get("model_version")
+    except (OSError, ValueError):
+        return None
+
+
+def _brief_worker_status() -> Dict[str, Any]:
+    if not settings.auto_dispatch_brief or settings.brief_worker == "disabled":
+        return {"mode": "disabled", "llm_real": False}
+    if settings.brief_worker == "mock":
+        return {"mode": "mock", "generator": "mock-llm-v1", "llm_real": False}
+    try:
+        from app.backend.services.brief_worker import get_brief_runner
+
+        return {**get_brief_runner().describe(), "async": settings.brief_async}
+    except Exception as exc:
+        return {"mode": settings.brief_worker, "llm_real": False, "config_error": type(exc).__name__}
 
 router = APIRouter(tags=["health"])
 
@@ -23,10 +47,11 @@ def health_check() -> Dict[str, Any]:
         # Cấu hình đang dùng; model_version thật của bundle nằm trong từng Prediction/audit.
         "ml_adapter": settings.ml_adapter,
         "mock_model_version": settings.model_version if settings.ml_adapter == "mock" else None,
+        "model_version": settings.model_version if settings.ml_adapter == "mock" else _bundle_model_version(),
         "policy_mode": settings.policy_mode,
         "policy_version": settings.policy_version or POLICY_MODES.get(settings.policy_mode),
         "policy_validated": False,
         "event_schema_validation": bool(settings.event_schema_path),
-        "brief_worker": "in-process mock" if settings.auto_dispatch_brief else "disabled",
+        "brief_worker": _brief_worker_status(),
         "timestamp_ms": int(time.time() * 1000),
     }

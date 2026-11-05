@@ -27,6 +27,8 @@ from app.backend.api.health import router as health_router
 from app.backend.api.ingest import router as ingest_router
 from app.backend.core.config import settings
 from app.backend.core.database import init_db
+from app.backend.repositories.db import SOCRepository
+from app.backend.services.brief_worker import BRIEF_WORKER_MODES, get_brief_runner
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 log = logging.getLogger("soc-copilot-app")
@@ -36,6 +38,14 @@ log = logging.getLogger("soc-copilot-app")
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     log.info("Starting SOC Copilot Application (Component C)...")
     init_db()
+    if settings.brief_worker not in BRIEF_WORKER_MODES:
+        raise ValueError(f"SOC_BRIEF_WORKER không hợp lệ: {settings.brief_worker!r}")
+    if settings.brief_worker in ("stub", "gemini"):
+        interrupted = SOCRepository().fail_pending_briefs()
+        if interrupted:
+            log.warning("%d brief đang pending từ lần chạy trước được đánh failed (không tự gọi lại LLM).", interrupted)
+        get_brief_runner()  # nạp corpus/generator một lần khi khởi động
+        log.info("Brief worker: %s", get_brief_runner().describe())
     yield
     log.info("Shutting down SOC Copilot Application.")
 
