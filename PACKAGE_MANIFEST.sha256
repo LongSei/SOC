@@ -169,7 +169,7 @@ c028591bbdb01315d10dd2fa267f081a45b1b8ec7e3630aad68a231161533b0d  llm/pilot.py
 6c3916c41a67ff3cc13fb680a71acfed035db6c4cf0c826c2150e82feb640b1d  llm/pilot/cases.dev.json
 b63ba60c6a7c19a6cb11704e3cb8994c22469eb95af7eb1af2db7aba478b7993  llm/pilot/RUBRIC.md
 62caa6d3799ccc8a249f5637e43c968aef4fa846af944650c18f2b7ce2d155a5  llm/pilot/RESULTS.dev.md
-0f18201eedbcd673d51a75e88e6e6a5323566c6280d742154ed066716784b263  versions/v0.3.0/implementation/tasks.yaml
+1f3ee91e98fc6843d1d3c3ebbd5c4ecb2a545b6413f3d975fc9019572226282f  versions/v0.3.0/implementation/tasks.yaml
 bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419  llm/corpus/development.md
 5743b49a8fcc7f221023cb3b9a851d262dbc6c3e80673dd25fd63cd1a3d2bd8a  llm/quality.py
 f86e9f6ace93e90907173ae04d2c96a0e290890a929c054603153c931511ec6f  llm/prompt.py
@@ -231,3 +231,4 @@ b019a81c8cc9bac692377f4572882cdacdbc7140fad2aeeb8d62f818c60c1ddb  prototype/demo
 5875d68b3b79cae08fd4c957da4171a71ab899ab3f0f0a5853998a84bf238020  prototype/demo/captions.vi.vtt
 3dab67c302624d0cc5600844614c8f3dd634a422227cd796f3a1d2d0030d6e70  prototype/demo/cover.jpg
 bfc7a390872466fa89a3f66ea2855dc96b02b6c5fc809cbcb6fcefe99e7bb8f6  prototype/demo/soc-copilot-step-by-step.mp4
+0f192c31adf04401a2bb9f867b7733800076013484a15cb88084b3a09ad9dc35  handoffs/v0.3.0/v0.3.0-C-real-ml-brief-worker.md
