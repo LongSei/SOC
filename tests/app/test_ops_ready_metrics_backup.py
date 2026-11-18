@@ -122,8 +122,7 @@ def test_backup_restore_roundtrip_counts_and_hashes(file_app, sample_event, tmp_
     with pytest.raises(FileExistsError):
         soc_db.backup(str(file_app), str(backup))  # không ghi đè bản sao
 
-    target = tmp_path / "restore" / "live.sqlite"
-    target.parent.mkdir()
+    target = tmp_path / "restore" / "live.sqlite"  # thư mục chưa có: restore tự tạo
     restored = soc_db.restore(str(backup), str(target), force=False)
     assert restored["ok"] and restored["restored"]["counts"] == out["backup"]["counts"]
 

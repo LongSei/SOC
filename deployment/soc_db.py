@@ -100,6 +100,7 @@ def restore(backup_path: str, dest: str, force: bool) -> Dict[str, Any]:
         previous = dest_path.with_name(dest_path.name + ".before-restore")
         if previous.exists():
             raise FileExistsError(f"{previous} đã tồn tại; xử lý bản đó trước")
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest_path.with_name(dest_path.name + ".restoring")
     src = _connect_ro(backup_path)
     target = sqlite3.connect(tmp)

@@ -108,6 +108,8 @@ def queue_db(tmp_path, monkeypatch, override_settings):
     monkeypatch.setattr("app.backend.services.ingest_service.build_ml_adapter", lambda: FlagAdapter())
     override_settings(brief_worker="stub", brief_async=True, auto_dispatch_brief=True, brief_queue_max=2)
     monkeypatch.setattr("app.backend.services.brief_queue.BriefQueue.notify", lambda self: None)
+    # Không thread nền: số job queued phải ổn định giữa các request (test xác định).
+    monkeypatch.setattr("app.backend.services.brief_queue.BriefQueue.start", lambda self, n: None)
     return path
 
 

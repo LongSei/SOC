@@ -106,6 +106,8 @@ case "$ACTION" in
         else
           echo "Health check: Cảnh báo - tiến trình tồn tại nhưng chưa phản hồi /health."
         fi
+        # /ready: 503 nếu DB/schema/credential/ML/worker chưa sẵn sàng (chỉ boolean, không secret).
+        echo "Readiness: $(curl -s -m 2 "http://127.0.0.1:$SERVER_PORT/ready" 2>/dev/null || echo 'không phản hồi')"
         exit 0
       fi
     fi
