@@ -9,7 +9,7 @@ from typing import Dict
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.backend.core.security import require_worker_key
+from app.backend.core.security import Principal, require_worker
 from app.backend.models.contracts import BriefResultInput
 from app.backend.repositories.db import BriefResultRejected, ConflictError, SOCRepository, UnknownJobError
 
@@ -23,10 +23,10 @@ def get_repo() -> SOCRepository:
 @router.post(
     "/briefs/results",
     status_code=status.HTTP_200_OK,
-    dependencies=[Depends(require_worker_key)],
 )
 def submit_brief_result(
     result: BriefResultInput,
+    principal: Principal = Depends(require_worker),
     repo: SOCRepository = Depends(get_repo),
 ) -> Dict[str, str]:
     """Callback endpoint for LLM Brief Worker (Component D) to deliver BriefResult."""
@@ -45,7 +45,7 @@ def submit_brief_result(
     repo.record_audit(
         event_type="BRIEF_RESULT_RECEIVED",
         entity_id=result.alert_id,
-        user_id="llm-worker",
+        user_id=principal.user_id,
         details={
             "job_id": result.job_id,
             "run_id": result.run_id,

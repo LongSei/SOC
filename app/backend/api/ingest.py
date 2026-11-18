@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Union
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 
-from app.backend.core.security import require_ingest_key
+from app.backend.core.security import require_ingest
 from app.backend.models.contracts import EventInput
 from app.backend.repositories.db import ConflictError, SOCRepository
 from app.backend.services.ingest_service import EventSchemaUnavailable, IngestService, InvalidEventError
@@ -46,7 +46,7 @@ def _process(service: IngestService, event: EventInput) -> tuple[int, Dict[str, 
 @router.post(
     "/events",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_ingest_key)],
+    dependencies=[Depends(require_ingest)],
 )
 def ingest_events(
     payload: Union[EventInput, List[EventInput]],

@@ -10,10 +10,12 @@ import html
 import re
 from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
 
-router = APIRouter(prefix="/api/v1/references", tags=["references"])
+from app.backend.core.security import require_reader
+
+router = APIRouter(prefix="/api/v1/references", tags=["references"], dependencies=[Depends(require_reader)])
 
 CORPUS_DIR = Path(__file__).resolve().parents[3] / "llm" / "corpus"
 _ANCHOR = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

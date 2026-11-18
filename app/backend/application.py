@@ -26,7 +26,9 @@ from app.backend.api.briefs import router as briefs_router
 from app.backend.api.health import router as health_router
 from app.backend.api.ingest import router as ingest_router
 from app.backend.api.references import router as references_router
+from app.backend.api.session import router as session_router
 from app.backend.core.config import settings
+from app.backend.core.security import describe_auth
 from app.backend.core.database import init_db
 from app.backend.repositories.db import SOCRepository
 from app.backend.services.brief_worker import BRIEF_WORKER_MODES, get_brief_runner
@@ -38,6 +40,11 @@ log = logging.getLogger("soc-copilot-app")
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     log.info("Starting SOC Copilot Application (Component C)...")
+    auth = describe_auth()
+    if auth["mode"] == "dev-open":
+        log.warning("SOC_AUTH_MODE=dev-open: API KHÔNG xác thực; chỉ dùng phát triển cục bộ.")
+    elif not any(auth["credentials_per_role"].values()):
+        log.warning("Chưa cấu hình credential: mọi API (trừ /health) trả 401 (fail closed).")
     init_db()
     if settings.brief_worker not in BRIEF_WORKER_MODES:
         raise ValueError(f"SOC_BRIEF_WORKER không hợp lệ: {settings.brief_worker!r}")
@@ -60,13 +67,16 @@ def create_app() -> FastAPI:
     )
 
     # Middleware
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    # Chỉ origin được cấu hình mới gọi API từ trình duyệt khác origin; mặc định same-origin.
+    origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+    if origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "DELETE"],
+            allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+        )
     app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     # Mount API Routers
@@ -77,6 +87,7 @@ def create_app() -> FastAPI:
     app.include_router(briefs_router)
     app.include_router(audit_router)
     app.include_router(references_router)
+    app.include_router(session_router)
 
     # Static SPA UI or fallback embedded dashboard
     dist_dir = Path(__file__).resolve().parent.parent / "ui" / "dist"

@@ -9,6 +9,7 @@ from fastapi import APIRouter
 
 from app.backend.core.config import settings
 from app.backend.core.database import get_sqlite_path
+from app.backend.core.security import describe_auth
 from app.backend.services.event_validation import profile_status
 from app.backend.services.policy_engine import POLICY_MODES
 
@@ -54,6 +55,7 @@ def health_check() -> Dict[str, Any]:
         "policy_version": settings.policy_version or POLICY_MODES.get(settings.policy_mode),
         "policy_validated": False,
         "event_validation": validation,
+        "auth": describe_auth(),
         # Giữ cho UI cũ: true khi có profile JSON Schema (UI tắt nút gửi event giả).
         "event_schema_validation": validation["profile"] == "json-schema",
         "brief_worker": _brief_worker_status(),

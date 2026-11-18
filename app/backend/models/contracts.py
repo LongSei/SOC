@@ -143,4 +143,5 @@ class BriefResultInput(BaseModel):
 class AnalystActionRequest(BaseModel):
     action: ActionType
     reason: Optional[str] = Field(default="", max_length=500)
-    user_id: Optional[str] = Field(default="analyst-default", max_length=64)
+    # Không dùng cho audit: identity lấy từ credential phía server. Giữ field để client cũ không lỗi 422.
+    user_id: Optional[str] = Field(default=None, max_length=64)

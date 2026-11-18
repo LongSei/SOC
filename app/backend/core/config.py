@@ -36,6 +36,13 @@ class Settings:
     ingest_api_key: str = os.getenv("SOC_INGEST_API_KEY", "")
     # Key riêng cho callback BriefResult của worker D (không dùng chung key analyst).
     worker_api_key: str = os.getenv("SOC_WORKER_API_KEY", "")
+    # "keys" (mặc định, fail closed: thiếu credential -> 401) hoặc "dev-open" (chỉ phát triển
+    # cục bộ, phải đặt rõ). Xem app/backend/core/security.py.
+    auth_mode: str = os.getenv("SOC_AUTH_MODE", "keys")
+    # "role:user_id:token,..." với role thuộc reader|analyst|ingest|worker.
+    auth_tokens: str = os.getenv("SOC_AUTH_TOKENS", "")
+    # Origin được gọi API từ trình duyệt khác origin (phân tách bằng dấu phẩy). Rỗng: chỉ same-origin.
+    cors_origins: str = os.getenv("SOC_CORS_ORIGINS", "")
 
     # Versions & Contracts
     schema_version: str = "1.0.0"

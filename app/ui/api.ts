@@ -2,6 +2,47 @@ import type { Alert, BriefResult, CaseStatus, PriorityLevel, SystemHealth } from
 
 const BASE_URL = "";
 
+// Không có key trong bundle: dashboard dùng cookie phiên HttpOnly do server đặt (POST /api/v1/session).
+export class AuthRequiredError extends Error {
+  constructor() {
+    super("AUTH_REQUIRED");
+  }
+}
+
+function ensureAuthorized(res: Response): Response {
+  if (res.status === 401) throw new AuthRequiredError();
+  if (res.status === 403) throw new Error("Tài khoản không có quyền cho thao tác này");
+  return res;
+}
+
+export interface SessionInfo {
+  user_id: string;
+  roles: string[];
+  auth_mode: string;
+}
+
+export async function fetchSession(): Promise<SessionInfo> {
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/session`));
+  if (!res.ok) throw new Error("Session check failed");
+  return res.json();
+}
+
+export async function login(token: string): Promise<SessionInfo> {
+  const res = await fetch(`${BASE_URL}/api/v1/session`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  if (res.status === 401) throw new Error("Token không hợp lệ");
+  if (res.status === 403) throw new Error("Token không có quyền reader/analyst");
+  if (!res.ok) throw new Error("Đăng nhập thất bại");
+  return res.json();
+}
+
+export async function logout(): Promise<void> {
+  await fetch(`${BASE_URL}/api/v1/session`, { method: "DELETE" });
+}
+
 export async function fetchHealth(): Promise<SystemHealth> {
   const res = await fetch(`${BASE_URL}/health`);
   if (!res.ok) throw new Error("Health check failed");
@@ -18,19 +59,19 @@ export async function fetchAlerts(params?: {
   if (params?.case_status) query.set("case_status", params.case_status);
   if (params?.limit) query.set("limit", params.limit.toString());
 
-  const res = await fetch(`${BASE_URL}/api/v1/alerts?${query.toString()}`);
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts?${query.toString()}`));
   if (!res.ok) throw new Error("Failed to fetch alerts");
   return res.json();
 }
 
 export async function fetchAlert(alertId: string): Promise<Alert> {
-  const res = await fetch(`${BASE_URL}/api/v1/alerts/${alertId}`);
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts/${alertId}`));
   if (!res.ok) throw new Error(`Failed to fetch alert ${alertId}`);
   return res.json();
 }
 
 export async function fetchAlertBrief(alertId: string): Promise<BriefResult | null> {
-  const res = await fetch(`${BASE_URL}/api/v1/alerts/${alertId}/brief`);
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts/${alertId}/brief`));
   if (res.status === 404) return null;
   if (!res.ok) throw new Error("Failed to fetch brief");
   return res.json();
@@ -39,14 +80,16 @@ export async function fetchAlertBrief(alertId: string): Promise<BriefResult | nu
 export async function submitAnalystAction(
   alertId: string,
   action: "acknowledge" | "escalate" | "false_positive" | "close",
-  reason: string,
-  userId: string = "soc-analyst-c"
+  reason: string
 ): Promise<Alert> {
-  const res = await fetch(`${BASE_URL}/api/v1/alerts/${alertId}/actions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action, reason, user_id: userId }),
-  });
+  // user_id không gửi: server ghi audit theo identity của phiên đăng nhập.
+  const res = ensureAuthorized(
+    await fetch(`${BASE_URL}/api/v1/alerts/${alertId}/actions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, reason }),
+    })
+  );
   if (!res.ok) throw new Error("Failed to record action");
   return res.json();
 }
@@ -76,6 +119,7 @@ export async function sendSimulatedEvent(): Promise<Alert> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(dummyEvent),
   });
+  ensureAuthorized(res);
   if (!res.ok) throw new Error("Failed to ingest test event");
   return res.json();
 }

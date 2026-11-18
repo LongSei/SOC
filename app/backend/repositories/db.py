@@ -275,7 +275,8 @@ class SOCRepository:
     ) -> List[AlertOutput]:
         """List alerts according to policy invariant:
 
-        Order: Priority (Critical > High > Medium > Low > Unscored), then Score DESC, then Event ID ASC.
+        Order: Priority (Critical > High > Medium > Low > Unscored), then Score DESC with NULL score
+        last inside a priority, then Event ID ASC; run_id/alert_id close ties so pagination is stable.
         """
         priority_order = """
         CASE a.priority
@@ -306,7 +307,8 @@ class SOCRepository:
         FROM alerts a
         LEFT JOIN events e ON a.run_id = e.run_id AND a.event_id = e.event_id
         {where_clause}
-        ORDER BY {priority_order}, a.score DESC, a.event_id ASC
+        ORDER BY {priority_order}, (a.score IS NULL) ASC, a.score DESC, a.event_id ASC,
+                 a.run_id ASC, a.alert_id ASC
         LIMIT ? OFFSET ?
         """
         params.extend([min(limit, 500), offset])

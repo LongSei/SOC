@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from app.backend.api.actions import get_action_service, router as actions_router
 from app.backend.api.alerts import get_repo, router as alerts_router
 from app.backend.api.references import router as references_router
+from app.backend.api.session import router as session_router
 from app.backend.core.security import require_ingest_key
 from app.backend.models.contracts import BriefResultInput
 from app.backend.services.action_service import ActionService
@@ -50,6 +51,7 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
     app.state.runtime=runtime
     app.include_router(alerts_router)
     app.include_router(references_router)
+    app.include_router(session_router)  # đăng nhập dashboard C (cookie HttpOnly), xem issue #28
     app.dependency_overrides[get_repo]=lambda:runtime.repo
     # Dashboard C dùng chung repository: alert từ Analyze/replay A hiện ở `/`; action analyst ghi vào cùng DB.
     app.include_router(actions_router)

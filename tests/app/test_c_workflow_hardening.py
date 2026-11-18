@@ -240,31 +240,34 @@ def test_sorting_tie_break_event_id_ascending(client):
 
 # ----------------------------------------------------------------- auth
 def test_ingest_requires_key_when_configured(client, sample_event, override_settings):
-    override_settings(ingest_api_key="ingest-secret")
+    override_settings(auth_mode="keys", ingest_api_key="ingest-secret")
     assert client.post("/api/v1/events", json=sample_event).status_code == 401
     assert client.post("/api/v1/events", json=sample_event, headers={"X-API-Key": "wrong"}).status_code == 401
-    assert client.get("/api/v1/alerts").json() == []
+    # Key ingest không được đọc case (issue #28: reader/analyst mới đọc).
+    assert client.get("/api/v1/alerts", headers={"X-API-Key": "ingest-secret"}).status_code == 403
     ok = client.post("/api/v1/events", json=sample_event, headers={"X-API-Key": "ingest-secret"})
     assert ok.status_code == 201
     assert "ingest-secret" not in ok.text
 
 
 def test_actions_and_callback_keys_are_role_separated(client, sample_event, override_settings):
-    override_settings(api_key="analyst-secret", ingest_api_key="ingest-secret", worker_api_key="worker-secret",
-                      auto_dispatch_brief=False)
+    override_settings(auth_mode="keys", api_key="analyst-secret", ingest_api_key="ingest-secret",
+                      worker_api_key="worker-secret", auto_dispatch_brief=False)
     alert = client.post("/api/v1/events", json=sample_event, headers={"X-API-Key": "ingest-secret"}).json()
     action = {"action": "acknowledge", "reason": "x"}
     url = f"/api/v1/alerts/{alert['alert_id']}/actions"
     assert client.post(url, json=action).status_code == 401
-    assert client.post(url, json=action, headers={"X-API-Key": "worker-secret"}).status_code == 401
+    assert client.post(url, json=action, headers={"X-API-Key": "worker-secret"}).status_code == 403
+    assert client.post(url, json=action, headers={"X-API-Key": "ingest-secret"}).status_code == 403
     assert client.post(url, json=action, headers={"X-API-Key": "analyst-secret"}).status_code == 200
 
     result = _make_job_and_result(alert)
     cb = "/api/v1/briefs/results"
     assert client.post(cb, json=result).status_code == 401
-    assert client.post(cb, json=result, headers={"X-Worker-Key": "analyst-secret"}).status_code == 401
-    assert client.post(cb, json=result, headers={"X-API-Key": "worker-secret"}).status_code == 401
-    assert client.get(f"/api/v1/alerts/{alert['alert_id']}").json()["brief_status"] == "pending"
+    assert client.post(cb, json=result, headers={"X-Worker-Key": "analyst-secret"}).status_code == 403
+    assert client.post(cb, json=result, headers={"X-API-Key": "ingest-secret"}).status_code == 403
+    analyst = {"X-API-Key": "analyst-secret"}
+    assert client.get(f"/api/v1/alerts/{alert['alert_id']}", headers=analyst).json()["brief_status"] == "pending"
     assert client.post(cb, json=result, headers={"X-Worker-Key": "worker-secret"}).json()["status"] == "accepted"
 
 
