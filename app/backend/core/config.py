@@ -81,7 +81,9 @@ class Settings:
     # (timeout/retry/API budget) còn open nên CHƯA phải cấu hình đã khóa.
     brief_workers: int = int(os.getenv("SOC_BRIEF_WORKERS", "2"))
     brief_max_attempts: int = int(os.getenv("SOC_BRIEF_MAX_ATTEMPTS", "2"))
-    brief_lease_s: float = float(os.getenv("SOC_BRIEF_LEASE_S", "120"))
+    # Lease phải lớn hơn thời gian tối đa một lần generate: Gemini của D tối đa 60 s x (1 + 2 retry)
+    # + backoff ~ 183 s; lease ngắn hơn làm worker khác nhận lại job và gọi LLM lần nữa.
+    brief_lease_s: float = float(os.getenv("SOC_BRIEF_LEASE_S", "240"))
     brief_deadline_s: float = float(os.getenv("SOC_BRIEF_DEADLINE_S", "900"))
     brief_retry_backoff_s: float = float(os.getenv("SOC_BRIEF_RETRY_BACKOFF_S", "5"))
 

@@ -210,10 +210,7 @@ def test_late_callback_for_expired_job_is_rejected(db, sample_event, override_se
     assert SOCRepository(db).get_brief_for_alert(alert.alert_id) is None
 
 
-def test_legacy_database_migrates_queue_columns(tmp_path):
-    path = str(tmp_path / "legacy.sqlite")
-    conn = sqlite3.connect(path)
-    conn.executescript("""
+LEGACY_SQL = """
         CREATE TABLE brief_jobs (job_id TEXT PRIMARY KEY, alert_id TEXT NOT NULL, run_id TEXT NOT NULL,
             event_id TEXT NOT NULL, allowed_evidence_json TEXT NOT NULL, prediction_json TEXT NOT NULL,
             priority TEXT NOT NULL, created_at_ms INTEGER NOT NULL);
@@ -233,13 +230,84 @@ def test_legacy_database_migrates_queue_columns(tmp_path):
         INSERT INTO brief_jobs VALUES ('j2','a2','r','e2','{}','{}','Medium',1);
         INSERT INTO brief_jobs VALUES ('j3','a3','r','e3','{}','{}','Medium',1);
         INSERT INTO brief_results VALUES ('j1','a1','r','e1','success','1.0.0','s','[]',NULL,'[]',NULL,NULL,NULL,NULL,NULL,1);
-    """)
+"""
+
+
+def legacy_db(path, extra=""):
+    conn = sqlite3.connect(path)
+    conn.executescript(LEGACY_SQL + extra)
     conn.commit()
     conn.close()
-    init_db(path)
+
+
+def job_states(path):
     with db_transaction(path) as c:
-        states = dict(c.execute("SELECT job_id, status FROM brief_jobs").fetchall())
-    assert states == {"j1": "done", "j2": "queued", "j3": "failed"}
+        return dict(c.execute("SELECT job_id, status FROM brief_jobs").fetchall())
+
+
+def test_legacy_database_migrates_queue_columns(tmp_path):
+    path = str(tmp_path / "legacy.sqlite")
+    legacy_db(path)
+    init_db(path)
+    assert job_states(path) == {"j1": "done", "j2": "queued", "j3": "failed"}
+
+
+def test_failed_migration_rolls_back_and_never_requeues_done_jobs(tmp_path):
+    path = str(tmp_path / "legacy-dup.sqlite")
+    # alert trùng (run_id, event_id) do INSERT OR REPLACE cũ: UNIQUE index không tạo được
+    legacy_db(path, "INSERT INTO alerts VALUES ('a1b','r','e1','Low',0.1,'p','open','ready',1,1);")
+    with pytest.raises(RuntimeError, match="nhiều alert"):
+        init_db(path)
+    raw = sqlite3.connect(path)
+    columns = {row[1] for row in raw.execute("PRAGMA table_info(brief_jobs)")}
+    assert "status" not in columns  # rollback cả ALTER: lần sau migrate lại từ đầu
+    raw.execute("DELETE FROM alerts WHERE alert_id = 'a1b'")
+    raw.commit()
+    raw.close()
+    init_db(path)
+    assert job_states(path) == {"j1": "done", "j2": "queued", "j3": "failed"}
+
+
+def test_job_with_result_is_always_repaired_to_done(db, sample_event):
+    alert = ingest(db, sample_event)
+    job = job_row(db, alert.alert_id)
+    with db_transaction(db) as conn:  # trạng thái hỏng: có kết quả nhưng job còn queued
+        conn.execute(
+            "INSERT INTO brief_results (job_id, alert_id, run_id, event_id, status, schema_version, summary, "
+            "checklist_json, source_references_json, created_at_ms) VALUES (?,?,?,?,'success','1.0.0','s','[]','[]',1)",
+            (job["job_id"], alert.alert_id, alert.run_id, alert.event_id),
+        )
+    init_db(db)
+    assert job_row(db, alert.alert_id)["status"] == "done"
+    assert BriefQueue(db, generate=ok_result).drain() == 0
+
+
+def test_mock_worker_hang_keeps_committed_alert_readable(db, sample_event, override_settings, monkeypatch):
+    """#14: worker mock (mặc định, chạy trong request) treo: alert đã commit, request khác đọc được."""
+    override_settings(brief_worker="mock")
+    release = threading.Event()
+    from app.backend.services.brief_dispatcher import BriefDispatcher
+
+    original = BriefDispatcher.execute_mock_worker
+
+    def hang(self, job):
+        assert release.wait(10)
+        return original(self, job)
+
+    monkeypatch.setattr(BriefDispatcher, "execute_mock_worker", hang)
+    results = []
+    worker = threading.Thread(target=lambda: results.append(ingest(db, sample_event)))
+    worker.start()
+    deadline = time.time() + 5
+    seen = None
+    while time.time() < deadline and seen is None:
+        seen = SOCRepository(db).get_alert_by_event(sample_event["run_id"], sample_event["event_id"])
+        time.sleep(0.02)
+    assert seen is not None and seen.brief_status.value == "pending"
+    release.set()
+    worker.join(10)
+    assert results[0].alert_id == seen.alert_id
+    assert alert_row(db, seen.alert_id).brief_status.value == "ready"
 
 
 # ------------------------------------------------------------------ actions + audit
