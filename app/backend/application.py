@@ -14,6 +14,8 @@ from typing import AsyncIterator
 
 from pathlib import Path
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -26,8 +28,10 @@ from app.backend.api.briefs import router as briefs_router
 from app.backend.api.health import router as health_router
 from app.backend.api.health import status_router
 from app.backend.api.ingest import router as ingest_router
+from app.backend.api.metrics import router as metrics_router
 from app.backend.api.references import router as references_router
 from app.backend.api.session import router as session_router
+from app.backend.core import counters
 from app.backend.core.config import settings
 from app.backend.core.limits import BodyLimitMiddleware
 from app.backend.core.security import describe_auth
@@ -87,8 +91,14 @@ rồi khởi động lại server.</p>
 
 def _internal_error(request: Request, exc: Exception) -> JSONResponse:
     # Không trả stack trace/thông điệp lỗi cho client; log đủ để truy vết.
+    counters.incr("http_500")
     log.error("Unhandled %s on %s %s", type(exc).__name__, request.method, request.url.path, exc_info=exc)
     return JSONResponse({"detail": "Internal Server Error", "error_code": "INTERNAL_ERROR"}, status_code=500)
+
+
+async def _request_validation(request: Request, exc: RequestValidationError):
+    counters.incr("http_422_request_validation")
+    return await request_validation_exception_handler(request, exc)
 
 
 def create_app() -> FastAPI:
@@ -114,10 +124,12 @@ def create_app() -> FastAPI:
     # Ngoài cùng: giới hạn body (413) + header an toàn cho mọi response.
     app.add_middleware(BodyLimitMiddleware, max_body_bytes=lambda: settings.max_body_bytes)
     app.add_exception_handler(Exception, _internal_error)
+    app.add_exception_handler(RequestValidationError, _request_validation)
 
     # Mount API Routers
     app.include_router(health_router)
     app.include_router(status_router)
+    app.include_router(metrics_router)
     app.include_router(ingest_router)
     app.include_router(alerts_router)
     app.include_router(actions_router)

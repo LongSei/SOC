@@ -14,6 +14,8 @@ import time
 from collections import deque
 from typing import Any, Callable, Deque, Dict
 
+from app.backend.core import counters
+
 SECURITY_HEADERS = [
     (b"x-content-type-options", b"nosniff"),
     (b"x-frame-options", b"DENY"),
@@ -51,6 +53,7 @@ class BodyLimitMiddleware:
             return
 
         async def reject():
+            counters.incr("http_413_body_too_large")
             headers, payload = _json_response(413, {"detail": "Request body too large",
                                                     "error_code": "BODY_TOO_LARGE", "max_bytes": limit})
             await send_with_headers({"type": "http.response.start", "status": 413, "headers": headers})

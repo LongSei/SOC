@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 
 from app.backend.core.config import settings
 from app.backend.core.database import get_sqlite_path
@@ -92,3 +93,58 @@ def system_status() -> Dict[str, Any]:
                    "ingest_rate_per_s": settings.ingest_rate_per_s, "brief_queue_max": settings.brief_queue_max},
         "timestamp_ms": int(time.time() * 1000),
     }
+
+
+def _db_writable() -> bool:
+    from app.backend.core.database import get_connection
+
+    try:
+        conn = get_connection()
+        if conn.in_transaction:
+            return True  # connection của thread này đang ghi: DB dùng được
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("SELECT COUNT(*) FROM alerts").fetchone()
+        conn.rollback()
+        return True
+    except Exception:
+        return False
+
+
+def _ml_loadable() -> bool:
+    try:
+        from app.backend.services.ml_adapter import build_ml_adapter
+
+        build_ml_adapter()  # bundle được cache mỗi process
+        return True
+    except Exception:
+        return False
+
+
+def _workers_ok() -> bool:
+    if not settings.auto_dispatch_brief or settings.brief_worker in ("disabled", "mock") or not settings.brief_async:
+        return True  # không cần thread nền
+    from app.backend.services.brief_queue import get_brief_queue
+
+    return get_brief_queue().running
+
+
+def readiness_checks() -> Dict[str, bool]:
+    auth = describe_auth()
+    return {
+        "database_writable": _db_writable(),
+        "event_schema_loaded": bool(profile_status()["available"]),
+        "credentials_configured": auth["mode"] == "dev-open" or any(auth["credentials_per_role"].values()),
+        "ml_adapter_loaded": _ml_loadable(),
+        "brief_workers_running": _workers_ok(),
+    }
+
+
+@router.get("/ready")
+def readiness() -> JSONResponse:
+    """Readiness công khai cho probe/load balancer: chỉ boolean, 503 khi một kiểm tra fail.
+
+    Không có tên file, version hay số credential; chi tiết ở /api/v1/status (reader).
+    """
+    checks = readiness_checks()
+    ready = all(checks.values())
+    return JSONResponse({"ready": ready, "checks": checks}, status_code=200 if ready else 503)

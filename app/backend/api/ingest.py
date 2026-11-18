@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Union
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 
+from app.backend.core import counters
 from app.backend.core.config import settings
 from app.backend.core.limits import ingest_rate_limiter
 from app.backend.core.security import Principal, require_ingest
@@ -32,6 +33,12 @@ def get_ingest_service() -> IngestService:
 
 
 def _process(service: IngestService, event: EventInput) -> tuple[int, Dict[str, Any]]:
+    code, body = _process_one(service, event)
+    counters.incr(f"ingest_http_{code}")
+    return code, body
+
+
+def _process_one(service: IngestService, event: EventInput) -> tuple[int, Dict[str, Any]]:
     ids = {"run_id": event.run_id, "event_id": event.event_id}
     try:
         alert, action, outcome = service.process_event(event)
@@ -57,9 +64,11 @@ def ingest_events(
     """Ingest one or more network-flow events from dataset / simulator."""
     count = len(payload) if isinstance(payload, list) else 1
     if count > settings.max_batch_events > 0:
+        counters.incr("ingest_http_413")
         return JSONResponse({"detail": "Batch too large", "error_code": "BATCH_TOO_LARGE",
                              "max_events": settings.max_batch_events}, status_code=413)
     if not ingest_rate_limiter.allow(principal.user_id, count, settings.ingest_rate_per_s):
+        counters.incr("ingest_http_429", count)
         return JSONResponse({"detail": "Rate limit exceeded", "error_code": "RATE_LIMITED"},
                             status_code=status.HTTP_429_TOO_MANY_REQUESTS, headers={"Retry-After": "1"})
     if isinstance(payload, list):
