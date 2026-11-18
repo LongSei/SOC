@@ -9,6 +9,7 @@ from fastapi import APIRouter
 
 from app.backend.core.config import settings
 from app.backend.core.database import get_sqlite_path
+from app.backend.services.event_validation import profile_status
 from app.backend.services.policy_engine import POLICY_MODES
 
 
@@ -39,6 +40,7 @@ router = APIRouter(tags=["health"])
 
 @router.get("/health")
 def health_check() -> Dict[str, Any]:
+    validation = profile_status()
     return {
         "status": "healthy",
         "service": "soc-copilot-backend",
@@ -51,7 +53,9 @@ def health_check() -> Dict[str, Any]:
         "policy_mode": settings.policy_mode,
         "policy_version": settings.policy_version or POLICY_MODES.get(settings.policy_mode),
         "policy_validated": False,
-        "event_schema_validation": bool(settings.event_schema_path),
+        "event_validation": validation,
+        # Giữ cho UI cũ: true khi có profile JSON Schema (UI tắt nút gửi event giả).
+        "event_schema_validation": validation["profile"] == "json-schema",
         "brief_worker": _brief_worker_status(),
         "timestamp_ms": int(time.time() * 1000),
     }

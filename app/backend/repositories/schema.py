@@ -56,6 +56,10 @@ DDL_STATEMENTS = [
     """
     CREATE INDEX IF NOT EXISTS idx_alerts_run_event ON alerts (run_id, event_id);
     """,
+    # Một alert cho mỗi Event: retry/khôi phục đồng thời không tạo alert thứ hai.
+    """
+    CREATE UNIQUE INDEX IF NOT EXISTS ux_alerts_run_event ON alerts (run_id, event_id);
+    """,
     """
     CREATE INDEX IF NOT EXISTS idx_alerts_priority_score ON alerts (priority, score DESC, event_id ASC);
     """,

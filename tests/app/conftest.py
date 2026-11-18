@@ -5,6 +5,9 @@ from fastapi.testclient import TestClient
 
 # Force in-memory database for tests
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+# Event mock của tests/app chỉ có vài feature: chỉ kiểm cấu trúc (luôn bật). Test cần profile
+# JSON Schema của A tự bật qua override_settings(event_schema_path=...).
+os.environ["SOC_EVENT_SCHEMA_PATH"] = ""
 
 from app.backend.application import create_app
 from app.backend.core.database import init_db, reset_memory_db

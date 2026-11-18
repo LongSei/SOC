@@ -4,6 +4,8 @@
 - Batch: toàn bộ item phải qua Pydantic trước khi xử lý (422 nếu sai). Nếu mọi item thành công
   -> 201; nếu có item conflict/invalid -> 207 với kết quả từng item, item khác vẫn được giữ.
 - Trùng (run_id, event_id) cùng payload -> trả kết quả cũ; khác payload -> 409.
+- Event invalid (cấu trúc/profile schema) -> 422 INVALID_EVENT, không ghi state, không gọi ML.
+- Profile schema đã cấu hình mà không đọc được -> 503 EVENT_SCHEMA_UNAVAILABLE (fail closed).
 """
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ from fastapi.responses import JSONResponse
 from app.backend.core.security import require_ingest_key
 from app.backend.models.contracts import EventInput
 from app.backend.repositories.db import ConflictError, SOCRepository
-from app.backend.services.ingest_service import IngestService, InvalidEventError
+from app.backend.services.ingest_service import EventSchemaUnavailable, IngestService, InvalidEventError
 
 router = APIRouter(prefix="/api/v1", tags=["ingest"])
 
@@ -32,6 +34,9 @@ def _process(service: IngestService, event: EventInput) -> tuple[int, Dict[str, 
         return status.HTTP_409_CONFLICT, {**ids, "error_code": "EVENT_PAYLOAD_CONFLICT", "detail": str(exc)}
     except InvalidEventError as exc:
         return status.HTTP_422_UNPROCESSABLE_CONTENT, {**ids, "error_code": "INVALID_EVENT", "errors": exc.errors}
+    except EventSchemaUnavailable:
+        # Profile schema đã cấu hình nhưng không đọc được: không nhận Event mà không kiểm.
+        return status.HTTP_503_SERVICE_UNAVAILABLE, {**ids, "error_code": "EVENT_SCHEMA_UNAVAILABLE"}
     meta = {"outcome": outcome, "duplicate": action == "duplicate"}
     if alert is None:
         return status.HTTP_200_OK, {**ids, **meta}

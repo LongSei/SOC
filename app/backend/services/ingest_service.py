@@ -4,19 +4,17 @@ Executes the primary pipeline:
 Event Ingestion -> Validation -> ML Scoring -> Policy Priority -> Alert Persistence -> Brief Dispatch -> Audit Logging.
 
 Invariants:
-- Invalid Event bị từ chối trước inference (Pydantic + JSON Schema A tùy chọn).
+- Invalid Event bị từ chối trước khi ghi state/inference (Pydantic + kiểm cấu trúc luôn bật +
+  profile JSON Schema của A, xem event_validation).
 - ML lỗi/không tải được/output sai contract -> Unscored alert, không bao giờ Normal.
 - Alert được lưu trước BriefJob; lỗi brief không xóa alert.
 - (run_id, event_id) idempotent theo fingerprint toàn Event.
 """
 from __future__ import annotations
 
-import json
 import logging
 import uuid
-from functools import lru_cache
-from pathlib import Path
-from typing import Any, List, Optional, Tuple
+from typing import Any, Optional, Tuple
 
 from app.backend.core.config import settings
 from app.backend.models.contracts import (
@@ -30,6 +28,11 @@ from app.backend.models.contracts import (
 from app.backend.repositories.db import ConflictError, SOCRepository  # noqa: F401 (re-export)
 from app.backend.services.brief_dispatcher import BriefDispatcher
 from app.backend.services.brief_worker import get_brief_runner
+from app.backend.services.event_validation import (  # noqa: F401 (re-export)
+    EventSchemaUnavailable,
+    InvalidEventError,
+    validate_event_payload,
+)
 from app.backend.services.ml_adapter import build_ml_adapter
 from app.backend.services.policy_engine import NOT_FLAGGED, PolicyEngine
 
@@ -38,21 +41,6 @@ log = logging.getLogger("soc-ingest-service")
 OUTCOME_ALERT = "Alert"
 OUTCOME_UNSCORED = "Unscored"
 ML_ADAPTER_ERROR = "ERR_ML_ADAPTER"
-
-
-class InvalidEventError(Exception):
-    """Event không đạt JSON Schema của producer A; bị từ chối trước inference."""
-
-    def __init__(self, errors: List[dict]):
-        super().__init__("INVALID_EVENT")
-        self.errors = errors
-
-
-@lru_cache(maxsize=4)
-def _load_schema_validator(path: str):
-    from jsonschema import Draft202012Validator
-
-    return Draft202012Validator(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 class IngestService:
@@ -70,14 +58,7 @@ class IngestService:
 
     # ------------------------------------------------------------------
     def validate_event(self, event: EventInput) -> None:
-        if not settings.event_schema_path:
-            return
-        validator = _load_schema_validator(settings.event_schema_path)
-        errors = sorted(validator.iter_errors(event.model_dump()), key=lambda e: str(list(e.absolute_path)))
-        if errors:
-            raise InvalidEventError(
-                [{"path": [str(p) for p in e.absolute_path], "rule": e.validator} for e in errors[:8]]
-            )
+        validate_event_payload(event.model_dump())
 
     def _score(self, event: EventInput) -> PredictionResult:
         """Gọi adapter B/mock; mọi lỗi đổi thành Prediction error (-> Unscored)."""
@@ -118,23 +99,30 @@ class IngestService:
 
         # 1. Idempotency Check & Event Storage
         is_new, _status = self.repo.save_event(event)
+        prior: Optional[PredictionResult] = None
         if not is_new:
             existing_alert = self.repo.get_alert_by_event(event.run_id, event.event_id)
             if existing_alert:
                 outcome = OUTCOME_UNSCORED if existing_alert.priority == PriorityLevel.UNSCORED else OUTCOME_ALERT
                 return existing_alert, "duplicate", outcome
             prior = self.repo.get_prediction(event.run_id, event.event_id)
-            if prior and prior.status == "success" and self.policy_engine.evaluate(prior) is None:
+            if prior and self.policy_engine.evaluate(prior) is None:
                 return None, "duplicate", NOT_FLAGGED
-            # Lượt trước dừng giữa chừng (không có prediction/alert): xử lý lại để phục hồi.
+            # Lượt trước dừng giữa chừng (có Event, chưa có alert): xử lý tiếp để phục hồi,
+            # dùng lại prediction đã lưu nếu có (không gọi ML lần hai cho cùng Event).
 
-        # 2. ML Prediction (Component B Interface)
-        pred = self._score(event)
-        self.repo.save_prediction(pred)
+        # 2. ML Prediction (Component B Interface). Lần ghi prediction đầu tiên thắng: request
+        # đồng thời cùng key dùng chung một kết quả, không ghi đè kết quả đã quyết định alert.
+        if prior is not None:
+            pred, inserted = prior, False
+        else:
+            pred, inserted = self.repo.insert_prediction_once(self._score(event))
 
         # 3. Policy Evaluation (FR-03)
         priority = self.policy_engine.evaluate(pred)
         if priority is None:
+            if not inserted:
+                return None, "duplicate", NOT_FLAGGED
             self.repo.record_audit(
                 event_type="EVENT_NOT_FLAGGED",
                 entity_id=event.event_id,
@@ -148,12 +136,11 @@ class IngestService:
                     "policy_version": self.policy_engine.policy_version,
                 },
             )
-            return None, "created", NOT_FLAGGED
+            return None, "created" if inserted else "duplicate", NOT_FLAGGED
 
         # 4. Alert Persistence Before Brief (Core Invariant)
-        alert_id = f"alt-{uuid.uuid4().hex[:12]}"
-        alert = self.repo.save_alert(
-            alert_id=alert_id,
+        alert, created = self.repo.create_alert_once(
+            alert_id=f"alt-{uuid.uuid4().hex[:12]}",
             run_id=event.run_id,
             event_id=event.event_id,
             priority=priority,
@@ -163,6 +150,10 @@ class IngestService:
             brief_status=BriefStatus.NOT_REQUESTED,
         )
         outcome = OUTCOME_UNSCORED if priority == PriorityLevel.UNSCORED else OUTCOME_ALERT
+        if not created:
+            # Request khác cùng (run_id, event_id) đã tạo alert trước (UNIQUE): trả alert đó.
+            return alert, "duplicate", outcome
+        alert_id = alert.alert_id
 
         # 5. Brief Job Dispatch (Component D Interface). Unscored: không có kết luận ML để tóm tắt.
         job_id = None

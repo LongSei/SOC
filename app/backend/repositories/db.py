@@ -68,6 +68,9 @@ class SOCRepository:
         features_json = json.dumps(event.features, sort_keys=True)
 
         with db_transaction(self.db_path) as conn:
+            # Giữ write lock từ lúc đọc tới lúc ghi: hai request cùng key không cùng thấy "chưa có".
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
             row = conn.execute(
                 "SELECT features_json, replay_timestamp, schema_version FROM events WHERE run_id = ? AND event_id = ?",
                 (event.run_id, event.event_id),
@@ -121,12 +124,19 @@ class SOCRepository:
     # ====================================================
     # PREDICTIONS
     # ====================================================
-    def save_prediction(self, pred: PredictionResult) -> None:
+    def save_prediction(self, pred: PredictionResult) -> PredictionResult:
+        return self.insert_prediction_once(pred)[0]
+
+    def insert_prediction_once(self, pred: PredictionResult) -> Tuple[PredictionResult, bool]:
+        """Lưu Prediction một lần cho (run_id, event_id). Returns (bản đã lưu, inserted).
+
+        Lần ghi đầu thắng: retry/khôi phục đồng thời không ghi đè kết quả đã dùng để quyết định alert.
+        """
         now_ms = int(time.time() * 1000)
         with db_transaction(self.db_path) as conn:
-            conn.execute(
+            cur = conn.execute(
                 """
-                INSERT OR REPLACE INTO predictions 
+                INSERT OR IGNORE INTO predictions 
                 (run_id, event_id, status, binary_prediction, score, score_type, model_version, preprocessing_version, feature_schema_version, error_code, created_at_ms)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -144,6 +154,8 @@ class SOCRepository:
                     now_ms,
                 ),
             )
+            inserted = cur.rowcount == 1
+        return self.get_prediction(pred.run_id, pred.event_id) or pred, inserted
 
     def get_prediction(self, run_id: str, event_id: str) -> Optional[PredictionResult]:
         with db_transaction(self.db_path) as conn:
@@ -169,7 +181,11 @@ class SOCRepository:
     # ====================================================
     # ALERTS
     # ====================================================
-    def save_alert(
+    def save_alert(self, *args: Any, **kwargs: Any) -> AlertOutput:
+        """Tương thích ngược (prototype/runtime.py): trả alert của Event, không ghi đè alert cũ."""
+        return self.create_alert_once(*args, **kwargs)[0]
+
+    def create_alert_once(
         self,
         alert_id: str,
         run_id: str,
@@ -179,12 +195,17 @@ class SOCRepository:
         policy_version: str,
         case_status: CaseStatus = CaseStatus.OPEN,
         brief_status: BriefStatus = BriefStatus.NOT_REQUESTED,
-    ) -> AlertOutput:
+    ) -> Tuple[AlertOutput, bool]:
+        """Tạo alert duy nhất cho (run_id, event_id).
+
+        Returns (alert, created). Nếu request khác đã tạo alert cho cùng event (UNIQUE index),
+        trả alert đã có với created=False; không bao giờ ghi đè alert/case/brief status cũ.
+        """
         now_ms = int(time.time() * 1000)
         with db_transaction(self.db_path) as conn:
-            conn.execute(
+            cur = conn.execute(
                 """
-                INSERT OR REPLACE INTO alerts 
+                INSERT OR IGNORE INTO alerts 
                 (alert_id, run_id, event_id, priority, score, policy_version, case_status, brief_status, created_at_ms, updated_at_ms)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -201,7 +222,10 @@ class SOCRepository:
                     now_ms,
                 ),
             )
-        return self.get_alert(alert_id)  # type: ignore
+            created = cur.rowcount == 1
+        if created:
+            return self.get_alert(alert_id), True  # type: ignore[return-value]
+        return self.get_alert_by_event(run_id, event_id), False  # type: ignore[return-value]
 
     def get_alert(self, alert_id: str) -> Optional[AlertOutput]:
         with db_transaction(self.db_path) as conn:

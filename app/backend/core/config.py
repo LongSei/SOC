@@ -49,8 +49,12 @@ class Settings:
     # Policy: "mock-score-bands" (ngưỡng mock bên dưới) hoặc "binary-review"
     # (binary=0 -> Not flagged, binary=1 -> Review Required/Medium; High chưa bật).
     policy_mode: str = os.getenv("SOC_POLICY_MODE", "mock-score-bands").strip().lower()
-    # Tùy chọn: JSON Schema Event của A để validate trước inference (ví dụ fixture UNSW v2).
-    event_schema_path: str = os.getenv("SOC_EVENT_SCHEMA_PATH", "")
+    # JSON Schema Event của A, kiểm trước khi ghi state/inference. Mặc định: profile development
+    # UNSW v2 của A (chưa phải contract đã khóa, DEC02 open). Đặt rỗng chỉ còn kiểm cấu trúc
+    # (tests mock); file đã cấu hình mà không đọc được -> ingest bị từ chối 503 (fail closed).
+    event_schema_path: str = os.getenv(
+        "SOC_EVENT_SCHEMA_PATH", "data/fixtures/unsw-v2-development/runtime/event.schema.json"
+    )
 
     # Priority thresholds (FR-03) — CHỈ cho mode mock-score-bands.
     # Không phải ngưỡng validation: shared/policy.v1.yaml còn để unresolved.

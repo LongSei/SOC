@@ -7,7 +7,7 @@ def test_failsafe_ml_error_never_normal(client):
     ev = {
         "run_id": "run-fail",
         "event_id": "evt-fail-01",
-        "features": {"__simulate_ml_error__": True},
+        "features": {"__simulate_ml_error__": 1},
     }
     res = client.post("/api/v1/events", json=ev)
     assert res.status_code == status.HTTP_201_CREATED
@@ -39,7 +39,7 @@ def test_llm_outage_preserves_alert(client, sample_event):
     ev = {
         "run_id": "run-llm-fail",
         "event_id": "evt-llm-01",
-        "features": {"__simulate_llm_error__": True, "sttl": 255},
+        "features": {"__simulate_llm_error__": 1, "sttl": 255},
     }
     res = client.post("/api/v1/events", json=ev)
     assert res.status_code == status.HTTP_201_CREATED

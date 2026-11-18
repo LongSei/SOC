@@ -93,7 +93,7 @@ def test_top_level_label_rejected_not_silently_dropped(client, sample_event):
     assert client.get("/api/v1/alerts").json() == []
 
 
-@pytest.mark.parametrize("field,value", [("replay_timestamp", "2026-10-22T09:09:09Z"), ("schema_version", "2.0.0")])
+@pytest.mark.parametrize("field,value", [("replay_timestamp", "2026-10-22T09:09:09Z"), ("schema_version", "1.1.0")])
 def test_same_id_different_non_feature_payload_conflicts(client, sample_event, field, value):
     assert client.post("/api/v1/events", json=sample_event).status_code == 201
     changed = copy.deepcopy(sample_event)
