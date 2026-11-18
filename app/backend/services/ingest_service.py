@@ -13,6 +13,7 @@ Invariants:
 from __future__ import annotations
 
 import logging
+import time
 import uuid
 from typing import Any, Optional, Tuple
 
@@ -27,7 +28,7 @@ from app.backend.models.contracts import (
 )
 from app.backend.repositories.db import ConflictError, SOCRepository  # noqa: F401 (re-export)
 from app.backend.services.brief_dispatcher import BriefDispatcher
-from app.backend.services.brief_worker import get_brief_runner
+from app.backend.services.brief_queue import get_brief_queue
 from app.backend.services.event_validation import (  # noqa: F401 (re-export)
     EventSchemaUnavailable,
     InvalidEventError,
@@ -138,9 +139,22 @@ class IngestService:
             )
             return None, "created" if inserted else "duplicate", NOT_FLAGGED
 
-        # 4. Alert Persistence Before Brief (Core Invariant)
+        # 4. Alert Persistence Before Brief (Core Invariant). Alert có kết luận ML được ghi
+        # CÙNG transaction với BriefJob (outbox); Unscored không có kết luận để tóm tắt.
+        outcome = OUTCOME_UNSCORED if priority == PriorityLevel.UNSCORED else OUTCOME_ALERT
+        alert_id = f"alt-{uuid.uuid4().hex[:12]}"
+        dispatch = settings.auto_dispatch_brief and settings.brief_worker != "disabled"
+        job = None
+        if dispatch and outcome == OUTCOME_ALERT:
+            now_ms = int(time.time() * 1000)
+            provisional = AlertOutput(
+                alert_id=alert_id, run_id=event.run_id, event_id=event.event_id, priority=priority,
+                score=pred.score, policy_version=self.policy_engine.policy_version,
+                brief_status=BriefStatus.PENDING, created_at_ms=now_ms, updated_at_ms=now_ms,
+            )
+            job = self.brief_dispatcher.create_job(provisional, event, pred)
         alert, created = self.repo.create_alert_once(
-            alert_id=f"alt-{uuid.uuid4().hex[:12]}",
+            alert_id=alert_id,
             run_id=event.run_id,
             event_id=event.event_id,
             priority=priority,
@@ -148,33 +162,31 @@ class IngestService:
             policy_version=self.policy_engine.policy_version,
             case_status=CaseStatus.OPEN,
             brief_status=BriefStatus.NOT_REQUESTED,
+            job=job,
         )
-        outcome = OUTCOME_UNSCORED if priority == PriorityLevel.UNSCORED else OUTCOME_ALERT
         if not created:
             # Request khác cùng (run_id, event_id) đã tạo alert trước (UNIQUE): trả alert đó.
             return alert, "duplicate", outcome
-        alert_id = alert.alert_id
 
-        # 5. Brief Job Dispatch (Component D Interface). Unscored: không có kết luận ML để tóm tắt.
-        job_id = None
-        dispatch = settings.auto_dispatch_brief and settings.brief_worker != "disabled"
-        if dispatch and outcome == OUTCOME_ALERT:
+        # 5. Brief (Component D Interface): alert đã commit và đọc được trước bước này.
+        job_id = job.job_id if job else None
+        if job is not None:
             try:
-                job = self.brief_dispatcher.create_job(alert, event, pred)
-                self.repo.save_brief_job(job)  # alert -> pending
-                job_id = job.job_id
-
                 if settings.brief_worker == "mock":
-                    self.repo.save_brief_result(self.brief_dispatcher.execute_mock_worker(job))
+                    # Mock v0.1 chạy ngay trong request qua hook execute_mock_worker/save_brief_result
+                    # (llm/demo.py của D thay hook này), vẫn đi qua lease/attempt của hàng đợi.
+                    claimed = self.repo.claim_brief_job(job.job_id)
+                    if claimed is not None:
+                        _, attempt = claimed
+                        result = self.brief_dispatcher.execute_mock_worker(job)
+                        self.repo.complete_brief_job(job.job_id, attempt, result)
+                elif settings.brief_async:
+                    get_brief_queue().notify()  # worker nền nhận job; alert giữ pending
                 else:
-                    runner = get_brief_runner()
-                    if settings.brief_async:
-                        runner.submit(job, self.repo.db_path)  # kết quả ghi sau; alert giữ pending
-                    else:
-                        runner.run_and_store(job, self.repo.db_path)
+                    get_brief_queue().process_one(job.job_id)
             except Exception as e:
                 log.error("Brief generation failed for alert %s: %s", alert_id, type(e).__name__)
-                self.repo.update_alert_brief_status(alert_id, BriefStatus.FAILED)
+                self.repo.fail_brief_job(job.job_id, "ERR_WORKER_EXCEPTION")
             alert = self.repo.get_alert(alert_id) or alert
 
         # 6. Audit Logging (FR-08) — đủ ID để truy vết.

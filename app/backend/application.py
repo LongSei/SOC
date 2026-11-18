@@ -31,6 +31,7 @@ from app.backend.core.config import settings
 from app.backend.core.security import describe_auth
 from app.backend.core.database import init_db
 from app.backend.repositories.db import SOCRepository
+from app.backend.services.brief_queue import get_brief_queue
 from app.backend.services.brief_worker import BRIEF_WORKER_MODES, get_brief_runner
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -48,13 +49,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     init_db()
     if settings.brief_worker not in BRIEF_WORKER_MODES:
         raise ValueError(f"SOC_BRIEF_WORKER không hợp lệ: {settings.brief_worker!r}")
-    if settings.brief_worker in ("stub", "gemini"):
-        interrupted = SOCRepository().fail_pending_briefs()
-        if interrupted:
-            log.warning("%d brief đang pending từ lần chạy trước được đánh failed (không tự gọi lại LLM).", interrupted)
-        get_brief_runner()  # nạp corpus/generator một lần khi khởi động
-        log.info("Brief worker: %s", get_brief_runner().describe())
+    queue = None
+    if settings.auto_dispatch_brief and settings.brief_worker != "disabled":
+        requeued = SOCRepository().requeue_orphaned_leases()
+        if requeued:
+            log.warning("%d brief job đang lease từ process trước được xếp lại (giới hạn attempts).", requeued)
+        if settings.brief_worker in ("stub", "gemini"):
+            get_brief_runner()  # nạp corpus/generator một lần khi khởi động
+            log.info("Brief worker: %s", get_brief_runner().describe())
+        queue = get_brief_queue()
+        if settings.brief_worker != "mock" and settings.brief_async:
+            queue.start(settings.brief_workers)
+        else:
+            # mock/đồng bộ: không có thread nền; xử lý nốt job đã commit trước restart.
+            recovered = queue.drain()
+            if recovered:
+                log.warning("%d brief job tồn từ lần chạy trước đã được xử lý lại.", recovered)
     yield
+    if queue is not None:
+        queue.stop()
     log.info("Shutting down SOC Copilot Application.")
 
 

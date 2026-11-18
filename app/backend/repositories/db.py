@@ -12,6 +12,7 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.backend.core.config import settings
 from app.backend.core.database import db_transaction
 from app.backend.models.contracts import (
     ActionType,
@@ -39,6 +40,15 @@ class UnknownJobError(Exception):
 class BriefResultRejected(Exception):
     """Raised when a BriefResult is structurally inconsistent (wrong version/status)."""
     pass
+
+
+class InvalidTransition(Exception):
+    """Action không hợp lệ với case_status hiện tại (409)."""
+
+    def __init__(self, current, action):
+        super().__init__(f"INVALID_TRANSITION:{current.value}->{action.value}")
+        self.current = current
+        self.action = action
 
 
 SUPPORTED_BRIEF_SCHEMA_VERSIONS = {"1.0.0"}
@@ -195,14 +205,21 @@ class SOCRepository:
         policy_version: str,
         case_status: CaseStatus = CaseStatus.OPEN,
         brief_status: BriefStatus = BriefStatus.NOT_REQUESTED,
+        job: Optional[BriefJob] = None,
     ) -> Tuple[AlertOutput, bool]:
-        """Tạo alert duy nhất cho (run_id, event_id).
+        """Tạo alert duy nhất cho (run_id, event_id), kèm BriefJob trong CÙNG transaction.
 
         Returns (alert, created). Nếu request khác đã tạo alert cho cùng event (UNIQUE index),
         trả alert đã có với created=False; không bao giờ ghi đè alert/case/brief status cũ.
+        Có ``job``: alert (brief_status=pending) và job (queued) cùng commit (outbox), nên crash
+        không để lại alert chờ brief mà không có job, hay job không có alert.
         """
         now_ms = int(time.time() * 1000)
+        if job is not None:
+            brief_status = BriefStatus.PENDING
         with db_transaction(self.db_path) as conn:
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
             cur = conn.execute(
                 """
                 INSERT OR IGNORE INTO alerts 
@@ -223,6 +240,8 @@ class SOCRepository:
                 ),
             )
             created = cur.rowcount == 1
+            if created and job is not None:
+                self._insert_job(conn, job, now_ms)
         if created:
             return self.get_alert(alert_id), True  # type: ignore[return-value]
         return self.get_alert_by_event(run_id, event_id), False  # type: ignore[return-value]
@@ -366,31 +385,148 @@ class SOCRepository:
     # ====================================================
     # BRIEF JOBS & RESULTS (Component D Integration)
     # ====================================================
+    def _insert_job(self, conn, job: BriefJob, now_ms: int) -> None:
+        deadline_ms = now_ms + int(settings.brief_deadline_s * 1000)
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO brief_jobs
+            (job_id, alert_id, run_id, event_id, allowed_evidence_json, prediction_json, priority,
+             created_at_ms, status, attempts, max_attempts, available_at_ms, deadline_ms, updated_at_ms)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', 0, ?, ?, ?, ?)
+            """,
+            (
+                job.job_id, job.alert_id, job.run_id, job.event_id,
+                json.dumps(job.allowed_evidence), json.dumps(job.prediction), job.priority,
+                now_ms, max(1, settings.brief_max_attempts), now_ms, deadline_ms, now_ms,
+            ),
+        )
+        conn.execute(
+            "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE alert_id = ? AND brief_status = ?",
+            (BriefStatus.PENDING.value, now_ms, job.alert_id, BriefStatus.NOT_REQUESTED.value),
+        )
+
     def save_brief_job(self, job: BriefJob) -> None:
+        """Đưa job vào hàng đợi (queued) và đặt alert pending. Không ghi đè job đã có."""
         now_ms = int(time.time() * 1000)
         with db_transaction(self.db_path) as conn:
+            self._insert_job(conn, job, now_ms)
+
+    @staticmethod
+    def _job_from_row(row) -> BriefJob:
+        return BriefJob(
+            job_id=row["job_id"], run_id=row["run_id"], event_id=row["event_id"], alert_id=row["alert_id"],
+            allowed_evidence=json.loads(row["allowed_evidence_json"]),
+            prediction=json.loads(row["prediction_json"]), priority=row["priority"],
+        )
+
+    def _terminate_job(self, conn, row, status: str, error: str, now_ms: int) -> None:
+        conn.execute(
+            "UPDATE brief_jobs SET status = ?, last_error = ?, lease_until_ms = NULL, updated_at_ms = ? "
+            "WHERE job_id = ?",
+            (status, error, now_ms, row["job_id"]),
+        )
+        conn.execute(
+            "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE alert_id = ? AND brief_status = ?",
+            (BriefStatus.FAILED.value, now_ms, row["alert_id"], BriefStatus.PENDING.value),
+        )
+
+    def claim_brief_job(self, job_id: Optional[str] = None) -> Optional[Tuple[BriefJob, int]]:
+        """Nhận lease một job (queued, hoặc leased đã hết hạn lease). Returns (job, attempt).
+
+        Job quá deadline -> expired; hết attempts -> failed; cả hai đặt alert brief failed và
+        KHÔNG đụng alert/priority/score/case. Mỗi lần nhận lease tăng attempts (giới hạn retry).
+        """
+        lease_ms = int(settings.brief_lease_s * 1000)
+        while True:
+            now_ms = int(time.time() * 1000)
+            with db_transaction(self.db_path) as conn:
+                if not conn.in_transaction:
+                    conn.execute("BEGIN IMMEDIATE")
+                query = (
+                    "SELECT * FROM brief_jobs WHERE ((status = 'queued' AND available_at_ms <= ?) "
+                    "OR (status = 'leased' AND lease_until_ms < ?))"
+                )
+                params: List[Any] = [now_ms, now_ms]
+                if job_id is not None:
+                    query += " AND job_id = ?"
+                    params.append(job_id)
+                row = conn.execute(query + " ORDER BY created_at_ms, job_id LIMIT 1", params).fetchone()
+                if row is None:
+                    return None
+                if row["deadline_ms"] is not None and now_ms > row["deadline_ms"]:
+                    self._terminate_job(conn, row, "expired", "ERR_BRIEF_DEADLINE", now_ms)
+                    continue
+                if row["attempts"] >= row["max_attempts"]:
+                    self._terminate_job(conn, row, "failed", row["last_error"] or "ERR_BRIEF_ATTEMPTS", now_ms)
+                    continue
+                attempt = row["attempts"] + 1
+                conn.execute(
+                    "UPDATE brief_jobs SET status = 'leased', attempts = ?, lease_until_ms = ?, updated_at_ms = ? "
+                    "WHERE job_id = ?",
+                    (attempt, now_ms + lease_ms, now_ms, row["job_id"]),
+                )
+                return self._job_from_row(row), attempt
+
+    def _lease_is_current(self, conn, job_id: str, attempt: int) -> bool:
+        row = conn.execute("SELECT status, attempts FROM brief_jobs WHERE job_id = ?", (job_id,)).fetchone()
+        return bool(row) and row["status"] == "leased" and row["attempts"] == attempt
+
+    def complete_brief_job(self, job_id: str, attempt: int, result: Any) -> str:
+        """Ghi kết quả của lần xử lý ``attempt``. Returns "stored" hoặc "stale".
+
+        Lease đã bị nhận lại (attempt mới hơn) hoặc job đã kết thúc -> "stale", không ghi:
+        kết quả cũ không đè kết quả mới. Đi qua ``save_brief_result`` để hook của D vẫn chạy.
+        """
+        with db_transaction(self.db_path) as conn:
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
+            if not self._lease_is_current(conn, job_id, attempt):
+                return "stale"
+            self.save_brief_result(result)
+            return "stored"
+
+    def retry_or_fail_brief_job(self, job_id: str, attempt: int, error: str) -> str:
+        """Lỗi tạm thời khi xử lý/ghi: trả job về queued có backoff, hoặc failed nếu hết attempts."""
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM brief_jobs WHERE job_id = ?", (job_id,)).fetchone()
+            if row is None or row["status"] != "leased" or row["attempts"] != attempt:
+                return "stale"
+            if row["attempts"] >= row["max_attempts"]:
+                self._terminate_job(conn, row, "failed", error, now_ms)
+                return "failed"
             conn.execute(
-                """
-                INSERT OR REPLACE INTO brief_jobs
-                (job_id, alert_id, run_id, event_id, allowed_evidence_json, prediction_json, priority, created_at_ms)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    job.job_id,
-                    job.alert_id,
-                    job.run_id,
-                    job.event_id,
-                    json.dumps(job.allowed_evidence),
-                    json.dumps(job.prediction),
-                    job.priority,
-                    now_ms,
-                ),
+                "UPDATE brief_jobs SET status = 'queued', lease_until_ms = NULL, available_at_ms = ?, "
+                "last_error = ?, updated_at_ms = ? WHERE job_id = ?",
+                (now_ms + int(settings.brief_retry_backoff_s * 1000), error, now_ms, job_id),
             )
-            # Update brief_status to pending
-            conn.execute(
-                "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE alert_id = ?",
-                (BriefStatus.PENDING.value, now_ms, job.alert_id),
+            return "requeued"
+
+    def fail_brief_job(self, job_id: str, error: str) -> None:
+        """Kết thúc job (failed) và đặt alert brief failed; không đụng alert/case/score."""
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute("SELECT * FROM brief_jobs WHERE job_id = ?", (job_id,)).fetchone()
+            if row is not None and row["status"] not in ("done", "failed", "expired"):
+                self._terminate_job(conn, row, "failed", error, now_ms)
+
+    def requeue_orphaned_leases(self) -> int:
+        """Khởi động lại process: lease của process cũ không còn worker -> queued (attempts giữ nguyên)."""
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            res = conn.execute(
+                "UPDATE brief_jobs SET status = 'queued', lease_until_ms = NULL, updated_at_ms = ? "
+                "WHERE status = 'leased'",
+                (now_ms,),
             )
+            return res.rowcount
+
+    def queue_stats(self) -> Dict[str, int]:
+        with db_transaction(self.db_path) as conn:
+            rows = conn.execute("SELECT status, COUNT(*) AS n FROM brief_jobs GROUP BY status").fetchall()
+            return {row["status"]: row["n"] for row in rows}
 
     def save_brief_result(self, res: BriefResultInput) -> None:
         now_ms = int(time.time() * 1000)
@@ -425,6 +561,10 @@ class SOCRepository:
                 "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE alert_id = ?",
                 (new_status.value, now_ms, res.alert_id),
             )
+            conn.execute(
+                "UPDATE brief_jobs SET status = 'done', lease_until_ms = NULL, updated_at_ms = ? WHERE job_id = ?",
+                (now_ms, res.job_id),
+            )
 
     def get_brief_job(self, job_id: str) -> Optional[Dict[str, Any]]:
         with db_transaction(self.db_path) as conn:
@@ -455,6 +595,9 @@ class SOCRepository:
                 raise UnknownJobError("UNKNOWN_JOB")
             if any(job[name] != getattr(res, name) for name in ("run_id", "event_id", "alert_id")):
                 raise ConflictError("JOB_BINDING_MISMATCH")
+            if job["status"] in ("failed", "expired"):
+                # Job đã kết thúc (hết hạn/hết attempts): kết quả muộn không đổi state.
+                raise ConflictError("JOB_NOT_ACTIVE")
 
             prior = conn.execute("SELECT * FROM brief_results WHERE job_id = ?", (res.job_id,)).fetchone()
             if prior:
@@ -501,6 +644,53 @@ class SOCRepository:
     # ====================================================
     # ANALYST ACTIONS & AUDIT LOGS (FR-06, FR-08, FR-10)
     # ====================================================
+    def apply_action(
+        self,
+        alert_id: str,
+        action_type: ActionType,
+        new_status: CaseStatus,
+        allowed_from: Tuple[CaseStatus, ...],
+        user_id: str,
+        reason: Optional[str] = None,
+    ) -> AlertOutput:
+        """Đổi case_status + ghi analyst_actions + audit trong MỘT transaction.
+
+        Kiểm transition theo trạng thái hiện tại dưới write lock: hai action đồng thời hoặc
+        double click không thể cùng đi từ một trạng thái; crash giữa chừng không để lại quyết
+        định thiếu audit. Raises KeyError (không có alert) hoặc InvalidTransition.
+        """
+        now_ms = int(time.time() * 1000)
+        action_id = f"act-{uuid.uuid4().hex[:12]}"
+        with db_transaction(self.db_path) as conn:
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT case_status FROM alerts WHERE alert_id = ?", (alert_id,)).fetchone()
+            if row is None:
+                raise KeyError(alert_id)
+            current = CaseStatus(row["case_status"])
+            if current not in allowed_from:
+                raise InvalidTransition(current, action_type)
+            conn.execute(
+                "UPDATE alerts SET case_status = ?, updated_at_ms = ? WHERE alert_id = ? AND case_status = ?",
+                (new_status.value, now_ms, alert_id, current.value),
+            )
+            conn.execute(
+                "INSERT INTO analyst_actions (action_id, alert_id, action_type, reason, user_id, created_at_ms) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (action_id, alert_id, action_type.value, reason or "", user_id, now_ms),
+            )
+            conn.execute(
+                "INSERT INTO audit_logs (log_id, event_type, entity_id, user_id, details_json, created_at_ms) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    f"aud-{uuid.uuid4().hex[:12]}", "ANALYST_ACTION", alert_id, user_id,
+                    json.dumps({"action_id": action_id, "action_type": action_type.value, "reason": reason,
+                                "from_status": current.value, "to_status": new_status.value}),
+                    now_ms,
+                ),
+            )
+        return self.get_alert(alert_id)  # type: ignore[return-value]
+
     def record_action(
         self,
         alert_id: str,

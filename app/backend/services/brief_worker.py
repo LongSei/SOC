@@ -11,20 +11,19 @@ Chế độ (``SOC_BRIEF_WORKER``):
 
 Bất biến: C là writer duy nhất của state. D chỉ trả BriefResult; mọi lỗi worker được đổi
 thành BriefResult failure, alert không bao giờ bị xóa hay đổi priority/score.
-Mặc định chạy nền (``SOC_BRIEF_ASYNC``) để request ingest không chờ LLM: simulator A dùng
-timeout ngắn và retry, chặn request có thể gây retry chồng lên event đang xử lý dở.
+Job được xếp trong hàng đợi bền SQLite (``brief_queue``); mặc định worker nền xử lý
+(``SOC_BRIEF_ASYNC``) để request ingest không chờ LLM.
 """
 from __future__ import annotations
 
 import json
 import logging
 import threading
-from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, Optional
 
 from app.backend.core.config import settings
-from app.backend.models.contracts import BriefJob, BriefResultInput, BriefStatus
+from app.backend.models.contracts import BriefJob, BriefResultInput, BriefStatus  # noqa: F401 (re-export)
 
 log = logging.getLogger("soc-brief-worker")
 
@@ -83,7 +82,6 @@ class BriefRunner:
                 log.error("Gemini worker chưa cấu hình (%s); brief sẽ failure ERR_LLM_CONFIG", type(exc).__name__)
         self.generator_version = getattr(generator, "model_version", "unconfigured")
         self.worker = BriefWorker(self.retriever, generator) if generator is not None else None
-        self._executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="brief-worker")
 
     def describe(self) -> Dict[str, Any]:
         return {
@@ -121,20 +119,6 @@ class BriefRunner:
             return self._failure(job, "ERR_WORKER_ID_MISMATCH")
         return result
 
-    def run_and_store(self, job: BriefJob, db_path: Optional[str]) -> BriefResultInput:
-        from app.backend.repositories.db import SOCRepository
-
-        repo = SOCRepository(db_path)
-        result = self.run(job)
-        try:
-            repo.save_brief_result(result)
-        except Exception as exc:
-            log.error("Không lưu được BriefResult job %s: %s", job.job_id, type(exc).__name__)
-            repo.update_alert_brief_status(job.alert_id, BriefStatus.FAILED)
-        return result
-
-    def submit(self, job: BriefJob, db_path: Optional[str]) -> Future:
-        return self._executor.submit(self.run_and_store, job, db_path)
 
 
 _runner: Optional[BriefRunner] = None

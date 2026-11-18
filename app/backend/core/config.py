@@ -77,6 +77,13 @@ class Settings:
     brief_worker: str = os.getenv("SOC_BRIEF_WORKER", "mock").strip().lower()
     # Chạy worker stub/gemini nền để request ingest không chờ LLM; tắt (false) chỉ cho tests.
     brief_async: bool = os.getenv("SOC_BRIEF_ASYNC", "true").lower() in ("1", "true", "yes")
+    # Hàng đợi brief bền trong SQLite (issue #32). Giá trị development; DEC05
+    # (timeout/retry/API budget) còn open nên CHƯA phải cấu hình đã khóa.
+    brief_workers: int = int(os.getenv("SOC_BRIEF_WORKERS", "2"))
+    brief_max_attempts: int = int(os.getenv("SOC_BRIEF_MAX_ATTEMPTS", "2"))
+    brief_lease_s: float = float(os.getenv("SOC_BRIEF_LEASE_S", "120"))
+    brief_deadline_s: float = float(os.getenv("SOC_BRIEF_DEADLINE_S", "900"))
+    brief_retry_backoff_s: float = float(os.getenv("SOC_BRIEF_RETRY_BACKOFF_S", "5"))
 
 
 settings = Settings()

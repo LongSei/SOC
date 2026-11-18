@@ -20,6 +20,9 @@ def worker_mode(override_settings):
         reset_brief_runner()
 
     yield apply
+    from app.backend.services.brief_queue import reset_brief_queue
+
+    reset_brief_queue()  # dừng thread worker trước khi đổi mode/xóa DB
     reset_brief_runner()
 
 
@@ -100,23 +103,31 @@ def test_async_worker_stores_result_after_response(client, sample_event, worker_
     import threading
 
     worker_mode("stub")
-    override_settings(brief_async=True)
+    override_settings(brief_async=True, brief_workers=1)
     runner = get_brief_runner()
-    release, futures = threading.Event(), []
-    original_run, original_submit = runner.run, runner.submit
+    release = threading.Event()
+    original_run = runner.run
 
     def gated_run(job):  # worker chỉ chạy sau khi request đã trả -> pending là xác định
         assert release.wait(10)
         return original_run(job)
 
     monkeypatch.setattr(runner, "run", gated_run)
-    monkeypatch.setattr(runner, "submit", lambda job, db: futures.append(original_submit(job, db)) or futures[-1])
+    from app.backend.services.brief_queue import get_brief_queue
+
+    get_brief_queue().start(1)  # client fixture đã chạy lifespan trước khi đổi mode
     alert = client.post("/api/v1/events", json=sample_event).json()
     assert alert["brief_status"] == "pending"
     assert client.get(f"/api/v1/alerts/{alert['alert_id']}").json()["brief_status"] == "pending"
     release.set()
-    futures[0].result(timeout=30)
-    assert client.get(f"/api/v1/alerts/{alert['alert_id']}").json()["brief_status"] == "ready"
+    import time
+
+    deadline = time.time() + 20
+    status = "pending"
+    while time.time() < deadline and status == "pending":
+        time.sleep(0.05)
+        status = client.get(f"/api/v1/alerts/{alert['alert_id']}").json()["brief_status"]
+    assert status == "ready"
 
 
 def test_pending_briefs_fail_on_restart(client, sample_event, worker_mode):

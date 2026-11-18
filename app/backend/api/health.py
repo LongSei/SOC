@@ -28,13 +28,26 @@ def _brief_worker_status() -> Dict[str, Any]:
     if not settings.auto_dispatch_brief or settings.brief_worker == "disabled":
         return {"mode": "disabled", "llm_real": False}
     if settings.brief_worker == "mock":
-        return {"mode": "mock", "generator": "mock-llm-v1", "llm_real": False}
+        return {"mode": "mock", "generator": "mock-llm-v1", "llm_real": False, "queue": _queue_status()}
     try:
         from app.backend.services.brief_worker import get_brief_runner
 
-        return {**get_brief_runner().describe(), "async": settings.brief_async}
+        return {**get_brief_runner().describe(), "async": settings.brief_async, "queue": _queue_status()}
     except Exception as exc:
         return {"mode": settings.brief_worker, "llm_real": False, "config_error": type(exc).__name__}
+
+def _queue_status() -> Dict[str, Any]:
+    from app.backend.repositories.db import SOCRepository
+    from app.backend.services.brief_queue import get_brief_queue
+
+    try:
+        jobs = SOCRepository().queue_stats()
+    except Exception as exc:
+        return {"error": type(exc).__name__}
+    return {"jobs": jobs, "worker_threads_running": get_brief_queue().running,
+            "max_attempts": settings.brief_max_attempts, "lease_s": settings.brief_lease_s,
+            "deadline_s": settings.brief_deadline_s}
+
 
 router = APIRouter(tags=["health"])
 

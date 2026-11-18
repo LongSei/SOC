@@ -1,16 +1,33 @@
-"""Analyst Action Service for SOC Copilot (Human Oversight - FR-06).
+"""Analyst Action Service for SOC Copilot (Human Oversight - FR-06, issue #32).
 
-Handles analyst triage decisions:
-- Acknowledge, Escalate, False Positive, Close Case, Request Evidence.
-- Enforces 100% audit logging.
-- Prohibits automated network remediation.
+- Acknowledge, Request Evidence, Escalate, False Positive, Close.
+- Transition kiểm theo case_status hiện tại; state + action ledger + audit trong một transaction.
+- user_id lấy từ credential phía server (API truyền vào), không từ body client.
+- Không có remediation mạng tự động.
+
+Bảng transition là đề xuất development của C (chưa qua contract review): ``closed`` là trạng
+thái cuối; không lặp lại cùng trạng thái (double click -> 409, không thêm audit).
 """
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, Optional, Tuple
 
 from app.backend.models.contracts import ActionType, AlertOutput, CaseStatus
-from app.backend.repositories.db import SOCRepository
+from app.backend.repositories.db import InvalidTransition, SOCRepository  # noqa: F401 (re-export)
+
+OPEN, ACK, INV, ESC, FP, CLOSED = (
+    CaseStatus.OPEN, CaseStatus.ACKNOWLEDGED, CaseStatus.INVESTIGATING,
+    CaseStatus.ESCALATED, CaseStatus.FALSE_POSITIVE, CaseStatus.CLOSED,
+)
+
+# action -> (trạng thái mới, các trạng thái được phép đi từ đó)
+TRANSITIONS: Dict[ActionType, Tuple[CaseStatus, Tuple[CaseStatus, ...]]] = {
+    ActionType.ACKNOWLEDGE: (ACK, (OPEN,)),
+    ActionType.REQUEST_EVIDENCE: (INV, (OPEN, ACK, ESC)),
+    ActionType.ESCALATE: (ESC, (OPEN, ACK, INV)),
+    ActionType.FALSE_POSITIVE: (FP, (OPEN, ACK, INV, ESC)),
+    ActionType.CLOSE: (CLOSED, (OPEN, ACK, INV, ESC, FP)),
+}
 
 
 class ActionService:
@@ -21,32 +38,12 @@ class ActionService:
         self,
         alert_id: str,
         action: ActionType,
-        user_id: str = "analyst-default",
+        user_id: str,
         reason: Optional[str] = None,
     ) -> Optional[AlertOutput]:
-        alert = self.repo.get_alert(alert_id)
-        if not alert:
+        """Returns alert sau action, None nếu không có alert. Raises InvalidTransition."""
+        new_status, allowed_from = TRANSITIONS[action]
+        try:
+            return self.repo.apply_action(alert_id, action, new_status, allowed_from, user_id, reason)
+        except KeyError:
             return None
-
-        # Map action to new case status
-        status_map = {
-            ActionType.ACKNOWLEDGE: CaseStatus.ACKNOWLEDGED,
-            ActionType.FALSE_POSITIVE: CaseStatus.FALSE_POSITIVE,
-            ActionType.ESCALATE: CaseStatus.ESCALATED,
-            ActionType.CLOSE: CaseStatus.CLOSED,
-            ActionType.REQUEST_EVIDENCE: CaseStatus.INVESTIGATING,
-        }
-        new_status = status_map.get(action, CaseStatus.INVESTIGATING)
-
-        # Update case status
-        self.repo.update_alert_case_status(alert_id, new_status)
-
-        # Record action in oversight ledger & audit log
-        self.repo.record_action(
-            alert_id=alert_id,
-            action_type=action,
-            user_id=user_id,
-            reason=reason,
-        )
-
-        return self.repo.get_alert(alert_id)

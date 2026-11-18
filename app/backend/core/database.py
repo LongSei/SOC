@@ -104,9 +104,27 @@ def db_transaction(db_path: Optional[str] = None) -> Iterator[sqlite3.Connection
 
 def init_db(db_path: Optional[str] = None) -> None:
     """Initialize database tables and indexes."""
-    from app.backend.repositories.schema import DDL_STATEMENTS
+    from app.backend.repositories.schema import BRIEF_JOB_QUEUE_COLUMNS, DDL_STATEMENTS
 
     with db_transaction(db_path) as conn:
+        existing = {row["name"] for row in conn.execute("PRAGMA table_info(brief_jobs)")}
+        legacy_jobs = bool(existing) and "status" not in existing
+        if legacy_jobs:
+            # Database cũ: thêm cột hàng đợi trước khi tạo index trên cột status.
+            for name, definition in BRIEF_JOB_QUEUE_COLUMNS:
+                if name not in existing:
+                    conn.execute(f"ALTER TABLE brief_jobs ADD COLUMN {name} {definition}")
+            # Job cũ: có kết quả -> done; alert còn pending -> queued (xử lý lại, có giới hạn
+            # attempts); còn lại -> failed. Không chạy lại job đã có kết quả.
+            conn.execute(
+                "UPDATE brief_jobs SET status = 'done', attempts = 1 "
+                "WHERE job_id IN (SELECT job_id FROM brief_results)"
+            )
+            conn.execute(
+                "UPDATE brief_jobs SET status = 'failed', attempts = 1, last_error = 'LEGACY_UNFINISHED' "
+                "WHERE status = 'queued' AND alert_id NOT IN "
+                "(SELECT alert_id FROM alerts WHERE brief_status = 'pending')"
+            )
         for ddl in DDL_STATEMENTS:
             conn.execute(ddl)
     log.info("SOC Copilot database initialized successfully.")
