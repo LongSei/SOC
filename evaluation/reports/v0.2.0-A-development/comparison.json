@@ -1,0 +1,123 @@
+{
+  "mode": "development",
+  "release_acceptance": false,
+  "status": "complete",
+  "counts": {
+    "baseline": {
+      "expected_total": 5,
+      "detection_N": 4,
+      "fault_N": 1,
+      "scored_detection": 4,
+      "scoring_coverage": 1.0,
+      "prediction_states": {
+        "detection": {
+          "scored": 4
+        },
+        "fault": {
+          "timeout": 1
+        }
+      },
+      "observations": {
+        "input_rows": 5,
+        "duplicate_rows": 0,
+        "conflicting_keys": 0,
+        "malformed_id_rows": 0,
+        "unexpected_rows": 0
+      },
+      "ground_truth": {
+        "input_rows": 5,
+        "duplicate_rows": 0,
+        "conflicting_keys": 0,
+        "malformed_id_rows": 0,
+        "unexpected_rows": 0,
+        "invalid_label_keys": 0,
+        "missing_detection_keys": 0,
+        "fault_labels_excluded": 1
+      }
+    },
+    "candidate": {
+      "expected_total": 5,
+      "detection_N": 4,
+      "fault_N": 1,
+      "scored_detection": 4,
+      "scoring_coverage": 1.0,
+      "prediction_states": {
+        "detection": {
+          "scored": 4
+        },
+        "fault": {
+          "timeout": 1
+        }
+      },
+      "observations": {
+        "input_rows": 5,
+        "duplicate_rows": 0,
+        "conflicting_keys": 0,
+        "malformed_id_rows": 0,
+        "unexpected_rows": 0
+      },
+      "ground_truth": {
+        "input_rows": 5,
+        "duplicate_rows": 0,
+        "conflicting_keys": 0,
+        "malformed_id_rows": 0,
+        "unexpected_rows": 0,
+        "invalid_label_keys": 0,
+        "missing_detection_keys": 0,
+        "fault_labels_excluded": 1
+      }
+    }
+  },
+  "metrics": {
+    "precision": {
+      "baseline": 0.5,
+      "candidate": 1.0,
+      "delta": 0.5
+    },
+    "recall": {
+      "baseline": 0.5,
+      "candidate": 1.0,
+      "delta": 0.5
+    },
+    "f1": {
+      "baseline": 0.5,
+      "candidate": 1.0,
+      "delta": 0.5
+    },
+    "fpr": {
+      "baseline": 0.5,
+      "candidate": 0.0,
+      "delta": -0.5
+    },
+    "average_precision": {
+      "baseline": 0.8333333333333333,
+      "candidate": 1.0,
+      "delta": 0.16666666666666674
+    },
+    "pr_auc_trapezoid": {
+      "baseline": 0.7916666666666666,
+      "candidate": 1.0,
+      "delta": 0.20833333333333337
+    },
+    "precision_at_k": {
+      "baseline": 0.5,
+      "candidate": 1.0,
+      "delta": 0.5
+    },
+    "recall_at_k": {
+      "baseline": 0.5,
+      "candidate": 1.0,
+      "delta": 0.5
+    }
+  },
+  "target_verdict": "not_assessed",
+  "limitations": [
+    "Conditional ML subsets can differ: compare coverage before interpreting deltas.",
+    "No automatic winner or acceptance; DEC04 targets and independent review are required."
+  ],
+  "report_sha256": {
+    "baseline": "d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6",
+    "candidate": "7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba"
+  },
+  "comparison_source_sha256": "d8ace40323d500e28a17d6a7d35f1bd790fff477856acd88b8220fefcaf511c0"
+}

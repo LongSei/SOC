@@ -1,0 +1,48 @@
+[
+  {
+    "run_id": "arithmetic-dev",
+    "event_id": "0",
+    "status": "success",
+    "binary_prediction": 1,
+    "score": 0.9,
+    "priority": "High",
+    "model_version": "synthetic-baseline",
+    "policy_version": "fixture-only"
+  },
+  {
+    "run_id": "arithmetic-dev",
+    "event_id": "1",
+    "status": "success",
+    "binary_prediction": 1,
+    "score": 0.8,
+    "priority": "High",
+    "model_version": "synthetic-baseline",
+    "policy_version": "fixture-only"
+  },
+  {
+    "run_id": "arithmetic-dev",
+    "event_id": "2",
+    "status": "success",
+    "binary_prediction": 0,
+    "score": 0.4,
+    "priority": "Low",
+    "model_version": "synthetic-baseline",
+    "policy_version": "fixture-only"
+  },
+  {
+    "run_id": "arithmetic-dev",
+    "event_id": "3",
+    "status": "success",
+    "binary_prediction": 0,
+    "score": 0.1,
+    "priority": "Low",
+    "model_version": "synthetic-baseline",
+    "policy_version": "fixture-only"
+  },
+  {
+    "run_id": "fault-dev",
+    "event_id": "0",
+    "status": "timeout",
+    "error_code": "SYNTHETIC_TIMEOUT"
+  }
+]

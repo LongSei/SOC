@@ -128,6 +128,13 @@ class ReplayTests(unittest.TestCase):
         a = simulate(self.path, "http://127.0.0.1:1/events?token=query-secret", self.root / "dry1", dry_run=True, shuffle=True, seed=7, api_key="api-secret")
         b = simulate(self.path, "http://127.0.0.1:1/events", self.root / "dry2", dry_run=True, shuffle=True, seed=7)
         self.assertEqual(a["event_order_sha256"], b["event_order_sha256"])
+        self.assertEqual(a["logical_cohort_sha256"], b["logical_cohort_sha256"])
+        ordered = simulate(self.path, "http://127.0.0.1:1/events", self.root / "ordered", dry_run=True)
+        self.assertEqual(a["logical_cohort_sha256"], ordered["logical_cohort_sha256"])
+        renamed = simulate(self.path, "http://127.0.0.1:1/events", self.root / "renamed", dry_run=True, run_id="another-run")
+        self.assertNotEqual(a["logical_cohort_sha256"], renamed["logical_cohort_sha256"])
+        self.assertEqual([e["logical_index"] for e in a["events"]], [0, 1, 2])
+        self.assertTrue(all(e["first_sent_at_utc"] is None and e["last_attempt_finished_at_utc"] is None for e in a["events"]))
         self.assertEqual(a["http_attempts"], 0)
         text = (self.root / "dry1/run_report.json").read_text()
         self.assertNotIn("query-secret", text); self.assertNotIn("api-secret", text)
@@ -145,6 +152,14 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(report["http_attempts"], 4)
         self.assertEqual(report["alert_returned"], 3)
         self.assertEqual(report["failed"], 0)
+
+        attempts = [json.loads(line) for line in (self.root / "retry/attempts.jsonl").read_text().splitlines()]
+        first = report["events"][0]
+        records = [r for r in attempts if r["event_id"] == first["event_id"]]
+        self.assertEqual(first["first_sent_at_utc"], records[0]["sent_at_utc"])
+        self.assertEqual(first["last_attempt_finished_at_utc"], records[-1]["received_at_utc"])
+        self.assertEqual(first["attempts"], 2)
+        self.assertEqual(report["event_count"], 3)
 
     def test_connection_lost_after_acceptance_retry_does_not_change_event(self):
         bodies, logical = [], set()
