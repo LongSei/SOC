@@ -84,12 +84,22 @@ class AReplayTrigger:
 
     # ------------------------------------------------------------------
     def _c_summary(self, run_id: str) -> dict:
-        """Đọc kết quả phía C cho run này qua API công khai của C."""
+        """Đọc kết quả phía C cho run này qua API của C.
+
+        /health của C chỉ còn liveness; chi tiết ở /api/v1/status và alerts cần quyền reader
+        (issue #36/#28): token lấy từ SOC_C_READER_TOKEN, không bao giờ trả ra API.
+        """
         client = self._http or httpx.Client(timeout=3.0)
+        token = os.environ.get("SOC_C_READER_TOKEN") or ""
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
         try:
-            health = client.get(self.c_url + "/health").json()
-            alerts = [a for a in client.get(self.c_url + "/api/v1/alerts", params={"limit": 500}).json()
-                      if a.get("run_id") == run_id]
+            status_res = client.get(self.c_url + "/api/v1/status", headers=headers)
+            alerts_res = client.get(self.c_url + "/api/v1/alerts", params={"limit": 500}, headers=headers)
+            if status_res.status_code in (401, 403) or alerts_res.status_code in (401, 403):
+                return {"reachable": True, "auth_required": True,
+                        "hint": "Đặt SOC_C_READER_TOKEN (token role reader của C)."}
+            health = status_res.json() if status_res.status_code == 200 else {}
+            alerts = [a for a in alerts_res.json() if a.get("run_id") == run_id]
         except (httpx.HTTPError, ValueError) as exc:
             return {"reachable": False, "error": type(exc).__name__}
         finally:

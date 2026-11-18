@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import json
 import time
+from pathlib import Path
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.backend.core.config import settings
 from app.backend.core.database import get_sqlite_path
-from app.backend.core.security import describe_auth
+from app.backend.core.security import describe_auth, require_reader
 from app.backend.services.event_validation import profile_status
 from app.backend.services.policy_engine import POLICY_MODES
 
@@ -50,16 +51,31 @@ def _queue_status() -> Dict[str, Any]:
 
 
 router = APIRouter(tags=["health"])
+status_router = APIRouter(prefix="/api/v1", tags=["health"])
+
+SERVICE = "soc-copilot-backend"
+VERSION = "v0.1.0"
 
 
 @router.get("/health")
 def health_check() -> Dict[str, Any]:
+    """Liveness công khai: chỉ trạng thái + version, không lộ cấu hình/đường dẫn/credential.
+
+    Chi tiết vận hành nằm ở GET /api/v1/status (cần quyền reader).
+    """
+    return {"status": "healthy", "service": SERVICE, "version": VERSION,
+            "timestamp_ms": int(time.time() * 1000)}
+
+
+@status_router.get("/status", dependencies=[Depends(require_reader)])
+def system_status() -> Dict[str, Any]:
     validation = profile_status()
     return {
         "status": "healthy",
-        "service": "soc-copilot-backend",
-        "version": "v0.1.0",
-        "database": get_sqlite_path(),
+        "service": SERVICE,
+        "version": VERSION,
+        # Chỉ tên file: đường dẫn tuyệt đối không cần cho analyst.
+        "database": Path(get_sqlite_path()).name,
         # Cấu hình đang dùng; model_version thật của bundle nằm trong từng Prediction/audit.
         "ml_adapter": settings.ml_adapter,
         "mock_model_version": settings.model_version if settings.ml_adapter == "mock" else None,
@@ -72,5 +88,7 @@ def health_check() -> Dict[str, Any]:
         # Giữ cho UI cũ: true khi có profile JSON Schema (UI tắt nút gửi event giả).
         "event_schema_validation": validation["profile"] == "json-schema",
         "brief_worker": _brief_worker_status(),
+        "limits": {"max_body_bytes": settings.max_body_bytes, "max_batch_events": settings.max_batch_events,
+                   "ingest_rate_per_s": settings.ingest_rate_per_s, "brief_queue_max": settings.brief_queue_max},
         "timestamp_ms": int(time.time() * 1000),
     }

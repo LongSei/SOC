@@ -129,7 +129,7 @@ def test_unreadable_schema_profile_fails_closed(client, sample_event, override_s
     assert response.json()["error_code"] == "EVENT_SCHEMA_UNAVAILABLE"
     guarded_adapter.score_event.assert_not_called()
     assert counts()["events"] == 0
-    health = client.get("/health").json()
+    health = client.get("/api/v1/status").json()
     assert health["event_validation"]["available"] is False
 
 

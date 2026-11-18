@@ -6,6 +6,9 @@
 - Trùng (run_id, event_id) cùng payload -> trả kết quả cũ; khác payload -> 409.
 - Event invalid (cấu trúc/profile schema) -> 422 INVALID_EVENT, không ghi state, không gọi ML.
 - Profile schema đã cấu hình mà không đọc được -> 503 EVENT_SCHEMA_UNAVAILABLE (fail closed).
+- Body > SOC_MAX_BODY_BYTES -> 413 BODY_TOO_LARGE (middleware); batch > SOC_MAX_BATCH_EVENTS ->
+  413 BATCH_TOO_LARGE; vượt SOC_INGEST_RATE_PER_S (nếu bật) -> 429 RATE_LIMITED. Các từ chối
+  này xảy ra trước khi ghi state. Hàng đợi brief đầy KHÔNG từ chối ingest (brief ERR_QUEUE_FULL).
 """
 from __future__ import annotations
 
@@ -14,7 +17,9 @@ from typing import Any, Dict, List, Union
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 
-from app.backend.core.security import require_ingest
+from app.backend.core.config import settings
+from app.backend.core.limits import ingest_rate_limiter
+from app.backend.core.security import Principal, require_ingest
 from app.backend.models.contracts import EventInput
 from app.backend.repositories.db import ConflictError, SOCRepository
 from app.backend.services.ingest_service import EventSchemaUnavailable, IngestService, InvalidEventError
@@ -43,16 +48,20 @@ def _process(service: IngestService, event: EventInput) -> tuple[int, Dict[str, 
     return status.HTTP_201_CREATED, {**alert.model_dump(mode="json"), **meta}
 
 
-@router.post(
-    "/events",
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_ingest)],
-)
+@router.post("/events", status_code=status.HTTP_201_CREATED)
 def ingest_events(
     payload: Union[EventInput, List[EventInput]],
+    principal: Principal = Depends(require_ingest),
     service: IngestService = Depends(get_ingest_service),
 ) -> Any:
     """Ingest one or more network-flow events from dataset / simulator."""
+    count = len(payload) if isinstance(payload, list) else 1
+    if count > settings.max_batch_events > 0:
+        return JSONResponse({"detail": "Batch too large", "error_code": "BATCH_TOO_LARGE",
+                             "max_events": settings.max_batch_events}, status_code=413)
+    if not ingest_rate_limiter.allow(principal.user_id, count, settings.ingest_rate_per_s):
+        return JSONResponse({"detail": "Rate limit exceeded", "error_code": "RATE_LIMITED"},
+                            status_code=status.HTTP_429_TOO_MANY_REQUESTS, headers={"Retry-After": "1"})
     if isinstance(payload, list):
         processed = [_process(service, event) for event in payload]
         if any(code >= 400 for code, _ in processed):

@@ -54,4 +54,5 @@ export interface SystemHealth {
   ml_adapter?: string;
   event_schema_validation?: boolean;
   brief_worker?: { mode?: string; generator?: string; llm_real?: boolean } | string;
+  limits?: { max_body_bytes: number; max_batch_events: number; ingest_rate_per_s: number; brief_queue_max: number };
 }
