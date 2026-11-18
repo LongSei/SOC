@@ -1,0 +1,39 @@
+{
+  "protocol_version": "soc-evaluation-dev-v1",
+  "purpose": "Synthetic arithmetic fixture; not UNSW validation or model acceptance.",
+  "k": 2,
+  "priority_order": [
+    "Critical",
+    "High",
+    "Medium",
+    "Low",
+    "Unscored"
+  ],
+  "events": [
+    {
+      "run_id": "arithmetic-dev",
+      "event_id": "0",
+      "cohort": "detection"
+    },
+    {
+      "run_id": "arithmetic-dev",
+      "event_id": "1",
+      "cohort": "detection"
+    },
+    {
+      "run_id": "arithmetic-dev",
+      "event_id": "2",
+      "cohort": "detection"
+    },
+    {
+      "run_id": "arithmetic-dev",
+      "event_id": "3",
+      "cohort": "detection"
+    },
+    {
+      "run_id": "fault-dev",
+      "event_id": "0",
+      "cohort": "fault"
+    }
+  ]
+}
