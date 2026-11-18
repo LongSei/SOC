@@ -96,6 +96,7 @@ tasks:
     handoff_paths:
       - "handoffs/v0.1.0/v0.1.0-C-workflow-hardening-prototype.md"
       - "handoffs/v0.3.0/v0.3.0-C-real-ml-brief-worker.md"
+      - "handoffs/v0.3.0/v0.3.0-C-durable-queue-actions.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"

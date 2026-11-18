@@ -97,6 +97,7 @@ tasks:
     handoff_paths:
       - "handoffs/v0.1.0/v0.1.0-C-app-workflow.md"
       - "handoffs/v0.1.0/v0.1.0-C-workflow-hardening-prototype.md"
+      - "handoffs/v0.1.0/v0.1.0-C-validation-idempotency.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"

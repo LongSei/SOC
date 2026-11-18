@@ -95,6 +95,7 @@ tasks:
     target: "Cuối tuần 5; contract fixture cần trước phần integration."
     handoff_paths:
       - "handoffs/v0.1.0/v0.1.0-C-workflow-hardening-prototype.md"
+      - "handoffs/v0.2.0/v0.2.0-C-auth-roles.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"
