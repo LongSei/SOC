@@ -197,8 +197,9 @@ type AReplay = {
   };
 };
 // Trang prototype đóng vai A: server chạy simulator A replay 50 event không nhãn tới backend C;
-// kết quả xem trên dashboard C. Không gửi URL/khóa từ trình duyệt.
-function AReplayPanel() {
+// kết quả xem trên dashboard C. Không gửi URL từ trình duyệt; khi server bật khóa ingestion,
+// nút kích hoạt gửi cùng khóa người dùng đã nhập ở ô Analyze (review #25).
+function AReplayPanel({ ingestKey, onNeedsKey }: { ingestKey: string; onNeedsKey: () => void }) {
   const [status, setStatus] = useState<AReplay | null>(null),
     [err, setErr] = useState(""),
     [starting, setStarting] = useState(false);
@@ -223,8 +224,18 @@ function AReplayPanel() {
     setStarting(true);
     setErr("");
     try {
-      setStatus(await api<AReplay>("/prototype/a-replay", { method: "POST" }));
+      setStatus(
+        await api<AReplay>("/prototype/a-replay", {
+          method: "POST",
+          headers: ingestKey ? { "X-API-Key": ingestKey } : {},
+        }),
+      );
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        onNeedsKey();
+        setErr("Server yêu cầu khóa ingestion. Nhập khóa ở ô Khóa ingestion rồi chạy lại.");
+        return;
+      }
       const body = e instanceof ApiError ? (e.body as { detail?: string }) : null;
       setErr(body?.detail || (e as Error).message);
     } finally {
@@ -790,7 +801,7 @@ function App() {
               Không bị gắn cờ không đồng nghĩa an toàn. Hệ thống không tự thực
               thi xử lý sự cố.
             </div>
-            <AReplayPanel />
+            <AReplayPanel ingestKey={key} onNeedsKey={() => setNeedsKey(true)} />
           </div>
           <div>
             <Panel
