@@ -1,0 +1,717 @@
+[
+  {
+    "case_id": "full-event-1",
+    "kind": "full-event",
+    "query": "udp network traffic connection analysis dns service logs investigation network traffic bytes evidence analysis asymmetric traffic validate context packets network evidence connections logs correlation investigation incident detection analysis verification evidence triage",
+    "feature_name_query": "ackdat ct_dst_ltm ct_dst_sport_ltm ct_dst_src_ltm ct_flw_http_mthd ct_ftp_cmd ct_src_dport_ltm ct_src_ltm ct_srv_dst ct_srv_src ct_state_ttl dbytes dintpkt djit dload dloss dmeansz dpkts dsport dtcpb dttl dur dwin is_ftp_login is_sm_ips_ports proto res_bdy_len sbytes service sintpkt sjit sload sloss smeansz spkts sport state stcpb sttl swin synack tcprtt trans_depth",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [
+        "cisa-ir-2021#1cada0f5828246d85ddd",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#09a227666ca1c4ba3bf9",
+        "cisa-ir-2021#13cb088f1066d7157286",
+        "cisa-ir-2021#155940d527a4a7493b1a"
+      ],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#694db92ab9705206c9b9",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "zeek-conn-9-0-1#755b6d7a703586e627e6",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+      ],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0"
+      ]
+    }
+  },
+  {
+    "case_id": "full-event-2",
+    "kind": "full-event",
+    "query": "tcp network traffic connection analysis http service logs investigation network traffic bytes evidence analysis packets network evidence connections logs correlation investigation incident detection analysis verification evidence triage",
+    "feature_name_query": "ackdat ct_dst_ltm ct_dst_sport_ltm ct_dst_src_ltm ct_flw_http_mthd ct_ftp_cmd ct_src_dport_ltm ct_src_ltm ct_srv_dst ct_srv_src ct_state_ttl dbytes dintpkt djit dload dloss dmeansz dpkts dsport dtcpb dttl dur dwin is_ftp_login is_sm_ips_ports proto res_bdy_len sbytes service sintpkt sjit sload sloss smeansz spkts sport state stcpb sttl swin synack tcprtt trans_depth",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [
+        "cisa-ir-2021#1cada0f5828246d85ddd",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#09a227666ca1c4ba3bf9",
+        "cisa-ir-2021#13cb088f1066d7157286",
+        "cisa-ir-2021#155940d527a4a7493b1a"
+      ],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#694db92ab9705206c9b9",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "zeek-conn-9-0-1#755b6d7a703586e627e6",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+      ],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#a31cb401a1a2031b40ce"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#a31cb401a1a2031b40ce"
+      ]
+    }
+  },
+  {
+    "case_id": "full-event-3",
+    "kind": "full-event",
+    "query": "tcp network traffic connection analysis network traffic bytes evidence analysis asymmetric traffic validate context packets network evidence connections logs correlation investigation incident detection analysis verification evidence triage",
+    "feature_name_query": "ackdat ct_dst_ltm ct_dst_sport_ltm ct_dst_src_ltm ct_flw_http_mthd ct_ftp_cmd ct_src_dport_ltm ct_src_ltm ct_srv_dst ct_srv_src ct_state_ttl dbytes dintpkt djit dload dloss dmeansz dpkts dsport dtcpb dttl dur dwin is_ftp_login is_sm_ips_ports proto res_bdy_len sbytes service sintpkt sjit sload sloss smeansz spkts sport state stcpb sttl swin synack tcprtt trans_depth",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [
+        "cisa-ir-2021#1cada0f5828246d85ddd",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#09a227666ca1c4ba3bf9",
+        "cisa-ir-2021#13cb088f1066d7157286",
+        "cisa-ir-2021#155940d527a4a7493b1a"
+      ],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#694db92ab9705206c9b9",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "zeek-conn-9-0-1#755b6d7a703586e627e6",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+      ],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb"
+      ]
+    }
+  },
+  {
+    "case_id": "full-event-4",
+    "kind": "full-event",
+    "query": "udp network traffic connection analysis network traffic bytes evidence analysis packets network evidence connections logs correlation investigation incident detection analysis verification evidence triage",
+    "feature_name_query": "ackdat ct_dst_ltm ct_dst_sport_ltm ct_dst_src_ltm ct_flw_http_mthd ct_ftp_cmd ct_src_dport_ltm ct_src_ltm ct_srv_dst ct_srv_src ct_state_ttl dbytes dintpkt djit dload dloss dmeansz dpkts dsport dtcpb dttl dur dwin is_ftp_login is_sm_ips_ports proto res_bdy_len sbytes service sintpkt sjit sload sloss smeansz spkts sport state stcpb sttl swin synack tcprtt trans_depth",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [
+        "cisa-ir-2021#1cada0f5828246d85ddd",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#09a227666ca1c4ba3bf9",
+        "cisa-ir-2021#13cb088f1066d7157286",
+        "cisa-ir-2021#155940d527a4a7493b1a"
+      ],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#694db92ab9705206c9b9",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "zeek-conn-9-0-1#755b6d7a703586e627e6",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+      ],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9"
+      ]
+    }
+  },
+  {
+    "case_id": "full-event-5",
+    "kind": "full-event",
+    "query": "udp network traffic connection analysis dns service logs investigation network traffic bytes evidence analysis packets network evidence connections logs correlation investigation incident detection analysis verification evidence triage",
+    "feature_name_query": "ackdat ct_dst_ltm ct_dst_sport_ltm ct_dst_src_ltm ct_flw_http_mthd ct_ftp_cmd ct_src_dport_ltm ct_src_ltm ct_srv_dst ct_srv_src ct_state_ttl dbytes dintpkt djit dload dloss dmeansz dpkts dsport dtcpb dttl dur dwin is_ftp_login is_sm_ips_ports proto res_bdy_len sbytes service sintpkt sjit sload sloss smeansz spkts sport state stcpb sttl swin synack tcprtt trans_depth",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [
+        "cisa-ir-2021#1cada0f5828246d85ddd",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#09a227666ca1c4ba3bf9",
+        "cisa-ir-2021#13cb088f1066d7157286",
+        "cisa-ir-2021#155940d527a4a7493b1a"
+      ],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#694db92ab9705206c9b9",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "zeek-conn-9-0-1#755b6d7a703586e627e6",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+      ],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0"
+      ]
+    }
+  },
+  {
+    "case_id": "full-event-6",
+    "kind": "full-event",
+    "query": "tcp network traffic connection analysis network traffic bytes evidence analysis asymmetric traffic validate context packets network evidence connections logs correlation investigation incident detection analysis verification evidence triage",
+    "feature_name_query": "ackdat ct_dst_ltm ct_dst_sport_ltm ct_dst_src_ltm ct_flw_http_mthd ct_ftp_cmd ct_src_dport_ltm ct_src_ltm ct_srv_dst ct_srv_src ct_state_ttl dbytes dintpkt djit dload dloss dmeansz dpkts dsport dtcpb dttl dur dwin is_ftp_login is_sm_ips_ports proto res_bdy_len sbytes service sintpkt sjit sload sloss smeansz spkts sport state stcpb sttl swin synack tcprtt trans_depth",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [
+        "cisa-ir-2021#1cada0f5828246d85ddd",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#09a227666ca1c4ba3bf9",
+        "cisa-ir-2021#13cb088f1066d7157286",
+        "cisa-ir-2021#155940d527a4a7493b1a"
+      ],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#694db92ab9705206c9b9",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "zeek-conn-9-0-1#755b6d7a703586e627e6",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+      ],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb"
+      ]
+    }
+  },
+  {
+    "case_id": "protocol-only",
+    "kind": "projection",
+    "query": "tcp network traffic connection analysis incident detection analysis verification evidence triage",
+    "feature_name_query": "proto",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2"
+      ],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065"
+      ],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#098a11e6adb271603a51"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "zeek-conn-9-0-1#181049279615031d1b8e",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "cisa-ir-2021#098a11e6adb271603a51"
+      ]
+    }
+  },
+  {
+    "case_id": "bytes-only",
+    "kind": "projection",
+    "query": "network traffic bytes evidence analysis incident detection analysis verification evidence triage",
+    "feature_name_query": "dbytes sbytes",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [],
+      "bm25_feature_names": [],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1",
+        "cisa-ir-2021#82708908f91a2c9688e6"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1",
+        "cisa-ir-2021#82708908f91a2c9688e6"
+      ]
+    }
+  },
+  {
+    "case_id": "packets-only",
+    "kind": "projection",
+    "query": "packets network evidence incident detection analysis verification evidence triage",
+    "feature_name_query": "dpkts spkts",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [],
+      "bm25_feature_names": [],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#b57cbc9054452c911aa1"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#a31cb401a1a2031b40ce",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#b57cbc9054452c911aa1"
+      ]
+    }
+  },
+  {
+    "case_id": "counts-only",
+    "kind": "projection",
+    "query": "connections logs correlation investigation incident detection analysis verification evidence triage",
+    "feature_name_query": "ct_srv_dst ct_srv_src",
+    "relevant_source_ids": [
+      "cisa-ir-2021#155940d527a4a7493b1a",
+      "cisa-ir-2021#56df18fda926aaf613aa",
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "rankings": {
+      "keyword_feature_names": [],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#694db92ab9705206c9b9",
+        "zeek-conn-9-0-1#755b6d7a703586e627e6",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb"
+      ],
+      "bm25_evidence_no_coverage": [
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "nist-ir-2025#e5b8b0e9d7441977a66b",
+        "cisa-ir-2021#daf498cf048db758ba6a",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#a31cb401a1a2031b40ce"
+      ],
+      "bm25_generic_triage": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "nist-ir-2025#ddb7560c31f33a627d43",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "cisa-ir-2021#098a11e6adb271603a51",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+      ],
+      "runtime": [
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "cisa-ir-2021#82708908f91a2c9688e6",
+        "cisa-ir-2021#002d4473f2b64b93b178",
+        "nist-ir-2025#e5b8b0e9d7441977a66b",
+        "cisa-ir-2021#daf498cf048db758ba6a",
+        "cisa-ir-2021#09d40bb6450db5c80196",
+        "cisa-ir-2021#a31cb401a1a2031b40ce"
+      ]
+    }
+  },
+  {
+    "case_id": "empty",
+    "kind": "projection",
+    "query": "",
+    "feature_name_query": "",
+    "relevant_source_ids": [],
+    "rankings": {
+      "keyword_feature_names": [],
+      "bm25_feature_names": [],
+      "bm25_evidence_no_coverage": [],
+      "bm25_generic_triage": [],
+      "runtime": []
+    }
+  },
+  {
+    "case_id": "units-not-confirmed",
+    "kind": "projection",
+    "query": "",
+    "feature_name_query": "dur",
+    "relevant_source_ids": [],
+    "rankings": {
+      "keyword_feature_names": [],
+      "bm25_feature_names": [],
+      "bm25_evidence_no_coverage": [],
+      "bm25_generic_triage": [],
+      "runtime": []
+    }
+  },
+  {
+    "case_id": "unsupported-fields",
+    "kind": "projection",
+    "query": "",
+    "feature_name_query": "state sttl",
+    "relevant_source_ids": [],
+    "rankings": {
+      "keyword_feature_names": [
+        "cisa-ir-2021#1cada0f5828246d85ddd",
+        "cisa-ir-2021#2aabbe823d477e973d48",
+        "nist-ir-2025#1f0e3b03d4ee0f5c057e",
+        "nist-ir-2025#ab4eab92b3b2008dd095",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2"
+      ],
+      "bm25_feature_names": [
+        "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "zeek-conn-9-0-1#3148ec549b3471a7b7c9",
+        "cisa-ir-2021#1cada0f5828246d85ddd",
+        "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "cisa-ir-2021#2aabbe823d477e973d48",
+        "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "nist-ir-2025#1f0e3b03d4ee0f5c057e",
+        "nist-ir-2025#ab4eab92b3b2008dd095"
+      ],
+      "bm25_evidence_no_coverage": [],
+      "bm25_generic_triage": [],
+      "runtime": []
+    }
+  }
+]

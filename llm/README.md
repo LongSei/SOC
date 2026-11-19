@@ -50,6 +50,13 @@ Lệnh chạy local, không đọc API key hoặc gọi Gemini. Output có text 
 
 ## Chặng 3: generation và core worker
 
+Đánh giá query từ Event-derived BriefJob (phần 3 issue #29): xem
+`llm/reports/v0.3.0-D-job-retrieval/report.md`. Tool offline
+`python -m llm.compare_job_retrieval --replay <replay.jsonl> --annotations llm/evaluation/event-query-dev.v1.json --output-dir <new-dir>`
+so baseline cùng corpus, báo Hit/Recall/MRR và no-answer riêng. Gold là development
+general triage, chưa approved; generic triage cũng đạt Hit@3 như runtime nên chưa
+chứng minh hiểu ngữ cảnh riêng. Rule chọn k dev đề xuất3; không đổi runtime config.
+
 **Runtime từ 19/11/2026:** worker/demo/prototype dùng profile được pin; xem
 `llm/runtime/public-pdfs-reviewed.v1.json`. Profile mặc định yêu cầu build PDF local,
 coverage=.75, k=3 và đúng corpus/index/prompt. Kiểm offline bằng
