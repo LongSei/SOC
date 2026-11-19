@@ -156,7 +156,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 80d1e6c44c4665287d5711222ad128f428b4c7e0b72a616fa78b99d9f8b830ab  llm/input_validation.py
 c57a8997406611d60d92d905df30ff49c405797a7713907dbcfabf95f9d91b77  tests/llm/fixtures/brief_job.dev.json
 7f1e3003f92db27c97f013a3d4c5da180f25c10b7da9bf38df232c1d0e1c39d3  tests/llm/test_input_validation.py
-848f9af08592159ae0e4bfcebbb48ac73bde20e2092adefaf2d91f03e9bedf01  llm/retrieval.py
+547c6ff0935f15cbcae8c58c2c5b5082a6f8deef007c8a920d82b2ec54bd4d42  llm/retrieval.py
 9b7a9fd66a4146fc5cb4eda31ad6622569153c1d8006b64ce6f03ff75ce041ef  tests/llm/test_retrieval.py
 78ca5b83fa772e002cbd7f0f24d30ef9e2d6e02c693f61419d6270de05c29c27  llm/gemini.py
 c5f9ad27b312e5b7f4a2d24c2698b6a13f382aafef7d21ffb8706eddacfb5b9a  llm/requirements.txt
@@ -240,7 +240,7 @@ b06de44f447aa1e88199991d8e3ea7b8fd5be0ba8ebbb3aca48854ab03a3e26b  handoffs/v0.1.
 0404411f106d5ffcae9dc31c3dfcf91b4b7ef3a3e2c4ca7699d1a25e794b80c2  handoffs/v0.3.0/v0.3.0-D-today-e2e-plan-2026-11-05.md
 9f5aeb565d7a457f6ac303f42a89c59bd6f93dfce9f0efe194dc9063588b21d5  handoffs/v0.3.0/v0.3.0-D-corpus-evaluation.md
 ef3712833c01a88f290e9a93cde6db2fd815920f68a1eda79f31b6b5d40a0a3b  llm/corpus/EVALUATION.example.json
-676d8e95458b24f8d235d2bccc08715f9155f61df191d1acd77cd0362cc0c22c  llm/corpus/README.md
+6ebe8c777a159340513fc79114f25cdb2e103ead6e92bd6bef0bfaf7425d8117  llm/corpus/README.md
 e66da7ab18b28a2127cc0b5869a5e3ab3a7df865c8453f86766f34b44b04cfb9  llm/corpus/sources.example.json
 c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce  llm/corpus_build.py
 8758123c33b09ccf0da3abf9144d85e8dc541e683021c57fca17b75f7eb81cb8  llm/evaluate.py
@@ -337,3 +337,14 @@ ec1bce2cad7886892f20427848f10da46f7cd80c25d9310620c149e39f2f816b  llm/reports/v0
 5b5baee4ac1a1d8b669110289768cc33c37251376ab03fe7d6ce2be39075bd63  llm/reports/v0.3.0-D-live-v7/judge-summary.json
 5a007a1b05e9117b0aa8b7d16b0a726b814af1ac7a6749d712ce6dcc91c4d79f  llm/reports/v0.3.0-D-live-v7/report.md
 63afc8e9231cf1ff1bf5e449c284f1f376b6a89ef3144ae1e7b78080036482ac  llm/reports/v0.3.0-D-live-v7/verification.json
+e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e  llm/query_scope.py
+eb084e8c2bcc000fd409c9ee84af4cf12262c2a4d02f7f2109c441746e36b655  tests/llm/test_query_scope.py
+08e9d4978dd88f9f63440e15621392b52e37b5732f62a3947145c8e20c7b1865  handoffs/v0.3.0/v0.3.0-D-issue29-query-scope.md
+05c7c573af7518e07deded8d744df412cd3bec686883e3bbfc57ff9b6f59f44c  llm/reports/v0.3.0-D-query-scope/dev/cases.json
+5b9ad492469bde9e22023aaed7c5ac37d2d8794da8e8f8f18ffb15987e17e0c1  llm/reports/v0.3.0-D-query-scope/dev/protocol.json
+3a1d5fbe3422429cb4a964d38ad0bed8d8c2db197eaaa3c19c2ac4474b6b5890  llm/reports/v0.3.0-D-query-scope/dev/summary.json
+6682435a97a548d42ba8c4b4e4b3c3b9f7d8a1f5bd5c66fd7e53a54a9d6e6309  llm/reports/v0.3.0-D-query-scope/regression-v2/cases.json
+40040ffd9c622d1de2b2b834cf22285f23c3abf729d7daddfe6999ea6a722a94  llm/reports/v0.3.0-D-query-scope/regression-v2/protocol.json
+04ce80cdf1f5fb82f7de3cb89a299da8c656fa54a1416fec674c5e2344e0badc  llm/reports/v0.3.0-D-query-scope/regression-v2/summary.json
+629656cb53000e1c91ec289f973bb9715c6f3e56626ae4be515dfa580d9f0c46  llm/reports/v0.3.0-D-query-scope/dev/report.md
+aa22cb2d16556e9292685c665ea97cbd4664e3d8aea1962bf61931191f56b830  llm/reports/v0.3.0-D-query-scope/regression-v2/report.md

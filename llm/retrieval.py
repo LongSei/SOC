@@ -15,9 +15,10 @@ import unicodedata
 
 from app.backend.models.contracts import BriefJob
 from llm.input_validation import load_job, validate_job
+from llm.query_scope import QUERY_SCOPE_VERSION, unsupported_query_reason
 
 DEFAULT_CORPUS = Path(__file__).parent / "corpus" / "development.md"
-INDEX_VERSION = "keyword-overlap-v1"
+INDEX_VERSION = "keyword-overlap-v2:" + QUERY_SCOPE_VERSION
 
 
 def tokens(text: str) -> set[str]:
@@ -91,6 +92,7 @@ class Retriever:
             self.corpus_version = "source-sha256:" + body["corpus_sha256"]
             self.index_version = "bm25-v1:" + digest(dict(corpus=self.corpus_version, k1=1.5, b=0.75,
                                                           tokenizer="nfkc-word-stop-en-v1",
+                                                          query_scope=QUERY_SCOPE_VERSION,
                                                           min_query_coverage=self.min_query_coverage))[:16]
             self._chunks = {c["source_id"]: c for c in body["chunks"]}
             self._documents = {document["document_id"]: document for document in body["documents"]}
@@ -123,6 +125,8 @@ class Retriever:
             raise ValueError("k phải là số nguyên từ 1 đến 10.")
         if not isinstance(query, str):
             raise ValueError("Query phải là chuỗi")
+        if unsupported_query_reason(query) is not None:
+            return []
         if self.built:
             query_terms = set(bm25_tokens(query))
             coverage = sum(term in self._df for term in query_terms) / len(query_terms) if query_terms else 0.0

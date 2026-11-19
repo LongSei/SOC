@@ -10,6 +10,25 @@ Pipeline: file local → extraction → section/page → chunks → BM25 → Bri
 → BriefResult v1. Không ghi database C và không thay contract. Corpus legacy vẫn ở
 `development.md`; source build chỉ được bật khi cấu hình rõ, không tự giả là corpus thật.
 
+## Bản sửa no-answer — issue #29, ngày 19/11/2026
+
+`llm/query_scope.py` áp dụng `soc-reference-scope-v1` trước ranking cho cả source
+build và Markdown. Corpus tham khảo không được dùng để trả dữ kiện IP/thời gian
+của event hiện tại, lệnh remediation cho hệ thống, ánh xạ priority NIST sang alert,
+mapping/đơn vị UNSW chưa duyệt hoặc xác suất/thiệt hại được suy từ score.
+Quy tắc EN/VI có ca đối chứng cho câu hỏi hướng dẫn chung. Query bị chặn trả `[]`;
+worker giữ `ERR_RETRIEVAL_NO_EVIDENCE`, không gọi generator, không tạo citation.
+
+Scope version được đưa vào index version; corpus/prompt không đổi. Coverage vẫn là
+lexical heuristic, không chứng minh passage đủ trả lời. Scope guard cũng chỉ là
+quy tắc bảo thủ hữu hạn, có thể bỏ sót cách diễn đạt/ngôn ngữ khác hoặc từ chối nhầm;
+không phải semantic entailment, không thay review/common benchmark theo DEC03.
+
+Bằng chứng mới: `llm/reports/v0.3.0-D-query-scope/`; dev Hit@3=7/8, OOS=2/2;
+v2 **regression đã quan sát** Hit@3=12/12, OOS=6/6. Không đổi reports cũ hoặc gọi
+v2 là blind test sau bản sửa này. Cấu hình coverage mặc định và source viewer là
+các phần tiếp theo, chưa được sửa trong bản này.
+
 ## Snapshot PDF người dùng đã cung cấp
 
 `sources.v1.json` pin ba file nhận ngày 05/11/2026: CISA tháng 11/2021, NIST
