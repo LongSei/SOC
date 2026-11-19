@@ -94,8 +94,8 @@ tasks:
       - "v0.6.0-C"
       - "v0.6.0-INTEGRATION"
       - "v0.6.0-SYSTEM_USER"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "C"
     target: "Cuối tuần 9; contract fixture cần trước phần integration."
     handoff_paths:
       - "handoffs/v0.6.0/v0.6.0-C-ops-recovery.md"

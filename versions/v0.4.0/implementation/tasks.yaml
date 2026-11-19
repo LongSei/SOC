@@ -90,8 +90,8 @@ tasks:
     acceptance_ids:
       - "v0.4.0-C"
       - "v0.4.0-INTEGRATION"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "C"
     target: "Cuối tuần 7; contract fixture cần trước phần integration."
     handoff_paths:
       - "handoffs/v0.4.0/v0.4.0-C-hardening-ops.md"

@@ -125,7 +125,7 @@ be95dcd7a90041dd8e37147d3363c61c66768590cca4b1ab2dc6f3fb66bc8546  versions/v0.4.
 ab7ece64cf01ad9ff68b6b5ddd2bf5cf98adfa644742e8aa6003f171fe906c58  versions/v0.4.0/implementation/B.md
 3cc7ea213568156ced814c3c995b080a96292b5d5878fc3a36a34d8be13ae43f  versions/v0.4.0/implementation/C.md
 5cf53b3db4a9174e15995a51c85de143db5b766317467040360089c0d04d9e22  versions/v0.4.0/implementation/D.md
-9ff178973f147f416d55d13b06ca98aae2ff5342f74107d6890280f37867b627  versions/v0.4.0/implementation/tasks.yaml
+a5ae02d6eac9ab08ad53e753076a54d0d9aa191874cb0f5cf38ed271312898f9  versions/v0.4.0/implementation/tasks.yaml
 27a86207a891b96fc16c12e4fcd60320159db13f1aa3fbf697a61d8c5b3f5e2d  versions/v0.4.0/release.yaml
 7ee705fd6cee6b32a5722593a76734dc7480f81be92358b3cccd0825703f2d67  versions/v0.4.0/spec.yaml
 67419f3263e02a5e387d7186ea481e6d10ce0053d48aff0260d07f29e8a9c9fb  versions/v0.5.0/docs.md
@@ -133,7 +133,7 @@ ab7ece64cf01ad9ff68b6b5ddd2bf5cf98adfa644742e8aa6003f171fe906c58  versions/v0.4.
 a952ca1f19091d0a28550fdad1e73e3c05e73f7fd3e828d121e171b1da3fc62e  versions/v0.5.0/implementation/B.md
 3738fdd6b64ffc2f25b02107e448d52cb50cebe235dd9c45b21d59942f40fc7b  versions/v0.5.0/implementation/C.md
 633ea38aee7f762a141369ea0d3a415f363433f6db708d11a27755597f12f88c  versions/v0.5.0/implementation/D.md
-2f41e8226e425340f694bcd69137eaaa5c47e4e56df8aa9032f3d8231613d0eb  versions/v0.5.0/implementation/tasks.yaml
+125b7d33b5d843b7e31ee3c2821aabd5efbf552c5855f5a5edbe7d02d8e882c5  versions/v0.5.0/implementation/tasks.yaml
 ab518917460ff2083bf48e5b9ccd6ed74cb991a900a2531ead76e94b87ba8e88  versions/v0.5.0/release.yaml
 140ff9989d6cbcd364064511e3969f6e91ffe2fd1e999575b7257c61259bf35f  versions/v0.5.0/spec.yaml
 db9acea53ab0d75b7fafa1a3a65d53824387c692056d0bc743776b93b0972151  versions/v0.6.0/docs.md
@@ -141,7 +141,7 @@ e946cd7f0979eded9ed49d4f92061641aa9f9b402c9285b838633643b35748a2  versions/v0.6.
 76fb5f2f921d2a804b553a31cbc1ea322c79583c288652ea26e54d34da298845  versions/v0.6.0/implementation/B.md
 270f7535c02a02abcfefc8c881ca6fc22dbb05f1938e07933d8f10732e8f0837  versions/v0.6.0/implementation/C.md
 a9119653007ad17f8a735cfe088a9ca742793399f8b0a904a7f1d73cb582875a  versions/v0.6.0/implementation/D.md
-b59b2c2e8433ff15ecf743cc14b9f0929d689324fa6a97bb1af0da5fcc8f7ba6  versions/v0.6.0/implementation/tasks.yaml
+e328dde8b5b54ce4aa6dcda52a4fe78c5996ab692e98f06293cb323c02d6cb5c  versions/v0.6.0/implementation/tasks.yaml
 e7983a691fbcf15a359f8cd1e02f0ce8bbf3f21b9885fb4291bebbff60399c0b  versions/v0.6.0/release.yaml
 6c8f1130ed166be64cf1e62719e8acaaedd1a9dcf2ad1e464da1c9eda7f24537  versions/v0.6.0/spec.yaml
 df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.0/docs.md
