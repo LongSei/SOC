@@ -73,7 +73,9 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
         traces = sorted(runtime.journal.list(), key=lambda t: t.get('updated_at', ''), reverse=True)
         return [summary(trace) for trace in traces[:100]]
 
-    @app.post('/prototype/a-replay')
+    # Replay gửi event tới C bằng key ingest của server, nên người gọi phải có cùng quyền ingest
+    # như POST /api/v1/events (review #25). Kiểm trước start(): thiếu/sai key không tạo replay.
+    @app.post('/prototype/a-replay',dependencies=[Depends(require_ingest_key)])
     def a_replay_start():
         if a_trigger is None:
             return JSONResponse({'error_code':'A_TRIGGER_NOT_CONFIGURED'},status_code=503)
