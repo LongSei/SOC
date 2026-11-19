@@ -19,6 +19,7 @@ from app.backend.api.alerts import get_repo, router as alerts_router
 from app.backend.core.security import require_ingest_key
 from app.backend.models.contracts import BriefResultInput
 from llm.config import Settings as LLMSettings
+from llm.prompt import PROMPT_VERSION
 from prototype.runtime import POLICY, ROOT, Runtime, RuntimeErrorCode
 
 FIXTURE=ROOT/'data/fixtures/unsw-v2-development/runtime/replay.jsonl'
@@ -73,6 +74,13 @@ def create_app(db_path,base_url,**kwargs):
             except ValueError:
                 llm_configured = False
         return {'status':'ok','ml':'real','retrieval':'real','llm':runtime.llm_mode,
+                'retrieval_config':{'profile_id':runtime.retriever.runtime_profile_id,
+                                    'mode':runtime.retriever.runtime_mode,
+                                    'corpus_version':runtime.retriever.corpus_version,
+                                    'index_version':runtime.retriever.index_version,
+                                    'prompt_version':PROMPT_VERSION,
+                                    'min_query_coverage':runtime.retriever.min_query_coverage,
+                                    'k':runtime.retriever.k},
                 'llm_configured':llm_configured,
                 'llm_error_code':None if llm_configured else 'ERR_LLM_CONFIG',
                 'model_version':runtime.adapter.model_version,'policy':POLICY,

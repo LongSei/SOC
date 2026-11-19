@@ -6,7 +6,6 @@ from dataclasses import asdict, dataclass
 import hashlib
 import json
 import math
-import os
 from collections import Counter
 from copy import deepcopy
 from pathlib import Path
@@ -77,11 +76,19 @@ def query_for_features(features):
 
 class Retriever:
     def __init__(self, corpus_path: str | Path | None = None, *, min_query_coverage: float | None = None):
-        path = Path(corpus_path or os.environ.get("D_CORPUS_PATH") or DEFAULT_CORPUS)
-        configured = min_query_coverage if min_query_coverage is not None else float(os.environ.get("D_RETRIEVAL_MIN_COVERAGE", "0"))
+        if corpus_path is None:
+            if min_query_coverage is not None:
+                raise ValueError("Runtime coverage phải được pin trong retrieval profile.")
+            from llm.runtime_config import runtime_retriever
+            self.__dict__.update(vars(runtime_retriever()))
+            return
+        path = Path(corpus_path)
+        configured = min_query_coverage if min_query_coverage is not None else 0.0
         if isinstance(configured, bool) or not isinstance(configured, (int, float)) or not math.isfinite(configured) or not 0 <= configured <= 1:
             raise ValueError("min_query_coverage phải hữu hạn trong [0,1]")
         self.min_query_coverage = float(configured)
+        self.k = 3
+        self.runtime_profile_id = None  # Constructor có path là công cụ/DI, không phải runtime profile.
         self.built = path.suffix.lower() == ".json"
         self._chunks = {}
         self._documents = {}
@@ -120,7 +127,8 @@ class Retriever:
             seen.add(source_id)
             self.passages.append(Passage(source_id, body.strip()))
 
-    def search(self, query: str, k: int = 3) -> list[RetrievedPassage]:
+    def search(self, query: str, k: int | None = None) -> list[RetrievedPassage]:
+        k = self.k if k is None else k
         if isinstance(k, bool) or not isinstance(k, int) or not 1 <= k <= 10:
             raise ValueError("k phải là số nguyên từ 1 đến 10.")
         if not isinstance(query, str):
@@ -158,7 +166,7 @@ class Retriever:
         # Điểm là số token trùng, không phải xác suất hoặc confidence.
         return sorted(hits, key=lambda item: (-item.score, item.source_id))[:k]
 
-    def for_job(self, job: BriefJob, k: int = 3) -> list[RetrievedPassage]:
+    def for_job(self, job: BriefJob, k: int | None = None) -> list[RetrievedPassage]:
         checked = validate_job(job.model_dump())
         features = checked.allowed_evidence.get("features", {})
         if not isinstance(features, dict):

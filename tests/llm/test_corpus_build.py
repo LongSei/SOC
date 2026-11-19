@@ -66,8 +66,7 @@ def test_bm25_query_source_resolve_and_worker(corpus_bundle, monkeypatch):
     assert "never Event evidence" in hit.metadata["usage_limits"]
     assert checklist_candidates([hit])
     assert retriever.search("zzznomatch123") == []
-    monkeypatch.setenv("D_CORPUS_PATH", str(path))
-    assert Retriever().corpus_version == retriever.corpus_version
+    assert Retriever(path).corpus_version == retriever.corpus_version
     job = load_job("tests/llm/fixtures/brief_job.dev.json")
     before = job.model_dump()
     class ChooseSourceStep:
@@ -155,7 +154,7 @@ def test_coverage_gate_and_index_provenance(corpus_bundle, monkeypatch):
     assert guarded.search("network traffic")
     assert guarded.index_version != plain.index_version
     monkeypatch.setenv("D_RETRIEVAL_MIN_COVERAGE", "0.75")
-    assert Retriever(corpus_bundle[0]).index_version == guarded.index_version
+    assert Retriever(corpus_bundle[0]).index_version == plain.index_version
 
 
 @pytest.mark.parametrize("value", [-1, 1.1, True, float("nan"), float("inf")])

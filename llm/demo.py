@@ -23,7 +23,7 @@ from app.backend.services.brief_dispatcher import BriefDispatcher
 from app.backend.services.ingest_service import IngestService
 from llm.config import ROOT, Settings
 from llm.gemini import GeminiGenerator
-from llm.retrieval import Retriever
+from llm.runtime_config import runtime_retriever
 from llm.worker import BriefWorker
 
 
@@ -53,9 +53,11 @@ class DeferredDispatcher(BriefDispatcher):
         return Deferred(job.job_id)
 
 
-def create_demo_app(worker: BriefWorker | None = None):
+def create_demo_app(worker: BriefWorker | None = None, *, env_file=ROOT / "llm" / ".env"):
     if not c_settings.auto_dispatch_brief:
         raise ValueError("Demo cần SOC_AUTO_DISPATCH_BRIEF=true để C tạo job.")
+    active_worker = worker if worker is not None else BriefWorker(
+        runtime_retriever(env_file), GeminiGenerator(Settings.load(env_file)))
     app = create_app()
     jobs: dict = {}
     lock = threading.Lock()
@@ -85,9 +87,6 @@ def create_demo_app(worker: BriefWorker | None = None):
             entry["state"] = "processing"
             job: BriefJob = entry["job"].model_copy(deep=True)
         try:
-            active_worker = worker or BriefWorker(
-                Retriever(), GeminiGenerator(Settings.load(app.state.demo_env_file))
-            )
             result = await run_in_threadpool(active_worker.process, job)
             # Thông qua API handler thật; cùng app/database server, không ghi SQL từ D.
             async with httpx.AsyncClient(
@@ -107,7 +106,6 @@ def create_demo_app(worker: BriefWorker | None = None):
             # Không auto retry: có thể model đã chạy hoặc callback đã ghi.
             raise HTTPException(502, "Demo lỗi; không tự chạy lại để tránh gọi/ghi trùng.") from None
 
-    app.state.demo_env_file = ROOT / "llm" / ".env"
     return app
 
 
@@ -122,8 +120,7 @@ def main():
     artifact_root = (ROOT / "artifacts").resolve()
     if artifact_root not in db_path.parents:
         raise SystemExit("Đặt DATABASE_URL tới SQLite riêng trong artifacts/ trước khi chạy demo.")
-    app = create_demo_app()
-    app.state.demo_env_file = args.env_file
+    app = create_demo_app(env_file=args.env_file)
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1)
 

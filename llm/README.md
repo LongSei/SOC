@@ -50,6 +50,17 @@ Lệnh chạy local, không đọc API key hoặc gọi Gemini. Output có text 
 
 ## Chặng 3: generation và core worker
 
+**Runtime từ 19/11/2026:** worker/demo/prototype dùng profile được pin; xem
+`llm/runtime/public-pdfs-reviewed.v1.json`. Profile mặc định yêu cầu build PDF local,
+coverage=.75, k=3 và đúng corpus/index/prompt. Kiểm offline bằng
+`python -X utf8 -m llm.runtime_config`. Thiếu/sai config sẽ lỗi lúc start, không
+fallback Markdown. Chọn demo legacy rõ ràng bằng
+`D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json` trong environment hoặc
+`.env` đã chọn; bỏ hai biến cũ `D_CORPUS_PATH`/`D_RETRIEVAL_MIN_COVERAGE`.
+CLI worker nhận `--retrieval-config <profile.json>` thay `--corpus`.
+Constructor `Retriever(path, min_query_coverage=...)` vẫn dùng được cho tools/DI,
+không lấy cấu hình môi trường; `Retriever()` nạp runtime profile đã kiểm.
+
 Dependencies trực tiếp trong `llm/requirements.txt`; môi trường hiện có Pydantic v2 và python-dotenv. Không cài vào Python hệ thống; nếu cần setup mới, dùng venv và requirements của D cùng dependencies backend C.
 
 `BriefWorker.process(job)` validate → retrieval → prompt → generator → validate JSON/citation → BriefResult. Không gọi callback hoặc ghi state C. `Generator` là interface có thể thay bằng fake trong tests; Gemini adapter gọi REST `generateContent` bằng urllib chuẩn Python.

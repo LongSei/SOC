@@ -65,9 +65,9 @@ không dùng eval v1 để chọn hoặc công bố holdout pass. Một ca dev m
 Coverage là tỷ lệ từ query xuất hiện đâu đó trong corpus, không chứng minh đoạn top-k
 trả lời được câu hỏi; có thể bỏ sót truy vấn hợp lệ hoặc nhận sai câu ngoài phạm vi.
 
-Chọn cấu hình rõ khi thử nghiệm: `Retriever(path, min_query_coverage=0.75)`, CLI
-retrieval `--min-query-coverage 0.75`, hoặc environment `D_RETRIEVAL_MIN_COVERAGE=0.75`
-trước start server. Mặc định server vẫn 0 để không tự thay policy của consumer.
+Chọn cấu hình rõ khi thử nghiệm: `Retriever(path, min_query_coverage=0.75)` hoặc CLI
+retrieval với path và `--min-query-coverage 0.75`. Từ bản sửa runtime 19/11/2026,
+server dùng profile pin cấu hình, không nhận override `D_RETRIEVAL_MIN_COVERAGE`.
 Evaluator lấy `retrieval_config.min_query_coverage` từ suite (mặc định 0), bỏ qua
 environment server để giữ protocol tái lập. Index hash pin coverage và corpus.
 
@@ -157,11 +157,31 @@ result = worker.process(job)              # BriefResultInput v1; C lưu state
 source = retriever.resolve(result.source_references[0])  # chỉ khi success, có refs
 ```
 
-Nếu harness C gọi `Retriever()` không truyền path, đặt `D_CORPUS_PATH` trong environment
-**trước khi start server**. Không tự load `.env` cho biến này và không sửa backend C.
-CLI worker có `--corpus`; không đặt sẽ đọc environment, sau đó fallback legacy.
-Phải kiểm `corpus_version` bắt đầu `source-sha256:` và `index_version` bắt đầu `bm25-v1:`
-trước live demo; legacy được giữ để tests/regression, chưa thay bằng nguồn thật mặc định.
+Runtime dùng `llm.runtime_config.runtime_retriever(env_file)` hoặc `Retriever()`
+(đọc `.env` root). Mặc định chọn `llm/runtime/public-pdfs-reviewed.v1.json`: corpus
+reviewed đã pin SHA256, index `bm25-v1:bdde7901b6efcc3e`, prompt v7, coverage=.75,
+k=3. Thiếu build hoặc sai version/hash/mode/config thì lỗi ngay, không fallback.
+
+`D_RETRIEVAL_CONFIG` chọn profile khác trong environment hoặc `.env` đã chỉ định;
+environment ưu tiên file. Path profile tương đối root repo; path corpus tương đối
+thư mục profile. `D_CORPUS_PATH` và `D_RETRIEVAL_MIN_COVERAGE` cũ phải bỏ khỏi
+environment/`.env`, tránh hai nguồn cấu hình mâu thuẫn. Không ghi đè secret local.
+CLI worker đổi `--corpus` thành `--retrieval-config`; constructor có path ở ví dụ
+trên chỉ dành cho tools/DI, không tự nạp runtime config/environment.
+
+Kiểm profile offline, không cần API key:
+
+```powershell
+.venv/Scripts/python.exe -X utf8 -m llm.runtime_config
+# Chọn legacy tường minh nếu chỉ chạy demo development không có PDFs:
+.venv/Scripts/python.exe -X utf8 -m llm.runtime_config --config llm/runtime/legacy-development.v1.json
+```
+
+Chạy demo legacy: đặt `D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json`
+trong `.env` được chọn hoặc environment trước start. Profile legacy pin cùng nội
+dung cho hai dạng LF/CRLF để clone Windows/Linux đều kiểm bytes đúng. Hai profile
+đều là development, không chứng minh corpus chung hoặc nghiệm thu DEC03.
+Profile có k khác sẽ được worker dùng qua `for_job()`; evaluator vẫn dùng suite riêng.
 
 `resolve()` trả chunk/URL/section/page để C mở source viewer. API/UI source viewer C
 chưa được ghép trong thay đổi này; không có endpoint mới ngầm định.
