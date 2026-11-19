@@ -27,6 +27,9 @@ from app.backend.api.health import router as health_router
 from app.backend.api.ingest import router as ingest_router
 from app.backend.core.config import settings
 from app.backend.core.database import init_db
+from app.backend.core.security import require_api_key
+from llm.reference_api import create_reference_router
+from llm.runtime_config import runtime_retriever
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 log = logging.getLogger("soc-copilot-app")
@@ -40,7 +43,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     log.info("Shutting down SOC Copilot Application.")
 
 
-def create_app() -> FastAPI:
+def create_app(*, reference_retriever=None) -> FastAPI:
     app = FastAPI(
         title="SOC Copilot API",
         description="Intelligent Network Intrusion Detection & Incident Triage (Component C)",
@@ -65,6 +68,7 @@ def create_app() -> FastAPI:
     app.include_router(actions_router)
     app.include_router(briefs_router)
     app.include_router(audit_router)
+    app.include_router(create_reference_router(reference_retriever or runtime_retriever, require_api_key))
 
     # Static SPA UI or fallback embedded dashboard
     dist_dir = Path(__file__).resolve().parent.parent / "ui" / "dist"

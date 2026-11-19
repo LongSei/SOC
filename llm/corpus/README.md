@@ -183,8 +183,34 @@ dung cho hai dạng LF/CRLF để clone Windows/Linux đều kiểm bytes đúng
 đều là development, không chứng minh corpus chung hoặc nghiệm thu DEC03.
 Profile có k khác sẽ được worker dùng qua `for_job()`; evaluator vẫn dùng suite riêng.
 
-`resolve()` trả chunk/URL/section/page để C mở source viewer. API/UI source viewer C
-chưa được ghép trong thay đổi này; không có endpoint mới ngầm định.
+`resolve()` trả chunk/URL/section/page từ snapshot đã nạp. Từ bản bàn giao #29 ngày
+19/11/2026, app C và prototype có `GET /api/v1/source-references` với query
+`source_id`, `corpus_version` bắt buộc và `index_version` nếu có trong brief.
+Sai corpus/index trả 409; source không tồn tại trả 404; corpus chưa nạp được trả
+503, không trả path local. Không tự resolve citation cũ bằng snapshot mới.
+
+UI brief có nút mở từng citation: hiển thị đoạn nguyên văn, publisher/revision,
+section/PDF page và giới hạn. Nội dung chỉ render dạng text, không HTML/Markdown.
+Link tài liệu gốc chỉ HTTPS của publisher allowlist; server không tải URL từ input.
+Mock reference không tồn tại báo thiếu nguồn, không được biến thành citation thật.
+Adapter D ở `llm/reference_api.py` nhận dependency quyền đọc từ C. Bản branch này
+dùng guard `require_api_key` hiện có của C; khi ghép nhánh role #51, C truyền
+`require_reader` để reader đọc được mà ingest/worker không có quyền đọc nguồn.
+Không thay backend security/state trong phần D.
+
+Kiểm inventory offline và các bytes PDF local:
+
+```powershell
+.venv/Scripts/python.exe -X utf8 -m llm.audit_sources --verify-files --output artifacts/source-inventory-new/report.json
+```
+
+Thư mục/file output phải mới. Không có PDFs local có thể bỏ `--verify-files` để
+kiểm metadata; report khi đó ghi `source_bytes_verified=false`, không giả đã đọc
+bytes. Xem `source-rights.v1.json` cho attribution/quyền dùng từng nguồn và
+`v0.2.0-D-DEC03-blockers.md` cho đầu vào còn thiếu/người cung cấp/cách kiểm lại.
+Không sửa manifest/build/profile cũ để thêm rights metadata; nhờ vậy giữ nguyên
+corpus/index đã đo. Raw/build không phân phối qua Git; CISA copyright clearance
+vẫn chưa được xác nhận chỉ từ nhãn TLP:WHITE.
 
 ## 4. Khóa suite và đánh giá
 

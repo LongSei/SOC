@@ -124,9 +124,11 @@ tasks:
         fallback: "Mock retrieval và schema tests, không công bố benchmark fixture."
     acceptance_ids:
       - "v0.2.0-D"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "HungND-flocus"
     target: "Cuối tuần 5; contract fixture cần trước phần integration."
+    handoff_paths:
+      - "handoffs/v0.2.0/v0.2.0-D-retrieval-closeout.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"

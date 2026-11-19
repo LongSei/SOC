@@ -58,7 +58,7 @@ def create_demo_app(worker: BriefWorker | None = None, *, env_file=ROOT / "llm" 
         raise ValueError("Demo cần SOC_AUTO_DISPATCH_BRIEF=true để C tạo job.")
     active_worker = worker if worker is not None else BriefWorker(
         runtime_retriever(env_file), GeminiGenerator(Settings.load(env_file)))
-    app = create_app()
+    app = create_app(reference_retriever=lambda: active_worker.retriever)
     jobs: dict = {}
     lock = threading.Lock()
     app.state.demo_jobs = jobs

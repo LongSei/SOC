@@ -1,6 +1,7 @@
 import React from "react";
 import { BookOpen, CheckSquare, FileText, ExternalLink, X } from "lucide-react";
 import type { BriefResult } from "../types";
+import { SourceReference } from "./SourceReference";
 
 interface IncidentBriefProps {
   brief: BriefResult | null;
@@ -83,7 +84,8 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
                 <ul className="space-y-1.5 text-xs font-mono">
                   {brief.source_references.map((ref, idx) => (
                     <li key={idx} className="bg-page px-3 py-1.5 rounded-ctl border border-line flex items-center justify-between text-accent">
-                      <span>{ref}</span>
+                      <SourceReference key={`${brief.job_id}:${brief.corpus_version}:${ref}`} sourceId={ref}
+                        corpusVersion={brief.corpus_version} indexVersion={brief.index_version} />
                     </li>
                   ))}
                 </ul>
