@@ -366,7 +366,7 @@ bcd7428032e868c339c0f38c10eeedb37941d28074621869c03c5b0926aeda9c  handoffs/v0.3.
 c077c72be33c3a9bf3c6fdc1142a61e53a20d63c03d3649b85774e1e91fc44c0  llm/reports/v0.3.0-D-job-retrieval/verification.json
 93986441d707e3cd76be2d5a910a873a19f9f353be5418210521c86dc37fd6fa  app/backend/application.py
 5b1da4c49608b6c6415c16d545c698d564b0db266444075297a0ac80442f680a  app/ui/brief/SourceReference.tsx
-75192091d5b812cc17c0dbecd2ba22060be10941c744502fa468960b4189d468  handoffs/v0.2.0/v0.2.0-D-retrieval-closeout.md
+8fce9eec14132dec701b74246d0c01eade2b90fc41a8294fd46d6c5b5f95e82a  handoffs/v0.2.0/v0.2.0-D-retrieval-closeout.md
 0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9  llm/audit_sources.py
 172743efac501e55e877d4fccd1f29ed04079cc8146ecfcebeaee0ee9f9b168c  llm/corpus/source-rights.v1.json
 ce3ae7ddfadcccfc64dec8e61c0781e52e366f7b26b0da59f9a463840951df4c  llm/corpus/v0.2.0-D-DEC03-blockers.md
@@ -378,3 +378,8 @@ f7504ce811f0ac007d6c8b0e50af0973b48deccb8a6677991958e27cef0d0b00  tests/llm/test
 3f748b6d5e92102d9dd4ecc71a98664dcf087ef44922677b3910b33330b2638c  tests/llm/test_source_consumer.py
 93828da37a5564436d8eb5d7e1428289c9d39ae5da633cb00d8da6838e2e4763  tests/llm/test_source_reference_ui.py
 566faf85822fec26ed62cb90533fca371595b04e44863b6e9118e50467d1d38e  tests/llm/test_source_references.py
+5299882254a2178035005f82f7ab6fdfcccc03fc8fa3424a18e2b64019bd5483  llm/reports/v0.2.0-D-retrieval-closeout/http-smoke.json
+c57bb35168a233b8093ed03c8b5a80c860866b8f1820787406230c4d4441eddf  llm/reports/v0.2.0-D-retrieval-closeout/report.md
+210d78a5299f20c788c3cf577fc4f1b7b21043d51d376bf5c28a896461138ae1  llm/reports/v0.2.0-D-retrieval-closeout/source-inventory.json
+11d58b156b0a347131f98943586c1c63cf7ef341b29fa833198e2170cfa74999  llm/reports/v0.2.0-D-retrieval-closeout/source-viewer.png
+1bacbf27523f9f1375d0bf5ccf9ec16ede1385b5128d89f888cdc1225e2d8d8a  llm/reports/v0.2.0-D-retrieval-closeout/verification.json
