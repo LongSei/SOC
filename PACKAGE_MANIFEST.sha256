@@ -165,7 +165,7 @@ c79ff36577945b9b3b37c5d28d7f849f13d8b51e29a895a31bad9fdf3d15fae7  llm/.env.examp
 be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358  llm/config.py
 0e47f03f18e5117cab49862b0f8dccde6a46e45b27661049ee546d00ff638216  llm/requirements-demo.txt
 6b0a65a0eaef42bc241c5b51e00b5c27d6ca70c113f0d2f992d84e490dc3d0e4  tests/llm/test_gemini.py
-c028591bbdb01315d10dd2fa267f081a45b1b8ec7e3630aad68a231161533b0d  llm/pilot.py
+14c7b571a21040104376a49777252ed49b917024b62305ee2186289639a8bdc7  llm/pilot.py
 6c3916c41a67ff3cc13fb680a71acfed035db6c4cf0c826c2150e82feb640b1d  llm/pilot/cases.dev.json
 b63ba60c6a7c19a6cb11704e3cb8994c22469eb95af7eb1af2db7aba478b7993  llm/pilot/RUBRIC.md
 62caa6d3799ccc8a249f5637e43c968aef4fa846af944650c18f2b7ce2d155a5  llm/pilot/RESULTS.dev.md
@@ -179,7 +179,7 @@ b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca  llm/prompt.py
 8ca595c38e4626f3681839a4e5b33b896ec0f490391aaeaf652add85e3dc39c7  tests/llm/test_quality.py
 e8f33388d3ae4618fb182f4bdbd54c84b4cc79661d42358a9a8a019e613e532d  tests/llm/test_worker.py
 8dbe7234b7a0f8fade7b0e718073aaf9b1dc913cf89cf13fca65e78121dbb500  tests/llm/test_demo.py
-b7d38dfd3b669ee69cc4d42f294ab4d8f807d402d14807f10f417270a2801a88  tests/llm/test_pilot.py
+68facda5b50e5b4ae82f4e394a80354139586f799f76607792c108b288370a24  tests/llm/test_pilot.py
 f47cfb16eed3fcdd449301fbb78bc02e3e26c66e7c5f4020b12e277a2e443644  handoffs/v0.3.0/v0.3.0-D-rag-worker.md
 039dda18e23dc5524af3f18bb863a615932bd2e024afdc43b133af35daee8164  handoffs/v0.3.0/v0.3.0-B-serving-fixes.md
 3f28378306d15d4c6e9d84d7c2f111455d39018958d8728b9c0865ab11680231  ml/README.md
@@ -366,7 +366,7 @@ bcd7428032e868c339c0f38c10eeedb37941d28074621869c03c5b0926aeda9c  handoffs/v0.3.
 c077c72be33c3a9bf3c6fdc1142a61e53a20d63c03d3649b85774e1e91fc44c0  llm/reports/v0.3.0-D-job-retrieval/verification.json
 93986441d707e3cd76be2d5a910a873a19f9f353be5418210521c86dc37fd6fa  app/backend/application.py
 5b1da4c49608b6c6415c16d545c698d564b0db266444075297a0ac80442f680a  app/ui/brief/SourceReference.tsx
-8fce9eec14132dec701b74246d0c01eade2b90fc41a8294fd46d6c5b5f95e82a  handoffs/v0.2.0/v0.2.0-D-retrieval-closeout.md
+744faf3adbe601b727f23d31880dfe1968587da6f3c70d89b674374b65ec306a  handoffs/v0.2.0/v0.2.0-D-retrieval-closeout.md
 0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9  llm/audit_sources.py
 172743efac501e55e877d4fccd1f29ed04079cc8146ecfcebeaee0ee9f9b168c  llm/corpus/source-rights.v1.json
 ce3ae7ddfadcccfc64dec8e61c0781e52e366f7b26b0da59f9a463840951df4c  llm/corpus/v0.2.0-D-DEC03-blockers.md
@@ -383,3 +383,5 @@ c57bb35168a233b8093ed03c8b5a80c860866b8f1820787406230c4d4441eddf  llm/reports/v0
 210d78a5299f20c788c3cf577fc4f1b7b21043d51d376bf5c28a896461138ae1  llm/reports/v0.2.0-D-retrieval-closeout/source-inventory.json
 11d58b156b0a347131f98943586c1c63cf7ef341b29fa833198e2170cfa74999  llm/reports/v0.2.0-D-retrieval-closeout/source-viewer.png
 1bacbf27523f9f1375d0bf5ccf9ec16ede1385b5128d89f888cdc1225e2d8d8a  llm/reports/v0.2.0-D-retrieval-closeout/verification.json
+b3cff5a38646dc45948c899501a6faabfcb998192d34979ee38d3944a129ae32  handoffs/v0.2.0/v0.2.0-D-issue29-reproducibility.md
+634355543d29f7db240b1e4932e9ea621477dd6d38d60d9bf4856108d92ccd8b  llm/reports/v0.2.0-D-retrieval-closeout/reproducibility.json
