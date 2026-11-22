@@ -50,7 +50,7 @@ e9db3778fad63ad0449eb9f036d37c0adb24dad4b13f497fa2865f62899afdfa  data/reports/u
 7ea19319b13efb21bb6ec5af65c3f8c6adc33ab380a4232988eb92c5fa7272c8  docs/START_HERE.md
 e74c9fe63d5ce173ba2cdb720851c73128f080cf69e6527451ba91dda5dfad37  docs/WEEK4_BACKLOG.md
 16516aaf01d815dd7915da590b8359a6cd35bf4ce6471f3fada3d266fd2d59b2  docs/architecture.md
-3a4aff9d3fcb992a36afb1403b76be5a541f185277e58462889cff67a196d7ad  docs/decisions.yaml
+74e6ada4471b8ec8f53e99b9561a1c972eee36be23a3b376463962e38836efea  docs/decisions.yaml
 268a199ce867f90f21f2be5c9d3fb07d5f07fff3f5f1fdfe7645a44ca214aa55  docs/diagrams/01-event-flow.png
 35cb70f030801d9dd421face997d3f5390e18d9372a68f7edb711d6525d68805  docs/diagrams/01-event-flow.svg
 4ce6f0daf4c14c24562129ba23084397c30b6ef45b866576d407fa787acf8cee  docs/diagrams/02-b-ml.png
@@ -360,7 +360,7 @@ be95dcd7a90041dd8e37147d3363c61c66768590cca4b1ab2dc6f3fb66bc8546  versions/v0.4.
 ab7ece64cf01ad9ff68b6b5ddd2bf5cf98adfa644742e8aa6003f171fe906c58  versions/v0.4.0/implementation/B.md
 3cc7ea213568156ced814c3c995b080a96292b5d5878fc3a36a34d8be13ae43f  versions/v0.4.0/implementation/C.md
 5cf53b3db4a9174e15995a51c85de143db5b766317467040360089c0d04d9e22  versions/v0.4.0/implementation/D.md
-b29a57612d9adda27ac40f66b2664be19c3458512213ef701ce47675e952dad1  versions/v0.4.0/implementation/tasks.yaml
+934004eeeb34c636b7d021a2c20ae14a38fab297a48f888d773e023b5fdad050  versions/v0.4.0/implementation/tasks.yaml
 27a86207a891b96fc16c12e4fcd60320159db13f1aa3fbf697a61d8c5b3f5e2d  versions/v0.4.0/release.yaml
 7ee705fd6cee6b32a5722593a76734dc7480f81be92358b3cccd0825703f2d67  versions/v0.4.0/spec.yaml
 67419f3263e02a5e387d7186ea481e6d10ce0053d48aff0260d07f29e8a9c9fb  versions/v0.5.0/docs.md
@@ -387,3 +387,6 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 3eb8c41c0714b81e97b3f5a3de27b682b91022b80cd52a88ab54007f05be74ae  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
+45502e393738972ded7040462843462862cf45dcd8a3e941b1fe685847554fce  llm/evaluation/v0.4.0-D-rubric-lock.md
+698943ea72002138ba6bef2a66139df10ad4b499aea99f6a238821ce33a5e83b  llm/evaluation/v0.4.0-D-user-study-protocol.md
+987e4b0bb2dab6ba0c70cdfea627a24cc35e7ad3a004fe81293e7ab1ca9b572c  handoffs/v0.4.0/v0.4.0-D-evaluation-lock.md
