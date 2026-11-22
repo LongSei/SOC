@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.backend.api.alerts import get_repo, router as alerts_router
+from app.backend.api.references import router as references_router
 from app.backend.core.security import require_ingest_key
 from app.backend.models.contracts import BriefResultInput
 from prototype.runtime import POLICY, ROOT, Runtime, RuntimeErrorCode
@@ -40,6 +41,7 @@ def create_app(db_path,base_url,**kwargs):
     app=FastAPI(title='SOC local prototype',version='development',lifespan=lifespan)
     app.state.runtime=runtime
     app.include_router(alerts_router)
+    app.include_router(references_router)
     app.dependency_overrides[get_repo]=lambda:runtime.repo
     ui_dist = Path(__file__).with_name('ui') / 'dist'
     if (ui_dist / 'assets').is_dir():
