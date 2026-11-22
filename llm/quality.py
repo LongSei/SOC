@@ -9,6 +9,11 @@ def checklist_candidates(passages):
     """Chỉ lấy các bước khai báo trong mục chuyên biệt của passage được retrieve."""
     candidates = []
     for passage in passages:
+        if getattr(passage, "metadata", None) is not None:
+            for step in passage.guidance:
+                if step.get("reviewed") is True and step.get("reviewed_by") and step["source_quote"] in passage.text:
+                    candidates.append(f"{step['conditions']} {step['instruction']} [{passage.source_id}]")
+            continue
         _, marker, steps = passage.text.partition("### Bước xác minh development")
         if not marker:
             continue

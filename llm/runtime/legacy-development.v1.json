@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "profile_id": "legacy-development-explicit-v1",
+  "mode": "legacy-development",
+  "corpus_path": "../corpus/development.md",
+  "corpus_versions": [
+    "dev-sha256:bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419",
+    "dev-sha256:75c809e375bb1361a22aee54d45bf5f3a7772685d3153f8ea2135e660942ca8a"
+  ],
+  "index_version": "keyword-overlap-v2:soc-reference-scope-v1",
+  "prompt_version": "source-brief-v7",
+  "min_query_coverage": 0.0,
+  "k": 3
+}

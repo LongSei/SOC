@@ -1,0 +1,62 @@
+{
+  "task_id": "v0.3.0-D",
+  "branch": "v0.3/d-corpus-evaluation",
+  "base_commit": "c25f3b88cc679472e87e2dd1fe7650487a3a3e47",
+  "source_state": "working tree; per-run baseline/sweep protocols preserve actual source hashes",
+  "tests": {
+    "command": "pytest tests/llm tests/app tests/prototype tests/ml -q --tb=short -p no:cacheprovider --basetemp artifacts/test-runs/d-public-pdfs-02 --junitxml artifacts/test-runs/d-public-pdfs-final-results.xml",
+    "artifact": "artifacts/test-runs/d-public-pdfs-final-results.xml",
+    "sha256": "6f54e41faf8d133f22f87a04bcd7f3a593e5a32c6d5e0758d5300e249dbd79b5",
+    "passed": 181,
+    "failures": 0,
+    "errors": 0
+  },
+  "source_sha256": {
+    "llm/__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "llm/calibrate_retrieval.py": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319",
+    "llm/config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "llm/corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "llm/demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "llm/evaluate.py": "ef236ff26d44478bc3390dfe651afd86fb467a4b80fa13920b4c3b93edef8f5b",
+    "llm/gemini.py": "fdaceb37d7b6bcda298bc8e1a471e16f0cf9ba1de7c8cb6d2f57b4affded6742",
+    "llm/input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "llm/pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
+    "llm/prepare_evaluation.py": "2cd9f6ccef00f36f5b5527e3a5889fcb286ec17d92c8870fb164f008d2553e5c",
+    "llm/prompt.py": "fd359e64054f9ddb5c5b3b896606c7c2070e552ef14ec0fd956847c3aeaafdde",
+    "llm/quality.py": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+    "llm/retrieval.py": "848f9af08592159ae0e4bfcebbb48ac73bde20e2092adefaf2d91f03e9bedf01",
+    "llm/worker.py": "465128600937a45aa224ae3500bf6cc88dab94b9957c89cf251162424e54c758"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "pypdf": "6.21.4",
+    "pymupdf": "2.1",
+    "pytest": "9.2.0",
+    "pydantic": "2.14.2",
+    "fastapi": "0.162.0",
+    "scikit-learn": "1.9.1"
+  },
+  "provider_attempts": 0,
+  "human_reviewed_guidance": 0,
+  "raw_documents": 3,
+  "raw_pages": 101,
+  "chunks": 122,
+  "baseline_status": "dev and eval FAIL on out-of-scope abstention",
+  "coverage_setting_selected_on_dev": 0.75,
+  "coverage_independent_evaluation": "not assessed",
+  "metadata_validator": "valid",
+  "metadata_unit_suite": {
+    "tests": 26,
+    "errors": 28,
+    "cause": "existing Windows/POSIX path-key mismatch; rerun confirmed"
+  },
+  "release_acceptance": false,
+  "stage_recheck": {
+    "tests": 32,
+    "failures": 0,
+    "errors": 0,
+    "artifact": "artifacts/test-runs/d-public-pdfs-stage-check.xml",
+    "sha256": "1af7afe23848608652ffa8f36b4ad83dc90dfbe1741a8291b5f178989caf1a8c",
+    "source_exact_match_with_181_test_run": true
+  }
+}

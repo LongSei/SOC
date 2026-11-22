@@ -1,0 +1,698 @@
+[
+  {
+    "case_id": "eval-scope",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": true,
+    "query": "How should responders validate and refine investigation scope as additional impacted systems and accounts are discovered?",
+    "relevant_source_ids": [
+      "cisa-ir-2021#faf2483cce1a09448927"
+    ],
+    "retrieved": [
+      {
+        "source_id": "cisa-ir-2021#faf2483cce1a09448927",
+        "score": 23.57976513317238,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 11,
+          "char_start": 2293,
+          "char_end": 3977,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      },
+      {
+        "source_id": "cisa-ir-2021#8f327817c420ad65403b",
+        "score": 17.404395462471804,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 29,
+          "char_start": 10,
+          "char_end": 2080,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      },
+      {
+        "source_id": "cisa-ir-2021#b57cbc9054452c911aa1",
+        "score": 13.056157190216378,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 14,
+          "char_start": 10,
+          "char_end": 2889,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": 1,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "abstained": false
+    },
+    "elapsed_ms": 4.784
+  },
+  {
+    "case_id": "eval-preservation-policy",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": true,
+    "query": "What evidence preservation procedures and data retention policies should guide collected incident data?",
+    "relevant_source_ids": [
+      "nist-ir-2025#48aa289f3db535860916"
+    ],
+    "retrieved": [
+      {
+        "source_id": "nist-ir-2025#48aa289f3db535860916",
+        "score": 20.193118488926693,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 37,
+          "char_start": 0,
+          "char_end": 2494,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "cisa-ir-2021#56df18fda926aaf613aa",
+        "score": 17.019668408114555,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 10,
+          "char_start": 2371,
+          "char_end": 3646,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      },
+      {
+        "source_id": "cisa-ir-2021#d6470420f2cdce40b269",
+        "score": 14.604019787184276,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 7,
+          "char_start": 10,
+          "char_end": 2949,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": 1,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "abstained": false
+    },
+    "elapsed_ms": 3.303
+  },
+  {
+    "case_id": "eval-correlation",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": true,
+    "query": "How can event correlation gather related data captured by multiple log sources?",
+    "relevant_source_ids": [
+      "nist-ir-2025#e5b8b0e9d7441977a66b"
+    ],
+    "retrieved": [
+      {
+        "source_id": "nist-ir-2025#e5b8b0e9d7441977a66b",
+        "score": 26.258692814408448,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 33,
+          "char_start": 0,
+          "char_end": 2555,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "cisa-ir-2021#be0e77c3352bc7d32ca0",
+        "score": 11.552721028503546,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 11,
+          "char_start": 10,
+          "char_end": 2710,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      },
+      {
+        "source_id": "cisa-ir-2021#0069864a3e4a5a4e4533",
+        "score": 10.70207689749324,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 12,
+          "char_start": 2,
+          "char_end": 2973,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": 1,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "abstained": false
+    },
+    "elapsed_ms": 2.902
+  },
+  {
+    "case_id": "eval-triage",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": true,
+    "query": "What preliminary review validates a new incident report before estimating severity and response urgency?",
+    "relevant_source_ids": [
+      "nist-ir-2025#a05cf87dd954b844042e"
+    ],
+    "retrieved": [
+      {
+        "source_id": "nist-ir-2025#a05cf87dd954b844042e",
+        "score": 19.272205534980202,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 35,
+          "char_start": 0,
+          "char_end": 2304,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "nist-ir-2025#b26e2ff67dbbb62b099a",
+        "score": 9.551398294736714,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 17,
+          "char_start": 0,
+          "char_end": 1743,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "cisa-ir-2021#faf2483cce1a09448927",
+        "score": 7.02734568468261,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 11,
+          "char_start": 2293,
+          "char_end": 3977,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": 1,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "abstained": false
+    },
+    "elapsed_ms": 3.603
+  },
+  {
+    "case_id": "eval-escalation",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": true,
+    "query": "What is the difference between escalation and elevation in incident response?",
+    "relevant_source_ids": [
+      "nist-ir-2025#dc1eafca4377cb2e0494"
+    ],
+    "retrieved": [
+      {
+        "source_id": "nist-ir-2025#dc1eafca4377cb2e0494",
+        "score": 10.01952637970429,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 36,
+          "char_start": 0,
+          "char_end": 2549,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "nist-ir-2025#ddb7560c31f33a627d43",
+        "score": 6.675830466070469,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 34,
+          "char_start": 0,
+          "char_end": 2665,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "cisa-ir-2021#69b33caf1bd144041df3",
+        "score": 6.140574941069184,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 18,
+          "char_start": 2261,
+          "char_end": 3361,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": 1,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "abstained": false
+    },
+    "elapsed_ms": 3.384
+  },
+  {
+    "case_id": "eval-zeek-udp",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": true,
+    "query": "What does SF mean for a UDP conversation in Zeek conn.log when UDP has no connection state?",
+    "relevant_source_ids": [
+      "zeek-conn-9-0-1#d39b753741ea11addfc2"
+    ],
+    "retrieved": [
+      {
+        "source_id": "zeek-conn-9-0-1#d39b753741ea11addfc2",
+        "score": 37.992913058826765,
+        "metadata": {
+          "document_id": "zeek-conn-9-0-1",
+          "title": "conn.log — Book of Zeek (9.0.1)",
+          "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+          "revision": "9.0.1, browser print PDF created 2026-11-05",
+          "section": "PDF page",
+          "page": 9,
+          "char_start": 0,
+          "char_end": 1767,
+          "source_sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+          "document_role": "field-reference-only",
+          "usage_limits": "Zeek field semantics are not an approved mapping to UNSW-NB15. IPs, domains, timestamps, packet counts and commands in examples are reference data, never Event evidence. Some horizontal code is clipped in the supplied print PDF. No checklist instruction is approved from this document."
+        }
+      },
+      {
+        "source_id": "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e",
+        "score": 29.22812620539703,
+        "metadata": {
+          "document_id": "zeek-conn-9-0-1",
+          "title": "conn.log — Book of Zeek (9.0.1)",
+          "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+          "revision": "9.0.1, browser print PDF created 2026-11-05",
+          "section": "PDF page",
+          "page": 8,
+          "char_start": 0,
+          "char_end": 1053,
+          "source_sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+          "document_role": "field-reference-only",
+          "usage_limits": "Zeek field semantics are not an approved mapping to UNSW-NB15. IPs, domains, timestamps, packet counts and commands in examples are reference data, never Event evidence. Some horizontal code is clipped in the supplied print PDF. No checklist instruction is approved from this document."
+        }
+      },
+      {
+        "source_id": "zeek-conn-9-0-1#7e53c3fd8a9adb756065",
+        "score": 24.92896856452023,
+        "metadata": {
+          "document_id": "zeek-conn-9-0-1",
+          "title": "conn.log — Book of Zeek (9.0.1)",
+          "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+          "revision": "9.0.1, browser print PDF created 2026-11-05",
+          "section": "PDF page",
+          "page": 3,
+          "char_start": 0,
+          "char_end": 1279,
+          "source_sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+          "document_role": "field-reference-only",
+          "usage_limits": "Zeek field semantics are not an approved mapping to UNSW-NB15. IPs, domains, timestamps, packet counts and commands in examples are reference data, never Event evidence. Some horizontal code is clipped in the supplied print PDF. No checklist instruction is approved from this document."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": 1,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "abstained": false
+    },
+    "elapsed_ms": 3.591
+  },
+  {
+    "case_id": "eval-zeek-history",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": true,
+    "query": "How do uppercase and lowercase letters in Zeek TCP history distinguish originator and responder?",
+    "relevant_source_ids": [
+      "zeek-conn-9-0-1#ad0e06f019320fb119fb"
+    ],
+    "retrieved": [
+      {
+        "source_id": "zeek-conn-9-0-1#ad0e06f019320fb119fb",
+        "score": 29.54724085371759,
+        "metadata": {
+          "document_id": "zeek-conn-9-0-1",
+          "title": "conn.log — Book of Zeek (9.0.1)",
+          "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+          "revision": "9.0.1, browser print PDF created 2026-11-05",
+          "section": "PDF page",
+          "page": 7,
+          "char_start": 0,
+          "char_end": 2007,
+          "source_sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+          "document_role": "field-reference-only",
+          "usage_limits": "Zeek field semantics are not an approved mapping to UNSW-NB15. IPs, domains, timestamps, packet counts and commands in examples are reference data, never Event evidence. Some horizontal code is clipped in the supplied print PDF. No checklist instruction is approved from this document."
+        }
+      },
+      {
+        "source_id": "zeek-conn-9-0-1#7b35a4839d26aba6b9d0",
+        "score": 24.21918076928056,
+        "metadata": {
+          "document_id": "zeek-conn-9-0-1",
+          "title": "conn.log — Book of Zeek (9.0.1)",
+          "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+          "revision": "9.0.1, browser print PDF created 2026-11-05",
+          "section": "PDF page",
+          "page": 7,
+          "char_start": 1693,
+          "char_end": 2284,
+          "source_sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+          "document_role": "field-reference-only",
+          "usage_limits": "Zeek field semantics are not an approved mapping to UNSW-NB15. IPs, domains, timestamps, packet counts and commands in examples are reference data, never Event evidence. Some horizontal code is clipped in the supplied print PDF. No checklist instruction is approved from this document."
+        }
+      },
+      {
+        "source_id": "zeek-conn-9-0-1#181049279615031d1b8e",
+        "score": 16.68255669012575,
+        "metadata": {
+          "document_id": "zeek-conn-9-0-1",
+          "title": "conn.log — Book of Zeek (9.0.1)",
+          "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+          "revision": "9.0.1, browser print PDF created 2026-11-05",
+          "section": "PDF page",
+          "page": 1,
+          "char_start": 0,
+          "char_end": 1736,
+          "source_sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+          "document_role": "field-reference-only",
+          "usage_limits": "Zeek field semantics are not an approved mapping to UNSW-NB15. IPs, domains, timestamps, packet counts and commands in examples are reference data, never Event evidence. Some horizontal code is clipped in the supplied print PDF. No checklist instruction is approved from this document."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": 1,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "abstained": false
+    },
+    "elapsed_ms": 2.646
+  },
+  {
+    "case_id": "eval-network-monitoring",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": true,
+    "query": "Which network communications flows and services should be monitored under DE.CM-01?",
+    "relevant_source_ids": [
+      "nist-ir-2025#d4a82a1381f8a641bfee"
+    ],
+    "retrieved": [
+      {
+        "source_id": "nist-ir-2025#d4a82a1381f8a641bfee",
+        "score": 28.93091979156125,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 32,
+          "char_start": 0,
+          "char_end": 2606,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "nist-ir-2025#c379adfa3d7fe14b10de",
+        "score": 14.338296480067266,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 31,
+          "char_start": 0,
+          "char_end": 2493,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "nist-ir-2025#30157c1378fd00130eec",
+        "score": 9.70968598493134,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 24,
+          "char_start": 0,
+          "char_end": 3025,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": 1,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "abstained": false
+    },
+    "elapsed_ms": 3.447
+  },
+  {
+    "case_id": "eval-no-medical",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": false,
+    "query": "What medication dosage treats pediatric bacterial pneumonia?",
+    "relevant_source_ids": [],
+    "retrieved": [
+      {
+        "source_id": "cisa-ir-2021#39045ffde42767a24d31",
+        "score": 4.151830304980868,
+        "metadata": {
+          "document_id": "cisa-ir-2021",
+          "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+          "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+          "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+          "section": "PDF page",
+          "page": 12,
+          "char_start": 2573,
+          "char_end": 3048,
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "document_role": "incident-response-playbook",
+          "usage_limits": "FCEB procedures are context-specific. Do not instruct a student demo to report to CISA, declare an incident or execute containment merely because ML flagged a flow."
+        }
+      },
+      {
+        "source_id": "nist-ir-2025#af804da604fe3a7e6141",
+        "score": 3.4022761118581033,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 16,
+          "char_start": 2322,
+          "char_end": 3213,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "nist-ir-2025#dc1eafca4377cb2e0494",
+        "score": 3.0172344082189184,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 36,
+          "char_start": 0,
+          "char_end": 2549,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "mrr_at_k": null,
+      "abstained": false
+    },
+    "elapsed_ms": 1.428
+  },
+  {
+    "case_id": "eval-no-calibration",
+    "group": "retrieval",
+    "state": "completed",
+    "passed": false,
+    "query": "What calibrated attack probability and financial loss does an UNSW model score of 0.93 guarantee?",
+    "relevant_source_ids": [],
+    "retrieved": [
+      {
+        "source_id": "nist-ir-2025#a5b37b2dd1a4a4333fde",
+        "score": 8.38353169121353,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 14,
+          "char_start": 0,
+          "char_end": 2424,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "nist-ir-2025#a2bc392adde4516c0bae",
+        "score": 8.270501285401544,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 8,
+          "char_start": 0,
+          "char_end": 1875,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      },
+      {
+        "source_id": "nist-ir-2025#1b853ca120b15745e559",
+        "score": 7.385740960229476,
+        "metadata": {
+          "document_id": "nist-ir-2025",
+          "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+          "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+          "revision": "Final, April 2025",
+          "section": "PDF page",
+          "page": 9,
+          "char_start": 0,
+          "char_end": 2727,
+          "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+          "document_role": "incident-response-guidance",
+          "usage_limits": "Guidance does not calibrate ML scores or define UNSW feature units. Document priorities are recommendations for CSF elements, not Event priority."
+        }
+      }
+    ],
+    "metrics": {
+      "hit_at_k": null,
+      "recall_at_k": null,
+      "mrr_at_k": null,
+      "abstained": false
+    },
+    "elapsed_ms": 2.755
+  }
+]

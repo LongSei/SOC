@@ -34,14 +34,26 @@ class Settings:
     # Security & Access Keys (FR-10)
     api_key: str = os.getenv("SOC_API_KEY", "")
     ingest_api_key: str = os.getenv("SOC_INGEST_API_KEY", "")
+    # Key riêng cho callback BriefResult của worker D (không dùng chung key analyst).
+    worker_api_key: str = os.getenv("SOC_WORKER_API_KEY", "")
 
     # Versions & Contracts
     schema_version: str = "1.0.0"
     model_version: str = os.getenv("SOC_MODEL_VERSION", "v0.1.0-baseline-mock")
     preprocessing_version: str = os.getenv("SOC_PREPROCESSING_VERSION", "v0.1.0-unsw-mock")
-    policy_version: str = os.getenv("SOC_POLICY_VERSION", "1.0.0")
+    # Rỗng -> PolicyEngine dùng version mặc định của mode (đều là development, chưa nghiệm thu).
+    policy_version: str = os.getenv("SOC_POLICY_VERSION", "")
 
-    # Priority thresholds (FR-03)
+    # Adapter ML: "mock" (mặc định, xác định cho tests) hoặc "bundle" (ml.adapter.PredictionAdapter của B).
+    ml_adapter: str = os.getenv("SOC_ML_ADAPTER", "mock").strip().lower()
+    # Policy: "mock-score-bands" (ngưỡng mock bên dưới) hoặc "binary-review"
+    # (binary=0 -> Not flagged, binary=1 -> Review Required/Medium; High chưa bật).
+    policy_mode: str = os.getenv("SOC_POLICY_MODE", "mock-score-bands").strip().lower()
+    # Tùy chọn: JSON Schema Event của A để validate trước inference (ví dụ fixture UNSW v2).
+    event_schema_path: str = os.getenv("SOC_EVENT_SCHEMA_PATH", "")
+
+    # Priority thresholds (FR-03) — CHỈ cho mode mock-score-bands.
+    # Không phải ngưỡng validation: shared/policy.v1.yaml còn để unresolved.
     threshold_critical: float = float(os.getenv("SOC_THRESHOLD_CRITICAL", "0.90"))
     threshold_high: float = float(os.getenv("SOC_THRESHOLD_HIGH", "0.75"))
     threshold_medium: float = float(os.getenv("SOC_THRESHOLD_MEDIUM", "0.45"))

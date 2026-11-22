@@ -1,0 +1,54 @@
+{
+  "judge_version": "source-semantic-judge-v3",
+  "mode": "recorded",
+  "quote_policy": "source-whitespace-only-v1; returned quotes restored to exact source span",
+  "scheduled": 12,
+  "scored": 4,
+  "provider_attempts": 0,
+  "errors": 0,
+  "not_scored": 8,
+  "critical_errors": 0,
+  "criteria": {
+    "evidence": {
+      "mean": 2.0,
+      "scored": 4,
+      "scheduled": 12
+    },
+    "completeness": {
+      "mean": 2.0,
+      "scored": 4,
+      "scheduled": 12
+    },
+    "citation_support": {
+      "mean": 2.0,
+      "scored": 4,
+      "scheduled": 12
+    },
+    "playbook_adherence": {
+      "mean": 2.0,
+      "scored": 4,
+      "scheduled": 12
+    },
+    "uncertainty": {
+      "mean": 2.0,
+      "scored": 4,
+      "scheduled": 12
+    },
+    "readability": {
+      "mean": 2.0,
+      "scored": 4,
+      "scheduled": 12
+    }
+  },
+  "human_reviewed_cases": 0,
+  "acceptance": "not_assessed",
+  "limitations": [
+    "Model-assisted assessment, not independent human truth.",
+    "Quote matching does not prove entailment.",
+    "Same generator/judge model can share bias; compare with two human reviewers."
+  ],
+  "eligible_briefs": 5,
+  "unscored_eligible": 1,
+  "criteria_missing_scores": 0,
+  "status": "incomplete"
+}
