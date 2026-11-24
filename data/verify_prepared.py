@@ -13,7 +13,9 @@ from data.prepare_split import inspect_overlap, sha256, split_rows
 
 
 def verify_prepared(root: Path, input_root: Path | None = None):
-    manifest = json.loads((root / "split_manifest.json").read_text())
+    manifest = json.loads(
+    (root / "split_manifest.json").read_text(encoding="utf-8-sig")
+    )
     expected_files = {f"{name}_{suffix}.csv" for name in ["train", "validation", "test"]
                       for suffix in ["features", "ids", "metadata", "ground_truth"]}
     if set(manifest["artifacts"]) != expected_files:

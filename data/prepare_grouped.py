@@ -70,7 +70,9 @@ def grouped_split(features: pd.DataFrame, truth: pd.DataFrame, seed: int):
 def prepare(input_root: Path, output_root: Path):
     if output_root.exists():
         raise FileExistsError("Use a new output directory; v1 is retained unchanged")
-    protocol = yaml.safe_load(PROTOCOL.read_text())
+    protocol = yaml.safe_load(
+    PROTOCOL.read_text(encoding="utf-8-sig")
+    )
     raw, sources, inventory, checksums = read_sources(input_root, protocol)
     raw_count = len(raw)
     kept, ids = deduplicate_raw(raw, sources)

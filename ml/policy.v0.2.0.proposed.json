@@ -1,0 +1,55 @@
+{
+  "policy_format_version": 1,
+  "policy_version": "v0.2.0-proposed",
+  "status": "proposed",
+  "owner": "B",
+  "reviewers": ["A", "C"],
+  "score_semantics": "uncalibrated predict_proba for binary class 1; not calibrated attack probability or business severity",
+  "score_direction": null,
+  "threshold_source": {
+    "split": "validation",
+    "report_id": null,
+    "report_sha256": null
+  },
+  "boundaries": {
+    "review_required": {
+      "state": "Review Required",
+      "operator": null,
+      "value": null
+    },
+    "high_priority": {
+      "state": "High Priority",
+      "operator": null,
+      "value": null
+    }
+  },
+  "fallback": {
+    "state": "Not flagged",
+    "condition": "score is below the review boundary under the approved score direction"
+  },
+  "invalid_or_unscored": {
+    "status": "error",
+    "state": "Unscored",
+    "classification": null,
+    "must_not_become": "Not flagged"
+  },
+  "compatibility": {
+    "prediction_contract_version": "1.0.0",
+    "dataset_version": "2.0.0",
+    "model_version": null,
+    "preprocessing_version": null,
+    "model_feature_schema_sha256": null,
+    "bundle_manifest_sha256": null
+  },
+  "decision_status": {
+    "DEC01": "open",
+    "DEC04": "open",
+    "runtime_usable": false,
+    "blockers": [
+      "A+B must confirm dataset/split/feature-unit protocol (DEC01)",
+      "A+B must confirm positive class, score direction, N/K, tie-break and selection rule (DEC04)",
+      "Threshold values and inclusivity must be sourced from an actual validation report",
+      "C must review the three-state mapping and compatibility contract"
+    ]
+  }
+}

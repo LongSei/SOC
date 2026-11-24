@@ -1,3 +1,4 @@
+import argparse
 import os
 import sys
 import json
@@ -7,7 +8,7 @@ import pandas as pd
 from pathlib import Path
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import (
-    roc_auc_score, precision_score, recall_score, 
+    roc_auc_score, precision_score, recall_score,
     confusion_matrix, average_precision_score
 )
 
@@ -28,7 +29,7 @@ def train_baseline():
     print("=== BAT DAU HUAN LUYEN MO HINH SOC (Toi uu F2-score) ===")
 
     data_dir = ROOT_DIR / "data" / "processed" / "unsw-dataset-v2"
-    
+
     # 1. KIỂM TRA BẮT BUỘC: KHÔNG DÙNG FIXTURE
     if not data_dir.exists():
         raise FileNotFoundError(
@@ -65,10 +66,10 @@ def train_baseline():
     # 4. Danh gia & Chon Threshold tren tap Validation
     print("[Info] Quet threshold de toi uu F2-score...")
     val_probs = model.predict_proba(X_val_clean)[:, 1]
-    
+
     # Tinh Average Precision (PR-AUC) khong phu thuoc threshold
     ap_score = float(average_precision_score(y_val, val_probs))
-    
+
     best_threshold = 0.5
     best_f2 = 0.0
     best_metrics = {}
@@ -77,13 +78,13 @@ def train_baseline():
     for threshold in np.arange(0.1, 0.9, 0.05):
         preds = (val_probs >= threshold).astype(int)
         tn, fp, fn, tp = confusion_matrix(y_val, preds).ravel()
-        
+
         precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
         recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
         fpr = fp / (fp + tn) if (fp + tn) > 0 else 0.0
         f2 = calculate_f2(precision, recall)
 
-        if f2 > best_f2:
+        if not best_metrics or f2 > best_f2:
             best_f2 = f2
             best_threshold = float(threshold)
             best_metrics = {
@@ -113,6 +114,51 @@ def train_baseline():
             "metrics": best_metrics
         }, f, indent=2)
     print(f"[Success] Da xuat Model Bundle tai: {bundle_dir}")
+     # Giả định: Đã train xong, lưu model.joblib, preprocessor.joblib và metadata.json vào bundle_dir
+    from ml.provenance import generate_training_receipt, calculate_file_hash
 
+    # 1. Thu thập thông tin Dataset
+    dataset_info = {
+        "dataset_name": "UNSW-NB15 v2",
+        "train_split_size": len(X_train),
+        "features_count": X_train.shape[1],
+        "positive_class": "Attack (Label 1)",
+        "dataset_hash": calculate_file_hash(str(data_dir / "split_manifest.json")),
+        "dataset_hash_scope": "split_manifest.json; the training receipt does not claim a raw dataset hash",
+    }
+
+    # 2. Thu thập cấu hình
+    config_info = {
+        "model_type": type(model).__name__,
+        "random_seed": 42, # Ghi nhận seed thật sự được dùng trong script
+        "hyperparameters": model.get_params() if hasattr(model, "get_params") else {},
+        "class_weighting": "balanced"
+    }
+
+    # 3. Thu thập Evaluation
+    eval_info = {
+        "validation_split": "validation",
+        "threshold_method": "f2_optimization",
+        "selected_threshold": best_threshold,
+        "metrics": best_metrics,
+        "threshold_selection_status": "legacy_f2_selection; not DEC04-approved",
+    }
+
+    # 4. Sinh Training Receipt
+    receipt = generate_training_receipt(
+        model_version="v0.2.0_f2_optimized",
+        output_dir=bundle_dir,
+        dataset_info=dataset_info,
+        config_info=config_info,
+        eval_info=eval_info
+    )
+    print("[INFO] Đã tạo Training Receipt tại ml/bundle/training_receipt.json")
 if __name__ == "__main__":
-    train_baseline()
+    parser = argparse.ArgumentParser(
+        description="Legacy single-baseline trainer (disabled for v0.2.0-B)."
+    )
+    parser.parse_args()
+    parser.error(
+        "This legacy entrypoint is disabled because it overwrites ml/bundle and uses an unapproved F2 rule. "
+        "Use `python -m ml.train_compare` for paired v0.2.0-B experiments."
+    )
