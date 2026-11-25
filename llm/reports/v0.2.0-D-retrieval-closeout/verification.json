@@ -1,0 +1,97 @@
+{
+  "task_id": "v0.2.0-D",
+  "issue": 29,
+  "implementation_commit": "91937b9dbf5cb4f368574471cf60e79ac0b7151b",
+  "test_execution": "Tests ran on the pre-commit working tree based on 14f88fe; implementation file bytes verified identical to Git blobs at implementation_commit. Evidence-only changes follow.",
+  "source_sha256": {
+    "app/backend/application.py": "93986441d707e3cd76be2d5a910a873a19f9f353be5418210521c86dc37fd6fa",
+    "app/ui/brief/IncidentBrief.tsx": "b570c026560a821562364d5415b741a907d0e85a8ccaac3cb66fa8851b41515b",
+    "app/ui/brief/SourceReference.tsx": "5b1da4c49608b6c6415c16d545c698d564b0db266444075297a0ac80442f680a",
+    "llm/audit_sources.py": "0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9",
+    "llm/corpus/source-rights.v1.json": "172743efac501e55e877d4fccd1f29ed04079cc8146ecfcebeaee0ee9f9b168c",
+    "llm/demo.py": "23490737a405632dd38fa237432d87ee2ff4b37d5af38969580052e2c14878ed",
+    "llm/reference_api.py": "b6e13da8925986e55e5cc997dfd9a453fdfae82012d9f0c7ddccd4493c9d2633",
+    "llm/source_references.py": "8b8ce5bb7564a2ba5dfba21145285489a66d9ee1c4664792c7dc04f3c7f52405",
+    "prototype/server.py": "6fed4b21d70fc5089163796b0724ae4800c64c6530a986045f4238052f4fbadd",
+    "tests/llm/fixtures/source_reference_cases.v1.json": "1adb5d497972b55642174d3d477b1bd438b111924bcaff387b87d9d0d98759b8",
+    "tests/llm/run_source_http_smoke.py": "719710821f6f501df4a37a4b03faff0a68a0970f963842723f3d13305adc4dce",
+    "tests/llm/test_audit_sources.py": "f7504ce811f0ac007d6c8b0e50af0973b48deccb8a6677991958e27cef0d0b00",
+    "tests/llm/test_source_consumer.py": "3f748b6d5e92102d9dd4ecc71a98664dcf087ef44922677b3910b33330b2638c",
+    "tests/llm/test_source_reference_ui.py": "93828da37a5564436d8eb5d7e1428289c9d39ae5da633cb00d8da6838e2e4763",
+    "tests/llm/test_source_references.py": "566faf85822fec26ed62cb90533fca371595b04e44863b6e9118e50467d1d38e"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows",
+    "packages": {
+      "pytest": "9.2.0",
+      "fastapi": "0.162.0",
+      "pydantic": "2.14.2",
+      "httpx": "0.28.1",
+      "pypdf": "6.21.4",
+      "playwright": "1.64.1",
+      "numpy": "2.2.6",
+      "pandas": "2.3.0",
+      "scikit-learn": "1.9.1"
+    }
+  },
+  "commands": [
+    {
+      "command": ".venv/Scripts/python.exe -m pytest tests/llm tests/prototype tests/app -q --tb=short --maxfail=2 -p no:cacheprovider --basetemp .tmp/issue29-closeout-component-final --junitxml artifacts/issue29-closeout/component-final.xml",
+      "exit_code": 0,
+      "passed": 276,
+      "skipped": 8
+    },
+    {
+      "command": "SOC_TEST_SOURCE_UI=1 .venv/Scripts/python.exe -m pytest tests/llm/test_source_reference_ui.py -q --tb=short --maxfail=1 -p no:cacheprovider --basetemp .tmp/issue29-source-ui-final --junitxml artifacts/issue29-closeout/source-ui-final.xml",
+      "exit_code": 0,
+      "passed": 8
+    },
+    {
+      "command": "npm.cmd run build --prefix app/ui",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv/Scripts/python.exe -X utf8 -m llm.audit_sources --verify-files --output artifacts/issue29-closeout/source-inventory-20261119.json",
+      "exit_code": 0,
+      "verified_sources": 3
+    },
+    {
+      "command": ".venv/Scripts/python.exe -X utf8 -m tests.llm.run_source_http_smoke --output artifacts/issue29-closeout/http-smoke-01",
+      "exit_code": 0,
+      "events": 3,
+      "provider_calls": 0
+    },
+    {
+      "command": ".venv/Scripts/python.exe -X utf8 scripts/validate_specs.py",
+      "exit_code": 0,
+      "result": "valid"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -X utf8 scripts/test_validate_specs.py",
+      "exit_code": 1,
+      "tests": 26,
+      "errors": 28,
+      "result": "Existing Windows/POSIX fixture KeyError; no shared tooling changes"
+    }
+  ],
+  "local_artifact_sha256": {
+    "artifacts/issue29-closeout/component-final.xml": "dcd173f523d73afe4da99011972aaecb581241c9a46e626d99a08aca8ed95c4f",
+    "artifacts/issue29-closeout/source-ui-final.xml": "0a653805ec64337385dab8151e1c88d3b79b8f06285084f653d12fd579b75163",
+    "artifacts/issue29-closeout/metadata-unit-final.txt": "d659865a2fbe6fc3b29b6c739cdce325b25c626133192ed5ff282966d9cf82f8",
+    "artifacts/issue29-closeout/source-inventory-20261119.json": "fa459ddf4e362a0978593b3aaa3cd8326c2b822e003ca31565bec60ea5c7f297",
+    "artifacts/issue29-closeout/http-smoke-01/summary.json": "a57da672356798560328fa56669f2e516574c7e7c80760181547d46cd2e21620",
+    "artifacts/issue29-closeout/source-viewer-final.png": "11d58b156b0a347131f98943586c1c63cf7ef341b29fa833198e2170cfa74999"
+  },
+  "common_benchmark_status": "blocked_DEC03",
+  "independent_approval": false,
+  "release_acceptance": false,
+  "limitations": [
+    "C must supply require_reader when integrating role branch #51; that branch role matrix was not tested here.",
+    "CISA raw/build redistribution clearance and common corpus/query approval remain unconfirmed.",
+    "No paid provider calls, human grading, final-test tuning, deployment acceptance or load benchmark.",
+    "Package hashes verified on Git objects; pre-existing working-tree CRLF files preserved.",
+    "Test scratch dirs moved into artifacts/issue29-closeout/test-scratch after verification."
+  ],
+  "published_json_normalization": "Git report JSON uses LF; inventory and HTTP summaries parsed equal to original CRLF local outputs. Local artifact digests identify original bytes."
+}

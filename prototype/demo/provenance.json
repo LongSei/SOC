@@ -1,0 +1,322 @@
+{
+  "recorded_at": "2026-11-05",
+  "source_commit": "2b400d8",
+  "branch": "fix/gemini-key-config",
+  "health": {
+    "ml": "real",
+    "retrieval": "real",
+    "llm": "gemini",
+    "llm_configured": true
+  },
+  "video": {
+    "path": "soc-copilot-step-by-step.mp4",
+    "duration_seconds": 117.25,
+    "width": 1080,
+    "height": 1216,
+    "sample_fps": 4,
+    "output_fps": 24,
+    "sha256": "5822752159dbab576109e56023f0669ca34e51976818e39c256201e051c3d2f1"
+  },
+  "runs": [
+    {
+      "run_id": "demo-2026-11-05T03-05-17-101Z-c601284e",
+      "event_id": "evt-0013",
+      "state": "brief_ready",
+      "outcome": "Review Required",
+      "included_in_clip": true,
+      "stages": [
+        {
+          "id": "replay",
+          "status": "success",
+          "mode": "real-http",
+          "duration_ms": 0.438,
+          "error_code": null
+        },
+        {
+          "id": "ingest",
+          "status": "success",
+          "mode": "real",
+          "duration_ms": 2.674,
+          "error_code": null
+        },
+        {
+          "id": "ml",
+          "status": "success",
+          "mode": "real-model",
+          "duration_ms": 22.083,
+          "error_code": null
+        },
+        {
+          "id": "policy",
+          "status": "success",
+          "mode": "development-policy",
+          "duration_ms": 0.938,
+          "error_code": null
+        },
+        {
+          "id": "store",
+          "status": "success",
+          "mode": "real",
+          "duration_ms": 2.338,
+          "error_code": null
+        },
+        {
+          "id": "retrieval",
+          "status": "success",
+          "mode": "real-retrieval",
+          "duration_ms": 2.371,
+          "error_code": null
+        },
+        {
+          "id": "brief",
+          "status": "success",
+          "mode": "gemini",
+          "duration_ms": 3112.637,
+          "error_code": null
+        },
+        {
+          "id": "callback",
+          "status": "success",
+          "mode": "real-http",
+          "duration_ms": 13.123,
+          "error_code": null
+        }
+      ],
+      "prediction": {
+        "binary_prediction": 1,
+        "score": 0.9306,
+        "model_version": "v0.2.0_f2_optimized"
+      },
+      "brief": {
+        "status": "success",
+        "model_version": "gemini-3.1-flash-lite",
+        "prompt_version": "dev-brief-v4",
+        "error_code": null
+      },
+      "callback_http_status": 200
+    },
+    {
+      "run_id": "demo-2026-11-05T03-13-12-454Z-b06fd264",
+      "event_id": "evt-0001",
+      "state": "not_flagged",
+      "outcome": "Not flagged",
+      "included_in_clip": true,
+      "stages": [
+        {
+          "id": "replay",
+          "status": "success",
+          "mode": "real-http",
+          "duration_ms": 0.561,
+          "error_code": null
+        },
+        {
+          "id": "ingest",
+          "status": "success",
+          "mode": "real",
+          "duration_ms": 5.274,
+          "error_code": null
+        },
+        {
+          "id": "ml",
+          "status": "success",
+          "mode": "real-model",
+          "duration_ms": 41.556,
+          "error_code": null
+        },
+        {
+          "id": "policy",
+          "status": "success",
+          "mode": "development-policy",
+          "duration_ms": 0.625,
+          "error_code": null
+        },
+        {
+          "id": "store",
+          "status": "success",
+          "mode": "real",
+          "duration_ms": 0.688,
+          "error_code": null
+        },
+        {
+          "id": "retrieval",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 0.78,
+          "error_code": null
+        },
+        {
+          "id": "brief",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 0.892,
+          "error_code": null
+        },
+        {
+          "id": "callback",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 0.755,
+          "error_code": null
+        }
+      ],
+      "prediction": {
+        "binary_prediction": 0,
+        "score": 0.0,
+        "model_version": "v0.2.0_f2_optimized"
+      },
+      "brief": {},
+      "callback_http_status": null
+    },
+    {
+      "run_id": "demo-2026-11-05T03-13-44-288Z-633878bc",
+      "event_id": "demo-invalid-gemini-video",
+      "state": "rejected",
+      "outcome": "Invalid",
+      "included_in_clip": true,
+      "stages": [
+        {
+          "id": "replay",
+          "status": "success",
+          "mode": "real-http",
+          "duration_ms": 0.953,
+          "error_code": null
+        },
+        {
+          "id": "ingest",
+          "status": "failure",
+          "mode": "real",
+          "duration_ms": 1.503,
+          "error_code": "INVALID_EVENT"
+        },
+        {
+          "id": "ml",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 1.836,
+          "error_code": null
+        },
+        {
+          "id": "policy",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 0.71,
+          "error_code": null
+        },
+        {
+          "id": "store",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 0.748,
+          "error_code": null
+        },
+        {
+          "id": "retrieval",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 0.631,
+          "error_code": null
+        },
+        {
+          "id": "brief",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 0.605,
+          "error_code": null
+        },
+        {
+          "id": "callback",
+          "status": "skipped",
+          "mode": "skipped",
+          "duration_ms": 0.597,
+          "error_code": null
+        }
+      ],
+      "brief": {},
+      "callback_http_status": null
+    },
+    {
+      "run_id": "demo-2026-11-04T13-14-37-580Z-85dccdc2",
+      "event_id": "evt-0013",
+      "state": "brief_failed",
+      "outcome": "Review Required",
+      "included_in_clip": false,
+      "stages": [
+        {
+          "id": "replay",
+          "status": "success",
+          "mode": "real-http",
+          "duration_ms": 1.024,
+          "error_code": null
+        },
+        {
+          "id": "ingest",
+          "status": "success",
+          "mode": "real",
+          "duration_ms": 5.74,
+          "error_code": null
+        },
+        {
+          "id": "ml",
+          "status": "success",
+          "mode": "real-model",
+          "duration_ms": 52.264,
+          "error_code": null
+        },
+        {
+          "id": "policy",
+          "status": "success",
+          "mode": "development-policy",
+          "duration_ms": 0.735,
+          "error_code": null
+        },
+        {
+          "id": "store",
+          "status": "success",
+          "mode": "real",
+          "duration_ms": 3.636,
+          "error_code": null
+        },
+        {
+          "id": "retrieval",
+          "status": "success",
+          "mode": "real-retrieval",
+          "duration_ms": 2.554,
+          "error_code": null
+        },
+        {
+          "id": "brief",
+          "status": "failure",
+          "mode": "gemini",
+          "duration_ms": 4377.052,
+          "error_code": "ERR_LLM_HTTP_503"
+        },
+        {
+          "id": "callback",
+          "status": "success",
+          "mode": "real-http",
+          "duration_ms": 11.775,
+          "error_code": null
+        }
+      ],
+      "prediction": {
+        "binary_prediction": 1,
+        "score": 0.9306,
+        "model_version": "v0.2.0_f2_optimized"
+      },
+      "brief": {
+        "status": "failure",
+        "model_version": "gemini-3.1-flash-lite",
+        "prompt_version": "dev-brief-v4",
+        "error_code": "ERR_LLM_HTTP_503"
+      },
+      "callback_http_status": 200
+    }
+  ],
+  "filming_attempts": {
+    "new_flagged_analyzes": 2,
+    "success": 1,
+    "provider_503": 1,
+    "automatic_provider_retries": 0,
+    "note": "Lượt quay 04/11 gặp 503; lượt bổ sung 05/11 được người dùng cho phép riêng và thành công. Không gồm các lượt kiểm prompt trước phiên quay."
+  }
+}

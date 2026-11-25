@@ -1,0 +1,24 @@
+{
+  "run_id": "dev-unsw-v2-50",
+  "source_commit": "33a166ca6231a9dca85b2e79c0f32d0291c7cd51",
+  "fixture_sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67",
+  "component_modes": {
+    "A": "real HTTP simulator",
+    "B": "real bundle",
+    "C": "real HTTP/repository + prototype policy/trace wiring",
+    "D retrieval": "real",
+    "D generator": "stub"
+  },
+  "states": {
+    "not_flagged": 45,
+    "brief_ready": 4,
+    "brief_failed": 1
+  },
+  "retry_same_alert_and_job": true,
+  "changed_timestamp_conflict_http_status": 409,
+  "fault_event_ids": [
+    "evt-0042"
+  ],
+  "not_release_acceptance": true,
+  "working_tree_at_run": "local uncommitted prototype; not pushed"
+}

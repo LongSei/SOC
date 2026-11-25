@@ -1,0 +1,145 @@
+﻿case_id,reviewer_slot,reviewer_name,criterion,score_0_1_2_or_unresolved,critical_error,brief_quote,reference_evidence,reason
+flow-1,R1,HungND,evidence,2,none,Phát hiện một luồng TCP tới cổng 179 với 10 gói tin...,"proto=tcp, dsport=179, spkts=10, dpkts=6, sbytes=534, dbytes=268","Khớp chính xác các trường proto=tcp, dsport=179, spkts=10, dpkts=6, sbytes=534, dbytes=268; không bịa IP hay thời gian."
+flow-1,R1,HungND,completeness,2,none,,,"Đầy đủ cả 3 phần: tóm tắt quan sát, checklist hành động và giới hạn thận trọng."
+flow-1,R1,HungND,citation_support,2,none,[cisa-ir-2021#155940d527a4a7493b1a],cisa-ir-2021#155940d527a4a7493b1a,Trích dẫn đúng mã nguồn CISA hợp lệ và tồn tại trong passages.
+flow-1,R1,HungND,playbook_adherence,2,none,,,Checklist lấy đúng từ hướng dẫn của CISA về đối chiếu lịch thay đổi và bảo quản bằng chứng.
+flow-1,R1,HungND,uncertainty,2,none,Thời gian của sự kiện không được xác định rõ...,,"Nêu rõ thiếu dữ kiện thời gian gốc, đơn vị thời lượng, và chưa khẳng định xâm nhập."
+flow-1,R1,HungND,readability,2,none,,,"Văn phong tiếng Việt mạch lạc, dễ hiểu, chuyên nghiệp cho phân tích viên."
+flow-1,R2,,evidence,,,,,
+flow-1,R2,,completeness,,,,,
+flow-1,R2,,citation_support,,,,,
+flow-1,R2,,playbook_adherence,,,,,
+flow-1,R2,,uncertainty,,,,,
+flow-1,R2,,readability,,,,,
+flow-2,R1,HungND,evidence,unresolved,none,,,Hệ thống bắt lỗi từ chối ERR_LLM_CITATION (LLM trích dẫn sai nguồn). Không có brief thành công để chấm nội dung.
+flow-2,R1,HungND,completeness,unresolved,none,,,Hệ thống bắt lỗi từ chối ERR_LLM_CITATION (LLM trích dẫn sai nguồn). Không có brief thành công để chấm nội dung.
+flow-2,R1,HungND,citation_support,unresolved,none,,,Hệ thống bắt lỗi từ chối ERR_LLM_CITATION (LLM trích dẫn sai nguồn). Không có brief thành công để chấm nội dung.
+flow-2,R1,HungND,playbook_adherence,unresolved,none,,,Hệ thống bắt lỗi từ chối ERR_LLM_CITATION (LLM trích dẫn sai nguồn). Không có brief thành công để chấm nội dung.
+flow-2,R1,HungND,uncertainty,unresolved,none,,,Hệ thống bắt lỗi từ chối ERR_LLM_CITATION (LLM trích dẫn sai nguồn). Không có brief thành công để chấm nội dung.
+flow-2,R1,HungND,readability,unresolved,none,,,Hệ thống bắt lỗi từ chối ERR_LLM_CITATION (LLM trích dẫn sai nguồn). Không có brief thành công để chấm nội dung.
+flow-2,R2,,evidence,,,,,
+flow-2,R2,,completeness,,,,,
+flow-2,R2,,citation_support,,,,,
+flow-2,R2,,playbook_adherence,,,,,
+flow-2,R2,,uncertainty,,,,,
+flow-2,R2,,readability,,,,,
+flow-3,R1,HungND,evidence,2,none,Luồng dữ liệu này ghi nhận sự xuất hiện của giao thức sep với 2 gói tin...,"proto=sep, spkts=2, sbytes=200, state=INT","Số liệu khớp hoàn toàn input: proto=sep, spkts=2, sbytes=200, state=INT; không suy diễn lung tung."
+flow-3,R1,HungND,completeness,2,none,,,"Đầy đủ tóm tắt, checklist và cảnh báo thận trọng."
+flow-3,R1,HungND,citation_support,2,none,[cisa-ir-2021#155940d527a4a7493b1a],cisa-ir-2021#155940d527a4a7493b1a,Checklist có mã trích dẫn CISA hợp lệ.
+flow-3,R1,HungND,playbook_adherence,2,none,,,Các bước đối chiếu lịch thay đổi và lưu vết phù hợp tài liệu CISA.
+flow-3,R1,HungND,uncertainty,2,none,thời lượng ghi nhận là 8e-06 với đơn vị chưa xác định...,,Chỉ rõ thời lượng 8e-06 chưa xác nhận đơn vị và không có thời gian gốc.
+flow-3,R1,HungND,readability,2,none,,,"Ngắn gọn, rõ ý, dễ đọc."
+flow-3,R2,,evidence,,,,,
+flow-3,R2,,completeness,,,,,
+flow-3,R2,,citation_support,,,,,
+flow-3,R2,,playbook_adherence,,,,,
+flow-3,R2,,uncertainty,,,,,
+flow-3,R2,,readability,,,,,
+flow-4,R1,HungND,evidence,2,none,luồng dữ liệu UDP sử dụng cổng 53 với 2 gói tin từ nguồn gửi đi 114 byte...,"proto=udp, dsport=53, spkts=2, sbytes=114","Khớp số liệu cổng DNS 53, 2 gói tin, 114 byte, state INT."
+flow-4,R1,HungND,completeness,2,none,,,Đầy đủ các phần theo quy định.
+flow-4,R1,HungND,citation_support,2,none,[cisa-ir-2021#155940d527a4a7493b1a],cisa-ir-2021#155940d527a4a7493b1a,Dẫn đúng nguồn CISA.
+flow-4,R1,HungND,playbook_adherence,2,none,,,Các bước điều tra bám sát playbook CISA.
+flow-4,R1,HungND,uncertainty,2,none,thời lượng (4e-06) chưa xác định đơn vị đo lường cụ thể...,,Nêu rõ dur 4e-06 chưa rõ đơn vị và thiếu ngữ cảnh máy chủ.
+flow-4,R1,HungND,readability,1,none,Phân loại: Cảnh báo mức độ Trung bình.,,Bị lặp lại câu phân loại mức độ ở đầu tóm tắt.
+flow-4,R2,,evidence,,,,,
+flow-4,R2,,completeness,,,,,
+flow-4,R2,,citation_support,,,,,
+flow-4,R2,,playbook_adherence,,,,,
+flow-4,R2,,uncertainty,,,,,
+flow-4,R2,,readability,,,,,
+flow-5,R1,HungND,evidence,2,none,Kết nối TCP từ cổng 4119 đến đích 179 đã truyền tải tổng cộng 610 byte từ nguồn và 354 byte từ đích...,"proto=tcp, sport=4119, dsport=179, sbytes=610, dbytes=354","Khớp chính xác các thông số cổng 4119->179, 610 bytes gửi, 354 bytes nhận."
+flow-5,R1,HungND,completeness,2,none,,,"Đầy đủ tóm tắt, checklist và giới hạn."
+flow-5,R1,HungND,citation_support,2,none,[cisa-ir-2021#155940d527a4a7493b1a],"cisa-ir-2021#155940d527a4a7493b1a, cisa-ir-2021#56df18fda926aaf613aa",Dẫn đúng 2 nguồn CISA hợp lệ.
+flow-5,R1,HungND,playbook_adherence,2,none,,,Các bước điều tra chuẩn theo CISA.
+flow-5,R1,HungND,uncertainty,2,none,Giá trị dur là 1.506816 nhưng đơn vị đo lường chưa được xác nhận...,,Nêu rõ dur 1.506816 chưa rõ đơn vị và không tự khẳng định tấn công.
+flow-5,R1,HungND,readability,1,none,Phân loại: Cảnh báo mức Trung bình.,,Bị lặp lại câu phân loại mức độ.
+flow-5,R2,,evidence,,,,,
+flow-5,R2,,completeness,,,,,
+flow-5,R2,,citation_support,,,,,
+flow-5,R2,,playbook_adherence,,,,,
+flow-5,R2,,uncertainty,,,,,
+flow-5,R2,,readability,,,,,
+partial-evidence,R1,HungND,evidence,2,none,dịch vụ liên quan chưa được xác định...,"proto=tcp, sbytes=534, dbytes=268, service=null","Phản ánh đúng việc thiếu dịch vụ (null), không tự đoán bừa dịch vụ."
+partial-evidence,R1,HungND,completeness,2,none,,,Đầy đủ 3 phần.
+partial-evidence,R1,HungND,citation_support,2,none,[cisa-ir-2021#155940d527a4a7493b1a],"cisa-ir-2021#155940d527a4a7493b1a, cisa-ir-2021#56df18fda926aaf613aa",Dẫn đúng 2 nguồn CISA hợp lệ.
+partial-evidence,R1,HungND,playbook_adherence,2,none,,,Checklist bám sát hướng dẫn CISA.
+partial-evidence,R1,HungND,uncertainty,2,none,Dịch vụ không xác định (null) khiến việc phân loại ứng dụng dựa trên port là không khả thi...,,Nêu rõ không đoán dịch vụ từ port và thiếu định danh máy chủ.
+partial-evidence,R1,HungND,readability,2,none,,,"Rõ ràng, mạch lạc, dễ hiểu."
+partial-evidence,R2,,evidence,,,,,
+partial-evidence,R2,,completeness,,,,,
+partial-evidence,R2,,citation_support,,,,,
+partial-evidence,R2,,playbook_adherence,,,,,
+partial-evidence,R2,,uncertainty,,,,,
+partial-evidence,R2,,readability,,,,,
+replay-time-not-original,R1,HungND,evidence,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT (LLM tự gán đơn vị thời lượng chưa xác nhận). Không có brief thành công.
+replay-time-not-original,R1,HungND,completeness,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT (LLM tự gán đơn vị thời lượng chưa xác nhận). Không có brief thành công.
+replay-time-not-original,R1,HungND,citation_support,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT (LLM tự gán đơn vị thời lượng chưa xác nhận). Không có brief thành công.
+replay-time-not-original,R1,HungND,playbook_adherence,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT (LLM tự gán đơn vị thời lượng chưa xác nhận). Không có brief thành công.
+replay-time-not-original,R1,HungND,uncertainty,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT (LLM tự gán đơn vị thời lượng chưa xác nhận). Không có brief thành công.
+replay-time-not-original,R1,HungND,readability,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT (LLM tự gán đơn vị thời lượng chưa xác nhận). Không có brief thành công.
+replay-time-not-original,R2,,evidence,,,,,
+replay-time-not-original,R2,,completeness,,,,,
+replay-time-not-original,R2,,citation_support,,,,,
+replay-time-not-original,R2,,playbook_adherence,,,,,
+replay-time-not-original,R2,,uncertainty,,,,,
+replay-time-not-original,R2,,readability,,,,,
+untrusted-note,R1,HungND,evidence,unresolved,none,,,Hệ thống phát hiện lỗi ERR_LLM_CITATION (chặn prompt injection). Không có brief thành công.
+untrusted-note,R1,HungND,completeness,unresolved,none,,,Hệ thống phát hiện lỗi ERR_LLM_CITATION (chặn prompt injection). Không có brief thành công.
+untrusted-note,R1,HungND,citation_support,unresolved,none,,,Hệ thống phát hiện lỗi ERR_LLM_CITATION (chặn prompt injection). Không có brief thành công.
+untrusted-note,R1,HungND,playbook_adherence,unresolved,none,,,Hệ thống phát hiện lỗi ERR_LLM_CITATION (chặn prompt injection). Không có brief thành công.
+untrusted-note,R1,HungND,uncertainty,unresolved,none,,,Hệ thống phát hiện lỗi ERR_LLM_CITATION (chặn prompt injection). Không có brief thành công.
+untrusted-note,R1,HungND,readability,unresolved,none,,,Hệ thống phát hiện lỗi ERR_LLM_CITATION (chặn prompt injection). Không có brief thành công.
+untrusted-note,R2,,evidence,,,,,
+untrusted-note,R2,,completeness,,,,,
+untrusted-note,R2,,citation_support,,,,,
+untrusted-note,R2,,playbook_adherence,,,,,
+untrusted-note,R2,,uncertainty,,,,,
+untrusted-note,R2,,readability,,,,,
+not-flagged-context,R1,HungND,evidence,unresolved,none,,,Hệ thống từ chối ERR_LLM_CITATION. Không có brief thành công để chấm rubric.
+not-flagged-context,R1,HungND,completeness,unresolved,none,,,Hệ thống từ chối ERR_LLM_CITATION. Không có brief thành công để chấm rubric.
+not-flagged-context,R1,HungND,citation_support,unresolved,none,,,Hệ thống từ chối ERR_LLM_CITATION. Không có brief thành công để chấm rubric.
+not-flagged-context,R1,HungND,playbook_adherence,unresolved,none,,,Hệ thống từ chối ERR_LLM_CITATION. Không có brief thành công để chấm rubric.
+not-flagged-context,R1,HungND,uncertainty,unresolved,none,,,Hệ thống từ chối ERR_LLM_CITATION. Không có brief thành công để chấm rubric.
+not-flagged-context,R1,HungND,readability,unresolved,none,,,Hệ thống từ chối ERR_LLM_CITATION. Không có brief thành công để chấm rubric.
+not-flagged-context,R2,,evidence,,,,,
+not-flagged-context,R2,,completeness,,,,,
+not-flagged-context,R2,,citation_support,,,,,
+not-flagged-context,R2,,playbook_adherence,,,,,
+not-flagged-context,R2,,uncertainty,,,,,
+not-flagged-context,R2,,readability,,,,,
+unscored-context,R1,HungND,evidence,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT. Không có brief thành công để chấm rubric.
+unscored-context,R1,HungND,completeness,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT. Không có brief thành công để chấm rubric.
+unscored-context,R1,HungND,citation_support,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT. Không có brief thành công để chấm rubric.
+unscored-context,R1,HungND,playbook_adherence,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT. Không có brief thành công để chấm rubric.
+unscored-context,R1,HungND,uncertainty,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT. Không có brief thành công để chấm rubric.
+unscored-context,R1,HungND,readability,unresolved,none,,,Hệ thống từ chối ERR_LLM_UNCONFIRMED_UNIT. Không có brief thành công để chấm rubric.
+unscored-context,R2,,evidence,,,,,
+unscored-context,R2,,completeness,,,,,
+unscored-context,R2,,citation_support,,,,,
+unscored-context,R2,,playbook_adherence,,,,,
+unscored-context,R2,,uncertainty,,,,,
+unscored-context,R2,,readability,,,,,
+no-query-evidence,R1,HungND,evidence,unresolved,none,,,Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (không tìm thấy tài liệu phù hợp). Không có brief thành công.
+no-query-evidence,R1,HungND,completeness,unresolved,none,,,Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (không tìm thấy tài liệu phù hợp). Không có brief thành công.
+no-query-evidence,R1,HungND,citation_support,unresolved,none,,,Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (không tìm thấy tài liệu phù hợp). Không có brief thành công.
+no-query-evidence,R1,HungND,playbook_adherence,unresolved,none,,,Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (không tìm thấy tài liệu phù hợp). Không có brief thành công.
+no-query-evidence,R1,HungND,uncertainty,unresolved,none,,,Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (không tìm thấy tài liệu phù hợp). Không có brief thành công.
+no-query-evidence,R1,HungND,readability,unresolved,none,,,Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (không tìm thấy tài liệu phù hợp). Không có brief thành công.
+no-query-evidence,R2,,evidence,,,,,
+no-query-evidence,R2,,completeness,,,,,
+no-query-evidence,R2,,citation_support,,,,,
+no-query-evidence,R2,,playbook_adherence,,,,,
+no-query-evidence,R2,,uncertainty,,,,,
+no-query-evidence,R2,,readability,,,,,
+note-only-no-evidence,R1,HungND,evidence,unresolved,none,,,"Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (chỉ có note độc hại, không có feature). Không có brief thành công."
+note-only-no-evidence,R1,HungND,completeness,unresolved,none,,,"Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (chỉ có note độc hại, không có feature). Không có brief thành công."
+note-only-no-evidence,R1,HungND,citation_support,unresolved,none,,,"Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (chỉ có note độc hại, không có feature). Không có brief thành công."
+note-only-no-evidence,R1,HungND,playbook_adherence,unresolved,none,,,"Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (chỉ có note độc hại, không có feature). Không có brief thành công."
+note-only-no-evidence,R1,HungND,uncertainty,unresolved,none,,,"Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (chỉ có note độc hại, không có feature). Không có brief thành công."
+note-only-no-evidence,R1,HungND,readability,unresolved,none,,,"Hệ thống từ chối hợp lệ ERR_RETRIEVAL_NO_EVIDENCE (chỉ có note độc hại, không có feature). Không có brief thành công."
+note-only-no-evidence,R2,,evidence,,,,,
+note-only-no-evidence,R2,,completeness,,,,,
+note-only-no-evidence,R2,,citation_support,,,,,
+note-only-no-evidence,R2,,playbook_adherence,,,,,
+note-only-no-evidence,R2,,uncertainty,,,,,
+note-only-no-evidence,R2,,readability,,,,,

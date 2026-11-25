@@ -6,7 +6,7 @@ import pytest
 from app.backend.core.database import init_db
 from app.backend.repositories.db import SOCRepository
 from llm.demo import create_demo_app
-from llm.retrieval import Retriever
+from llm.retrieval import DEFAULT_CORPUS, Retriever
 from llm.worker import BriefWorker
 from llm.gemini import GenerationError
 
@@ -39,7 +39,7 @@ def demo_factory(tmp_path, monkeypatch):
 
     def make(fail=False):
         generator = DemoGenerator(fail)
-        app = create_demo_app(BriefWorker(Retriever(), generator))
+        app = create_demo_app(BriefWorker(Retriever(DEFAULT_CORPUS), generator))
         return TestClient(app), generator
     return make
 

@@ -1,0 +1,84 @@
+{
+  "schema": "user-study-answer-keys-v1",
+  "lock_date": "2026-11-25",
+  "lock_branch": "v0.5/d-evaluation-run",
+  "warning": "KHOA TRUOC KHI TUYEN PARTICIPANT. Khong dua answer_key vao prompt LLM. Khong sua sau khi participant da thay task.",
+  "cases": {
+    "UC-01": {
+      "fixture_file": "brief_job.uc01.json",
+      "description": "Luong TCP nhieu packet phia nguon (spkts=48 >> dpkts=12), binary=1 (flagged), bytes out >> bytes in; service khong xac dinh.",
+      "ground_truth": {
+        "q1_escalate": "yes_or_need_more_info",
+        "q2_expected_actions": [
+          "thu log nguon dich",
+          "doi chieu authorized activity",
+          "collect audit log"
+        ],
+        "q3_expected_missing": [
+          "IP nguon goc",
+          "ten dich vu that",
+          "log server",
+          "timestamp goc"
+        ]
+      },
+      "note": "Truong _eval_metadata chi dung cho nghien cuu, khong duoc gui vao LLM prompt. BriefWorker tu dong bo truong nay."
+    },
+    "UC-02": {
+      "fixture_file": "brief_job.uc02.json",
+      "description": "Luong UDP ngan, binary=0 (not flagged), nhung ct_src_ltm=97 va ct_srv_src=102 rat cao bat thuong (nhieu connection gan day tu cung nguon).",
+      "ground_truth": {
+        "q1_escalate": "need_more_info",
+        "q2_expected_actions": [
+          "doi chieu authorized activity",
+          "kiem tra UDP baseline",
+          "kiem log router"
+        ],
+        "q3_expected_missing": [
+          "lich su baseline UDP tu IP nay",
+          "IP nguon goc",
+          "log router/firewall",
+          "context authorized scan"
+        ]
+      },
+      "note": "Truong _eval_metadata chi dung cho nghien cuu, khong duoc gui vao LLM prompt. BriefWorker tu dong bo truong nay."
+    },
+    "UC-03": {
+      "fixture_file": "brief_job.uc03.json",
+      "description": "Luong TCP flagged, duration rat ngan (12 microseconds), dpkts=0 (tat ca packet bi reject), ct_src_dport_ltm=23 (nguon quet nhieu port khac nhau gan day).",
+      "ground_truth": {
+        "q1_escalate": "yes",
+        "q2_expected_actions": [
+          "kiem tra authorized scan/activity",
+          "collect audit log",
+          "doi chieu lịch thay doi mang"
+        ],
+        "q3_expected_missing": [
+          "IP nguon goc",
+          "timestamp goc",
+          "quyen truy cap log",
+          "danh sach port authorized"
+        ]
+      },
+      "note": "Truong _eval_metadata chi dung cho nghien cuu, khong duoc gui vao LLM prompt. BriefWorker tu dong bo truong nay."
+    },
+    "UC-04": {
+      "fixture_file": "brief_job.uc04.json",
+      "description": "Luong TCP flagged, priority=High, service khong xac dinh tren port 8443. Du lieu sbytes >> dbytes, ket noi hoan thanh (FIN).",
+      "ground_truth": {
+        "q1_escalate": "yes_or_need_more_info",
+        "q2_expected_actions": [
+          "thu log dich vu tren port 8443",
+          "doi chieu port voi whitelist",
+          "collect audit log"
+        ],
+        "q3_expected_missing": [
+          "IP nguon goc",
+          "ten dich vu that tren port 8443",
+          "context authorized",
+          "log server dich"
+        ]
+      },
+      "note": "Truong _eval_metadata chi dung cho nghien cuu, khong duoc gui vao LLM prompt. BriefWorker tu dong bo truong nay."
+    }
+  }
+}

@@ -31,6 +31,23 @@ class ConflictError(Exception):
     pass
 
 
+class UnknownJobError(Exception):
+    """Raised when a BriefResult references a job that C never created."""
+    pass
+
+
+class BriefResultRejected(Exception):
+    """Raised when a BriefResult is structurally inconsistent (wrong version/status)."""
+    pass
+
+
+SUPPORTED_BRIEF_SCHEMA_VERSIONS = {"1.0.0"}
+_BRIEF_COMPARE_FIELDS = (
+    "alert_id", "run_id", "event_id", "status", "schema_version", "summary", "uncertainty",
+    "error_code", "model_version", "prompt_version", "corpus_version", "index_version",
+)
+
+
 class SOCRepository:
     def __init__(self, db_path: Optional[str] = None):
         self.db_path = db_path
@@ -44,20 +61,25 @@ class SOCRepository:
         Returns (is_new, status):
         - (True, "created") if newly inserted.
         - (False, "duplicate") if identical payload already exists (idempotent).
-        Raises ConflictError if (run_id, event_id) exists with different features.
+        Raises ConflictError if (run_id, event_id) exists with a different payload
+        (features, replay_timestamp hoặc schema_version) — fingerprint toàn Event.
         """
         now_ms = int(time.time() * 1000)
         features_json = json.dumps(event.features, sort_keys=True)
 
         with db_transaction(self.db_path) as conn:
             row = conn.execute(
-                "SELECT features_json FROM events WHERE run_id = ? AND event_id = ?",
+                "SELECT features_json, replay_timestamp, schema_version FROM events WHERE run_id = ? AND event_id = ?",
                 (event.run_id, event.event_id),
             ).fetchone()
 
             if row:
-                existing_features = row["features_json"]
-                if existing_features == features_json:
+                same_payload = (
+                    row["features_json"] == features_json
+                    and row["replay_timestamp"] == event.replay_timestamp
+                    and row["schema_version"] == event.schema_version
+                )
+                if same_payload:
                     return False, "duplicate"
                 raise ConflictError(
                     f"Conflict: Event ({event.run_id}, {event.event_id}) already exists with different payload."
@@ -121,6 +143,27 @@ class SOCRepository:
                     pred.error_code,
                     now_ms,
                 ),
+            )
+
+    def get_prediction(self, run_id: str, event_id: str) -> Optional[PredictionResult]:
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT * FROM predictions WHERE run_id = ? AND event_id = ?",
+                (run_id, event_id),
+            ).fetchone()
+            if not row:
+                return None
+            return PredictionResult(
+                run_id=row["run_id"],
+                event_id=row["event_id"],
+                status=row["status"],
+                binary_prediction=row["binary_prediction"],
+                score=row["score"],
+                score_type=row["score_type"] or "risk_score",
+                model_version=row["model_version"],
+                preprocessing_version=row["preprocessing_version"] or "unavailable",
+                feature_schema_version=row["feature_schema_version"] or "1.0.0",
+                error_code=row["error_code"],
             )
 
     # ====================================================
@@ -346,6 +389,51 @@ class SOCRepository:
                 "UPDATE alerts SET brief_status = ?, updated_at_ms = ? WHERE alert_id = ?",
                 (new_status.value, now_ms, res.alert_id),
             )
+
+    def get_brief_job(self, job_id: str) -> Optional[Dict[str, Any]]:
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute("SELECT * FROM brief_jobs WHERE job_id = ?", (job_id,)).fetchone()
+            return dict(row) if row else None
+
+    def accept_brief_result(self, res: BriefResultInput) -> str:
+        """Nhận BriefResult từ worker D với binding và idempotency.
+
+        - Job phải do C tạo; run/event/alert phải khớp job (D không tự gắn result vào alert khác).
+        - Cùng result gửi lại -> "duplicate", không ghi lại; result khác cho job đã có -> ConflictError.
+        - Chỉ cập nhật brief_status/brief_results; không đổi score/priority/case_status.
+
+        Returns "stored" hoặc "duplicate".
+        """
+        if res.schema_version not in SUPPORTED_BRIEF_SCHEMA_VERSIONS:
+            raise BriefResultRejected("BRIEF_VERSION_MISMATCH")
+        if (res.status == "success" and res.error_code is not None) or (
+            res.status == "failure" and not res.error_code
+        ):
+            raise BriefResultRejected("BRIEF_STATUS_MISMATCH")
+
+        with db_transaction(self.db_path) as conn:
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
+            job = conn.execute("SELECT * FROM brief_jobs WHERE job_id = ?", (res.job_id,)).fetchone()
+            if not job:
+                raise UnknownJobError("UNKNOWN_JOB")
+            if any(job[name] != getattr(res, name) for name in ("run_id", "event_id", "alert_id")):
+                raise ConflictError("JOB_BINDING_MISMATCH")
+
+            prior = conn.execute("SELECT * FROM brief_results WHERE job_id = ?", (res.job_id,)).fetchone()
+            if prior:
+                same = all(prior[name] == getattr(res, name) for name in _BRIEF_COMPARE_FIELDS) and (
+                    json.loads(prior["checklist_json"]) == res.checklist
+                    and json.loads(prior["source_references_json"]) == res.source_references
+                )
+                if same:
+                    return "duplicate"
+                raise ConflictError("BRIEF_RESULT_CONFLICT")
+
+            # Ghi qua save_brief_result (cùng connection/transaction đang giữ write lock)
+            # để consumer/hook hiện có của D vẫn đi qua một đường ghi duy nhất.
+            self.save_brief_result(res)
+            return "stored"
 
     def get_brief_for_alert(self, alert_id: str) -> Optional[Dict[str, Any]]:
         with db_transaction(self.db_path) as conn:

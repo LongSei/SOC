@@ -45,17 +45,17 @@ decisions:
     question: "Rubric và brief targets"
     owner: "D+A"
     due: "Trước freeze v0.4.0"
-    status: "open"
-    value: null
-    confirmation_evidence: null
+    status: "locked"
+    value: "L01-L06 rubric locked; retrieval_k=3; hit_at_k_target=0.80; recall_at_k_target=0.50; brief_pass_rate_target=0.60; completion_target=0.80; prompt_version=source-brief-v7; corpus_version=source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2; index_version=bm25-v1:bdde7901b6efcc3e"
+    confirmation_evidence: "llm/evaluation/v0.4.0-D-rubric-lock.md; branch v0.4/d-evaluation-lock; test_quality.py 6 passed 2026-11-22; retrieval_benchmark blocked_DEC03"
   -
     id: "DEC07"
     question: "User study số người case và time limit"
     owner: "D+C"
     due: "Trước freeze v0.4.0"
-    status: "open"
-    value: null
-    confirmation_evidence: null
+    status: "locked"
+    value: "n=6-8 participants; 4 cases (UC-01..UC-04); 2 conditions A/B; time_limit=600s/case; U01_target>=40%_reduction; U02_guardrail>=0.80; U03_target>=4.0/5.0"
+    confirmation_evidence: "llm/evaluation/v0.4.0-D-user-study-protocol.md; branch v0.4/d-evaluation-lock; answer_keys pre-declared 2026-11-22; participant_recruitment pending"
   -
     id: "DEC08"
     question: "Tên A–D nguồn lực và lịch demo"

@@ -1,0 +1,37 @@
+{
+  "job_id": "eval-job-uc01",
+  "run_id": "v0.5.0-D-eval-run-01",
+  "event_id": "uc01-event-tcp-high-spkts",
+  "alert_id": "uc01-alert-001",
+  "allowed_evidence": {
+    "run_id": "v0.5.0-D-eval-run-01",
+    "event_id": "uc01-event-tcp-high-spkts",
+    "features": {
+      "proto": "tcp",
+      "service": "-",
+      "dur": 2.183,
+      "spkts": 48,
+      "dpkts": 12,
+      "sbytes": 4800,
+      "dbytes": 820,
+      "state": "FIN",
+      "sttl": 254,
+      "dttl": 252,
+      "ct_src_ltm": 5,
+      "ct_dst_ltm": 2,
+      "ct_srv_src": 7,
+      "ct_srv_dst": 3
+    }
+  },
+  "prediction": {
+    "binary_prediction": 1,
+    "score": 0.87,
+    "score_type": "probability",
+    "model_version": "v0.2.0_f2_optimized",
+    "preprocessing_version": "preproc_v0.2.0",
+    "feature_schema_version": "1.0.0",
+    "inference_latency_ms": 18.2,
+    "error_code": null
+  },
+  "priority": "High"
+}

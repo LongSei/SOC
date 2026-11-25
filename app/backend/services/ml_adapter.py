@@ -8,10 +8,11 @@ In v0.1.0 (Mock mode):
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Dict
+import threading
+from typing import Any, Dict, Optional
 
 from app.backend.core.config import settings
-from app.backend.models.contracts import PredictionResult
+from app.backend.models.contracts import EventInput, PredictionResult
 
 
 class MLPredictionAdapter:
@@ -56,6 +57,10 @@ class MLPredictionAdapter:
             error_code=None,
         )
 
+    def score_event(self, event: EventInput) -> PredictionResult:
+        """Interface chung mà IngestService dùng cho cả mock và bundle thật."""
+        return self.predict(event.run_id, event.event_id, event.features)
+
     def _compute_mock_score(self, features: Dict[str, Any], seed_id: str) -> float:
         # Check standard UNSW suspicious features if present
         if "sttl" in features and int(features.get("sttl", 0)) > 250:
@@ -67,3 +72,41 @@ class MLPredictionAdapter:
         h = hashlib.sha256(seed_id.encode()).hexdigest()
         val = int(h[:8], 16) / 0xFFFFFFFF
         return val
+
+
+class BundlePredictionAdapter:
+    """Consumer của Prediction v1 từ bundle B (``ml.adapter.PredictionAdapter``).
+
+    C không sửa preprocessing/threshold của B; chỉ chuyển Event đã validate sang adapter B
+    và kiểm tra output đúng contract. Lỗi load/inference được IngestService đổi thành Unscored.
+    """
+
+    def __init__(self, adapter: Any = None):
+        if adapter is None:
+            from ml.adapter import PredictionAdapter  # import trễ: mode mock không cần pandas/sklearn
+
+            adapter = PredictionAdapter()
+        self._adapter = adapter
+        self.model_version = getattr(adapter, "model_version", "unavailable")
+        self.preprocessing_version = getattr(adapter, "preprocessing_version", "unavailable")
+
+    def score_event(self, event: EventInput) -> PredictionResult:
+        return PredictionResult.model_validate(self._adapter.predict(event.model_dump()))
+
+
+_bundle_lock = threading.Lock()
+_bundle_adapter: Optional[BundlePredictionAdapter] = None
+
+
+def build_ml_adapter(kind: Optional[str] = None):
+    """Chọn adapter theo SOC_ML_ADAPTER; bundle được load một lần mỗi process."""
+    global _bundle_adapter
+    kind = (kind or settings.ml_adapter).strip().lower()
+    if kind == "mock":
+        return MLPredictionAdapter()
+    if kind == "bundle":
+        with _bundle_lock:
+            if _bundle_adapter is None:
+                _bundle_adapter = BundlePredictionAdapter()
+            return _bundle_adapter
+    raise ValueError(f"Unsupported SOC_ML_ADAPTER: {kind}")

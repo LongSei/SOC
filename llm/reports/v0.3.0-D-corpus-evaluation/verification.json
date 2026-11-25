@@ -1,0 +1,64 @@
+{
+  "task_id": "v0.3.0-D",
+  "branch": "v0.3/d-corpus-evaluation",
+  "base_commit": "1b8fea30b403c3bc7d7c099529833b8918d7b0b6",
+  "source_state_at_test": "working tree; exact source SHA256 below; not a live corpus quality evaluation",
+  "environment": {
+    "python": "3.12.10",
+    "pypdf": "6.21.4",
+    "pydantic": "2.14.2",
+    "pytest": "9.2.0",
+    "fastapi": "0.162.0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.0",
+    "scikit-learn": "1.9.1",
+    "jsonschema": "4.26.0"
+  },
+  "runs": [
+    {
+      "artifact": "artifacts/test-runs/d-corpus-component-results.xml",
+      "sha256": "1fb402dbb49ca58a703b6294a61d9f9364da7801bc5ba0f2d8920310e8220667",
+      "tests": 171,
+      "failures": 0,
+      "errors": 0,
+      "scope": "D/app/prototype/ML"
+    },
+    {
+      "artifact": "artifacts/test-runs/d-corpus-final-results.xml",
+      "sha256": "3a7ebedc0fddd54da9dca09574f428462de27fa9801645c33c6c14904eae4c61",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "scope": "corpus/evaluator after report metadata change"
+    }
+  ],
+  "metadata_validator": "valid",
+  "metadata_unit_suite": {
+    "tests": 26,
+    "errors": 28,
+    "cause": "existing Windows/POSIX path-key mismatch"
+  },
+  "pip_check": "No broken requirements found",
+  "provider_calls": 0,
+  "user_corpus_files_available": false,
+  "human_approval": false,
+  "release_acceptance": false,
+  "source_sha256": {
+    "llm/__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "llm/config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "llm/corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "llm/demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "llm/evaluate.py": "19d88ab05ca82d909d1f852255bb5d16d4f6f2d82116d1f7b10e39fde8520205",
+    "llm/gemini.py": "fdaceb37d7b6bcda298bc8e1a471e16f0cf9ba1de7c8cb6d2f57b4affded6742",
+    "llm/input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "llm/pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
+    "llm/prompt.py": "e3937e9df9f4e17ee46c36a6463765a779756f9e465d66b886c95b834a7fdb8c",
+    "llm/quality.py": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+    "llm/retrieval.py": "2660fd5d90e5d8c1b5877ef2c9d66c4b66064d389eca01e4d707a44bb5caafe9",
+    "llm/worker.py": "465128600937a45aa224ae3500bf6cc88dab94b9957c89cf251162424e54c758"
+  },
+  "limits": [
+    "All new corpus/generation tests use explicit synthetic fixtures/test doubles.",
+    "Actual corpus ingestion, gold queries, live Gemini v5 and C source viewer are pending."
+  ]
+}

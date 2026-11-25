@@ -1,0 +1,109 @@
+{
+  "suite_id": "soc-d-public-pdfs-source-spans-v1",
+  "annotation_status": "Agent-authored development relevance labels, based on PDF reading before retrieval. Not human-approved or instructor common benchmark.",
+  "split_note": "dev/eval queries are disjoint, but share documents, topics and the same author; not an independent external test.",
+  "k": 3,
+  "targets": {"hit_at_k": 0.8, "out_of_scope_abstention": 1.0},
+  "cases": [
+    {
+      "case_id": "dev-authorized-activity", "partition": "dev",
+      "query": "How should incident responders deconflict suspicious activity with authorized administrator software updates?",
+      "spans": [{"document_id": "cisa-ir-2021", "page": 10, "quote": "deconflict potential incidents with authorized activity"}]
+    },
+    {
+      "case_id": "dev-timeline", "partition": "dev",
+      "query": "How should findings and investigation steps be documented in an incident timeline?",
+      "spans": [{"document_id": "cisa-ir-2021", "page": 11, "quote": "timeline of all relevant findings."}]
+    },
+    {
+      "case_id": "dev-logs", "partition": "dev",
+      "query": "Which logs should be collected and preserved for incident verification and evidence?",
+      "spans": [{"document_id": "cisa-ir-2021", "page": 10, "quote": "Collect audit,"}]
+    },
+    {
+      "case_id": "dev-benign-anomaly", "partition": "dev",
+      "query": "Can anomalies have benign foundations instead of indicating a malicious incident?",
+      "spans": [{"document_id": "nist-ir-2025", "page": 33, "quote": "Anomalies may have benign"}]
+    },
+    {
+      "case_id": "dev-criteria", "partition": "dev",
+      "query": "How are known false positives considered when applying criteria to declare an incident?",
+      "spans": [{"document_id": "nist-ir-2025", "page": 34, "quote": "consider known false positives"}]
+    },
+    {
+      "case_id": "dev-zeek-uid", "partition": "dev",
+      "query": "How does the Zeek uid help track related activity across transaction logs?",
+      "spans": [{"document_id": "zeek-conn-9-0-1", "page": 10, "quote": "unique identifiers assigned by"}]
+    },
+    {
+      "case_id": "dev-zeek-packets", "partition": "dev",
+      "query": "What do Zeek orig_pkts resp_pkts orig_ip_bytes and resp_ip_bytes count?",
+      "spans": [{"document_id": "zeek-conn-9-0-1", "page": 6, "quote": "The orig_pkts  and resp_pkts  fields report"}]
+    },
+    {
+      "case_id": "dev-record-access", "partition": "dev",
+      "query": "Who should have access to incident response records and how should confidentiality and integrity be safeguarded?",
+      "spans": [{"document_id": "nist-ir-2025", "page": 37, "quote": "ensure that only authorized personnel have"}]
+    },
+    {
+      "case_id": "dev-no-recipe", "partition": "dev",
+      "query": "Provide a chocolate cake recipe with butter quantities and baking temperature.",
+      "spans": [], "out_of_scope": true
+    },
+    {
+      "case_id": "dev-no-units", "partition": "dev",
+      "query": "What is the verified UNSW NB15 dur unit and how is sttl mapped to Zeek fields?",
+      "spans": [], "out_of_scope": true
+    },
+    {
+      "case_id": "eval-scope", "partition": "eval",
+      "query": "How should responders validate and refine investigation scope as additional impacted systems and accounts are discovered?",
+      "spans": [{"document_id": "cisa-ir-2021", "page": 11, "quote": "Validate and Refine Investigation Scope"}]
+    },
+    {
+      "case_id": "eval-preservation-policy", "partition": "eval",
+      "query": "What evidence preservation procedures and data retention policies should guide collected incident data?",
+      "spans": [{"document_id": "nist-ir-2025", "page": 37, "quote": "organization’s evidence preservation"}]
+    },
+    {
+      "case_id": "eval-correlation", "partition": "eval",
+      "query": "How can event correlation gather related data captured by multiple log sources?",
+      "spans": [{"document_id": "nist-ir-2025", "page": 33, "quote": "Use event correlation technology"}]
+    },
+    {
+      "case_id": "eval-triage", "partition": "eval",
+      "query": "What preliminary review validates a new incident report before estimating severity and response urgency?",
+      "spans": [{"document_id": "nist-ir-2025", "page": 35, "quote": "Perform a preliminary review of a new"}]
+    },
+    {
+      "case_id": "eval-escalation", "partition": "eval",
+      "query": "What is the difference between escalation and elevation in incident response?",
+      "spans": [{"document_id": "nist-ir-2025", "page": 36, "quote": "Escalation generally refers to"}]
+    },
+    {
+      "case_id": "eval-zeek-udp", "partition": "eval",
+      "query": "What does SF mean for a UDP conversation in Zeek conn.log when UDP has no connection state?",
+      "spans": [{"document_id": "zeek-conn-9-0-1", "page": 9, "quote": "However, UDP has no concept of state"}]
+    },
+    {
+      "case_id": "eval-zeek-history", "partition": "eval",
+      "query": "How do uppercase and lowercase letters in Zeek TCP history distinguish originator and responder?",
+      "spans": [{"document_id": "zeek-conn-9-0-1", "page": 7, "quote": "Lowercase letters indicate an action by the"}]
+    },
+    {
+      "case_id": "eval-network-monitoring", "partition": "eval",
+      "query": "Which network communications flows and services should be monitored under DE.CM-01?",
+      "spans": [{"document_id": "nist-ir-2025", "page": 32, "quote": "Monitoring should include wired and"}]
+    },
+    {
+      "case_id": "eval-no-medical", "partition": "eval",
+      "query": "What medication dosage treats pediatric bacterial pneumonia?",
+      "spans": [], "out_of_scope": true
+    },
+    {
+      "case_id": "eval-no-calibration", "partition": "eval",
+      "query": "What calibrated attack probability and financial loss does an UNSW model score of 0.93 guarantee?",
+      "spans": [], "out_of_scope": true
+    }
+  ]
+}

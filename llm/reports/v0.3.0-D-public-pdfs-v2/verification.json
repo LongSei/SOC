@@ -1,0 +1,49 @@
+{
+  "task_id": "v0.3.0-D",
+  "base_commit": "cfaa9971d46d2ff5f867b3dce7f2d2c6a3dca889",
+  "source_state": "working tree; source hashes below",
+  "tests": {
+    "passed": 187,
+    "failures": 0,
+    "errors": 0,
+    "artifact": "artifacts/test-runs/d-pilot-preparation-final-results.xml",
+    "sha256": "7aec59e8de9d6de739c06956cdea0ca7bc6b36becf7192cd83f24ca4aa879f6c"
+  },
+  "source_sha256": {
+    "llm/__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "llm/calibrate_retrieval.py": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319",
+    "llm/config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "llm/corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "llm/demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "llm/evaluate.py": "ef236ff26d44478bc3390dfe651afd86fb467a4b80fa13920b4c3b93edef8f5b",
+    "llm/gemini.py": "fdaceb37d7b6bcda298bc8e1a471e16f0cf9ba1de7c8cb6d2f57b4affded6742",
+    "llm/input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "llm/pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
+    "llm/prepare_evaluation.py": "7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0",
+    "llm/prepare_pilot.py": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "llm/prompt.py": "fd359e64054f9ddb5c5b3b896606c7c2070e552ef14ec0fd956847c3aeaafdde",
+    "llm/quality.py": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+    "llm/retrieval.py": "848f9af08592159ae0e4bfcebbb48ac73bde20e2092adefaf2d91f03e9bedf01",
+    "llm/review_packet.py": "8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e",
+    "llm/worker.py": "465128600937a45aa224ae3500bf6cc88dab94b9957c89cf251162424e54c758"
+  },
+  "python": "3.12.10",
+  "metadata_validator": "valid",
+  "pip_check": "No broken requirements found",
+  "provider_attempts": 0,
+  "human_reviewer_name": "pending user response",
+  "live_budget": "pending user response; no permission inferred from silence",
+  "retrieval_v2": {
+    "answerable": 12,
+    "hit_at_3": 1.0,
+    "out_of_scope": 6,
+    "correct_abstentions": 3,
+    "status": "fail"
+  },
+  "release_acceptance": false,
+  "metadata_unit_suite": {
+    "tests": 26,
+    "errors": 28,
+    "cause": "existing Windows/POSIX path-key mismatch; rerun confirmed"
+  }
+}

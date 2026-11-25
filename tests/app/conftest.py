@@ -41,3 +41,20 @@ def sample_event():
             "ct_dst_src_ltm": 35,
         },
     }
+
+
+@pytest.fixture
+def override_settings():
+    """Ghi đè tạm thời `settings` (frozen dataclass đọc lúc import) và khôi phục sau test."""
+    from app.backend.core.config import settings
+
+    saved = {}
+
+    def apply(**values):
+        for name, value in values.items():
+            saved.setdefault(name, getattr(settings, name))
+            object.__setattr__(settings, name, value)
+
+    yield apply
+    for name, value in saved.items():
+        object.__setattr__(settings, name, value)
