@@ -1,0 +1,36 @@
+{
+  "job_id": "eval-job-uc02",
+  "run_id": "v0.5.0-D-eval-run-01",
+  "event_id": "uc02-event-udp-not-flagged-high-counts",
+  "alert_id": "uc02-alert-002",
+  "allowed_evidence": {
+    "run_id": "v0.5.0-D-eval-run-01",
+    "event_id": "uc02-event-udp-not-flagged-high-counts",
+    "features": {
+      "proto": "udp",
+      "service": "dns",
+      "dur": 0.0003,
+      "spkts": 1,
+      "dpkts": 1,
+      "sbytes": 76,
+      "dbytes": 230,
+      "state": "CON",
+      "ct_src_ltm": 97,
+      "ct_dst_ltm": 85,
+      "ct_srv_src": 102,
+      "ct_srv_dst": 91,
+      "dsport": 53
+    }
+  },
+  "prediction": {
+    "binary_prediction": 0,
+    "score": 0.21,
+    "score_type": "probability",
+    "model_version": "v0.2.0_f2_optimized",
+    "preprocessing_version": "preproc_v0.2.0",
+    "feature_schema_version": "1.0.0",
+    "inference_latency_ms": 14.1,
+    "error_code": null
+  },
+  "priority": "Low"
+}

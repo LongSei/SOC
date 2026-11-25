@@ -368,7 +368,7 @@ ab7ece64cf01ad9ff68b6b5ddd2bf5cf98adfa644742e8aa6003f171fe906c58  versions/v0.4.
 a952ca1f19091d0a28550fdad1e73e3c05e73f7fd3e828d121e171b1da3fc62e  versions/v0.5.0/implementation/B.md
 3738fdd6b64ffc2f25b02107e448d52cb50cebe235dd9c45b21d59942f40fc7b  versions/v0.5.0/implementation/C.md
 633ea38aee7f762a141369ea0d3a415f363433f6db708d11a27755597f12f88c  versions/v0.5.0/implementation/D.md
-be6f7ce83c99a15e44b9e93cea4e876c002d805e4d47a877458684e8c7248245  versions/v0.5.0/implementation/tasks.yaml
+ff78ffefe28d27565d6466eed1813be0a29fbaee2a09129b580ea7f0b4a73ce2  versions/v0.5.0/implementation/tasks.yaml
 ab518917460ff2083bf48e5b9ccd6ed74cb991a900a2531ead76e94b87ba8e88  versions/v0.5.0/release.yaml
 140ff9989d6cbcd364064511e3969f6e91ffe2fd1e999575b7257c61259bf35f  versions/v0.5.0/spec.yaml
 db9acea53ab0d75b7fafa1a3a65d53824387c692056d0bc743776b93b0972151  versions/v0.6.0/docs.md
@@ -390,3 +390,12 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 45502e393738972ded7040462843462862cf45dcd8a3e941b1fe685847554fce  llm/evaluation/v0.4.0-D-rubric-lock.md
 698943ea72002138ba6bef2a66139df10ad4b499aea99f6a238821ce33a5e83b  llm/evaluation/v0.4.0-D-user-study-protocol.md
 987e4b0bb2dab6ba0c70cdfea627a24cc35e7ad3a004fe81293e7ab1ca9b572c  handoffs/v0.4.0/v0.4.0-D-evaluation-lock.md
+01b4bab070d29df08e15f8dcf43e053c69f89ef2b805d4713b37e28b55b2fe51  handoffs/v0.5.0/v0.5.0-D-evaluation-run.md
+7d846a1963aee1858adfd697528e2bbfdedf817143a5e7198613ea6f78f90c2d  tests/llm/fixtures/brief_job.uc01.json
+ad6b2ff8e2a07a31a0f391f5f12793e611a675ffdbf6fbca17b9675fc9cdad06  tests/llm/fixtures/brief_job.uc02.json
+bd7c4ebaeea01bb0851f2f4459174ff542334cf2009782976cf64b0adfaa7e19  tests/llm/fixtures/brief_job.uc03.json
+8077d6b9de6bc1847a47aa1415f0b5301c2efcb1589e11949807354857e923a9  tests/llm/fixtures/brief_job.uc04.json
+574cc0da46ad3ca9f8053055e464f25d38c38bd34b200d61e05a0d8a38f0690a  tests/llm/test_evaluation_v050d.py
+81b36e796639e21d8b603d18932e7385a04fc139e8850b2bc94e97cf237a8f47  llm/reports/v0.5.0-D-evaluation/answer-keys.json
+b2e722a90e284b0178549dcfbeacdd0790fbbcfe50893b996eb053b00f375201  llm/reports/v0.5.0-D-evaluation/retrieval-dev-eval.json
+56439e66717279c88fea440085441d5026745d847cfa1164f8f7864fcbceb3eb  llm/reports/v0.5.0-D-evaluation/rubric-eval-pilot.json

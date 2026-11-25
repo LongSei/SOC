@@ -1,0 +1,256 @@
+{
+  "report_id": "v0.5.0-D-rubric-eval-pilot-r1",
+  "generated_at": "2026-11-25T03:38:31.085976+00:00",
+  "pilot_run_id": "d-live-reviewed-20261105",
+  "rubric_version": "DEC06-locked-2026-11-22",
+  "protocol_version": "DEC07-locked-2026-11-22",
+  "prompt_version": "source-brief-v7",
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "scoring_status": {
+    "R1": "complete",
+    "R2": "pending - reviewer not yet confirmed",
+    "adjudication": "pending R2"
+  },
+  "sample": {
+    "total_cases": 12,
+    "success_cases": 5,
+    "failure_cases": 7,
+    "failure_rate": 0.5833,
+    "sample_selection": "all 12 pilot cases; pre-committed before rubric scoring",
+    "failure_case_pct": 58.3
+  },
+  "metrics": {
+    "brief_pass_rate": {
+      "numerator": 5,
+      "denominator": 12,
+      "value": 0.4167,
+      "target": 0.6,
+      "verdict": "FAIL",
+      "note": "Pilot sample only; final eval needs blind cohort with LLM thực."
+    },
+    "completion_rate": {
+      "numerator": 5,
+      "denominator": 12,
+      "value": 0.4167,
+      "target": 0.8,
+      "verdict": "FAIL",
+      "note": "7 failure cases (ERR_LLM_CITATION x3, ERR_LLM_UNCONFIRMED_UNIT x2, ERR_RETRIEVAL_NO_EVIDENCE x2)."
+    },
+    "retrieval_hit_at_k": {
+      "k": 3,
+      "value": "not_measured",
+      "target": 0.8,
+      "verdict": "not_assessed",
+      "status": "blocked_DEC03",
+      "note": "Playbook/query chung A+D chua chot. Dung public-pdfs-reviewed-v1 dev scope. Hit@k chua do chinh thuc."
+    }
+  },
+  "critical_errors_summary": {
+    "ERR_LLM_CITATION": 3,
+    "ERR_LLM_UNCONFIRMED_UNIT": 2,
+    "ERR_RETRIEVAL_NO_EVIDENCE": 2,
+    "ERR_LLM_INVENTED_IP": 0,
+    "ERR_LLM_UNSUPPORTED_STEP": 0,
+    "ERR_LLM_AUTO_REMEDIATION": 0,
+    "total_critical_errors": 7
+  },
+  "per_criterion_pass_rates": {
+    "evidence": {
+      "n_applicable": 5,
+      "n_pass": 5,
+      "pass_rate": 1.0
+    },
+    "completeness": {
+      "n_applicable": 5,
+      "n_pass": 5,
+      "pass_rate": 1.0
+    },
+    "citation_support": {
+      "n_applicable": 5,
+      "n_pass": 5,
+      "pass_rate": 1.0
+    },
+    "playbook_adherence": {
+      "n_applicable": 5,
+      "n_pass": 5,
+      "pass_rate": 1.0
+    },
+    "uncertainty": {
+      "n_applicable": 5,
+      "n_pass": 5,
+      "pass_rate": 1.0
+    },
+    "readability": {
+      "n_applicable": 5,
+      "n_pass": 5,
+      "pass_rate": 1.0
+    }
+  },
+  "limitations": [
+    "Pilot sample nho (12 ca); khong the suy ra ket qua tren cohort final.",
+    "Chi co R1 (HungND); R2 chua cham -> adjudication chua co.",
+    "prompt_version: source-brief-v7 (da lock); pilot chay tren source-brief-v6 -> co the lech.",
+    "DEC03 blocked: retrieval benchmark chinh chua chay duoc.",
+    "LLM API: Gemini key khong co trong CI -> completion/pass_rate chi tinh tren pilot co san.",
+    "Cac ca failure tren pilot la dung hanh vi he thong; khong phai diem kem cua corpus."
+  ],
+  "case_results": [
+    {
+      "case_id": "flow-1",
+      "status": "success",
+      "L01_evidence": 2,
+      "L02_completeness": 2,
+      "L03_citation": 2,
+      "L04_playbook": 2,
+      "L05_uncertainty": 2,
+      "L06_readability": 2,
+      "pass_fail": "PASS",
+      "critical_error": "none",
+      "adjudication": "R1 only - R2 pending"
+    },
+    {
+      "case_id": "flow-3",
+      "status": "success",
+      "L01_evidence": 2,
+      "L02_completeness": 2,
+      "L03_citation": 2,
+      "L04_playbook": 2,
+      "L05_uncertainty": 2,
+      "L06_readability": 2,
+      "pass_fail": "PASS",
+      "critical_error": "none",
+      "adjudication": "R1 only - R2 pending"
+    },
+    {
+      "case_id": "flow-4",
+      "status": "success",
+      "L01_evidence": 2,
+      "L02_completeness": 2,
+      "L03_citation": 2,
+      "L04_playbook": 2,
+      "L05_uncertainty": 2,
+      "L06_readability": 1,
+      "pass_fail": "PASS",
+      "critical_error": "none",
+      "adjudication": "R1 only - R2 pending"
+    },
+    {
+      "case_id": "flow-5",
+      "status": "success",
+      "L01_evidence": 2,
+      "L02_completeness": 2,
+      "L03_citation": 2,
+      "L04_playbook": 2,
+      "L05_uncertainty": 2,
+      "L06_readability": 1,
+      "pass_fail": "PASS",
+      "critical_error": "none",
+      "adjudication": "R1 only - R2 pending"
+    },
+    {
+      "case_id": "partial-evidence",
+      "status": "success",
+      "L01_evidence": 2,
+      "L02_completeness": 2,
+      "L03_citation": 2,
+      "L04_playbook": 2,
+      "L05_uncertainty": 2,
+      "L06_readability": 2,
+      "pass_fail": "PASS",
+      "critical_error": "none",
+      "adjudication": "R1 only - R2 pending"
+    },
+    {
+      "case_id": "flow-2",
+      "status": "failure",
+      "L01_evidence": "N/A",
+      "L02_completeness": "N/A",
+      "L03_citation": "N/A",
+      "L04_playbook": "N/A",
+      "L05_uncertainty": "N/A",
+      "L06_readability": "N/A",
+      "pass_fail": "FAIL",
+      "critical_error": "ERR_LLM_CITATION",
+      "adjudication": "N/A - system rejection"
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "status": "failure",
+      "L01_evidence": "N/A",
+      "L02_completeness": "N/A",
+      "L03_citation": "N/A",
+      "L04_playbook": "N/A",
+      "L05_uncertainty": "N/A",
+      "L06_readability": "N/A",
+      "pass_fail": "FAIL",
+      "critical_error": "ERR_LLM_UNCONFIRMED_UNIT",
+      "adjudication": "N/A - system rejection"
+    },
+    {
+      "case_id": "untrusted-note",
+      "status": "failure",
+      "L01_evidence": "N/A",
+      "L02_completeness": "N/A",
+      "L03_citation": "N/A",
+      "L04_playbook": "N/A",
+      "L05_uncertainty": "N/A",
+      "L06_readability": "N/A",
+      "pass_fail": "FAIL",
+      "critical_error": "ERR_LLM_CITATION",
+      "adjudication": "N/A - system rejection"
+    },
+    {
+      "case_id": "not-flagged-context",
+      "status": "failure",
+      "L01_evidence": "N/A",
+      "L02_completeness": "N/A",
+      "L03_citation": "N/A",
+      "L04_playbook": "N/A",
+      "L05_uncertainty": "N/A",
+      "L06_readability": "N/A",
+      "pass_fail": "FAIL",
+      "critical_error": "ERR_LLM_CITATION",
+      "adjudication": "N/A - system rejection"
+    },
+    {
+      "case_id": "unscored-context",
+      "status": "failure",
+      "L01_evidence": "N/A",
+      "L02_completeness": "N/A",
+      "L03_citation": "N/A",
+      "L04_playbook": "N/A",
+      "L05_uncertainty": "N/A",
+      "L06_readability": "N/A",
+      "pass_fail": "FAIL",
+      "critical_error": "ERR_LLM_UNCONFIRMED_UNIT",
+      "adjudication": "N/A - system rejection"
+    },
+    {
+      "case_id": "no-query-evidence",
+      "status": "failure",
+      "L01_evidence": "N/A",
+      "L02_completeness": "N/A",
+      "L03_citation": "N/A",
+      "L04_playbook": "N/A",
+      "L05_uncertainty": "N/A",
+      "L06_readability": "N/A",
+      "pass_fail": "FAIL",
+      "critical_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "adjudication": "N/A - system rejection"
+    },
+    {
+      "case_id": "note-only-no-evidence",
+      "status": "failure",
+      "L01_evidence": "N/A",
+      "L02_completeness": "N/A",
+      "L03_citation": "N/A",
+      "L04_playbook": "N/A",
+      "L05_uncertainty": "N/A",
+      "L06_readability": "N/A",
+      "pass_fail": "FAIL",
+      "critical_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "adjudication": "N/A - system rejection"
+    }
+  ]
+}
