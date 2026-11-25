@@ -51,6 +51,7 @@ class InvalidTransition(Exception):
         self.action = action
 
 
+QUEUE_FULL_ERROR = "ERR_QUEUE_FULL"
 SUPPORTED_BRIEF_SCHEMA_VERSIONS = {"1.0.0"}
 _BRIEF_COMPARE_FIELDS = (
     "alert_id", "run_id", "event_id", "status", "schema_version", "summary", "uncertainty",
@@ -206,6 +207,7 @@ class SOCRepository:
         case_status: CaseStatus = CaseStatus.OPEN,
         brief_status: BriefStatus = BriefStatus.NOT_REQUESTED,
         job: Optional[BriefJob] = None,
+        queue_max: int = 0,
     ) -> Tuple[AlertOutput, bool]:
         """Tạo alert duy nhất cho (run_id, event_id), kèm BriefJob trong CÙNG transaction.
 
@@ -213,6 +215,8 @@ class SOCRepository:
         trả alert đã có với created=False; không bao giờ ghi đè alert/case/brief status cũ.
         Có ``job``: alert (brief_status=pending) và job (queued) cùng commit (outbox), nên crash
         không để lại alert chờ brief mà không có job, hay job không có alert.
+        ``queue_max`` > 0: hàng đợi đã có >= queue_max job queued/leased -> alert VẪN được ghi,
+        job được ghi rồi kết thúc ngay (failed, ERR_QUEUE_FULL), brief failed. Không từ chối ingest.
         """
         now_ms = int(time.time() * 1000)
         if job is not None:
@@ -242,6 +246,14 @@ class SOCRepository:
             created = cur.rowcount == 1
             if created and job is not None:
                 self._insert_job(conn, job, now_ms)
+                if queue_max > 0:
+                    active = conn.execute(
+                        "SELECT COUNT(*) FROM brief_jobs WHERE status IN ('queued', 'leased') AND job_id != ?",
+                        (job.job_id,),
+                    ).fetchone()[0]
+                    if active >= queue_max:
+                        row = conn.execute("SELECT * FROM brief_jobs WHERE job_id = ?", (job.job_id,)).fetchone()
+                        self._terminate_job(conn, row, "failed", QUEUE_FULL_ERROR, now_ms)
         if created:
             return self.get_alert(alert_id), True  # type: ignore[return-value]
         return self.get_alert_by_event(run_id, event_id), False  # type: ignore[return-value]
@@ -527,6 +539,26 @@ class SOCRepository:
         with db_transaction(self.db_path) as conn:
             rows = conn.execute("SELECT status, COUNT(*) AS n FROM brief_jobs GROUP BY status").fetchall()
             return {row["status"]: row["n"] for row in rows}
+
+    def queue_metrics(self) -> Dict[str, Any]:
+        """Số liệu vận hành hàng đợi (đọc từ DB, bền qua restart)."""
+        now_ms = int(time.time() * 1000)
+        with db_transaction(self.db_path) as conn:
+            by_status = {r["status"]: r["n"] for r in conn.execute(
+                "SELECT status, COUNT(*) AS n FROM brief_jobs GROUP BY status").fetchall()}
+            oldest = conn.execute(
+                "SELECT MIN(created_at_ms) FROM brief_jobs WHERE status IN ('queued', 'leased')").fetchone()[0]
+            errors = {r["last_error"]: r["n"] for r in conn.execute(
+                "SELECT last_error, COUNT(*) AS n FROM brief_jobs WHERE status IN ('failed', 'expired') "
+                "GROUP BY last_error").fetchall()}
+            retried = conn.execute("SELECT COUNT(*) FROM brief_jobs WHERE attempts > 1").fetchone()[0]
+        return {
+            "jobs_by_status": by_status,
+            "depth": by_status.get("queued", 0) + by_status.get("leased", 0),
+            "oldest_active_age_s": round((now_ms - oldest) / 1000, 1) if oldest else None,
+            "terminal_errors": {str(k): v for k, v in errors.items()},
+            "jobs_retried": retried,
+        }
 
     def save_brief_result(self, res: BriefResultInput) -> None:
         now_ms = int(time.time() * 1000)

@@ -54,6 +54,7 @@ def test_no_credentials_configured_fails_closed(client, override_settings, sampl
         ("get", "/api/v1/alerts", None),
         ("get", "/api/v1/audit", None),
         ("get", "/api/v1/references/x.md", None),
+        ("get", "/api/v1/status", None),
         ("post", "/api/v1/events", sample_event),
         ("post", "/api/v1/alerts/alt-x/actions", {"action": "acknowledge"}),
         ("post", "/api/v1/briefs/results", {"job_id": "j", "run_id": "r", "event_id": "e",
@@ -64,8 +65,8 @@ def test_no_credentials_configured_fails_closed(client, override_settings, sampl
         assert response.status_code == 401, url
     health = client.get("/health")
     assert health.status_code == 200
-    assert health.json()["auth"] == {"mode": "keys", "fail_closed": True,
-                                     "credentials_per_role": {r: 0 for r in TOKENS}}
+    # /health công khai chỉ còn liveness, không lộ cấu hình auth/đường dẫn (issue #36).
+    assert set(health.json()) == {"status", "service", "version", "timestamp_ms"}
 
 
 def test_unknown_auth_mode_is_treated_as_keys(client, override_settings):
@@ -76,7 +77,7 @@ def test_unknown_auth_mode_is_treated_as_keys(client, override_settings):
 def test_dev_open_must_be_explicit(client, override_settings):
     override_settings(auth_mode="dev-open")
     assert client.get("/api/v1/alerts").status_code == 200
-    assert client.get("/health").json()["auth"]["fail_closed"] is False
+    assert client.get("/api/v1/status").json()["auth"]["fail_closed"] is False
 
 
 # ------------------------------------------------------------------ role matrix
@@ -132,7 +133,7 @@ def test_ingest_cannot_mutate_case_or_review_history(client, alert_id, sample_ev
 
 def test_secrets_not_echoed(client, alert_id):
     for role in TOKENS:
-        for url in ("/health", "/api/v1/session", f"/api/v1/alerts/{alert_id}", "/api/v1/audit"):
+        for url in ("/health", "/api/v1/status", "/api/v1/session", f"/api/v1/alerts/{alert_id}", "/api/v1/audit"):
             text = client.get(url, headers=bearer(role)).text
             assert all(token not in text for token in TOKENS.values()), (role, url)
 

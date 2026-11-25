@@ -86,6 +86,16 @@ class Settings:
     brief_lease_s: float = float(os.getenv("SOC_BRIEF_LEASE_S", "240"))
     brief_deadline_s: float = float(os.getenv("SOC_BRIEF_DEADLINE_S", "900"))
     brief_retry_backoff_s: float = float(os.getenv("SOC_BRIEF_RETRY_BACKOFF_S", "5"))
+    # Backpressure: >= số job queued/leased này thì alert mới vẫn được ghi, brief failed
+    # ERR_QUEUE_FULL (không từ chối ingest). 0 = không giới hạn.
+    brief_queue_max: int = int(os.getenv("SOC_BRIEF_QUEUE_MAX", "1000"))
+
+    # Giới hạn request ingest (issue #36). Body lớn hơn -> 413; batch dài hơn -> 413.
+    max_body_bytes: int = int(os.getenv("SOC_MAX_BODY_BYTES", str(1024 * 1024)))
+    max_batch_events: int = int(os.getenv("SOC_MAX_BATCH_EVENTS", "500"))
+    # Giới hạn tốc độ theo principal cho POST /api/v1/events (event/giây, cửa sổ 1 s, trong
+    # process). 0 = tắt. Mặc định 0: simulator A chạy 200 event/s; bật khi đã chốt DEC05.
+    ingest_rate_per_s: int = int(os.getenv("SOC_INGEST_RATE_PER_S", "0"))
 
 
 settings = Settings()

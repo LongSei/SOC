@@ -160,6 +160,6 @@ def test_real_bundle_binary_review_and_stub_end_to_end(client, worker_mode, over
     assert quiet.status_code == 200 and quiet.json()["outcome"] == "Not flagged"
     assert "alert_id" not in quiet.json()
     assert len(client.get("/api/v1/alerts").json()) == 1
-    health = client.get("/health").json()
+    health = client.get("/api/v1/status").json()
     assert health["model_version"] == "v0.2.0_f2_optimized"
     assert health["brief_worker"]["mode"] == "stub" and health["brief_worker"]["llm_real"] is False

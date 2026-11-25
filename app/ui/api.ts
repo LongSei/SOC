@@ -43,8 +43,9 @@ export async function logout(): Promise<void> {
   await fetch(`${BASE_URL}/api/v1/session`, { method: "DELETE" });
 }
 
+// /health chỉ còn liveness công khai; trạng thái chi tiết cần quyền reader (issue #36).
 export async function fetchHealth(): Promise<SystemHealth> {
-  const res = await fetch(`${BASE_URL}/health`);
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/status`));
   if (!res.ok) throw new Error("Health check failed");
   return res.json();
 }

@@ -37,7 +37,9 @@ def key_settings():
 
 def fake_c(run_alerts):
     def handler(request):
-        if request.url.path == '/health':
+        if request.headers.get('authorization') != 'Bearer test-reader-token':
+            return httpx.Response(401, json={'detail': 'AUTH_REQUIRED'})
+        if request.url.path == '/api/v1/status':
             return httpx.Response(200, json={'ml_adapter': 'bundle', 'model_version': 'v0.2.0_f2_optimized',
                                              'policy_mode': 'binary-review',
                                              'brief_worker': {'mode': 'stub', 'generator': 'c-deterministic-stub-v1',
@@ -68,6 +70,7 @@ def test_replay_uses_simulator_against_fixed_c_url(tmp_path, monkeypatch, key_se
     trigger = AReplayTrigger('http://127.0.0.1:30100/', FIXTURE, tmp_path / 'a-replays',
                              _simulate=fake_simulate, _http=fake_c(run_alerts))
     monkeypatch.setenv('SOC_INGEST_API_KEY', 'test-only-key')
+    monkeypatch.setenv('SOC_C_READER_TOKEN', 'test-reader-token')
     key_settings(ingest_api_key='test-only-key')
     app = create_app(tmp_path / 'p.sqlite', 'http://127.0.0.1:1', adapter=Adapter(), a_trigger=trigger)
     key = {'X-API-Key': 'test-only-key'}
@@ -93,6 +96,17 @@ def test_replay_uses_simulator_against_fixed_c_url(tmp_path, monkeypatch, key_se
     assert status['c']['priorities'] == {'Medium': 2}
     assert status['c']['brief_status'] == {'ready': 1, 'pending': 1}
     assert 'test-only-key' not in str(status)
+    assert 'test-reader-token' not in str(status)
+
+
+def test_c_summary_without_reader_token_reports_auth_required(tmp_path, monkeypatch):
+    monkeypatch.delenv('SOC_C_READER_TOKEN', raising=False)
+    trigger = AReplayTrigger('http://127.0.0.1:30100', FIXTURE, tmp_path,
+                             _simulate=lambda *a, **k: {'run_status': 'completed'}, _http=fake_c([]))
+    trigger.start()
+    trigger.wait(5)
+    c = trigger.status()['c']
+    assert c['reachable'] is True and c['auth_required'] is True and 'alerts' not in c
 
 
 def test_simulator_exception_reports_type_only(tmp_path):

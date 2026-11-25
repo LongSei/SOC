@@ -163,6 +163,7 @@ class IngestService:
             case_status=CaseStatus.OPEN,
             brief_status=BriefStatus.NOT_REQUESTED,
             job=job,
+            queue_max=settings.brief_queue_max,
         )
         if not created:
             # Request khác cùng (run_id, event_id) đã tạo alert trước (UNIQUE): trả alert đó.
@@ -170,7 +171,9 @@ class IngestService:
 
         # 5. Brief (Component D Interface): alert đã commit và đọc được trước bước này.
         job_id = job.job_id if job else None
-        if job is not None:
+        if job is not None and alert.brief_status == BriefStatus.FAILED:
+            log.warning("Brief queue full: alert %s saved, brief failed (ERR_QUEUE_FULL)", alert_id)
+        elif job is not None:
             try:
                 if settings.brief_worker == "mock":
                     # Mock v0.1 chạy ngay trong request qua hook execute_mock_worker/save_brief_result

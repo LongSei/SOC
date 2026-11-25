@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import json
 import time
+from pathlib import Path
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 
 from app.backend.core.config import settings
 from app.backend.core.database import get_sqlite_path
-from app.backend.core.security import describe_auth
+from app.backend.core.security import describe_auth, require_reader
 from app.backend.services.event_validation import profile_status
 from app.backend.services.policy_engine import POLICY_MODES
 
@@ -50,16 +52,31 @@ def _queue_status() -> Dict[str, Any]:
 
 
 router = APIRouter(tags=["health"])
+status_router = APIRouter(prefix="/api/v1", tags=["health"])
+
+SERVICE = "soc-copilot-backend"
+VERSION = "v0.1.0"
 
 
 @router.get("/health")
 def health_check() -> Dict[str, Any]:
+    """Liveness công khai: chỉ trạng thái + version, không lộ cấu hình/đường dẫn/credential.
+
+    Chi tiết vận hành nằm ở GET /api/v1/status (cần quyền reader).
+    """
+    return {"status": "healthy", "service": SERVICE, "version": VERSION,
+            "timestamp_ms": int(time.time() * 1000)}
+
+
+@status_router.get("/status", dependencies=[Depends(require_reader)])
+def system_status() -> Dict[str, Any]:
     validation = profile_status()
     return {
         "status": "healthy",
-        "service": "soc-copilot-backend",
-        "version": "v0.1.0",
-        "database": get_sqlite_path(),
+        "service": SERVICE,
+        "version": VERSION,
+        # Chỉ tên file: đường dẫn tuyệt đối không cần cho analyst.
+        "database": Path(get_sqlite_path()).name,
         # Cấu hình đang dùng; model_version thật của bundle nằm trong từng Prediction/audit.
         "ml_adapter": settings.ml_adapter,
         "mock_model_version": settings.model_version if settings.ml_adapter == "mock" else None,
@@ -72,5 +89,62 @@ def health_check() -> Dict[str, Any]:
         # Giữ cho UI cũ: true khi có profile JSON Schema (UI tắt nút gửi event giả).
         "event_schema_validation": validation["profile"] == "json-schema",
         "brief_worker": _brief_worker_status(),
+        "limits": {"max_body_bytes": settings.max_body_bytes, "max_batch_events": settings.max_batch_events,
+                   "ingest_rate_per_s": settings.ingest_rate_per_s, "brief_queue_max": settings.brief_queue_max},
         "timestamp_ms": int(time.time() * 1000),
     }
+
+
+def _db_writable() -> bool:
+    from app.backend.core.database import get_connection
+
+    try:
+        conn = get_connection()
+        if conn.in_transaction:
+            return True  # connection của thread này đang ghi: DB dùng được
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("SELECT COUNT(*) FROM alerts").fetchone()
+        conn.rollback()
+        return True
+    except Exception:
+        return False
+
+
+def _ml_loadable() -> bool:
+    try:
+        from app.backend.services.ml_adapter import build_ml_adapter
+
+        build_ml_adapter()  # bundle được cache mỗi process
+        return True
+    except Exception:
+        return False
+
+
+def _workers_ok() -> bool:
+    if not settings.auto_dispatch_brief or settings.brief_worker in ("disabled", "mock") or not settings.brief_async:
+        return True  # không cần thread nền
+    from app.backend.services.brief_queue import get_brief_queue
+
+    return get_brief_queue().running
+
+
+def readiness_checks() -> Dict[str, bool]:
+    auth = describe_auth()
+    return {
+        "database_writable": _db_writable(),
+        "event_schema_loaded": bool(profile_status()["available"]),
+        "credentials_configured": auth["mode"] == "dev-open" or any(auth["credentials_per_role"].values()),
+        "ml_adapter_loaded": _ml_loadable(),
+        "brief_workers_running": _workers_ok(),
+    }
+
+
+@router.get("/ready")
+def readiness() -> JSONResponse:
+    """Readiness công khai cho probe/load balancer: chỉ boolean, 503 khi một kiểm tra fail.
+
+    Không có tên file, version hay số credential; chi tiết ở /api/v1/status (reader).
+    """
+    checks = readiness_checks()
+    ready = all(checks.values())
+    return JSONResponse({"ready": ready, "checks": checks}, status_code=200 if ready else 503)

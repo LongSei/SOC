@@ -19,7 +19,7 @@ from app.backend.api.actions import get_action_service, router as actions_router
 from app.backend.api.alerts import get_repo, router as alerts_router
 from app.backend.api.references import router as references_router
 from app.backend.api.session import router as session_router
-from app.backend.core.security import require_ingest_key
+from app.backend.core.security import require_ingest_key, require_reader
 from app.backend.models.contracts import BriefResultInput
 from app.backend.services.action_service import ActionService
 from prototype.a_trigger import AReplayTrigger, ReplayBusy
@@ -109,6 +109,11 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
                 'policy_version':POLICY['version'],'policy_mode':'prototype-binary-review','ml_adapter':'bundle',
                 'event_schema_validation':True,
                 'brief_worker':{'mode':runtime.llm_mode,'llm_real':runtime.llm_mode=='gemini'}}
+
+    # Dashboard C đọc header từ /api/v1/status (reader), như app.backend (issue #36).
+    @app.get('/api/v1/status',dependencies=[Depends(require_reader)])
+    def c_status():
+        return health()
 
     @app.post('/api/v1/events',dependencies=[Depends(require_ingest_key)])
     def events(payload=Body(...)):

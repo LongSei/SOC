@@ -1,6 +1,6 @@
 """Xác thực và phân quyền API của SOC Copilot (Component C, issue #28).
 
-Mặc định FAIL CLOSED: chưa cấu hình credential thì mọi API (trừ /health) trả 401.
+Mặc định FAIL CLOSED: chưa cấu hình credential thì mọi API (trừ /health, /ready) trả 401.
 ``SOC_AUTH_MODE=dev-open`` mở toàn bộ cho phát triển cục bộ và phải được đặt rõ ràng.
 
 Vai trò (role):
@@ -163,7 +163,7 @@ def key_matches(supplied: Optional[str], expected: str) -> bool:
 
 
 def describe_auth() -> Dict[str, object]:
-    """Cho /health: không lộ token, chỉ mode và số credential theo role."""
+    """Cho /api/v1/status và /ready: không lộ token, chỉ mode và số credential theo role."""
     registry = token_registry()
     per_role = {role: sum(1 for p in registry.values() if role in p.roles) for role in ROLES}
     mode = auth_mode()
