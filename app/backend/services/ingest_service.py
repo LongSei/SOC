@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import uuid
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
@@ -29,6 +31,7 @@ from app.backend.models.contracts import (
 )
 from app.backend.repositories.db import ConflictError, SOCRepository  # noqa: F401 (re-export)
 from app.backend.services.brief_dispatcher import BriefDispatcher
+from app.backend.services.brief_worker import get_brief_runner
 from app.backend.services.ml_adapter import build_ml_adapter
 from app.backend.services.policy_engine import NOT_FLAGGED, PolicyEngine
 
@@ -49,9 +52,28 @@ class InvalidEventError(Exception):
 
 @lru_cache(maxsize=4)
 def _load_schema_validator(path: str):
-    from jsonschema import Draft202012Validator
+    from jsonschema import Draft202012Validator, FormatChecker
 
-    return Draft202012Validator(json.loads(Path(path).read_text(encoding="utf-8")))
+    # FormatChecker mặc định có thể bỏ qua date-time khi thiếu dependency tùy chọn.
+    # Đăng ký riêng để profile Event của A được kiểm như nhau trong mọi môi trường.
+    formats = FormatChecker(formats=[])
+
+    @formats.checks("date-time", raises=ValueError)
+    def valid_datetime(value):
+        if not isinstance(value, str):
+            return True  # Kiểu dữ liệu do keyword "type" của JSON Schema kiểm tra.
+        if not re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}"
+            r"(?:\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+            value,
+        ):
+            return False
+        datetime.fromisoformat(value.upper().replace("Z", "+00:00"))
+        return True
+
+    return Draft202012Validator(
+        json.loads(Path(path).read_text(encoding="utf-8")), format_checker=formats
+    )
 
 
 class IngestService:
@@ -165,14 +187,21 @@ class IngestService:
 
         # 5. Brief Job Dispatch (Component D Interface). Unscored: không có kết luận ML để tóm tắt.
         job_id = None
-        if settings.auto_dispatch_brief and outcome == OUTCOME_ALERT:
+        dispatch = settings.auto_dispatch_brief and settings.brief_worker != "disabled"
+        if dispatch and outcome == OUTCOME_ALERT:
             try:
                 job = self.brief_dispatcher.create_job(alert, event, pred)
-                self.repo.save_brief_job(job)
+                self.repo.save_brief_job(job)  # alert -> pending
                 job_id = job.job_id
 
-                brief_res = self.brief_dispatcher.execute_mock_worker(job)
-                self.repo.save_brief_result(brief_res)
+                if settings.brief_worker == "mock":
+                    self.repo.save_brief_result(self.brief_dispatcher.execute_mock_worker(job))
+                else:
+                    runner = get_brief_runner()
+                    if settings.brief_async:
+                        runner.submit(job, self.repo.db_path)  # kết quả ghi sau; alert giữ pending
+                    else:
+                        runner.run_and_store(job, self.repo.db_path)
             except Exception as e:
                 log.error("Brief generation failed for alert %s: %s", alert_id, type(e).__name__)
                 self.repo.update_alert_brief_status(alert_id, BriefStatus.FAILED)
