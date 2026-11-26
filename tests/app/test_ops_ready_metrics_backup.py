@@ -193,3 +193,55 @@ def test_posix_wrapper_runs_under_dash(file_app, sample_event, tmp_path):
                        capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "PYTHON": sys.executable})
     assert r.returncode == 0, r.stderr
     assert json.loads(r.stdout)["H01"]["percent"] == 100.0
+
+
+@pytest.mark.parametrize("field", ["run_id", "event_id", "model_version", "policy_version"])
+def test_t01_rejects_present_but_mismatched_audit_fields(file_app, sample_event, field):
+    with TestClient(create_app()) as c:
+        populate(c, sample_event)
+    with sqlite3.connect(file_app) as conn:
+        for rowid, raw in conn.execute("SELECT rowid, details_json FROM audit_logs WHERE event_type='EVENT_INGESTED'").fetchall():
+            data = json.loads(raw); data[field] = "wrong-value"
+            conn.execute("UPDATE audit_logs SET details_json=? WHERE rowid=?", (json.dumps(data), rowid))
+    report = soc_db.metrics(str(file_app))
+    assert report["T01"]["numerator"] == 0 and report["T01"]["denominator"] == 3
+    assert report["ok"] is False
+    assert all(f"audit.{field}_mismatch" in row["missing"] for row in report["T01"]["missing"])
+
+
+def test_t01_rejects_audits_swapped_between_alerts(file_app, sample_event):
+    with TestClient(create_app()) as c:
+        populate(c, sample_event)
+    with sqlite3.connect(file_app) as conn:
+        rows = conn.execute("SELECT rowid, details_json FROM audit_logs WHERE event_type='EVENT_INGESTED' ORDER BY rowid").fetchall()
+        conn.execute("UPDATE audit_logs SET details_json=? WHERE rowid=?", (rows[1][1], rows[0][0]))
+        conn.execute("UPDATE audit_logs SET details_json=? WHERE rowid=?", (rows[0][1], rows[1][0]))
+    report = soc_db.metrics(str(file_app))
+    assert report["T01"]["numerator"] == 1 and report["ok"] is False
+
+
+def test_h01_rejects_action_audit_bound_to_another_alert(file_app, sample_event):
+    with TestClient(create_app()) as c:
+        ids = populate(c, sample_event)
+    with sqlite3.connect(file_app) as conn:
+        conn.execute("UPDATE audit_logs SET entity_id=? WHERE event_type='ANALYST_ACTION' AND entity_id=?", (ids[2], ids[0]))
+    report = soc_db.metrics(str(file_app))
+    assert report["H01"]["numerator"] == 1 and report["ok"] is False
+
+
+def test_t01_rejects_wrong_event_on_brief_job(file_app, sample_event):
+    with TestClient(create_app()) as c:
+        ids = populate(c, sample_event)
+    with sqlite3.connect(file_app) as conn:
+        conn.execute("UPDATE brief_jobs SET event_id='wrong-event' WHERE alert_id=?", (ids[0],))
+    report = soc_db.metrics(str(file_app))
+    assert report["T01"]["numerator"] == 2 and report["ok"] is False
+
+
+def test_t01_handles_non_object_audit_without_crashing(file_app, sample_event):
+    with TestClient(create_app()) as c:
+        ids = populate(c, sample_event)
+    with sqlite3.connect(file_app) as conn:
+        conn.execute("UPDATE audit_logs SET details_json='[]' WHERE event_type='EVENT_INGESTED' AND entity_id=?", (ids[0],))
+    report = soc_db.metrics(str(file_app))
+    assert report["T01"]["numerator"] == 2 and report["ok"] is False

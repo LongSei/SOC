@@ -141,8 +141,11 @@ def metrics(path: str) -> Dict[str, Any]:
                 ingested[row["entity_id"]] = json.loads(row["details_json"] or "{}")
             except ValueError:
                 ingested[row["entity_id"]] = {}
-        jobs = {r[0] for r in conn.execute("SELECT DISTINCT alert_id FROM brief_jobs")}
-        results = {r[0] for r in conn.execute("SELECT DISTINCT alert_id FROM brief_results")}
+        jobs = {tuple(r) for r in conn.execute("SELECT alert_id, run_id, event_id FROM brief_jobs")}
+        results = {tuple(r) for r in conn.execute(
+            "SELECT r.alert_id, r.run_id, r.event_id FROM brief_results r JOIN brief_jobs j "
+            "ON r.job_id = j.job_id AND r.alert_id = j.alert_id AND r.run_id = j.run_id AND r.event_id = j.event_id "
+            "WHERE r.status = 'success'")}
         alerts = conn.execute(
             "SELECT a.*, (e.event_id IS NOT NULL) AS has_event, p.status AS pred_status, "
             "p.model_version AS pred_model FROM alerts a "
@@ -163,12 +166,18 @@ def metrics(path: str) -> Dict[str, Any]:
             if audit is None:
                 gaps.append("audit_ingested")
             else:
-                for key in ("run_id", "event_id", "model_version", "policy_version"):
+                audit = audit if isinstance(audit, dict) else {}
+                expected = {"run_id": a["run_id"], "event_id": a["event_id"],
+                            "model_version": a["pred_model"], "policy_version": a["policy_version"]}
+                for key, value in expected.items():
                     if not audit.get(key):
                         gaps.append(f"audit.{key}")
-            if a["brief_status"] in ("pending", "ready", "failed") and a["alert_id"] not in jobs:
+                    elif audit[key] != value:
+                        gaps.append(f"audit.{key}_mismatch")
+            identity = (a["alert_id"], a["run_id"], a["event_id"])
+            if a["brief_status"] in ("pending", "ready", "failed") and identity not in jobs:
                 gaps.append("brief_job")
-            if a["brief_status"] == "ready" and a["alert_id"] not in results:
+            if a["brief_status"] == "ready" and identity not in results:
                 gaps.append("brief_result")
             if gaps:
                 t01_missing.append({"alert_id": a["alert_id"], "missing": gaps})
@@ -176,18 +185,19 @@ def metrics(path: str) -> Dict[str, Any]:
                 failsafe_violations.append(a["alert_id"])
 
         audits = {}
-        for row in conn.execute("SELECT user_id, details_json FROM audit_logs WHERE event_type = 'ANALYST_ACTION'"):
+        for row in conn.execute("SELECT user_id, entity_id, details_json FROM audit_logs WHERE event_type = 'ANALYST_ACTION'"):
             try:
                 details = json.loads(row["details_json"] or "{}")
             except ValueError:
                 continue
-            if details.get("action_id"):
-                audits[details["action_id"]] = (row["user_id"], details)
+            if isinstance(details, dict) and details.get("action_id"):
+                audits[details["action_id"]] = (row["user_id"], details, row["entity_id"])
         actions = conn.execute("SELECT * FROM analyst_actions").fetchall()
         h01_den, h01_missing, other_missing = 0, [], []
         for act in actions:
             audit = audits.get(act["action_id"])
             ok = (audit is not None and audit[0] == act["user_id"] and bool(act["user_id"])
+                  and audit[2] == act["alert_id"]
                   and audit[1].get("action_type") == act["action_type"]
                   and bool(audit[1].get("from_status")) and bool(audit[1].get("to_status")))
             if act["action_type"] in DECISION_ACTIONS:
