@@ -1,0 +1,114 @@
+{
+  "issue": 30,
+  "date": "2026-11-19",
+  "mode": "development",
+  "release_acceptance": false,
+  "independent_review": null,
+  "tested_tree_base_commit": "a5b5e7b9a693a96847746d5f7ca3780e2e652fd3",
+  "tested_tree_note": "Uncommitted implementation identified by exact source hashes; base commit alone does not contain this change.",
+  "source_hashes": {
+    "evaluation/terminal.py": "c536446159fe64601528a4a18847ddb4d0d10edc043dc243825908fffd957bcd",
+    "evaluation/prototype_probe.py": "4628f3931d686c4e1848ff875cdfeb05cfcbab20d378fd8caf922263837af335",
+    "tests/evaluation/test_terminal.py": "fed72c522db6cc13d11eed96a88a849adf39b74799a034f930a9bbde55ebc4f3",
+    "tests/evaluation/run_prototype_probe.py": "3855b7a9d77f3568cd59b2229cfa8cf2bc209728b40140d83241c0770dd78389"
+  },
+  "python": "3.13.9",
+  "checks": [
+    {
+      "command": "python -m pytest tests/evaluation tests/simulator tests/data tests/ml/test_metrics.py -q --tb=short -p no:cacheprovider",
+      "exit_code": 0,
+      "tail": "........................................................................ [ 55%]\n.........................................................       [100%]\n129 passed, 9 subtests passed in 3.22s\n"
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "tail": "tionTests.test_duplicate_handoff_paths) ... ok\ntest_duplicate_result (__main__.ValidationTests.test_duplicate_result) ... ok\ntest_empty_criteria (__main__.ValidationTests.test_empty_criteria) ... ok\ntest_empty_milestones (__main__.ValidationTests.test_empty_milestones) ... ok\ntest_evidence_wrong_commit (__main__.ValidationTests.test_evidence_wrong_commit) ... ok\ntest_evidence_wrong_digest (__main__.ValidationTests.test_evidence_wrong_digest) ... ok\ntest_existing_handoff_path (__main__.ValidationTests.test_existing_handoff_path) ... ok\ntest_fake_schema_status (__main__.ValidationTests.test_fake_schema_status) ... ok\ntest_frozen_implementation_changed (__main__.ValidationTests.test_frozen_implementation_changed) ... ok\ntest_frozen_open_protocol (__main__.ValidationTests.test_frozen_open_protocol) ... ok\ntest_frozen_shared_changed (__main__.ValidationTests.test_frozen_shared_changed) ... ok\ntest_handoff_path_rejects_absolute_and_traversal (__main__.ValidationTests.test_handoff_path_rejects_absolute_and_traversal) ... ok\ntest_handoff_paths_must_be_list (__main__.ValidationTests.test_handoff_paths_must_be_list) ... ok\ntest_incomplete_active_task (__main__.ValidationTests.test_incomplete_active_task) ... ok\ntest_invalid_handoff_path_type (__main__.ValidationTests.test_invalid_handoff_path_type) ... ok\ntest_mandatory_na (__main__.ValidationTests.test_mandatory_na) ... ok\ntest_missing_handoff_path (__main__.ValidationTests.test_missing_handoff_path) ... ok\ntest_missing_member (__main__.ValidationTests.test_missing_member) ... ok\ntest_missing_metric_gate (__main__.ValidationTests.test_missing_metric_gate) ... ok\ntest_nonexistent_evidence (__main__.ValidationTests.test_nonexistent_evidence) ... ok\ntest_outside_reference (__main__.ValidationTests.test_outside_reference) ... ok\ntest_overlap (__main__.ValidationTests.test_overlap) ... ok\ntest_proposed_package (__main__.ValidationTests.test_proposed_package) ... ok\ntest_removed_required_protocol (__main__.ValidationTests.test_removed_required_protocol) ... ok\ntest_same_reviewer (__main__.ValidationTests.test_same_reviewer) ... ok\ntest_synthetic_release_metadata (__main__.ValidationTests.test_synthetic_release_metadata) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 0.850s\n\nOK\n"
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0,
+      "tail": "Planning metadata valid. Product tests, benchmark quality, real Git identity and review remain separate checks.\n"
+    }
+  ],
+  "http_command": "python tests/evaluation/run_prototype_probe.py --source-ref 2c048cfb40d8349ad588a28bd3061a99d1ae71c6 --output-root artifacts/terminal-http-final",
+  "http_process_exit_code": null,
+  "http_process_note": "Terminal session expired before exit code was retrieved. Both completed reports, input hashes and current source hashes verified independently.",
+  "http_runs": [
+    {
+      "mode": "stub",
+      "report": "evaluation/reports/v0.3.0-A-terminal/http-stub.json",
+      "report_sha256": "4737c55e133abfa0cc5414b33fa4dc734a33a2066f8dc897960eeb8ba95490ab",
+      "manifest_metadata": {
+        "protocol_version": "soc-terminal-dev-v1",
+        "clock_id": "observer-3eeea81a6dda490b9d26a767ded5813e",
+        "clock_kind": "monotonic_elapsed_ms",
+        "cutoff_ms": 1476.2818749877624,
+        "source_replay_sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67",
+        "server_source_commit": "2c048cfb40d8349ad588a28bd3061a99d1ae71c6",
+        "component_modes": {
+          "ml": "real",
+          "llm": "stub",
+          "retrieval": "real"
+        },
+        "measurement": "Polling starts after submissions; observed upper bounds, includes serialization/transport/polling.",
+        "request_timeout_seconds": 1.0,
+        "poll_interval_ms": 50,
+        "provider_calls": 0,
+        "scope": "isolated development probe, not live LLM acceptance"
+      },
+      "result": {
+        "status": "complete",
+        "submitted_logical_events": 50,
+        "terminal_states": {
+          "not_flagged": 45,
+          "brief_ready": 5
+        },
+        "http_attempts": 51,
+        "submission_http_errors": 0,
+        "transport_error_count": 0,
+        "violations": []
+      }
+    },
+    {
+      "mode": "disabled",
+      "report": "evaluation/reports/v0.3.0-A-terminal/http-disabled.json",
+      "report_sha256": "7d9e6d77c03ea478ca5a88a8c405b0480f0aeaa043dd87d53429a604bf850139",
+      "manifest_metadata": {
+        "protocol_version": "soc-terminal-dev-v1",
+        "clock_id": "observer-b6537db1c84247ecb1097dea9a45e1ef",
+        "clock_kind": "monotonic_elapsed_ms",
+        "cutoff_ms": 1408.2300000009127,
+        "source_replay_sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67",
+        "server_source_commit": "2c048cfb40d8349ad588a28bd3061a99d1ae71c6",
+        "component_modes": {
+          "ml": "real",
+          "llm": "disabled",
+          "retrieval": "real"
+        },
+        "measurement": "Polling starts after submissions; observed upper bounds, includes serialization/transport/polling.",
+        "request_timeout_seconds": 1.0,
+        "poll_interval_ms": 50,
+        "provider_calls": 0,
+        "scope": "isolated development probe, not live LLM acceptance"
+      },
+      "result": {
+        "status": "complete",
+        "submitted_logical_events": 50,
+        "terminal_states": {
+          "not_flagged": 45,
+          "brief_failed": 5
+        },
+        "http_attempts": 51,
+        "submission_http_errors": 0,
+        "transport_error_count": 0,
+        "violations": []
+      }
+    }
+  ],
+  "limits": [
+    "No live LLM requests; stub/disabled do not satisfy real-worker acceptance.",
+    "Prototype snapshot predates PR #51; does not validate its queue or hardening.",
+    "Polling after submissions yields observed upper bounds, not server duration or load/SLO acceptance.",
+    "Producer stage durations missing; C/D monotonic instrumentation required."
+  ]
+}
