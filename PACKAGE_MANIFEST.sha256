@@ -124,7 +124,7 @@ be95dcd7a90041dd8e37147d3363c61c66768590cca4b1ab2dc6f3fb66bc8546  versions/v0.4.
 ab7ece64cf01ad9ff68b6b5ddd2bf5cf98adfa644742e8aa6003f171fe906c58  versions/v0.4.0/implementation/B.md
 3cc7ea213568156ced814c3c995b080a96292b5d5878fc3a36a34d8be13ae43f  versions/v0.4.0/implementation/C.md
 5cf53b3db4a9174e15995a51c85de143db5b766317467040360089c0d04d9e22  versions/v0.4.0/implementation/D.md
-b29a57612d9adda27ac40f66b2664be19c3458512213ef701ce47675e952dad1  versions/v0.4.0/implementation/tasks.yaml
+9156da7bd94a7d01974ec55df5651aa7739e4b48c6671dc1c3d98f92ede31f47  versions/v0.4.0/implementation/tasks.yaml
 27a86207a891b96fc16c12e4fcd60320159db13f1aa3fbf697a61d8c5b3f5e2d  versions/v0.4.0/release.yaml
 7ee705fd6cee6b32a5722593a76734dc7480f81be92358b3cccd0825703f2d67  versions/v0.4.0/spec.yaml
 67419f3263e02a5e387d7186ea481e6d10ce0053d48aff0260d07f29e8a9c9fb  versions/v0.5.0/docs.md
@@ -262,3 +262,13 @@ fe1f97571f4b627f60b10c0226995ad46056b6bd95f2c3dde521ade085bf5dd4  evaluation/rep
 c4f4603918dcc57510666592f95ef441eee24ca562959740824648e9703e8ebf  evaluation/paired_validation.py
 800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50  tests/evaluation/test_paired_validation.py
 cbdbda41ada3fc25f921a2731d319c595663e1c32b76ed27d8039bb2e0aa62a5  handoffs/v0.2.0/v0.2.0-A-paired-validation-adapter.md
+6d7c35158fd9d91d5aba4ce323d5ba8eb639d07b2408f1aec298569e5fe944e5  evaluation/cohort_plans.py
+b8fea100c0f2d277d473423e093bfe281abad5491283deac7c479bab6ab3c3db  tests/evaluation/test_cohort_plans.py
+7a647beeeec4b5e51e93fe8262627bfdb37766fc1d61943603ed86753a8d0038  data/evaluation/README.md
+cf8a79bb36f5bf5cfa15b84f5d866381e4fb54932246bc45bb06e67f9d1b7a3a  handoffs/v0.4.0/v0.4.0-A-cohort-plans.md
+36a1a2c14b3d7547c4e94f94be78f3aa59eac35d2cfc4efee80598a96600ae4e  evaluation/reports/v0.4.0-A-readiness/verification.json
+81b70391bd34e82264a35e4be72bc28544fcafc696e5ba7e3aab7ee2328bd9bb  data/evaluation/v0.4.0-A-proposed/fault.json
+b45b28badad40ddc4d006af2d47d35208a158e713d71280b6037bae4bc5dd790  data/evaluation/v0.4.0-A-proposed/load.json
+1ef16d887b55709c10f89f4391ce3914ace881911cfe0381534ac684a5d16594  data/evaluation/v0.4.0-A-proposed/ml_ranking.json
+414781cdb104f200fb7333827d6528ea3ca350a84dbaec71183237a921b8dbd6  data/evaluation/v0.4.0-A-proposed/retrieval_brief.json
+87de2a51b5e6f77fa4dbd8654095da675f9a30137ce8f7ae555854ae5b43b52c  data/evaluation/v0.4.0-A-proposed/user_tasks.json

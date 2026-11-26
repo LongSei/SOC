@@ -1,0 +1,286 @@
+{
+  "protocol_version": "soc-cohort-plan-dev-v1",
+  "task_id": "v0.4.0-A",
+  "group": "load",
+  "status": "proposed",
+  "scope": "development_only",
+  "release_acceptance": false,
+  "seed": 42,
+  "sources": [
+    {
+      "path": "data/fixtures/unsw-v2-development/runtime/replay.jsonl",
+      "sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67"
+    }
+  ],
+  "selection_rule": "all_replay_ids",
+  "expected_N": 50,
+  "denominator_unit": "logical_events",
+  "cases": [
+    {
+      "case_id": "evt-0001",
+      "source_event_id": "evt-0001",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0002",
+      "source_event_id": "evt-0002",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0003",
+      "source_event_id": "evt-0003",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0004",
+      "source_event_id": "evt-0004",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0005",
+      "source_event_id": "evt-0005",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0006",
+      "source_event_id": "evt-0006",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0007",
+      "source_event_id": "evt-0007",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0008",
+      "source_event_id": "evt-0008",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0009",
+      "source_event_id": "evt-0009",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0010",
+      "source_event_id": "evt-0010",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0011",
+      "source_event_id": "evt-0011",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0012",
+      "source_event_id": "evt-0012",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0013",
+      "source_event_id": "evt-0013",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0014",
+      "source_event_id": "evt-0014",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0015",
+      "source_event_id": "evt-0015",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0016",
+      "source_event_id": "evt-0016",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0017",
+      "source_event_id": "evt-0017",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0018",
+      "source_event_id": "evt-0018",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0019",
+      "source_event_id": "evt-0019",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0020",
+      "source_event_id": "evt-0020",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0021",
+      "source_event_id": "evt-0021",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0022",
+      "source_event_id": "evt-0022",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0023",
+      "source_event_id": "evt-0023",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0024",
+      "source_event_id": "evt-0024",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0025",
+      "source_event_id": "evt-0025",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0026",
+      "source_event_id": "evt-0026",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0027",
+      "source_event_id": "evt-0027",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0028",
+      "source_event_id": "evt-0028",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0029",
+      "source_event_id": "evt-0029",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0030",
+      "source_event_id": "evt-0030",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0031",
+      "source_event_id": "evt-0031",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0032",
+      "source_event_id": "evt-0032",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0033",
+      "source_event_id": "evt-0033",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0034",
+      "source_event_id": "evt-0034",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0035",
+      "source_event_id": "evt-0035",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0036",
+      "source_event_id": "evt-0036",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0037",
+      "source_event_id": "evt-0037",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0038",
+      "source_event_id": "evt-0038",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0039",
+      "source_event_id": "evt-0039",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0040",
+      "source_event_id": "evt-0040",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0041",
+      "source_event_id": "evt-0041",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0042",
+      "source_event_id": "evt-0042",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0043",
+      "source_event_id": "evt-0043",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0044",
+      "source_event_id": "evt-0044",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0045",
+      "source_event_id": "evt-0045",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0046",
+      "source_event_id": "evt-0046",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0047",
+      "source_event_id": "evt-0047",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0048",
+      "source_event_id": "evt-0048",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0049",
+      "source_event_id": "evt-0049",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    },
+    {
+      "case_id": "evt-0050",
+      "source_event_id": "evt-0050",
+      "expected_behavior": "Account for every logical event once; retries do not increase N; observe alert and brief separately."
+    }
+  ],
+  "detection_metrics_eligible": false,
+  "decision_dependencies": [
+    "DEC05"
+  ],
+  "settings": {
+    "rate_per_second": null,
+    "duration_seconds": null,
+    "hardware_sha256": null,
+    "cutoff_ms": null,
+    "deadline_ms": null
+  },
+  "independent_review": null,
+  "limitations": [
+    "Input fixture has development exposure; cannot silently reuse as blind final cohort.",
+    "Each group keeps its own denominator; no pooling across event/case/participant units."
+  ]
+}

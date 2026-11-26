@@ -1,0 +1,36 @@
+{
+  "protocol_version": "soc-cohort-plan-dev-v1",
+  "task_id": "v0.4.0-A",
+  "group": "user_tasks",
+  "status": "proposed",
+  "scope": "development_only",
+  "release_acceptance": false,
+  "seed": 42,
+  "sources": [
+    {
+      "path": "data/fixtures/unsw-v2-development/runtime/replay.jsonl",
+      "sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67"
+    }
+  ],
+  "selection_rule": "pending_matched_task_selection",
+  "expected_N": 0,
+  "denominator_unit": "task_cases",
+  "cases": [],
+  "detection_metrics_eligible": false,
+  "decision_dependencies": [
+    "DEC07"
+  ],
+  "settings": {
+    "participant_N": null,
+    "answer_key_sha256": null,
+    "assignment_sha256": null,
+    "rubric_sha256": null,
+    "cutoff_ms": null,
+    "deadline_ms": null
+  },
+  "independent_review": null,
+  "limitations": [
+    "Input fixture has development exposure; cannot silently reuse as blind final cohort.",
+    "Each group keeps its own denominator; no pooling across event/case/participant units."
+  ]
+}
