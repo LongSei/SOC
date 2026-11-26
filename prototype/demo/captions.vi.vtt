@@ -1,0 +1,112 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+01 · BẮT ĐẦU
+Chọn event mẫu, không cần terminal
+
+2
+00:00:05.000 --> 00:00:11.000
+02 · INPUT
+Mở event JSON và kiểm tra 43 features
+
+3
+00:00:11.000 --> 00:00:18.000
+03 · ANALYZE
+Gửi event vào pipeline thật
+
+4
+00:00:18.000 --> 00:00:23.000
+04 · TIẾP NHẬN
+Event đi vào API ingestion của C
+
+5
+00:00:23.000 --> 00:00:28.000
+05 · VALIDATION
+Kiểm tra schema trước khi gọi model
+
+6
+00:00:28.000 --> 00:00:33.000
+06 · VALIDATION OUTPUT
+Event hợp lệ được chuyển sang ML
+
+7
+00:00:33.000 --> 00:00:38.000
+07 · ML INPUT
+Model nhận features của event, không có nhãn
+
+8
+00:00:38.000 --> 00:00:45.000
+08 · ML OUTPUT
+Prediction = 1, score = 0.9306, giữ đúng IDs
+
+9
+00:00:45.000 --> 00:00:51.000
+09 · POLICY
+Review Required / Medium theo policy development
+
+10
+00:00:51.000 --> 00:00:57.000
+10 · LƯU TRỮ
+Alert được lưu trước khi tạo brief
+
+11
+00:00:57.000 --> 00:01:04.000
+11 · RETRIEVAL
+Tìm passages thật từ corpus development
+
+12
+00:01:04.000 --> 00:01:10.000
+12 · BRIEF
+Tạo và kiểm tra brief giả lập, chưa gọi Gemini
+
+13
+00:01:10.000 --> 00:01:16.000
+13 · CALLBACK
+Kết quả brief được gửi về và lưu vào alert
+
+14
+00:01:16.000 --> 00:01:24.000
+14 · INCIDENT BRIEF
+Summary, checklist và nguồn tham chiếu
+
+15
+00:01:24.000 --> 00:01:30.000
+15 · CHI TIẾT ALERT
+Kiểm tra flow và IDs trong giao diện C
+
+16
+00:01:30.000 --> 00:01:37.000
+16 · ĐỐI CHIẾU
+Analyze evt-0001: không bị gắn cờ
+
+17
+00:01:37.000 --> 00:01:41.750
+17 · BỎ QUA BRIEF
+Không tạo alert, không gọi generator
+
+18
+00:01:41.750 --> 00:01:47.750
+18 · KIỂM SOÁT INPUT
+Thử JSON thiếu features bắt buộc
+
+19
+00:01:47.750 --> 00:01:54.750
+19 · VALIDATION ERROR
+Dữ liệu bị từ chối trước khi gọi ML
+
+20
+00:01:54.750 --> 00:02:00.500
+20 · LỊCH SỬ
+Giữ cả cảnh báo, Not flagged và ca bị từ chối
+
+21
+00:02:00.500 --> 00:02:06.500
+21 · XEM LẠI
+Mở lại phiên phân tích theo đúng run / event
+
+22
+00:02:06.500 --> 00:02:12.500
+22 · SOC COPILOT
+ML & retrieval thật · Brief giả lập có gắn nhãn
+

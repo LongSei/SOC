@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class PriorityLevel(str, Enum):
@@ -49,6 +49,9 @@ class ActionType(str, Enum):
 # 1. EVENT CONTRACT (Producer: A, Consumer: C)
 # ==========================================
 class EventInput(BaseModel):
+    # Field lạ ở top-level (ví dụ label/attack_cat) bị từ chối 422 thay vì bị bỏ qua im lặng.
+    model_config = ConfigDict(extra="forbid")
+
     run_id: str = Field(min_length=1, max_length=120)
     event_id: str = Field(min_length=1, max_length=120)
     schema_version: str = Field(default="1.0.0")
@@ -140,4 +143,5 @@ class BriefResultInput(BaseModel):
 class AnalystActionRequest(BaseModel):
     action: ActionType
     reason: Optional[str] = Field(default="", max_length=500)
-    user_id: Optional[str] = Field(default="analyst-default", max_length=64)
+    # Không dùng cho audit: identity lấy từ credential phía server. Giữ field để client cũ không lỗi 422.
+    user_id: Optional[str] = Field(default=None, max_length=64)

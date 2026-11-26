@@ -1,0 +1,26 @@
+{
+  "run_id": "dev-unsw-v2-50",
+  "expected_count": 50,
+  "received_count": 50,
+  "expected_source": "tracked A development replay; no labels",
+  "missing": [],
+  "extra": [],
+  "nonterminal": [],
+  "states": {
+    "not_flagged": 45,
+    "brief_ready": 4,
+    "brief_failed": 1
+  },
+  "alerts": 5,
+  "not_flagged_retained": 45,
+  "transport_attempts_observed": 51,
+  "cohort_accounted_for": true,
+  "brief_success": 4,
+  "brief_failure": 1,
+  "component_modes": {
+    "B": "real",
+    "retrieval": "real",
+    "generator": "stub"
+  },
+  "scope": "development accounting, not ML/LLM benchmark or release acceptance"
+}

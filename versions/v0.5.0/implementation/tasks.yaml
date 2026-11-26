@@ -94,9 +94,11 @@ tasks:
       - "v0.5.0-C"
       - "v0.5.0-INTEGRATION"
       - "v0.5.0-SYSTEM_USER"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "C"
     target: "Cuối tuần 8; contract fixture cần trước phần integration."
+    handoff_paths:
+      - "handoffs/v0.5.0/v0.5.0-C-ci-readiness.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOC prototype — live component trace</title></head><body>
+<div id="soc-workflow-canvas">
+  <style>
+    #soc-workflow-canvas {
+      color-scheme: light dark;
+      --wf-page: light-dark(#f7f8fa,#191b23);
+      --wf-surface: light-dark(#ffffff,#242730);
+      --wf-soft: light-dark(#eef0f5,#2f333f);
+      --wf-line: light-dark(#d9dde5,#414650);
+      --wf-dots: light-dark(#d0d5df,#383d49);
+      --wf-ink: light-dark(#202634,#edf0f7);
+      --wf-muted: light-dark(#626c7e,#b2bbca);
+      --wf-accent: light-dark(#b8452c,#ffad98);
+      --wf-accent-bg: light-dark(#fff0eb,#49312e);
+      --wf-good: light-dark(#237341,#8adeaa);
+      --wf-good-bg: light-dark(#edf8f0,#263e31);
+      --wf-blue: light-dark(#3059c0,#a4bfff);
+      --wf-blue-bg: light-dark(#eef3ff,#2b3652);
+      font-family: Inter,system-ui,-apple-system,sans-serif; font-size:14px; line-height:1.45;
+      color:var(--wf-ink); background:var(--wf-page); border:1px solid var(--wf-line); border-radius:12px; overflow:clip;
+    }
+    #soc-workflow-canvas * {box-sizing:border-box;}
+    #soc-workflow-canvas [hidden] {display:none!important;}
+    #soc-workflow-canvas h2,#soc-workflow-canvas h3,#soc-workflow-canvas p {margin:0;font-weight:400;}
+    #soc-workflow-canvas button,#soc-workflow-canvas input {font:inherit;color:inherit;}
+    #soc-workflow-canvas button {touch-action:manipulation;}
+    #soc-workflow-canvas .wf-header {display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:15px 108px 15px 18px;background:var(--wf-surface);border-bottom:1px solid var(--wf-line);}
+    #soc-workflow-canvas .wf-brand {display:flex;gap:9px;align-items:center;font-weight:500;}
+    #soc-workflow-canvas .wf-small {font-size:12px;color:var(--wf-muted);}
+    #soc-workflow-canvas .wf-pill {display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:5px;background:var(--wf-soft);font-size:12px;color:var(--wf-muted);}
+    #soc-workflow-canvas .wf-pill.good {background:var(--wf-good-bg);color:var(--wf-good);}
+    #soc-workflow-canvas .wf-query {display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:13px 18px;background:var(--wf-surface);border-bottom:1px solid var(--wf-line);}
+    #soc-workflow-canvas .wf-label {display:grid;gap:5px;font-size:12px;color:var(--wf-muted);flex:1;min-width:140px;}
+    #soc-workflow-canvas .wf-label.run {flex:1.4;}
+    #soc-workflow-canvas input {min-width:0;width:100%;background:var(--wf-page);border:1px solid var(--wf-line);border-radius:5px;padding:8px 10px;font-size:13px;}
+    #soc-workflow-canvas .wf-button {border:1px solid var(--wf-line);border-radius:5px;background:var(--wf-surface);padding:8px 11px;font-size:13px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+    #soc-workflow-canvas .wf-button.primary {background:var(--wf-accent-bg);color:var(--wf-accent);border-color:transparent;font-weight:500;}
+    #soc-workflow-canvas .wf-button:disabled {opacity:.5;}
+    #soc-workflow-canvas .wf-caption {padding:9px 18px;background:var(--wf-blue-bg);color:var(--wf-muted);font-size:12px;display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
+    #soc-workflow-canvas .wf-error {padding:12px 18px;color:var(--wf-accent);background:var(--wf-accent-bg);overflow-wrap:anywhere;}
+    #soc-workflow-canvas .wf-main {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;}
+    #soc-workflow-canvas .wf-main.inspecting {grid-template-columns:minmax(0,1fr) 310px;}
+    #soc-workflow-canvas .wf-viewport {height:535px;position:relative;overflow:hidden;touch-action:none;background-color:var(--wf-page);background-image:radial-gradient(var(--wf-dots) 1px,transparent 1px);background-size:22px 22px;cursor:grab;}
+    #soc-workflow-canvas .wf-viewport.panning {cursor:grabbing;}
+    #soc-workflow-canvas .wf-world {position:absolute;left:0;top:0;width:1030px;height:510px;transform-origin:0 0;}
+    #soc-workflow-canvas .wf-wires {position:absolute;left:0;top:0;width:1030px;height:510px;overflow:visible;pointer-events:none;}
+    #soc-workflow-canvas .wf-wire {fill:none;stroke:var(--wf-line);stroke-width:2;}
+    #soc-workflow-canvas .wf-wire.selected {stroke:var(--wf-accent);}
+    #soc-workflow-canvas .wf-wire.probe {stroke:var(--wf-blue);stroke-dasharray:5 5;}
+    #soc-workflow-canvas .wf-wire.probe.playing {stroke:var(--wf-good);stroke-dasharray:none;}
+    #soc-workflow-canvas .wf-edge-hit {fill:none;stroke:transparent;stroke-width:32;pointer-events:stroke;}
+    #soc-workflow-canvas .wf-edge-label {font:14px Inter,system-ui,sans-serif;fill:var(--wf-muted);}
+    #soc-workflow-canvas .wf-node {position:absolute;left:0;top:0;width:126px;min-height:145px;display:flex;flex-direction:column;align-items:center;gap:6px;user-select:none;}
+    #soc-workflow-canvas .wf-node-top {display:flex;align-items:center;gap:6px;height:20px;font-size:14px;color:var(--wf-muted);}
+    #soc-workflow-canvas .wf-core {width:88px;height:76px;border:1.5px solid var(--wf-line);border-radius:14px;background:var(--wf-surface);display:flex;align-items:center;justify-content:center;position:relative;padding:0;touch-action:none;}
+    #soc-workflow-canvas .wf-core:active {cursor:grabbing;}
+    #soc-workflow-canvas .wf-core[aria-pressed="true"] {border-color:var(--wf-accent);box-shadow:0 0 0 3px var(--wf-accent-bg);}
+    #soc-workflow-canvas .wf-core[data-observed="true"] {border-color:var(--wf-good);}
+    #soc-workflow-canvas .wf-core[data-played="true"] {background:var(--wf-good-bg);}
+    #soc-workflow-canvas .wf-glyph {color:var(--wf-ink);display:flex;align-items:center;justify-content:center;}
+    #soc-workflow-canvas .wf-glyph svg {width:29px;height:29px;}
+    #soc-workflow-canvas .wf-node-title {font-size:14px;font-weight:500;text-align:center;color:var(--wf-ink);}
+    #soc-workflow-canvas .wf-node-state {font-size:14px;text-align:center;color:var(--wf-muted);}
+    #soc-workflow-canvas .wf-node-state.good {color:var(--wf-good);}
+    #soc-workflow-canvas .wf-port {position:absolute;top:55px;width:18px;height:18px;min-height:0;padding:0;border:2px solid var(--wf-line);border-radius:50%;background:var(--wf-surface);}
+    #soc-workflow-canvas .wf-port:hover,#soc-workflow-canvas .wf-port:focus-visible {border-color:var(--wf-accent);background:var(--wf-accent-bg);}
+    #soc-workflow-canvas .wf-port.left {left:9px;}
+    #soc-workflow-canvas .wf-port.right {right:9px;}
+    #soc-workflow-canvas .wf-port::before {content:"";position:absolute;inset:-8px;}
+    #soc-workflow-canvas .wf-canvas-note {position:absolute;top:13px;left:14px;max-width:calc(100% - 28px);color:var(--wf-muted);font-size:12px;pointer-events:none;}
+    #soc-workflow-canvas .wf-canvas-controls {position:absolute;left:12px;bottom:12px;display:flex;gap:5px;align-items:center;background:var(--wf-surface);padding:5px;border:1px solid var(--wf-line);border-radius:7px;}
+    #soc-workflow-canvas .wf-canvas-controls .wf-button {min-width:32px;padding:5px 8px;font-size:12px;}
+    #soc-workflow-canvas .wf-zoom {font-size:12px;min-width:43px;text-align:center;color:var(--wf-muted);}
+    #soc-workflow-canvas .wf-inspector {background:var(--wf-surface);border-left:1px solid var(--wf-line);min-height:535px;min-width:0;}
+    #soc-workflow-canvas .wf-inspector-header {padding:15px 14px 10px;display:flex;gap:10px;align-items:start;justify-content:space-between;}
+    #soc-workflow-canvas .wf-inspector-header h3 {font-size:15px;font-weight:500;}
+    #soc-workflow-canvas .wf-close {padding:3px 6px;border:0;background:transparent;min-width:28px;font-size:20px;}
+    #soc-workflow-canvas .wf-inspector-status {padding:0 14px 12px;}
+    #soc-workflow-canvas .wf-tabs {display:flex;gap:14px;padding:0 14px;border-bottom:1px solid var(--wf-line);}
+    #soc-workflow-canvas .wf-tab {font-size:12px;border:0;border-bottom:2px solid transparent;padding:9px 0;background:transparent;color:var(--wf-muted);}
+    #soc-workflow-canvas .wf-tab[aria-selected="true"] {border-bottom-color:var(--wf-accent);color:var(--wf-accent);}
+    #soc-workflow-canvas .wf-detail {padding:14px;}
+    #soc-workflow-canvas .wf-detail dl {display:grid;gap:14px;margin:0;}
+    #soc-workflow-canvas .wf-detail dt {font-size:12px;color:var(--wf-muted);}
+    #soc-workflow-canvas .wf-detail dd {font-size:13px;margin:3px 0 0;overflow-wrap:anywhere;}
+    #soc-workflow-canvas .wf-json {margin:0;font-size:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;}
+    #soc-workflow-canvas .wf-detail-note {font-size:12px;color:var(--wf-muted);margin-top:15px!important;}
+    #soc-workflow-canvas .wf-node-action {margin-top:14px;}
+    #soc-workflow-canvas .wf-evidence {padding:12px 14px;border-top:1px solid var(--wf-line);font-size:12px;color:var(--wf-muted);overflow-wrap:anywhere;}
+    #soc-workflow-canvas .wf-bottom {background:var(--wf-surface);border-top:1px solid var(--wf-line);padding:11px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;}
+    #soc-workflow-canvas .wf-legend {display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--wf-muted);}
+    #soc-workflow-canvas .wf-legend span {display:inline-flex;gap:6px;align-items:center;}
+    #soc-workflow-canvas .wf-dot {width:7px;height:7px;border-radius:50%;background:var(--wf-muted);}
+    #soc-workflow-canvas .wf-dot.good {background:var(--wf-good);}
+    #soc-workflow-canvas .wf-tray {padding:13px 16px;border-top:1px solid var(--wf-line);background:var(--wf-surface);}
+    #soc-workflow-canvas .wf-tray-header {display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;}
+    #soc-workflow-canvas .wf-log {margin:0;padding-left:20px;font-size:13px;color:var(--wf-muted);display:grid;gap:7px;}
+    #soc-workflow-canvas .wf-log strong {font-weight:500;color:var(--wf-ink);}
+    @media(max-width:760px) {
+      #soc-workflow-canvas .wf-main.inspecting {grid-template-columns:minmax(0,1fr);}
+      #soc-workflow-canvas .wf-inspector {border-left:0;border-top:1px solid var(--wf-line);min-height:0;}
+      #soc-workflow-canvas .wf-viewport {height:470px;}
+      #soc-workflow-canvas .wf-query .wf-button {flex:1;}
+    }
+    @media(pointer:coarse) {
+      #soc-workflow-canvas .wf-button,#soc-workflow-canvas .wf-tab,#soc-workflow-canvas .wf-close {min-height:44px;}
+      #soc-workflow-canvas input {font-size:16px;}
+      #soc-workflow-canvas .wf-port {width:22px;height:22px;top:53px;}
+      #soc-workflow-canvas .wf-port::before {inset:-12px;}
+    }
+  </style>
+  <header class="wf-header">
+    <div class="wf-brand"><i data-lucide="workflow" aria-hidden="true"></i><span>SOC Copilot</span><span class="wf-small">/ Prototype workflow</span></div>
+    <span class="wf-pill">Prototype local · Live trace</span>
+  </header>
+  <form class="wf-query">
+    <label class="wf-label run">Run ID<input name="run" value="dev-unsw-v2-50" aria-label="Run ID" spellcheck="false" autocomplete="off" required></label>
+    <label class="wf-label">Event ID<input name="event" value="evt-0013" aria-label="Event ID" spellcheck="false" autocomplete="off" list="wf-event-options" required></label>
+    <datalist id="wf-event-options"></datalist>
+    <button type="submit" class="wf-button cursor-interaction">Nạp Event</button>
+    <button type="button" class="wf-button primary cursor-interaction" data-play><i data-lucide="play" aria-hidden="true"></i>Cập nhật trace</button>
+  </form>
+  <div class="wf-caption"><span class="wf-pill good">B thật · retrieval thật</span><span>Đọc input/output runtime. Generator stub có nhãn rõ; không gọi Gemini.</span></div>
+  <div class="wf-error" data-error role="alert" hidden></div>
+  <div class="prototype-body"><aside class="event-list"><div class="list-title">Event trong run <span data-count>0</span></div><div data-event-list></div></aside><div class="prototype-work"><div class="wf-main">
+    <div class="wf-viewport" aria-label="Workflow canvas; kéo node hoặc nền để di chuyển, bấm node hoặc cổng nối để xem dữ liệu">
+      <div class="wf-world">
+        <svg class="wf-wires" aria-label="Dây nối giữa các component"><defs><marker id="wf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--wf-muted)"></path></marker></defs><g data-wires></g><g data-packets></g></svg>
+        <div data-nodes></div>
+      </div>
+      <div class="wf-canvas-note">Kéo node / nền · Bấm node để xem payload · Phím mũi tên di chuyển node đang focus</div>
+      <div class="wf-canvas-controls">
+        <button class="wf-button cursor-interaction" type="button" data-zoom="out" aria-label="Thu nhỏ">−</button><span class="wf-zoom">100%</span><button class="wf-button cursor-interaction" type="button" data-zoom="in" aria-label="Phóng to">+</button><button class="wf-button cursor-interaction" type="button" data-center>Căn giữa</button>
+      </div>
+    </div>
+    <aside class="wf-inspector" aria-label="Node inspector" hidden>
+      <div class="wf-inspector-header"><div><h3 data-title></h3><span class="wf-small" data-subtitle></span></div><button class="wf-close cursor-interaction" type="button" data-close aria-label="Đóng node inspector">×</button></div>
+      <div class="wf-inspector-status"><span class="wf-pill" data-node-status></span></div>
+      <div class="wf-tabs" role="tablist" aria-label="Nội dung node">
+        <button type="button" class="wf-tab cursor-interaction" role="tab" id="wf-tab-config" aria-controls="wf-node-detail" aria-selected="true" data-tab="config">Cấu hình</button>
+        <button type="button" class="wf-tab cursor-interaction" role="tab" id="wf-tab-input" aria-controls="wf-node-detail" aria-selected="false" data-tab="input">Input</button>
+        <button type="button" class="wf-tab cursor-interaction" role="tab" id="wf-tab-output" aria-controls="wf-node-detail" aria-selected="false" data-tab="output">Output</button>
+      </div>
+      <div class="wf-detail" id="wf-node-detail" role="tabpanel" aria-labelledby="wf-tab-config"><dl data-facts></dl><pre class="wf-json" hidden></pre><p class="wf-detail-note"></p><button type="button" class="wf-button wf-node-action cursor-interaction" data-node-output>Xem output đã test</button></div>
+      <div class="wf-evidence" data-evidence></div>
+    </aside>
+  </div>
+  </div></div><footer class="wf-bottom"><div class="wf-legend"><span><i class="wf-dot good" aria-hidden="true"></i>Success</span><span><i class="wf-dot" aria-hidden="true"></i>Chưa chạy / skipped</span></div><span class="wf-small" data-current>dev-unsw-v2-50 / evt-0013</span></footer>
+  <section class="wf-tray" aria-label="Phát lại snapshot" hidden><div class="wf-tray-header"><span>Execution snapshot <span class="wf-small">· A→B trực tiếp</span></span><button type="button" class="wf-close cursor-interaction" data-close-tray aria-label="Đóng phần phát lại">×</button></div><ol class="wf-log" aria-live="polite"></ol></section>
+<style>
+body{margin:0;padding:0;background:#f7f8fa;font-family:Inter,system-ui,sans-serif}#soc-workflow-canvas{border-radius:0;min-height:100vh;border:0}.prototype-body{display:grid;grid-template-columns:175px minmax(0,1fr)}.prototype-work{min-width:0}.event-list{background:var(--wf-surface);border-right:1px solid var(--wf-line);max-height:535px;overflow:auto}.list-title{padding:14px;font-size:12px;color:var(--wf-muted);border-bottom:1px solid var(--wf-line);display:flex;justify-content:space-between}.event-item{width:100%;border:0;border-bottom:1px solid var(--wf-line);background:transparent;padding:11px 13px;text-align:left;display:grid;gap:4px}.event-item strong{font-size:13px;font-weight:500}.event-item span{font-size:11px;color:var(--wf-muted);overflow-wrap:anywhere}.event-item[data-selected="true"]{background:var(--wf-accent-bg)}#soc-workflow-canvas .wf-core[data-failure="true"]{border-color:var(--wf-accent)}#soc-workflow-canvas .wf-node-state.failed{color:var(--wf-accent)}@media(max-width:850px){.prototype-body{grid-template-columns:minmax(0,1fr)}.event-list{max-height:145px;border-right:0;border-bottom:1px solid var(--wf-line)}[data-event-list]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}@media(prefers-color-scheme:dark){body{background:#191b23}}
+</style><script>
+(()=>{
+      const root=document.getElementById('soc-workflow-canvas');
+      let rows=new Map(),runReport=null; let currentList=[]; let loading=false;
+      const defs=[
+        {id:'replay',owner:'A',title:'Replay Event',icon:'send',x:30,y:115,dir:1,observed:true,output:'Event v1'},
+        {id:'ingest',owner:'C',title:'HTTP Ingestion',icon:'webhook',x:210,y:115,dir:1,output:'Validated Event'},
+        {id:'ml',owner:'B',title:'ML Predict',icon:'brain-circuit',x:390,y:115,dir:1,observed:true,output:'Prediction v1'},
+        {id:'policy',owner:'C',title:'Apply Policy',icon:'git-branch',x:570,y:115,dir:1,output:'Outcome / priority'},
+        {id:'store',owner:'C',title:'Persist + Job',icon:'database',x:750,y:115,dir:1,output:'Stored state + BriefJob'},
+        {id:'retrieval',owner:'D',title:'Retrieve passages',icon:'sparkles',x:750,y:340,dir:-1,output:'BriefResult v1'},
+        {id:'brief',owner:'D',title:'Generate brief',icon:'repeat-2',x:570,y:340,dir:-1,output:'ready / failed'},
+        {id:'callback',owner:'C',title:'Callback + persist',icon:'panels-top-left',x:390,y:340,dir:-1,output:'Event / alert / brief'},
+        {id:'evaluate',owner:'A',title:'Reconcile',icon:'clipboard-check',x:210,y:340,dir:-1,output:'Cohort report'}
+      ];
+      defs.forEach(node=>{node.observed=false;});
+      const edges=[['replay','ingest','Event v1'],['ingest','ml','Validated Event'],['ml','policy','Prediction v1'],['policy','store','Policy outcome'],['store','retrieval','BriefJob · nếu cần'],['retrieval','brief','Passages + job'],['brief','callback','BriefResult v1'],['store','evaluate','API/store outputs']];
+      const state={run:'dev-unsw-v2-50',event:'evt-0013',selected:null,tab:'config',tx:20,ty:0,zoom:1,edge:null};
+      const saved=window.openai && window.openai.widgetState;
+      if(saved && saved.modelContent && rows.has(saved.modelContent.run+'|'+saved.modelContent.event)){state.run=saved.modelContent.run;state.event=saved.modelContent.event;}
+      if(saved && saved.privateContent && saved.privateContent.workflowPositions){for(const node of defs){const p=saved.privateContent.workflowPositions[node.id];if(p && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x)<3000 && Math.abs(p.y)<3000){node.x=p.x;node.y=p.y;}}}
+      const byId=new Map(defs.map(node=>[node.id,node]));
+      const viewport=root.querySelector('.wf-viewport'),world=root.querySelector('.wf-world'),main=root.querySelector('.wf-main'),inspector=root.querySelector('.wf-inspector');
+      const form=root.querySelector('form'),runInput=form.elements.namedItem('run'),eventInput=form.elements.namedItem('event');
+      const containers=new Map(),cores=new Map();let gesture=null,playToken=0,playing=false;
+      function persist(){if(window.openai && window.openai.setWidgetState)window.openai.setWidgetState({modelContent:{run:state.run,event:state.event,node:state.selected,tab:state.tab,evidence:'A/B snapshot; C/D design only'},privateContent:{workflowPositions:Object.fromEntries(defs.map(n=>[n.id,{x:n.x,y:n.y}]))}}).catch(()=>{});}
+      function current(){return rows.get(state.run+'|'+state.event);}
+      function stageFor(id){const trace=current();return trace && trace.stages.find(stage=>stage.id===id);}
+      function details(id){
+        const trace=current(),node=byId.get(id),stage=stageFor(id);
+        if(id==='evaluate')return {facts:[['Owner','A'],['Cohort',runReport?runReport.received_count+' / '+runReport.expected_count:'Chưa có report'],['Missing',runReport?String(runReport.missing.length):'—'],['Accounting',runReport&&runReport.cohort_accounted_for?'Đủ terminal states':'Đang chờ / thiếu']],input:{run_id:state.run,source:'Tracked A replay IDs + actual API/store traces; no labels'},output:runReport,note:'Accounting đầy đủ không đồng nghĩa mọi brief thành công hoặc đạt benchmark. Evaluator đọc API/store, không dùng UI làm nguồn.',evidence:'Report tính lại từ runtime SQLite và manifest A.'};
+        return {facts:[['Component',node.owner],['Status / mode',stage.status+' / '+(stage.mode||'—')],['Duration',stage.duration_ms==null?'—':stage.duration_ms+' ms'],['Error',stage.error_code||'—']],input:stage.input,output:stage.output,note:stage.status==='skipped'?(stage.output&&stage.output.reason)||'Nhánh được bỏ qua theo policy':stage.mode==='stub'?'Generator stub xác định; retrieval và worker validation chạy thật, chưa gọi LLM thật.':stage.mode==='fault-injection'?'Failure được chủ động inject cho demo; không phải timeout dịch vụ thực tế.':'Input/output được ghi tại boundary runtime thực tế.',evidence:'Started '+(stage.started_at||'—')+' · Ended '+(stage.ended_at||'—')+' · Payload SHA '+trace.payload_sha256};
+      }
+      function point(node,output){const side=output?node.dir:-node.dir;return {x:node.x+(side===1?108:18),y:node.y+64};}
+      function edgePath(from,to,label){
+        const a=point(from,true),b=point(to,false);
+        if(label==='API/store outputs'){const right=Math.max(a.x+65,940),middle=Math.max(from.y+180,to.y-38);return `M ${a.x} ${a.y} L ${right} ${a.y} L ${right} ${middle} L ${b.x+35} ${middle} L ${b.x+35} ${b.y} L ${b.x} ${b.y}`;}
+        if(Math.abs(a.y-b.y)<5)return `M ${a.x} ${a.y} C ${a.x+from.dir*35} ${a.y}, ${b.x-to.dir*35} ${b.y}, ${b.x} ${b.y}`;
+        const turn=Math.max(a.x,b.x)+65;return `M ${a.x} ${a.y} C ${turn} ${a.y}, ${turn} ${b.y}, ${b.x} ${b.y}`;
+      }
+      function probePath(){const a=point(byId.get('replay'),true),b=point(byId.get('ml'),false),top=Math.min(byId.get('replay').y,byId.get('ml').y)-52;return `M ${a.x} ${a.y} C ${a.x+35} ${top}, ${b.x-35} ${top}, ${b.x} ${b.y}`;}
+      function svgElement(name,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
+      function drawEdges(){
+        const g=root.querySelector('[data-wires]');g.replaceChildren();
+        edges.forEach(([from,to,label],index)=>{const d=edgePath(byId.get(from),byId.get(to),label);g.append(svgElement('path',{d,class:'wf-wire'+(state.edge===index?' selected':''),'marker-end':'url(#wf-arrow)'}));const hit=svgElement('path',{d,class:'wf-edge-hit cursor-interaction','data-edge':index});hit.addEventListener('click',event=>{event.stopPropagation();openNode(from,'output',index);});g.append(hit);});
+
+      }
+      function transform(){world.style.transform=`translate(${state.tx}px,${state.ty}px) scale(${state.zoom})`;viewport.style.backgroundSize=`${22*state.zoom}px ${22*state.zoom}px`;viewport.style.backgroundPosition=`${state.tx}px ${state.ty}px`;root.querySelector('.wf-zoom').textContent=Math.round(state.zoom*100)+'%';}
+      function layout(){for(const node of defs){containers.get(node.id).style.transform=`translate(${node.x}px,${node.y}px)`;}drawEdges();transform();}
+      function center(selected=false){const box=viewport.getBoundingClientRect();if(!box.width)return;
+        if(selected && state.selected){const n=byId.get(state.selected);state.tx=box.width/2-(n.x+63)*state.zoom;const cy=(n.y+70)*state.zoom+state.ty;if(cy<50)state.ty+=50-cy;else if(cy>box.height-70)state.ty-=cy-(box.height-70);}
+        else {const minX=Math.min(...defs.map(n=>n.x))-30,maxX=Math.max(Math.max(...defs.map(n=>n.x))+156,byId.get('store').x+200,975),minY=Math.min(...defs.map(n=>n.y))-90,maxY=Math.max(...defs.map(n=>n.y))+170;state.zoom=Math.max(.8,Math.min(1.15,box.width/(maxX-minX),box.height/(maxY-minY)));state.tx=box.width/2-(minX+maxX)/2*state.zoom;state.ty=box.height/2-(minY+maxY)/2*state.zoom;}
+        transform();
+      }
+      function zoom(delta,x,y){const box=viewport.getBoundingClientRect(),px=x??box.width/2,py=y??box.height/2;const z=Math.max(.8,Math.min(1.6,state.zoom+delta));const wx=(px-state.tx)/state.zoom,wy=(py-state.ty)/state.zoom;state.zoom=z;state.tx=px-wx*z;state.ty=py-wy*z;transform();}
+      function renderDetail(){
+        if(!state.selected)return;
+        const n=byId.get(state.selected),d=details(state.selected),edge=state.edge===null?null:edges[state.edge];
+        root.querySelector('[data-title]').textContent=edge?edge[0]+' → '+edge[1]:n.title;
+        root.querySelector('[data-subtitle]').textContent=edge?edge[2]+' · runtime boundary':'Component '+n.owner+' · '+state.event;
+        const status=root.querySelector('[data-node-status]');const stage=stageFor(n.id);status.textContent=edge?'Input/output của producer trên dây':stage?stage.status+' · '+(stage.mode||'—'):(runReport&&runReport.cohort_accounted_for?'Accounting complete':'Accounting pending');status.classList.toggle('good',stage?stage.status==='success':!!(runReport&&runReport.cohort_accounted_for));
+        root.querySelectorAll('[data-tab]').forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.tab===state.tab)));
+        root.querySelector('#wf-node-detail').setAttribute('aria-labelledby','wf-tab-'+state.tab);
+        const facts=root.querySelector('[data-facts]');facts.replaceChildren();d.facts.forEach(([k,v])=>{const wrap=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;wrap.append(dt,dd);facts.append(wrap);});facts.hidden=state.tab!=='config';
+        const json=root.querySelector('.wf-json');json.hidden=state.tab==='config';json.textContent=state.tab==='config'?'':JSON.stringify(d[state.tab],null,2);
+        root.querySelector('.wf-detail-note').textContent=edge?'Chọn node consumer để đối chiếu input tiếp theo. '+d.note:d.note;
+        root.querySelector('[data-evidence]').textContent=d.evidence;
+        const action=root.querySelector('[data-node-output]');action.disabled=d.output==null;action.textContent=d.output==null?'Chưa có output':'Xem output runtime';
+        cores.forEach((core,id)=>core.setAttribute('aria-pressed',String(id===state.selected)));drawEdges();
+      }
+      function openNode(id,tab='config',edge=null){state.selected=id;state.tab=tab;state.edge=edge;inspector.hidden=false;main.classList.add('inspecting');renderDetail();requestAnimationFrame(()=>center(true));persist();}
+      function closeNode(){inspector.hidden=true;main.classList.remove('inspecting');state.selected=null;state.edge=null;cores.forEach(core=>core.setAttribute('aria-pressed','false'));drawEdges();requestAnimationFrame(()=>center(false));persist();}
+      defs.forEach(node=>{
+        const wrapper=document.createElement('div');wrapper.className='wf-node';wrapper.dataset.node=node.id;
+        const top=document.createElement('div');top.className='wf-node-top';top.textContent='Component '+node.owner;
+        const core=document.createElement('button');core.type='button';core.className='wf-core cursor-interaction';core.dataset.nodeCore=node.id;core.dataset.observed=String(!!node.observed);core.setAttribute('aria-pressed','false');core.setAttribute('aria-label',node.title+'; chọn để xem dữ liệu, phím mũi tên để di chuyển');
+        const glyph=document.createElement('span');glyph.className='wf-glyph';const icon=document.createElement('i');icon.textContent=node.owner;icon.style.fontStyle='normal';icon.setAttribute('aria-hidden','true');glyph.append(icon);core.append(glyph);
+        core.addEventListener('click',event=>{if(event.detail===0)openNode(node.id);});
+        core.addEventListener('keydown',event=>{const vectors={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(vectors[event.key]){event.preventDefault();const [dx,dy]=vectors[event.key];node.x+=dx*(event.shiftKey?40:12);node.y+=dy*(event.shiftKey?40:12);layout();persist();}});
+        const title=document.createElement('span');title.className='wf-node-title';title.textContent=node.title;
+        const status=document.createElement('span');status.className='wf-node-state'+(node.observed?' good':'');status.textContent='Đang nạp trace';
+        wrapper.append(top,core,title,status);
+        for(const output of [false,true]){if(!output && node.id==='replay')continue;const port=document.createElement('button');port.type='button';port.className='wf-port cursor-interaction '+((output?node.dir:-node.dir)===1?'right':'left');port.dataset.port='true';port.setAttribute('aria-label',(output?'Output ':'Input ')+node.title);port.addEventListener('click',event=>{event.stopPropagation();openNode(node.id,output?'output':'input');});wrapper.append(port);}
+        root.querySelector('[data-nodes]').append(wrapper);containers.set(node.id,wrapper);cores.set(node.id,core);
+      });
+      function stopPlayback(){playToken++;playing=false;root.querySelector('[data-play]').disabled=false;}
+      async function request(path){const response=await fetch(path);if(!response.ok)throw new Error('HTTP '+response.status);return response.json();}
+      function paintList(){
+        const list=root.querySelector('[data-event-list]');list.replaceChildren();root.querySelector('[data-count]').textContent=currentList.length;
+        const options=root.querySelector('#wf-event-options');options.replaceChildren();
+        currentList.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='event-item cursor-interaction';button.dataset.selected=String(item.event_id===state.event);const name=document.createElement('strong'),status=document.createElement('span');name.textContent=item.event_id;status.textContent=item.state+(item.score==null?'':' · '+item.score);button.append(name,status);button.addEventListener('click',()=>load(item.run_id,item.event_id));list.append(button);const option=document.createElement('option');option.value=item.event_id;options.append(option);});
+      }
+      function statusNodes(){
+        for(const node of defs){const stage=stageFor(node.id);const good=stage?stage.status==='success':!!(runReport&&runReport.cohort_accounted_for);const failure=stage&&stage.status==='failure';node.observed=good;const core=cores.get(node.id);core.dataset.observed=String(good);core.dataset.failure=String(!!failure);const text=containers.get(node.id).querySelector('.wf-node-state');text.textContent=stage?stage.status:good?'accounted':'pending';text.classList.toggle('good',good);text.classList.toggle('failed',!!failure);}
+      }
+      async function load(run,event,save=true,keepInputs=false){
+        if(loading)return false;loading=true;
+        const error=root.querySelector('[data-error]');
+        try{
+          const base='/prototype/runs/'+encodeURIComponent(run);
+          const [trace,items,report]=await Promise.all([request(base+'/events/'+encodeURIComponent(event)),request(base+'/events'),request(base+'/reconciliation')]);
+          rows.set(run+'|'+event,trace);currentList=items;runReport=report;state.run=run;state.event=event;
+          if(!keepInputs){runInput.value=run;eventInput.value=event;}
+          error.hidden=true;main.hidden=false;root.querySelector('[data-current]').textContent=run+' / '+event;
+          paintList();statusNodes();if(state.selected)renderDetail();if(save)persist();return true;
+        }catch(err){error.textContent='Không đọc được trace '+run+' / '+event+' ('+err.message+').';error.hidden=false;return false;}
+        finally{loading=false;}
+      }
+      viewport.addEventListener('pointerdown',event=>{
+        if(event.button!==0 || event.target.closest('.wf-port') || event.target.closest('[data-edge]') || event.target.closest('.wf-canvas-controls'))return;
+        const core=event.target.closest('[data-node-core]');const n=core?byId.get(core.dataset.nodeCore):null;
+        gesture={type:n?'node':'pan',node:n,startX:event.clientX,startY:event.clientY,x:n?n.x:state.tx,y:n?n.y:state.ty,moved:false};viewport.setPointerCapture(event.pointerId);if(!n)viewport.classList.add('panning');
+      });
+      viewport.addEventListener('pointermove',event=>{if(!gesture)return;const dx=event.clientX-gesture.startX,dy=event.clientY-gesture.startY;if(Math.abs(dx)+Math.abs(dy)>4)gesture.moved=true;
+        if(gesture.type==='node'){gesture.node.x=gesture.x+dx/state.zoom;gesture.node.y=gesture.y+dy/state.zoom;layout();}else {state.tx=gesture.x+dx;state.ty=gesture.y+dy;transform();}
+      });
+      function finishGesture(event){if(!gesture)return;const clickNode=gesture.type==='node' && !gesture.moved && event.type!=='pointercancel'?gesture.node.id:null;gesture=null;viewport.classList.remove('panning');if(clickNode)openNode(clickNode);else persist();}
+      viewport.addEventListener('pointerup',finishGesture);viewport.addEventListener('pointercancel',finishGesture);
+      viewport.addEventListener('wheel',event=>{if(!event.ctrlKey && !event.metaKey)return;event.preventDefault();const r=viewport.getBoundingClientRect();zoom(event.deltaY<0?.07:-.07,event.clientX-r.left,event.clientY-r.top);},{passive:false});
+      root.querySelectorAll('[data-zoom]').forEach(button=>button.addEventListener('click',()=>zoom(button.dataset.zoom==='in'?.1:-.1)));
+      root.querySelector('[data-center]').addEventListener('click',()=>center(false));root.querySelector('[data-close]').addEventListener('click',closeNode);
+      root.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{state.tab=button.dataset.tab;renderDetail();persist();}));
+      root.querySelector('[data-node-output]').addEventListener('click',()=>{state.tab='output';renderDetail();persist();});
+      form.addEventListener('submit',event=>{event.preventDefault();load(runInput.value.trim(),eventInput.value.trim());});
+      root.querySelector('[data-play]').addEventListener('click',()=>load(state.run,state.event,false,true));
+      root.querySelector('[data-close-tray]').addEventListener('click',()=>{root.querySelector('.wf-tray').hidden=true;});
+      new ResizeObserver(()=>center(!!state.selected)).observe(viewport);
+      window.addEventListener('openai:set_globals',event=>{const s=event.detail && event.detail.globals && event.detail.globals.widgetState;const m=s && s.modelContent;if(m && rows.has(m.run+'|'+m.event))load(m.run,m.event,false);});
+      async function init(){
+        try {const health=await request('/health');root.querySelector('.wf-caption').lastElementChild.textContent='Runtime trace · B thật · retrieval thật · generator: '+health.llm+' · chưa tích hợp UI chính';const runs=await request('/prototype/runs');if(runs.length){const run=runs.find(r=>r.run_id===state.run)||runs[0];const events=await request('/prototype/runs/'+encodeURIComponent(run.run_id)+'/events');if(events.length)await load(run.run_id,(events.find(e=>e.event_id===state.event)||events[0]).event_id,false);}
+        else{root.querySelector('[data-error]').textContent='Chưa có Event. Chạy python -m prototype.run_demo để gửi replay.';root.querySelector('[data-error]').hidden=false;}
+        }catch(err){root.querySelector('[data-error]').textContent=err.message;root.querySelector('[data-error]').hidden=false;}
+      }
+      layout();requestAnimationFrame(()=>center(false));init();setInterval(()=>{if(rows.size)load(state.run,state.event,false,true);},1800);
+      if(globalThis.lucide)lucide.createIcons({attrs:{width:16,height:16}});
+    })();
+
+</script></div></body></html>

@@ -2,6 +2,16 @@ import React from "react";
 import { BookOpen, CheckSquare, AlertCircle, FileText, ExternalLink, X } from "lucide-react";
 import type { BriefResult } from "../types";
 
+// Source ID dạng "<file>#<anchor>" → trang tài liệu do backend phục vụ, cuộn tới đúng đoạn.
+// Source ID là dữ liệu từ worker: mã hóa TOÀN BỘ phần file (kể cả "/" và ".."), nên link luôn
+// là một segment dưới /api/v1/references/ (server chỉ mở file .md có trong corpus).
+const referenceHref = (ref: string): string => {
+  const hash = ref.indexOf("#");
+  const file = hash >= 0 ? ref.slice(0, hash) : ref;
+  const anchor = hash >= 0 ? ref.slice(hash + 1) : "";
+  return `/api/v1/references/${encodeURIComponent(file)}${anchor ? `#${encodeURIComponent(anchor)}` : ""}`;
+};
+
 interface IncidentBriefProps {
   brief: BriefResult | null;
   isLoading: boolean;
@@ -82,8 +92,17 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
                 </h4>
                 <ul className="space-y-1.5 text-xs font-mono">
                   {brief.source_references.map((ref, idx) => (
-                    <li key={idx} className="bg-page px-3 py-1.5 rounded-ctl border border-line flex items-center justify-between text-accent">
-                      <span>{ref}</span>
+                    <li key={idx}>
+                      <a
+                        href={referenceHref(ref)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Mở tài liệu ${ref}`}
+                        className="bg-page px-3 py-1.5 rounded-ctl border border-line flex items-center justify-between gap-2 text-accent hover:border-accent hover:underline transition"
+                      >
+                        <span className="break-all">{ref}</span>
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      </a>
                     </li>
                   ))}
                 </ul>

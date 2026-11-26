@@ -56,6 +56,10 @@ DDL_STATEMENTS = [
     """
     CREATE INDEX IF NOT EXISTS idx_alerts_run_event ON alerts (run_id, event_id);
     """,
+    # Một alert cho mỗi Event: retry/khôi phục đồng thời không tạo alert thứ hai.
+    """
+    CREATE UNIQUE INDEX IF NOT EXISTS ux_alerts_run_event ON alerts (run_id, event_id);
+    """,
     """
     CREATE INDEX IF NOT EXISTS idx_alerts_priority_score ON alerts (priority, score DESC, event_id ASC);
     """,
@@ -74,8 +78,20 @@ DDL_STATEMENTS = [
         prediction_json TEXT NOT NULL,
         priority TEXT NOT NULL,
         created_at_ms INTEGER NOT NULL,
+        -- Hàng đợi bền (issue #32): queued -> leased -> done | failed | expired.
+        status TEXT NOT NULL DEFAULT 'queued',
+        attempts INTEGER NOT NULL DEFAULT 0,
+        max_attempts INTEGER NOT NULL DEFAULT 2,
+        lease_until_ms INTEGER,
+        available_at_ms INTEGER NOT NULL DEFAULT 0,
+        deadline_ms INTEGER,
+        last_error TEXT,
+        updated_at_ms INTEGER,
         FOREIGN KEY (alert_id) REFERENCES alerts (alert_id)
     );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_brief_jobs_queue ON brief_jobs (status, available_at_ms, created_at_ms);
     """,
 
     # 5. Brief Results Table
@@ -129,4 +145,16 @@ DDL_STATEMENTS = [
     """
     CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_logs (entity_id);
     """
+]
+
+# Cột thêm cho database tạo trước hàng đợi bền (issue #32): (tên, định nghĩa).
+BRIEF_JOB_QUEUE_COLUMNS = [
+    ("status", "TEXT NOT NULL DEFAULT 'queued'"),
+    ("attempts", "INTEGER NOT NULL DEFAULT 0"),
+    ("max_attempts", "INTEGER NOT NULL DEFAULT 2"),
+    ("lease_until_ms", "INTEGER"),
+    ("available_at_ms", "INTEGER NOT NULL DEFAULT 0"),
+    ("deadline_ms", "INTEGER"),
+    ("last_error", "TEXT"),
+    ("updated_at_ms", "INTEGER"),
 ]

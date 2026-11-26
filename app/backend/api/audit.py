@@ -5,9 +5,10 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, Query
 
+from app.backend.core.security import require_reader
 from app.backend.repositories.db import SOCRepository
 
-router = APIRouter(prefix="/api/v1", tags=["audit"])
+router = APIRouter(prefix="/api/v1", tags=["audit"], dependencies=[Depends(require_reader)])
 
 
 def get_repo() -> SOCRepository:

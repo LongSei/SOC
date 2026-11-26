@@ -104,9 +104,39 @@ def db_transaction(db_path: Optional[str] = None) -> Iterator[sqlite3.Connection
 
 def init_db(db_path: Optional[str] = None) -> None:
     """Initialize database tables and indexes."""
-    from app.backend.repositories.schema import DDL_STATEMENTS
+    from app.backend.repositories.schema import BRIEF_JOB_QUEUE_COLUMNS, DDL_STATEMENTS
 
     with db_transaction(db_path) as conn:
+        # Một transaction cho cả ALTER/UPDATE/CREATE (DDL của SQLite có transaction): lỗi giữa
+        # chừng rollback toàn bộ, lần khởi động sau migrate lại từ đầu.
+        if not conn.in_transaction:
+            conn.execute("BEGIN IMMEDIATE")
+        existing = {row["name"] for row in conn.execute("PRAGMA table_info(brief_jobs)")}
+        if existing and "status" not in existing:
+            for name, definition in BRIEF_JOB_QUEUE_COLUMNS:
+                if name not in existing:
+                    conn.execute(f"ALTER TABLE brief_jobs ADD COLUMN {name} {definition}")
+            # Job cũ không có kết quả: alert còn pending -> giữ queued (xử lý lại, có giới hạn
+            # attempts); còn lại -> failed.
+            conn.execute(
+                "UPDATE brief_jobs SET status = 'failed', attempts = 1, last_error = 'LEGACY_UNFINISHED' "
+                "WHERE job_id NOT IN (SELECT job_id FROM brief_results) AND alert_id NOT IN "
+                "(SELECT alert_id FROM alerts WHERE brief_status = 'pending')"
+            )
+        if "alerts" in {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}:
+            duplicates = conn.execute(
+                "SELECT COUNT(*) FROM (SELECT 1 FROM alerts GROUP BY run_id, event_id HAVING COUNT(*) > 1)"
+            ).fetchone()[0]
+            if duplicates:
+                # Không tự xóa alert/case của analyst: dừng để người vận hành xử lý.
+                raise RuntimeError(
+                    f"{duplicates} cặp (run_id, event_id) có nhiều alert; cần xử lý trước khi bật UNIQUE index"
+                )
         for ddl in DDL_STATEMENTS:
             conn.execute(ddl)
+        # Luôn sửa: job đã có BriefResult không bao giờ được xử lý lại.
+        conn.execute(
+            "UPDATE brief_jobs SET status = 'done', lease_until_ms = NULL, attempts = MAX(attempts, 1) "
+            "WHERE status != 'done' AND job_id IN (SELECT job_id FROM brief_results)"
+        )
     log.info("SOC Copilot database initialized successfully.")

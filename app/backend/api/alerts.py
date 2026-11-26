@@ -5,10 +5,11 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.backend.models.contracts import AlertOutput
+from app.backend.core.security import require_reader
+from app.backend.models.contracts import AlertOutput, BriefStatus, CaseStatus, PriorityLevel
 from app.backend.repositories.db import SOCRepository
 
-router = APIRouter(prefix="/api/v1", tags=["alerts"])
+router = APIRouter(prefix="/api/v1", tags=["alerts"], dependencies=[Depends(require_reader)])
 
 
 def get_repo() -> SOCRepository:
@@ -17,18 +18,18 @@ def get_repo() -> SOCRepository:
 
 @router.get("/alerts", response_model=List[AlertOutput])
 def list_alerts(
-    priority: Optional[str] = Query(None, description="Filter by priority: Critical, High, Medium, Low, Unscored"),
-    case_status: Optional[str] = Query(None, description="Filter by case status: open, acknowledged, etc."),
-    brief_status: Optional[str] = Query(None, description="Filter by brief status: pending, ready, failed"),
+    priority: Optional[PriorityLevel] = Query(None, description="Critical, High, Medium, Low, Unscored"),
+    case_status: Optional[CaseStatus] = Query(None, description="open, acknowledged, ..."),
+    brief_status: Optional[BriefStatus] = Query(None, description="not_requested, pending, ready, failed"),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
     repo: SOCRepository = Depends(get_repo),
 ) -> List[AlertOutput]:
-    """List SOC alerts sorted by Priority DESC, Score DESC, Event ID ASC."""
+    """List SOC alerts sorted by Priority DESC, Score DESC (NULL last), Event ID ASC."""
     return repo.list_alerts(
-        priority=priority,
-        case_status=case_status,
-        brief_status=brief_status,
+        priority=priority.value if priority else None,
+        case_status=case_status.value if case_status else None,
+        brief_status=brief_status.value if brief_status else None,
         limit=limit,
         offset=offset,
     )
