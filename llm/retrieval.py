@@ -115,6 +115,7 @@ class Retriever:
         self.passages: list[Passage] = []
         seen: set[str] = set()
         # Một heading cấp 2 là một đoạn; phần đầu mô tả provenance không index.
+        # Text passages nhất quán LF/CRLF; corpus version vẫn hash bytes gốc.
         text = raw.decode("utf-8").replace("\r\n", "\n")
         for section in re.split(r"(?m)^## ", text)[1:]:
             heading, _, body = section.partition("\n")

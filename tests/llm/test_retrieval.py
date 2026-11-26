@@ -20,6 +20,17 @@ def test_no_match_does_not_invent_source():
     assert Retriever(DEFAULT_CORPUS).search("zzznomatch123") == []
 
 
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_passages_normalize_newlines_and_keep_raw_corpus_hash(tmp_path, newline):
+    import hashlib
+    path = tmp_path / "corpus.md"
+    raw = newline.join(["# Development", "", "## byte-statistics", "sbytes dbytes", "", "second line", ""]).encode("utf-8")
+    path.write_bytes(raw)
+    retriever = Retriever(path)
+    assert retriever.search("sbytes", k=1)[0].text == "sbytes dbytes\n\nsecond line"
+    assert retriever.corpus_version == "dev-sha256:" + hashlib.sha256(raw).hexdigest()
+
+
 def test_empty_corpus_returns_no_evidence(tmp_path):
     path = tmp_path / "empty.md"
     path.write_text("# Empty development corpus", encoding="utf-8")
