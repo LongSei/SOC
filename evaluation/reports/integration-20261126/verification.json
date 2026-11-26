@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-26",
+  "authorization": "User explicitly requested merging eligible PRs and regression testing. No independent human approval is asserted.",
+  "release_acceptance": false,
+  "tested_main_base": "b65175658b844eb516fd22eb00dcf328e123715e",
+  "tested_main_tree": "Base plus one-line runner archive dependency fix; exact runner hash below.",
+  "runner_sha256": "72200003911c700f1f2f599748a002913c975a8b1007b502d738b0215ae754b9",
+  "python": "3.13.2",
+  "checks": [
+    {
+      "scope": "main plus runner fix",
+      "command": "python -m pytest tests -q --tb=short -p no:cacheprovider",
+      "exit_code": 0,
+      "passed": 254,
+      "subtests_passed": 9
+    },
+    {
+      "scope": "merged D base fix/gemini-key-config",
+      "commit": "cb26d0eb914cfe26c21a1cf06f8e4afa69c03d8f",
+      "command": "python -m pytest tests -q --tb=short -p no:cacheprovider",
+      "exit_code": 0,
+      "passed": 342,
+      "skipped": 8,
+      "subtests_passed": 9,
+      "skip_note": "Browser tests require explicit separate setup; not executed."
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "scope": "main",
+      "exit_code": 0,
+      "passed": 26
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "scope": "main",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m pip check",
+      "exit_code": 0
+    },
+    {
+      "command": "npm ci --prefix app/ui && npm run build --prefix app/ui",
+      "scopes": [
+        "main UI (unchanged by B merge)",
+        "merged D UI cb26d0e"
+      ],
+      "exit_code": 0,
+      "node": "26.8.2",
+      "npm": "11.19.1"
+    }
+  ],
+  "http_commands": [
+    {
+      "command": "python -m tests.simulator.c_http_smoke --repo <repo> --replay data/fixtures/unsw-v2-development/runtime/replay.jsonl --output-root artifacts/merge-20261126-main-http --source-ref origin/main",
+      "exit_code": 0,
+      "source_commit": "b65175658b844eb516fd22eb00dcf328e123715e",
+      "mode": "mock ML and brief",
+      "logical_N": 50,
+      "submissions": 100
+    },
+    {
+      "command": "python tests/evaluation/run_prototype_probe.py --source-ref origin/prototype/e2e --output-root artifacts/merge-20261126-prototype-http-v2",
+      "exit_code": 0,
+      "source_commit": "d6103bb64f19a7a9b03ecd82fbacd30ed1d1055d",
+      "mode": "real B, development retrieval, stub/disabled LLM",
+      "logical_N_per_run": 50,
+      "http_attempts_per_run": 51
+    }
+  ],
+  "initial_http_failure": {
+    "reason": "Runner omitted simulator from archived snapshot after prototype gained a_trigger import.",
+    "effect": "Server failed before submit; no provider requests.",
+    "fix": "Archive simulator and contracts alongside server; rerun both modes completed."
+  },
+  "provider_calls": 0,
+  "report_sha256": {
+    "prototype-disabled.json": "fe1f97571f4b627f60b10c0226995ad46056b6bd95f2c3dde521ade085bf5dd4",
+    "main-mock-http.json": "3aef9a435da3438d5915cf575846c35de7b061a4deb27dee3b52f929a2cf426a",
+    "prototype-stub.json": "6738102a9c8a83f416b6083512d7d6bf4ba49a66ebef6ad132a113d315fa0e76"
+  },
+  "limits": [
+    "Main and prototype/D are distinct integration branches; tests do not imply all C/D code reached main.",
+    "T01 metrics bug in merged #53 remains; #51 kept open.",
+    "DEC03/04/05/06/07, full benchmark and human evaluations remain acceptance gates.",
+    "No final dataset evaluation, live provider or load/SLO acceptance.",
+    "No issue closed and no release/task done claimed."
+  ]
+}
