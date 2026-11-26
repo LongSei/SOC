@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from llm.input_validation import load_job
-from llm.retrieval import Retriever
+from llm.retrieval import DEFAULT_CORPUS, Retriever
 from llm.worker import BriefWorker
 
 
@@ -40,14 +40,14 @@ class CandidateGenerator:
 ])
 def test_regressions_are_not_accepted_as_success(change, code):
     job = load_job(Path("tests/llm/fixtures/brief_job.dev.json"))
-    result = BriefWorker(Retriever(), CandidateGenerator(change)).process(job)
+    result = BriefWorker(Retriever(DEFAULT_CORPUS), CandidateGenerator(change)).process(job)
     assert result.status == "failure"
     assert result.error_code == code
 
 
 def test_exact_source_step_with_unknown_units_is_accepted():
     job = load_job(Path("tests/llm/fixtures/brief_job.dev.json"))
-    result = BriefWorker(Retriever(), CandidateGenerator()).process(job)
+    result = BriefWorker(Retriever(DEFAULT_CORPUS), CandidateGenerator()).process(job)
     assert result.status == "success"
     assert "đơn vị chưa xác nhận" in result.summary
 

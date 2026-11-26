@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "task_id": "v0.2.0-D",
+  "reviewed_at": "2026-11-19",
+  "review_method": "Codex đối chiếu nguồn chính thức và notices trong PDF local; không phải phê duyệt con người hoặc giấy phép mới.",
+  "scope": "Corpus development do người dùng cung cấp; raw PDF/build giữ local, không đưa vào Git. Không xác nhận đây là bộ playbook/query chung.",
+  "sources": [
+    {
+      "document_id": "cisa-ir-2021",
+      "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+      "rights_basis": "TLP:WHITE cho phép phổ biến theo điều kiện copyright thông thường; nhãn TLP không phải giấy phép copyright.",
+      "evidence_urls": [
+        "https://www.cisa.gov/sites/default/files/publications/Cybersecurity_Incident_Vulnerability_Response_Playbooks_508C_0.pdf",
+        "https://www.first.org/tlp/"
+      ],
+      "local_notice": {"page": 1, "text": "Subject to standard copyright rules"},
+      "attribution": "Cybersecurity and Infrastructure Security Agency, Federal Government Cybersecurity Incident & Vulnerability Response Playbooks, November 2021; URL và SHA256 theo source manifest.",
+      "reuse_status": "local-development-only-pending-copyright-confirmation",
+      "redistribute_raw_or_build": false,
+      "limitations": "URL chính thức trong manifest trả 403 khi đối chiếu; URL CISA thay thế xác nhận cùng title/revision/notice nhưng chưa chứng minh cùng bytes. Giữ snapshot nhận từ người dùng, không tự gán public-domain/CC. Trước phân phối công khai raw/build, D cùng A cần xác nhận quyền với nguồn cung cấp/publisher; không thay PDF để khớp URL mới. Không áp nghĩa vụ FCEB cho demo sinh viên."
+    },
+    {
+      "document_id": "nist-ir-2025",
+      "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+      "rights_basis": "PDF trang vật lý 3 cho biết ấn phẩm không chịu copyright tại Hoa Kỳ và khuyến khích attribution; không suy thành miễn mọi quyền ở mọi nước.",
+      "evidence_urls": [
+        "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+        "https://www.nist.gov/nist-research-library/library-faqs"
+      ],
+      "local_notice": {"page": 3, "text": "not subject to copyright in the United States"},
+      "attribution": "Nelson A, Rekhi S, Souppaya M, Scarfone K (2025), NIST SP 800-61r3, https://doi.org/10.6028/NIST.SP.800-61r3. Bước tiếng Việt là diễn giải có điều kiện của dự án; không phải bản dịch chính thức/NIST endorsement.",
+      "reuse_status": "us-government-publication-with-attribution",
+      "redistribute_raw_or_build": false,
+      "limitations": "Repo chỉ giữ metadata/evidence, raw/build nhận và dựng local. Không dùng bảng priority CSF làm priority alert, không suy calibration/units UNSW từ tài liệu này."
+    },
+    {
+      "document_id": "zeek-conn-9-0-1",
+      "source_sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+      "rights_basis": "Zeek FAQ xác nhận documentation theo CC BY 4.0, ngoại trừ nội dung bên ngoài có thể có điều kiện khác. Đây là license tài liệu, không dùng BSD license phần mềm để thay.",
+      "evidence_urls": [
+        "https://zeek.org/faq/",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://github.com/zeek/zeek-docs/blob/master/LICENSE"
+      ],
+      "local_notice": null,
+      "attribution": "Zeek Project, conn.log — Book of Zeek (9.0.1), https://docs.zeek.org/en/current/reference/logs/conn.html, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Snapshot do người dùng in PDF ngày 2026-11-05; dự án extract/chunk văn bản và có thể mất bố cục. Không ngụ ý Zeek endorsement.",
+      "reuse_status": "cc-by-4.0-with-attribution-and-external-content-exceptions",
+      "redistribute_raw_or_build": false,
+      "limitations": "URL current thay đổi theo thời gian; version local pin SHA256. Print PDF có clipping code. Chỉ tham khảo field, chưa có mapping UNSW được duyệt; không sử dụng dữ kiện/lệnh ví dụ làm evidence Event. Không đưa trace files hoặc third-party assets vào gói tái phân phối."
+    }
+  ]
+}

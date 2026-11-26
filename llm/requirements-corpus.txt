@@ -1,0 +1,2 @@
+# Chỉ cần khi trích xuất PDF; cài trong venv của D, không sửa Python hệ thống.
+pypdf==6.21.4

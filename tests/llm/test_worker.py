@@ -5,7 +5,7 @@ import pytest
 
 from llm.gemini import GenerationError
 from llm.input_validation import load_job, UnsafeJobError
-from llm.retrieval import Retriever
+from llm.retrieval import DEFAULT_CORPUS, Retriever
 from llm.worker import BriefWorker
 
 FIXTURE = Path(__file__).parent / "fixtures" / "brief_job.dev.json"
@@ -36,7 +36,7 @@ def test_success_preserves_identity_and_does_not_modify_job():
     job = load_job(FIXTURE)
     before = job.model_dump()
     gen = FakeGenerator()
-    result = BriefWorker(Retriever(), gen).process(job)
+    result = BriefWorker(Retriever(DEFAULT_CORPUS), gen).process(job)
     assert result.status == "success"
     assert result.error_code is None
     assert "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên cao." in result.summary
@@ -59,7 +59,7 @@ def test_replay_time_and_routing_ids_not_sent_as_event_observations():
                                 run_id=job.run_id, event_id=job.event_id)
     before = job.model_dump()
     gen = FakeGenerator()
-    assert BriefWorker(Retriever(), gen).process(job).status == "success"
+    assert BriefWorker(Retriever(DEFAULT_CORPUS), gen).process(job).status == "success"
     sent = json.loads(gen.calls[0])
     assert sent["evidence"]["features"] == job.allowed_evidence["features"]
     assert not {"observed_at", "replay_timestamp", "run_id", "event_id"} & sent["evidence"].keys()
@@ -75,7 +75,7 @@ def test_summary_does_not_invent_flagged_result(binary, expected):
     job = load_job(FIXTURE)
     job.prediction["binary_prediction"] = binary
     gen = FakeGenerator()
-    result = BriefWorker(Retriever(), gen).process(job)
+    result = BriefWorker(Retriever(DEFAULT_CORPUS), gen).process(job)
     assert result.status == "success"
     assert expected in result.summary
     assert "Mô hình gắn cờ luồng này" not in result.summary
@@ -94,7 +94,7 @@ def test_no_evidence_skips_generation(tmp_path):
 
 @pytest.mark.parametrize("code", ["ERR_LLM_TIMEOUT", "ERR_LLM_HTTP_429", "ERR_LLM_NETWORK"])
 def test_generation_errors_return_explicit_failure(code):
-    result = BriefWorker(Retriever(), FakeGenerator(error=code)).process(load_job(FIXTURE))
+    result = BriefWorker(Retriever(DEFAULT_CORPUS), FakeGenerator(error=code)).process(load_job(FIXTURE))
     assert result.status == "failure"
     assert result.error_code == code
     assert result.checklist == result.source_references == []
@@ -102,7 +102,7 @@ def test_generation_errors_return_explicit_failure(code):
 
 @pytest.mark.parametrize("output", ["not-json", "{}", '{"summary":123}'])
 def test_invalid_output_schema(output):
-    result = BriefWorker(Retriever(), FakeGenerator(output=output)).process(load_job(FIXTURE))
+    result = BriefWorker(Retriever(DEFAULT_CORPUS), FakeGenerator(output=output)).process(load_job(FIXTURE))
     assert result.error_code == "ERR_LLM_OUTPUT_SCHEMA"
 
 
@@ -120,7 +120,7 @@ def test_output_rejects_unsupported_citations_or_fields(change):
     else:
         data["summary"] = " "
         expected = "ERR_LLM_OUTPUT_SCHEMA"
-    result = BriefWorker(Retriever(), FakeGenerator(output=json.dumps(data))).process(load_job(FIXTURE))
+    result = BriefWorker(Retriever(DEFAULT_CORPUS), FakeGenerator(output=json.dumps(data))).process(load_job(FIXTURE))
     assert result.error_code == expected
 
 
@@ -129,7 +129,7 @@ def test_labels_rejected_before_generator():
     job.allowed_evidence["nested"] = {"label": 1}
     gen = FakeGenerator()
     with pytest.raises(UnsafeJobError):
-        BriefWorker(Retriever(), gen).process(job)
+        BriefWorker(Retriever(DEFAULT_CORPUS), gen).process(job)
     assert not gen.calls
 
 
@@ -137,6 +137,6 @@ def test_input_budget_skips_generation():
     job = load_job(FIXTURE)
     job.allowed_evidence["note"] = "x" * 60_001
     gen = FakeGenerator()
-    result = BriefWorker(Retriever(), gen).process(job)
+    result = BriefWorker(Retriever(DEFAULT_CORPUS), gen).process(job)
     assert result.error_code == "ERR_LLM_INPUT_SIZE"
     assert not gen.calls

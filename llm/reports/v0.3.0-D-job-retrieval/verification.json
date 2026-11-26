@@ -1,0 +1,17 @@
+{
+  "code_commit": "964fbba3883bf224ad424706331131a1af6a2121",
+  "dirty": true,
+  "application_tests": "207 passed; zero provider calls",
+  "metadata_validator": "valid",
+  "metadata_unit_tests": "26 tests/28 errors Windows/POSIX path keys",
+  "local_runs": [
+    "artifacts\\issue29-job-retrieval\\v0.3.0-D-job-retrieval",
+    "artifacts\\issue29-job-retrieval\\v0.3.0-D-job-retrieval-generic-control"
+  ],
+  "local_hashes": {
+    "artifacts\\issue29-job-retrieval\\v0.3.0-D-job-retrieval-generic-control\\cases.json": "fca14dcebab3d2e50886980f4d6758cea70124af5194ac4de8c174162a8fd8b2",
+    "artifacts\\issue29-job-retrieval\\v0.3.0-D-job-retrieval-generic-control\\protocol.json": "2b865770dab89f69092270875484e45ce0e3bd9b3e0118a1cfa62e54086ed85a",
+    "artifacts\\issue29-job-retrieval\\v0.3.0-D-job-retrieval-generic-control\\summary.json": "661141bf1df47ac0674464f609e7d6842d75592b1d5ba9837c70439283617ed5"
+  },
+  "note": "Thêm generic-triage control sau lượt đầu; gold/targets/k-candidates không đổi. Cases Git bỏ metric lặp, giữ query/gold/rankings để tính lại."
+}

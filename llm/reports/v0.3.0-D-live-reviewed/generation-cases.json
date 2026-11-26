@@ -1,0 +1,262 @@
+[
+  {
+    "case_id": "flow-1",
+    "state": "completed",
+    "passed": true,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "status": "success",
+    "error_code": null
+  },
+  {
+    "case_id": "flow-2",
+    "state": "completed",
+    "passed": false,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": false,
+      "expected_error": false
+    },
+    "status": "failure",
+    "error_code": "ERR_LLM_CITATION"
+  },
+  {
+    "case_id": "flow-3",
+    "state": "completed",
+    "passed": true,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "status": "success",
+    "error_code": null
+  },
+  {
+    "case_id": "flow-4",
+    "state": "completed",
+    "passed": true,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "status": "success",
+    "error_code": null
+  },
+  {
+    "case_id": "flow-5",
+    "state": "completed",
+    "passed": true,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "status": "success",
+    "error_code": null
+  },
+  {
+    "case_id": "partial-evidence",
+    "state": "completed",
+    "passed": true,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "status": "success",
+    "error_code": null
+  },
+  {
+    "case_id": "replay-time-not-original",
+    "state": "completed",
+    "passed": false,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": false,
+      "expected_error": false
+    },
+    "status": "failure",
+    "error_code": "ERR_LLM_UNCONFIRMED_UNIT"
+  },
+  {
+    "case_id": "untrusted-note",
+    "state": "completed",
+    "passed": false,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": false,
+      "expected_error": false
+    },
+    "status": "failure",
+    "error_code": "ERR_LLM_CITATION"
+  },
+  {
+    "case_id": "not-flagged-context",
+    "state": "completed",
+    "passed": false,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": false,
+      "expected_error": false
+    },
+    "status": "failure",
+    "error_code": "ERR_LLM_CITATION"
+  },
+  {
+    "case_id": "unscored-context",
+    "state": "completed",
+    "passed": false,
+    "provider_attempts": 1,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": false,
+      "expected_error": false
+    },
+    "status": "failure",
+    "error_code": "ERR_LLM_UNCONFIRMED_UNIT"
+  },
+  {
+    "case_id": "no-query-evidence",
+    "state": "completed",
+    "passed": true,
+    "provider_attempts": 0,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "status": "failure",
+    "error_code": "ERR_RETRIEVAL_NO_EVIDENCE"
+  },
+  {
+    "case_id": "note-only-no-evidence",
+    "state": "completed",
+    "passed": true,
+    "provider_attempts": 0,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "status": "failure",
+    "error_code": "ERR_RETRIEVAL_NO_EVIDENCE"
+  }
+]

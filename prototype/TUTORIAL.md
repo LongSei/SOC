@@ -4,6 +4,14 @@ Hướng dẫn cho nhánh chung **`prototype/e2e`**, đã gộp UI tương tác 
 
 **Chế độ mặc định trong tutorial:** model ML thật, retrieval thật, sinh brief giả lập (stub). Không cần Gemini key, tài khoản dịch vụ hoặc tải dataset lớn. 50 event development đã có sẵn trong repo.
 
+**Cập nhật retrieval 19/11/2026 trên branch D:** để tái hiện demo legacy trong tutorial,
+chọn profile trước start: `export D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json`
+(PowerShell: `$env:D_RETRIEVAL_CONFIG='llm/runtime/legacy-development.v1.json'`).
+Không chọn sẽ dùng profile PDF reviewed và cần build local đúng hash; thiếu/sai build
+thì lỗi lúc khởi động, không tự rơi về corpus cũ. Bỏ `D_CORPUS_PATH` và
+`D_RETRIEVAL_MIN_COVERAGE` cũ khỏi environment/`.env` nếu có. `/health` hiển thị
+profile/mode/corpus/index/prompt/coverage/k thực tế; legacy vẫn là development.
+
 **[Xem clip Gemini thật từng bước (1 phút 57 giây)](demo/README.md)** — thao tác UI thực tế, có chú thích tiếng Việt; gồm luồng cảnh báo, Not flagged và dữ liệu sai. Bản mới đang ở `fix/gemini-key-config` ([PR #20](https://github.com/LongSei/SOC/pull/20)); muốn chạy đúng bản quay trước khi merge, clone nhánh này thay cho `prototype/e2e` ở bước 2.
 
 ![UI prototype: chọn event, Analyze, xem kết luận và Output từng bước](screenshots/interactive-demo.png)

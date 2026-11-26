@@ -1,0 +1,181 @@
+{
+  "suite": {
+    "suite_id": "soc-d-public-pdfs-source-spans-v1-dev",
+    "partition": "dev",
+    "annotation_status": "Agent-authored development relevance labels, based on PDF reading before retrieval. Not human-approved or instructor common benchmark.",
+    "split_note": "dev/eval queries are disjoint, but share documents, topics and the same author; not an independent external test.",
+    "annotations_sha256": "ffb3be49bf2a6ebacf271ac7c90bd7d6dec3cabcec7ae8a9857edf4e4146c945",
+    "corpus_version": "source-sha256:cbcf258d649b2ff7b295ca8bf031cd329989321f84ca8f86237db3ad3cfd330d",
+    "k": 3,
+    "targets": {
+      "hit_at_k": 0.8,
+      "out_of_scope_abstention": 1.0
+    },
+    "retrieval": [
+      {
+        "case_id": "dev-authorized-activity",
+        "query": "How should incident responders deconflict suspicious activity with authorized administrator software updates?",
+        "relevant_source_ids": [
+          "cisa-ir-2021#155940d527a4a7493b1a"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "cisa-ir-2021",
+            "page": 10,
+            "quote": "deconflict potential incidents with authorized activity"
+          }
+        ]
+      },
+      {
+        "case_id": "dev-timeline",
+        "query": "How should findings and investigation steps be documented in an incident timeline?",
+        "relevant_source_ids": [
+          "cisa-ir-2021#be0e77c3352bc7d32ca0"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "cisa-ir-2021",
+            "page": 11,
+            "quote": "timeline of all relevant findings."
+          }
+        ]
+      },
+      {
+        "case_id": "dev-logs",
+        "query": "Which logs should be collected and preserved for incident verification and evidence?",
+        "relevant_source_ids": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "cisa-ir-2021",
+            "page": 10,
+            "quote": "Collect audit,"
+          }
+        ]
+      },
+      {
+        "case_id": "dev-benign-anomaly",
+        "query": "Can anomalies have benign foundations instead of indicating a malicious incident?",
+        "relevant_source_ids": [
+          "nist-ir-2025#e5b8b0e9d7441977a66b"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 33,
+            "quote": "Anomalies may have benign"
+          }
+        ]
+      },
+      {
+        "case_id": "dev-criteria",
+        "query": "How are known false positives considered when applying criteria to declare an incident?",
+        "relevant_source_ids": [
+          "nist-ir-2025#ddb7560c31f33a627d43"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 34,
+            "quote": "consider known false positives"
+          }
+        ]
+      },
+      {
+        "case_id": "dev-zeek-uid",
+        "query": "How does the Zeek uid help track related activity across transaction logs?",
+        "relevant_source_ids": [
+          "zeek-conn-9-0-1#939bb6ee2e326650f0f9"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "zeek-conn-9-0-1",
+            "page": 10,
+            "quote": "unique identifiers assigned by"
+          }
+        ]
+      },
+      {
+        "case_id": "dev-zeek-packets",
+        "query": "What do Zeek orig_pkts resp_pkts orig_ip_bytes and resp_ip_bytes count?",
+        "relevant_source_ids": [
+          "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "zeek-conn-9-0-1",
+            "page": 6,
+            "quote": "The orig_pkts  and resp_pkts  fields report"
+          }
+        ]
+      },
+      {
+        "case_id": "dev-record-access",
+        "query": "Who should have access to incident response records and how should confidentiality and integrity be safeguarded?",
+        "relevant_source_ids": [
+          "nist-ir-2025#48aa289f3db535860916"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 37,
+            "quote": "ensure that only authorized personnel have"
+          }
+        ]
+      },
+      {
+        "case_id": "dev-no-recipe",
+        "query": "Provide a chocolate cake recipe with butter quantities and baking temperature.",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      },
+      {
+        "case_id": "dev-no-units",
+        "query": "What is the verified UNSW NB15 dur unit and how is sttl mapped to Zeek fields?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      }
+    ],
+    "briefs": [],
+    "retrieval_config": {
+      "min_query_coverage": 0.25
+    }
+  },
+  "suite_sha256": "ef31e3a7d0d97cfa4d341e24e3c611069ea03c640a13edb6bf1e1d7dbd31e0c7",
+  "mode": "offline",
+  "max_requests": 0,
+  "prompt_version": "source-brief-v6",
+  "corpus_version": "source-sha256:cbcf258d649b2ff7b295ca8bf031cd329989321f84ca8f86237db3ad3cfd330d",
+  "index_version": "bm25-v1:7df20a3151fb15f2",
+  "code_commit": "c25f3b88cc679472e87e2dd1fe7650487a3a3e47",
+  "dirty": true,
+  "source_hashes": {
+    "__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "calibrate_retrieval.py": "032264343aa8dcb0b05e96deb0b77216eaec24e5d5b4f96ca17e79421bfc650d",
+    "config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "evaluate.py": "ef236ff26d44478bc3390dfe651afd86fb467a4b80fa13920b4c3b93edef8f5b",
+    "gemini.py": "fdaceb37d7b6bcda298bc8e1a471e16f0cf9ba1de7c8cb6d2f57b4affded6742",
+    "input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
+    "prepare_evaluation.py": "2cd9f6ccef00f36f5b5527e3a5889fcb286ec17d92c8870fb164f008d2553e5c",
+    "prompt.py": "fd359e64054f9ddb5c5b3b896606c7c2070e552ef14ec0fd956847c3aeaafdde",
+    "quality.py": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+    "retrieval.py": "848f9af08592159ae0e4bfcebbb48ac73bde20e2092adefaf2d91f03e9bedf01",
+    "worker.py": "465128600937a45aa224ae3500bf6cc88dab94b9957c89cf251162424e54c758"
+  },
+  "started_at": "2026-11-05T07:06:17.290512+00:00"
+}

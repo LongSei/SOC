@@ -12,7 +12,8 @@ from llm.config import ROOT, Settings
 from llm.gemini import GenerationError, GeminiGenerator
 from llm.input_validation import load_job, validate_job
 from llm.prompt import GeneratedBrief, PROMPT_VERSION, build_payload
-from llm.retrieval import DEFAULT_CORPUS, Retriever
+from llm.runtime_config import runtime_retriever
+from llm.retrieval import Retriever
 from llm.quality import checklist_candidates, validate_quality
 
 
@@ -77,10 +78,7 @@ class BriefWorker:
                 # Kết luận phân loại lấy từ hệ thống; lời tóm tắt không lặp raw metadata.
                 details = brief.model_dump()
                 details["summary"] = summary_context(job) + " " + brief.summary.strip()
-                details["uncertainty"] = (
-                    "Corpus development chưa được duyệt, không phải playbook chung. "
-                    + brief.uncertainty
-                )
+                details["uncertainty"] = self.retriever.disclaimer + brief.uncertainty
                 return BriefResultInput(**common, status="success", **details)
             except ValidationError:
                 code = "ERR_LLM_OUTPUT_SCHEMA"
@@ -97,13 +95,14 @@ class BriefWorker:
 def main():
     parser = argparse.ArgumentParser(description="D worker: gọi Gemini thật, không ghi state C")
     parser.add_argument("--job", required=True)
-    parser.add_argument("--corpus", default=str(DEFAULT_CORPUS))
+    parser.add_argument("--retrieval-config", type=Path, help="Profile retrieval pin corpus/index/prompt, coverage và k")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env",
                         help="File cấu hình local; mặc định .env root repo")
     parser.add_argument("--output", required=True, help="Đường dẫn JSON local, nên trong artifacts/")
     args = parser.parse_args()
     try:
-        worker = BriefWorker(Retriever(args.corpus), GeminiGenerator(Settings.load(args.env_file)))
+        worker = BriefWorker(runtime_retriever(args.env_file, args.retrieval_config),
+                             GeminiGenerator(Settings.load(args.env_file)))
         result = worker.process(load_job(args.job))
     except (ValueError, OSError):
         raise SystemExit("Không thể nạp cấu hình/job/corpus; kiểm tra file local, không chia sẻ secret.") from None

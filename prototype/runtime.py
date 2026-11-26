@@ -25,7 +25,7 @@ from app.backend.services.brief_dispatcher import BriefDispatcher
 from llm.config import Settings as LLMSettings
 from llm.gemini import GenerationError, GeminiGenerator
 from llm.prompt import PROMPT_VERSION
-from llm.retrieval import Retriever
+from llm.runtime_config import runtime_retriever
 from llm.worker import BriefWorker
 from ml.adapter import PredictionAdapter
 from prototype.state import Journal, canonical, digest
@@ -78,11 +78,12 @@ class GuardedGenerator:
 class Runtime:
     def __init__(self,db_path,base_url,*,llm_mode='stub',env_file=None,adapter=None,generator=None,worker_delay=0,fault_event_ids=()):
         if llm_mode not in {'stub','gemini','disabled'}: raise ValueError('Invalid LLM mode')
+        retriever=runtime_retriever(Path(env_file or ROOT/'.env'))
         self.path=str(Path(db_path).resolve())
         Path(self.path).parent.mkdir(parents=True,exist_ok=True)
         init_db(self.path)
         self.journal=Journal(self.path);self.repo=SOCRepository(self.path)
-        self.adapter=adapter or PredictionAdapter();self.retriever=Retriever();self.dispatcher=BriefDispatcher()
+        self.adapter=adapter or PredictionAdapter();self.retriever=retriever;self.dispatcher=BriefDispatcher()
         self.llm_mode=llm_mode;self.env_file=Path(env_file or ROOT/'.env');self.base_url=base_url.rstrip('/')
         self.generator_override=generator;self.worker_delay=worker_delay
         self.fault_event_ids=set(fault_event_ids)

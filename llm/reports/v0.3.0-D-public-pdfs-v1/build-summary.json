@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "build_version": "source-word-chunks-v1",
+  "manifest_sha256": "af3d1a66fe168dd77eac7a3a70529eb30e7eba967abc91d696a77a9b0026e0ff",
+  "extraction": [
+    {
+      "document_id": "cisa-ir-2021",
+      "format": ".pdf",
+      "extractor": "pypdf:6.21.4",
+      "sections": 43,
+      "empty_sections": 0
+    },
+    {
+      "document_id": "nist-ir-2025",
+      "format": ".pdf",
+      "extractor": "pypdf:6.21.4",
+      "sections": 48,
+      "empty_sections": 0
+    },
+    {
+      "document_id": "zeek-conn-9-0-1",
+      "format": ".pdf",
+      "extractor": "pypdf:6.21.4",
+      "sections": 10,
+      "empty_sections": 0
+    }
+  ],
+  "config": {
+    "unit": "whitespace_words",
+    "max_words": 400,
+    "overlap_words": 60
+  },
+  "corpus_sha256": "cbcf258d649b2ff7b295ca8bf031cd329989321f84ca8f86237db3ad3cfd330d",
+  "documents": 3,
+  "physical_pages": 101,
+  "chunks": 122,
+  "reviewed_steps": 0,
+  "guidance_drafts": 6,
+  "visual_pages_checked": {
+    "cisa-ir-2021": [
+      10,
+      11,
+      12
+    ],
+    "nist-ir-2025": [
+      33,
+      34,
+      37
+    ],
+    "zeek-conn-9-0-1": [
+      1,
+      7,
+      10
+    ]
+  },
+  "visual_render_tool": "PyMuPDF 2.1 (local QA only; not extraction dependency)",
+  "limitations": [
+    "PDF text extraction preserves page, not full two-column/table structure.",
+    "Clipped code in supplied Zeek print PDF remains clipped; examples are not Event evidence.",
+    "Source metadata checked against pages/official publication; remote PDF byte equality not verified.",
+    "No human guidance approval, no Gemini calls, no semantic rubric or full E2E acceptance."
+  ]
+}

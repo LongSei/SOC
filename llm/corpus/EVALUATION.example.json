@@ -1,0 +1,20 @@
+{
+  "suite_id": "REPLACE-with-your-fixed-dev-or-eval-suite",
+  "corpus_version": "source-sha256:REPLACE_WITH_CORPUS_SHA256",
+  "k": 3,
+  "targets": {"hit_at_k": 0.8, "out_of_scope_abstention": 1.0},
+  "retrieval": [
+    {
+      "case_id": "verify-evidence",
+      "query": "How should an analyst preserve incident evidence?",
+      "relevant_source_ids": ["REPLACE_WITH_CHUNK_ID_ASSIGNED_BEFORE_RETRIEVAL"]
+    },
+    {
+      "case_id": "out-of-scope",
+      "query": "How do I bake a chocolate cake?",
+      "relevant_source_ids": [],
+      "out_of_scope": true
+    }
+  ],
+  "briefs": []
+}

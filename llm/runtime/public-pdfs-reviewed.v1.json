@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "profile_id": "public-pdfs-reviewed-dev-scope-v1",
+  "mode": "source",
+  "corpus_path": "../../artifacts/corpus/builds/public-pdfs-reviewed-v1/corpus.json",
+  "corpus_versions": ["source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2"],
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "prompt_version": "source-brief-v7",
+  "min_query_coverage": 0.75,
+  "k": 3
+}

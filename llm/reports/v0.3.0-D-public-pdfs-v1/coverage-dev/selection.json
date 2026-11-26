@@ -1,0 +1,102 @@
+{
+  "protocol_id": "soc-d-query-coverage-dev-v1",
+  "partition": "dev",
+  "recommended_min_query_coverage": 0.75,
+  "candidates": [
+    {
+      "min_query_coverage": 0.0,
+      "status": "fail",
+      "metrics": {
+        "hit_at_k": 0.875,
+        "recall_at_k": 0.875,
+        "mrr_at_k": 0.875,
+        "out_of_scope_abstention": 0.0
+      },
+      "gates": {
+        "hit_at_k": true,
+        "out_of_scope_abstention": false,
+        "retrieval_out_of_scope_cases": false,
+        "all_cases_accounted": true,
+        "brief_checks": true,
+        "no_runner_errors": true
+      },
+      "failures": [
+        "dev-zeek-packets",
+        "dev-no-recipe",
+        "dev-no-units"
+      ],
+      "index_version": "bm25-v1:496f3d1e34d572dc"
+    },
+    {
+      "min_query_coverage": 0.25,
+      "status": "fail",
+      "metrics": {
+        "hit_at_k": 0.875,
+        "recall_at_k": 0.875,
+        "mrr_at_k": 0.875,
+        "out_of_scope_abstention": 0.5
+      },
+      "gates": {
+        "hit_at_k": true,
+        "out_of_scope_abstention": false,
+        "retrieval_out_of_scope_cases": false,
+        "all_cases_accounted": true,
+        "brief_checks": true,
+        "no_runner_errors": true
+      },
+      "failures": [
+        "dev-zeek-packets",
+        "dev-no-units"
+      ],
+      "index_version": "bm25-v1:7df20a3151fb15f2"
+    },
+    {
+      "min_query_coverage": 0.5,
+      "status": "fail",
+      "metrics": {
+        "hit_at_k": 0.875,
+        "recall_at_k": 0.875,
+        "mrr_at_k": 0.875,
+        "out_of_scope_abstention": 0.5
+      },
+      "gates": {
+        "hit_at_k": true,
+        "out_of_scope_abstention": false,
+        "retrieval_out_of_scope_cases": false,
+        "all_cases_accounted": true,
+        "brief_checks": true,
+        "no_runner_errors": true
+      },
+      "failures": [
+        "dev-zeek-packets",
+        "dev-no-units"
+      ],
+      "index_version": "bm25-v1:595d38cc629fca71"
+    },
+    {
+      "min_query_coverage": 0.75,
+      "status": "pass",
+      "metrics": {
+        "hit_at_k": 0.875,
+        "recall_at_k": 0.875,
+        "mrr_at_k": 0.875,
+        "out_of_scope_abstention": 1.0
+      },
+      "gates": {
+        "hit_at_k": true,
+        "out_of_scope_abstention": true,
+        "retrieval_out_of_scope_cases": true,
+        "all_cases_accounted": true,
+        "brief_checks": true,
+        "no_runner_errors": true
+      },
+      "failures": [
+        "dev-zeek-packets"
+      ],
+      "index_version": "bm25-v1:9ad8290e572fcb2a"
+    }
+  ],
+  "status": "pass",
+  "eval_used_for_selection": false,
+  "note": "Development selection only; independent evaluation and semantic sufficiency remain pending."
+}

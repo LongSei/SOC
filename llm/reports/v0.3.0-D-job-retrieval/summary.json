@@ -1,0 +1,155 @@
+{
+  "status": "measured",
+  "cases": 13,
+  "answerable": 10,
+  "no_answer": 3,
+  "unique_runtime_queries": 10,
+  "metrics": {
+    "keyword_feature_names": {
+      "1": {
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "out_of_scope_abstention": 0.6666666666666666
+      },
+      "3": {
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "out_of_scope_abstention": 0.6666666666666666
+      },
+      "5": {
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "out_of_scope_abstention": 0.6666666666666666
+      },
+      "10": {
+        "hit_at_k": 0.6,
+        "recall_at_k": 0.2,
+        "mrr_at_k": 0.06000000000000001,
+        "out_of_scope_abstention": 0.6666666666666666
+      }
+    },
+    "bm25_feature_names": {
+      "1": {
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "out_of_scope_abstention": 0.6666666666666666
+      },
+      "3": {
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "out_of_scope_abstention": 0.6666666666666666
+      },
+      "5": {
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "out_of_scope_abstention": 0.6666666666666666
+      },
+      "10": {
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "out_of_scope_abstention": 0.6666666666666666
+      }
+    },
+    "bm25_evidence_no_coverage": {
+      "1": {
+        "hit_at_k": 0.9,
+        "recall_at_k": 0.3,
+        "mrr_at_k": 0.9,
+        "out_of_scope_abstention": 1.0
+      },
+      "3": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.95,
+        "out_of_scope_abstention": 1.0
+      },
+      "5": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.95,
+        "out_of_scope_abstention": 1.0
+      },
+      "10": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.7,
+        "mrr_at_k": 0.95,
+        "out_of_scope_abstention": 1.0
+      }
+    },
+    "bm25_generic_triage": {
+      "1": {
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "out_of_scope_abstention": 1.0
+      },
+      "3": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.5,
+        "out_of_scope_abstention": 1.0
+      },
+      "5": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.5,
+        "out_of_scope_abstention": 1.0
+      },
+      "10": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.5,
+        "out_of_scope_abstention": 1.0
+      }
+    },
+    "runtime": {
+      "1": {
+        "hit_at_k": 0.9,
+        "recall_at_k": 0.3,
+        "mrr_at_k": 0.9,
+        "out_of_scope_abstention": 1.0
+      },
+      "3": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.95,
+        "out_of_scope_abstention": 1.0
+      },
+      "5": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.95,
+        "out_of_scope_abstention": 1.0
+      },
+      "10": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.7,
+        "mrr_at_k": 0.95,
+        "out_of_scope_abstention": 1.0
+      }
+    }
+  },
+  "recommended_k": 3,
+  "current_runtime_k": 3,
+  "selection_targets": {
+    "hit_at_k": 0.8,
+    "recall_at_k": 0.5,
+    "out_of_scope_abstention": 1.0
+  },
+  "provider_attempts": 0,
+  "main_benchmark": "blocked: DEC03 chưa chốt",
+  "limitations": [
+    "Gold do agent soạn trước ranking, chưa review độc lập; chỉ development.",
+    "Events/projections tương quan và có query trùng; không phải independent samples.",
+    "Gold chỉ đánh giá general triage, không xác nhận mapping UNSW/Zeek hoặc nguyên nhân tấn công.",
+    "BriefJob fixture có prediction rỗng/Unscored, không phải inference B hoặc live dispatch C.",
+    "Không đổi runtime k tự động; recommendation cần review, không đổi target để đạt."
+  ]
+}

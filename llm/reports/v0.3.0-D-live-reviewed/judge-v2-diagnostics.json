@@ -1,0 +1,22 @@
+[
+  {
+    "file": "judge-v2-response-17.json",
+    "case": "flow-1",
+    "reason": "Judge invented source support"
+  },
+  {
+    "file": "judge-v2-response-18.json",
+    "case": "flow-3",
+    "reason": "Judge invented source support"
+  },
+  {
+    "file": "judge-v2-response-19.json",
+    "case": "flow-4",
+    "reason": "Judge invented source support"
+  },
+  {
+    "file": "judge-v2-response-20.json",
+    "case": "flow-5",
+    "reason": "valid"
+  }
+]

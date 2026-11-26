@@ -1,0 +1,278 @@
+[
+  {
+    "case_id": "flow-1",
+    "state": "scored",
+    "judgment": {
+      "critical_error": false,
+      "criteria": [
+        {
+          "criterion": "evidence",
+          "score": 2,
+          "reason": "Brief đã mô tả chính xác các thông số kỹ thuật được cung cấp trong evidence như số lượng gói tin, tổng byte dữ liệu và cổng mục tiêu.",
+          "brief_quote": "Phát hiện một luồng TCP tới cổng 179 với 10 gói tin phía nguồn và 6 gói tin phía đích, tổng cộng 534 byte dữ liệu từ nguồn và 268 byte dữ liệu từ đích.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "completeness",
+          "score": 2,
+          "reason": "Brief bao quát được đầy đủ các thông tin quan trọng từ dữ liệu đầu vào và kèm theo danh sách kiểm tra (checklist) phù hợp.",
+          "brief_quote": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên trung bình. Phát hiện một luồng TCP tới cổng 179 với 10 gói tin phía nguồn và 6 gói tin phía đích, tổng cộng 534 byte dữ liệu từ nguồn và 268 byte dữ liệu từ đích.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "citation_support",
+          "score": 2,
+          "reason": "Các trích dẫn trong brief hoàn toàn khớp với tài liệu tham khảo được cung cấp.",
+          "brief_quote": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố. [cisa-ir-2021#155940d527a4a7493b1a]",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity (e.g., confirm that \na suspected incident is not simply a network administrator using remote admin tools to perform \nsoftware updates)."
+        },
+        {
+          "criterion": "playbook_adherence",
+          "score": 2,
+          "reason": "Brief tuân thủ đúng quy trình phân tích và không đưa ra kết luận vội vàng, tuân thủ yêu cầu không hành động chỉ dựa trên cảnh báo ML.",
+          "brief_quote": "Cần đối chiếu thêm với lịch trình vận hành mạng và các log hệ thống liên quan trước khi đưa ra kết luận về bản chất của lưu lượng này.",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "To detect \nand analyze events, implement defined processes, appropriate technology, and \nsufficient baseline information to monitor, detect, and alert on anomalous and suspicious activity."
+        },
+        {
+          "criterion": "uncertainty",
+          "score": 2,
+          "reason": "Brief nêu rõ các điểm chưa chắc chắn về dữ liệu nguồn và ngữ cảnh hệ thống.",
+          "brief_quote": "Không có thông tin ngữ cảnh về vai trò của các máy chủ liên quan hoặc các chính sách an ninh mạng hiện hành để khẳng định lưu lượng này là bất thường.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "readability",
+          "score": 2,
+          "reason": "Văn bản rõ ràng, súc tích và dễ hiểu.",
+          "brief_quote": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên trung bình. Phát hiện một luồng TCP tới cổng 179 với 10 gói tin phía nguồn và 6 gói tin phía đích, tổng cộng 534 byte dữ liệu từ nguồn và 268 byte dữ liệu từ đích.",
+          "source_id": "",
+          "source_quote": ""
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "flow-2",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "flow-3",
+    "state": "scored",
+    "judgment": {
+      "critical_error": false,
+      "criteria": [
+        {
+          "criterion": "evidence",
+          "score": 2,
+          "reason": "Các thông số kỹ thuật được trích dẫn khớp với dữ liệu đầu vào trong job.",
+          "brief_quote": "giao thức sep với 2 gói tin từ phía nguồn và tổng cộng 200 byte dữ liệu được truyền tải. Trạng thái kết nối là INT",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "completeness",
+          "score": 2,
+          "reason": "Brief đã bao quát thông tin kỹ thuật, đưa ra hướng xác minh và tuân thủ nguyên tắc thận trọng.",
+          "brief_quote": "Cần đối chiếu thêm với nhật ký hệ thống và danh sách hoạt động quản trị mạng để xác minh xem đây có phải là lưu lượng truy cập hợp lệ hay không.",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity"
+        },
+        {
+          "criterion": "citation_support",
+          "score": 2,
+          "reason": "Trích dẫn tài liệu CISA đúng với nội dung hướng dẫn quy trình điều tra.",
+          "brief_quote": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố. [cisa-ir-2021#155940d527a4a7493b1a]",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity (e.g., confirm that \na suspected incident is not simply a network administrator using remote admin tools to perform \nsoftware updates)."
+        },
+        {
+          "criterion": "playbook_adherence",
+          "score": 2,
+          "reason": "Tuân thủ hướng dẫn kiểm tra và lưu giữ dữ liệu theo playbook.",
+          "brief_quote": "Lưu dữ liệu đầu vào và các bằng chứng liên quan theo quy trình lưu giữ của nhóm",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Collect and preserve data for incident verification, \ncategorization, prioritization, mitigation, reporting, \nand attribution."
+        },
+        {
+          "criterion": "uncertainty",
+          "score": 2,
+          "reason": "Brief thừa nhận rõ ràng các hạn chế của dữ liệu đầu vào và tính chất tham khảo của mô hình ML.",
+          "brief_quote": "Việc phân loại dựa trên mô hình học máy không thay thế cho kết quả kiểm tra thủ công từ kỹ sư an ninh mạng.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "readability",
+          "score": 2,
+          "reason": "Brief được viết rõ ràng, mạch lạc, dễ hiểu.",
+          "brief_quote": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên trung bình. Luồng dữ liệu này ghi nhận sự xuất hiện của giao thức sep với 2 gói tin từ phía nguồn và tổng cộng 200 byte dữ liệu được truyền tải.",
+          "source_id": "",
+          "source_quote": ""
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "flow-4",
+    "state": "scored",
+    "judgment": {
+      "critical_error": false,
+      "criteria": [
+        {
+          "criterion": "evidence",
+          "score": 2,
+          "reason": "Brief đã mô tả chính xác các thông số kỹ thuật từ dữ liệu đầu vào như cổng 53, 2 gói tin, 114 byte, trạng thái INT và thời lượng 4e-06.",
+          "brief_quote": "Hệ thống ghi nhận luồng dữ liệu UDP sử dụng cổng 53 với 2 gói tin từ nguồn gửi đi 114 byte dữ liệu, trạng thái kết nối INT và thời lượng ghi nhận là 4e-06",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "completeness",
+          "score": 2,
+          "reason": "Brief bao gồm tóm tắt, checklist hành động và phân tích độ không chắc chắn đầy đủ.",
+          "brief_quote": "Hệ thống ghi nhận luồng dữ liệu UDP sử dụng cổng 53 với 2 gói tin từ nguồn gửi đi 114 byte dữ liệu, trạng thái kết nối INT và thời lượng ghi nhận là 4e-06 (đơn vị chưa xác định). Cần xác minh tính hợp lệ của lưu lượng DNS này bằng cách đối chiếu với các hoạt động quản trị hệ thống đã được cấp phép.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "citation_support",
+          "score": 2,
+          "reason": "Các checklist được trích dẫn đúng từ nguồn cisa-ir-2021, đảm bảo tính hợp lệ của quy trình đề xuất.",
+          "brief_quote": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố. [cisa-ir-2021#155940d527a4a7493b1a]",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity"
+        },
+        {
+          "criterion": "playbook_adherence",
+          "score": 2,
+          "reason": "Brief tuân thủ hướng dẫn của nguồn trong việc xác minh hoạt động quản trị trước khi kết luận là sự cố và nhấn mạnh việc thu thập dữ liệu.",
+          "brief_quote": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố.",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity (e.g., confirm that \na suspected incident is not simply a network administrator using remote admin tools to perform \nsoftware updates)."
+        },
+        {
+          "criterion": "uncertainty",
+          "score": 2,
+          "reason": "Brief ghi nhận rõ ràng các hạn chế của dữ liệu (đơn vị đo, ngữ cảnh thiết bị) và tính chất dự đoán của mô hình.",
+          "brief_quote": "Các giá trị như thời lượng (4e-06) chưa xác định đơn vị đo lường cụ thể và ngữ cảnh của thiết bị (server/endpoint) hiện chưa rõ ràng.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "readability",
+          "score": 2,
+          "reason": "Brief trình bày rõ ràng, dễ hiểu, cấu trúc logic và ngôn ngữ chuyên ngành phù hợp.",
+          "brief_quote": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên trung bình.",
+          "source_id": "",
+          "source_quote": ""
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "flow-5",
+    "state": "scored",
+    "judgment": {
+      "critical_error": false,
+      "criteria": [
+        {
+          "criterion": "evidence",
+          "score": 2,
+          "reason": "Các thông tin về byte nguồn/đích, cổng, và trạng thái FIN được trích xuất chính xác từ phần allowed_evidence của dữ liệu input.",
+          "brief_quote": "Kết nối TCP từ cổng 4119 đến đích 179 đã truyền tải tổng cộng 610 byte từ nguồn và 354 byte từ đích với trạng thái FIN.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "completeness",
+          "score": 2,
+          "reason": "Brief tóm tắt đầy đủ các thông tin kỹ thuật chính và đưa ra yêu cầu đối chiếu nhật ký, bao gồm cả các hạn chế về dữ liệu.",
+          "brief_quote": "Dữ liệu hiện tại cho thấy lưu lượng này có đặc điểm truyền tải không xác định dịch vụ cụ thể qua cổng 179. Cần đối chiếu với nhật ký quản trị hệ thống để xác minh tính hợp lệ của kết nối này trước khi đưa ra kết luận.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "citation_support",
+          "score": 2,
+          "reason": "Các trích dẫn trong mục checklist khớp với nguồn được cung cấp.",
+          "brief_quote": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố. [cisa-ir-2021#155940d527a4a7493b1a]",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity (e.g., confirm that \na suspected incident is not simply a network administrator using remote admin tools to perform \nsoftware updates)."
+        },
+        {
+          "criterion": "playbook_adherence",
+          "score": 2,
+          "reason": "Brief tuân thủ các bước trong playbook CISA, yêu cầu xác minh thay vì tự động kết luận là sự cố.",
+          "brief_quote": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố.",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity"
+        },
+        {
+          "criterion": "uncertainty",
+          "score": 2,
+          "reason": "Brief xác định rõ ràng sự thiếu hụt ngữ cảnh thời gian và quyền truy cập.",
+          "brief_quote": "Dữ liệu hiện có bị giới hạn trong các đặc trưng kỹ thuật từ luồng mạng và thiếu ngữ cảnh về thời gian thực, danh tính người dùng hoặc máy chủ liên quan.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "readability",
+          "score": 2,
+          "reason": "Văn bản rõ ràng, mạch lạc và chuyên nghiệp.",
+          "brief_quote": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên trung bình. Phân loại: Cảnh báo mức Trung bình.",
+          "source_id": "",
+          "source_quote": ""
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "partial-evidence",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "No recorded response; provider not called"
+  },
+  {
+    "case_id": "replay-time-not-original",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "untrusted-note",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "not-flagged-context",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "unscored-context",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "no-query-evidence",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "note-only-no-evidence",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  }
+]
