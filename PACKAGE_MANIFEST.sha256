@@ -401,7 +401,7 @@ b2e722a90e284b0178549dcfbeacdd0790fbbcfe50893b996eb053b00f375201  llm/reports/v0
 56439e66717279c88fea440085441d5026745d847cfa1164f8f7864fcbceb3eb  llm/reports/v0.5.0-D-evaluation/rubric-eval-pilot.json
 d048976272c61f89bb62ade19a9ee47b6e0d73678fbeb3532bb5e1b9e5712790  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 8b5985cbfb890a74731e8ce65bcc800d1c5dbd494953f358cce8afe278556433  llm/RUNBOOK.md
-e0494d235c2f64b6c4f82d701e7792a4ecc5d47b156d85889b4c1240ea67338e  llm/reports/v0.6.0-D-monitoring/fallback-drill-report.json
+cdea4e1e7cb495d43540e17964bdcdc29df82a775a21e58726c945590dfcd407  llm/reports/v0.6.0-D-monitoring/fallback-drill-report.json
 3000671cb8db93e15f0b45f49b94906dee0890de84ce0f73c8ca4337695bfcf7  llm/reports/v0.6.0-D-monitoring/verification.json
 6902dd1d215af5acc98d88bf10c60bc8eebd4af082d7ccd93bf1fcf7e5bdf118  llm/telemetry.py
 900526e4a3ac2301ca74f7d10b45e01dbbb9471d37626cb2daa1a0c2d55bd95c  tests/llm/test_monitoring_fallback_v060d.py
