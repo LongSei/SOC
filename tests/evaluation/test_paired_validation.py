@@ -129,3 +129,34 @@ def test_seed_cannot_be_dropped_from_summary(tmp_path):
     exp = json.loads(path.read_text()); exp["run_records"].pop(); write_json(path, exp)
     with pytest.raises(ValueError, match="seed"):
         audit(run, dataset, tmp_path / "out.json")
+
+
+def test_actual_b_exporter_to_a_metrics_on_small_synthetic_dataset(tmp_path):
+    """Train tiny synthetic fixture through B; no full UNSW or final test involved."""
+    from ml.train_compare import run_experiment
+    root = Path(__file__).resolve().parents[2]
+    columns = json.loads((root / "data/reports/unsw-nb15-dataset-v2/split_manifest.json").read_text())["feature_columns"]
+    dataset = tmp_path / "synthetic-dataset"
+    files = []
+    for split, n in (("train", 80), ("validation", 20)):
+        features = []
+        for i in range(n):
+            features.append(["tcp" if c == "proto" else "FIN" if c == "state" else "http" if c == "service"
+                             else (i % 2) * 5 + (i % 7) / 10 for c in columns])
+        for suffix, fields, values in (
+            ("features", columns, features),
+            ("ids", ["record_id"], [[f"{split}-{i}"] for i in range(n)]),
+            ("ground_truth", ["record_id", "label", "attack_cat"],
+             [[f"{split}-{i}", i % 2, "synthetic" if i % 2 else "Normal"] for i in range(n)])):
+            name = f"{split}_{suffix}.csv"; write_csv(dataset / name, fields, values); files.append(name)
+    write_json(dataset / "split_manifest.json", {"dataset_version": "2.0.0", "feature_columns": columns,
+               "artifacts": {name: {"sha256": digest(dataset / name)} for name in files}})
+    run = run_experiment(dataset, tmp_path / "runs", [42], [], 101)
+    result = audit(run, dataset, tmp_path / "a-report.json")
+    assert result["expected_N"] == 20 and result["status"] == "ml_complete_ranking_blocked"
+    for role in ("baseline", "candidate"):
+        producer = json.loads((run / f"reports/{role}/seed-42.json").read_text())
+        consumer = result["results"][0][role]["conditional_ml"]
+        assert consumer["confusion_matrix"] == producer["reference_metrics"]["confusion_matrix"]
+        for metric in ("average_precision", "pr_auc_trapezoid", "recall", "fpr"):
+            assert consumer[metric] == pytest.approx(producer["reference_metrics"][metric])
