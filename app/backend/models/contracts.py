@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class PriorityLevel(str, Enum):
@@ -85,6 +85,20 @@ class PredictionResult(BaseModel):
     feature_schema_version: str = "1.0.0"
     error_code: Optional[str] = None
 
+
+    @model_validator(mode='after')
+    def validate_conditional_invariants(self) -> 'PredictionResult':
+        if self.status == "success":
+            if self.score is None or self.binary_prediction is None:
+                raise ValueError("Invariant violation: 'success' status must include 'score' and 'binary_prediction'.")
+            if self.error_code is not None:
+                raise ValueError("Invariant violation: 'success' status must not contain an 'error_code'.")
+        elif self.status == "error":
+            if self.score is not None or self.binary_prediction is not None:
+                raise ValueError("Invariant violation: 'error' status must not include 'score' or 'binary_prediction'.")
+            if not self.error_code:
+                raise ValueError("Invariant violation: 'error' status must include an 'error_code'.")
+        return self
 
 # ==========================================
 # 3. ALERT CONTRACT (Producer: C, Consumer: D, UI, A)

@@ -1,4 +1,4 @@
-import time
+﻿import time
 import json
 import hashlib
 import joblib
@@ -22,7 +22,7 @@ class PredictionAdapter:
 
         if not (meta_path.exists() and model_path.exists() and prep_path.exists()):
             raise FileNotFoundError(
-                f"[ERROR] Khong tim thấy Model Bundle tai {self.bundle_dir}."
+                f"[ERROR] Không tìm thấy Model Bundle tại {self.bundle_dir}."
             )
 
         manifest_path = self.bundle_dir / "manifest.json"
