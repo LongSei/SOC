@@ -13,7 +13,9 @@ def load_split(root: Path, split: str, with_labels: bool = False):
         raise ValueError("Unknown split")
     if split == "test" and with_labels:
         raise ValueError("Test targets belong to the evaluator, not the training input loader")
-    manifest = json.loads((root / "split_manifest.json").read_text())
+    manifest = json.loads(
+    (root / "split_manifest.json").read_text(encoding="utf-8-sig")
+    )
     if manifest.get("dataset_version") != "2.0.0":
         raise ValueError("B input requires the canonical A dataset v2")
     suffixes = ["features", "ids"] + (["ground_truth"] if with_labels else [])

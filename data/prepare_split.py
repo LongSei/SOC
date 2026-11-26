@@ -199,7 +199,9 @@ def write_prepared(output_root: Path, features, truth, ids, metadata, splits, pr
     positions = np.concatenate(list(splits.values()))
     if not np.array_equal(np.sort(positions), np.arange(len(features))):
         raise ValueError("Splits overlap or do not cover every row exactly once")
-    protocol = yaml.safe_load(protocol_path.read_text())
+    protocol = yaml.safe_load(
+        protocol_path.read_text(encoding="utf-8-sig")
+    )
     output_root.mkdir(parents=True)
     summary = {"task_id": "v0.1.0-A", "created_at_utc": datetime.now(timezone.utc).isoformat(),
                "protocol_sha256": sha256(protocol_path), "code_sha256": sha256(Path(__file__)),
@@ -251,7 +253,9 @@ def main():
     if args.output_root.exists():
         parser.error("Output directory already exists; choose a new run directory")
     started = time.monotonic()
-    protocol = yaml.safe_load(DEFAULT_PROTOCOL.read_text())
+    protocol = yaml.safe_load(
+    DEFAULT_PROTOCOL.read_text(encoding="utf-8-sig")
+    )
     raw, sources, inventory, checksums = read_sources(args.input_root, protocol)
     count = len(raw)
     kept, ids = deduplicate_raw(raw, sources)
