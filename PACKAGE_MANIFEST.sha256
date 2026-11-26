@@ -103,7 +103,7 @@ f47cfb16eed3fcdd449301fbb78bc02e3e26c66e7c5f4020b12e277a2e443644  handoffs/v0.3.
 40925d001b9d2b2824745a8f1bf890c479cc94df2eb302e2442a13b79f07179f  handoffs/v0.3.0/v0.3.0-integration-interactive-demo.md
 18ae0f0555118697634720c21490acc49412d09434913c62385262306bdf2d5a  handoffs/v0.3.0/v0.3.0-integration-prototype-local.md
 c79ff36577945b9b3b37c5d28d7f849f13d8b51e29a895a31bad9fdf3d15fae7  llm/.env.example
-2486fe6f629b998768cbec2e105d30b5fc6404b801440b3527b35dd0872bc703  llm/README.md
+da500080d00e8c418e654ffd293f6e2a5fcf00fb7aff59340acec00ea0fbe53e  llm/README.md
 89df6389c8b0067d1d535ab736ccf523217d1c73cf21ba9a23d8500eb8338c86  llm/__init__.py
 0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9  llm/audit_sources.py
 f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319  llm/calibrate_retrieval.py
@@ -384,7 +384,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 61e09a9ee11ef29d0a4d977afb071d73f1cee9e564bcf493c2cdb6d1eff0259c  versions/v1.0.0/implementation/B.md
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
-3eb8c41c0714b81e97b3f5a3de27b682b91022b80cd52a88ab54007f05be74ae  versions/v1.0.0/implementation/tasks.yaml
+c4536c805a1c2f59fbbd42e9641abe088bd45b6b552f93ec146842beaaac4a9a  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
 45502e393738972ded7040462843462862cf45dcd8a3e941b1fe685847554fce  llm/evaluation/v0.4.0-D-rubric-lock.md
@@ -405,3 +405,11 @@ cdea4e1e7cb495d43540e17964bdcdc29df82a775a21e58726c945590dfcd407  llm/reports/v0
 3000671cb8db93e15f0b45f49b94906dee0890de84ce0f73c8ca4337695bfcf7  llm/reports/v0.6.0-D-monitoring/verification.json
 6902dd1d215af5acc98d88bf10c60bc8eebd4af082d7ccd93bf1fcf7e5bdf118  llm/telemetry.py
 900526e4a3ac2301ca74f7d10b45e01dbbb9471d37626cb2daa1a0c2d55bd95c  tests/llm/test_monitoring_fallback_v060d.py
+4ff19e3df6d8e072fa33ca3ebba98cd1f881c4ee25f8c7d700a5a9b8f404f175  handoffs/v1.0.0/v1.0.0-D-final-handoff.md
+680baef1e7aeb820849796f22b8c1f8143d270a8da5fe572d3122a3b1988696d  llm/handoff/v1.0.0/README.md
+e9365a28f4adf71bdd0def5ffb35ed1f529179da2b7f930e0237c86921cacfdb  llm/handoff/v1.0.0/acceptance-matrix.json
+2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.json
+6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
+17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
+7da417dd3f024cd5970d7dfd45dad9f22773b308325bcbf2b2f2a2efbf9571ca  llm/handoff_bundle.py
+bf31b2b1af36218d1277c0b095f90943ca18140b123b7d63c8907f2bbcc4002b  tests/llm/test_handoff_bundle.py

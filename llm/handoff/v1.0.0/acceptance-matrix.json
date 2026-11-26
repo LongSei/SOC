@@ -1,0 +1,73 @@
+{
+  "task_id": "v1.0.0-D",
+  "release_status": "not_released",
+  "acceptance": {
+    "v1.0.0-D": "not_assessed_pending_independent_review",
+    "v1.0.0-LLM": "blocked_missing_final_evidence"
+  },
+  "items": [
+    {
+      "item": "artifact_inventory",
+      "status": "implemented_pending_review",
+      "owner": "D",
+      "evidence": "artifact-manifest.json",
+      "next_check": "Verify hashes offline; C checks candidate commit."
+    },
+    {
+      "item": "source_rights",
+      "status": "inherited_record_not_new_approval",
+      "owner": "D+A",
+      "evidence": "llm/corpus/source-rights.v1.json",
+      "next_check": "Obtain exact PDF snapshots with permission; do not redistribute raw/build."
+    },
+    {
+      "item": "runtime_snapshot",
+      "status": "pending_independent_reproduction",
+      "owner": "C",
+      "evidence": "llm/runtime/public-pdfs-reviewed.v1.json",
+      "next_check": "Clean build and compare corpus/index/prompt hashes."
+    },
+    {
+      "item": "historical_gallery",
+      "status": "available_not_final_evidence",
+      "owner": "D",
+      "evidence": "gallery.json",
+      "next_check": "Inspect original run via case IDs; never label as live."
+    },
+    {
+      "item": "final_quality",
+      "status": "blocked",
+      "owner": "D+A",
+      "evidence": "llm/reports/v0.5.0-D-evaluation/rubric-eval-pilot.json",
+      "next_check": "DEC03, blind final cohort, R2/adjudication, fresh live outputs and final manifest."
+    },
+    {
+      "item": "user_study",
+      "status": "missing",
+      "owner": "D+C",
+      "evidence": "llm/evaluation/v0.4.0-D-user-study-protocol.md",
+      "next_check": "Recruit people; resolve U03 mapping; collect time/answer/evidence/timeout counts."
+    },
+    {
+      "item": "integrated_demo",
+      "status": "blocked",
+      "owner": "C",
+      "evidence": "https://github.com/LongSei/SOC/issues/48",
+      "next_check": "Run through actual backend/queue/UI, faults/restart; attach run IDs and digests."
+    },
+    {
+      "item": "monitoring_acceptance",
+      "status": "pending_dependencies",
+      "owner": "D+C",
+      "evidence": "https://github.com/LongSei/SOC/pull/58",
+      "next_check": "Review #45, resolve DEC05, connect sink/budget to C."
+    },
+    {
+      "item": "independent_review",
+      "status": "missing",
+      "owner": "C",
+      "evidence": "https://github.com/LongSei/SOC/issues/49",
+      "next_check": "Reviewer records verdict independently after checking artifacts."
+    }
+  ]
+}

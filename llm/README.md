@@ -1,3 +1,6 @@
+> **Gói bàn giao v1.0.0-D (#49):** [runbook, inventory, gallery và acceptance matrix](handoff/v1.0.0/README.md).
+> Đây là review candidate; chưa có final quality/user evidence hoặc release approval.
+
 # Component D — triển khai theo chặng
 
 **Cập nhật 05/11/2026:** đã nhập 3 PDF người dùng cung cấp, tạo 122 chunks và chạy
