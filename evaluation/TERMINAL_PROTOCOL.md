@@ -139,3 +139,20 @@ nhánh v0.4. Cần lượt trên candidate tích hợp mới, cùng model/policy
 Worker/API timeout, callback late/restart đã có fixtures kiểm evaluator; cần fault
 runs producer thật để nghiệm thu behavior hệ thống. LLM thật cần budget mới và
 corpus/quality readiness của D. Không tự chạy vượt budget cũ hoặc đổi release status.
+
+## App C tích hợp
+
+`evaluation.prototype_probe` nhận `--backend app`: đọc `/api/v1/status` bằng reader
+credential, yêu cầu `ml_adapter=bundle`, rồi GET
+`/api/v1/runs/{run_id}/events/{event_id}` cho **mọi** input ID, kể cả not-flagged.
+Projection của C không trả features/allowed_evidence/brief text hoặc timestamp để
+trừ chéo host. Nguồn citation dùng cùng Retriever snapshot với worker C.
+
+`brief_not_requested` là terminal quan sát khi C chủ động tắt dispatch: phải có alert
+đọc được, không giả là LLM failure và không tạo job giả. Alert latency vẫn đo;
+brief-terminal latency là not-applicable nếu không có job. Enum này chỉ thuộc
+projection/evaluator, không đổi BriefResult runtime contract.
+
+Probe chỉ chấp nhận stub/disabled; app Gemini thiếu config chỉ được kiểm đường lỗi
+khi status xác nhận `ERR_LLM_CONFIG` và `llm_real=false`. Gemini đã cấu hình bị từ chối
+trước submit, để không sử dụng budget/provider ngoài run live đã chốt riêng.

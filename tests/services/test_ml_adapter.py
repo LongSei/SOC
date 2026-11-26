@@ -1,10 +1,10 @@
-﻿import unittest
-from app.backend.services.ml_adapter import MLPredictionAdapter
-from app.backend.models.contracts import PredictionResult
+import unittest
+from app.backend.services.ml_adapter import BundlePredictionAdapter
+from app.backend.models.contracts import PredictionResult, EventInput
 
 class TestMLPredictionAdapter(unittest.TestCase):
     def setUp(self):
-        self.adapter = MLPredictionAdapter()
+        self.adapter = BundlePredictionAdapter()
         self.valid_features = {
             'sport': 80, 'dsport': 4433, 'proto': 'tcp', 'state': 'FIN', 'dur': 0.1, 
             'sbytes': 1000, 'dbytes': 2000, 'sttl': 64, 'dttl': 64, 'sloss': 0, 'dloss': 0, 
@@ -18,11 +18,11 @@ class TestMLPredictionAdapter(unittest.TestCase):
         }
 
     def test_predict_success(self):
-        result = self.adapter.predict(
+        result = self.adapter.score_event(EventInput(
             run_id="run_wrapper_01", 
             event_id="evt_wrapper_01", 
             features=self.valid_features
-        )
+        ))
         self.assertIsInstance(result, PredictionResult)
         self.assertEqual(result.run_id, "run_wrapper_01")
         self.assertEqual(result.event_id, "evt_wrapper_01")
@@ -33,11 +33,11 @@ class TestMLPredictionAdapter(unittest.TestCase):
     def test_predict_missing_mandatory_feature(self):
         invalid_features = self.valid_features.copy()
         del invalid_features['dur']
-        result = self.adapter.predict(
+        result = self.adapter.score_event(EventInput(
             run_id="run_wrapper_02", 
             event_id="evt_wrapper_02", 
             features=invalid_features
-        )
+        ))
         self.assertIsInstance(result, PredictionResult)
         self.assertEqual(result.status, "error")
         self.assertIn("INFERENCE_FAILED", result.error_code)

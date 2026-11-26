@@ -3,7 +3,7 @@
 set -e
 
 ACTION="${1:-run}"
-PROJECT_DIR="/home/ubuntu/UET/SOC"
+PROJECT_DIR="${SOC_PROJECT_DIR:-$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
 SERVER_HOST="${SOC_HOST:-0.0.0.0}"
 SERVER_PORT="${2:-${SOC_PORT:-30100}}"
 PID_FILE="$PROJECT_DIR/deployment/server.pid"

@@ -61,3 +61,11 @@ def override_settings():
     yield apply
     for name, value in saved.items():
         object.__setattr__(settings, name, value)
+
+
+@pytest.fixture(autouse=True)
+def explicit_development_retrieval(monkeypatch):
+    """App integration tests use an explicit, versioned offline corpus, never fallback."""
+    from pathlib import Path
+    monkeypatch.setenv("D_RETRIEVAL_CONFIG", str(
+        Path(__file__).resolve().parents[2] / "llm/runtime/legacy-development.v1.json"))

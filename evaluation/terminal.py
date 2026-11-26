@@ -11,7 +11,7 @@ from evaluation.evaluate import read_input
 
 PENDING = {"accepted", "processing", "alert", "brief_pending"}
 BRIEF = {"brief_ready", "brief_failed", "brief_fallback"}
-TERMINAL = BRIEF | {"rejected", "unscored", "not_flagged", "callback_failed", "interrupted", "internal_error"}
+TERMINAL = BRIEF | {"brief_not_requested", "rejected", "unscored", "not_flagged", "callback_failed", "interrupted", "internal_error"}
 NON_ALERT = {"rejected", "unscored", "not_flagged"}
 STAGES = ("queue_wait", "retrieval", "provider_api", "callback")
 
@@ -129,6 +129,8 @@ def reconcile(manifest, observations):
                     invalid_keys.add(identity); violation("changed_" + field, identity)
                 if value:
                     bound[field] = value
+            if row["state"] == "brief_not_requested" and (not row.get("alert_id") or not row["alert_visible"]):
+                violation("terminal_alert_not_readable", identity)
             if row["alert_visible"] and not row.get("alert_id"):
                 invalid_keys.add(identity); violation("visible_alert_without_id", identity)
             if row["state"] in BRIEF | {"brief_pending", "callback_failed"} and not (row.get("alert_id") and row.get("job_id")):
@@ -192,7 +194,7 @@ def reconcile(manifest, observations):
                         "alert_visible_latency_ms": alert_ms, "brief_terminal_latency_ms": brief_ms})
     n = len(expected)
     alert_na = sum(r["outcome"] in NON_ALERT and not r["alert_id"] for r in records)
-    brief_na = sum(r["outcome"] in NON_ALERT and not r["job_id"] for r in records)
+    brief_na = sum(r["outcome"] in NON_ALERT | {"brief_not_requested"} and not r["job_id"] for r in records)
     ledger = {name: buckets[name] for name in ("terminal", "pending", "timeout", "missing", "invalid")}
     return {"protocol_version": manifest["protocol_version"], "mode": "development",
             "release_acceptance": False, "cutoff_ms": cutoff, "clock_id": clock,

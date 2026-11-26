@@ -217,7 +217,7 @@ def test_policy_never_returns_normal_for_errors():
     for mode in ("mock-score-bands", "binary-review"):
         engine = PolicyEngine(mode=mode)
         assert engine.evaluate(None) == PriorityLevel.UNSCORED
-        err = PredictionResult(run_id="r", event_id="e", status="error", model_version="m", preprocessing_version="p")
+        err = PredictionResult(run_id="r", event_id="e", status="error", error_code="ERR_TEST_FAILURE", model_version="m", preprocessing_version="p")
         assert engine.evaluate(err) == PriorityLevel.UNSCORED
     binary = PolicyEngine(mode="binary-review")
     assert binary.evaluate(_pred(0.99, 1)) == PriorityLevel.MEDIUM

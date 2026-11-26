@@ -115,6 +115,40 @@ class SOCRepository:
             )
             return True, "created"
 
+    def get_event_trace(self, run_id: str, event_id: str) -> Optional[Dict[str, Any]]:
+        """Reader projection for A reconciliation, including non-alert events; no raw features."""
+        with db_transaction(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT e.run_id, e.event_id, p.status AS pred_status, p.score, p.binary_prediction, "
+                "p.model_version, p.preprocessing_version, p.feature_schema_version, p.error_code, "
+                "a.alert_id, a.priority, a.policy_version, a.brief_status "
+                "FROM events e LEFT JOIN predictions p ON p.run_id=e.run_id AND p.event_id=e.event_id "
+                "LEFT JOIN alerts a ON a.run_id=e.run_id AND a.event_id=e.event_id "
+                "WHERE e.run_id=? AND e.event_id=?", (run_id, event_id)).fetchone()
+            if row is None:
+                return None
+            job = conn.execute(
+                "SELECT job_id, status, attempts FROM brief_jobs WHERE run_id=? AND event_id=? "
+                "ORDER BY created_at_ms DESC, job_id LIMIT 1", (run_id, event_id)).fetchone()
+            if row["pred_status"] is None:
+                state = "processing"
+            elif row["pred_status"] == "error":
+                state = "unscored"
+            elif row["alert_id"] is None:
+                state = "not_flagged" if row["binary_prediction"] == 0 else "processing"
+            else:
+                state = {"ready": "brief_ready", "failed": "brief_failed", "pending": "brief_pending",
+                         "not_requested": "brief_not_requested"}.get(row["brief_status"], "internal_error")
+            prediction = None if row["pred_status"] is None else {
+                "status": row["pred_status"], "score": row["score"], "binary_prediction": row["binary_prediction"],
+                "model_version": row["model_version"], "preprocessing_version": row["preprocessing_version"],
+                "feature_schema_version": row["feature_schema_version"], "error_code": row["error_code"]}
+            return {"run_id": row["run_id"], "event_id": row["event_id"], "state": state,
+                    "alert_id": row["alert_id"], "job_id": job["job_id"] if job else None,
+                    "priority": row["priority"], "policy_version": row["policy_version"],
+                    "prediction": prediction, "job_status": job["status"] if job else None,
+                    "job_attempts": job["attempts"] if job else 0}
+
     def get_event(self, run_id: str, event_id: str) -> Optional[Dict[str, Any]]:
         with db_transaction(self.db_path) as conn:
             row = conn.execute(

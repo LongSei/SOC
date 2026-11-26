@@ -22,12 +22,15 @@ CASES = json.loads(Path("tests/llm/fixtures/source_reference_cases.v1.json").rea
 def reader(corpus_bundle, monkeypatch):
     retriever = Retriever(corpus_bundle[0])
     saved = settings.api_key
+    saved_mode = settings.auth_mode
+    object.__setattr__(settings, "auth_mode", "keys")
     object.__setattr__(settings, "api_key", "source-reader-test-token")
     client = TestClient(create_app(reference_retriever=lambda: retriever))
     try:
         yield client, retriever, {"X-API-Key": "source-reader-test-token"}
     finally:
         object.__setattr__(settings, "api_key", saved)
+        object.__setattr__(settings, "auth_mode", saved_mode)
 
 
 def params(retriever, source_id=None):
@@ -186,3 +189,30 @@ def test_bm25_equal_scores_stable_even_when_chunk_input_order_changes(source_man
     retriever.passages.reverse()
     assert [p.source_id for p in retriever.search("network evidence", k=1)] == first
     assert first == [min(p.source_id for p in retriever.passages)]
+
+
+def test_integrated_source_reader_real_role_matrix_before_provider(corpus_bundle):
+    retriever = Retriever(corpus_bundle[0])
+    names = ("auth_mode", "auth_tokens", "api_key", "ingest_api_key", "worker_api_key")
+    saved = {name: getattr(settings, name) for name in names}
+    roles = ("reader", "analyst", "ingest", "worker")
+    tokens = {role: role + "-source-review-token-123" for role in roles}
+    values = dict(auth_mode="keys", api_key="", ingest_api_key="", worker_api_key="",
+                  auth_tokens=",".join(f"{r}:{r}-user:{tokens[r]}" for r in roles))
+    calls = []
+    def provider():
+        calls.append("load")
+        return retriever
+    try:
+        for name, value in values.items():
+            object.__setattr__(settings, name, value)
+        client = TestClient(create_app(reference_retriever=provider))
+        for role, expected in ((None, 401), ("ingest", 403), ("worker", 403), ("reader", 200), ("analyst", 200)):
+            before = len(calls)
+            headers = {} if role is None else {"Authorization": "Bearer " + tokens[role]}
+            response = client.get("/api/v1/source-references", params=params(retriever), headers=headers)
+            assert response.status_code == expected
+            assert len(calls) == before + (1 if expected == 200 else 0)
+    finally:
+        for name, value in saved.items():
+            object.__setattr__(settings, name, value)

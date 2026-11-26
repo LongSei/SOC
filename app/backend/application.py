@@ -29,6 +29,7 @@ from app.backend.api.health import router as health_router
 from app.backend.api.health import status_router
 from app.backend.api.ingest import router as ingest_router
 from app.backend.api.metrics import router as metrics_router
+from app.backend.api.event_trace import router as event_trace_router
 from app.backend.api.references import router as references_router
 from app.backend.api.session import router as session_router
 from app.backend.core import counters
@@ -103,6 +104,13 @@ async def _request_validation(request: Request, exc: RequestValidationError):
     return await request_validation_exception_handler(request, exc)
 
 
+def _active_reference_retriever():
+    # The source reader must resolve against the same in-memory snapshot as C's worker.
+    if settings.brief_worker in ("stub", "gemini"):
+        return get_brief_runner().retriever
+    return runtime_retriever()
+
+
 def create_app(*, reference_retriever=None) -> FastAPI:
     app = FastAPI(
         title="SOC Copilot API",
@@ -132,6 +140,7 @@ def create_app(*, reference_retriever=None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(status_router)
     app.include_router(metrics_router)
+    app.include_router(event_trace_router)
     app.include_router(ingest_router)
     app.include_router(alerts_router)
     app.include_router(actions_router)
@@ -139,7 +148,7 @@ def create_app(*, reference_retriever=None) -> FastAPI:
     app.include_router(audit_router)
     app.include_router(references_router)
     app.include_router(session_router)
-    app.include_router(create_reference_router(reference_retriever or runtime_retriever, require_reader))
+    app.include_router(create_reference_router(reference_retriever or _active_reference_retriever, require_reader))
 
     # Static SPA UI or fallback embedded dashboard
     dist_dir = Path(__file__).resolve().parent.parent / "ui" / "dist"

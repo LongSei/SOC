@@ -203,3 +203,18 @@ def test_probe_refuses_live_provider_before_posting(monkeypatch, tmp_path):
         assert not (tmp_path / "out").exists()
     finally:
         server.shutdown(); server.server_close(); thread.join()
+
+
+def test_disabled_brief_has_alert_latency_but_no_brief_job_latency():
+    from evaluation.terminal import reconcile
+    manifest = {"protocol_version": "soc-terminal-dev-v1", "clock_kind": "monotonic_elapsed_ms",
+                "clock_id": "observer", "cutoff_ms": 100,
+                "events": [{"run_id": "r", "event_id": "e", "sent_at_ms": 0, "deadline_ms": 100,
+                            "cohort": "fault", "expected_terminal_states": ["brief_not_requested"]}]}
+    observation = {"run_id": "r", "event_id": "e", "clock_id": "observer", "observed_at_ms": 10,
+                   "state": "brief_not_requested", "alert_id": "a", "job_id": None, "alert_visible": True}
+    report = reconcile(manifest, [observation])
+    assert report["status"] == "complete" and report["latency"]["alert_visible"]["measured_N"] == 1
+    assert report["latency"]["brief_terminal"]["not_applicable_N"] == 1
+    observation["alert_visible"] = False
+    assert reconcile(manifest, [observation])["status"] == "violations"
