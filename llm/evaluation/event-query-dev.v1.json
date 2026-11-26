@@ -1,0 +1,308 @@
+{
+  "suite_id": "soc-d-event-query-dev-v1",
+  "partition": "dev",
+  "annotation_status": "Agent-authored general-triage relevance; chưa human/common approval. Khai báo trước ranking của đợt so sánh này.",
+  "split_note": "Chỉ development, cùng replay/tài liệu đã biết; case/query có thể trùng. Không dùng eval/final test.",
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "k_candidates": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "selection_targets": {
+    "hit_at_k": 0.8,
+    "recall_at_k": 0.5,
+    "out_of_scope_abstention": 1.0
+  },
+  "selection_note": "Ngưỡng exploratory development, chưa phê duyệt chung; chọn k nhỏ nhất đạt cả ba; không đạt thì null, giữ config cũ chờ review.",
+  "cases": [
+    {
+      "case_id": "full-event-1",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0001",
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Event mạng cần hướng dẫn general triage: kiểm hoạt động được phép, lưu bằng chứng, giữ bất định; không suy loại tấn công."
+    },
+    {
+      "case_id": "full-event-2",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0002",
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Event mạng cần hướng dẫn general triage: kiểm hoạt động được phép, lưu bằng chứng, giữ bất định; không suy loại tấn công."
+    },
+    {
+      "case_id": "full-event-3",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0003",
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Event mạng cần hướng dẫn general triage: kiểm hoạt động được phép, lưu bằng chứng, giữ bất định; không suy loại tấn công."
+    },
+    {
+      "case_id": "full-event-4",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0004",
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Event mạng cần hướng dẫn general triage: kiểm hoạt động được phép, lưu bằng chứng, giữ bất định; không suy loại tấn công."
+    },
+    {
+      "case_id": "full-event-5",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0005",
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Event mạng cần hướng dẫn general triage: kiểm hoạt động được phép, lưu bằng chứng, giữ bất định; không suy loại tấn công."
+    },
+    {
+      "case_id": "full-event-6",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0006",
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Event mạng cần hướng dẫn general triage: kiểm hoạt động được phép, lưu bằng chứng, giữ bất định; không suy loại tấn công."
+    },
+    {
+      "case_id": "protocol-only",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0002",
+      "feature_keys": [
+        "proto"
+      ],
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Projection component từ Event thật; không là detection case. General triage nếu có query evidence được hỗ trợ, thiếu thì từ chối."
+    },
+    {
+      "case_id": "bytes-only",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0002",
+      "feature_keys": [
+        "sbytes",
+        "dbytes"
+      ],
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Projection component từ Event thật; không là detection case. General triage nếu có query evidence được hỗ trợ, thiếu thì từ chối."
+    },
+    {
+      "case_id": "packets-only",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0002",
+      "feature_keys": [
+        "spkts",
+        "dpkts"
+      ],
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Projection component từ Event thật; không là detection case. General triage nếu có query evidence được hỗ trợ, thiếu thì từ chối."
+    },
+    {
+      "case_id": "counts-only",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0002",
+      "feature_keys": [
+        "ct_srv_src",
+        "ct_srv_dst"
+      ],
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "deconflict potential incidents with authorized activity"
+        },
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect audit,"
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign"
+        }
+      ],
+      "no_answer": false,
+      "rationale": "Projection component từ Event thật; không là detection case. General triage nếu có query evidence được hỗ trợ, thiếu thì từ chối."
+    },
+    {
+      "case_id": "empty",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0002",
+      "feature_keys": [],
+      "spans": [],
+      "no_answer": true,
+      "rationale": "Projection component từ Event thật; không là detection case. General triage nếu có query evidence được hỗ trợ, thiếu thì từ chối."
+    },
+    {
+      "case_id": "units-not-confirmed",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0002",
+      "feature_keys": [
+        "dur"
+      ],
+      "spans": [],
+      "no_answer": true,
+      "rationale": "Projection component từ Event thật; không là detection case. General triage nếu có query evidence được hỗ trợ, thiếu thì từ chối."
+    },
+    {
+      "case_id": "unsupported-fields",
+      "run_id": "dev-unsw-v2-50",
+      "event_id": "evt-0002",
+      "feature_keys": [
+        "sttl",
+        "state"
+      ],
+      "spans": [],
+      "no_answer": true,
+      "rationale": "Projection component từ Event thật; không là detection case. General triage nếu có query evidence được hỗ trợ, thiếu thì từ chối."
+    }
+  ]
+}

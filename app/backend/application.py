@@ -34,8 +34,10 @@ from app.backend.api.session import router as session_router
 from app.backend.core import counters
 from app.backend.core.config import settings
 from app.backend.core.limits import BodyLimitMiddleware
-from app.backend.core.security import describe_auth
+from app.backend.core.security import describe_auth, require_reader
 from app.backend.core.database import init_db
+from llm.reference_api import create_reference_router
+from llm.runtime_config import runtime_retriever
 from app.backend.repositories.db import SOCRepository
 from app.backend.services.brief_queue import get_brief_queue
 from app.backend.services.brief_worker import BRIEF_WORKER_MODES, get_brief_runner
@@ -101,7 +103,7 @@ async def _request_validation(request: Request, exc: RequestValidationError):
     return await request_validation_exception_handler(request, exc)
 
 
-def create_app() -> FastAPI:
+def create_app(*, reference_retriever=None) -> FastAPI:
     app = FastAPI(
         title="SOC Copilot API",
         description="Intelligent Network Intrusion Detection & Incident Triage (Component C)",
@@ -137,6 +139,7 @@ def create_app() -> FastAPI:
     app.include_router(audit_router)
     app.include_router(references_router)
     app.include_router(session_router)
+    app.include_router(create_reference_router(reference_retriever or runtime_retriever, require_reader))
 
     # Static SPA UI or fallback embedded dashboard
     dist_dir = Path(__file__).resolve().parent.parent / "ui" / "dist"

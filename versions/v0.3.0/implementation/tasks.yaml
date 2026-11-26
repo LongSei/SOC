@@ -133,6 +133,7 @@ tasks:
     target: "Cuối tuần 6; contract fixture cần trước phần integration."
     handoff_paths:
       - "handoffs/v0.3.0/v0.3.0-D-rag-worker.md"
+      - "handoffs/v0.3.0/v0.3.0-D-pilot-scoring.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"

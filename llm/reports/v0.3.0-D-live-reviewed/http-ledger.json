@@ -1,0 +1,127 @@
+{
+  "authorized_maximum": 20,
+  "attempts": [
+    {
+      "attempt": 1,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 2,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 3,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 4,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 5,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 6,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 7,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 8,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 9,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 10,
+      "phase": "generation",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 11,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 12,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 13,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 14,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 15,
+      "phase": "judge",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 16,
+      "phase": "judge-diagnostic",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 17,
+      "phase": "judge-v2",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 18,
+      "phase": "judge-v2",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 19,
+      "phase": "judge-v2",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    },
+    {
+      "attempt": 20,
+      "phase": "judge-v2",
+      "model": "gemini-3.1-flash-lite",
+      "state": "response_received"
+    }
+  ],
+  "stop": false,
+  "billing_changes": false
+}

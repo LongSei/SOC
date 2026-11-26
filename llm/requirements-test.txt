@@ -1,0 +1,4 @@
+# Môi trường test D, gồm consumer demo và extractor PDF.
+-r requirements-demo.txt
+-r requirements-corpus.txt
+pytest>=9,<10

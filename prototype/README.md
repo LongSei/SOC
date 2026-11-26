@@ -2,7 +2,7 @@
 
 **Bắt đầu tại [Tutorial chạy prototype và demo trên UI](TUTORIAL.md)** — từ clone/cài đặt đến Analyze, xem output, thử ca lỗi và xử lý sự cố.
 
-**[Clip demo từng bước trên UI](demo/README.md)** — MP4 khoảng 2 phút 13 giây, có chú thích tiếng Việt và bảng mốc nội dung.
+**[Clip demo từng bước trên UI](demo/README.md)** — MP4 Gemini thật dài 1 phút 57 giây, có chú thích tiếng Việt và bảng mốc nội dung. Bản mới bàn giao ở `fix/gemini-key-config` / [PR #20](https://github.com/LongSei/SOC/pull/20).
 
 ## Demo tương tác trên nền UI C
 
@@ -13,7 +13,7 @@ Pipeline tự chạy toàn bộ; **Bước trước / Bước sau** chỉ duyệ
 Lịch sử giữ cả Not flagged, lỗi validation và Unscored; có thể xem alert, brief và tải trace JSON.
 Polling chỉ phản ánh trạng thái server; bước nhanh có thể hoàn tất trước lần đọc đầu tiên.
 
-UI import trực tiếp `Layout`, `IncidentBrief`, `FlowDetailsModal`, `PriorityBadge`, CSS và theme của C trong `app/ui/`, không sao chép hoặc sửa source C.
+UI import trực tiếp `Layout`, `IncidentBrief`, `FlowDetailsModal`, `PriorityBadge`, CSS và theme của C trong `app/ui/`. PR #20 bỏ footer kỹ thuật ở `IncidentBrief` theo yêu cầu demo; các trường bằng chứng vẫn có trong trace/API.
 Không có analyst mutation/action mới. Các key chỉ dùng trong bộ nhớ trang nếu ingestion yêu cầu auth.
 Generator stub vẫn được đánh dấu rõ; không dùng demo để tuyên bố Gemini/benchmark/release đã đạt.
 

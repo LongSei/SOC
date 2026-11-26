@@ -18,6 +18,7 @@ def test_config_local_file_env_precedence_and_secret_repr(tmp_path, monkeypatch)
 
 
 def test_empty_environment_key_does_not_hide_selected_local_file(tmp_path, monkeypatch):
+    monkeypatch.delenv("GEMINI_KEY", raising=False)
     path = tmp_path / ".env"
     path.write_text("GEMINI_API_KEY=file-secret", encoding="utf-8")
     monkeypatch.setenv("GEMINI_API_KEY", "")
@@ -88,3 +89,16 @@ def test_transient_http_retry_is_bounded(monkeypatch):
     with pytest.raises(GenerationError, match="ERR_LLM_HTTP_429"):
         GeminiGenerator(Settings("fake", max_retries=1)).generate("{}")
     assert len(opener.calls) == 2
+
+
+def test_brief_schema_is_constrained_per_request_without_leaking_between_jobs(monkeypatch):
+    opener = FakeOpener([response(), response()])
+    monkeypatch.setattr("llm.gemini.request.build_opener", lambda *args: opener)
+    generator = GeminiGenerator(Settings("fake"))
+    for source in ["source-one", "source-two"]:
+        generator.generate(json.dumps(dict(allowed_checklist_items=[f"Keep evidence [{source}]"],passages=[dict(source_id=source)])))
+    for (req,_),source in zip(opener.calls,["source-one","source-two"]):
+        props=json.loads(req.data)["generationConfig"]["responseJsonSchema"]["properties"]
+        assert props["source_references"]["items"]["enum"] == [source]
+        assert "enum" not in props["checklist"]["items"]
+    assert "enum" not in generator.output_schema["properties"]["checklist"]["items"]

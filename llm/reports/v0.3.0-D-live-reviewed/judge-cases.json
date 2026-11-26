@@ -1,0 +1,74 @@
+[
+  {
+    "case_id": "flow-1",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_ValueError"
+  },
+  {
+    "case_id": "flow-2",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "flow-3",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_ValueError"
+  },
+  {
+    "case_id": "flow-4",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_ValueError"
+  },
+  {
+    "case_id": "flow-5",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_ValueError"
+  },
+  {
+    "case_id": "partial-evidence",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_ValueError"
+  },
+  {
+    "case_id": "replay-time-not-original",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "untrusted-note",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "not-flagged-context",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "unscored-context",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "no-query-evidence",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "note-only-no-evidence",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  }
+]

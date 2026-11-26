@@ -45,13 +45,15 @@ def case_job(case):
     })
 
 
-def run_pilot(cases_path, output_dir, generator, max_requests=9):
+def run_pilot(cases_path, output_dir, generator, max_requests=9, *, retriever=None):
+    """Cho phép inject corpus test; mặc định vẫn dùng runtime profile đã pin."""
     cases_path, output_dir = Path(cases_path), Path(output_dir)
     suite = json.loads(cases_path.read_text(encoding="utf-8"))
     cases = suite["cases"]
     if len({c["id"] for c in cases}) != len(cases):
         raise ValueError("Duplicate pilot case ID")
-    retriever = Retriever()
+    if retriever is None:
+        retriever = Retriever()
     prepared = [(case, case_job(case)) for case in cases]
     estimated_calls = sum(bool(retriever.for_job(job)) and not case.get("forced_fault")
                           for case, job in prepared)

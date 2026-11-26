@@ -1,0 +1,25 @@
+{
+  "sources": [
+    {
+      "document_id": "your-playbook",
+      "title": "REPLACE: tên tài liệu thật",
+      "publisher": "REPLACE: đơn vị phát hành",
+      "url": "https://example.org/replace-with-official-source",
+      "revision": "REPLACE: revision/ngày phát hành",
+      "retrieved_at": "REPLACE: YYYY-MM-DD ngày nhận file",
+      "path": "../../artifacts/corpus/raw/your-playbook.pdf",
+      "sha256": "REPLACE_WITH_SHA256_OF_ORIGINAL_FILE",
+      "guidance": [
+        {
+          "step_id": "verify-evidence",
+          "source_quote": "REPLACE: exact text có trong một chunk sau extraction",
+          "page": null,
+          "instruction": "REPLACE: bước xác minh được đoạn nguồn hỗ trợ",
+          "conditions": "REPLACE: điều kiện dữ kiện/quyền/ngữ cảnh để áp dụng",
+          "reviewed": false,
+          "reviewed_by": ""
+        }
+      ]
+    }
+  ]
+}

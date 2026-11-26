@@ -1,0 +1,176 @@
+{
+  "suite": {
+    "suite_id": "soc-d-public-pdfs-source-spans-v1-eval",
+    "partition": "eval",
+    "annotation_status": "Agent-authored development relevance labels, based on PDF reading before retrieval. Not human-approved or instructor common benchmark.",
+    "split_note": "dev/eval queries are disjoint, but share documents, topics and the same author; not an independent external test.",
+    "annotations_sha256": "ffb3be49bf2a6ebacf271ac7c90bd7d6dec3cabcec7ae8a9857edf4e4146c945",
+    "corpus_version": "source-sha256:cbcf258d649b2ff7b295ca8bf031cd329989321f84ca8f86237db3ad3cfd330d",
+    "k": 3,
+    "targets": {
+      "hit_at_k": 0.8,
+      "out_of_scope_abstention": 1.0
+    },
+    "retrieval": [
+      {
+        "case_id": "eval-scope",
+        "query": "How should responders validate and refine investigation scope as additional impacted systems and accounts are discovered?",
+        "relevant_source_ids": [
+          "cisa-ir-2021#faf2483cce1a09448927"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "cisa-ir-2021",
+            "page": 11,
+            "quote": "Validate and Refine Investigation Scope"
+          }
+        ]
+      },
+      {
+        "case_id": "eval-preservation-policy",
+        "query": "What evidence preservation procedures and data retention policies should guide collected incident data?",
+        "relevant_source_ids": [
+          "nist-ir-2025#48aa289f3db535860916"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 37,
+            "quote": "organization’s evidence preservation"
+          }
+        ]
+      },
+      {
+        "case_id": "eval-correlation",
+        "query": "How can event correlation gather related data captured by multiple log sources?",
+        "relevant_source_ids": [
+          "nist-ir-2025#e5b8b0e9d7441977a66b"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 33,
+            "quote": "Use event correlation technology"
+          }
+        ]
+      },
+      {
+        "case_id": "eval-triage",
+        "query": "What preliminary review validates a new incident report before estimating severity and response urgency?",
+        "relevant_source_ids": [
+          "nist-ir-2025#a05cf87dd954b844042e"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 35,
+            "quote": "Perform a preliminary review of a new"
+          }
+        ]
+      },
+      {
+        "case_id": "eval-escalation",
+        "query": "What is the difference between escalation and elevation in incident response?",
+        "relevant_source_ids": [
+          "nist-ir-2025#dc1eafca4377cb2e0494"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 36,
+            "quote": "Escalation generally refers to"
+          }
+        ]
+      },
+      {
+        "case_id": "eval-zeek-udp",
+        "query": "What does SF mean for a UDP conversation in Zeek conn.log when UDP has no connection state?",
+        "relevant_source_ids": [
+          "zeek-conn-9-0-1#d39b753741ea11addfc2"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "zeek-conn-9-0-1",
+            "page": 9,
+            "quote": "However, UDP has no concept of state"
+          }
+        ]
+      },
+      {
+        "case_id": "eval-zeek-history",
+        "query": "How do uppercase and lowercase letters in Zeek TCP history distinguish originator and responder?",
+        "relevant_source_ids": [
+          "zeek-conn-9-0-1#ad0e06f019320fb119fb"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "zeek-conn-9-0-1",
+            "page": 7,
+            "quote": "Lowercase letters indicate an action by the"
+          }
+        ]
+      },
+      {
+        "case_id": "eval-network-monitoring",
+        "query": "Which network communications flows and services should be monitored under DE.CM-01?",
+        "relevant_source_ids": [
+          "nist-ir-2025#d4a82a1381f8a641bfee"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 32,
+            "quote": "Monitoring should include wired and"
+          }
+        ]
+      },
+      {
+        "case_id": "eval-no-medical",
+        "query": "What medication dosage treats pediatric bacterial pneumonia?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      },
+      {
+        "case_id": "eval-no-calibration",
+        "query": "What calibrated attack probability and financial loss does an UNSW model score of 0.93 guarantee?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      }
+    ],
+    "briefs": []
+  },
+  "suite_sha256": "f8848e94bf93e509f24ac8520ae1c00a4c85e27d4ad056bfc2d56d0daf7e1840",
+  "mode": "offline",
+  "max_requests": 0,
+  "prompt_version": "source-brief-v6",
+  "corpus_version": "source-sha256:cbcf258d649b2ff7b295ca8bf031cd329989321f84ca8f86237db3ad3cfd330d",
+  "index_version": "bm25-v1:15d616cf097ab3a2",
+  "code_commit": "c25f3b88cc679472e87e2dd1fe7650487a3a3e47",
+  "dirty": true,
+  "source_hashes": {
+    "__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "evaluate.py": "19d88ab05ca82d909d1f852255bb5d16d4f6f2d82116d1f7b10e39fde8520205",
+    "gemini.py": "fdaceb37d7b6bcda298bc8e1a471e16f0cf9ba1de7c8cb6d2f57b4affded6742",
+    "input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
+    "prepare_evaluation.py": "2cd9f6ccef00f36f5b5527e3a5889fcb286ec17d92c8870fb164f008d2553e5c",
+    "prompt.py": "fd359e64054f9ddb5c5b3b896606c7c2070e552ef14ec0fd956847c3aeaafdde",
+    "quality.py": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+    "retrieval.py": "d81ac9ddff5dd8e2ce5cbda1d34f926cb2faca2b706ac0b6f2384dc2fe13d935",
+    "worker.py": "465128600937a45aa224ae3500bf6cc88dab94b9957c89cf251162424e54c758"
+  },
+  "started_at": "2026-11-05T06:58:41.607785+00:00"
+}

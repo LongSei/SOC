@@ -4,7 +4,15 @@ Hướng dẫn cho nhánh chung **`prototype/e2e`**, đã gộp UI tương tác 
 
 **Chế độ mặc định trong tutorial:** model ML thật, retrieval thật, sinh brief giả lập (stub). Không cần Gemini key, tài khoản dịch vụ hoặc tải dataset lớn. 50 event development đã có sẵn trong repo.
 
-**[Xem clip demo từng bước (2 phút 13 giây)](demo/README.md)** — thao tác UI thực tế, có chú thích tiếng Việt; gồm luồng cảnh báo, Not flagged và dữ liệu sai.
+**Cập nhật retrieval 19/11/2026 trên branch D:** để tái hiện demo legacy trong tutorial,
+chọn profile trước start: `export D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json`
+(PowerShell: `$env:D_RETRIEVAL_CONFIG='llm/runtime/legacy-development.v1.json'`).
+Không chọn sẽ dùng profile PDF reviewed và cần build local đúng hash; thiếu/sai build
+thì lỗi lúc khởi động, không tự rơi về corpus cũ. Bỏ `D_CORPUS_PATH` và
+`D_RETRIEVAL_MIN_COVERAGE` cũ khỏi environment/`.env` nếu có. `/health` hiển thị
+profile/mode/corpus/index/prompt/coverage/k thực tế; legacy vẫn là development.
+
+**[Xem clip Gemini thật từng bước (1 phút 57 giây)](demo/README.md)** — thao tác UI thực tế, có chú thích tiếng Việt; gồm luồng cảnh báo, Not flagged và dữ liệu sai. Bản mới đang ở `fix/gemini-key-config` ([PR #20](https://github.com/LongSei/SOC/pull/20)); muốn chạy đúng bản quay trước khi merge, clone nhánh này thay cho `prototype/e2e` ở bước 2.
 
 ![UI prototype: chọn event, Analyze, xem kết luận và Output từng bước](screenshots/interactive-demo.png)
 
@@ -179,13 +187,15 @@ Dùng output directory mới cho mỗi lần chạy; thư mục đã tồn tại
 
 ### Bật Gemini thật
 
-Chỉ làm khi đã có key và muốn gọi dịch vụ thật. Giữ cấu hình trong `.env` tại root repo (xem `prototype/.env.example`), không ghi đè `.env` hiện có. Điền `GEMINI_API_KEY` và chọn `GEMINI_MODEL` phù hợp, rồi dừng server và chạy:
+Chỉ làm khi đã có key và muốn gọi dịch vụ thật. Bản trong PR #20 hỗ trợ `GEMINI_API_KEY` hoặc alias `GEMINI_KEY` từ môi trường của terminal khởi động server; biến phải được export hoặc truyền cho đúng tiến trình. Không in key hoặc đưa key vào Git. Có thể dùng `.env` root repo (xem `prototype/.env.example`), không ghi đè file hiện có. Chọn `GEMINI_MODEL` phù hợp, rồi dừng server và chạy:
 
 ```sh
 .venv/bin/python -m prototype.server --port 30110 --llm-mode gemini --database artifacts/prototype/demo-gemini.sqlite
 ```
 
-Gọi Gemini có thể phát sinh chi phí. Chọn ít case có kiểm soát; thiếu key sẽ thành failure, không tự chuyển về stub. Hướng dẫn này chưa chứng minh luồng Gemini thật đã được nghiệm thu.
+Mở `/health`, kiểm tra `llm: "gemini"` và `llm_configured: true` trước khi Analyze. Nếu key chỉ có trong biến `GEMINI_KEY` chưa export, dùng `GEMINI_KEY="${GEMINI_KEY:?GEMINI_KEY đang rỗng}"` trước lệnh Python trên trong cùng terminal, không in giá trị key.
+
+Gọi Gemini có thể phát sinh chi phí. Chọn ít case có kiểm soát; thiếu key không tự chuyển về stub. [Clip và bằng chứng ngày 05/11](demo/README.md) ghi một lượt thành công, cùng lượt 503 trước đó; chưa thay thế nghiệm thu chất lượng hoặc release.
 
 ## 11. Phạm vi demo hiện tại
 

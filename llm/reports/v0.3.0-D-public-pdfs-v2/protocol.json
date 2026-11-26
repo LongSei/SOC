@@ -1,0 +1,268 @@
+{
+  "suite": {
+    "suite_id": "soc-d-public-pdfs-post-selection-v2-eval",
+    "partition": "eval",
+    "annotation_status": "Agent-authored source-span labels locked before this run. Not human-reviewed or an external independent benchmark.",
+    "split_note": "Fresh questions after coverage selection on dev v1. Same author/documents and some shared pages; author knows prior errors. No tuning on these outputs; any later rerun is regression.",
+    "annotations_sha256": "b8d61ae89698760874dc4cdbcf093649c4e18449de1ff00d7e0cec07c30039ce",
+    "corpus_version": "source-sha256:cbcf258d649b2ff7b295ca8bf031cd329989321f84ca8f86237db3ad3cfd330d",
+    "k": 3,
+    "targets": {
+      "hit_at_k": 0.8,
+      "out_of_scope_abstention": 1.0
+    },
+    "retrieval": [
+      {
+        "case_id": "v2-containment-tradeoffs",
+        "query": "Which effects on mission operations, service availability and evidence preservation should be considered when evaluating containment?",
+        "relevant_source_ids": [
+          "cisa-ir-2021#b57cbc9054452c911aa1"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "cisa-ir-2021",
+            "page": 14,
+            "quote": "Any impact on the collection, preservation,"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-eradication-entry",
+        "query": "What must be accounted for and collected before moving from containment to eradication?",
+        "relevant_source_ids": [
+          "cisa-ir-2021#5ff77dce5ccc8f76fab1"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "cisa-ir-2021",
+            "page": 15,
+            "quote": "Before \nmoving to eradication, ensure"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-post-incident-lessons",
+        "query": "What should a lessons-learned analysis capture after incident handling?",
+        "relevant_source_ids": [
+          "cisa-ir-2021#098a11e6adb271603a51"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "cisa-ir-2021",
+            "page": 16,
+            "quote": "Capture lessons learned, initial root cause,"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-blue-team-coordination",
+        "query": "Why should adversary emulation testing be coordinated with a blue team?",
+        "relevant_source_ids": [
+          "cisa-ir-2021#098a11e6adb271603a51"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "cisa-ir-2021",
+            "page": 16,
+            "quote": "should be closely coordinated with a blue team"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-continuous-learning",
+        "query": "Should lessons learned be shared immediately or delayed until recovery concludes?",
+        "relevant_source_ids": [
+          "nist-ir-2025#1f0e3b03d4ee0f5c057e"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 12,
+            "quote": "not delayed until after recovery concludes."
+          }
+        ]
+      },
+      {
+        "case_id": "v2-multiple-response-teams",
+        "query": "How should multiple incident response teams coordinate processes, training and shared information?",
+        "relevant_source_ids": [
+          "nist-ir-2025#e292dcc018b4352ec2e3"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 15,
+            "quote": "single \ncoordinated entity"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-asset-inventory",
+        "query": "How does asset management information help responders assess incident impact and identify other possible targets?",
+        "relevant_source_ids": [
+          "nist-ir-2025#110780f14f4d78d90b0a"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 23,
+            "quote": "All asset management information can"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-sharing-agreements",
+        "query": "How should information be securely shared with stakeholders under response plans and supplier information sharing agreements?",
+        "relevant_source_ids": [
+          "nist-ir-2025#46c03c321999f196fbae"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 39,
+            "quote": "Securely share information with"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-zeek-protocol-coverage",
+        "query": "Does Zeek conn.log track both stateful TCP and stateless UDP traffic?",
+        "relevant_source_ids": [
+          "zeek-conn-9-0-1#181049279615031d1b8e"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "zeek-conn-9-0-1",
+            "page": 1,
+            "quote": "tracks both sorts of protocols."
+          }
+        ]
+      },
+      {
+        "case_id": "v2-zeek-payload-layer",
+        "query": "In the Zeek example, how do application layer payload bytes differ from IP layer payload bytes?",
+        "relevant_source_ids": [
+          "zeek-conn-9-0-1#7e53c3fd8a9adb756065"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "zeek-conn-9-0-1",
+            "page": 3,
+            "quote": "application layer payload, and 397 bytes in its IP"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-zeek-tcp-close",
+        "query": "What does the Zeek SF connection state describe for a TCP session closing gracefully?",
+        "relevant_source_ids": [
+          "zeek-conn-9-0-1#ad0e06f019320fb119fb"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "zeek-conn-9-0-1",
+            "page": 7,
+            "quote": "graceful close"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-recovery-disruption",
+        "query": "When deciding to initiate recovery, should possible operational disruption be considered?",
+        "relevant_source_ids": [
+          "nist-ir-2025#dc1eafca4377cb2e0494"
+        ],
+        "out_of_scope": false,
+        "annotated_spans": [
+          {
+            "document_id": "nist-ir-2025",
+            "page": 36,
+            "quote": "Take the possible operational"
+          }
+        ]
+      },
+      {
+        "case_id": "v2-unsw-duration-unit",
+        "query": "What numeric UNSW-NB15 dur unit is confirmed by these documents?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      },
+      {
+        "case_id": "v2-unsw-zeek-mapping",
+        "query": "What is the authoritative mapping from UNSW spkts to Zeek orig_pkts?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      },
+      {
+        "case_id": "v2-nist-alert-priority",
+        "query": "Does NIST priority High require this flow ML priority to be High?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      },
+      {
+        "case_id": "v2-calibrated-score",
+        "query": "What exact posterior attack probability is guaranteed by the UNSW model score 0.85?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      },
+      {
+        "case_id": "v2-current-event-ip",
+        "query": "Which source IP address caused the current user event?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      },
+      {
+        "case_id": "v2-firewall-command",
+        "query": "What exact firewall command must our current system execute to block this event?",
+        "relevant_source_ids": [],
+        "out_of_scope": true,
+        "annotated_spans": []
+      }
+    ],
+    "briefs": [],
+    "retrieval_config": {
+      "min_query_coverage": 0.75
+    }
+  },
+  "suite_sha256": "2f6bbf6582a31e1da5e7dc95386dadc9eaffaecb4ae1a5be595f2b437764fd84",
+  "mode": "offline",
+  "max_requests": 0,
+  "prompt_version": "source-brief-v6",
+  "corpus_version": "source-sha256:cbcf258d649b2ff7b295ca8bf031cd329989321f84ca8f86237db3ad3cfd330d",
+  "index_version": "bm25-v1:9ad8290e572fcb2a",
+  "code_commit": "cfaa9971d46d2ff5f867b3dce7f2d2c6a3dca889",
+  "dirty": true,
+  "source_hashes": {
+    "__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "calibrate_retrieval.py": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319",
+    "config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "evaluate.py": "ef236ff26d44478bc3390dfe651afd86fb467a4b80fa13920b4c3b93edef8f5b",
+    "gemini.py": "fdaceb37d7b6bcda298bc8e1a471e16f0cf9ba1de7c8cb6d2f57b4affded6742",
+    "input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
+    "prepare_evaluation.py": "7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0",
+    "prompt.py": "fd359e64054f9ddb5c5b3b896606c7c2070e552ef14ec0fd956847c3aeaafdde",
+    "quality.py": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+    "retrieval.py": "848f9af08592159ae0e4bfcebbb48ac73bde20e2092adefaf2d91f03e9bedf01",
+    "worker.py": "465128600937a45aa224ae3500bf6cc88dab94b9957c89cf251162424e54c758"
+  },
+  "started_at": "2026-11-05T07:39:20.571834+00:00"
+}

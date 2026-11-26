@@ -36,6 +36,28 @@ def wait(runtime,event_id):
     raise AssertionError('Pipeline did not finish')
 
 
+@pytest.mark.parametrize('key_name', ['GEMINI_API_KEY', 'GEMINI_KEY', None])
+def test_gemini_health_reports_configuration_without_secret(tmp_path,model,monkeypatch,key_name):
+    for name in ['GEMINI_API_KEY','GEMINI_KEY']:
+        monkeypatch.delenv(name,raising=False)
+    secret='health-test-secret-only'
+    if key_name:
+        monkeypatch.setenv(key_name,secret)
+    app=create_app(tmp_path/'health.sqlite','http://127.0.0.1:1',adapter=model,
+                   llm_mode='gemini',env_file=tmp_path/'absent.env')
+    with TestClient(app) as client:
+        response=client.get('/health')
+    health=response.json()
+    assert health['llm']=='gemini'
+    assert health['retrieval_config']['profile_id']=='legacy-development-explicit-v1'
+    assert health['retrieval_config']['min_query_coverage']==0
+    assert health['retrieval_config']['k']==3
+    assert health['retrieval_config']['prompt_version']=='source-brief-v7'
+    assert health['llm_configured'] is (key_name is not None)
+    assert health['llm_error_code']==(None if key_name else 'ERR_LLM_CONFIG')
+    assert secret not in response.text
+
+
 def test_flagged_runs_worker_and_keeps_model_values(app_client):
     client,runtime=app_client
     event=deepcopy(EVENTS[12]);before=deepcopy(event)

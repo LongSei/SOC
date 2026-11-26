@@ -1,6 +1,7 @@
 import React from "react";
-import { BookOpen, CheckSquare, AlertCircle, FileText, ExternalLink, X } from "lucide-react";
+import { BookOpen, CheckSquare, FileText, ExternalLink, X } from "lucide-react";
 import type { BriefResult } from "../types";
+import { SourceReference } from "./SourceReference";
 
 // Source ID dạng "<file>#<anchor>" → trang tài liệu do backend phục vụ, cuộn tới đúng đoạn.
 // Source ID là dữ liệu từ worker: mã hóa TOÀN BỘ phần file (kể cả "/" và ".."), nên link luôn
@@ -93,32 +94,19 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
                 <ul className="space-y-1.5 text-xs font-mono">
                   {brief.source_references.map((ref, idx) => (
                     <li key={idx}>
-                      <a
-                        href={referenceHref(ref)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={`Mở tài liệu ${ref}`}
-                        className="bg-page px-3 py-1.5 rounded-ctl border border-line flex items-center justify-between gap-2 text-accent hover:border-accent hover:underline transition"
-                      >
-                        <span className="break-all">{ref}</span>
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      </a>
+                      {ref.split("#")[0].endsWith(".md") ? (
+                        <a href={referenceHref(ref)} target="_blank" rel="noopener noreferrer"
+                          className="text-accent underline break-all">{ref}</a>
+                      ) : (
+                        <SourceReference key={`${brief.job_id}:${brief.corpus_version}:${ref}`} sourceId={ref}
+                          corpusVersion={brief.corpus_version} indexVersion={brief.index_version} />
+                      )}
                     </li>
                   ))}
                 </ul>
               </div>
             )}
 
-            {/* Uncertainty & Provenance */}
-            <div className="pt-3 border-t border-line text-[11px] text-muted flex flex-wrap justify-between items-center gap-2">
-              <div className="flex items-center gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 text-warn" />
-                <span>{brief.uncertainty || "Đánh giá sơ bộ bởi LLM worker."}</span>
-              </div>
-              <div className="font-mono text-[10px] text-muted">
-                Prompt: {brief.prompt_version || "N/A"} • Corpus: {brief.corpus_version || "N/A"}
-              </div>
-            </div>
           </div>
 
           <div className="px-5 py-3 border-t border-line bg-structure flex justify-end">

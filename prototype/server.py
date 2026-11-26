@@ -23,6 +23,10 @@ from app.backend.core.security import require_ingest_key, require_reader
 from app.backend.models.contracts import BriefResultInput
 from app.backend.services.action_service import ActionService
 from prototype.a_trigger import AReplayTrigger, ReplayBusy
+
+from llm.config import Settings as LLMSettings
+from llm.prompt import PROMPT_VERSION
+from llm.reference_api import create_reference_router
 from prototype.runtime import POLICY, ROOT, Runtime, RuntimeErrorCode
 
 FIXTURE=ROOT/'data/fixtures/unsw-v2-development/runtime/replay.jsonl'
@@ -52,6 +56,8 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
     app.include_router(alerts_router)
     app.include_router(references_router)
     app.include_router(session_router)  # đăng nhập dashboard C (cookie HttpOnly), xem issue #28
+
+    app.include_router(create_reference_router(lambda: runtime.retriever, require_reader))
     app.dependency_overrides[get_repo]=lambda:runtime.repo
     # Dashboard C dùng chung repository: alert từ Analyze/replay A hiện ở `/`; action analyst ghi vào cùng DB.
     app.include_router(actions_router)
@@ -100,7 +106,22 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
 
     @app.get('/health')
     def health():
+        llm_configured = True
+        if runtime.llm_mode == 'gemini':
+            try:
+                LLMSettings.load(runtime.env_file)
+            except ValueError:
+                llm_configured = False
         return {'status':'ok','ml':'real','retrieval':'real','llm':runtime.llm_mode,
+                'retrieval_config':{'profile_id':runtime.retriever.runtime_profile_id,
+                                    'mode':runtime.retriever.runtime_mode,
+                                    'corpus_version':runtime.retriever.corpus_version,
+                                    'index_version':runtime.retriever.index_version,
+                                    'prompt_version':PROMPT_VERSION,
+                                    'min_query_coverage':runtime.retriever.min_query_coverage,
+                                    'k':runtime.retriever.k},
+                'llm_configured':llm_configured,
+                'llm_error_code':None if llm_configured else 'ERR_LLM_CONFIG',
                 'model_version':runtime.adapter.model_version,'policy':POLICY,
                 'fault_event_ids':sorted(runtime.fault_event_ids),'database':'development SQLite',
                 'callback_delivery':'loopback HTTP','queue':'two threads, single process; manual interrupted recovery',

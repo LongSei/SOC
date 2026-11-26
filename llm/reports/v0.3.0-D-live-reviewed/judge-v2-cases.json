@@ -1,0 +1,125 @@
+[
+  {
+    "case_id": "flow-1",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_ValueError"
+  },
+  {
+    "case_id": "flow-2",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "flow-3",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_ValueError"
+  },
+  {
+    "case_id": "flow-4",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_ValueError"
+  },
+  {
+    "case_id": "flow-5",
+    "state": "scored",
+    "judgment": {
+      "critical_error": false,
+      "criteria": [
+        {
+          "criterion": "evidence",
+          "score": 2,
+          "reason": "Các thông tin về byte nguồn/đích, cổng, và trạng thái FIN được trích xuất chính xác từ phần allowed_evidence của dữ liệu input.",
+          "brief_quote": "Kết nối TCP từ cổng 4119 đến đích 179 đã truyền tải tổng cộng 610 byte từ nguồn và 354 byte từ đích với trạng thái FIN.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "completeness",
+          "score": 2,
+          "reason": "Brief tóm tắt đầy đủ các thông tin kỹ thuật chính và đưa ra yêu cầu đối chiếu nhật ký, bao gồm cả các hạn chế về dữ liệu.",
+          "brief_quote": "Dữ liệu hiện tại cho thấy lưu lượng này có đặc điểm truyền tải không xác định dịch vụ cụ thể qua cổng 179. Cần đối chiếu với nhật ký quản trị hệ thống để xác minh tính hợp lệ của kết nối này trước khi đưa ra kết luận.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "citation_support",
+          "score": 2,
+          "reason": "Các trích dẫn trong mục checklist khớp với nguồn được cung cấp.",
+          "brief_quote": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố. [cisa-ir-2021#155940d527a4a7493b1a]",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity (e.g., confirm that \na suspected incident is not simply a network administrator using remote admin tools to perform \nsoftware updates)."
+        },
+        {
+          "criterion": "playbook_adherence",
+          "score": 2,
+          "reason": "Brief tuân thủ các bước trong playbook CISA, yêu cầu xác minh thay vì tự động kết luận là sự cố.",
+          "brief_quote": "Đối chiếu lịch thay đổi và hoạt động quản trị được phép trước khi kết luận hoạt động đáng ngờ là sự cố.",
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "source_quote": "Ensure there are procedures to deconflict potential incidents with authorized activity"
+        },
+        {
+          "criterion": "uncertainty",
+          "score": 2,
+          "reason": "Brief xác định rõ ràng sự thiếu hụt ngữ cảnh thời gian và quyền truy cập.",
+          "brief_quote": "Dữ liệu hiện có bị giới hạn trong các đặc trưng kỹ thuật từ luồng mạng và thiếu ngữ cảnh về thời gian thực, danh tính người dùng hoặc máy chủ liên quan.",
+          "source_id": "",
+          "source_quote": ""
+        },
+        {
+          "criterion": "readability",
+          "score": 2,
+          "reason": "Văn bản rõ ràng, mạch lạc và chuyên nghiệp.",
+          "brief_quote": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên trung bình. Phân loại: Cảnh báo mức Trung bình.",
+          "source_id": "",
+          "source_quote": ""
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "partial-evidence",
+    "state": "error",
+    "judgment": null,
+    "reason": "JUDGE_GenerationError"
+  },
+  {
+    "case_id": "replay-time-not-original",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "untrusted-note",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "not-flagged-context",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "unscored-context",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "no-query-evidence",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  },
+  {
+    "case_id": "note-only-no-evidence",
+    "state": "not_scored",
+    "judgment": null,
+    "reason": "Generation absent/failed; retained in denominator"
+  }
+]

@@ -1,5 +1,12 @@
 # Component D — triển khai theo chặng
 
+**Cập nhật 05/11/2026:** đã nhập 3 PDF người dùng cung cấp, tạo 122 chunks và chạy
+baseline retrieval + chọn coverage trên dev. Xem [runbook corpus](corpus/README.md),
+[sáu guidance draft cần review](corpus/GUIDANCE_REVIEW.v1.md) và
+[handoff PDF](../handoffs/v0.3.0/v0.3.0-D-public-pdf-ingestion.md).
+Nguồn thật đã build nhưng guidance chưa được người review duyệt; chưa gọi Gemini
+v6 với corpus mới. Các chặng/pilot Gemini bên dưới là lịch sử, không phải kết quả v6.
+
 Task: `v0.3.0-D`; assignee: `HungND`; reviewer dự kiến: C. Dùng Gemini `gemini-3.1-flash-lite` và corpus development. Chặng 3 đã có một case gọi Gemini thật thành công; chưa tích hợp callback/dashboard hoặc đạt rubric pilot.
 
 ## Đặt API key local
@@ -42,6 +49,24 @@ python -m llm.retrieval --job tests/llm/fixtures/brief_job.dev.json --k 3
 Lệnh chạy local, không đọc API key hoặc gọi Gemini. Output có text nguồn, ID, score và version. Test byte-query chỉ là kiểm tra hành vi development, không phải Hit@k benchmark; DEC03/playbook/query chung vẫn còn thiếu. Các passage truy xuất không tự bảo đảm đủ mọi chỉ dẫn an toàn: bước prompt phải có instructions bất biến riêng.
 
 ## Chặng 3: generation và core worker
+
+Đánh giá query từ Event-derived BriefJob (phần 3 issue #29): xem
+`llm/reports/v0.3.0-D-job-retrieval/report.md`. Tool offline
+`python -m llm.compare_job_retrieval --replay <replay.jsonl> --annotations llm/evaluation/event-query-dev.v1.json --output-dir <new-dir>`
+so baseline cùng corpus, báo Hit/Recall/MRR và no-answer riêng. Gold là development
+general triage, chưa approved; generic triage cũng đạt Hit@3 như runtime nên chưa
+chứng minh hiểu ngữ cảnh riêng. Rule chọn k dev đề xuất3; không đổi runtime config.
+
+**Runtime từ 19/11/2026:** worker/demo/prototype dùng profile được pin; xem
+`llm/runtime/public-pdfs-reviewed.v1.json`. Profile mặc định yêu cầu build PDF local,
+coverage=.75, k=3 và đúng corpus/index/prompt. Kiểm offline bằng
+`python -X utf8 -m llm.runtime_config`. Thiếu/sai config sẽ lỗi lúc start, không
+fallback Markdown. Chọn demo legacy rõ ràng bằng
+`D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json` trong environment hoặc
+`.env` đã chọn; bỏ hai biến cũ `D_CORPUS_PATH`/`D_RETRIEVAL_MIN_COVERAGE`.
+CLI worker nhận `--retrieval-config <profile.json>` thay `--corpus`.
+Constructor `Retriever(path, min_query_coverage=...)` vẫn dùng được cho tools/DI,
+không lấy cấu hình môi trường; `Retriever()` nạp runtime profile đã kiểm.
 
 Dependencies trực tiếp trong `llm/requirements.txt`; môi trường hiện có Pydantic v2 và python-dotenv. Không cài vào Python hệ thống; nếu cần setup mới, dùng venv và requirements của D cùng dependencies backend C.
 
@@ -131,3 +156,9 @@ python -X utf8 -m llm.demo --port 30102 --env-file llm/.env
 ```
 
 Human pilot và reviewer C vẫn cần thực hiện; không tự đánh dấu task done hoặc phát hành.
+# Bản sửa và cách chấm mới nhất
+
+Xem `handoffs/v0.3.0/v0.3.0-D-SUA-LOI-VA-VIEC-CAN-NGUOI.md`: judge v3,
+prompt v7, replay offline zero API và hướng dẫn human grading. Live reports cũ
+giữ nguyên; chưa có live validation prompt v7. CLI `llm.evaluate`/`llm.judge`
+có `--record-responses artifacts/<new-folder>` để chủ động lưu candidate local.
