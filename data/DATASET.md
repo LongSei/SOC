@@ -2,6 +2,8 @@
 
 **Bộ hiện hành: UNSW dataset v2.0.0** — cấu hình tại [protocol v2](protocols/unsw-nb15-prepare-split.v2.yaml). A chốt input này theo yêu cầu người dùng ngày 2026-10-26; consumer dùng đúng artifact/checksum, không tự split lại. Phiên bản dataset không phải phiên bản Event API.
 
+**[Checklist nhận gói, kiểm checksum và readiness v0.1.0](HANDOFF_V010.md)** — có công cụ kiểm ZIP/CSV/helpers, bằng chứng loader và bộ fixture biên riêng cho C.
+
 ## Quyết định đã thực hiện
 
 - 4 raw CSV theo source checksum; raw bất biến.

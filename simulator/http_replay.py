@@ -113,10 +113,11 @@ def simulate(replay_path, url, output_root, *, manifest_path=None, rate=5.0, see
         random.Random(seed).shuffle(events)
     # Freeze once; retries retain byte-for-byte ID, features and replay timestamp.
     prepared = [(e, canonical_bytes(e)) for e in events]
-    results = [{"run_id": e["run_id"], "event_id": e["event_id"],
+    results = [{"run_id": e["run_id"], "event_id": e["event_id"], "logical_index": index,
                 "payload_sha256": hashlib.sha256(body).hexdigest(), "attempts": 0,
+                "first_sent_at_utc": None, "last_attempt_finished_at_utc": None,
                 "http_status": None, "response_body_received": False,
-                "outcome": "dry_run" if dry_run else "not_sent"} for e, body in prepared]
+                "outcome": "dry_run" if dry_run else "not_sent"} for index, (e, body) in enumerate(prepared)]
     output_root.mkdir(parents=True)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     safe_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
@@ -130,6 +131,11 @@ def simulate(replay_path, url, output_root, *, manifest_path=None, rate=5.0, see
               "max_retries": retries, "backoff_seconds": backoff, "dry_run": dry_run,
               "events": results, "interrupted": False, "run_status": "running",
               "note": "HTTP acceptance/ACK is not proof of terminal completion, detection quality or spec compliance"}
+    # Membership is independent of delivery order and attempts, but binds the
+    # effective run ID and exact payload. No labels/cohort semantics are inferred.
+    membership = sorted(({name: item[name] for name in ("run_id", "event_id", "payload_sha256")}
+                         for item in results), key=lambda item: (item["run_id"], item["event_id"]))
+    report["logical_cohort_sha256"] = hashlib.sha256(canonical_bytes(membership)).hexdigest()
     start = next_start = _clock()
     active = None
     try:
@@ -144,6 +150,8 @@ def simulate(replay_path, url, output_root, *, manifest_path=None, rate=5.0, see
                     record = {"phase": "started", "run_id": event["run_id"], "event_id": event["event_id"],
                               "attempt": attempt + 1, "payload_sha256": item["payload_sha256"],
                               "sent_at_utc": now(), "http_status": None, "error_type": None}
+                    if item["first_sent_at_utc"] is None:
+                        item["first_sent_at_utc"] = record["sent_at_utc"]
                     item.update(attempts=item["attempts"] + 1, outcome="in_flight", response_body_received=False)
                     log.write(json.dumps(record) + "\n"); log.flush()
                     status, retry, delay, complete = None, False, 0.0, False
@@ -186,6 +194,7 @@ def simulate(replay_path, url, output_root, *, manifest_path=None, rate=5.0, see
                                       elapsed_seconds=round(_clock() - began, 6), received_at_utc=now(),
                                       response_body_received=complete)
                         item.update(http_status=status, response_body_received=complete)
+                        item["last_attempt_finished_at_utc"] = record["received_at_utc"]
                         log.write(json.dumps(record, allow_nan=False) + "\n"); log.flush()
                     if not retry or attempt == retries:
                         break

@@ -22,8 +22,10 @@ tasks:
     integration_dependencies: []
     acceptance_ids:
       - "v0.2.0-A"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "LongSei"
+    handoff_paths:
+      - "handoffs/v0.2.0/v0.2.0-A-evaluator-cohorts.md"
     target: "Cuối tuần 5; contract fixture cần trước phần integration."
     handoff_record:
       - "commit_sha"

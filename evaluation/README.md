@@ -1,0 +1,126 @@
+# Evaluator development — A, v0.2.0
+
+Theo dõi #26. Chạy offline bằng Python 3.10+, chỉ dùng standard library; không import
+backend/ML, không gọi provider và không đọc final test tự động. Fixtures dưới đây
+là dữ liệu số học tổng hợp, không phải kết quả của model hoặc benchmark UNSW.
+
+## Chạy ví dụ tái lập
+
+Từ root repo, dùng output mới cho mỗi lượt (công cụ từ chối ghi đè):
+
+```sh
+python -m evaluation.evaluate \
+  --cohort evaluation/fixtures/v0.2-arithmetic/cohort.json \
+  --truth evaluation/fixtures/v0.2-arithmetic/truth.json \
+  --observations evaluation/fixtures/v0.2-arithmetic/baseline.json \
+  --output artifacts/evaluation/arithmetic-run-1/baseline.json
+python -m evaluation.evaluate \
+  --cohort evaluation/fixtures/v0.2-arithmetic/cohort.json \
+  --truth evaluation/fixtures/v0.2-arithmetic/truth.json \
+  --observations evaluation/fixtures/v0.2-arithmetic/candidate.json \
+  --output artifacts/evaluation/arithmetic-run-1/candidate.json
+python -m evaluation.compare \
+  --baseline artifacts/evaluation/arithmetic-run-1/baseline.json \
+  --candidate artifacts/evaluation/arithmetic-run-1/candidate.json \
+  --output artifacts/evaluation/arithmetic-run-1/comparison.json
+```
+
+Exit 0: đủ đầu ra theo protocol development. Exit 2: report đã ghi nhưng dữ liệu
+không đầy đủ, hoặc CLI arguments sai. Input sai cấu trúc có thể raise ValueError;
+không sinh report thành công giả. `complete` không nghĩa đạt quality target hoặc
+nghiệm thu; `release_acceptance` luôn false và comparison không tự chọn winner.
+
+## Đầu vào và quyền sở hữu
+
+- Cohort JSON: `protocol_version=soc-evaluation-dev-v1`, `k`, `priority_order` theo
+  thứ tự ưu tiên cao xuống thấp, `events` chứa `run_id,event_id,cohort`.
+- Mỗi event được khai báo **trước khi xem outputs**, `cohort` là `detection` hoặc
+  `fault`. Key không được lặp. Không tạo danh sách expected bằng cách lấy alerts
+  thành công; dùng toàn bộ logical cohort của run A, kể cả not-sent/timeout.
+- Ground truth riêng: array JSON, JSONL hoặc CSV với `run_id,event_id,label`.
+  Label chỉ 0/1 integer; CSV chỉ chuyển chuỗi chính xác `0`/`1`. Có thể giữ metadata
+  A như record_id/attack_cat ở file này, tuyệt đối không đưa sang inference/LLM.
+- Observations riêng: array JSON hoặc JSONL, một snapshot cuối cho mỗi logical
+  event. Prediction `status=success` cần integer `binary_prediction` và finite
+  `score` trong [0,1], không error_code. Giữ model/preprocessing/schema/policy
+  versions trong export để input hash pin đúng artifact.
+- `priority` lấy đúng giá trị C đã áp dụng, không suy từ GT hoặc tự đổi threshold.
+  Thiếu priority vẫn tính conditional ML nếu prediction hợp lệ, nhưng ranking
+  thiếu và report incomplete. Nếu C không xuất non-alert predictions, báo thiếu;
+  không gán score/priority giả để đủ hàng.
+- Export có thể dùng `status=error/invalid/timeout`, `error_code` khác rỗng và không
+  score/prediction để đối soát vận hành. `invalid/timeout` là dạng observation của
+  evaluator, **không thay enum Prediction contract của B**. Đây không phải event
+  history: retry/transitions phải đối soát thành snapshot trước khi đưa vào.
+- `sent_at_ms,prediction_at_ms` là optional, cùng epoch/clock đã xác minh. Counts
+  missing/invalid luôn giữ N. Không dùng replay_timestamp ảo làm actual latency.
+  Mean/max này không phải alert/brief SLO; latency đầy đủ thuộc #30.
+
+`simulator.http_replay` đã có rate, seed, shuffle, run ID, timeout/backoff và log
+attempt. Bản này thêm logical_index, first_sent_at_utc, last_attempt_finished_at_utc và
+logical_cohort_sha256. Hash cohort bao gồm ID và exact payload hash, không phụ thuộc
+delivery order/retries; đổi run_id/payload sẽ đổi hash. Dry-run có timestamps null.
+Hash không xác nhận nhãn detection: phân loại detection/fault nằm trong manifest A.
+
+## Mẫu số và công thức
+
+N là số expected detection events, không lấy từ outputs. Fault vẫn được đếm/đối soát,
+nhưng GT và predictions của chúng không bao giờ vào ML hoặc ranking. Input không
+khai báo loại cohort bị từ chối; không mặc định fault giữ nhãn cũ.
+
+Join bằng tuple `(run_id,event_id)`. Exact duplicate không nhân mẫu; số hàng duplicate
+vẫn báo. Cùng key khác nội dung bị conflict và không chọn bản có điểm tốt hơn.
+Wrong-run/orphan/malformed IDs được đếm, không silently drop. Conflicting, missing
+hoặc invalid GT của detection tắt metrics thay vì thu nhỏ label denominator.
+
+Conditional ML chỉ trên detection có prediction hợp lệ; báo samples, full N và
+scoring_coverage riêng. Dùng binary prediction B đã xuất, không chọn threshold mới.
+Confusion có TP/FP/TN/FN; precision, recall, F1, FPR theo các mẫu số chuẩn, null khi
+không định nghĩa. AP là tổng Δrecall × precision tại các threshold nhóm score bằng
+nhau; PR-AUC là diện tích hình thang với đầu đường PR `(recall=0,precision=1)`.
+Không có positive: AP/PR-AUC/recall null; không có negative: FPR null.
+
+Ranking các output hợp lệ có priority, theo priority → score DESC → event_id ASC.
+Bao gồm error/Unscored nếu C thực sự đã cấp priority: score null đứng cuối cùng mức
+priority, không tạo prediction Normal. `ranked_unscored` được báo riêng; recall
+queue có thể bao gồm ca Unscored được analyst xem, không phải recall của model.
+run_id ASC chỉ là tie-break cuối khi ghép nhiều run có cùng event_id. N luôn là
+cohort đã khai báo; K bắt buộc 1..N, không clamp K=0 hoặc K>N. Đây là lựa chọn
+**development đề xuất**, không tự ghi DEC04 đã duyệt.
+
+Precision@K = số positive trong queue quan sát được chọn / K. Recall@K dùng tổng
+positive **toàn detection cohort**. Nếu ít hơn K output, giữ unused_budget; không
+đổi denominator sang số output thành công. Nếu có unranked/missing, đánh dấu ranking
+incomplete: không biết thứ hạng phản thực của output thiếu, không dùng partial queue
+để tuyên bố benchmark hoàn chỉnh. So baseline/candidate cần đọc coverage trước delta.
+
+Report pin SHA256 ba file inputs và source evaluator; comparison chỉ nhận cùng
+cohort/truth hash và cùng evaluator sources. Không so những cohort có khác membership
+hoặc K dù chúng có số lượng bằng nhau. Thay model/policy phải xuất observations mới.
+
+## Đáp án fixture và kiểm thử
+
+Fixture có detection N=4, positive=2, K=2 và một fault timeout có nhãn cũ cố ý để
+kiểm loại khỏi metrics. Baseline tổng hợp: TP=FP=TN=FN=1; precision/recall/F1/FPR=0.5;
+AP=5/6; PR-AUC=19/24; Precision@2=Recall@2=0.5. Candidate tổng hợp phân loại đúng cả
+bốn; không phải kết quả train. Hai ca cùng score với label [1,0] cho AP=0.5 và
+PR-AUC=0.75, độc lập thứ tự trong tie.
+
+```sh
+python -m pytest tests/evaluation tests/simulator tests/data tests/ml/test_metrics.py -q
+python scripts/test_validate_specs.py
+python scripts/validate_specs.py
+```
+
+Tests dùng pytest và scikit-learn từ môi trường ML/test hiện có để đối chiếu công
+thức AP/PR-AUC độc lập. CLI production của evaluator không cần các dependencies đó.
+
+## Chưa đủ nghiệm thu #26
+
+[Input proposal](../data/protocols/v0.2-evaluation-inputs.proposed.json) pin ba nhóm
+protocol bắt buộc từ artifact A v2 đã có; không tạo split mới và không sửa shared
+policy/DEC01 thành accepted. B cần xác nhận units/feature protocol và bàn giao
+baseline/candidate outputs trên cùng validation; C cần export đầy đủ logical cohort
+và priority policy. A+B còn phải chốt N/K/targets cho benchmark. Chưa rerun raw ZIP
+data audit, full train, final test hoặc provider trong công việc này. #16/PR #12 còn
+độc lập chờ bàn giao/review. Task v0.2.0-A giữ in_progress tới khi merge và đủ gate.

@@ -1,0 +1,67 @@
+{
+  "task_id": "v0.2.0-A",
+  "issue": 26,
+  "scope": "Synthetic arithmetic and component regression; not model validation or release acceptance",
+  "git_base_commit": "33a166ca6231a9dca85b2e79c0f32d0291c7cd51",
+  "source_identity": "Tests ran on uncommitted working tree; exact source SHA256 values below identify tested code.",
+  "python": "3.13.9",
+  "source_hashes": {
+    "evaluation/__init__.py": "fbc2e6e54d4488282c17738f6c2deeacb58e58c94f132e3fcbd9fa00dd4a4f37",
+    "evaluation/cohorts.py": "fc137d1184e24312b55aec8873588c7e0f5ed813765be9a078a0e619a0f6e02d",
+    "evaluation/evaluate.py": "3076e83548ea2fd42bc2cc424a2d3fdda4b0cceee1d947d391d137dff0109a57",
+    "evaluation/compare.py": "d8ace40323d500e28a17d6a7d35f1bd790fff477856acd88b8220fefcaf511c0",
+    "tests/evaluation/test_cohorts.py": "a15ea85c583dae62cc2733939e658ec0344378ce08980ca781e221db1a18ed77",
+    "simulator/http_replay.py": "c0d20b204ac4e6402813e1d485338f58134d5f73dde76e38bc8e79d90cead7fe",
+    "tests/simulator/test_http_replay.py": "6c936fd215d5bc79fd2c90a252aa05d52fdef322f5e7de59a4e85205f717e360",
+    "data/protocols/v0.2-evaluation-inputs.proposed.json": "e95beaaff126f1dc09b9a6494f65a996bfeb74b869528658699a11f10645b558"
+  },
+  "checks": [
+    {
+      "command": "python -m pytest tests/evaluation tests/simulator tests/data tests/ml/test_metrics.py -q --tb=short -p no:cacheprovider",
+      "exit_code": 0,
+      "output_tail": "............................................................... [ 67%]\n...............................                                          [100%]\n94 passed, 9 subtests passed in 2.66s\n"
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "output_tail": "duplicate_result) ... ok\ntest_empty_criteria (__main__.ValidationTests.test_empty_criteria) ... ok\ntest_empty_milestones (__main__.ValidationTests.test_empty_milestones) ... ok\ntest_evidence_wrong_commit (__main__.ValidationTests.test_evidence_wrong_commit) ... ok\ntest_evidence_wrong_digest (__main__.ValidationTests.test_evidence_wrong_digest) ... ok\ntest_existing_handoff_path (__main__.ValidationTests.test_existing_handoff_path) ... ok\ntest_fake_schema_status (__main__.ValidationTests.test_fake_schema_status) ... ok\ntest_frozen_implementation_changed (__main__.ValidationTests.test_frozen_implementation_changed) ... ok\ntest_frozen_open_protocol (__main__.ValidationTests.test_frozen_open_protocol) ... ok\ntest_frozen_shared_changed (__main__.ValidationTests.test_frozen_shared_changed) ... ok\ntest_handoff_path_rejects_absolute_and_traversal (__main__.ValidationTests.test_handoff_path_rejects_absolute_and_traversal) ... ok\ntest_handoff_paths_must_be_list (__main__.ValidationTests.test_handoff_paths_must_be_list) ... ok\ntest_incomplete_active_task (__main__.ValidationTests.test_incomplete_active_task) ... ok\ntest_invalid_handoff_path_type (__main__.ValidationTests.test_invalid_handoff_path_type) ... ok\ntest_mandatory_na (__main__.ValidationTests.test_mandatory_na) ... ok\ntest_missing_handoff_path (__main__.ValidationTests.test_missing_handoff_path) ... ok\ntest_missing_member (__main__.ValidationTests.test_missing_member) ... ok\ntest_missing_metric_gate (__main__.ValidationTests.test_missing_metric_gate) ... ok\ntest_nonexistent_evidence (__main__.ValidationTests.test_nonexistent_evidence) ... ok\ntest_outside_reference (__main__.ValidationTests.test_outside_reference) ... ok\ntest_overlap (__main__.ValidationTests.test_overlap) ... ok\ntest_proposed_package (__main__.ValidationTests.test_proposed_package) ... ok\ntest_removed_required_protocol (__main__.ValidationTests.test_removed_required_protocol) ... ok\ntest_same_reviewer (__main__.ValidationTests.test_same_reviewer) ... ok\ntest_synthetic_release_metadata (__main__.ValidationTests.test_synthetic_release_metadata) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 0.844s\n\nOK\n"
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0,
+      "output_tail": "Planning metadata valid. Product tests, benchmark quality, real Git identity and review remain separate checks.\n"
+    }
+  ],
+  "fixture_commands": [
+    {
+      "command": "python -m evaluation.evaluate --cohort evaluation/fixtures/v0.2-arithmetic/cohort.json --truth evaluation/fixtures/v0.2-arithmetic/truth.json --observations evaluation/fixtures/v0.2-arithmetic/baseline.json --output artifacts/evaluation/arithmetic-final/baseline.json",
+      "exit_code": 0,
+      "output": "{\"status\": \"complete\", \"counts\": {\"expected_total\": 5, \"detection_N\": 4, \"fault_N\": 1, \"scored_detection\": 4, \"scoring_coverage\": 1.0, \"prediction_states\": {\"detection\": {\"scored\": 4}, \"fault\": {\"timeout\": 1}}, \"observations\": {\"input_rows\": 5, \"duplicate_rows\": 0, \"conflicting_keys\": 0, \"malformed_id_rows\": 0, \"unexpected_rows\": 0}, \"ground_truth\": {\"input_rows\": 5, \"duplicate_rows\": 0, \"conflicting_keys\": 0, \"malformed_id_rows\": 0, \"unexpected_rows\": 0, \"invalid_label_keys\": 0, \"missing_detection_keys\": 0, \"fault_labels_excluded\": 1}}, \"release_acceptance\": false}\n"
+    },
+    {
+      "command": "python -m evaluation.evaluate --cohort evaluation/fixtures/v0.2-arithmetic/cohort.json --truth evaluation/fixtures/v0.2-arithmetic/truth.json --observations evaluation/fixtures/v0.2-arithmetic/candidate.json --output artifacts/evaluation/arithmetic-final/candidate.json",
+      "exit_code": 0,
+      "output": "{\"status\": \"complete\", \"counts\": {\"expected_total\": 5, \"detection_N\": 4, \"fault_N\": 1, \"scored_detection\": 4, \"scoring_coverage\": 1.0, \"prediction_states\": {\"detection\": {\"scored\": 4}, \"fault\": {\"timeout\": 1}}, \"observations\": {\"input_rows\": 5, \"duplicate_rows\": 0, \"conflicting_keys\": 0, \"malformed_id_rows\": 0, \"unexpected_rows\": 0}, \"ground_truth\": {\"input_rows\": 5, \"duplicate_rows\": 0, \"conflicting_keys\": 0, \"malformed_id_rows\": 0, \"unexpected_rows\": 0, \"invalid_label_keys\": 0, \"missing_detection_keys\": 0, \"fault_labels_excluded\": 1}}, \"release_acceptance\": false}\n"
+    },
+    {
+      "command": "python -m evaluation.compare --baseline artifacts/evaluation/arithmetic-final/baseline.json --candidate artifacts/evaluation/arithmetic-final/candidate.json --output artifacts/evaluation/arithmetic-final/comparison.json",
+      "exit_code": 0,
+      "output": "{\"status\": \"complete\", \"target_verdict\": \"not_assessed\"}\n"
+    }
+  ],
+  "fixture_report_hashes": {
+    "baseline.json": "d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6",
+    "candidate.json": "7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba",
+    "comparison.json": "2c576b45561842b2237a78ba35e842ec5bc19c87890500df2c9f6bff8e7869c9"
+  },
+  "peer_review": null,
+  "release_acceptance": false,
+  "real_model_validation": "blocked: paired B outputs, C full-cohort export and DEC01/DEC04 review needed",
+  "not_run": [
+    "full training",
+    "final test",
+    "live Gemini",
+    "human evaluation",
+    "new raw dataset/ZIP audit"
+  ]
+}
