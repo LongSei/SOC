@@ -3,7 +3,9 @@ import argparse
 import json
 from pathlib import Path
 import re
-from typing import Protocol
+import threading
+import time
+from typing import Callable, Protocol
 
 from pydantic import ValidationError
 
@@ -15,6 +17,7 @@ from llm.prompt import GeneratedBrief, PROMPT_VERSION, build_payload
 from llm.runtime_config import runtime_retriever
 from llm.retrieval import Retriever
 from llm.quality import checklist_candidates, validate_quality
+from llm.telemetry import BudgetTracker, TelemetryRecord, estimate_cost_usd
 
 
 class Generator(Protocol):
@@ -36,14 +39,36 @@ def summary_context(job: BriefJob) -> str:
 
 
 class BriefWorker:
-    def __init__(self, retriever: Retriever, generator: Generator):
+    def __init__(
+        self,
+        retriever: Retriever,
+        generator: Generator,
+        *,
+        budget_tracker: BudgetTracker | None = None,
+        telemetry_sink: Callable[[TelemetryRecord], None] | None = None,
+    ):
         self.retriever = retriever
         self.generator = generator
+        self.budget_tracker = budget_tracker
+        self.telemetry_sink = telemetry_sink
+        self._telemetry_lock = threading.Lock()
+        self._last_telemetry: TelemetryRecord | None = None
+
+    @property
+    def last_telemetry(self) -> TelemetryRecord | None:
+        with self._telemetry_lock:
+            return self._last_telemetry
 
     def process(self, job: BriefJob) -> BriefResultInput:
+        total_start = time.perf_counter()
+        deadline_seconds = self.generator.settings.total_deadline_seconds if isinstance(self.generator, GeminiGenerator) else None
         # Đầu vào không hợp lệ bị reject trước LLM, không biến thành job thành công.
         job = validate_job(job.model_dump())
+
+        t0 = time.perf_counter()
         passages = self.retriever.for_job(job)
+        retrieval_ms = (time.perf_counter() - t0) * 1000.0
+
         common = dict(
             job_id=job.job_id, run_id=job.run_id, event_id=job.event_id,
             alert_id=job.alert_id, schema_version="1.0.0",
@@ -51,45 +76,136 @@ class BriefWorker:
             corpus_version=self.retriever.corpus_version,
             index_version=self.retriever.index_version,
         )
+
+        api_ms = 0.0
+        validation_ms = 0.0
+        t_val: float | None = None
+        attempts = 0
+        provider_status = "NOT_CALLED"
+        prompt_tokens = 0
+        completion_tokens = 0
+        total_tokens = 0
         code = None
-        if not passages:
-            code = "ERR_RETRIEVAL_NO_EVIDENCE"
-        else:
-            try:
-                if not checklist_candidates(passages):
-                    raise GenerationError("ERR_RETRIEVAL_NO_GUIDANCE")
-                payload = build_payload(job, passages)
-                if len(payload.encode("utf-8")) > 60_000:
-                    raise GenerationError("ERR_LLM_INPUT_SIZE")
-                brief = GeneratedBrief.model_validate_json(self.generator.generate(payload))
-                sources = set(brief.source_references)
-                allowed = {p.source_id for p in passages}
-                if not sources <= allowed:
-                    raise GenerationError("ERR_LLM_CITATION")
-                all_text = "\n".join([brief.summary, *brief.checklist, brief.uncertainty])
-                citations = set(re.findall(r"\[([^\[\]\n]+)\]", all_text))
-                if citations != sources or any(not item.strip() or not any(
-                    f"[{source}]" in item for source in sources
-                ) for item in brief.checklist):
-                    raise GenerationError("ERR_LLM_CITATION")
-                if not brief.summary.strip() or not brief.uncertainty.strip():
-                    raise GenerationError("ERR_LLM_OUTPUT_SCHEMA")
-                validate_quality(job, brief, passages)
-                # Kết luận phân loại lấy từ hệ thống; lời tóm tắt không lặp raw metadata.
-                details = brief.model_dump()
-                details["summary"] = summary_context(job) + " " + brief.summary.strip()
-                details["uncertainty"] = self.retriever.disclaimer + brief.uncertainty
-                return BriefResultInput(**common, status="success", **details)
-            except ValidationError:
-                code = "ERR_LLM_OUTPUT_SCHEMA"
-            except GenerationError as exc:
-                code = exc.code
-        return BriefResultInput(
-            **common, status="failure", error_code=code,
-            summary="Chưa tạo được Incident Brief hợp lệ.", checklist=[],
-            uncertainty="Không có kết luận điều tra từ lần xử lý này; cần kiểm tra lỗi hoặc bổ sung bằng chứng.",
-            source_references=[],
-        )
+        result: BriefResultInput | None = None
+
+        try:
+            if not passages:
+                code = "ERR_RETRIEVAL_NO_EVIDENCE"
+                provider_status = "SKIPPED_NO_EVIDENCE"
+            else:
+                try:
+                    if not checklist_candidates(passages):
+                        provider_status = "SKIPPED_NO_GUIDANCE"
+                        raise GenerationError("ERR_RETRIEVAL_NO_GUIDANCE")
+                    if deadline_seconds is not None and time.perf_counter() - total_start >= deadline_seconds:
+                        raise GenerationError("ERR_LLM_DEADLINE_EXCEEDED")
+                    payload = build_payload(job, passages)
+                    if len(payload.encode("utf-8")) > 60_000:
+                        provider_status = "SKIPPED_INPUT_SIZE"
+                        raise GenerationError("ERR_LLM_INPUT_SIZE")
+                    if not isinstance(self.generator, GeminiGenerator) and self.budget_tracker is not None and not self.budget_tracker.reserve_call():
+                        provider_status = "SKIPPED_BUDGET_EXCEEDED"
+                        raise GenerationError("ERR_LLM_BUDGET_EXCEEDED")
+
+                    t_api = time.perf_counter()
+                    try:
+                        if isinstance(self.generator, GeminiGenerator):
+                            raw_output = self.generator.generate(payload, budget_tracker=self.budget_tracker, remaining_seconds=deadline_seconds - (time.perf_counter() - total_start))
+                        else:
+                            attempts = 1
+                            raw_output = self.generator.generate(payload)
+                        attempts = 1
+                        provider_status = "SUCCESS"
+                    finally:
+                        api_ms = (time.perf_counter() - t_api) * 1000.0
+                        get_metrics = getattr(self.generator, "get_last_call_metrics", None)
+                        if callable(get_metrics):
+                            call_metrics = get_metrics()
+                            if isinstance(call_metrics, dict):
+                                attempts = int(call_metrics.get("attempts", attempts))
+                                provider_status = str(call_metrics.get("provider_status", provider_status))
+                                prompt_tokens = int(call_metrics.get("prompt_tokens", 0))
+                                completion_tokens = int(call_metrics.get("completion_tokens", 0))
+                                total_tokens = int(call_metrics.get("total_tokens", 0))
+
+                    t_val = time.perf_counter()
+                    brief = GeneratedBrief.model_validate_json(raw_output)
+                    sources = set(brief.source_references)
+                    allowed = {p.source_id for p in passages}
+                    if not sources <= allowed:
+                        raise GenerationError("ERR_LLM_CITATION")
+                    all_text = "\n".join([brief.summary, *brief.checklist, brief.uncertainty])
+                    citations = set(re.findall(r"\[([^\[\]\n]+)\]", all_text))
+                    if citations != sources or any(not item.strip() or not any(
+                        f"[{source}]" in item for source in sources
+                    ) for item in brief.checklist):
+                        raise GenerationError("ERR_LLM_CITATION")
+                    if not brief.summary.strip() or not brief.uncertainty.strip():
+                        raise GenerationError("ERR_LLM_OUTPUT_SCHEMA")
+                    validate_quality(job, brief, passages)
+                    if deadline_seconds is not None and time.perf_counter() - total_start >= deadline_seconds:
+                        raise GenerationError("ERR_LLM_DEADLINE_EXCEEDED")
+                    validation_ms = (time.perf_counter() - t_val) * 1000.0
+
+                    # Kết luận phân loại lấy từ hệ thống; lời tóm tắt không lặp raw metadata.
+                    details = brief.model_dump()
+                    details["summary"] = summary_context(job) + " " + brief.summary.strip()
+                    details["uncertainty"] = self.retriever.disclaimer + brief.uncertainty
+                    result = BriefResultInput(**common, status="success", **details)
+                    return result
+                except ValidationError:
+                    validation_ms = (time.perf_counter() - t_val) * 1000.0 if t_val is not None else 0.0
+                    code = "ERR_LLM_OUTPUT_SCHEMA"
+                except GenerationError as exc:
+                    if t_val is not None:
+                        validation_ms = (time.perf_counter() - t_val) * 1000.0
+                    code = exc.code
+
+            result = BriefResultInput(
+                **common, status="failure", error_code=code,
+                summary="Chưa tạo được Incident Brief hợp lệ.", checklist=[],
+                uncertainty="Không có kết luận điều tra từ lần xử lý này; cần kiểm tra lỗi hoặc bổ sung bằng chứng.",
+                source_references=[],
+            )
+            return result
+        finally:
+            total_ms = (time.perf_counter() - total_start) * 1000.0
+            cost_usd = estimate_cost_usd(self.generator.model_version, prompt_tokens, completion_tokens)
+            if self.budget_tracker is not None and (total_tokens > 0 or cost_usd > 0):
+                self.budget_tracker.record_usage(total_tokens, cost_usd)
+            final_status = result.status if result is not None else "failure"
+            final_err = result.error_code if result is not None else (code or "ERR_UNKNOWN")
+            record = TelemetryRecord(
+                job_id=job.job_id,
+                run_id=job.run_id,
+                event_id=job.event_id,
+                alert_id=job.alert_id,
+                status=final_status,
+                error_code=final_err,
+                model_version=self.generator.model_version,
+                prompt_version=PROMPT_VERSION,
+                corpus_version=self.retriever.corpus_version,
+                index_version=self.retriever.index_version,
+                retrieval_ms=round(retrieval_ms, 3),
+                api_ms=round(api_ms, 3),
+                validation_ms=round(validation_ms, 3),
+                total_ms=round(total_ms, 3),
+                attempts=attempts,
+                provider_status=provider_status,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                total_tokens=total_tokens,
+                estimated_cost_usd=cost_usd,
+                timestamp_epoch=round(time.time(), 3),
+            )
+            with self._telemetry_lock:
+                self._last_telemetry = record
+            if self.telemetry_sink is not None:
+                try:
+                    self.telemetry_sink(record)
+                except Exception:
+                    # Monitoring failure must not discard the validated result.
+                    pass
 
 
 def main():
