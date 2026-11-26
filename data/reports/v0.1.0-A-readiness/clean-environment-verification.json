@@ -1,0 +1,73 @@
+{
+  "task_id": "v0.1.0-A",
+  "checked_at_utc": "2026-11-01T08:46:56.737846+00:00",
+  "base_source_commit": "fbdb45e6ce472e5aed991f7395d62f9e296f5ff7",
+  "status": "pass",
+  "clean_environment": true,
+  "system_site_packages": false,
+  "python": "3.13.9",
+  "platform": "macOS-15.7.7-arm64-arm-64bit-Mach-O",
+  "requirements": [
+    "data/requirements-prepare-split.txt",
+    "data/requirements-handoff-test.txt"
+  ],
+  "environment": {
+    "pandas": "2.3.0",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.9.0",
+    "pyarrow": "25.0.0",
+    "pytest": "9.1.1",
+    "jsonschema": "4.26.0",
+    "fastapi": "0.162.0",
+    "httpx": "0.28.1",
+    "PyYAML": "6.0.3"
+  },
+  "loader_splits": [
+    {
+      "split": "train",
+      "rows": 1647531,
+      "features": 43,
+      "ids_unique": true,
+      "target_loaded": true
+    },
+    {
+      "split": "validation",
+      "rows": 205941,
+      "features": 43,
+      "ids_unique": true,
+      "target_loaded": true
+    },
+    {
+      "split": "test",
+      "rows": 205942,
+      "features": 43,
+      "ids_unique": true,
+      "target_loaded": false
+    }
+  ],
+  "test_targets_blocked": true,
+  "offline_boundary_cases": 18,
+  "clean_lock_sha256": "6b3f7dda3d1c574b1f22d759931b98e46d3bfdd2d9d6cb379dba959a08b9cf41",
+  "release_acceptance": false,
+  "independent_review": "pending",
+  "limits": [
+    "No training, final-test tuning, raw data re-audit or producer/consumer approval.",
+    "Archived gói B is unchanged; actual CSV artifacts match the previously verified archive."
+  ],
+  "checks": {
+    "pip_check": "No broken requirements found.",
+    "a_tests": {
+      "passed": 50,
+      "subtests_passed": 9
+    },
+    "metadata_tests_passed": 26,
+    "metadata_validator": "valid"
+  },
+  "source_sha256": {
+    "data/load_dataset.py": "84f00e9e4d722cc68f581686160392413ead37d7e681302312f5b3e2e439d2dd",
+    "data/verify_handoff.py": "604763a1a923c8a630cbcee38a28da68d6290fd01e1eaa8905d51339d8e83c3a",
+    "simulator/boundaries.py": "916d793d986f4c9f25de008b7d1d031205a2bc796ec963b60a65a7b881de6887",
+    "data/requirements-prepare-split.txt": "96ab0c13f6b2b8b91516d634859313389b8984b3010be259587b0770f25dda07",
+    "data/requirements-handoff-test.txt": "044fc28a754e96cd18cca6e54ad3c1b380cc75c78132df492ef15f4a73479e62"
+  }
+}

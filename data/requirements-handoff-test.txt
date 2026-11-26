@@ -1,0 +1,6 @@
+# Direct tooling versions verified for A handoff/boundary checks; not a product lock.
+pytest==9.1.1
+jsonschema==4.26.0
+fastapi==0.162.0
+httpx==0.28.1
+PyYAML==6.0.3
