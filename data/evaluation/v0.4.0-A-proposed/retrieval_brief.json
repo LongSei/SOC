@@ -1,0 +1,63 @@
+{
+  "protocol_version": "soc-cohort-plan-dev-v1",
+  "task_id": "v0.4.0-A",
+  "group": "retrieval_brief",
+  "status": "proposed",
+  "scope": "development_only",
+  "release_acceptance": false,
+  "seed": 42,
+  "sources": [
+    {
+      "path": "data/fixtures/unsw-v2-development/runtime/replay.jsonl",
+      "sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67"
+    }
+  ],
+  "selection_rule": "sha256_seed_event_id_first_5",
+  "expected_N": 5,
+  "denominator_unit": "logical_events",
+  "cases": [
+    {
+      "case_id": "evt-0012",
+      "source_event_id": "evt-0012",
+      "expected_behavior": "Readable alert survives missing-source/brief failure; citations match pinned snapshot."
+    },
+    {
+      "case_id": "evt-0034",
+      "source_event_id": "evt-0034",
+      "expected_behavior": "Readable alert survives missing-source/brief failure; citations match pinned snapshot."
+    },
+    {
+      "case_id": "evt-0049",
+      "source_event_id": "evt-0049",
+      "expected_behavior": "Readable alert survives missing-source/brief failure; citations match pinned snapshot."
+    },
+    {
+      "case_id": "evt-0027",
+      "source_event_id": "evt-0027",
+      "expected_behavior": "Readable alert survives missing-source/brief failure; citations match pinned snapshot."
+    },
+    {
+      "case_id": "evt-0006",
+      "source_event_id": "evt-0006",
+      "expected_behavior": "Readable alert survives missing-source/brief failure; citations match pinned snapshot."
+    }
+  ],
+  "detection_metrics_eligible": false,
+  "decision_dependencies": [
+    "DEC03",
+    "DEC06"
+  ],
+  "settings": {
+    "corpus_sha256": null,
+    "query_gold_sha256": null,
+    "rubric_sha256": null,
+    "worker_version": null,
+    "cutoff_ms": null,
+    "deadline_ms": null
+  },
+  "independent_review": null,
+  "limitations": [
+    "Input fixture has development exposure; cannot silently reuse as blind final cohort.",
+    "Each group keeps its own denominator; no pooling across event/case/participant units."
+  ]
+}

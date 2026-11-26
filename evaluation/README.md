@@ -124,3 +124,36 @@ baseline/candidate outputs trên cùng validation; C cần export đầy đủ l
 và priority policy. A+B còn phải chốt N/K/targets cho benchmark. Chưa rerun raw ZIP
 data audit, full train, final test hoặc provider trong công việc này. #16/PR #12 còn
 độc lập chờ bàn giao/review. Task v0.2.0-A giữ in_progress tới khi merge và đủ gate.
+
+## Nhận paired validation exports từ B (#27 → #26)
+
+```sh
+python -m evaluation.paired_validation \
+  --run-root /path/to/20261123T051412018264Z \
+  --dataset-root /path/to/unsw-dataset-v2 \
+  --output artifacts/evaluation/paired-validation-new.json
+```
+
+Adapter dùng standard library và `binary_metrics` của A. Cần `experiment.json`,
+các `reports/{baseline,candidate}/seed-*.json` và score CSV được report pin; dataset
+chỉ cần `split_manifest.json`, `validation_ids.csv`, `validation_ground_truth.csv`.
+Không mở train/test CSV, không unpickle model hoặc gọi server/provider. CSV ground
+truth chỉ thuộc evaluator; không chuyển sang runtime/LLM.
+
+Membership/N lấy từ IDs validation, kiểm GT cùng tập IDs; join theo `record_id`,
+không theo thứ tự CSV. Experiment/report/split phải pin cùng inputs; report và CSV
+phải khớp SHA256. Giữ mọi seed, reject duplicate IDs/seed, hash sai, score NaN/ngoài
+[0,1], đường dẫn thoát khỏi run root. Missing/orphan giữ N và ghi IDs/count; không
+báo paired delta khi coverage một bên thiếu. Không ghi đè report có sẵn.
+
+B hiện xuất score, không xuất serving binary prediction hoặc priority C. Adapter
+chỉ tái tính **diagnostic** `score >= reference_metrics.threshold` do report B khai
+báo; yêu cầu cùng threshold trên mọi pair/seed, không chọn ngưỡng từ kết quả.
+AP/PR-AUC dùng cùng code A. Không gọi đây là batch–serving parity hoặc policy thật.
+Ranking bị chặn (`K=null`) đến khi DEC04 và full-cohort C priority export có thật;
+không gán một priority giả cho toàn dataset để làm report complete.
+
+Exit 0 nghĩa audit ML đủ membership, status `ml_complete_ranking_blocked`; exit 2
+nghĩa coverage thiếu. Provenance/schema sai raise lỗi và không ghi report. Cả hai
+không là quality/release verdict. Các hashes chứng minh integrity của gói nhận,
+không thay independent review nguồn huấn luyện hoặc protocol dữ liệu.

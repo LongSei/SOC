@@ -1,0 +1,297 @@
+{
+  "protocol_version": "soc-cohort-plan-dev-v1",
+  "task_id": "v0.4.0-A",
+  "group": "fault",
+  "status": "proposed",
+  "scope": "development_only",
+  "release_acceptance": false,
+  "seed": 42,
+  "sources": [
+    {
+      "path": "data/fixtures/v0.1.0-a-boundaries/cases.json",
+      "sha256": "210a418103e5607e81165a591491e81cef8bb708d272c66bcff3ca91bd390dcb"
+    }
+  ],
+  "selection_rule": "all_input_cases",
+  "expected_N": 18,
+  "denominator_unit": "fault_scenarios",
+  "cases": [
+    {
+      "case_id": "valid",
+      "source_case_id": "valid",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            201
+          ]
+        ],
+        "inference_allowed": true,
+        "expected_stored_events": 1,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "identical-retry",
+      "source_case_id": "identical-retry",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            201
+          ],
+          [
+            200,
+            201
+          ]
+        ],
+        "inference_allowed": true,
+        "expected_stored_events": 1,
+        "same_alert_on_retry": true
+      }
+    },
+    {
+      "case_id": "changed-features",
+      "source_case_id": "changed-features",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            201
+          ],
+          [
+            409
+          ]
+        ],
+        "inference_allowed": true,
+        "expected_stored_events": 1,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "changed-timestamp",
+      "source_case_id": "changed-timestamp",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            201
+          ],
+          [
+            409
+          ]
+        ],
+        "inference_allowed": true,
+        "expected_stored_events": 1,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "top-label",
+      "source_case_id": "top-label",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "top-attack_cat",
+      "source_case_id": "top-attack_cat",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "top-ground_truth",
+      "source_case_id": "top-ground_truth",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "top-target",
+      "source_case_id": "top-target",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "nested-label-dict",
+      "source_case_id": "nested-label-dict",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "nested-label-list",
+      "source_case_id": "nested-label-list",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "empty-features",
+      "source_case_id": "empty-features",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "missing-feature",
+      "source_case_id": "missing-feature",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "wrong-numeric-type",
+      "source_case_id": "wrong-numeric-type",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "boolean-numeric",
+      "source_case_id": "boolean-numeric",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "unsupported-version",
+      "source_case_id": "unsupported-version",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "invalid-timestamp",
+      "source_case_id": "invalid-timestamp",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "out-of-range-port",
+      "source_case_id": "out-of-range-port",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    },
+    {
+      "case_id": "extra-root-label",
+      "source_case_id": "extra-root-label",
+      "expected_behavior": {
+        "expected_http_statuses": [
+          [
+            422
+          ]
+        ],
+        "inference_allowed": false,
+        "expected_stored_events": 0,
+        "same_alert_on_retry": false
+      }
+    }
+  ],
+  "detection_metrics_eligible": false,
+  "decision_dependencies": [
+    "DEC02",
+    "DEC05"
+  ],
+  "settings": {
+    "backend_commit": null,
+    "cutoff_ms": null,
+    "deadline_ms": null
+  },
+  "independent_review": null,
+  "limitations": [
+    "Input fixture has development exposure; cannot silently reuse as blind final cohort.",
+    "Each group keeps its own denominator; no pooling across event/case/participant units."
+  ]
+}
