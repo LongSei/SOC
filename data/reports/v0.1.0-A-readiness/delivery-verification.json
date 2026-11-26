@@ -1,0 +1,112 @@
+{
+  "task_id": "v0.1.0-A",
+  "status": "pass",
+  "bundles": [
+    {
+      "role": "consumer",
+      "artifact": "SOC-UNSW-v2-for-B.zip",
+      "status": "pass",
+      "sha256": "affc2dcf9acee26e76cae1f943166647b2deb098cb23e263787db5e0ec1db77f",
+      "size_bytes": 224840469,
+      "manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+      "csv_checks": {
+        "test_features.csv": {
+          "sha256": "957261e5914dec02f78ac19d6401ed72200778e3b1848b389f39373434a3856f",
+          "rows": 205942,
+          "columns": 43,
+          "id_order_verified": false
+        },
+        "test_ids.csv": {
+          "sha256": "832e28df45cc3588db3d1e11c1155f4fd7ec69da3ff8fe96c7b22388e8292e25",
+          "rows": 205942,
+          "columns": 3,
+          "id_order_verified": true
+        },
+        "test_metadata.csv": {
+          "sha256": "4baf17821cec13996893933b0f35c68acade47109a1e65831327733bb3bcdec2",
+          "rows": 205942,
+          "columns": 8,
+          "id_order_verified": true
+        },
+        "train_features.csv": {
+          "sha256": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+          "rows": 1647531,
+          "columns": 43,
+          "id_order_verified": false
+        },
+        "train_ground_truth.csv": {
+          "sha256": "6af6e1bd7c860c82ae5abe9b954f4343774856633b3befe9f22fe195fefdbba1",
+          "rows": 1647531,
+          "columns": 3,
+          "id_order_verified": true
+        },
+        "train_ids.csv": {
+          "sha256": "6e0c3fb17d240e136ad9d66343cff522b0a9e37a88dd57d6ac43f092b8f8c616",
+          "rows": 1647531,
+          "columns": 3,
+          "id_order_verified": true
+        },
+        "train_metadata.csv": {
+          "sha256": "e5df29d64467f1de36814fce62bbcdbec92cda13b5ad992bb619fb07bfefeea5",
+          "rows": 1647531,
+          "columns": 8,
+          "id_order_verified": true
+        },
+        "validation_features.csv": {
+          "sha256": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+          "rows": 205941,
+          "columns": 43,
+          "id_order_verified": false
+        },
+        "validation_ground_truth.csv": {
+          "sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+          "rows": 205941,
+          "columns": 3,
+          "id_order_verified": true
+        },
+        "validation_ids.csv": {
+          "sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+          "rows": 205941,
+          "columns": 3,
+          "id_order_verified": true
+        },
+        "validation_metadata.csv": {
+          "sha256": "8d1fe7f27543af660924a38fa5429e1fbefda70473111bd93618f19683b95f89",
+          "rows": 205941,
+          "columns": 8,
+          "id_order_verified": true
+        }
+      },
+      "test_targets_in_consumer": false,
+      "consumer_helpers_match_source": true,
+      "limits": [
+        "No extraction/training/raw source re-audit/group-overlap recomputation.",
+        "This checks delivery integrity, headers/counts and ID order, not model quality."
+      ]
+    },
+    {
+      "role": "evaluator",
+      "artifact": "SOC-UNSW-v2-evaluator-A.zip",
+      "status": "pass",
+      "sha256": "1d269410fb4ac93d98f55563876d253654dac192688d2c81d3df6d077ed2aa08",
+      "size_bytes": 958181,
+      "manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+      "csv_checks": {
+        "test_ground_truth.csv": {
+          "sha256": "e34b9119e376c2343ce7ae2d8cfcef5d8e798d952ec296427e1e769d4c81e5f3",
+          "rows": 205942,
+          "columns": 3,
+          "id_order_verified": true
+        }
+      },
+      "test_targets_in_consumer": "evaluator-only",
+      "consumer_helpers_match_source": false,
+      "limits": [
+        "No extraction/training/raw source re-audit/group-overlap recomputation.",
+        "This checks delivery integrity, headers/counts and ID order, not model quality."
+      ]
+    }
+  ],
+  "independent_review": "pending",
+  "release_acceptance": false
+}

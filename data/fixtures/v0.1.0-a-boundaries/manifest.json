@@ -1,0 +1,13 @@
+{
+  "fixture_format_version": 1,
+  "task_id": "v0.1.0-A",
+  "cases_file": "cases.json",
+  "cases_sha256": "210a418103e5607e81165a591491e81cef8bb708d272c66bcff3ca91bd390dcb",
+  "case_count": 18,
+  "source_replay": "data/fixtures/unsw-v2-development/runtime/replay.jsonl",
+  "source_replay_sha256": "d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67",
+  "development_schema": "data/fixtures/unsw-v2-development/runtime/event.schema.json",
+  "development_schema_sha256": "322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409",
+  "shared_contract_changed": false,
+  "ground_truth": "No real labels. Negative fixtures contain clearly synthetic forbidden keys/values only."
+}
