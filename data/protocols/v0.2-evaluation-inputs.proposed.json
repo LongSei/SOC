@@ -1,0 +1,60 @@
+{
+  "task_id": "v0.2.0-A",
+  "issue": 26,
+  "status": "proposed_for_B_C_review",
+  "peer_approval": null,
+  "required_protocol_keys": [
+    "dataset_files_and_checksums",
+    "split_protocol",
+    "feature_allowlist_and_units"
+  ],
+  "pins": {
+    "dataset_files_and_checksums": {
+      "path": "data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv",
+      "sha256": "468335ec536d284c3fc150152f6a3524199faddff19d15082daa782fe8be0241"
+    },
+    "split_protocol": {
+      "path": "data/protocols/unsw-nb15-prepare-split.v2.yaml",
+      "sha256": "f764f1beeb8bbeee5ec9bb040bc7e3ff412c4d11651b02d8ccfd805527ad382e"
+    },
+    "split_manifest": {
+      "path": "data/reports/unsw-nb15-dataset-v2/split_manifest.json",
+      "sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3"
+    },
+    "feature_inventory": {
+      "path": "data/reports/unsw-nb15-audit-v1/feature_inventory.csv",
+      "sha256": "033867f3e262a56c68aa4f146d3bc3fcf6fbef56e442f4def0ccab0065db6467"
+    },
+    "development_feature_schema": {
+      "path": "data/fixtures/unsw-v2-development/runtime/event.schema.json",
+      "sha256": "322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409"
+    }
+  },
+  "feature_allowlist_and_units": {
+    "feature_count": 43,
+    "allowlist_source": "split_manifest.feature_columns",
+    "excluded": [
+      "srcip",
+      "dstip",
+      "stime",
+      "ltime",
+      "label",
+      "attack_cat"
+    ],
+    "unit_rule": "Use explicit source descriptions only. Do not infer physical units from field names; unresolved units need B confirmation.",
+    "port_rule": "Follow pinned v2 encoding, including -1 sentinel; no TCP/UDP interpretation for ICMP/ESP."
+  },
+  "decisions": {
+    "DEC01": "Existing A v2 input artifacts pinned for review; no new claim of B approval or shared freeze.",
+    "DEC04": "N is all predeclared detection records; K explicit and 1..N; priority order explicit from C; proposed, targets unresolved."
+  },
+  "blockers": [
+    "B: confirm train/validation feature/unit protocol and supply separate baseline/candidate outputs with artifact versions.",
+    "C: export full logical cohort outputs and priority policy; alerts-only exports leave missing predictions visible.",
+    "A+B: agree benchmark N/K/targets before final evaluation; do not use the arithmetic fixture as validation evidence."
+  ],
+  "limitations": [
+    "No raw dataset re-audit or full training in this task. Existing verification reports remain historical evidence.",
+    "No frozen spec, final test targets or release records changed."
+  ]
+}

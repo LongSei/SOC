@@ -1,0 +1,1387 @@
+{
+  "fixture_format_version": 1,
+  "task_id": "v0.1.0-A",
+  "scope": "A development Event schema; negative fixtures are isolated from replay and must not be used for detection metrics",
+  "not_benchmark": true,
+  "cases": [
+    {
+      "case_id": "valid",
+      "kind": "valid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-valid",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          201
+        ]
+      ],
+      "producer_should_accept": [
+        true
+      ],
+      "inference_allowed": true,
+      "expected_stored_events": 1,
+      "same_alert_on_retry": false,
+      "rationale": "Unmodified tracked A development Event, no labels."
+    },
+    {
+      "case_id": "identical-retry",
+      "kind": "retry",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-identical-retry",
+          "schema_version": "1.0.0"
+        },
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-identical-retry",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          201
+        ],
+        [
+          200,
+          201
+        ]
+      ],
+      "producer_should_accept": [
+        true,
+        true
+      ],
+      "inference_allowed": true,
+      "expected_stored_events": 1,
+      "same_alert_on_retry": true,
+      "rationale": "Identical full Event: keep alert/job and count."
+    },
+    {
+      "case_id": "changed-features",
+      "kind": "conflict",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-changed-features",
+          "schema_version": "1.0.0"
+        },
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 1.6034350000000002,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-changed-features",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          201
+        ],
+        [
+          409
+        ]
+      ],
+      "producer_should_accept": [
+        true,
+        true
+      ],
+      "inference_allowed": true,
+      "expected_stored_events": 1,
+      "same_alert_on_retry": false,
+      "rationale": "Same IDs, changed features must conflict."
+    },
+    {
+      "case_id": "changed-timestamp",
+      "kind": "conflict",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-changed-timestamp",
+          "schema_version": "1.0.0"
+        },
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-11-01T00:00:00Z",
+          "run_id": "a-v010-changed-timestamp",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          201
+        ],
+        [
+          409
+        ]
+      ],
+      "producer_should_accept": [
+        true,
+        true
+      ],
+      "inference_allowed": true,
+      "expected_stored_events": 1,
+      "same_alert_on_retry": false,
+      "rationale": "Same IDs, changed timestamp is not an identical payload."
+    },
+    {
+      "case_id": "top-label",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0,
+            "label": "synthetic-forbidden-value"
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-top-label",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Explicit negative fixture; value is synthetic, not dataset ground truth."
+    },
+    {
+      "case_id": "top-attack_cat",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0,
+            "attack_cat": "synthetic-forbidden-value"
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-top-attack_cat",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Explicit negative fixture; value is synthetic, not dataset ground truth."
+    },
+    {
+      "case_id": "top-ground_truth",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0,
+            "ground_truth": "synthetic-forbidden-value"
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-top-ground_truth",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Explicit negative fixture; value is synthetic, not dataset ground truth."
+    },
+    {
+      "case_id": "top-target",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0,
+            "target": "synthetic-forbidden-value"
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-top-target",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Explicit negative fixture; value is synthetic, not dataset ground truth."
+    },
+    {
+      "case_id": "nested-label-dict",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0,
+            "context": {
+              "label": "synthetic-forbidden-value",
+              "attack_cat": "synthetic-forbidden-value"
+            }
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-nested-label-dict",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Labels in nested object must never reach prediction/worker."
+    },
+    {
+      "case_id": "nested-label-list",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0,
+            "context": [
+              {
+                "nested": {
+                  "target": "synthetic-forbidden-value"
+                }
+              }
+            ]
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-nested-label-list",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Recursive no-label must include arrays."
+    },
+    {
+      "case_id": "empty-features",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {},
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-empty-features",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Not a valid A development fixture; do not infer a score."
+    },
+    {
+      "case_id": "missing-feature",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-missing-feature",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Required feature missing under the referenced A development schema."
+    },
+    {
+      "case_id": "wrong-numeric-type",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": "not-a-number",
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-wrong-numeric-type",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Reject invalid type before inference, not 500."
+    },
+    {
+      "case_id": "boolean-numeric",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": true,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-boolean-numeric",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Boolean is not numeric evidence."
+    },
+    {
+      "case_id": "unsupported-version",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-unsupported-version",
+          "schema_version": "99.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Reject unsupported Event schema version."
+    },
+    {
+      "case_id": "invalid-timestamp",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "not-a-date",
+          "run_id": "a-v010-invalid-timestamp",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Timestamp requires a parseable timezone-aware value."
+    },
+    {
+      "case_id": "out-of-range-port",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 65536,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-out-of-range-port",
+          "schema_version": "1.0.0"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "Port encoding is -1 sentinel or 0..65535 under A development schema."
+    },
+    {
+      "case_id": "extra-root-label",
+      "kind": "invalid",
+      "events": [
+        {
+          "event_id": "evt-0013",
+          "features": {
+            "ackdat": 0.069908,
+            "ct_dst_ltm": 2,
+            "ct_dst_sport_ltm": 2,
+            "ct_dst_src_ltm": 3,
+            "ct_flw_http_mthd": null,
+            "ct_ftp_cmd": null,
+            "ct_src_dport_ltm": 2,
+            "ct_src_ltm": 13,
+            "ct_srv_dst": 3,
+            "ct_srv_src": 9,
+            "ct_state_ttl": 1,
+            "dbytes": 268,
+            "dintpkt": 13874.736,
+            "djit": 30788.134,
+            "dload": 2969.665527,
+            "dloss": 0,
+            "dmeansz": 45,
+            "dpkts": 6,
+            "dsport": 179,
+            "dtcpb": 1832017796,
+            "dttl": 252,
+            "dur": 0.603435,
+            "dwin": 255,
+            "is_ftp_login": null,
+            "is_sm_ips_ports": 0,
+            "proto": "tcp",
+            "res_bdy_len": 0,
+            "sbytes": 534,
+            "service": "-",
+            "sintpkt": 8329.1111,
+            "sjit": 826841.7284,
+            "sload": 6376.826172,
+            "sloss": 1,
+            "smeansz": 53,
+            "spkts": 10,
+            "sport": 30378,
+            "state": "FIN",
+            "stcpb": 1006784406,
+            "sttl": 254,
+            "swin": 255,
+            "synack": 0.059335,
+            "tcprtt": 0.129243,
+            "trans_depth": 0
+          },
+          "replay_timestamp": "2026-10-26T00:00:12Z",
+          "run_id": "a-v010-extra-root-label",
+          "schema_version": "1.0.0",
+          "label": "synthetic-forbidden-value"
+        }
+      ],
+      "expected_http_statuses": [
+        [
+          422
+        ]
+      ],
+      "producer_should_accept": [
+        false
+      ],
+      "inference_allowed": false,
+      "expected_stored_events": 0,
+      "same_alert_on_retry": false,
+      "rationale": "No extra root fields; reject instead of silently dropping a label."
+    }
+  ]
+}
