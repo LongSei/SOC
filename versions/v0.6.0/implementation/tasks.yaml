@@ -127,9 +127,11 @@ tasks:
     acceptance_ids:
       - "v0.6.0-D"
       - "v0.6.0-LLM"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "HungND-flocus"
     target: "Cuối tuần 9; contract fixture cần trước phần integration."
+    handoff_paths:
+      - "handoffs/v0.6.0/v0.6.0-D-cost-fallback.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"

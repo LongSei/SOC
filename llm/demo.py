@@ -9,6 +9,7 @@ import argparse
 from dataclasses import dataclass
 from pathlib import Path
 import threading
+import time
 
 import httpx
 from fastapi import HTTPException
@@ -49,7 +50,7 @@ class DeferredDispatcher(BriefDispatcher):
     def execute_mock_worker(self, job):
         # C đã save_brief_job trước khi tới đây. Không sinh hoặc lưu brief giả.
         with self.lock:
-            self.jobs[job.job_id] = {"job": job, "state": "pending"}
+            self.jobs[job.job_id] = {"job": job, "state": "pending", "queued_at": time.perf_counter()}
         return Deferred(job.job_id)
 
 
@@ -62,6 +63,7 @@ def create_demo_app(worker: BriefWorker | None = None, *, env_file=ROOT / "llm" 
     jobs: dict = {}
     lock = threading.Lock()
     app.state.demo_jobs = jobs
+    app.state.demo_delivery_metrics = {}
 
     def demo_ingest_service():
         service = IngestService(DemoRepository())
@@ -86,9 +88,11 @@ def create_demo_app(worker: BriefWorker | None = None, *, env_file=ROOT / "llm" 
                 raise HTTPException(409, "Job đã/đang xử lý; không gọi model lại.")
             entry["state"] = "processing"
             job: BriefJob = entry["job"].model_copy(deep=True)
+            queue_wait_ms = (time.perf_counter() - entry["queued_at"]) * 1000
         try:
             result = await run_in_threadpool(active_worker.process, job)
             # Thông qua API handler thật; cùng app/database server, không ghi SQL từ D.
+            callback_start = time.perf_counter()
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=app), base_url="http://demo.local"
             ) as client:
@@ -97,6 +101,7 @@ def create_demo_app(worker: BriefWorker | None = None, *, env_file=ROOT / "llm" 
                     raise RuntimeError("Callback chưa nhận kết quả.")
             with lock:
                 entry["state"] = "delivered"
+                app.state.demo_delivery_metrics[job_id] = {"queue_wait_ms": queue_wait_ms, "callback_ms": (time.perf_counter() - callback_start) * 1000, "callback_status": response.status_code}
             return {"job_id": job_id, "alert_id": job.alert_id,
                     "status": result.status, "error_code": result.error_code,
                     "callback_status": response.status_code}

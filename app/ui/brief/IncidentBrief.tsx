@@ -1,5 +1,5 @@
 import React from "react";
-import { BookOpen, CheckSquare, FileText, ExternalLink, X } from "lucide-react";
+import { AlertTriangle, BookOpen, CheckSquare, FileText, ExternalLink, Info, X } from "lucide-react";
 import type { BriefResult } from "../types";
 import { SourceReference } from "./SourceReference";
 
@@ -25,6 +25,8 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
 
   if (!brief) return null;
 
+  const isFailure = brief.status === "failure";
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
       <div className="rounded-card border border-line bg-structure p-[3px] shadow-pop w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -46,6 +48,21 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
           </div>
 
           <div className="p-5 overflow-y-auto space-y-4">
+            {/* Fallback Status Banner */}
+            {isFailure && (
+              <div role="alert" className="bg-amber-50 border border-amber-300 p-3.5 rounded-ctl flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                <div className="text-xs text-amber-900 space-y-1">
+                  <p className="font-semibold">
+                    Fallback an toàn — Không thể tạo Brief có căn cứ ({brief.error_code || "ERR_UNKNOWN"})
+                  </p>
+                  <p className="text-[11px] text-amber-800">
+                    Alert và mức ưu tiên ML vẫn được giữ nguyên. Cần xem xét thủ công các đặc trưng luồng mạng và nhật ký liên quan.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Summary Box */}
             <div className="bg-info-bg border border-info-bd p-4 rounded-ctl">
               <h4 className="text-xs font-semibold text-info uppercase tracking-wider flex items-center gap-1.5 mb-2">
@@ -55,23 +72,40 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
               <p className="text-xs text-ink leading-relaxed font-sans">{brief.summary}</p>
             </div>
 
+            {/* Uncertainty & Limitations */}
+            {brief.uncertainty && (
+              <div className="bg-page border border-line p-3.5 rounded-ctl">
+                <h4 className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
+                  <Info className="w-3.5 h-3.5 text-muted" />
+                  Giới Hạn & Độ Không Chắc Chắn
+                </h4>
+                <p className="text-xs text-ink leading-relaxed font-sans">{brief.uncertainty}</p>
+              </div>
+            )}
+
             {/* Checklist */}
             <div>
               <h4 className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5 mb-2.5">
                 <CheckSquare className="w-4 h-4 text-good" />
                 Checklist Điều Tra Theo Playbook
               </h4>
-              <div className="space-y-2">
-                {brief.checklist.map((item, idx) => (
-                  <label
-                    key={idx}
-                    className="flex items-start gap-2.5 p-2.5 rounded-ctl bg-page border border-line hover:border-structure-line cursor-pointer transition text-xs text-ink"
-                  >
-                    <input type="checkbox" className="mt-0.5 rounded border-line text-accent focus:ring-0 accent-blue-600" />
-                    <span className="font-sans leading-normal">{item}</span>
-                  </label>
-                ))}
-              </div>
+              {brief.checklist.length === 0 ? (
+                <p className="text-xs text-muted italic">
+                  Không có bước đề xuất tự động từ playbook trong lần xử lý này.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {brief.checklist.map((item, idx) => (
+                    <label
+                      key={idx}
+                      className="flex items-start gap-2.5 p-2.5 rounded-ctl bg-page border border-line hover:border-structure-line cursor-pointer transition text-xs text-ink"
+                    >
+                      <input type="checkbox" className="mt-0.5 rounded border-line text-accent focus:ring-0 accent-blue-600" />
+                      <span className="font-sans leading-normal">{item}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* References */}
@@ -91,6 +125,14 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
                 </ul>
               </div>
             )}
+
+            {/* Traceability Metadata */}
+            <div className="pt-2 border-t border-line text-[10px] font-mono text-muted flex flex-wrap gap-x-4 gap-y-1">
+              <span>model: {brief.model_version || "N/A"}</span>
+              <span>prompt: {brief.prompt_version || "N/A"}</span>
+              <span>corpus: {brief.corpus_version || "N/A"}</span>
+              <span>index: {brief.index_version || "N/A"}</span>
+            </div>
 
           </div>
 
