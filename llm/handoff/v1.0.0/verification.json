@@ -1,0 +1,57 @@
+{
+  "task_id": "v1.0.0-D",
+  "base_commit": "5e6ef2db3e765ea0ddd154ddbe2428498b2edb19",
+  "code_snapshot": "source_sha256 matches code tested; no runtime/prompt/model modifications",
+  "source_sha256": {
+    "llm/handoff_bundle.py": "7da417dd3f024cd5970d7dfd45dad9f22773b308325bcbf2b2f2a2efbf9571ca",
+    "tests/llm/test_handoff_bundle.py": "bf31b2b1af36218d1277c0b095f90943ca18140b123b7d63c8907f2bbcc4002b"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "system": "Windows",
+    "packages": {
+      "pytest": "9.2.0",
+      "pydantic": "2.14.2",
+      "fastapi": "0.162.0",
+      "httpx": "0.28.1",
+      "pypdf": "6.21.4",
+      "python-dotenv": "1.2.4"
+    }
+  },
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m pytest tests/llm/ tests/app/ -q -p no:cacheprovider --basetemp=D:/temp/soc-issue49-full",
+    "passed": 313,
+    "skipped": 8,
+    "warnings": 8,
+    "seconds": 15.94,
+    "exit_code": 0
+  },
+  "corpus_reproduction": {
+    "output_dir": "artifacts/corpus/builds/issue49-reproduce-20261126",
+    "exit_code": 0,
+    "documents": 3,
+    "chunks": 122,
+    "corpus_sha256": "40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2"
+  },
+  "runtime_profile_check_exit_code": 0,
+  "metadata_unit_tests": {
+    "exit_code": 1,
+    "tests": 26,
+    "errors_including_subtests": 28,
+    "reason": "KeyError Windows fixture path separator"
+  },
+  "metadata_validation": {
+    "exit_code": 0,
+    "note": "Final run after handoff creation passed; intermediate missing path recorded in handoff."
+  },
+  "api_calls": 0,
+  "quality_gate": "not_assessed_missing_final_cohort_R2_user_data_and_peer_review",
+  "release_status": "not_released",
+  "final_inventory_tests": {
+    "passed": 14,
+    "exit_code": 0,
+    "seconds": 0.12,
+    "note": "14 passed after ensuring CLI output uses LF on Windows; runtime unchanged."
+  },
+  "inventory_sha256": "2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3"
+}
