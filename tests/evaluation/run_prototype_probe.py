@@ -25,7 +25,7 @@ def run(output_root, source_ref="origin/prototype/e2e"):
     output_root = Path(output_root).resolve()
     if output_root.exists(): raise FileExistsError("Use a new output root")
     sha = subprocess.check_output(["git", "rev-parse", source_ref + "^{commit}"], cwd=ROOT, text=True).strip()
-    raw = subprocess.check_output(["git", "archive", sha, "app", "ml", "llm", "prototype", "data/fixtures/unsw-v2-development/runtime"], cwd=ROOT)
+    raw = subprocess.check_output(["git", "archive", sha, "app", "ml", "llm", "prototype", "simulator", "contracts", "data/fixtures/unsw-v2-development/runtime"], cwd=ROOT)
     output_root.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="soc-a-terminal-") as directory:
         source = Path(directory)
