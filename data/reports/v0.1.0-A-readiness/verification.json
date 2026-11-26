@@ -1,0 +1,50 @@
+{
+  "task_id": "v0.1.0-A",
+  "created_at_utc": "2026-11-01T08:27:51.742156+00:00",
+  "base_commit": "33a166ca6231a9dca85b2e79c0f32d0291c7cd51",
+  "source_state_at_checks": "uncommitted A readiness changes; source hashes below identify checked logic",
+  "checks": {
+    "delivery_bundles": "pass",
+    "consumer_loader": "pass",
+    "offline_boundary_cases": {
+      "passed": 18,
+      "total": 18
+    },
+    "consumer_boundary_cases": {
+      "passed": 7,
+      "total": 18,
+      "status": "fail; C review required"
+    },
+    "pytest": {
+      "passed": 154,
+      "subtests_passed": 9,
+      "warnings": 82
+    },
+    "metadata_tests_passed": 26,
+    "metadata_validator": "valid after final A task/docs update"
+  },
+  "source_sha256": {
+    "data/verify_handoff.py": "604763a1a923c8a630cbcee38a28da68d6290fd01e1eaa8905d51339d8e83c3a",
+    "simulator/boundaries.py": "916d793d986f4c9f25de008b7d1d031205a2bc796ec963b60a65a7b881de6887",
+    "tests/data/test_verify_handoff.py": "3c5b089a3c7acae357ac9f6f43bf0bd0c5532ded4ca32fbd98ac8f99f95bb001",
+    "tests/simulator/test_boundary_fixtures.py": "0f2615dadf3341551a7f852202dac80b6fad96e2b4b56077f39a0e8c8c11abf2",
+    "tests/simulator/check_app_boundaries.py": "d3efed7a64657c8d16a9f97429a10ea61faf3587d8f711af61e5c87adf581efa",
+    "data/fixtures/v0.1.0-a-boundaries/cases.json": "210a418103e5607e81165a591491e81cef8bb708d272c66bcff3ca91bd390dcb",
+    "data/fixtures/v0.1.0-a-boundaries/manifest.json": "d3a3c5eb406a8d433eddc8e471d35edb213174eaf5e5122bfb6329c8a5493ce3",
+    "data/requirements-handoff-test.txt": "044fc28a754e96cd18cca6e54ad3c1b380cc75c78132df492ef15f4a73479e62"
+  },
+  "report_sha256": {
+    "baseline-http-smoke.json": "fbdf7099cc49fe92411dabbd910ce1c196de6dabb9c14cdf8d31aaf090432117",
+    "app-boundary-verification.json": "8940cf52433656096c202c37e543a77e0cbff829e6202449cb12b7bee6a4e7a0",
+    "consumer-loader-verification.json": "f2f53b3c8b9d03f4fcd7f677fe357b4bad1c5c8d33022c9c5cd04c7a8b4c9200",
+    "delivery-verification.json": "825faa020626796148bb6c880e4eb03b826ef0100dbb04401f9757ffa4a32646"
+  },
+  "independent_review": "pending",
+  "release_acceptance": false,
+  "limitations": [
+    "No raw source re-audit, grouped split regeneration, model training or quality benchmark.",
+    "No live LLM calls or production app changes.",
+    "Dataset archives verified locally; remote delivery to B has not been confirmed.",
+    "Consumer boundary runner intentionally fails while C gaps remain."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "task_id": "v0.1.0-A",
+  "status": "pass",
+  "method": "Sequential load_split on local CSV artifacts whose bytes match the verified delivered archive; no training or test targets read.",
+  "splits": [
+    {
+      "split": "train",
+      "rows": 1647531,
+      "features": 43,
+      "target_loaded": true,
+      "ids_unique": true
+    },
+    {
+      "split": "validation",
+      "rows": 205941,
+      "features": 43,
+      "target_loaded": true,
+      "ids_unique": true
+    },
+    {
+      "split": "test",
+      "rows": 205942,
+      "features": 43,
+      "target_loaded": false,
+      "ids_unique": true
+    }
+  ],
+  "test_target_access_blocked": true,
+  "environment": {
+    "python": "3.13.9",
+    "pandas": "2.3.0",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.9.1",
+    "pyarrow": "25.0.0"
+  },
+  "release_acceptance": false,
+  "independent_review": "pending"
+}
