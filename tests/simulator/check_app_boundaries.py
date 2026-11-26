@@ -44,7 +44,7 @@ def main():
     offline = verify_offline()
     cases, _ = load_cases()
     revision = subprocess.check_output(['git', 'rev-parse', args.source_ref + '^{commit}'], cwd=ROOT, text=True).strip()
-    archive = subprocess.check_output(['git', 'archive', revision, 'app'], cwd=ROOT)
+    archive = subprocess.check_output(['git', 'archive', revision, 'app', 'llm', 'ml', 'contracts', 'simulator', 'data/fixtures'], cwd=ROOT)
     with tempfile.TemporaryDirectory(prefix='soc-a-boundary-') as tmp:
         app_root = Path(tmp)
         with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
