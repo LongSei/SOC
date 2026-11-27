@@ -1,0 +1,976 @@
+{
+  "protocol_version": "soc-terminal-dev-v1",
+  "mode": "development",
+  "release_acceptance": false,
+  "cutoff_ms": 992.1190420282073,
+  "clock_id": "observer-426a16b7a6064b7ebaed74c50ef38132",
+  "status": "complete",
+  "submitted_logical_events": 50,
+  "outcomes": {
+    "terminal": 50,
+    "pending": 0,
+    "timeout": 0,
+    "missing": 0,
+    "invalid": 0
+  },
+  "terminal_states": {
+    "not_flagged": 45,
+    "brief_ready": 5
+  },
+  "count_equation_holds": true,
+  "accounted_without_missing_or_invalid": true,
+  "terminal_completion_rate": 1.0,
+  "timeout_rate": 0.0,
+  "observation_counts": {
+    "input_observations": 50,
+    "late_observations": 0,
+    "duplicate_observations": 0,
+    "unexpected_observations": 0,
+    "invalid_observations": 0
+  },
+  "cohorts": {
+    "nominal": {
+      "not_flagged": 45,
+      "brief_ready": 5
+    },
+    "fault": {}
+  },
+  "latency": {
+    "alert_visible": {
+      "expected_N": 50,
+      "measured_N": 5,
+      "not_applicable_N": 45,
+      "missing_N": 0,
+      "p50_ms": 359.3919170089066,
+      "p95_ms": 730.4272080073133,
+      "max_ms": 730.4272080073133,
+      "quantile_method": "nearest_rank"
+    },
+    "brief_terminal": {
+      "expected_N": 50,
+      "measured_N": 5,
+      "not_applicable_N": 45,
+      "missing_N": 0,
+      "p50_ms": 359.3919170089066,
+      "p95_ms": 730.4272080073133,
+      "max_ms": 730.4272080073133,
+      "quantile_method": "nearest_rank"
+    },
+    "producer_stages": {
+      "queue_wait": {
+        "expected_N": 50,
+        "measured_N": 0,
+        "not_applicable_N": 0,
+        "missing_N": 50,
+        "p50_ms": null,
+        "p95_ms": null,
+        "max_ms": null,
+        "quantile_method": "nearest_rank"
+      },
+      "retrieval": {
+        "expected_N": 50,
+        "measured_N": 0,
+        "not_applicable_N": 0,
+        "missing_N": 50,
+        "p50_ms": null,
+        "p95_ms": null,
+        "max_ms": null,
+        "quantile_method": "nearest_rank"
+      },
+      "provider_api": {
+        "expected_N": 50,
+        "measured_N": 0,
+        "not_applicable_N": 0,
+        "missing_N": 50,
+        "p50_ms": null,
+        "p95_ms": null,
+        "max_ms": null,
+        "quantile_method": "nearest_rank"
+      },
+      "callback": {
+        "expected_N": 50,
+        "measured_N": 0,
+        "not_applicable_N": 0,
+        "missing_N": 50,
+        "p50_ms": null,
+        "p95_ms": null,
+        "max_ms": null,
+        "quantile_method": "nearest_rank"
+      }
+    }
+  },
+  "records": [
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0001",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15000.042041996494,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0002",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15042.24904201692,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0003",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15058.847334003076,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0004",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15074.060500017367,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0005",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15088.023999996949,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0006",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15104.184375028126,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0007",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15121.118167007808,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0008",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15137.22949998919,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0009",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15157.1005419828,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0010",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15172.729583980981,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0011",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15188.806625024881,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0012",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15206.653291999828,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0013",
+      "cohort": "nominal",
+      "outcome": "brief_ready",
+      "bucket": "terminal",
+      "observed_states": [
+        "brief_ready"
+      ],
+      "alert_id": "alt-621bf825146d",
+      "job_id": "job-c3c0f5938f9c",
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15223.308458982501,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": 730.4272080073133,
+      "brief_terminal_latency_ms": 730.4272080073133
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0014",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15239.296459010802,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0015",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15255.1923749852,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0016",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15272.021833981853,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0017",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15291.696917032823,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0018",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15314.348999992944,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0019",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15332.881209033076,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0020",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15354.4065420283,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0021",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15373.936416988727,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0022",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15394.604999979492,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0023",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15410.710291995201,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0024",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15424.91262499243,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0025",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15448.857209004927,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0026",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15465.365500014741,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0027",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15485.862000030465,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0028",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15505.408375000115,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0029",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15525.483125005849,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0030",
+      "cohort": "nominal",
+      "outcome": "brief_ready",
+      "bucket": "terminal",
+      "observed_states": [
+        "brief_ready"
+      ],
+      "alert_id": "alt-2210735662ea",
+      "job_id": "job-1839ee8c72bb",
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15552.48145898804,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": 418.10850001638755,
+      "brief_terminal_latency_ms": 418.10850001638755
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0031",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15576.977999997325,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0032",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15592.460541985929,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0033",
+      "cohort": "nominal",
+      "outcome": "brief_ready",
+      "bucket": "terminal",
+      "observed_states": [
+        "brief_ready"
+      ],
+      "alert_id": "alt-7774612c7582",
+      "job_id": "job-4c38fc0dde3b",
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15615.106792014558,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": 359.3919170089066,
+      "brief_terminal_latency_ms": 359.3919170089066
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0034",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15634.817584010307,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0035",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15654.873875027988,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0036",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15676.372958987486,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0037",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15695.572042022832,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0038",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15717.052125022747,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0039",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15743.755125033204,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0040",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15764.325833995827,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0041",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15780.703124997672,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0042",
+      "cohort": "nominal",
+      "outcome": "brief_ready",
+      "bucket": "terminal",
+      "observed_states": [
+        "brief_ready"
+      ],
+      "alert_id": "alt-5a422bdc942e",
+      "job_id": "job-005627a381c0",
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15797.136167006101,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": 186.9862080202438,
+      "brief_terminal_latency_ms": 186.9862080202438
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0043",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15815.167875029147,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0044",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15831.886583997402,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0045",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15847.625916998368,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0046",
+      "cohort": "nominal",
+      "outcome": "brief_ready",
+      "bucket": "terminal",
+      "observed_states": [
+        "brief_ready"
+      ],
+      "alert_id": "alt-b28437d1f5e0",
+      "job_id": "job-6f7f3a25c1a2",
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15863.644834025763,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": 125.06491597741842,
+      "brief_terminal_latency_ms": 125.06491597741842
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0047",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15880.70937502198,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0048",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15894.458208989818,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0049",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15908.114583988208,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    },
+    {
+      "run_id": "a-terminal-87f2a5a096224a5c",
+      "event_id": "evt-0050",
+      "cohort": "nominal",
+      "outcome": "not_flagged",
+      "bucket": "terminal",
+      "observed_states": [
+        "not_flagged"
+      ],
+      "alert_id": null,
+      "job_id": null,
+      "observations_before_cutoff": 1,
+      "deadline_ms": 15922.010334033985,
+      "terminal_observed_after_deadline": false,
+      "alert_visible_latency_ms": null,
+      "brief_terminal_latency_ms": null
+    }
+  ],
+  "violations": [],
+  "limitations": [
+    "Observed API readability/terminal time includes transport and polling; not browser paint or exact server completion.",
+    "One monotonic observer clock per run; producer stages require explicit local monotonic durations.",
+    "Timeout is an evaluator deadline outcome, not a write to C or proof of successful processing.",
+    "All expected events remain in denominators. Small development runs do not establish load/SLO acceptance."
+  ],
+  "input_hashes": {
+    "manifest": "6fa7224a055acc0cb23c6f68615562d1f36273c84344cb67a071d042fcc9e628",
+    "observations": "29f843b1ab4af60f9b5cedc7650562ea78e4e690577dec7a36d3459185f7d65f",
+    "attempts": "1748141ebc5f556743168358878bc2177a90e7ccbefc53834ce72eaeaa0cce18",
+    "transport_errors": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "source_hashes": {
+    "prototype_probe.py": "5d14c75174a64d8d719f6e63e6c485c0889bb6ebcda14ad7800c69ac3631e64d",
+    "terminal.py": "df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949",
+    "cohorts.py": "fc137d1184e24312b55aec8873588c7e0f5ed813765be9a078a0e619a0f6e02d",
+    "evaluate.py": "3076e83548ea2fd42bc2cc424a2d3fdda4b0cceee1d947d391d137dff0109a57"
+  },
+  "transport_error_count": 0,
+  "http_attempts": 51,
+  "submission_http_errors": 0
+}

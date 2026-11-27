@@ -1,0 +1,55 @@
+{
+  "server_commit": "140a3066e63eb53c7e91e26e14eecf3743c5c20f",
+  "mode": "isolated_development",
+  "provider_calls": 0,
+  "release_acceptance": false,
+  "runs": [
+    {
+      "mode": "stub",
+      "N": 50,
+      "status": "complete",
+      "states": {
+        "not_flagged": 45,
+        "brief_ready": 5
+      }
+    },
+    {
+      "mode": "disabled",
+      "N": 50,
+      "status": "complete",
+      "states": {
+        "not_flagged": 45,
+        "brief_not_requested": 5
+      }
+    },
+    {
+      "mode": "gemini",
+      "N": 50,
+      "status": "complete",
+      "states": {
+        "not_flagged": 45,
+        "brief_failed": 5
+      }
+    }
+  ],
+  "restart": {
+    "pending_before_crash": 5,
+    "alerts_after_restart": 5,
+    "fault_injection": "worker startup disabled only in first isolated process; then SIGKILL",
+    "logical_N": 50,
+    "http_submissions": 100,
+    "job_attempts": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dashboard_http_status": 200,
+    "missing_auth_http": 401,
+    "wrong_role_http": 403,
+    "label_injection_http": 422,
+    "conflict_http": 409
+  },
+  "limitation": "Legacy development retrieval and missing-key failure do not replace source-corpus/live-LLM acceptance."
+}

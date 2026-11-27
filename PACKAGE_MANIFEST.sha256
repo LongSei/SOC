@@ -154,6 +154,12 @@ d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/rep
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v0.2.0-A-development/candidate.json
 2c576b45561842b2237a78ba35e842ec5bc19c87890500df2c9f6bff8e7869c9  evaluation/reports/v0.2.0-A-development/comparison.json
 5d37caa14b5396eed1eb84dceaaff2755f52a3c19d9b7eebd59cd13d0240ac23  evaluation/reports/v0.2.0-A-development/verification.json
+9024903f6d1d8c8c375abd513022b018598258c364e2527cc361dc442c2e6f28  evaluation/reports/v0.3.0-A-integrated-development/disabled-terminal.json
+9cdadc0759553606f7fafa4ec3c3badd6ea5a6cfa31a8c9fe75b02181daf82d3  evaluation/reports/v0.3.0-A-integrated-development/gemini-terminal.json
+fdcfd32e7a0f311e81790d54b7856fc0b84afca6953c13227ffa0f20a9f77d96  evaluation/reports/v0.3.0-A-integrated-development/restart-report.json
+516fabaed78d124f9232828b83f4b0fba7936433ae839932da326f0a650c2c94  evaluation/reports/v0.3.0-A-integrated-development/stub-terminal.json
+8225adfdcc3c6c5166992234b9ac107062409c93f17a1c1dc981b474b169eca6  evaluation/reports/v0.3.0-A-integrated-development/summary.json
+c246e5ac279b426908b4b68c980985fc0340a13f742c64ca7495b730da222f6e  evaluation/reports/v0.3.0-A-integrated-development/verification.json
 7d9e6d77c03ea478ca5a88a8c405b0480f0aeaa043dd87d53429a604bf850139  evaluation/reports/v0.3.0-A-terminal/http-disabled.json
 4737c55e133abfa0cc5414b33fa4dc734a33a2066f8dc897960eeb8ba95490ab  evaluation/reports/v0.3.0-A-terminal/http-stub.json
 48234583b24167c9872d5b8cb0647cdeb803e42234044fef1a3f10d9c4fcf2e4  evaluation/reports/v0.3.0-A-terminal/verification.json
@@ -174,6 +180,7 @@ b06de44f447aa1e88199991d8e3ea7b8fd5be0ba8ebbb3aca48854ab03a3e26b  handoffs/v0.1.
 cbdbda41ada3fc25f921a2731d319c595663e1c32b76ed27d8039bb2e0aa62a5  handoffs/v0.2.0/v0.2.0-A-paired-validation-adapter.md
 b3cff5a38646dc45948c899501a6faabfcb998192d34979ee38d3944a129ae32  handoffs/v0.2.0/v0.2.0-D-issue29-reproducibility.md
 744faf3adbe601b727f23d31880dfe1968587da6f3c70d89b674374b65ec306a  handoffs/v0.2.0/v0.2.0-D-retrieval-closeout.md
+30a2722a9e1e00201adceca01322d7dbd7fb4bdca608f4e5766b44361d42bdae  handoffs/v0.3.0/v0.3.0-A-integrated-development-closure.md
 9738833be7bc9c1b862db6e782535239bbd0c21756a7982185163699fb57701c  handoffs/v0.3.0/v0.3.0-A-merge-verification-20261126.md
 a7031612fb1ae1b95e3c9da669fe7a388101780f8f689bb4d55f76cc99ae03e2  handoffs/v0.3.0/v0.3.0-A-terminal-reconciliation.md
 039dda18e23dc5524af3f18bb863a615932bd2e024afdc43b133af35daee8164  handoffs/v0.3.0/v0.3.0-B-serving-fixes.md

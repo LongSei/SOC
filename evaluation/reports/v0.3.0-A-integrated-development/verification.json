@@ -1,0 +1,654 @@
+{
+  "date": "2026-11-27",
+  "task_id": "v0.3.0-A",
+  "source_commit": "140a3066e63eb53c7e91e26e14eecf3743c5c20f",
+  "branch": "integration/v0.3-closure",
+  "mode": "isolated_development",
+  "release_acceptance": false,
+  "provider_calls": 0,
+  "python": "3.13.9",
+  "pytest": {
+    "passed": 643,
+    "subtests_passed": 9,
+    "skipped": 14,
+    "warnings": 97,
+    "skip_reasons": {
+      "ui_already_built_spa_fallback_test": 1,
+      "opt_in_mock_browser_suite_not_run": 5,
+      "opt_in_source_browser_suite_not_run": 8
+    },
+    "exit_code": 0
+  },
+  "ui_build": {
+    "status": "pass",
+    "exit_code": 0
+  },
+  "metadata": {
+    "tests_passed": 26,
+    "planning_valid": true,
+    "exit_code": 0
+  },
+  "boundary": {
+    "task_id": "v0.1.0-A",
+    "app_source_commit": "140a3066e63eb53c7e91e26e14eecf3743c5c20f",
+    "isolated_database": true,
+    "user_server_modified": false,
+    "offline_fixture_status": "pass",
+    "case_count": 18,
+    "passed": 18,
+    "failed": [],
+    "status": "pass",
+    "release_acceptance": false,
+    "cases": [
+      {
+        "case_id": "valid",
+        "kind": "valid",
+        "steps": [
+          {
+            "actual_http_status": 201,
+            "expected_http_statuses": [
+              201
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 1,
+          "predictions": 1,
+          "alerts": 1,
+          "brief_jobs": 1
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "identical-retry",
+        "kind": "retry",
+        "steps": [
+          {
+            "actual_http_status": 201,
+            "expected_http_statuses": [
+              201
+            ],
+            "status_matches": true
+          },
+          {
+            "actual_http_status": 201,
+            "expected_http_statuses": [
+              200,
+              201
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 1,
+          "predictions": 1,
+          "alerts": 1,
+          "brief_jobs": 1
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "changed-features",
+        "kind": "conflict",
+        "steps": [
+          {
+            "actual_http_status": 201,
+            "expected_http_statuses": [
+              201
+            ],
+            "status_matches": true
+          },
+          {
+            "actual_http_status": 409,
+            "expected_http_statuses": [
+              409
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 1,
+          "predictions": 1,
+          "alerts": 1,
+          "brief_jobs": 1
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "changed-timestamp",
+        "kind": "conflict",
+        "steps": [
+          {
+            "actual_http_status": 201,
+            "expected_http_statuses": [
+              201
+            ],
+            "status_matches": true
+          },
+          {
+            "actual_http_status": 409,
+            "expected_http_statuses": [
+              409
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 1,
+          "predictions": 1,
+          "alerts": 1,
+          "brief_jobs": 1
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "top-label",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "top-attack_cat",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "top-ground_truth",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "top-target",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "nested-label-dict",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "nested-label-list",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "empty-features",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "missing-feature",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "wrong-numeric-type",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "boolean-numeric",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "unsupported-version",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "invalid-timestamp",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "out-of-range-port",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      },
+      {
+        "case_id": "extra-root-label",
+        "kind": "invalid",
+        "steps": [
+          {
+            "actual_http_status": 422,
+            "expected_http_statuses": [
+              422
+            ],
+            "status_matches": true
+          }
+        ],
+        "stored_counts": {
+          "events": 0,
+          "predictions": 0,
+          "alerts": 0,
+          "brief_jobs": 0
+        },
+        "forbidden_worker_paths": [],
+        "checks": {
+          "http_statuses_match": true,
+          "stored_event_count_matches": true,
+          "no_prediction_or_jobs_on_invalid": true,
+          "same_alert_on_retry": true,
+          "worker_evidence_label_free": true
+        },
+        "status": "pass"
+      }
+    ],
+    "scope": "A development schema consumer checks; no detection metrics or live LLM. Failed cases need C review, not producer fixture weakening."
+  },
+  "mock_acceptance": {
+    "status": "pass",
+    "run_id": "v010-d-20261127T042033Z-2be5c7",
+    "cases": [
+      {
+        "case": "success",
+        "checks": {
+          "all_four_ids_match": true,
+          "alert_saved_before_brief": true,
+          "prediction_unchanged": true,
+          "job_prediction_matches_store": true,
+          "job_priority_matches_alert": true,
+          "score_priority_case_unchanged": true,
+          "alert_still_readable": true,
+          "expected_brief_status": true,
+          "mock_provenance": true,
+          "callback_accepted": true,
+          "expected_error": true,
+          "failed_brief_has_no_checklist": true
+        }
+      },
+      {
+        "case": "failure",
+        "checks": {
+          "all_four_ids_match": true,
+          "alert_saved_before_brief": true,
+          "prediction_unchanged": true,
+          "job_prediction_matches_store": true,
+          "job_priority_matches_alert": true,
+          "score_priority_case_unchanged": true,
+          "alert_still_readable": true,
+          "expected_brief_status": true,
+          "mock_provenance": true,
+          "callback_accepted": true,
+          "expected_error": true,
+          "failed_brief_has_no_checklist": true
+        }
+      }
+    ],
+    "release_acceptance": false
+  },
+  "checksums_before_evidence": {
+    "entries": 526,
+    "mismatches": []
+  },
+  "source_and_raw_evidence_sha256": {
+    "artifacts/v03-closure-http-final/stub/manifest.json": "6fa7224a055acc0cb23c6f68615562d1f36273c84344cb67a071d042fcc9e628",
+    "artifacts/v03-closure-http-final/stub/observations.json": "29f843b1ab4af60f9b5cedc7650562ea78e4e690577dec7a36d3459185f7d65f",
+    "artifacts/v03-closure-http-final/stub/attempts.json": "1748141ebc5f556743168358878bc2177a90e7ccbefc53834ce72eaeaa0cce18",
+    "artifacts/v03-closure-http-final/stub/report.json": "516fabaed78d124f9232828b83f4b0fba7936433ae839932da326f0a650c2c94",
+    "artifacts/v03-closure-http-final/stub/transport_errors.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "artifacts/v03-closure-http-final/disabled/manifest.json": "424672e5caced5e9d1233bd6c07a936c4ea1d269b5297876ff8f94c442df02d1",
+    "artifacts/v03-closure-http-final/disabled/observations.json": "53becbf92d08e0261e13c8b3b9ab3df4af6c43a50dc4e1c79762a3f0d925929b",
+    "artifacts/v03-closure-http-final/disabled/attempts.json": "4121a0d496c932c4e2ec966348762338f240cfced06cd1deb35e96a0f2062698",
+    "artifacts/v03-closure-http-final/disabled/report.json": "9024903f6d1d8c8c375abd513022b018598258c364e2527cc361dc442c2e6f28",
+    "artifacts/v03-closure-http-final/disabled/transport_errors.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "artifacts/v03-closure-http-final/gemini/manifest.json": "1c08ad346306076e562013d8e5d0285ebc565701860f41f3289d71df6e3d94c6",
+    "artifacts/v03-closure-http-final/gemini/observations.json": "b46523f494524e08d418a69dacd331f02c4a08331faa3e113bf3ff3a181ece37",
+    "artifacts/v03-closure-http-final/gemini/attempts.json": "9f17eae4b271cec3e62d9036664c9a74180367d46e5428ece8b9eed9538b1e60",
+    "artifacts/v03-closure-http-final/gemini/report.json": "9cdadc0759553606f7fafa4ec3c3badd6ea5a6cfa31a8c9fe75b02181daf82d3",
+    "artifacts/v03-closure-http-final/gemini/transport_errors.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "app/backend/repositories/db.py": "60600d350cb03c91b2e70a3512143e416d375062b41c098f5da29547352332c6",
+    "llm/demo.py": "f876c09d52713981717000fd9e3bceb895bf233c4e0ad3d296f329fff047c7e5",
+    "llm/mock_acceptance.py": "04ac2c388330a5483267725243ebf3b8ac8dd7c22850bd2339c228ccf5a999c2",
+    "tests/integration/run_v03_closure.py": "3c254e33050c67a9e099e6c5971b4eab5a85779a4c0f7bc517456335f2a3b19f"
+  },
+  "local_log_sha256": {
+    "pytest": "bcd2b8efbd43a5b980c97effd4e0f6ec4a8b26fdd5d3b222c4981cc86b5a1582",
+    "ui_build": "1b85c84b45838427d98a5495962551ae47db977ca9b09c59ac6864f88ca7cbd9",
+    "metadata": "e657f1b5db63fad5915615c2a595f59400bd28033500b5f1273d414c0d220a9b",
+    "boundary": "5f835e12231f235e214788d4908c0c47a541089f08ecb2b76192e2b8d06e82ba",
+    "http": "63fcee1d0766de85d317a8aaf68681fef7021cbc430da35b56610a187cc8b992",
+    "mock": "cda9b6d41d98b4c1a266fba94eea78d21063df705a2bae0baebe1eb2f3aa1a5d"
+  },
+  "independent_review": "pending",
+  "limitations": [
+    "No live Gemini calls; gemini mode verifies missing-key failure only.",
+    "Legacy development retrieval; no pinned common source corpus acceptance.",
+    "Polling latencies are observation upper bounds, not provider latency or UI paint.",
+    "No real-B validation artifact audit or independent human pilot scoring.",
+    "13 opt-in browser tests not run; video demo is separate manual observation."
+  ]
+}
