@@ -35,6 +35,13 @@ class Deferred:
 class DemoRepository(SOCRepository):
     """Chỉ bỏ qua sentinel của adapter demo, vẫn để C ghi job/state/result thật."""
 
+    def complete_brief_job(self, job_id, attempt, result):
+        # Deferred is a demo control signal, not a failed BriefResult. Keep the real
+        # C lease active until the explicit /demo/process callback is delivered.
+        if isinstance(result, Deferred):
+            return None
+        return super().complete_brief_job(job_id, attempt, result)
+
     def save_brief_result(self, result):
         if isinstance(result, Deferred):
             return

@@ -120,3 +120,17 @@ def test_callback_failure_keeps_alert_and_does_not_regenerate(demo_factory, monk
         assert client.get("/demo/jobs").json()[0]["state"] == "delivery_or_processing_failed"
         assert client.post(f"/demo/jobs/{job['job_id']}/process").status_code == 409
         assert generator.calls == 1
+
+
+def test_deferred_demo_keeps_real_lease_active_without_spurious_failure(demo_factory):
+    client, generator = demo_factory(False)
+    with client:
+        response = client.post("/api/v1/events", json=event())
+        assert response.status_code == 201
+        job = client.get("/demo/jobs").json()[0]
+        with db_transaction() as conn:
+            row = dict(conn.execute("SELECT status, attempts, last_error FROM brief_jobs WHERE job_id=?", (job['job_id'],)).fetchone())
+        assert row == {"status": "leased", "attempts": 1, "last_error": None}
+        assert generator.calls == 0
+        assert client.post(f"/demo/jobs/{job['job_id']}/process").status_code == 200
+        assert generator.calls == 1

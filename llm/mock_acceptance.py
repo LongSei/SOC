@@ -80,10 +80,11 @@ def verify(url, database, output_dir):
     }
     with httpx.Client(base_url=url, trust_env=False, timeout=20) as client:
         for mode in ("success", "failure"):
-            event = {"run_id": run_id, "event_id": "mock-brief-" + mode,
-                     "schema_version": "1.0.0",
-                     "features": {"proto": "tcp", "service": "http", "sttl": 255,
-                                  "sbytes": 680, "dbytes": 1420}}
+            # Canonical no-label Event fixture; valid under the integrated C schema.
+            source = ROOT / "data/fixtures/unsw-v2-development/runtime/replay.jsonl"
+            fixture = next(json.loads(line) for line in source.read_text().splitlines()
+                           if json.loads(line)["event_id"] == "evt-0013")
+            event = {**fixture, "run_id": run_id, "event_id": "mock-brief-" + mode}
             response = client.post("/api/v1/events", json=event)
             response.raise_for_status()
             before = response.json()
@@ -149,6 +150,11 @@ def main():
         parser.error("Dùng database MỚI trong artifacts/; không ghi đè lần kiểm cũ.")
     # Chỉ cấu hình tiến trình harness loopback riêng, không sửa config/source C.
     os.environ["DATABASE_URL"] = "sqlite:///" + database.as_posix()
+    os.environ["SOC_AUTH_MODE"] = "dev-open"  # loopback-only deterministic acceptance harness
+    os.environ["SOC_ML_ADAPTER"] = "mock"
+    os.environ["SOC_POLICY_MODE"] = "mock-score-bands"
+    os.environ["SOC_BRIEF_WORKER"] = "mock"
+    os.environ["D_RETRIEVAL_CONFIG"] = str(ROOT / "llm/runtime/legacy-development.v1.json")
     os.environ["SOC_AUTO_DISPATCH_BRIEF"] = "true"
     os.environ["SOC_MODEL_VERSION"] = "v0.1.0-baseline-mock"
     os.environ["SOC_INGEST_API_KEY"] = ""
