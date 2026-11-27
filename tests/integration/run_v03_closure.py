@@ -70,6 +70,9 @@ def start(source, database, mode, workers, log, credentials):
             raise RuntimeError("Isolated C startup failed; inspect server log")
         try:
             if request(base, "/health")[0] == 200:
+                if workers > 0 and request(base, "/ready")[0] != 200:
+                    time.sleep(.1)
+                    continue
                 return process, base
         except OSError:
             time.sleep(.1)
@@ -172,7 +175,7 @@ def run(output, source_ref):
                 try:
                     report = probe(base, ROOT / "data/fixtures/unsw-v2-development/runtime/replay.jsonl",
                                    output / mode, server_commit=sha, repeat_first=True,
-                                   api_key=credentials["admin"], backend="app")
+                                   api_key=credentials["admin"], backend="app", request_timeout=5.0)
                     assert report["status"] == "complete", report["violations"]
                     assert request(base, "/")[0] == 200
                     summaries.append(dict(mode=mode, N=report["submitted_logical_events"],
