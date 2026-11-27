@@ -41,3 +41,17 @@ def test_trace_rejects_non_reader_before_lookup(client, override_settings):
     assert client.get(path).status_code == 401
     assert client.get(path, headers={"Authorization": "Bearer ingest-trace-token-123"}).status_code == 403
     assert client.get(path, headers={"Authorization": "Bearer reader-trace-token-123"}).status_code == 404
+
+
+def test_trace_does_not_finalize_prediction_before_policy_commits(client, sample_event):
+    from app.backend.models.contracts import EventInput
+    repo = SOCRepository()
+    event = EventInput.model_validate(sample_event)
+    repo.save_event(event)
+    repo.insert_prediction_once(PredictionResult(run_id=event.run_id, event_id=event.event_id,
+        status="success", binary_prediction=0, score=.1, model_version="fixture", preprocessing_version="fixture"))
+    assert repo.get_event_trace(event.run_id, event.event_id)["state"] == "processing"
+    repo.record_audit("EVENT_NOT_FLAGGED", event.event_id, "fixture", {"run_id": "other-run", "event_id": event.event_id})
+    assert repo.get_event_trace(event.run_id, event.event_id)["state"] == "processing"
+    repo.record_audit("EVENT_NOT_FLAGGED", event.event_id, "fixture", {"run_id": event.run_id, "event_id": event.event_id})
+    assert repo.get_event_trace(event.run_id, event.event_id)["state"] == "not_flagged"

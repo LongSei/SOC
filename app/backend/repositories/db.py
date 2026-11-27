@@ -130,12 +130,25 @@ class SOCRepository:
             job = conn.execute(
                 "SELECT job_id, status, attempts FROM brief_jobs WHERE run_id=? AND event_id=? "
                 "ORDER BY created_at_ms DESC, job_id LIMIT 1", (run_id, event_id)).fetchone()
+            not_flagged = False
+            if row["alert_id"] is None and row["pred_status"] == "success":
+                audits = conn.execute("SELECT details_json FROM audit_logs WHERE event_type='EVENT_NOT_FLAGGED' "
+                                      "AND entity_id=?", (event_id,)).fetchall()
+                for audit in audits:
+                    try:
+                        details = json.loads(audit["details_json"])
+                    except (ValueError, TypeError):
+                        continue
+                    if isinstance(details, dict) and details.get("run_id") == run_id and details.get("event_id") == event_id:
+                        not_flagged = True
+                        break
             if row["pred_status"] is None:
                 state = "processing"
             elif row["pred_status"] == "error":
-                state = "unscored"
+                state = "unscored" if row["alert_id"] is not None else "processing"
             elif row["alert_id"] is None:
-                state = "not_flagged" if row["binary_prediction"] == 0 else "processing"
+                # A persisted prediction is not yet a policy verdict while ingest is in progress.
+                state = "not_flagged" if not_flagged else "processing"
             else:
                 state = {"ready": "brief_ready", "failed": "brief_failed", "pending": "brief_pending",
                          "not_requested": "brief_not_requested"}.get(row["brief_status"], "internal_error")
