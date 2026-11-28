@@ -27,9 +27,11 @@ jobs:
         with:
           python-version: "3.11.15"
           cache: pip
-          cache-dependency-path: prototype/requirements.lock.txt
+          cache-dependency-path: |
+            prototype/requirements.lock.txt
+            llm/requirements-corpus.txt
       - name: Install locked dependencies
-        run: python -m pip install -r prototype/requirements.lock.txt
+        run: python -m pip install -r prototype/requirements.lock.txt -r llm/requirements-corpus.txt
       - name: Manifest
         run: sha256sum -c --quiet PACKAGE_MANIFEST.sha256
       - name: Spec metadata tests
