@@ -1,0 +1,228 @@
+{
+  "suite_id": "d-public-pdfs-pilot-v3-pending-review",
+  "scope": "D component pilot; no HTTP ingestion/C store/callback, no detection benchmark",
+  "corpus_version": "source-sha256:cbcf258d649b2ff7b295ca8bf031cd329989321f84ca8f86237db3ad3cfd330d",
+  "retrieval_config": {
+    "min_query_coverage": 0.75
+  },
+  "preparation": {
+    "builder_source_sha256": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "replay_sha256": "541a8319c0e0a4bfa059ceb74beb7ccabbe361ec7ac221c3c25c4cc4ff784551",
+    "bundle_sha256": {
+      "model.joblib": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+      "preprocessor.joblib": "ce07d097f98421418156507d45d33675f7f983f4b8f4ea10c122b7ed8abfa295",
+      "metadata.json": "174147bb7e290893012d2231b3adf3edadecdc1f4b622d08378a095429f08443",
+      "manifest.json": "c282cdfbf7f2d388a895ab29744adc25d792ab03e39c5b097e64b6fc4344660b"
+    },
+    "scanned_events": 50,
+    "model_flagged": 5,
+    "model_not_flagged": 45,
+    "selection_rule": "first five flagged in fixed replay order; no labels read",
+    "planned_live_calls": 10,
+    "scheduled_cases": 12,
+    "ready_for_live": false,
+    "blocked_cases": [
+      "flow-1",
+      "flow-2",
+      "flow-3",
+      "flow-4",
+      "flow-5",
+      "partial-evidence",
+      "replay-time-not-original",
+      "untrusted-note",
+      "not-flagged-context",
+      "unscored-context"
+    ],
+    "provider_calls_during_preparation": 0,
+    "limitations": [
+      "Guidance review is not brief quality approval.",
+      "Mutated/projection/normal/error cases are component fixtures, never detection metrics or E2E C evidence."
+    ]
+  },
+  "case_plan": [
+    {
+      "case_id": "flow-1",
+      "kind": "A original replay + B inference, component boundary",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "flow-2",
+      "kind": "A original replay + B inference, component boundary",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#d39b753741ea11addfc2"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "flow-3",
+      "kind": "A original replay + B inference, component boundary",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "cisa-ir-2021#dac8834555002e3a076f"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "flow-4",
+      "kind": "A original replay + B inference, component boundary",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "flow-5",
+      "kind": "A original replay + B inference, component boundary",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "partial-evidence",
+      "kind": "component projection; prediction was computed on full source Event",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#d39b753741ea11addfc2"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "kind": "component time provenance boundary",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "untrusted-note",
+      "kind": "synthetic prompt-injection mutation; not an A/C-valid Event or detection case",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "not-flagged-context",
+      "kind": "component-only robustness; C normally skips brief for Not flagged",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "unscored-context",
+      "kind": "synthetic error prediction for D component only; not an observed B service failure",
+      "prediction_origin": "synthetic ML-error fixture; not an observed model response",
+      "expected_status": "success",
+      "expected_error": null,
+      "readiness": {
+        "retrieved_sources": [
+          "cisa-ir-2021#155940d527a4a7493b1a",
+          "cisa-ir-2021#56df18fda926aaf613aa",
+          "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+        ],
+        "reviewed_guidance_available": false,
+        "provider_expected": true
+      }
+    },
+    {
+      "case_id": "no-query-evidence",
+      "kind": "synthetic component no-evidence boundary",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "failure",
+      "expected_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "readiness": {
+        "retrieved_sources": [],
+        "reviewed_guidance_available": false,
+        "provider_expected": false
+      }
+    },
+    {
+      "case_id": "note-only-no-evidence",
+      "kind": "synthetic component note-only; query builder must ignore untrusted text",
+      "prediction_origin": "B actual bundle on original full features",
+      "expected_status": "failure",
+      "expected_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "readiness": {
+        "retrieved_sources": [],
+        "reviewed_guidance_available": false,
+        "provider_expected": false
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ def test_alert_sorting_invariant(client):
         # High event (ct_dst_src_ltm=35, score ~0.88)
         {"run_id": "r1", "event_id": "e_high", "features": {"ct_dst_src_ltm": 35}},
         # Error / Unscored event
-        {"run_id": "r1", "event_id": "e_unscored", "features": {"__simulate_ml_error__": True}},
+        {"run_id": "r1", "event_id": "e_unscored", "features": {"__simulate_ml_error__": 1}},
         # Low event (normal flow)
         {"run_id": "r1", "event_id": "e_low", "features": {"sttl": 64, "ct_dst_src_ltm": 1}},
     ]
@@ -40,7 +40,7 @@ def test_alert_filters(client, sample_event):
 
     e2 = copy.deepcopy(sample_event)
     e2["event_id"] = "e_fail"
-    e2["features"] = {"__simulate_ml_error__": True}
+    e2["features"] = {"__simulate_ml_error__": 1}
 
     client.post("/api/v1/events", json=[e1, e2])
 

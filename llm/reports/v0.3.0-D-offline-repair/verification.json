@@ -1,0 +1,55 @@
+{
+  "task_id": "v0.3.0-D",
+  "base_commit": "396e91486d407098d108dd7ae776d2daa680b633",
+  "new_provider_attempts": 0,
+  "source_sha256": {
+    "llm/calibrate_retrieval.py": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319",
+    "llm/config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "llm/corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "llm/demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "llm/evaluate.py": "8758123c33b09ccf0da3abf9144d85e8dc541e683021c57fca17b75f7eb81cb8",
+    "llm/gemini.py": "687477511fc3b68a34f64545b1e7ededf96cabc6de97690307b4e95fac7a4a30",
+    "llm/input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "llm/judge.py": "afd64cdf2765b65e3f5eff6f65632362dcaa79ef9986e52862e32f22c5d684fb",
+    "llm/pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
+    "llm/prepare_evaluation.py": "7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0",
+    "llm/prepare_pilot.py": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "llm/prompt.py": "b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca",
+    "llm/quality.py": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+    "llm/recording.py": "f0b3c0b36109c6b17f3bd7853363682aa99487cd8d2004c4b80973534f309a7d",
+    "llm/retrieval.py": "848f9af08592159ae0e4bfcebbb48ac73bde20e2092adefaf2d91f03e9bedf01",
+    "llm/review_packet.py": "8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e",
+    "llm/worker.py": "465128600937a45aa224ae3500bf6cc88dab94b9957c89cf251162424e54c758",
+    "llm/__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "tests/llm/test_judge.py": "744cba4493fc30d08e35977f3a86665517b592e795de7a99c4eb18654149dd02",
+    "tests/llm/test_gemini.py": "7d724be1f776196b64b75b4a647ff1451fad6a6e13efed55a836c6b7357a08ef",
+    "tests/llm/test_recording.py": "dbef9878cf827a6c0ac67a1d45af406bd4de1570f47ce5cc25e4a35755827ef6"
+  },
+  "artifact_sha256": {
+    "artifacts/test-runs/d-offline-repair.xml": "20d16cfaf11bbac1e91ef8151d9fbfd43a67e922f35dd606c6497d1a3b050793",
+    "artifacts/test-runs/d-offline-repair-status.xml": "fc0b6f1d3c1fc781ce55c636cead4c2cc2e526220b8de88ba1cc2213895f757b",
+    "artifacts/test-runs/d-offline-repair-metadata.txt": "f440b00bdf00998926090d1f2c6e80a4a24688ced4d34e2f1c62fbc4b7295c1c",
+    "artifacts/pilot/offline-repair-v3/responses.json": "218633ffb7d2e97b4d864c2f06dddca309bdf1072ed26bcf519fe7a4ae8a50da"
+  },
+  "checks": {
+    "full_suite": {
+      "passed": 194,
+      "scope": "before final status accounting change"
+    },
+    "final_judge": {
+      "passed": 5
+    },
+    "metadata_validator": "valid",
+    "metadata_unit": {
+      "tests": 26,
+      "errors": 28,
+      "known_windows_path_failure": true
+    }
+  },
+  "acceptance": "not_assessed",
+  "limitations": [
+    "Recorded-response revalidation, not new generation or model evaluation",
+    "No live validation of prompt v7 or new schema",
+    "No human agreement or semantic judge accuracy measured"
+  ]
+}

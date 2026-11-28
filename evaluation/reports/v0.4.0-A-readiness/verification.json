@@ -1,0 +1,183 @@
+{
+  "date": "2026-11-26",
+  "task_ids": [
+    "v0.2.0-A",
+    "v0.4.0-A"
+  ],
+  "issues": [
+    26,
+    34
+  ],
+  "base_main": "fc67400dd1dbdeb91e1073ed6d1f935795df3797",
+  "committed_adapter": "0fb72c9",
+  "committed_producer_consumer_test": "55ace38",
+  "cohort_tree_note": "Cohort code/manifests were tested in working tree; exact hashes below identify tested bytes.",
+  "release_acceptance": false,
+  "independent_review": null,
+  "python": "3.13.2",
+  "checks": [
+    {
+      "command": "python -m pytest tests -q --tb=short -p no:cacheprovider",
+      "exit_code": 0,
+      "passed": 294,
+      "subtests_passed": 9
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "passed": 26
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m evaluation.paired_validation --run-root artifacts/a-next-synthetic-cli/run --dataset-root artifacts/a-next-synthetic-cli/dataset --output artifacts/a-next-synthetic-cli/report.json",
+      "exit_code": 0,
+      "synthetic_only": true,
+      "N": 4,
+      "seeds": [
+        42,
+        43
+      ],
+      "status": "ml_complete_ranking_blocked"
+    },
+    {
+      "command": "python -m evaluation.cohort_plans --check-dir data/evaluation/v0.4.0-A-proposed --require-ready",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "meaning": "Integrity valid; all five readiness gates remain blocked."
+    }
+  ],
+  "producer_consumer_test": {
+    "producer": "ml.train_compare.run_experiment (real code)",
+    "dataset": "synthetic 43-column CSVs only",
+    "train_N": 80,
+    "validation_N": 20,
+    "seed": 42,
+    "roles": [
+      "baseline",
+      "candidate"
+    ],
+    "comparison": "A confusion matrix/AP/PR-AUC/recall/FPR agree with B producer report",
+    "full_UNSW_run": false
+  },
+  "plans": {
+    "integrity": "valid",
+    "groups": [
+      {
+        "group": "ml_ranking",
+        "expected_N": 50,
+        "integrity": "valid",
+        "readiness": "blocked",
+        "blockers": [
+          "pending:DEC01",
+          "pending:DEC04",
+          "missing_setting:ground_truth_sha256",
+          "missing_setting:K",
+          "missing_setting:policy_sha256",
+          "missing_setting:cutoff_ms",
+          "missing_setting:deadline_ms",
+          "independent_review_missing"
+        ],
+        "release_acceptance": false
+      },
+      {
+        "group": "retrieval_brief",
+        "expected_N": 5,
+        "integrity": "valid",
+        "readiness": "blocked",
+        "blockers": [
+          "pending:DEC03",
+          "pending:DEC06",
+          "missing_setting:corpus_sha256",
+          "missing_setting:query_gold_sha256",
+          "missing_setting:rubric_sha256",
+          "missing_setting:worker_version",
+          "missing_setting:cutoff_ms",
+          "missing_setting:deadline_ms",
+          "independent_review_missing"
+        ],
+        "release_acceptance": false
+      },
+      {
+        "group": "user_tasks",
+        "expected_N": 0,
+        "integrity": "valid",
+        "readiness": "blocked",
+        "blockers": [
+          "pending:DEC07",
+          "missing_setting:participant_N",
+          "missing_setting:answer_key_sha256",
+          "missing_setting:assignment_sha256",
+          "missing_setting:rubric_sha256",
+          "missing_setting:cutoff_ms",
+          "missing_setting:deadline_ms",
+          "no_reviewed_task_cases",
+          "independent_review_missing"
+        ],
+        "release_acceptance": false
+      },
+      {
+        "group": "load",
+        "expected_N": 50,
+        "integrity": "valid",
+        "readiness": "blocked",
+        "blockers": [
+          "pending:DEC05",
+          "missing_setting:rate_per_second",
+          "missing_setting:duration_seconds",
+          "missing_setting:hardware_sha256",
+          "missing_setting:cutoff_ms",
+          "missing_setting:deadline_ms",
+          "independent_review_missing"
+        ],
+        "release_acceptance": false
+      },
+      {
+        "group": "fault",
+        "expected_N": 18,
+        "integrity": "valid",
+        "readiness": "blocked",
+        "blockers": [
+          "pending:DEC02",
+          "pending:DEC05",
+          "missing_setting:backend_commit",
+          "missing_setting:cutoff_ms",
+          "missing_setting:deadline_ms",
+          "independent_review_missing"
+        ],
+        "release_acceptance": false
+      }
+    ],
+    "release_acceptance": false
+  },
+  "source_sha256": {
+    "evaluation/paired_validation.py": "c4f4603918dcc57510666592f95ef441eee24ca562959740824648e9703e8ebf",
+    "evaluation/cohort_plans.py": "6d7c35158fd9d91d5aba4ce323d5ba8eb639d07b2408f1aec298569e5fe944e5",
+    "evaluation/cohorts.py": "fc137d1184e24312b55aec8873588c7e0f5ed813765be9a078a0e619a0f6e02d",
+    "tests/evaluation/test_paired_validation.py": "800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50",
+    "tests/evaluation/test_cohort_plans.py": "b8fea100c0f2d277d473423e093bfe281abad5491283deac7c479bab6ab3c3db"
+  },
+  "manifest_sha256": {
+    "data/evaluation/v0.4.0-A-proposed/fault.json": "81b70391bd34e82264a35e4be72bc28544fcafc696e5ba7e3aab7ee2328bd9bb",
+    "data/evaluation/v0.4.0-A-proposed/load.json": "b45b28badad40ddc4d006af2d47d35208a158e713d71280b6037bae4bc5dd790",
+    "data/evaluation/v0.4.0-A-proposed/ml_ranking.json": "1ef16d887b55709c10f89f4391ce3914ace881911cfe0381534ac684a5d16594",
+    "data/evaluation/v0.4.0-A-proposed/retrieval_brief.json": "414781cdb104f200fb7333827d6528ea3ca350a84dbaec71183237a921b8dbd6",
+    "data/evaluation/v0.4.0-A-proposed/user_tasks.json": "87de2a51b5e6f77fa4dbd8654095da675f9a30137ce8f7ae555854ae5b43b52c"
+  },
+  "full_benchmark": {
+    "status": "blocked_missing_artifacts",
+    "expected_B_run": "20261123T051412018264Z",
+    "missing": [
+      "experiment.json and six report/prediction CSVs",
+      "matching validation IDs/GT and split manifest"
+    ],
+    "receipt_confirmed": false
+  },
+  "limits": [
+    "No final-test CSV read by new adapter; no provider calls or deployment.",
+    "No actual 205941-row B export available locally; no real benchmark claim.",
+    "No approved priority/K/targets, DEC closure, freeze, R2 or user study claim."
+  ]
+}

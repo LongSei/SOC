@@ -1,0 +1,24 @@
+{"event_count": 50, "http_attempts": 50, "http_accepted": 50, "alert_returned": 5, "ack_only": 45, "failed": 0, "not_sent": 0, "unknown": 0, "interrupted": false, "dry_run": false}
+
+after kill -9:
+{'events': 50, 'predictions': 50, 'alerts': 5, 'dup_alerts': 0, 'jobs': {'done': 5}, 'brief': {'ready': 5}, 'attempts': {1: 5}}
+injected crash-mid-job for ['job-2b8217f7a5ec', 'job-2e980ce45c59']
+injected:
+{'events': 50, 'predictions': 50, 'alerts': 5, 'dup_alerts': 0, 'jobs': {'done': 3, 'leased': 2}, 'brief': {'pending': 2, 'ready': 3}, 'attempts': {1: 5}}
+{"event_count": 50, "http_attempts": 50, "http_accepted": 50, "alert_returned": 5, "ack_only": 45, "failed": 0, "not_sent": 0, "unknown": 0, "interrupted": false, "dry_run": false}
+
+after restart + replay again:
+{'events': 50, 'predictions': 50, 'alerts': 5, 'dup_alerts': 0, 'jobs': {'done': 5}, 'brief': {'ready': 5}, 'attempts': {1: 3, 2: 2}}
+health (public):
+{"status":"healthy","service":"soc-copilot-backend","version":"v0.1.0","timestamp_ms":1795015389995}
+ready (public):
+{"ready":true,"checks":{"database_writable":true,"event_schema_loaded":true,"credentials_configured":true,"ml_adapter_loaded":true,"brief_workers_running":true}}
+status without token: 401
+{'jobs': {'done': 5}, 'worker_threads_running': True, 'max_attempts': 2, 'lease_s': 240.0, 'deadline_s': 900.0} v0.2.0_f2_optimized binary-review-v1-dev {'max_body_bytes': 1048576, 'max_batch_events': 500, 'ingest_rate_per_s': 0, 'brief_queue_max': 1000}
+{'events_total': 50, 'alerts_total': 5, 'alerts_by_brief_status': {'ready': 5}} {'jobs_by_status': {'done': 5}, 'depth': 0, 'oldest_active_age_s': None, 'terminal_errors': {}, 'jobs_retried': 2} {'ingest_http_200': 45, 'ingest_http_201': 5}
+oversized body: 413
+T01/H01:
+{'T01': {'numerator': 5, 'denominator': 5, 'percent': 100.0}, 'H01': {'numerator': 0, 'denominator': 0, 'percent': None}} ok: True
+backup/restore on copy:
+backup ok: True match: True {'events': 50, 'predictions': 50, 'alerts': 5, 'brief_jobs': 5, 'brief_results': 5, 'analyst_actions': 0, 'audit_logs': 50}
+restore ok: True match: True {'events': 50, 'predictions': 50, 'alerts': 5, 'brief_jobs': 5, 'brief_results': 5, 'analyst_actions': 0, 'audit_logs': 50}

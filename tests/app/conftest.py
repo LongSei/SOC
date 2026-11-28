@@ -5,6 +5,9 @@ from fastapi.testclient import TestClient
 
 # Force in-memory database for tests
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+# Event mock của tests/app chỉ có vài feature: chỉ kiểm cấu trúc (luôn bật). Test cần profile
+# JSON Schema của A tự bật qua override_settings(event_schema_path=...).
+os.environ["SOC_EVENT_SCHEMA_PATH"] = ""
 
 from app.backend.application import create_app
 from app.backend.core.database import init_db, reset_memory_db
@@ -41,3 +44,28 @@ def sample_event():
             "ct_dst_src_ltm": 35,
         },
     }
+
+
+@pytest.fixture
+def override_settings():
+    """Ghi đè tạm thời `settings` (frozen dataclass đọc lúc import) và khôi phục sau test."""
+    from app.backend.core.config import settings
+
+    saved = {}
+
+    def apply(**values):
+        for name, value in values.items():
+            saved.setdefault(name, getattr(settings, name))
+            object.__setattr__(settings, name, value)
+
+    yield apply
+    for name, value in saved.items():
+        object.__setattr__(settings, name, value)
+
+
+@pytest.fixture(autouse=True)
+def explicit_development_retrieval(monkeypatch):
+    """App integration tests use an explicit, versioned offline corpus, never fallback."""
+    from pathlib import Path
+    monkeypatch.setenv("D_RETRIEVAL_CONFIG", str(
+        Path(__file__).resolve().parents[2] / "llm/runtime/legacy-development.v1.json"))

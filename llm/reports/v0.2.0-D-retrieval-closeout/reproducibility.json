@@ -1,0 +1,136 @@
+{
+  "task_id": "v0.2.0-D",
+  "issue": 29,
+  "date": "2026-11-20",
+  "base_commit": "4b90d6354650a3de20ae5815fe36004fea08ed2e",
+  "test_execution": "Git archive at base_commit plus exactly the two changed Python files; existing root venv. No corpus PDF/build or .env in exported checkout. Source bytes below identify tested implementation.",
+  "source_sha256": {
+    "llm/pilot.py": "14c7b571a21040104376a49777252ed49b917024b62305ee2186289639a8bdc7",
+    "tests/llm/test_pilot.py": "68facda5b50e5b4ae82f4e394a80354139586f799f76607792c108b288370a24"
+  },
+  "environment": {
+    "python": "Python 3.12.10",
+    "packages": {
+      "pytest": "9.2.0",
+      "pypdf": "6.21.4",
+      "pydantic": "2.14.2",
+      "fastapi": "0.162.0",
+      "scikit-learn": "1.9.1"
+    }
+  },
+  "results": {
+    "pilot_runtime": {
+      "exit_code": 0,
+      "passed": 35,
+      "xml": {
+        "tests": "35",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    },
+    "clean_tests": {
+      "exit_code": 0,
+      "passed": 342,
+      "skipped": 8,
+      "subtests_passed": 9,
+      "xml": {
+        "tests": "359",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "8"
+      }
+    },
+    "metadata_validator": "valid",
+    "metadata_unit": {
+      "exit_code": 1,
+      "tests": 26,
+      "errors": 28,
+      "reason": "Existing Windows/POSIX KeyError versions\\v0.1.0\\spec.yaml"
+    },
+    "rebuild": {
+      "parsed_equal": true,
+      "documents": 3,
+      "chunks": 122,
+      "corpus_sha256": "40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    },
+    "source_inventory": "3/3 source hashes verified",
+    "http_smoke": {
+      "run_id": "issue29-source-11a2dd9ba3",
+      "states": {
+        "evt-0001": "not_flagged",
+        "evt-0013": "brief_ready",
+        "evt-0042": "brief_failed"
+      },
+      "references": [
+        {
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+          "index_version": "bm25-v1:bdde7901b6efcc3e",
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "page": 10
+        }
+      ],
+      "mode": "real-http-B-real-retrieval-real-generator-stub",
+      "provider_calls": 0,
+      "retry_same_alert": true,
+      "failure_kept_alert": true,
+      "source_read_auth_401": true,
+      "source_version_mismatch_409": true,
+      "source_unknown_404": true,
+      "release_acceptance": false,
+      "limitations": "Three development events; not load, benchmark, live LLM or #51 role acceptance."
+    }
+  },
+  "local_artifact_sha256": {
+    "pilot.xml": "11787f6afa36922aafd7bbbd20f052628ac79b65fe23f8435a5a8a82f199af5e",
+    "clean-tests.xml": "3821ab0a2bde40f8af9ffa1ca997e44839036a592f4479fdfb9e59865e5a60f6",
+    "metadata-unit.txt": "9dc1075ee85490ef41aad1f33b56863dae160def064daddd1d0261a66118e5e1",
+    "source-inventory.json": "fa459ddf4e362a0978593b3aaa3cd8326c2b822e003ca31565bec60ea5c7f297",
+    "http-smoke/summary.json": "2a2ef9cfcc614ca2c5aebdcdcd47abb723f4ccdea0ba60cbf12be02d66ddf1f6"
+  },
+  "corpus_packet": {
+    "task_id": "v0.2.0-D",
+    "status": "prepared_local_not_delivered",
+    "redistribution": "Not cleared for public upload; CISA copyright confirmation pending.",
+    "archive_sha256": "592551a7862058f31fd610f78d0ae05de23f6d623b736f178c4ff55953a6df00",
+    "files": {
+      "llm/corpus/sources.reviewed.v1.json": {
+        "sha256": "6d57ce3faf61133d120fe154753a756362d23b13ca9e45109d8b853d738dd4f4",
+        "bytes": 8233
+      },
+      "artifacts/corpus/raw/Federal-Government-Cybersecurity-Incident-and-Vulnerability-Response-Playbooks.pdf": {
+        "sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+        "bytes": 1134313
+      },
+      "artifacts/corpus/raw/NIST.SP.800-61r3.pdf": {
+        "sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+        "bytes": 1040566
+      },
+      "artifacts/corpus/raw/conn.log — Book of Zeek (9.0.1).pdf": {
+        "sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+        "bytes": 222143
+      },
+      "artifacts/corpus/builds/public-pdfs-reviewed-v1/corpus.json": {
+        "sha256": "148c0b6ab97b690d5a133396f6a030eea154e0d2388e89d2d05a9dae230193a8",
+        "bytes": 353676
+      },
+      "artifacts/corpus/builds/public-pdfs-reviewed-v1/extracted.json": {
+        "sha256": "2fd280fe7cf293656bf4ac9dc523211566ab77d4b9df8ceb7ad81326b8e7deb3",
+        "bytes": 247577
+      }
+    }
+  },
+  "commands_and_reproduction": "handoffs/v0.2.0/v0.2.0-D-issue29-reproducibility.md",
+  "common_benchmark": "blocked_DEC03",
+  "independent_approval": false,
+  "provider_calls": 0,
+  "release_acceptance": false,
+  "limitations": [
+    "Browser opt-in cases skipped; UI unchanged.",
+    "No clean dependency install; existing venv reused.",
+    "No #51 role-matrix acceptance, live Gemini or human grading.",
+    "Packet prepared local only, not delivered; redistribution clearance pending."
+  ]
+}

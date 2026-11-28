@@ -1,0 +1,13 @@
+# commit: b0f8fe1 (2026-11-18T08:31:02Z)
+# cmd: sh app/backend/reports/v0.3.0-C-durable-queue/e2e_restart.sh <scratch-dir-with-wt>
+{"event_count": 50, "http_attempts": 50, "http_accepted": 50, "alert_returned": 5, "ack_only": 45, "failed": 0, "not_sent": 0, "unknown": 0, "interrupted": false, "dry_run": false}
+after kill -9:
+{'events': 50, 'predictions': 50, 'alerts': 5, 'dup_alerts': 0, 'jobs': {'done': 5}, 'brief': {'ready': 5}, 'attempts': {1: 5}}
+injected crash-mid-job for ['job-1bcde3574f59', 'job-76bfa074e18c']
+injected:
+{'events': 50, 'predictions': 50, 'alerts': 5, 'dup_alerts': 0, 'jobs': {'done': 3, 'leased': 2}, 'brief': {'pending': 2, 'ready': 3}, 'attempts': {1: 5}}
+{"event_count": 50, "http_attempts": 50, "http_accepted": 50, "alert_returned": 5, "ack_only": 45, "failed": 0, "not_sent": 0, "unknown": 0, "interrupted": false, "dry_run": false}
+after restart + replay again:
+{'events': 50, 'predictions': 50, 'alerts': 5, 'dup_alerts': 0, 'jobs': {'done': 5}, 'brief': {'ready': 5}, 'attempts': {1: 3, 2: 2}}
+{'jobs': {'done': 5}, 'worker_threads_running': True, 'max_attempts': 2, 'lease_s': 120.0, 'deadline_s': 900.0} v0.2.0_f2_optimized binary-review-v1-dev
+exit=0

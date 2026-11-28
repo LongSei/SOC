@@ -1,0 +1,102 @@
+# RUNBOOK backend C (SOC Copilot)
+
+Phạm vi: backend FastAPI `app.backend` + dashboard `app/ui` + SQLite. Prototype, không HA.
+Các giá trị timeout/retry/giới hạn bên dưới là **development**; DEC05 (tải, timeout, budget) chưa
+chốt. Không dán token/secret vào lệnh, log hay issue: token chỉ nằm trong `deployment/server.env`
+(Git ignore, chmod 600).
+
+## 1. Dựng từ checkout sạch
+
+```sh
+python3.11 -m venv .venv
+.venv/bin/pip install -r prototype/requirements.lock.txt
+npm ci --prefix app/ui && npm run build --prefix app/ui      # thiếu bước này: / chỉ là trang hướng dẫn
+cp deployment/server.env.example deployment/server.env       # điền SOC_AUTH_TOKENS (role:user:token)
+chmod 600 deployment/server.env
+deployment/run_server.sh start
+deployment/run_server.sh status                               # in /health và /ready
+```
+
+Kiểm tra sau khi chạy:
+
+| Endpoint | Quyền | Ý nghĩa |
+|---|---|---|
+| `GET /health` | công khai | liveness: chỉ `status`, `service`, `version` |
+| `GET /ready` | công khai | 200/503 + boolean: DB ghi được, schema A nạp được, có credential, ML adapter nạp được, worker nền chạy |
+| `GET /api/v1/status` | reader | cấu hình đang chạy: ML/policy version, auth mode (số credential, không token), worker, giới hạn |
+| `GET /api/v1/metrics` | reader | số bền từ DB + bộ đếm trong process (reset khi restart) |
+
+```sh
+curl -s http://127.0.0.1:30100/ready
+curl -s -H "Authorization: Bearer $READER_TOKEN" http://127.0.0.1:30100/api/v1/metrics
+```
+
+`$READER_TOKEN` đặt trong shell của người vận hành, không ghi vào file lệnh hay log.
+
+## 2. Sự cố: dấu hiệu, xác minh, phục hồi
+
+| Sự cố | Dấu hiệu | Xác minh | Phục hồi | Bằng chứng đã phục hồi |
+|---|---|---|---|---|
+| Thiếu/sai credential | Mọi API 401; `/ready` 503 `credentials_configured=false` | `/ready`; log khởi động "Chưa cấu hình credential" | Điền `SOC_AUTH_TOKENS` trong `server.env`, `run_server.sh restart` | `/ready` 200; đăng nhập dashboard |
+| Profile schema A không đọc được | Ingest 503 `EVENT_SCHEMA_UNAVAILABLE`; `/ready` `event_schema_loaded=false` | `/api/v1/status` → `event_validation` | Khôi phục file `SOC_EVENT_SCHEMA_PATH` (mặc định `data/fixtures/unsw-v2-development/runtime/event.schema.json`), restart | `/ready` 200; gửi lại event bị 503 (idempotent theo `run_id,event_id`) |
+| Bundle ML hỏng/thiếu | Alert mới đều `Unscored`; `/ready` `ml_adapter_loaded=false` | metrics `predictions_by_status.error`, `ml_errors_by_code` | Khôi phục `ml/bundle/` đúng bản đã kiểm, restart | Event mới có score; alert `Unscored` cũ giữ nguyên (không bao giờ thành Normal) |
+| LLM/Gemini lỗi, hết quota, timeout | Brief `failed`/`pending` lâu; alert vẫn hiện | metrics `brief_queue.terminal_errors`, `oldest_active_age_s`, `jobs_retried` | Sửa key/quota; brief đã `failed` không tự chạy lại (giới hạn attempts) | Alert mới có brief `ready`; alert không mất (đếm `alerts_total`) |
+| Backlog brief | `brief_queue.depth` tăng, `oldest_active_age_s` lớn | metrics | Ingest không bị chặn: vượt `SOC_BRIEF_QUEUE_MAX` thì alert vẫn ghi, brief `failed` `ERR_QUEUE_FULL`; tăng `SOC_BRIEF_WORKERS` nếu quota cho phép | `terminal_errors.ERR_QUEUE_FULL` ngừng tăng; depth giảm |
+| Quá tải ingest | 413 `BODY_TOO_LARGE`/`BATCH_TOO_LARGE`, 429 `RATE_LIMITED` | metrics `process.counters` (`ingest_http_413/429`, `http_413_body_too_large`) | Giảm kích thước batch phía sender; chỉnh `SOC_MAX_*`/`SOC_INGEST_RATE_PER_S` theo DEC05 | Sender gửi lại event bị từ chối (chưa có state nào được ghi) |
+| Process chết (kill -9, OOM, reboot) | Server không phản hồi | `run_server.sh status` | `run_server.sh start`: job đang lease được xếp lại (attempts giữ, tối đa `SOC_BRIEF_MAX_ATTEMPTS`) | `deployment/db.sh metrics`: T01 100%, không alert trùng; xem `app/backend/reports/v0.4.0-C-hardening-ops/e2e_restart.out.txt` |
+| DB hỏng/mất | Lỗi 500 `INTERNAL_ERROR`; `/ready` `database_writable=false` | `deployment/db.sh verify` (integrity_check) | Mục 3: restore bản backup gần nhất | `verify` ok, counts khớp backup |
+| Lỗi không lường trước | 500 `INTERNAL_ERROR` (không stack trace cho client) | log server: `Unhandled <Type> on <method> <path>` | Theo loại lỗi trong log | metrics `http_500` ngừng tăng |
+
+## 3. Sao lưu và khôi phục
+
+```sh
+deployment/db.sh backup                 # artifacts/backups/soc_app-<UTC>.sqlite, online (sqlite backup API)
+deployment/db.sh verify artifacts/backups/soc_app-<UTC>.sqlite
+deployment/run_server.sh stop
+deployment/db.sh restore artifacts/backups/soc_app-<UTC>.sqlite --force
+deployment/run_server.sh start
+deployment/db.sh metrics                # T01/H01/failsafe trên DB đã khôi phục
+```
+
+- `backup` không ghi đè file đã có; khi server đang ghi, `source_match` có thể false (nguồn đổi sau
+  bản chụp), bản backup vẫn nhất quán.
+- `restore` kiểm `integrity_check` bản backup trước, ghi qua file tạm, giữ DB cũ ở
+  `<db>.before-restore` (kèm `-wal`/`-shm`), không xóa dữ liệu hiện hành. So khớp counts + hash
+  nội dung từng bảng (event, prediction, alert, job, result, action, audit).
+- Diễn tập trên bản sao trước: `deployment/db.sh restore BACKUP /đường/dẫn/bản-sao.sqlite`.
+
+## 4. Số liệu nghiệm thu từ DB
+
+`deployment/db.sh metrics [DB]` (exit 0 khi tất cả 100%):
+
+- **T01** = alert có trace đủ / mọi alert. Trace đủ: Event + Prediction cùng `(run_id, event_id)`,
+  `policy_version`, audit `EVENT_INGESTED` có run/event/model/policy version; brief
+  pending/ready/failed có job, ready có BriefResult.
+- **H01** = quyết định `close`/`false_positive`/`escalate` có audit `ANALYST_ACTION` khớp
+  action_id, user_id, action_type, from/to status / mọi quyết định đó. Action khác kiểm riêng.
+- **Failsafe**: prediction lỗi không bao giờ thành alert khác `Unscored`.
+- **D01** không tính được từ DB: cần suite ca dữ liệu sai của A (PR #12,
+  `python tests/simulator/check_app_boundaries.py --source-ref <commit> --output <file>`).
+
+DB ghi trước #32 thiếu trường audit (`from_status`/`to_status`, version trong audit ingest) nên bị
+tính là thiếu trace: đó là dữ liệu cũ, không phải lỗi mới. DB của `prototype/server.py` (runtime
+khác, không qua `IngestService`) không ghi `EVENT_INGESTED`, nên T01 trên DB đó là 0%.
+
+## 5. Rollback ứng dụng
+
+1. `deployment/run_server.sh stop`; `deployment/db.sh backup`.
+2. `git checkout <commit đã kiểm>`; cài lại lock và build UI như mục 1.
+3. Schema DB chỉ thêm cột/index (migration một transaction); bản cũ hơn #32 không biết cột hàng đợi
+   nhưng vẫn đọc được alert. Bản cũ hơn #14 không có UNIQUE `(run_id, event_id)`.
+4. `run_server.sh start`, `/ready`, `deployment/db.sh metrics`.
+
+## 6. Checklist truy cập demo
+
+- [ ] `SOC_AUTH_MODE=keys`; không dùng `dev-open` ngoài máy cá nhân.
+- [ ] Mỗi người một token theo role (reader/analyst/ingest/worker), >= 16 ký tự; thu hồi = xóa khỏi
+      `SOC_AUTH_TOKENS` rồi restart. Cookie phiên (tối đa 12 h) được kiểm lại theo danh sách token
+      mỗi request, nên token bị xóa cũng làm cookie của nó hết hiệu lực ngay.
+- [ ] `SOC_CORS_ORIGINS` rỗng trừ khi UI chạy origin khác.
+- [ ] Công khai chỉ `/health`, `/ready`, `/` và `/api/v1/session` (đăng nhập). Mọi API khác cần token.
+- [ ] `deployment/server.env` chmod 600, không commit; log không chứa token (kiểm `grep` theo token
+      trước khi chia sẻ log).

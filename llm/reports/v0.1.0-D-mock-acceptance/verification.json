@@ -1,0 +1,34 @@
+{
+  "task_id": "v0.1.0-D",
+  "code_commit_sha": "d756e21fbe60a9809cbd77f7952cc9991ed98818",
+  "run_id": "v010-d-20261103T014648Z-382bd7",
+  "api_cases": 2,
+  "api_checks_passed": 24,
+  "api_checks_total": 24,
+  "browser_tests": 5,
+  "browser_failures": 0,
+  "screenshots_visually_inspected": true,
+  "component_result": "81 passed, 5 skipped; browser suite separately 5 passed",
+  "metadata_validator": "passed",
+  "metadata_test_suite": "failed: 26 tests, 28 errors including subtests; existing Windows path separator mismatch",
+  "package_hash_check": "236/236 committed Git objects at code commit; unrelated CRLF working files preserved",
+  "acceptance_status": "pending_independent_review",
+  "reviewer_role": "C",
+  "provider_requests": 0,
+  "callback_transport": "real C callback handler via in-process HTTPX ASGITransport, not cross-service network proof",
+  "limitations": [
+    "Only v0.1.0-D mock evidence, not v0.3.0-D real LLM acceptance",
+    "No common playbook or human pilot claim",
+    "Gemini/missing-version label and failure modal tests use explicit fixtures",
+    "C dashboard retains failed alert but does not open failed brief modal"
+  ],
+  "evidence_sha256": {
+    "api-report.json": "f4de62c3db0f972d2b6555f55f77aeeee751c2f82995455ba461e51ba6900e4f",
+    "browser-tests.xml": "f846b401963b28c26c3e4fa680c5af08d5f75655649bf81b890b20560528f8aa",
+    "checks.json": "c3139d36e6f27d125297dd79829128db70290165a1e5c5d362640cb0bdab4523",
+    "ui-build.json": "2f5b4addd11bb8be064ac62a44cadbe6d873af527e51904f7e79e9a8a2a958d4",
+    "ui-failure-alert.png": "a7d04c5f9d814d78bf47cf006bce114495dd5adab1598fe3bd98a5ed2ee1fa1b",
+    "ui-success.png": "831c324aa999db7221c9424adc5d8c2c00d2ee221be0b0d728646b702e43856e"
+  },
+  "published_json_format": "LF normalized copies; JSON content equals original local run artifacts"
+}

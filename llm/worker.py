@@ -12,7 +12,8 @@ from llm.config import ROOT, Settings
 from llm.gemini import GenerationError, GeminiGenerator
 from llm.input_validation import load_job, validate_job
 from llm.prompt import GeneratedBrief, PROMPT_VERSION, build_payload
-from llm.retrieval import DEFAULT_CORPUS, Retriever
+from llm.runtime_config import runtime_retriever
+from llm.retrieval import Retriever
 from llm.quality import checklist_candidates, validate_quality
 
 
@@ -20,6 +21,18 @@ class Generator(Protocol):
     model_version: str
 
     def generate(self, payload: str) -> str: ...
+
+
+def summary_context(job: BriefJob) -> str:
+    """Kết luận do hệ thống gắn, không để LLM thay prediction/priority."""
+    binary = job.prediction.get("binary_prediction")
+    if binary is None:
+        return "Luồng này chưa có kết quả phân loại đầy đủ để kết luận."
+    if binary == 0:
+        return "Mô hình chưa gắn cờ luồng này; cần đối chiếu thêm ngữ cảnh để đánh giá."
+    priority = {"Critical": "khẩn cấp", "High": "cao", "Medium": "trung bình",
+                "Low": "thấp", "Unscored": "chưa chấm điểm"}.get(job.priority, job.priority)
+    return f"Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên {priority}."
 
 
 class BriefWorker:
@@ -62,20 +75,10 @@ class BriefWorker:
                 if not brief.summary.strip() or not brief.uncertainty.strip():
                     raise GenerationError("ERR_LLM_OUTPUT_SCHEMA")
                 validate_quality(job, brief, passages)
-                # Các trường cốt lõi là dữ liệu hệ thống, không phụ thuộc LLM nhớ
-                # trình bày đủ. Header không xác nhận prediction là ground truth.
+                # Kết luận phân loại lấy từ hệ thống; lời tóm tắt không lặp raw metadata.
                 details = brief.model_dump()
-                details["summary"] = (
-                    f"Sự kiện {job.event_id}. Kết quả ML đầu vào (không phải ground truth): "
-                    f"binary_prediction={json.dumps(job.prediction.get('binary_prediction'))}; "
-                    f"score={json.dumps(job.prediction.get('score'))}; priority={job.priority}. "
-                    "Giá trị null nghĩa là chưa có kết quả; score không mặc nhiên là xác suất.\n"
-                    + brief.summary
-                )
-                details["uncertainty"] = (
-                    "Corpus development chưa được duyệt, không phải playbook chung. "
-                    + brief.uncertainty
-                )
+                details["summary"] = summary_context(job) + " " + brief.summary.strip()
+                details["uncertainty"] = self.retriever.disclaimer + brief.uncertainty
                 return BriefResultInput(**common, status="success", **details)
             except ValidationError:
                 code = "ERR_LLM_OUTPUT_SCHEMA"
@@ -92,13 +95,14 @@ class BriefWorker:
 def main():
     parser = argparse.ArgumentParser(description="D worker: gọi Gemini thật, không ghi state C")
     parser.add_argument("--job", required=True)
-    parser.add_argument("--corpus", default=str(DEFAULT_CORPUS))
+    parser.add_argument("--retrieval-config", type=Path, help="Profile retrieval pin corpus/index/prompt, coverage và k")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env",
                         help="File cấu hình local; mặc định .env root repo")
     parser.add_argument("--output", required=True, help="Đường dẫn JSON local, nên trong artifacts/")
     args = parser.parse_args()
     try:
-        worker = BriefWorker(Retriever(args.corpus), GeminiGenerator(Settings.load(args.env_file)))
+        worker = BriefWorker(runtime_retriever(args.env_file, args.retrieval_config),
+                             GeminiGenerator(Settings.load(args.env_file)))
         result = worker.process(load_job(args.job))
     except (ValueError, OSError):
         raise SystemExit("Không thể nạp cấu hình/job/corpus; kiểm tra file local, không chia sẻ secret.") from None

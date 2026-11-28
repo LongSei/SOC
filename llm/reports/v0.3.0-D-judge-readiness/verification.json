@@ -1,0 +1,61 @@
+{
+  "task_id": "v0.3.0-D",
+  "base_commit": "03df172ead53a53936cea70d88f3ec2d180bed74",
+  "source_state": "working tree; final judge report change covered by focused tests",
+  "runs": [
+    {
+      "artifact": "artifacts/test-runs/d-final-judge-results.xml",
+      "sha256": "4ffdab4fb8f614297b97b31b9218bdb47305e70d54415639668ae323ff9a4795",
+      "tests": 190,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "artifact": "artifacts/test-runs/d-final-judge-focused.xml",
+      "sha256": "b97cf8d3a28b71ce7c81698f0171c55fe90585ee85dcb7c36e275d4204c4b85c",
+      "tests": 15,
+      "errors": 0,
+      "failures": 0
+    }
+  ],
+  "checks": {
+    "validator": {
+      "exit_code": 0,
+      "known_path_errors": false
+    },
+    "metadata_tests": {
+      "exit_code": 1,
+      "known_path_errors": true
+    },
+    "pip_check": {
+      "exit_code": 0,
+      "known_path_errors": false
+    }
+  },
+  "source_sha256": {
+    "llm/calibrate_retrieval.py": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319",
+    "llm/config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "llm/corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "llm/demo.py": "b4e812b85772bba5f047383aac973bc7f2daa1e84351ea91aa89438240ae188e",
+    "llm/evaluate.py": "ef236ff26d44478bc3390dfe651afd86fb467a4b80fa13920b4c3b93edef8f5b",
+    "llm/gemini.py": "e0e75cc554a5009dea36599ba139871841ad3cc7fdbab013e9f1a01076634d4f",
+    "llm/input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "llm/judge.py": "149232616aff73e46b16578c9e34fcfd9be46949c5b818b807bed956393307c1",
+    "llm/pilot.py": "dcdbe86aa6f4d00cac1bb98427975445487452213f58c442dd5f2689fd6bd738",
+    "llm/prepare_evaluation.py": "7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0",
+    "llm/prepare_pilot.py": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "llm/prompt.py": "fd359e64054f9ddb5c5b3b896606c7c2070e552ef14ec0fd956847c3aeaafdde",
+    "llm/quality.py": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+    "llm/retrieval.py": "848f9af08592159ae0e4bfcebbb48ac73bde20e2092adefaf2d91f03e9bedf01",
+    "llm/review_packet.py": "8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e",
+    "llm/worker.py": "465128600937a45aa224ae3500bf6cc88dab94b9957c89cf251162424e54c758",
+    "llm/__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324"
+  },
+  "provider_attempts": 0,
+  "judge_live_scores": null,
+  "human_reviews": 0,
+  "reviewer_name": "pending user reply",
+  "api_budget": "pending user reply",
+  "acceptance": "not_assessed",
+  "newline_cleanup": "Gemini adapter normalized to LF; 15 focused tests passed again, artifact artifacts/test-runs/d-final-judge-normalized.xml"
+}

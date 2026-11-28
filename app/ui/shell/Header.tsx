@@ -10,6 +10,10 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ health, onRefresh, onSimulate, isSimulating }) => {
+  // Luồng thật: backend kiểm schema Event của A -> event giả (features tự đặt) sẽ bị 422 và không
+  // được phép đưa vào model thật. Gửi event thật bằng simulator A (trang prototype).
+  const realFlow = !!health?.event_schema_validation;
+  const worker = typeof health?.brief_worker === "object" ? health.brief_worker : null;
   return (
     <header className="border-b border-line bg-surface px-5 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow-subtle">
       <div className="flex items-center gap-3">
@@ -33,7 +37,20 @@ export const Header: React.FC<HeaderProps> = ({ health, onRefresh, onSimulate, i
             <CheckCircle2 className="w-3.5 h-3.5 text-good" />
             <span>Backend: Healthy ({health.policy_version})</span>
           </div>
-        ) : (
+        ) : null}
+        {health && health.ml_adapter ? (
+          <div
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-ctl bg-structure border border-line text-muted text-xs font-mono"
+            title="Model B và chế độ worker brief D đang chạy trên backend"
+          >
+            <span>
+              ML {health.ml_adapter === "bundle" ? health.model_version : "mock"} · brief{" "}
+              {worker?.mode ?? "mock"}
+              {worker && !worker.llm_real ? " (chưa LLM thật)" : ""}
+            </span>
+          </div>
+        ) : null}
+        {health ? null : (
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-ctl bg-bad-bg border border-bad-bd text-bad text-xs font-mono">
             <AlertTriangle className="w-3.5 h-3.5 text-bad" />
             <span>Connecting...</span>
@@ -42,9 +59,13 @@ export const Header: React.FC<HeaderProps> = ({ health, onRefresh, onSimulate, i
 
         <button
           onClick={onSimulate}
-          disabled={isSimulating}
+          disabled={isSimulating || realFlow}
           className="flex items-center gap-1.5 h-8 px-3 rounded-ctl border border-line bg-surface hover:bg-structure text-ink text-xs font-medium transition disabled:opacity-50 shadow-sm"
-          title="Gửi sự kiện mô phỏng từ traffic simulator để kiểm tra"
+          title={
+            realFlow
+              ? "Backend đang chạy luồng thật và kiểm schema Event của A: không gửi event giả. Gửi event thật bằng simulator A (trang prototype → Kích hoạt A)."
+              : "Gửi sự kiện mô phỏng (mock) để kiểm tra"
+          }
         >
           <Send className={`w-3.5 h-3.5 text-accent ${isSimulating ? "animate-pulse" : ""}`} />
           <span>Gửi Test Event</span>

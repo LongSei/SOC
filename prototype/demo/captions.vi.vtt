@@ -1,0 +1,122 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+SOC COPILOT
+Gemini thật · ML thật · Retrieval thật
+
+2
+00:00:04.000 --> 00:00:09.000
+CHUẨN BỊ EVENT
+Xem JSON development với 43 features, không có nhãn
+
+3
+00:00:09.000 --> 00:00:21.000
+BẮT ĐẦU ANALYZE
+Gửi event qua ML và Gemini thật; chờ kết quả
+
+4
+00:00:21.000 --> 00:00:24.500
+TIẾP NHẬN EVENT
+API nhận event với run/event ID xuyên suốt
+
+5
+00:00:24.500 --> 00:00:27.750
+KIỂM TRA DỮ LIỆU
+Validate schema trước khi gọi model
+
+6
+00:00:27.750 --> 00:00:31.000
+ML INPUT
+Model nhận features, không nhận nhãn ground truth
+
+7
+00:00:31.000 --> 00:00:35.750
+ML OUTPUT
+Score 0.9306 từ bundle thật; giữ nguyên model version
+
+8
+00:00:35.750 --> 00:00:40.000
+ĐÁNH GIÁ CẢNH BÁO
+Review Required / Medium theo policy development
+
+9
+00:00:40.000 --> 00:00:44.000
+LƯU ALERT TRƯỚC BRIEF
+Event, prediction và alert được lưu cùng IDs
+
+10
+00:00:44.000 --> 00:00:48.000
+TRUY XUẤT TÀI LIỆU
+Các đoạn playbook được retrieve từ corpus development
+
+11
+00:00:48.000 --> 00:00:53.000
+GEMINI THẬT
+Brief được tạo bằng Gemini, prompt dev-brief-v4
+
+12
+00:00:53.000 --> 00:00:57.250
+MODEL & VERSION
+gemini-3.1-flash-lite · status success · prompt v4
+
+13
+00:00:57.250 --> 00:01:01.250
+CALLBACK VỀ APP
+Kết quả được lưu qua HTTP; trạng thái brief chuyển ready
+
+14
+00:01:01.250 --> 00:01:10.250
+TÓM TẮT CHO KHÁCH HÀNG
+Tóm tắt ngắn, checklist kiểm tra và nguồn tham chiếu
+
+15
+00:01:10.250 --> 00:01:13.750
+CHECKLIST TƯƠNG TÁC
+Người xem đánh dấu từng bước kiểm tra
+
+16
+00:01:13.750 --> 00:01:18.750
+CHI TIẾT ALERT
+Alert giữ kết quả ML và liên kết brief đã tạo
+
+17
+00:01:18.750 --> 00:01:22.250
+EVENT ĐỐI CHIẾU
+Chọn evt-0001 để kiểm nhánh không bị gắn cờ
+
+18
+00:01:22.250 --> 00:01:29.250
+KHÔNG BỊ GẮN CỜ
+ML chạy thật; không tạo alert và không gọi Gemini
+
+19
+00:01:29.250 --> 00:01:32.750
+BỎ QUA GEMINI
+Không bị gắn cờ: bước tạo brief được bỏ qua
+
+20
+00:01:32.750 --> 00:01:36.750
+KIỂM SOÁT INPUT
+Thử event có features rỗng
+
+21
+00:01:36.750 --> 00:01:42.750
+DỮ LIỆU BỊ TỪ CHỐI
+Validation chặn trước ML; không gọi Gemini
+
+22
+00:01:42.750 --> 00:01:46.250
+LỊCH SỬ PHÂN TÍCH
+Giữ cả kết quả thành công, bỏ qua và bị từ chối
+
+23
+00:01:46.250 --> 00:01:51.250
+XEM LẠI KẾT QUẢ
+Mở lại đúng run đã tạo brief Gemini thành công
+
+24
+00:01:51.250 --> 00:01:57.250
+SOC COPILOT · GEMINI THẬT
+Từ event đến brief và checklist để người dùng xem xét
+

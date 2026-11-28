@@ -1,0 +1,63 @@
+{
+  "base_commit": "33a166ca6231a9dca85b2e79c0f32d0291c7cd51",
+  "branch": "prototype/e2e",
+  "checks": [
+    {
+      "command": "python -m pip check",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m pytest tests/prototype tests/ml tests/app tests/llm -q --tb=short -p no:cacheprovider",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0
+    }
+  ],
+  "component_tests_passed": 116,
+  "metadata_tests_passed": 26,
+  "live_http_events": 50,
+  "cohort_accounted": true,
+  "callback_mode": "real loopback HTTP, 5 delivered",
+  "browser_checked_cases": [
+    "evt-0001 Not flagged",
+    "evt-0013 real ML output",
+    "evt-0042 injected failure"
+  ],
+  "component_modes": {
+    "A": "real HTTP simulator",
+    "B": "real bundle",
+    "C": "real HTTP/repository + prototype policy/trace wiring",
+    "D retrieval": "real",
+    "D generator": "stub"
+  },
+  "source_sha256": {
+    "prototype/__init__.py": "7ebc7bd2e6ccf2602092f61b37dba44297f38c47147650de2e89039f210cceb1",
+    "prototype/run_demo.py": "df1158bdbafceaede9abf0a60172c8f2f9578a90234596c22019c922cd470f61",
+    "prototype/runtime.py": "add37b6f219cf52dffe5920d305b990d59f6fccdb75f7f4c9b130da53d0984e0",
+    "prototype/server.py": "2c213fce7ee1864ad9a03a97d58e3389cf1463761d36adccfe002514ff1df767",
+    "prototype/state.py": "c7631c723ca21f4f9eda74c3e7451684933c768c3cd9111719ef446b01ac8c8b",
+    "prototype/viewer.html": "ab6c588b575d6e14fef41d23decce124f162be10e1c5900de090e4685a0d2cef",
+    "tests/prototype/test_pipeline.py": "6a9cbf44c1c0257a5118e51bbff7be3c587d9f2594143ba5676a968468eeeb49"
+  },
+  "reports_sha256": {
+    "cohort.json": "ed23cdce69baeecfcb2d012536f1c5a91d80ba6b9e4192ab3b257dda93d9b65b",
+    "run-summary.json": "a02563e0e41480d051281ca1800419f1561ab1d41fa5cd037bf8b8d17eeb671e"
+  },
+  "acceptance": false,
+  "limitations": [
+    "generator stub; user deferred Gemini key",
+    "High Priority disabled pending validated policy",
+    "single-process two-thread queue; no production outbox",
+    "main React UI unchanged"
+  ],
+  "revision_state_at_verification": "local uncommitted, not pushed",
+  "full_trace_reproduction": "python -m prototype.run_demo; see prototype/README.md. Raw runtime traces/logs are not committed.",
+  "external_evidence_location_at_run": "outputs/prototype-e2e-final-20261028/run-001",
+  "publish_preparation": "Docs/provenance/screenshot plus whitespace-only blank-line cleanup in viewer; Python and runtime logic unchanged from verified run."
+}

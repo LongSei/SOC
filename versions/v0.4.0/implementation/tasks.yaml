@@ -22,9 +22,11 @@ tasks:
     integration_dependencies: []
     acceptance_ids:
       - "v0.4.0-A"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "LongSei"
     target: "Cuối tuần 7; contract fixture cần trước phần integration."
+    handoff_paths:
+      - "handoffs/v0.4.0/v0.4.0-A-cohort-plans.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"
@@ -90,9 +92,11 @@ tasks:
     acceptance_ids:
       - "v0.4.0-C"
       - "v0.4.0-INTEGRATION"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "C"
     target: "Cuối tuần 7; contract fixture cần trước phần integration."
+    handoff_paths:
+      - "handoffs/v0.4.0/v0.4.0-C-hardening-ops.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"
