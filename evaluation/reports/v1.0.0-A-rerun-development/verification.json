@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-29",
+  "task_id": "v1.0.0-A",
+  "issue": 46,
+  "source_commit": "25826772b611b654e1bab1882cb6ac0db96b68d3",
+  "parent_pr": 64,
+  "parent_head": "3820b03449e302ba1b8134f704f9393ab7e5e199",
+  "release_acceptance": false,
+  "provider_calls": 0,
+  "independent_rerun": "not_attested",
+  "pytest": {
+    "passed": 691,
+    "subtests_passed": 9,
+    "skipped": 14,
+    "warnings": 97,
+    "exit_code": 0
+  },
+  "new_runner_tests": {
+    "passed": 19,
+    "exit_code": 0
+  },
+  "metadata": {
+    "tests_passed": 26,
+    "planning_valid": true,
+    "exit_code": 0
+  },
+  "clean_stdlib_rerun": {
+    "site_packages_disabled": true,
+    "python_executable": "/tmp/soc-a-rerun-clean-20261129/bin/python",
+    "third_party_installs": 0,
+    "arithmetic_exit": 0,
+    "pilot_exit": 2,
+    "pilot_exit_reason": "incomplete forms, no R2",
+    "same_agent_not_independent_reviewer": true,
+    "byte_identical_outputs": {
+      "arithmetic": {
+        "baseline.json": true,
+        "candidate.json": true,
+        "comparison.json": true,
+        "rerun-receipt.json": true
+      },
+      "pilot": {
+        "forms.json": true,
+        "rerun-receipt.json": true
+      }
+    }
+  },
+  "source_sha256": {
+    "evaluation/rerun.py": "ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3",
+    "tests/evaluation/test_rerun.py": "c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04",
+    "evaluation/recipes/arithmetic-dev-v1.json": "91f514153162800385b8c30263d8bb93032d17f7c55e6ec8cd72bc84d949aa4d",
+    "evaluation/recipes/pilot-forms-dev-v1.json": "42175cab309df0df2771f8da3a1b5267b4f8eaed6e64d3bc0f3a759052a6c0a5"
+  },
+  "pytest_log_sha256": "15ed2269b152bb153cd2e08185e50304afd53c33f08b94ad78979695c93b8bd8",
+  "limitations": [
+    "Arithmetic fixture is synthetic, not UNSW validation or final model evaluation.",
+    "Historical worksheet membership alone does not verify corpus/brief/rubric snapshot binding.",
+    "13 browser tests opt-in not run; 1 no-UI fallback skip because SPA built.",
+    "No human independent rerun, acceptance, final benchmark or release."
+  ]
+}

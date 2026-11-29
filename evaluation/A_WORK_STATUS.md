@@ -12,7 +12,7 @@ Các PR tích hợp #62/#10 đã merge; không có release được nghiệm thu
 | v0.4 / #34 | Năm manifests proposed; source hashes, selection, N, denominator units, expected behavior và checker | A cùng các owner xác nhận settings/protocol; chọn final membership mới không dùng lại dev/pilot như blind cohort; peer review trước freeze |
 | v0.5 / #38 | ML/terminal/form evaluators và công cụ kiểm đầu vào, hướng dẫn tái chạy | Sau v0.4 freeze, chạy năm nhóm evidence thật: ML/ranking, retrieval/brief, user tasks, load, fault; chưa có participant/cohort/targets được khóa thì không chạy final |
 | v0.6 / #42 | Fault fixtures và HTTP restart regression development có expected counts; không đưa fault vào detection metrics | Xác nhận scenario/load/hardware/drift reference với B/C/D, telemetry và alarm hooks; viết/chạy scenario catalog chính thức, lập impact record cho evidence reuse sau baseline v0.5 |
-| v1.0 / #46 | Data handoff, checksum verifier, evaluator recipe và evidence index development | Sau final artifacts, hoàn tất release evidence index và nhờ người khác rerun độc lập; không tự điền tên người rerun hoặc đánh dấu OUTCOME/GUARDRAILS đạt |
+| v1.0 / #46 | Data handoff, checksum verifier, evaluator recipe và evidence index development; thêm pinned recipe runner chạy arithmetic/forms không cần dependency ngoài stdlib | Công cụ đang triển khai sớm, chưa có final acceptance. Sau final artifacts, hoàn tất release evidence index và nhờ người khác rerun độc lập; không tự điền tên người rerun hoặc đánh dấu OUTCOME/GUARDRAILS đạt |
 
 ## Cách nhận đầu vào và chạy tiếp
 

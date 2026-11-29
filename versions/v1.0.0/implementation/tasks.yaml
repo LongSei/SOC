@@ -24,8 +24,10 @@ tasks:
       - "v1.0.0-A"
       - "v1.0.0-OUTCOME"
       - "v1.0.0-GUARDRAILS"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "LongSei"
+    handoff_paths:
+      - "handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md"
     target: "Cuối tuần 10; contract fixture cần trước phần integration."
     handoff_record:
       - "commit_sha"
