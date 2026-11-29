@@ -1,0 +1,51 @@
+{
+  "protocol_version": "soc-validation-intake-dev-v1",
+  "release_acceptance": false,
+  "status": "blocked",
+  "files": [
+    {
+      "scope": "run",
+      "path": "experiment.json",
+      "status": "missing",
+      "actual_sha256": null
+    },
+    {
+      "scope": "dataset",
+      "path": "split_manifest.json",
+      "status": "missing",
+      "actual_sha256": null
+    },
+    {
+      "scope": "dataset",
+      "path": "validation_ids.csv",
+      "status": "missing",
+      "actual_sha256": null
+    },
+    {
+      "scope": "dataset",
+      "path": "validation_ground_truth.csv",
+      "status": "missing",
+      "actual_sha256": null
+    }
+  ],
+  "dependencies": [
+    "experiment_missing_cannot_enumerate_seeds_reports_or_scores"
+  ],
+  "counts": {
+    "missing": 4,
+    "hash_match": 0,
+    "hash_mismatch": 0,
+    "present_unpinned": 0
+  },
+  "final_test_read": false,
+  "model_loaded": false,
+  "limitations": [
+    "Existence/hash checks are not membership, metric, model parity or provenance approval.",
+    "Run evaluation.paired_validation only after intake is ready; keep ranking blocked without C priority/DEC04.",
+    "No directories scanned; only experiment, declared reports/validation scores and three validation metadata files are read."
+  ],
+  "source_sha256": {
+    "artifact_intake.py": "c4bf1bf79b0ace592d5ede95458a8a7140dfb2877a1300d085eaf906fd75a823",
+    "paired_validation.py": "c4f4603918dcc57510666592f95ef441eee24ca562959740824648e9703e8ebf"
+  }
+}

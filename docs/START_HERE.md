@@ -16,7 +16,14 @@ Gán tên A–D và reviewer; kiểm tra protocol/playbook đã nhận; chọn s
 
 ## Môi trường và lệnh chạy
 
-Chưa có application code hoặc stack đã chốt trong bộ hồ sơ này. Không có lệnh train/demo giả. Khi triển khai, ghi lệnh setup/train/replay/evaluate thực tế trong docs của version và môi trường/dependency lock. Hiện chỉ có checker metadata, hướng dẫn trong docs/versioning.md. CI ứng dụng và mocks chưa được triển khai.
+Code prototype, backend/UI và CI Python/UI đã có trên main. Xem
+[prototype/README.md](../prototype/README.md),
+[deployment/RUNBOOK.md](../deployment/RUNBOOK.md) và
+[evaluation/README.md](../evaluation/README.md) để chạy đúng component/mode.
+Dependency CI pin tại `prototype/requirements.lock.txt` và
+`llm/requirements-corpus.txt`; browser tests opt-in có hướng dẫn riêng trong tests.
+Không cần gọi provider để kiểm evaluator/metadata. Build/CI xanh không thay
+artifact ML, corpus/playbook chung, live integration và chấm đôi cần cho nghiệm thu.
 
 ## Luồng bàn giao
 
