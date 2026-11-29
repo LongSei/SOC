@@ -61,11 +61,40 @@ Use this `$py` executable for all subsequent Python commands. Do not rely on a g
 
 ## 4. Obtain the eight raw input files
 
-The raw data directory is intentionally excluded from Git by `.gitignore`. A Git clone therefore **does not contain the dataset files**.
+The raw data directory is intentionally excluded from Git by `.gitignore`, so a Git clone **does not contain the dataset files**. The team publishes the raw-data archive as a GitHub Release asset:
 
-Obtain the eight files from the team's approved shared storage location. The project owner/team must provide that storage location separately; this guide does not invent or assume a download URL.
+**[Download: SOC v0.2.0-B – Reproducibility Data](https://github.com/LongSei/SOC/releases/tag/v0.2.0-B-repro-data)**
 
-Place the files directly inside `data\raw\` (do not put them in an extra nested folder). The expected filenames are:
+Download both release assets into a temporary location:
+
+- `UNSW-NB15-raw-data.zip` — the eight raw source files.
+- `UNSW-NB15-raw-data.zip.sha256` — the SHA256 checksum of the ZIP archive.
+
+Before extracting, verify the archive itself from PowerShell. Run this from the repository root after placing the two downloaded files in the current directory (or adjust `$zip` to their download path):
+
+```powershell
+$zip = ".\UNSW-NB15-raw-data.zip"
+$sidecar = "$zip.sha256"
+$expected = ((Get-Content $sidecar -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
+$actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+
+if ($actual -ne $expected) {
+    throw "Archive SHA256 mismatch. Do not extract this ZIP."
+}
+
+Write-Host "Archive SHA256: OK" -ForegroundColor Green
+```
+
+Create `data\raw\` and extract the ZIP directly into it (the archive contains the eight files at its root, not inside an additional folder):
+
+```powershell
+New-Item -ItemType Directory -Force .\data\raw | Out-Null
+Expand-Archive -LiteralPath $zip -DestinationPath .\data\raw -Force
+```
+
+Then verify each extracted source file against the repository's authoritative `file_manifest.csv` using Section 5 below. The archive checksum verifies the downloaded ZIP; the per-file manifest independently verifies the eight extracted files.
+
+The expected filenames are:
 
 ```text
 NUSW-NB15_features.csv
@@ -76,12 +105,6 @@ UNSW-NB15_4.csv
 UNSW-NB15_LIST_EVENTS.csv
 UNSW_NB15_testing-set.csv
 UNSW_NB15_training-set.csv
-```
-
-Create the directory if necessary:
-
-```powershell
-New-Item -ItemType Directory -Force .\data\raw | Out-Null
 ```
 
 Do not rename, edit, re-save, or open-and-save the CSV files in spreadsheet software. The verification is byte-based.
@@ -278,7 +301,7 @@ Confirm that the command uses `.venv\Scripts\python.exe`, then reinstall the pin
 
 ## 12. Current limitations and acceptance status
 
-- `data/raw/` is not part of the Git clone; access to the team's approved raw-data storage is required.
+- `data/raw/` is not part of the Git clone; download `UNSW-NB15-raw-data.zip` and its `.sha256` sidecar from the [GitHub reproducibility-data Release](https://github.com/LongSei/SOC/releases/tag/v0.2.0-B-repro-data).
 - `requirements-repro.txt` is a snapshot of the tested Windows/Python 3.13.14 environment; other operating systems and Python versions have not been validated by this guide.
 - The latest full repository test run had one known LLM retrieval failure; see Section 8.
 - The paired benchmark can complete with `release_acceptance: false`; this does not approve a production model, production threshold, or integrated SOC release.
