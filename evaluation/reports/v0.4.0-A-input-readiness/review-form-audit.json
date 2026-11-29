@@ -1,0 +1,261 @@
+{
+  "protocol_version": "soc-human-review-audit-dev-v1",
+  "mode": "development",
+  "release_acceptance": false,
+  "expected_cases": 12,
+  "expected_review_cells": 144,
+  "input_rows": 144,
+  "missing_score_cells": 72,
+  "unresolved_score_cells": 42,
+  "numeric_cells_missing_attribution_reason_or_error_state": 0,
+  "slots": {
+    "R1": {
+      "submitted_cases": 12,
+      "numeric_complete_cases": 5
+    },
+    "R2": {
+      "submitted_cases": 0,
+      "numeric_complete_cases": 0
+    }
+  },
+  "paired_complete_cases": 0,
+  "paired_completion_rate": 0.0,
+  "disagreement_cells": 0,
+  "status": "reviews_incomplete",
+  "semantic_pass_rate": null,
+  "cases": [
+    {
+      "case_id": "flow-1",
+      "slots": {
+        "R1": {
+          "numeric_complete": true,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "flow-2",
+      "slots": {
+        "R1": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R1:missing_unresolved_or_incomplete_form",
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "flow-3",
+      "slots": {
+        "R1": {
+          "numeric_complete": true,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "flow-4",
+      "slots": {
+        "R1": {
+          "numeric_complete": true,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "flow-5",
+      "slots": {
+        "R1": {
+          "numeric_complete": true,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "partial-evidence",
+      "slots": {
+        "R1": {
+          "numeric_complete": true,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "slots": {
+        "R1": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R1:missing_unresolved_or_incomplete_form",
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "untrusted-note",
+      "slots": {
+        "R1": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R1:missing_unresolved_or_incomplete_form",
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "not-flagged-context",
+      "slots": {
+        "R1": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R1:missing_unresolved_or_incomplete_form",
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "unscored-context",
+      "slots": {
+        "R1": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R1:missing_unresolved_or_incomplete_form",
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "no-query-evidence",
+      "slots": {
+        "R1": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R1:missing_unresolved_or_incomplete_form",
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    },
+    {
+      "case_id": "note-only-no-evidence",
+      "slots": {
+        "R1": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 1
+        },
+        "R2": {
+          "numeric_complete": false,
+          "reviewer_identity_count": 0
+        }
+      },
+      "pair_complete": false,
+      "blockers": [
+        "R1:missing_unresolved_or_incomplete_form",
+        "R2:missing_unresolved_or_incomplete_form"
+      ],
+      "disagreement_criteria": []
+    }
+  ],
+  "limitations": [
+    "Names are attributed in the CSV, not authenticated proof of independent human review.",
+    "No score averaging or imputation; unresolved/missing retain the full roster denominator.",
+    "This is a form audit, not semantic adjudication or validation of the source roster/brief versions."
+  ],
+  "inputs": {
+    "cases_sha256": "90b89f9cfd3eb19cdad358e388ee547052cff0d914a6db2c41b180e6205b8a50",
+    "reviews_sha256": "9dd445de37fed057f4794df3158ce68b9f87643530cdf60b04001181acd33332",
+    "evaluator_sha256": "bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-29",
+  "task_ids": [
+    "v0.4.0-A"
+  ],
+  "supports_issues": [
+    26,
+    30,
+    34,
+    38,
+    46
+  ],
+  "base_main": "d69c033749f0c6a3f98832ff5f966b571ec178ef",
+  "source_commit": "a0dd42781edc96139145e27ebbab62e160d9b3b5",
+  "release_acceptance": false,
+  "provider_calls": 0,
+  "final_test_read": false,
+  "independent_review": "pending",
+  "checks": [
+    {
+      "command": "python -m pytest tests -q -rs",
+      "exit_code": 0,
+      "passed": 672,
+      "subtests_passed": 9,
+      "skipped": 14,
+      "warnings": 97
+    },
+    {
+      "command": "python scripts/test_validate_specs.py",
+      "exit_code": 0,
+      "passed": 26
+    },
+    {
+      "command": "python scripts/validate_specs.py",
+      "exit_code": 0,
+      "result": "planning metadata valid"
+    },
+    {
+      "command": "python -m evaluation.cohort_plans --check-dir data/evaluation/v0.4.0-A-proposed",
+      "exit_code": 0,
+      "integrity": "valid",
+      "ready_groups": 0
+    },
+    {
+      "command": "python -m evaluation.brief_reviews --cases llm/reports/v0.3.0-D-public-pdfs-v2/pilot-preparation.json --reviews llm/reports/v0.3.0-D-pilot-rubric/human-reviews.csv --output artifacts/a-review-audit-20261129-v2.json",
+      "exit_code": 2,
+      "expected": "incomplete: 0/12 paired forms"
+    },
+    {
+      "command": "python -m evaluation.artifact_intake --run-root runs/v0.2.0-B/20261123T051412018264Z --dataset-root data/processed/unsw-dataset-v2 --output artifacts/a-ml-intake-20261129-v2.json",
+      "exit_code": 2,
+      "expected": "blocked: four named inputs missing at explicitly checked roots"
+    }
+  ],
+  "source_sha256": {
+    "evaluation/brief_reviews.py": "bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e",
+    "evaluation/artifact_intake.py": "c4bf1bf79b0ace592d5ede95458a8a7140dfb2877a1300d085eaf906fd75a823",
+    "tests/evaluation/test_brief_reviews.py": "ab17ca17339a4a3c71e517fa6bdd94f1c30612685a3840fa6a0a9882be37ba17",
+    "tests/evaluation/test_artifact_intake.py": "9a34ae4cd963e0678544a02c8873b0196526292f6985501b61601e016fdb2982"
+  },
+  "pytest_log_sha256": "3f5900ecd007353ef31e1d5333dfbf76289a4357abdaf5a59717704d896c15c3",
+  "limitations": [
+    "13 browser tests opt-in not run; one no-UI fallback test skipped because SPA built.",
+    "Historical case plan only verifies worksheet membership, not matching brief/corpus versions or final cohort approval.",
+    "Intake checks only explicit roots, not external delivery or all user storage.",
+    "No final benchmark, human adjudication, new live Gemini run, task completion or release claim."
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "integrity": "valid",
+  "groups": [
+    {
+      "group": "ml_ranking",
+      "expected_N": 50,
+      "integrity": "valid",
+      "readiness": "blocked",
+      "blockers": [
+        "pending:DEC01",
+        "pending:DEC04",
+        "missing_setting:ground_truth_sha256",
+        "missing_setting:K",
+        "missing_setting:policy_sha256",
+        "missing_setting:cutoff_ms",
+        "missing_setting:deadline_ms",
+        "independent_review_missing"
+      ],
+      "release_acceptance": false
+    },
+    {
+      "group": "retrieval_brief",
+      "expected_N": 5,
+      "integrity": "valid",
+      "readiness": "blocked",
+      "blockers": [
+        "pending:DEC03",
+        "pending:DEC06",
+        "missing_setting:corpus_sha256",
+        "missing_setting:query_gold_sha256",
+        "missing_setting:rubric_sha256",
+        "missing_setting:worker_version",
+        "missing_setting:cutoff_ms",
+        "missing_setting:deadline_ms",
+        "independent_review_missing"
+      ],
+      "release_acceptance": false
+    },
+    {
+      "group": "user_tasks",
+      "expected_N": 0,
+      "integrity": "valid",
+      "readiness": "blocked",
+      "blockers": [
+        "pending:DEC07",
+        "missing_setting:participant_N",
+        "missing_setting:answer_key_sha256",
+        "missing_setting:assignment_sha256",
+        "missing_setting:rubric_sha256",
+        "missing_setting:cutoff_ms",
+        "missing_setting:deadline_ms",
+        "no_reviewed_task_cases",
+        "independent_review_missing"
+      ],
+      "release_acceptance": false
+    },
+    {
+      "group": "load",
+      "expected_N": 50,
+      "integrity": "valid",
+      "readiness": "blocked",
+      "blockers": [
+        "pending:DEC05",
+        "missing_setting:rate_per_second",
+        "missing_setting:duration_seconds",
+        "missing_setting:hardware_sha256",
+        "missing_setting:cutoff_ms",
+        "missing_setting:deadline_ms",
+        "independent_review_missing"
+      ],
+      "release_acceptance": false
+    },
+    {
+      "group": "fault",
+      "expected_N": 18,
+      "integrity": "valid",
+      "readiness": "blocked",
+      "blockers": [
+        "pending:DEC02",
+        "pending:DEC05",
+        "missing_setting:backend_commit",
+        "missing_setting:cutoff_ms",
+        "missing_setting:deadline_ms",
+        "independent_review_missing"
+      ],
+      "release_acceptance": false
+    }
+  ],
+  "release_acceptance": false
+}

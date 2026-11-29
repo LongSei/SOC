@@ -157,3 +157,46 @@ Exit 0 nghĩa audit ML đủ membership, status `ml_complete_ranking_blocked`; e
 nghĩa coverage thiếu. Provenance/schema sai raise lỗi và không ghi report. Cả hai
 không là quality/release verdict. Các hashes chứng minh integrity của gói nhận,
 không thay independent review nguồn huấn luyện hoặc protocol dữ liệu.
+
+## Kiểm gói ML trước khi audit nội dung
+
+```sh
+python -m evaluation.artifact_intake \
+  --run-root /path/to/20261123T051412018264Z \
+  --dataset-root /path/to/unsw-dataset-v2 \
+  --output artifacts/evaluation/intake-new.json
+```
+
+Exit 2 ghi rõ file thiếu/hash sai hoặc dependency chưa liệt kê được. Thiếu
+experiment thì không đoán đường dẫn score CSV. Exit 0 chỉ là
+`ready_for_content_audit`: tiếp tục chạy paired_validation ở trên để kiểm
+membership/metrics; không coi file tồn tại là chứng minh training hoặc parity.
+Công cụ chỉ mở experiment, reports/validation scores được khai báo và ba file
+metadata validation; không scan dataset, không mở train/final-test/model.
+
+## Đối soát hai phiếu chấm brief
+
+```sh
+python -m evaluation.brief_reviews \
+  --cases llm/reports/v0.3.0-D-public-pdfs-v2/pilot-preparation.json \
+  --reviews llm/reports/v0.3.0-D-pilot-rubric/human-reviews.csv \
+  --output artifacts/evaluation/review-audit-new.json
+```
+
+Roster `cases[].case_id` hoặc `case_plan[].case_id` phải được chọn riêng trước khi
+xem output; không lấy riêng brief thành công để giảm mẫu số. Lệnh ví dụ dùng
+case_plan lịch sử để kiểm membership của worksheet hiện có, **không chứng minh**
+corpus/brief snapshot của hai gói đã khớp hay cohort final được duyệt.
+
+CSV giữ định dạng worksheet D (UTF-8 BOM/CRLF được hỗ trợ). Mỗi tuple
+case/slot/criterion chỉ xuất hiện một lần; duplicate/conflict bị reject. Score chỉ
+nhận 0/1/2, `unresolved` hoặc trống. Điểm số phải kèm tên người chấm, reason và
+critical_error (`none` là khai báo không có lỗi). Báo riêng missing, unresolved,
+form thiếu metadata, người chấm không nhất quán và bất đồng giữa hai slot. Hai
+slot cùng tên chuẩn hóa không được coi là hai người độc lập.
+
+Exit 2: phiếu chưa đủ. Exit 0: đủ hai form số học, **vẫn chờ adjudication**.
+Không suy pass/fail rubric, không trung bình hóa bất đồng, không chấm thay người,
+không gọi LLM judge và không trả semantic_pass_rate. Danh tính trong CSV là
+attribution chưa được xác thực. Report tổng hợp không sao chép quote/reason/brief
+text. Input và evaluator được pin SHA256; output mới cho mỗi lượt.
