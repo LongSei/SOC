@@ -1,0 +1,68 @@
+{
+  "protocol_version": "soc-evaluator-rerun-dev-v1",
+  "scope": "development_only",
+  "status": "complete",
+  "release_acceptance": false,
+  "recipe_sha256": "91f514153162800385b8c30263d8bb93032d17f7c55e6ec8cd72bc84d949aa4d",
+  "source_sha256": {
+    "rerun.py": "ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3",
+    "evaluate.py": "3076e83548ea2fd42bc2cc424a2d3fdda4b0cceee1d947d391d137dff0109a57",
+    "cohorts.py": "fc137d1184e24312b55aec8873588c7e0f5ed813765be9a078a0e619a0f6e02d",
+    "compare.py": "d8ace40323d500e28a17d6a7d35f1bd790fff477856acd88b8220fefcaf511c0",
+    "terminal.py": "df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949",
+    "brief_reviews.py": "bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e",
+    "paired_validation.py": "c4f4603918dcc57510666592f95ef441eee24ca562959740824648e9703e8ebf"
+  },
+  "inputs": {
+    "cohort": {
+      "path": "evaluation/fixtures/v0.2-arithmetic/cohort.json",
+      "sha256": "6e51e2afded472677ec1caef58d1e57386e5054ef1f1f58cbb61f0982291ee7e"
+    },
+    "truth": {
+      "path": "evaluation/fixtures/v0.2-arithmetic/truth.json",
+      "sha256": "2c4c8f95494dd6eeac5d503ec711cb2c700b6c2bd2b9c80a9e2f267652eefb46"
+    },
+    "baseline": {
+      "path": "evaluation/fixtures/v0.2-arithmetic/baseline.json",
+      "sha256": "d4e0ec5c26a98d215fe3f76faeee46393e84e38b39b0e1d0282f771daacdc210"
+    },
+    "candidate": {
+      "path": "evaluation/fixtures/v0.2-arithmetic/candidate.json",
+      "sha256": "011b79c5f4c58c27f8e01715aa368fd115c826566f7571f2417127b9de68c4fa"
+    }
+  },
+  "changed_inputs_during_run": [],
+  "steps": [
+    {
+      "id": "baseline",
+      "engine": "ml",
+      "exit_code": 0,
+      "status": "complete",
+      "blocked_by": [],
+      "output_sha256": "d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6"
+    },
+    {
+      "id": "candidate",
+      "engine": "ml",
+      "exit_code": 0,
+      "status": "complete",
+      "blocked_by": [],
+      "output_sha256": "7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba"
+    },
+    {
+      "id": "comparison",
+      "engine": "compare",
+      "exit_code": 0,
+      "status": "complete",
+      "blocked_by": [],
+      "output_sha256": "2c576b45561842b2237a78ba35e842ec5bc19c87890500df2c9f6bff8e7869c9"
+    }
+  ],
+  "independent_rerun": "not_attested",
+  "target_verdict": "not_assessed",
+  "limitations": [
+    "Development scope is a recipe assertion, not independent validation of dataset provenance.",
+    "Complete means the declared evaluator commands completed, not a quality target or release pass.",
+    "No model training, HTTP ingestion, provider execution, human scoring or semantic adjudication."
+  ]
+}

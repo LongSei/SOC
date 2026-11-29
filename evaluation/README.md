@@ -200,3 +200,39 @@ Không suy pass/fail rubric, không trung bình hóa bất đồng, không chấ
 không gọi LLM judge và không trả semantic_pass_rate. Danh tính trong CSV là
 attribution chưa được xác thực. Report tổng hợp không sao chép quote/reason/brief
 text. Input và evaluator được pin SHA256; output mới cho mỗi lượt.
+
+## Bộ chạy evaluator tái lập (development)
+
+```sh
+python -m evaluation.rerun \
+  --recipe evaluation/recipes/arithmetic-dev-v1.json \
+  --root . --output artifacts/evaluation/rerun-arithmetic-new
+python -m evaluation.rerun \
+  --recipe evaluation/recipes/pilot-forms-dev-v1.json \
+  --root . --output artifacts/evaluation/rerun-forms-new
+```
+
+Recipe arithmetic chạy lại baseline, candidate rồi comparison bằng các CLI hiện
+có: kết quả số học, không phải validation UNSW/model thật. Recipe forms cố ý exit 2
+vì worksheet thiếu R2; thiếu phiếu không được biến thành complete. Cả hai có
+scope `development_only`, `release_acceptance=false`; không dùng như recipe final.
+
+Recipe pin SHA256 của mọi input và bảy file evaluator. Sửa code/input thì recipe
+cũ bị reject trước khi tạo output; chỉ cập nhật pin sau review thay đổi, không
+tự refresh pin trong mỗi lần chạy. Root là thư mục input tường minh, mọi path
+phải nằm trong root kể cả symlink. Output phải là thư mục mới.
+
+Chỉ có bốn engine: `ml`, `compare`, `terminal`, `brief_reviews`. Không nhận shell,
+command, module hoặc executable tùy ý. Compare có thể dùng `step:<id>` của bước
+trước; forward reference/cycle/duplicate ID/đường dẫn thoát root bị reject.
+
+Mỗi bước lưu report và exit code; bước lỗi giữ nguyên lỗi loại gì, không đưa raw
+exception/input vào receipt. Bước độc lập vẫn chạy; bước phụ thuộc output lỗi
+ghi blocked. Input/recipe/code được hash lại cuối run; thay đổi hoặc biến mất
+trong khi chạy làm toàn run incomplete. `rerun-receipt.json` pin kết quả từng bước
+và ghi `independent_rerun=not_attested`, `target_verdict=not_assessed`.
+
+Chỉ cần Python 3.10+ standard library cho hai recipe này; không cần cài dependency
+ML/backend hoặc key. Từ thư mục khác, đặt `PYTHONPATH` tới checkout chứa evaluator,
+truyền đường dẫn tuyệt đối cho recipe/root/output. Người review vẫn cần tự rerun
+và ký nhận: chạy bởi tác giả/agent trong venv sạch không thay independent review.

@@ -1,0 +1,44 @@
+{
+  "protocol_version": "soc-evaluator-rerun-dev-v1",
+  "scope": "development_only",
+  "status": "incomplete",
+  "release_acceptance": false,
+  "recipe_sha256": "42175cab309df0df2771f8da3a1b5267b4f8eaed6e64d3bc0f3a759052a6c0a5",
+  "source_sha256": {
+    "rerun.py": "ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3",
+    "evaluate.py": "3076e83548ea2fd42bc2cc424a2d3fdda4b0cceee1d947d391d137dff0109a57",
+    "cohorts.py": "fc137d1184e24312b55aec8873588c7e0f5ed813765be9a078a0e619a0f6e02d",
+    "compare.py": "d8ace40323d500e28a17d6a7d35f1bd790fff477856acd88b8220fefcaf511c0",
+    "terminal.py": "df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949",
+    "brief_reviews.py": "bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e",
+    "paired_validation.py": "c4f4603918dcc57510666592f95ef441eee24ca562959740824648e9703e8ebf"
+  },
+  "inputs": {
+    "cases": {
+      "path": "llm/reports/v0.3.0-D-public-pdfs-v2/pilot-preparation.json",
+      "sha256": "90b89f9cfd3eb19cdad358e388ee547052cff0d914a6db2c41b180e6205b8a50"
+    },
+    "reviews": {
+      "path": "llm/reports/v0.3.0-D-pilot-rubric/human-reviews.csv",
+      "sha256": "9dd445de37fed057f4794df3158ce68b9f87643530cdf60b04001181acd33332"
+    }
+  },
+  "changed_inputs_during_run": [],
+  "steps": [
+    {
+      "id": "forms",
+      "engine": "brief_reviews",
+      "exit_code": 2,
+      "status": "incomplete",
+      "blocked_by": [],
+      "output_sha256": "8984d3d64400331ac1812642c2ffb41736861157f9ff7af3e9f9f620a4a674a6"
+    }
+  ],
+  "independent_rerun": "not_attested",
+  "target_verdict": "not_assessed",
+  "limitations": [
+    "Development scope is a recipe assertion, not independent validation of dataset provenance.",
+    "Complete means the declared evaluator commands completed, not a quality target or release pass.",
+    "No model training, HTTP ingestion, provider execution, human scoring or semantic adjudication."
+  ]
+}
