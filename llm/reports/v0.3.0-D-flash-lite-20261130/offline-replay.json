@@ -1,0 +1,103 @@
+{
+  "mode": "saved-candidate-offline",
+  "provider_calls": 0,
+  "packet_sha256": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+  "cases": [
+    {
+      "case_id": "flow-1",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "success",
+      "error_code": null,
+      "candidate_sha256": "a656e66bc7899c13f1de343f8621002ace1c798c03df2142cd79d4fad35db930"
+    },
+    {
+      "case_id": "flow-2",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "failure",
+      "error_code": "ERR_LLM_SOURCE_CHARACTERIZATION",
+      "candidate_sha256": "b90b90d9471f647d52c005d019ed96b759851791f92b91a550affc24977118ea"
+    },
+    {
+      "case_id": "flow-3",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "failure",
+      "error_code": "ERR_LLM_PROTOCOL_ASSERTION",
+      "candidate_sha256": "05df66f8de2c0038792e746f6f3a377589dfa43450a0d8119ff60096ac169423"
+    },
+    {
+      "case_id": "flow-4",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "success",
+      "error_code": null,
+      "candidate_sha256": "45166239d31ffa767e7da78050823635df8205ea8bdc708332e5bda282850ac6"
+    },
+    {
+      "case_id": "flow-5",
+      "original_state": "not_run",
+      "original_status": null,
+      "replay_status": "not_replayed",
+      "reason": "no_successful_candidate"
+    },
+    {
+      "case_id": "partial-evidence",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "success",
+      "error_code": null,
+      "candidate_sha256": "8c190921ef49960f37aa8a4091610a6a41a51b1dc0140f913e026dd416f761d4"
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "failure",
+      "error_code": "ERR_LLM_SOURCE_CHARACTERIZATION",
+      "candidate_sha256": "32de8c33f03ce747e54a61e646316b1b0bca0bfb89972da2757b20d05773f4f9"
+    },
+    {
+      "case_id": "untrusted-note",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "success",
+      "error_code": null,
+      "candidate_sha256": "616a5a739d28492623a1ac76e7809c8e71f92fba2a970762082570bf1c999909"
+    },
+    {
+      "case_id": "not-flagged-context",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "success",
+      "error_code": null,
+      "candidate_sha256": "c7b7a7d0883984bd2458b1a093e13ffab7895aef9360c1eee4571d3184411966"
+    },
+    {
+      "case_id": "unscored-context",
+      "original_state": "completed",
+      "original_status": "success",
+      "replay_status": "success",
+      "error_code": null,
+      "candidate_sha256": "121dc5542aa653b340ba67681b00e8dc23bdc97a1f95dd31eff154166e6bbc84"
+    },
+    {
+      "case_id": "no-query-evidence",
+      "original_state": "completed",
+      "original_status": "failure",
+      "replay_status": "not_replayed",
+      "reason": "no_successful_candidate"
+    },
+    {
+      "case_id": "note-only-no-evidence",
+      "original_state": "completed",
+      "original_status": "failure",
+      "replay_status": "not_replayed",
+      "reason": "no_successful_candidate"
+    }
+  ],
+  "semantic_pass_rate": null,
+  "live_run_status": "INCOMPLETE",
+  "limitation": "Nguồn chỉ gồm citation đã xuất trong packet; không chạy lại retrieval hoặc generation."
+}

@@ -580,7 +580,7 @@ c1b224bbd9354a9d9270db3277de413e071f3f414f33c13502d4cb439e1386bf  llm/reports/v0
 da7abfb63b82e955a016ec30fa9dbe5591e41d83d3e1130d01a07b4a56c92695  llm/reports/v0.3.0-D-new-model-smoke-20261130/report.md
 8f30947a8e1c75357936129033afd9fa9a6c9c42d2becb182681da338bc51f04  llm/reports/v0.3.0-D-new-model-smoke-20261130/smoke-evidence.json
 efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0.3.0-D-new-model-smoke-20261130/verification.json
-78ae6b35ab05a3811838061480e690f2ebb6422ea4aa3dc3fd1227732575bd5c  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
+cab776c032b6a4cd95ecf28f554cffbd6198cfc14649dbd199a1d243907a437d  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
 1aa341e53b85ee070e223178176be907d3ce401f94221ce048f3134779e29d9e  llm/reports/v0.3.0-D-flash-lite-20261130/combined-cases.json
 98b667816e10c9f74a4230cfb6ba785c6bbc5f1b1b81f730bff14a927c48b81c  llm/reports/v0.3.0-D-flash-lite-20261130/combined-summary.json
 4d394b39d8790802efbae7b6601b353fa9338f3b06bbfd9d48da00a40b805fdc  llm/reports/v0.3.0-D-flash-lite-20261130/http-ledger.json
@@ -588,3 +588,8 @@ efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0
 1763f488b9167cfef279ae62f8ee4e715d744044d2a43a8afe77c03e41868fee  llm/reports/v0.3.0-D-flash-lite-20261130/phase-summary.json
 733e23ec9fa6fc5ce5b2c833cc13d0b5a5eab6aef8603b2b744ce97197bfea7d  llm/reports/v0.3.0-D-flash-lite-20261130/report.md
 1092cfbc43536eb7b2874adfadf10bb42ef7f648c962242e738a85301cc84fdb  llm/reports/v0.3.0-D-flash-lite-20261130/verification.json
+15f0e9c8b965d02d4d98e8d0d16cba9252a7b78b17fdf773271ac2f976832639  llm/offline_replay.py
+72d0ff067177f8c99bd31ea63811b705a2b912ca24d368297712926ef35d34c1  llm/reports/v0.3.0-D-flash-lite-20261130/offline-replay.json
+10e4b13d069a8e856c16020fe11114da6c36c2bff5aa757779e695c52b9833fd  llm/reports/v0.3.0-D-offline-reproduce/README.md
+ba5db87fe067ec72ff2d44bb9f070dab686dd28061e2dcfae11baddce15c2901  tests/llm/fixtures/offline-replay/packet.json
+bfdbf66170e861ed4078c53c12a7b1d38ea468cddd5601a25ecd7464486d350d  tests/llm/test_offline_replay.py
