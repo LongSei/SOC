@@ -1,119 +1,123 @@
-﻿# Baseline ML Report – SOC v0.2.0
+# Báo cáo mô hình Baseline và so sánh ghép cặp – SOC v0.2.0-B
 
-## 1. Overview
+## 1. Tổng quan
 
-This report documents the baseline machine learning model for the SOC system v0.2.0.
+Báo cáo này ghi nhận kết quả Baseline của hệ thống SOC v0.2.0 và phần so sánh ghép cặp Baseline–Candidate trên Validation. Mục tiêu là xây dựng mốc tham chiếu có thể tái lập cho phát hiện xâm nhập mạng bằng bộ dữ liệu UNSW-NB15 v2.
 
-The objective is to establish a reproducible network intrusion detection baseline using the canonical UNSW-NB15 v2 dataset.
+Thí nghiệm sử dụng ba seed `42`, `43` và `44`. Các lần chạy dùng chung cohort Validation; do đó, đây là ba lần huấn luyện/đánh giá với seed khác nhau trên cùng tập Validation, không phải ba cohort độc lập.
 
-Three independent training runs were performed using random seeds 42, 43 and 44.
+## 2. Dữ liệu
 
-The candidate model is retained separately for experimental comparison and is not selected as the release baseline.
+Bộ dữ liệu: UNSW-NB15 v2.0.0.
 
-## 2. Dataset
-
-Dataset: UNSW-NB15 v2.0.0
-
-| Split | Samples |
+| Tập | Số bản ghi |
 |---|---:|
-| Train | 1,647,531 |
-| Validation | 205,941 |
-| Test | 205,942 |
-| Total | 2,059,414 |
+| Train | 1.647.531 |
+| Validation | 205.941 |
+| Test | 205.942 |
+| Tổng | 2.059.414 |
 
-Validation class distribution:
+Phân bố lớp trên Validation:
 
-- Normal samples: 195,977
-- Attack samples: 9,964
-- Attack prevalence: 4.8383%
+- Mẫu bình thường: 195.977.
+- Mẫu tấn công: 9.964.
+- Tỷ lệ mẫu tấn công: 4,8383%.
 
-The model uses all 43 canonical input features defined by the A v2 dataset protocol.
+Thí nghiệm ghép cặp dùng 43 đặc trưng đầu vào chuẩn theo protocol A v2. Các trường `srcip`, `dstip`, `stime`, `ltime`, `label` và `attack_cat` không được đưa vào đầu vào mô hình. Tiền xử lý chỉ được `fit` trên Train và được tái sử dụng khi biến đổi Validation.
 
-The following fields are excluded from model input: `srcip`, `dstip`, `stime`, `ltime`, `label` and `attack_cat`.
+Theo hồ sơ kiểm tra dữ liệu được cung cấp, grouped stratified split dùng seed 42 và không có chồng lấn feature-group giữa Train, Validation và Test. Tập Test cuối cùng không được nạp hoặc sử dụng trong huấn luyện, chọn mô hình hay chọn threshold của thí nghiệm này.
 
-The grouped stratified split uses seed 42 and has zero feature-group overlap between Train, Validation and Test.
+## 3. Mô hình và tiền xử lý
 
-Dataset verification passed, including artifact checksums, record ID alignment, metadata consistency and exact feature-group overlap checks.
+Thuật toán: `HistGradientBoostingClassifier`.
 
-## 3. Model and preprocessing
+Cấu hình Baseline:
 
-Model: HistGradientBoostingClassifier.
+| Tham số | Giá trị |
+|---|---:|
+| Loss | `log_loss` |
+| Learning rate | 0,1 |
+| Số vòng lặp tối đa | 100 |
+| Số lá tối đa | 31 |
+| Số mẫu tối thiểu mỗi lá | 20 |
+| Số bins tối đa | 255 |
+| Class weight | `balanced` |
+| Early stopping | `auto` |
+| Seed | 42, 43, 44 |
 
-Main configuration:
+Phiên bản tiền xử lý: `preproc-v0.2.0-paired-train-only`. Cả Baseline và Candidate trong thí nghiệm ghép cặp đều dùng cùng 43 đặc trưng; không áp dụng phép chiếu 43 xuống 37 cho thí nghiệm này.
 
-| Parameter | Value |
-|---|---|
-| Loss | log_loss |
-| Learning rate | 0.1 |
-| Maximum iterations | 100 |
-| Maximum leaf nodes | 31 |
-| Minimum samples per leaf | 20 |
-| Maximum bins | 255 |
-| Class weighting | balanced |
-| Early stopping | auto |
-| Random seeds | 42, 43, 44 |
+Cấu hình Candidate thay đổi siêu tham số có kiểm soát: `max_iter=200`, `learning_rate=0.05`, `l2_regularization=1.0`, giữ nguyên họ thuật toán, class weight và seed tương ứng.
 
-Preprocessing version: `preproc-v0.2.0-paired-train-only`.
+Cần phân biệt thí nghiệm ghép cặp 43 đặc trưng với bundle serving lịch sử trong `ml/bundle/manifest.json`, vốn có 37 đặc trưng. Bundle lịch sử là tạo tác riêng, không được dùng làm Baseline của thí nghiệm mới và không bị ghi đè.
 
-Preprocessing is fitted exclusively on the training split and reused for validation transformation.
+## 4. Phương pháp đánh giá
 
-All 43 canonical features are used. No features are excluded from this benchmark projection.
+Baseline được đánh giá trên cùng 205.941 bản ghi Validation cho cả ba seed. Threshold `0,50` được dùng làm mốc chẩn đoán để báo cáo chỉ số Baseline; script cũng tạo sweep threshold từ `0,10` đến `0,90`, bước `0,05`.
 
-## 4. Validation methodology
+Quy tắc khuyến nghị lựa chọn trên Validation đặt Recall `>= 99,90%` cho từng seed làm điều kiện bắt buộc. Với từng mô hình, chọn threshold cao nhất trong sweep mà cả ba seed đều đạt điều kiện. Sau đó so sánh theo thứ tự Recall trung bình, FPR/False Positive và F1. `Recall@K` chưa tham gia vì K chưa được phê duyệt.
 
-The baseline is evaluated on the same 205,941 validation records for all three seeds.
+## 5. Kết quả Baseline tại threshold tham chiếu 0,50
 
-A reference classification threshold of 0.5 is used for diagnostic metric reporting.
+Các giá trị dưới đây là trung bình và độ lệch chuẩn mẫu trên ba seed:
 
-A threshold sweep from 0.10 to 0.90 with increments of 0.05 is generated.
-
-No production threshold is selected because the DEC04 decision remains unresolved.
-
-The final Test split is not loaded or used for training, model selection or threshold selection.
-
-## 5. Validation results
-
-Mean and sample standard deviation across three seeds:
-
-| Metric | Mean | Std |
+| Chỉ số | Trung bình | Độ lệch chuẩn |
 |---|---:|---:|
-| Precision | 78.1486% | 0.0189% |
-| Recall | 99.9498% | 0.0348% |
-| FPR | 1.4209% | 0.0021% |
-| F1 | 87.7149% | 0.0015% |
-| F2 | 94.6679% | 0.0194% |
-| Average Precision | 98.7231% | 0.0014% |
-| PR-AUC | 98.7194% | 0.0064% |
+| Precision | 78,1486% | 0,0189 điểm phần trăm |
+| Recall | 99,9498% | 0,0348 điểm phần trăm |
+| FPR | 1,4209% | 0,0021 điểm phần trăm |
+| F1 | 87,7149% | 0,0015 điểm phần trăm |
+| F2 | 94,6679% | 0,0194 điểm phần trăm |
+| Average Precision | 98,7231% | 0,0014 điểm phần trăm |
+| PR-AUC | 98,7194% | 0,0064 điểm phần trăm |
 
-Individual confusion matrices at threshold 0.5:
+Ma trận nhầm lẫn từng seed tại threshold `0,50`:
 
 | Seed | TP | FP | TN | FN |
 |---|---:|---:|---:|---:|
-| 42 | 9,961 | 2,787 | 193,190 | 3 |
-| 43 | 9,955 | 2,780 | 193,197 | 9 |
-| 44 | 9,961 | 2,787 | 193,190 | 3 |
+| 42 | 9.961 | 2.787 | 193.190 | 3 |
+| 43 | 9.955 | 2.780 | 193.197 | 9 |
+| 44 | 9.961 | 2.787 | 193.190 | 3 |
 
-## 6. Attack category analysis
+Lưu ý: đây là kết quả Baseline tại ngưỡng tham chiếu `0,50`, không phải kết quả so sánh cuối cùng tại threshold được khuyến nghị ở Mục 7.
 
-Average recall across the three seeds:
+## 6. Phân tích theo nhóm tấn công của Baseline
 
-| Attack category | Validation samples | Mean recall |
+Recall trung bình theo nhóm tấn công trong báo cáo Baseline hiện có:
+
+| Nhóm tấn công | Số mẫu Validation | Recall trung bình |
 |---|---:|---:|
-| Analysis | 223 | 99.2526% |
+| Analysis | 223 | 99,2526% |
 | Backdoor | 204 | 100% |
 | DoS | 611 | 100% |
-| Exploits | 2,790 | 100% |
-| Fuzzers | 2,133 | 99.8750% |
-| Generic | 2,514 | 100% |
-| Reconnaissance | 1,343 | 99.9504% |
+| Exploits | 2.790 | 100% |
+| Fuzzers | 2.133 | 99,8750% |
+| Generic | 2.514 | 100% |
+| Reconnaissance | 1.343 | 99,9504% |
 | Shellcode | 122 | 100% |
 | Worms | 24 | 100% |
 
-The small sample counts for Shellcode and Worms mean their observed recall should be interpreted cautiously.
+Số mẫu Shellcode và Worms nhỏ; Recall quan sát được ở các nhóm này cần được diễn giải thận trọng, không nên xem là bằng chứng đủ mạnh về khả năng tổng quát hóa.
 
-## 7. Environment and reproducibility
+## 7. So sánh ghép cặp tại threshold được lựa chọn
 
-Training environment:
+Run tham chiếu: `runs/v0.2.0-B/20261123T051412018264Z`; seed `42`, `43`, `44`; cùng cohort Validation gồm 205.941 bản ghi (195.977 âm, 9.964 dương).
+
+| Chỉ số | Baseline (`0,55`) | Candidate (`0,60`) | Chênh lệch Candidate so với Baseline |
+|---|---:|---:|---:|
+| Recall trung bình | 99,9331% | **99,9431%** | **+0,0100 điểm phần trăm** |
+| FPR trung bình | **1,4065%** | 1,4080% | +0,0015 điểm phần trăm |
+| F1 trung bình | **87,8162%** | 87,8095% | -0,0067 điểm phần trăm |
+| False Positive trung bình/lần chạy | **2.756,33** | 2.759,33 | +3,00 |
+| False Negative trung bình/lần chạy | 6,67 | **5,67** | -1,00 |
+
+**Khuyến nghị kỹ thuật trên Validation: Candidate tại threshold `0,60` khi Recall là ưu tiên cao nhất.** Candidate giảm trung bình khoảng một False Negative mỗi lần chạy nhưng tăng khoảng ba False Positive mỗi lần chạy. Do đó Candidate không giảm cảnh báo giả; FPR tăng nhẹ và F1 giảm rất nhẹ. Nếu ưu tiên vận hành chuyển sang giảm tải cảnh báo, Baseline là lựa chọn hợp lý hơn theo hai chỉ số FPR và F1.
+
+Đây là khuyến nghị dựa trên Validation, chưa phải mô hình thắng chính thức hoặc phê duyệt production. DEC04 vẫn chờ A+B thông qua; C cần xác nhận consumer mapping; nhóm chưa phê duyệt giới hạn FPR/số cảnh báo; `Recall@K` chưa được đánh giá.
+
+## 8. Môi trường và khả năng tái lập
+
+Môi trường ghi nhận trong báo cáo lần chạy:
 
 - Python 3.13.14
 - scikit-learn 1.9.1
@@ -122,35 +126,32 @@ Training environment:
 - SciPy 1.15.3
 - joblib 1.5.3
 
-Training duration:
+Thời gian huấn luyện Baseline được ghi nhận:
 
-| Seed | Seconds |
+| Seed | Thời gian (giây) |
 |---|---:|
-| 42 | 38.93 |
-| 43 | 41.72 |
-| 44 | 36.40 |
+| 42 | 38,93 |
+| 43 | 41,72 |
+| 44 | 36,40 |
 
-Each baseline run has its own model, preprocessor, metadata, manifest and training receipt.
+Mỗi lần chạy Baseline có model, preprocessor, metadata, manifest và training receipt riêng. Hash của artifact và dữ liệu được ghi trong các tạo tác provenance tương ứng. Khi tái lập, cần lưu run ID, commit, protocol/split, cohort Validation và SHA256 của các artifact.
 
-Artifact and dataset checksums are recorded for provenance and reproducibility.
+## 9. Giới hạn và kết luận nghiệm thu
 
-The historical serving bundle is not overwritten by this development benchmark.
+### Đã đáp ứng trong phạm vi Validation
 
-## 8. Limitations
+- Có so sánh ghép cặp trên cùng Train/Validation split, tiền xử lý fit trên Train và cùng 43 đặc trưng đầu vào.
+- Baseline tại `0,55` và Candidate tại `0,60` đều đạt Recall `>= 99,90%` ở cả ba seed theo kết quả Validation được tham chiếu.
+- Đã nêu rõ lợi ích Recall và đánh đổi False Positive/False Negative.
+- Tập Test không được đọc; bundle serving lịch sử không bị ghi đè.
 
-1. Results are based on the validation split only.
-2. The final Test split has not been accessed.
-3. Threshold 0.5 is diagnostic and is not an approved production threshold.
-4. DEC04 threshold and ranking decisions remain unresolved.
-5. Full logical cohort evaluation by A and complete priority export from C remain separate integration requirements.
-6. No production model winner or release acceptance is claimed.
+### Chưa được nghiệm thu đầy đủ
 
-## 9. Conclusion
+1. Chưa có đánh giá độc lập trên Test hoặc tập dữ liệu ngoài.
+2. Chưa có giới hạn FPR/số cảnh báo được nghiệp vụ phê duyệt.
+3. `Recall@K` chưa được đánh giá vì K và quy tắc xếp hạng của C chưa được phê duyệt.
+4. DEC04 chưa được A+B thông qua và consumer mapping của C chưa được xác nhận.
+5. Ba seed dùng chung cohort Validation, không phải ba cohort độc lập.
+6. Chưa có cơ sở tuyên bố production đã được nghiệm thu.
 
-The baseline establishes a reproducible SOC intrusion detection ML implementation using all 43 canonical UNSW-NB15 v2 features.
-
-Across three independent seeds, the model demonstrates high and stable validation recall, with a mean recall of 99.9498% and mean F1 of 87.7149%.
-
-The baseline is suitable as the development reference for SOC v0.2.0 and as the comparison point for subsequent model improvements.
-
-Further threshold optimization, ranking policy decisions, cohort evaluation and production integration are reserved for subsequent development and review.
+**Trạng thái:** Đạt có điều kiện mục tiêu Recall trên Validation theo quy tắc đề xuất; chưa đạt nghiệm thu benchmark/release production đầy đủ. Trong artifact máy sinh ra, giữ nguyên `winner=null`, `selection_status=blocked_DEC04` và `release_acceptance=false` cho đến khi có phê duyệt chính thức.
