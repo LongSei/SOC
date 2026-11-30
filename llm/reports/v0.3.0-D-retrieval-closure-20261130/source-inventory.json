@@ -1,0 +1,56 @@
+{
+  "task_id": "v0.2.0-D",
+  "status": "inventory_checked",
+  "sources": [
+    {
+      "document_id": "cisa-ir-2021",
+      "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+      "publisher": "Cybersecurity and Infrastructure Security Agency",
+      "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+      "retrieved_at": "2026-11-05",
+      "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+      "source_bytes_verified": true,
+      "reuse_status": "local-development-only-pending-copyright-confirmation",
+      "redistribute_raw_or_build": false,
+      "attribution": "Cybersecurity and Infrastructure Security Agency, Federal Government Cybersecurity Incident & Vulnerability Response Playbooks, November 2021; URL và SHA256 theo source manifest.",
+      "guidance_reviewed": 3
+    },
+    {
+      "document_id": "nist-ir-2025",
+      "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "publisher": "National Institute of Standards and Technology",
+      "revision": "Final, April 2025",
+      "retrieved_at": "2026-11-05",
+      "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+      "source_sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+      "source_bytes_verified": true,
+      "reuse_status": "us-government-publication-with-attribution",
+      "redistribute_raw_or_build": false,
+      "attribution": "Nelson A, Rekhi S, Souppaya M, Scarfone K (2025), NIST SP 800-61r3, https://doi.org/10.6028/NIST.SP.800-61r3. Bước tiếng Việt là diễn giải có điều kiện của dự án; không phải bản dịch chính thức/NIST endorsement.",
+      "guidance_reviewed": 3
+    },
+    {
+      "document_id": "zeek-conn-9-0-1",
+      "title": "conn.log — Book of Zeek (9.0.1)",
+      "publisher": "Zeek Project",
+      "revision": "9.0.1, browser print PDF created 2026-11-05",
+      "retrieved_at": "2026-11-05",
+      "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+      "source_sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+      "source_bytes_verified": true,
+      "reuse_status": "cc-by-4.0-with-attribution-and-external-content-exceptions",
+      "redistribute_raw_or_build": false,
+      "attribution": "Zeek Project, conn.log — Book of Zeek (9.0.1), https://docs.zeek.org/en/current/reference/logs/conn.html, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Snapshot do người dùng in PDF ngày 2026-11-05; dự án extract/chunk văn bản và có thể mất bố cục. Không ngụ ý Zeek endorsement.",
+      "guidance_reviewed": 0
+    }
+  ],
+  "manifest_sha256": "6d57ce3faf61133d120fe154753a756362d23b13ca9e45109d8b853d738dd4f4",
+  "rights_inventory_sha256": "172743efac501e55e877d4fccd1f29ed04079cc8146ecfcebeaee0ee9f9b168c",
+  "common_benchmark_status": "blocked_DEC03",
+  "independent_approval": false,
+  "limitations": [
+    "Inventory check không cấp quyền mới hoặc xác nhận common corpus.",
+    "CISA copyright clearance cho tái phân phối còn thiếu; không phân phối raw/build."
+  ]
+}

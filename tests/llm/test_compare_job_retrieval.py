@@ -86,3 +86,29 @@ def test_no_candidate_passes_is_not_silently_accepted(comparison_inputs, tmp_pat
     monkeypatch.setattr("llm.compare_job_retrieval.runtime_retriever", lambda **kwargs: retriever)
     result = compare(replay, gold, tmp_path / "out", env_file=tmp_path / "absent.env", config_path=profile)
     assert result["recommended_k"] is None
+
+
+def test_development_audit_verifies_resolution_and_metadata_independence(comparison_inputs, tmp_path):
+    from llm.audit_retrieval_development import audit
+    replay, gold, profile, _ = comparison_inputs
+    result = audit(replay, gold, profile, tmp_path / "absent.env")
+    assert result["status"] == "PASS"
+    assert result["provider_attempts"] == 0
+    assert len(result["cases"]) == 2
+    assert result["cases"][0]["resolved_source_checks"]
+    assert result["cases"][1]["hit_count"] == 0
+
+
+def test_development_audit_exposes_corrupt_source_resolution(comparison_inputs, tmp_path, monkeypatch):
+    from llm.audit_retrieval_development import audit
+    replay, gold, profile, retriever = comparison_inputs
+    resolve = retriever.resolve
+    def corrupt(source_id):
+        source = resolve(source_id)
+        source["text"] += " corruption"
+        return source
+    monkeypatch.setattr(retriever, "resolve", corrupt)
+    monkeypatch.setattr("llm.audit_retrieval_development.runtime_retriever", lambda *args: retriever)
+    result = audit(replay, gold, profile, tmp_path / "absent.env")
+    assert result["status"] == "FAIL"
+    assert not all(result["cases"][0]["resolved_source_checks"])
