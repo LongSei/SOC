@@ -538,10 +538,10 @@ def run_experiment(dataset_root: Path, output_root: Path, seeds: list[int], rank
             "reason": "A+B have not approved positive class/ranking N-K/score direction/tie-break/selection rule.",
         },
         "known_limitations": [
-            "Ranking is provisional score-only; final C priority ordering and approved N/K are not yet applied.",
-            "The 43-to-37 feature projection is explicitly recorded but needs A review against DEC01 feature protocol.",
-            "Threshold sweep supports DEC04 review; no final threshold is selected in this run.",
-            "This command does not read final test files or create a production policy.",
+            "Thứ tự xếp hạng hiện chỉ dựa trên điểm số; chưa áp dụng thứ tự ưu tiên cuối cùng của C và giá trị N/K được phê duyệt.",
+            "Thí nghiệm ghép cặp sử dụng cùng 43 đặc trưng đầu vào v2 cho Baseline và Candidate. Bundle serving lịch sử gồm 37 đặc trưng là tạo tác riêng, không được dùng làm Baseline của thí nghiệm.",
+            "Việc quét ngưỡng hỗ trợ xem xét DEC04; lượt chạy này không chọn ngưỡng cuối cùng.",
+            "Lệnh này không đọc dữ liệu Test cuối cùng và không tạo policy dùng trong production.",
         ],
         "release_acceptance": False,
     }
