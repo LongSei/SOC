@@ -24,13 +24,15 @@ def audit(replay_path, annotations_path, config_path, env_file):
         changed.alert_id = "audit-other-alert"
         changed.run_id = "audit-other-run"
         changed.event_id = "audit-other-event"
-        changed.prediction = {}
+        changed.prediction = {"binary_prediction": 0, "score": 0.123,
+                              "model_version": "offline-invariance-probe"}
         changed.priority = "High"
         invariant = ids == [p.source_id for p in retriever.for_job(changed)]
         source_checks = []
         for passage in hits:
             source = retriever.resolve(passage.source_id)
-            source_checks.append(source["text"] == passage.text and
+            source_checks.append(source["source_id"] == passage.source_id and
+                source["text"] == passage.text and
                 hashlib.sha256(source["text"].encode()).hexdigest() == source["text_sha256"] and
                 source["document_id"] == passage.metadata["document_id"] and
                 tuple(source["guidance"]) == passage.guidance)
@@ -38,12 +40,16 @@ def audit(replay_path, annotations_path, config_path, env_file):
         row = dict(case_id=case["case_id"], answerable=bool(gold), hit_count=len(ids),
                    hit_source_ids=ids, resolved_source_checks=source_checks,
                    metadata_independent=invariant, deterministic=stable,
+                   gold_hit=bool(set(ids) & set(gold)) if gold else None,
                    has_supported_guidance=bool(checklist_candidates(hits)),
-                   routing_valid=(bool(hits) if gold else not hits))
+                   routing_valid=(bool(set(ids) & set(gold)) if gold else not hits))
         row["passed"] = invariant and stable and all(source_checks) and row["routing_valid"] and (
             row["has_supported_guidance"] if gold else True)
         rows.append(row)
     return dict(task_id="v0.3.0-D", mode="development-offline", provider_attempts=0,
+                source_hashes={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                               for p in Path(__file__).parent.glob("*.py")},
+                dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()),
                 source_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                 runtime_profile_id=retriever.runtime_profile_id, corpus_version=retriever.corpus_version,
                 index_version=retriever.index_version, k=retriever.k,

@@ -112,3 +112,38 @@ def test_development_audit_exposes_corrupt_source_resolution(comparison_inputs, 
     result = audit(replay, gold, profile, tmp_path / "absent.env")
     assert result["status"] == "FAIL"
     assert not all(result["cases"][0]["resolved_source_checks"])
+
+
+@pytest.mark.parametrize("dependency", ["prediction", "priority", "identity"])
+def test_audit_detects_metadata_driven_retrieval(comparison_inputs, tmp_path, monkeypatch, dependency):
+    from llm.audit_retrieval_development import audit
+    replay, gold, profile, retriever = comparison_inputs
+    original = retriever.for_job
+    def dependent(job, k=None):
+        changed = {"prediction": bool(job.prediction), "priority": job.priority == "High",
+                   "identity": job.job_id == "audit-other-job"}[dependency]
+        return [] if changed else original(job, k)
+    monkeypatch.setattr(retriever, "for_job", dependent)
+    monkeypatch.setattr("llm.audit_retrieval_development.runtime_retriever", lambda *args: retriever)
+    report = audit(replay, gold, profile, tmp_path / "absent.env")
+    assert report["status"] == "FAIL"
+    assert report["cases"][0]["metadata_independent"] is False
+
+
+def test_audit_rejects_non_gold_hits(comparison_inputs, tmp_path, monkeypatch):
+    from llm.audit_retrieval_development import audit
+    replay, gold, profile, retriever = comparison_inputs
+    original = retriever.for_job
+    def irrelevant(job, k=None):
+        hits = original(job, k)
+        from dataclasses import replace
+        return [replace(hit, source_id="irrelevant-source") for hit in hits]
+    original_resolve = retriever.resolve
+    first_source = next(iter(retriever._chunks))
+    monkeypatch.setattr(retriever, "for_job", irrelevant)
+    monkeypatch.setattr(retriever, "resolve", lambda sid: original_resolve(first_source))
+    monkeypatch.setattr("llm.audit_retrieval_development.runtime_retriever", lambda *args: retriever)
+    report = audit(replay, gold, profile, tmp_path / "absent.env")
+    assert report["status"] == "FAIL"
+    assert report["cases"][0]["gold_hit"] is False
+    assert report["cases"][0]["routing_valid"] is False
