@@ -1,3 +1,5 @@
+> Cập nhật #33 ngày 30/11/2026: [priority prose guard và regression evidence](reports/v0.3.0-D-priority-guard/report.md). Bản sửa từ chối model tự gán priority trong summary/uncertainty; chưa có live revalidation hoặc acceptance chấm đôi.
+
 # Component D — triển khai theo chặng
 
 **Cập nhật 05/11/2026:** đã nhập 3 PDF người dùng cung cấp, tạo 122 chunks và chạy
