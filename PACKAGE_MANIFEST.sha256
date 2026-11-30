@@ -596,6 +596,6 @@ bfdbf66170e861ed4078c53c12a7b1d38ea468cddd5601a25ecd7464486d350d  tests/llm/test
 9a74490294e2d86688db317b79b3711abf4ba35da3ab17b41a7cf102f2a2b993  llm/audit_retrieval_development.py
 0f494dbb0df14222ebe8e4ad8f2699195e688165d525a9fed308390963c44be5  llm/reports/v0.3.0-D-retrieval-closure-20261130/README.md
 84a994dd486a24ef832389f5b753ce6fe968ea5a20a647ecf2c66e33dc2b7398  llm/reports/v0.3.0-D-retrieval-closure-20261130/audit.json
-fa459ddf4e362a0978593b3aaa3cd8326c2b822e003ca31565bec60ea5c7f297  llm/reports/v0.3.0-D-retrieval-closure-20261130/source-inventory.json
+210d78a5299f20c788c3cf577fc4f1b7b21043d51d376bf5c28a896461138ae1  llm/reports/v0.3.0-D-retrieval-closure-20261130/source-inventory.json
 661141bf1df47ac0674464f609e7d6842d75592b1d5ba9837c70439283617ed5  llm/reports/v0.3.0-D-retrieval-closure-20261130/summary.json
 78d0ee9f1991c060dead4a0d728df58dddb2f84b44dfa5fa9e56217acb121184  llm/reports/v0.3.0-D-retrieval-closure-20261130/verification.json
