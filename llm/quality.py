@@ -52,6 +52,17 @@ def validate_quality(job, brief, passages):
     if len(set(brief.checklist)) != len(brief.checklist):
         raise GenerationError("ERR_LLM_DUPLICATE_STEP")
     validate_priority_prose(brief)
+    # Chi bat claim tuong minh; khong cham semantic toan van/checklist nguon.
+    prose = unicodedata.normalize("NFKD", brief.summary + "\n" + brief.uncertainty)
+    prose = "".join(c for c in prose if not unicodedata.combining(c)).casefold()
+    proto = job.allowed_evidence.get("features", {}).get("proto")
+    claims = re.findall(r"\b(?:giao thuc|protocol|proto)\s*(?:(?:la|is)\s*|[:=]\s*)?(tcp|udp|icmp|esp)\b", prose)
+    if any(not isinstance(proto, str) or claim != proto.casefold() for claim in claims):
+        raise GenerationError("ERR_LLM_PROTOCOL_ASSERTION")
+    if any(getattr(p, "metadata", None) is not None for p in passages) and re.search(
+        r"\blegacy development\b", prose
+    ):
+        raise GenerationError("ERR_LLM_SOURCE_CHARACTERIZATION")
     text = "\n".join([brief.summary, *brief.checklist, brief.uncertainty])
     # Khi protocol chưa có units, không cho model tự gán đơn vị thời lượng.
     if "dur" in job.allowed_evidence.get("features", {}) and re.search(

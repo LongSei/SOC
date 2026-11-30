@@ -254,7 +254,7 @@ b63ba60c6a7c19a6cb11704e3cb8994c22469eb95af7eb1af2db7aba478b7993  llm/pilot/RUBR
 7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0  llm/prepare_evaluation.py
 ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0  llm/prepare_pilot.py
 b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca  llm/prompt.py
-eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b  llm/quality.py
+a5cd77365ecadfc7fec8543423c8042d0779c831b1e67dc2b30bfe2147b3693a  llm/quality.py
 e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e  llm/query_scope.py
 f0b3c0b36109c6b17f3bd7853363682aa99487cd8d2004c4b80973534f309a7d  llm/recording.py
 b6e13da8925986e55e5cc997dfd9a453fdfae82012d9f0c7ddccd4493c9d2633  llm/reference_api.py
@@ -467,7 +467,7 @@ bb8287b2016bf9fcce6fb12b3d86b2befab96caee4b229134a527b7264bbe00e  tests/llm/test
 68facda5b50e5b4ae82f4e394a80354139586f799f76607792c108b288370a24  tests/llm/test_pilot.py
 da7940e752d0fc13cbd6f7b66d92e7d0f0b85efb4a930dfd14e372d0fad401eb  tests/llm/test_prepare_evaluation.py
 6f931652adb57aede0d017ddd6911fea9773fac575e6fe44353e24420070af35  tests/llm/test_prepare_pilot.py
-8ca595c38e4626f3681839a4e5b33b896ec0f490391aaeaf652add85e3dc39c7  tests/llm/test_quality.py
+269544f00008b294bc7726cdd681470d71f8f5c78b284a23ae57a7382d46cb13  tests/llm/test_quality.py
 eb084e8c2bcc000fd409c9ee84af4cf12262c2a4d02f7f2109c441746e36b655  tests/llm/test_query_scope.py
 dbef9878cf827a6c0ac67a1d45af406bd4de1570f47ce5cc25e4a35755827ef6  tests/llm/test_recording.py
 502064cf4cf7bcaa76579a373f26290c80ba4861775c50aae27470cd7ec7ddb2  tests/llm/test_retrieval.py
@@ -580,7 +580,7 @@ c1b224bbd9354a9d9270db3277de413e071f3f414f33c13502d4cb439e1386bf  llm/reports/v0
 da7abfb63b82e955a016ec30fa9dbe5591e41d83d3e1130d01a07b4a56c92695  llm/reports/v0.3.0-D-new-model-smoke-20261130/report.md
 8f30947a8e1c75357936129033afd9fa9a6c9c42d2becb182681da338bc51f04  llm/reports/v0.3.0-D-new-model-smoke-20261130/smoke-evidence.json
 efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0.3.0-D-new-model-smoke-20261130/verification.json
-a7fddd2fff9d706b80e94a9e7bd55401b4fe2ee473055c3aec47dbf04e2fd279  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
+78ae6b35ab05a3811838061480e690f2ebb6422ea4aa3dc3fd1227732575bd5c  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
 1aa341e53b85ee070e223178176be907d3ce401f94221ce048f3134779e29d9e  llm/reports/v0.3.0-D-flash-lite-20261130/combined-cases.json
 98b667816e10c9f74a4230cfb6ba785c6bbc5f1b1b81f730bff14a927c48b81c  llm/reports/v0.3.0-D-flash-lite-20261130/combined-summary.json
 4d394b39d8790802efbae7b6601b353fa9338f3b06bbfd9d48da00a40b805fdc  llm/reports/v0.3.0-D-flash-lite-20261130/http-ledger.json
