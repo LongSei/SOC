@@ -580,7 +580,7 @@ c1b224bbd9354a9d9270db3277de413e071f3f414f33c13502d4cb439e1386bf  llm/reports/v0
 da7abfb63b82e955a016ec30fa9dbe5591e41d83d3e1130d01a07b4a56c92695  llm/reports/v0.3.0-D-new-model-smoke-20261130/report.md
 8f30947a8e1c75357936129033afd9fa9a6c9c42d2becb182681da338bc51f04  llm/reports/v0.3.0-D-new-model-smoke-20261130/smoke-evidence.json
 efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0.3.0-D-new-model-smoke-20261130/verification.json
-6c1f2eb4c5a578e24447ffba0da2b333058fc0ac6007ab870f2122e9ae10d1d7  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
+96ad143778ae960e0291d882f12d628088914d5f2ca073733dd24b270f18a016  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
 1aa341e53b85ee070e223178176be907d3ce401f94221ce048f3134779e29d9e  llm/reports/v0.3.0-D-flash-lite-20261130/combined-cases.json
 98b667816e10c9f74a4230cfb6ba785c6bbc5f1b1b81f730bff14a927c48b81c  llm/reports/v0.3.0-D-flash-lite-20261130/combined-summary.json
 4d394b39d8790802efbae7b6601b353fa9338f3b06bbfd9d48da00a40b805fdc  llm/reports/v0.3.0-D-flash-lite-20261130/http-ledger.json
@@ -608,3 +608,6 @@ fee1571d47a29a40be7617935a6f345d08d63f50c99669580de0490bc963a82a  llm/reports/v0
 2799d55ef7330a81dc1aff6cd0d78597d26164d39fc30f97554a7ccb336287f8  llm/reports/v0.3.0-D-source-only-20261130/README.md
 9d9e4af9668c878b71daa561a49903f9383abce166ebaba6f2913cd42680e552  llm/reports/v0.3.0-D-source-only-20261130/receipt.json
 673c160688873a07e0df221cdb0336da2f5e4aa901ffab263984dfb11390bb1d  tests/llm/run_clean_source_check.py
+13ee2c176259514dc8c1557a4a12551b685708cecc01534822f5f24badf2695f  llm/reports/v0.3.0-D-lock-reproduce-20261130/README.md
+10772f13491e6a6fcad7afa15f9082bffbb90b4ebd5eb1e13996fc22f5492e97  llm/reports/v0.3.0-D-lock-reproduce-20261130/runner-receipt.json
+c26fb7440afd92ba97dcaf1197454b155112f15e361ec9e2344016b1eaaabaf6  llm/reports/v0.3.0-D-lock-reproduce-20261130/verification.json
