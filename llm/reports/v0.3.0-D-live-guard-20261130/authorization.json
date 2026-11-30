@@ -1,0 +1,24 @@
+{
+  "user_authorization": "10 rq đi, rồi cần làm gì tiếp?",
+  "max_transport_attempts": 10,
+  "judge_requests": 0,
+  "extra_smoke_requests": 0,
+  "candidate_commit": "348b28e807ccadc548cae1a3ebe8df14bd4c0aa6",
+  "peer_review": "pending; user authorized development run before review, no acceptance claimed",
+  "suite_sha256": "cbeea669e9b4df4fc5de0e5f9d75ba1b6a115ec25f3e1552cd6d74e42bd512f8",
+  "guard_sha256": "eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b",
+  "worker_sha256": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05",
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "prompt_version": "source-brief-v7",
+  "settings": {
+    "model": "gemini-3.1-flash-lite",
+    "retries": 0,
+    "timeout_seconds": 30,
+    "max_output_tokens": 2048
+  },
+  "source_config_file": "llm/.env (secret values not recorded)",
+  "started_at": "2026-11-30T03:12:19.415448+00:00",
+  "budget_scope": "at most ten generation attempts; no automatic retries or extra judge/smoke",
+  "deadline_limit": "IO timeout only, not hard total job deadline"
+}

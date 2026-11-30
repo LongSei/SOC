@@ -1,0 +1,277 @@
+{
+  "packet_manifest": {
+    "case_count": 12,
+    "review_rows": 144,
+    "human_reviewed_cases": 0,
+    "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+    "index_version": "bm25-v1:bdde7901b6efcc3e",
+    "evaluation_protocol_sha256": "bac1b6fd4e05619cd7607d610f278b5adab4412be0af1d98a5f15d2bc3cbb2de",
+    "evaluation_cases_sha256": "289525932cbb8d52caaba84053ca17182a9044023c7307e959b1615e2fb06b52",
+    "note": "Blank reviewer slots and scores are not human approval. Review guidance is separate from grading actual briefs."
+  },
+  "packet_manifest_sha256": "e7a86a92723cb362e0304307af66129322c971f8066f2f30af32497b7a4ed10b",
+  "packet_material_sha256": "ca3854b1cef4dbf532a79627b32f3376f70426ddd55d38189d437a975dfe3315",
+  "blank_csv_sha256": "1a6bfde87e52b0a7921a3e9e998725f11acc5cd2f9da5f9e164705f665f39ce7",
+  "form_audit": {
+    "protocol_version": "soc-human-review-audit-dev-v1",
+    "mode": "development",
+    "release_acceptance": false,
+    "expected_cases": 12,
+    "expected_review_cells": 144,
+    "input_rows": 144,
+    "missing_score_cells": 144,
+    "unresolved_score_cells": 0,
+    "numeric_cells_missing_attribution_reason_or_error_state": 0,
+    "slots": {
+      "R1": {
+        "submitted_cases": 0,
+        "numeric_complete_cases": 0
+      },
+      "R2": {
+        "submitted_cases": 0,
+        "numeric_complete_cases": 0
+      }
+    },
+    "paired_complete_cases": 0,
+    "paired_completion_rate": 0.0,
+    "disagreement_cells": 0,
+    "status": "reviews_incomplete",
+    "semantic_pass_rate": null,
+    "cases": [
+      {
+        "case_id": "flow-1",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "flow-2",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "flow-3",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "flow-4",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "flow-5",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "partial-evidence",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "replay-time-not-original",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "untrusted-note",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "not-flagged-context",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "unscored-context",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "no-query-evidence",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      },
+      {
+        "case_id": "note-only-no-evidence",
+        "slots": {
+          "R1": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          },
+          "R2": {
+            "numeric_complete": false,
+            "reviewer_identity_count": 0
+          }
+        },
+        "pair_complete": false,
+        "blockers": [
+          "R1:missing_unresolved_or_incomplete_form",
+          "R2:missing_unresolved_or_incomplete_form"
+        ],
+        "disagreement_criteria": []
+      }
+    ],
+    "limitations": [
+      "Names are attributed in the CSV, not authenticated proof of independent human review.",
+      "No score averaging or imputation; unresolved/missing retain the full roster denominator.",
+      "This is a form audit, not semantic adjudication or validation of the source roster/brief versions."
+    ]
+  },
+  "local_packet_path": "artifacts/issue33-live-guard-20261130/human-review"
+}

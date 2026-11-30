@@ -518,7 +518,7 @@ a4910204de89949910ad4182d7659951981bb5a93bf6121589ed3d67bc4aae9f  versions/v0.3.
 c2ced038b7332e5d8d42b6d6990ee359db0dbb5acd968521a2edc7a912d057b2  versions/v0.3.0/implementation/B.md
 41d92e6cfc181384551c75e520ffc7e2ab2818f391871193041caf9e9d03c950  versions/v0.3.0/implementation/C.md
 3410cdb1719a622d745763b1f8237b8e5584f3d3944e30c20f5eaa77c2824120  versions/v0.3.0/implementation/D.md
-d5e6dac5e00addb5ad916c5e35bea3b74fb77c1cbaef24cc5c9f2bd29532a6ff  versions/v0.3.0/implementation/tasks.yaml
+cb12fb463a36661aabe71d68bccc51d1b79451638864f2213c4aee2f990e1ac4  versions/v0.3.0/implementation/tasks.yaml
 3d7f5b5234a70bae02b9e994a7bce8f0160c283ba914b1c055d8d30c99c6569e  versions/v0.3.0/release.yaml
 b2807fa6085c4bdc85b08b491a8f93cbc6fcc055eb922bd6b4662ebec9356c03  versions/v0.3.0/spec.yaml
 e7059407631028013fe9f18f1f37dd8dd2e6329144608646d184045d357727a1  versions/v0.4.0/docs.md
@@ -567,3 +567,12 @@ e756aa584441dd8730553e2ebc2df12833ee5b8b94b54dd5313d184dfb0ead2e  llm/reports/v0
 afd3195735fc8476a6d8100a4ba582043a8d9a33a2eb6f085c5282dd4c992e42  llm/reports/v0.3.0-D-review-live-readiness/live-plan.proposed.json
 3df9839c3dade603cfd7b31918a81003f7c94e443696f9bc358dea3af7839e8c  llm/reports/v0.3.0-D-review-live-readiness/packet-audit.json
 43aa0bd3e2756ddc6b707308cbbf069f25a7de8f0b499e7f8e75183fa429b1af  llm/reports/v0.3.0-D-review-live-readiness/verification.json
+faf5457a7d0169102688f9cb973c29f9af4490c38d547e0f1e22c54288834e0e  handoffs/v0.3.0/v0.3.0-D-live-guard-20261130.md
+c3bc526fc721d39880771dee7c9ab2bb58d930eb4827d4f3fe83fe4fecdaaae5  llm/reports/v0.3.0-D-live-guard-20261130/authorization.json
+b83ad8687bfc7a84ddb608893f81ecd1d17dd491a14605b800adc45b9557156f  llm/reports/v0.3.0-D-live-guard-20261130/candidate-map.json
+c76bb3c17e1561252bf3d3664d5c74bd514e69d579cd82035964104f66f5da13  llm/reports/v0.3.0-D-live-guard-20261130/generation-cases.json
+be5ad1b11d1bf66e35c043e8ef5a5897d253631aaa558024c5b04ce51b3a6c5b  llm/reports/v0.3.0-D-live-guard-20261130/generation-summary.json
+3ce38a90d51762d7380c8ac2029155b82c39159d1070d540b24ba487a0ed884e  llm/reports/v0.3.0-D-live-guard-20261130/http-ledger.json
+c1b224bbd9354a9d9270db3277de413e071f3f414f33c13502d4cb439e1386bf  llm/reports/v0.3.0-D-live-guard-20261130/human-review-readiness.json
+7d945ffca3f355787a607a473d4ce899fe78c5a278996dd647a67dcfed095e22  llm/reports/v0.3.0-D-live-guard-20261130/report.md
+8ce935f6ff733b92d3660e400e280ce4de2be160900459a162c39dab645221c1  llm/reports/v0.3.0-D-live-guard-20261130/verification.json
