@@ -26,7 +26,7 @@ class Generator(Protocol):
 def summary_context(job: BriefJob) -> str:
     """Kết luận do hệ thống gắn, không để LLM thay prediction/priority."""
     binary = job.prediction.get("binary_prediction")
-    if binary is None:
+    if job.prediction.get("status") == "error" or job.priority == "Unscored" or binary is None:
         return "Luồng này chưa có kết quả phân loại đầy đủ để kết luận."
     if binary == 0:
         return "Mô hình chưa gắn cờ luồng này; cần đối chiếu thêm ngữ cảnh để đánh giá."

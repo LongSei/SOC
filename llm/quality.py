@@ -1,6 +1,7 @@
 """Ràng buộc development bổ sung; không thay semantic/human review."""
 import json
 import re
+import unicodedata
 
 from llm.gemini import GenerationError
 
@@ -25,12 +26,32 @@ def checklist_candidates(passages):
     return candidates
 
 
+
+def validate_priority_prose(brief):
+    """Chặn cách gán mức ưu tiên tường minh trong lời model; core trình bày giá trị C.
+
+    Rule EN/VI hữu hạn, không phải semantic entailment. Không sửa/xóa lời model
+    để biến output sai thành success. Checklist đã được kiểm exact-match riêng.
+    """
+    text = unicodedata.normalize("NFKD", brief.summary + "\n" + brief.uncertainty)
+    text = "".join(c for c in text if not unicodedata.combining(c)).casefold().replace("đ", "d")
+    text = re.sub(r"[^a-z0-9_]+", " ", text)
+    if re.search(
+        r"\b(?:(?:muc )?uu tien|priority)"
+        r"(?: (?:xu ly|hien tai|la|is|level|o muc)){0,2} "
+        r"(?:rat cao|khan cap|cao|trung binh|thap|critical|high|medium|low|unscored|chua cham diem)\b",
+        text,
+    ):
+        raise GenerationError("ERR_LLM_PRIORITY_ASSERTION")
+
+
 def validate_quality(job, brief, passages):
     candidates = set(checklist_candidates(passages))
     if any(item not in candidates for item in brief.checklist):
         raise GenerationError("ERR_LLM_UNSUPPORTED_STEP")
     if len(set(brief.checklist)) != len(brief.checklist):
         raise GenerationError("ERR_LLM_DUPLICATE_STEP")
+    validate_priority_prose(brief)
     text = "\n".join([brief.summary, *brief.checklist, brief.uncertainty])
     # Khi protocol chưa có units, không cho model tự gán đơn vị thời lượng.
     if "dur" in job.allowed_evidence.get("features", {}) and re.search(
