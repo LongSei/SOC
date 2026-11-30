@@ -22,7 +22,9 @@ def run(output):
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     key = secrets.token_urlsafe(32)
-    environment = dict(os.environ, SOC_API_KEY=key, SOC_INGEST_API_KEY=key,
+    ingest_key = secrets.token_urlsafe(32)
+    environment = dict(os.environ, SOC_API_KEY=key, SOC_INGEST_API_KEY=ingest_key,
+                       SOC_AUTH_MODE="keys", SOC_AUTH_TOKENS="",
                        D_RETRIEVAL_CONFIG="llm/runtime/public-pdfs-reviewed.v1.json",
                        PYTHONUTF8="1")
     for name in ("D_CORPUS_PATH", "D_RETRIEVAL_MIN_COVERAGE"):
@@ -54,9 +56,10 @@ def run(output):
                 health = response.json()
                 assert health["llm"] == "stub" and health["ml"] == "real"
                 headers = {"X-API-Key": key}
+                ingest_headers = {"X-API-Key": ingest_key}
                 for position, expected in [(0, "not_flagged"), (12, "brief_ready"), (41, "brief_failed")]:
                     event = dict(cases[position], run_id=run_id)
-                    first = client.post("/api/v1/events", json=event, headers=headers)
+                    first = client.post("/api/v1/events", json=event, headers=ingest_headers)
                     assert first.status_code == 201
                     for _ in range(300):
                         trace = client.get(f"/prototype/runs/{run_id}/events/{event['event_id']}").raise_for_status().json()
@@ -65,21 +68,25 @@ def run(output):
                         time.sleep(.05)
                     assert trace["state"] == expected, (event["event_id"], trace["state"])
                     states[event["event_id"]] = trace["state"]
-                    retry = client.post("/api/v1/events", json=event, headers=headers)
+                    retry = client.post("/api/v1/events", json=event, headers=ingest_headers)
                     assert retry.status_code == 200 and retry.json()["duplicate"]
                     assert retry.json().get("alert_id") == first.json().get("alert_id")
                     if expected == "not_flagged":
                         assert not trace.get("alert_id")
                         continue
-                    alert = client.get(f"/api/v1/alerts/{trace['alert_id']}").raise_for_status().json()
+                    alert_path = f"/api/v1/alerts/{trace['alert_id']}"
+                    assert client.get(alert_path).status_code == 401
+                    assert client.get(alert_path, headers=ingest_headers).status_code == 403
+                    alert = client.get(alert_path, headers=headers).raise_for_status().json()
                     assert alert["score"] == trace["prediction"]["score"]
                     assert alert["priority"] == "Medium" and alert["brief_status"] == ("ready" if expected == "brief_ready" else "failed")
                     if expected == "brief_failed":
                         continue
-                    brief = client.get(f"/api/v1/alerts/{trace['alert_id']}/brief").raise_for_status().json()
+                    brief = client.get(f"/api/v1/alerts/{trace['alert_id']}/brief", headers=headers).raise_for_status().json()
                     for source_id in brief["source_references"]:
                         query = dict(source_id=source_id, corpus_version=brief["corpus_version"], index_version=brief["index_version"])
                         assert client.get("/api/v1/source-references", params=query).status_code == 401
+                        assert client.get("/api/v1/source-references", params=query, headers=ingest_headers).status_code == 403
                         source = client.get("/api/v1/source-references", params=query, headers=headers).raise_for_status().json()
                         assert source["source_id"] == source_id and source["text"] and source["source_sha256"]
                         assert source["attribution"] and "path" not in source and key not in json.dumps(source)
@@ -90,7 +97,8 @@ def run(output):
                 report = dict(run_id=run_id, states=states, references=references, mode="real-http-B-real-retrieval-real-generator-stub",
                               provider_calls=0, retry_same_alert=True, failure_kept_alert=True,
                               source_read_auth_401=True, source_version_mismatch_409=True, source_unknown_404=True,
-                              release_acceptance=False, limitations="Three development events; not load, benchmark, live LLM or #51 role acceptance.")
+                              source_ingest_forbidden_403=True, alert_read_auth_checked=True,
+                              release_acceptance=False, limitations="Three prototype development events; selected reader/ingest checks, not full role matrix, durable queue, load, benchmark or live LLM.")
                 (output / "summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 return report
         finally:
