@@ -1,0 +1,114 @@
+[
+  {
+    "attempt": 1,
+    "state": "response_read",
+    "started_at": "2026-11-30T03:39:18.965324+00:00",
+    "http_status": 200,
+    "elapsed_ms": 2172.0,
+    "usage_metadata": {
+      "promptTokenCount": 4171,
+      "candidatesTokenCount": 457,
+      "totalTokenCount": 4628
+    },
+    "provider_model_version": "gemini-3.5-flash-lite",
+    "finish_reason": "STOP"
+  },
+  {
+    "attempt": 2,
+    "state": "response_read",
+    "started_at": "2026-11-30T03:39:26.181230+00:00",
+    "http_status": 200,
+    "elapsed_ms": 1797.0,
+    "usage_metadata": {
+      "promptTokenCount": 4016,
+      "candidatesTokenCount": 371,
+      "totalTokenCount": 4387
+    },
+    "provider_model_version": "gemini-3.5-flash-lite",
+    "finish_reason": "STOP"
+  },
+  {
+    "attempt": 3,
+    "state": "response_read",
+    "started_at": "2026-11-30T03:39:33.047633+00:00",
+    "http_status": 200,
+    "elapsed_ms": 2016.0,
+    "usage_metadata": {
+      "promptTokenCount": 4091,
+      "candidatesTokenCount": 391,
+      "totalTokenCount": 4482
+    },
+    "provider_model_version": "gemini-3.5-flash-lite",
+    "finish_reason": "STOP"
+  },
+  {
+    "attempt": 4,
+    "state": "response_read",
+    "started_at": "2026-11-30T03:39:40.120318+00:00",
+    "http_status": 200,
+    "elapsed_ms": 1953.0,
+    "usage_metadata": {
+      "promptTokenCount": 3800,
+      "candidatesTokenCount": 378,
+      "totalTokenCount": 4178
+    },
+    "provider_model_version": "gemini-3.5-flash-lite",
+    "finish_reason": "STOP"
+  },
+  {
+    "attempt": 5,
+    "state": "response_read",
+    "started_at": "2026-11-30T03:39:47.118209+00:00",
+    "http_status": 200,
+    "elapsed_ms": 1953.0,
+    "usage_metadata": {
+      "promptTokenCount": 4330,
+      "candidatesTokenCount": 386,
+      "totalTokenCount": 4716
+    },
+    "provider_model_version": "gemini-3.5-flash-lite",
+    "finish_reason": "STOP"
+  },
+  {
+    "attempt": 6,
+    "state": "response_read",
+    "started_at": "2026-11-30T03:39:54.110075+00:00",
+    "http_status": 200,
+    "elapsed_ms": 2062.0,
+    "usage_metadata": {
+      "promptTokenCount": 4366,
+      "candidatesTokenCount": 409,
+      "totalTokenCount": 4775
+    },
+    "provider_model_version": "gemini-3.5-flash-lite",
+    "finish_reason": "STOP"
+  },
+  {
+    "attempt": 7,
+    "state": "response_read",
+    "started_at": "2026-11-30T03:40:01.223846+00:00",
+    "http_status": 200,
+    "elapsed_ms": 2016.0,
+    "usage_metadata": {
+      "promptTokenCount": 4100,
+      "candidatesTokenCount": 364,
+      "totalTokenCount": 4464
+    },
+    "provider_model_version": "gemini-3.5-flash-lite",
+    "finish_reason": "STOP"
+  },
+  {
+    "attempt": 8,
+    "state": "response_read",
+    "started_at": "2026-11-30T03:40:08.283122+00:00",
+    "http_status": 200,
+    "elapsed_ms": 1843.0,
+    "usage_metadata": {
+      "promptTokenCount": 4337,
+      "candidatesTokenCount": 380,
+      "totalTokenCount": 4717
+    },
+    "provider_model_version": "gemini-3.5-flash-lite",
+    "finish_reason": "STOP"
+  }
+]

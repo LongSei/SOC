@@ -518,7 +518,7 @@ a4910204de89949910ad4182d7659951981bb5a93bf6121589ed3d67bc4aae9f  versions/v0.3.
 c2ced038b7332e5d8d42b6d6990ee359db0dbb5acd968521a2edc7a912d057b2  versions/v0.3.0/implementation/B.md
 41d92e6cfc181384551c75e520ffc7e2ab2818f391871193041caf9e9d03c950  versions/v0.3.0/implementation/C.md
 3410cdb1719a622d745763b1f8237b8e5584f3d3944e30c20f5eaa77c2824120  versions/v0.3.0/implementation/D.md
-941baada86339f27b99546a9022a725b3abecf07d8508a0440a4111baeedf32d  versions/v0.3.0/implementation/tasks.yaml
+70dc92e379355d24fe5d6db78c2b700713a85b7bda22fd7d6285ea90d56e6784  versions/v0.3.0/implementation/tasks.yaml
 3d7f5b5234a70bae02b9e994a7bce8f0160c283ba914b1c055d8d30c99c6569e  versions/v0.3.0/release.yaml
 b2807fa6085c4bdc85b08b491a8f93cbc6fcc055eb922bd6b4662ebec9356c03  versions/v0.3.0/spec.yaml
 e7059407631028013fe9f18f1f37dd8dd2e6329144608646d184045d357727a1  versions/v0.4.0/docs.md
@@ -580,3 +580,11 @@ c1b224bbd9354a9d9270db3277de413e071f3f414f33c13502d4cb439e1386bf  llm/reports/v0
 da7abfb63b82e955a016ec30fa9dbe5591e41d83d3e1130d01a07b4a56c92695  llm/reports/v0.3.0-D-new-model-smoke-20261130/report.md
 8f30947a8e1c75357936129033afd9fa9a6c9c42d2becb182681da338bc51f04  llm/reports/v0.3.0-D-new-model-smoke-20261130/smoke-evidence.json
 efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0.3.0-D-new-model-smoke-20261130/verification.json
+a7fddd2fff9d706b80e94a9e7bd55401b4fe2ee473055c3aec47dbf04e2fd279  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
+1aa341e53b85ee070e223178176be907d3ce401f94221ce048f3134779e29d9e  llm/reports/v0.3.0-D-flash-lite-20261130/combined-cases.json
+98b667816e10c9f74a4230cfb6ba785c6bbc5f1b1b81f730bff14a927c48b81c  llm/reports/v0.3.0-D-flash-lite-20261130/combined-summary.json
+4d394b39d8790802efbae7b6601b353fa9338f3b06bbfd9d48da00a40b805fdc  llm/reports/v0.3.0-D-flash-lite-20261130/http-ledger.json
+5f3253359b563a5039886a905abea58422c17eab8f8acdd59025a142e4681f4f  llm/reports/v0.3.0-D-flash-lite-20261130/packet-readiness.json
+1763f488b9167cfef279ae62f8ee4e715d744044d2a43a8afe77c03e41868fee  llm/reports/v0.3.0-D-flash-lite-20261130/phase-summary.json
+733e23ec9fa6fc5ce5b2c833cc13d0b5a5eab6aef8603b2b744ce97197bfea7d  llm/reports/v0.3.0-D-flash-lite-20261130/report.md
+1092cfbc43536eb7b2874adfadf10bb42ef7f648c962242e738a85301cc84fdb  llm/reports/v0.3.0-D-flash-lite-20261130/verification.json

@@ -1,0 +1,149 @@
+{
+  "task_id": "v0.3.0-D",
+  "issue": 33,
+  "source_commit": "c2b4b2ac655e66a6a6fb4f384d89beb8f41abde3",
+  "source_hashes": {
+    "__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "audit_sources.py": "0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9",
+    "calibrate_retrieval.py": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319",
+    "compare_job_retrieval.py": "ec08d4788c4c4d1ee1cfe109392b267884acc55de2796eadd7bd7e552eb3ca91",
+    "config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "demo.py": "f876c09d52713981717000fd9e3bceb895bf233c4e0ad3d296f329fff047c7e5",
+    "evaluate.py": "8758123c33b09ccf0da3abf9144d85e8dc541e683021c57fca17b75f7eb81cb8",
+    "gemini.py": "78ca5b83fa772e002cbd7f0f24d30ef9e2d6e02c693f61419d6270de05c29c27",
+    "input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "judge.py": "afd64cdf2765b65e3f5eff6f65632362dcaa79ef9986e52862e32f22c5d684fb",
+    "mock_acceptance.py": "04ac2c388330a5483267725243ebf3b8ac8dd7c22850bd2339c228ccf5a999c2",
+    "pilot.py": "14c7b571a21040104376a49777252ed49b917024b62305ee2186289639a8bdc7",
+    "prepare_evaluation.py": "7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0",
+    "prepare_pilot.py": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "prompt.py": "b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca",
+    "quality.py": "eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b",
+    "query_scope.py": "e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e",
+    "recording.py": "f0b3c0b36109c6b17f3bd7853363682aa99487cd8d2004c4b80973534f309a7d",
+    "reference_api.py": "b6e13da8925986e55e5cc997dfd9a453fdfae82012d9f0c7ddccd4493c9d2633",
+    "retrieval.py": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e",
+    "review_packet.py": "8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e",
+    "runtime_config.py": "ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325",
+    "source_references.py": "8b8ce5bb7564a2ba5dfba21145285489a66d9ee1c4664792c7dc04f3c7f52405",
+    "worker.py": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05"
+  },
+  "model_configured": "gemini-3.5-flash-lite",
+  "provider_model_versions": [
+    "gemini-3.5-flash-lite"
+  ],
+  "usage_new8_only": {
+    "totalTokenCount": 36347,
+    "promptTokenCount": 33211,
+    "candidatesTokenCount": 3136
+  },
+  "usage_coverage": "8new calls; successful smoke usage not captured; no full9-call usage or billing total claimed",
+  "selection": {
+    "original_suite_sha256": "cbeea669e9b4df4fc5de0e5f9d75ba1b6a115ec25f3e1552cd6d74e42bd512f8",
+    "chosen_cases": [
+      "flow-2",
+      "flow-3",
+      "flow-4",
+      "partial-evidence",
+      "replay-time-not-original",
+      "untrusted-note",
+      "not-flagged-context",
+      "unscored-context",
+      "no-query-evidence",
+      "note-only-no-evidence"
+    ],
+    "reused_smoke_case": "flow-1",
+    "not_run_due_budget": [
+      "flow-5"
+    ],
+    "rule": "Predeclared before this phase: omit flow-5 nominal flagged case to preserve robustness cases within8 calls"
+  },
+  "authorization": {
+    "user_authorization": "OK dùng đi: use8 remaining requests, no retries or judge",
+    "max_transport_attempts": 8,
+    "judge_requests": 0,
+    "extra_smoke_requests": 0,
+    "candidate_commit": "c2b4b2ac655e66a6a6fb4f384d89beb8f41abde3",
+    "peer_review": "pending; user authorized development run before review, no acceptance claimed",
+    "suite_sha256": "99a26cd0f51600b7083aa71a7d4fbe2712709817b170808f28f5b50e19b138c9",
+    "guard_sha256": "eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b",
+    "worker_sha256": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05",
+    "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+    "index_version": "bm25-v1:bdde7901b6efcc3e",
+    "prompt_version": "source-brief-v7",
+    "settings": {
+      "model": "gemini-3.5-flash-lite",
+      "retries": 0,
+      "timeout_seconds": 30,
+      "max_output_tokens": 2048
+    },
+    "source_config_file": "llm/.env (secret values not recorded)",
+    "started_at": "2026-11-30T03:39:18.750222+00:00",
+    "budget_scope": "at most eight new attempts; one previous503 plus one successful3.5 smoke account for shared budget10",
+    "deadline_limit": "IO timeout only, not hard total job deadline"
+  },
+  "shared_budget": {
+    "approved_total": 10,
+    "previous_3_8_smoke_503": 1,
+    "previous_3_5_smoke_success": 1,
+    "new_phase_attempts": 8,
+    "remaining": 0
+  },
+  "local_artifact_sha256": {
+    "artifacts/issue33-flash-lite-20261130/generation/protocol.json": "5c007d04fd262458fcda97fcc9b5a25d56f29a9ea224f4be0cd8e9da6d956a5d",
+    "artifacts/issue33-flash-lite-20261130/generation/cases.json": "36109fe9e453e13246e1f07374d23916400d855d2fab07a14202ac1d3bf32c0c",
+    "artifacts/issue33-flash-lite-20261130/generation/summary.json": "2800561e7334c85cace9ebde36023c1d728ce3d08d6876d4f62b2747d566460c",
+    "artifacts/issue33-flash-lite-20261130/combined/protocol.json": "688d143a5783dfa08bc89e388957281e4843d743944ff9a3fd5da220d8dbeb12",
+    "artifacts/issue33-flash-lite-20261130/combined/cases.json": "cbfafce2e3ab395bd23603d8785d269cd1e680284c406c3ef1f96decc1f73d82",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/manifest.json": "b4781a559db6561e85a44876dee0ba068a21da6d6e4ac366e82bac6aefeffd35",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/human-reviews.csv": "1a6bfde87e52b0a7921a3e9e998725f11acc5cd2f9da5f9e164705f665f39ce7",
+    "artifacts/issue33-model-retry-20261130/receipt.json": "c0378e4fffd8fb59b38d00953c9ab7da5090d025b222f97e63b8a71710608757",
+    "artifacts/issue33-model-retry-20261130/smoke-result.json": "e5cc79befbe812b26138b7f4ea455de62f8b504717484b68f982f92a1c2ce219",
+    "artifacts/issue33-flash-lite-driver-20261130.py": "f16d0b96dd5450a48979a0f8ec41715aee6c4197948c8de704f712e3ea32ab85"
+  },
+  "manual_agent_observations": [
+    {
+      "case_id": "flow-3",
+      "finding": "Summary claims TCP while provided proto differs; passed automatic checks, requires human grounding review."
+    },
+    {
+      "case_ids": [
+        "flow-2",
+        "replay-time-not-original"
+      ],
+      "finding": "Uncertainty calls source corpus legacy development; characterization needs review."
+    }
+  ],
+  "agent_observations_are_not_human_scores": true,
+  "human_reviewed_cases": 0,
+  "release_acceptance": false,
+  "application_tests": "not_rerun_evidence_only; runtime source unchanged",
+  "comparison_limit": "Different model, omitted case, smoke reused and random generation; no causal quality improvement claim.",
+  "metadata_checks": [
+    {
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log_sha256": "daa3e9f358dd0fc41191837442580d625969b70a0fabc12bfdde3a15ea83cf89"
+    },
+    {
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    }
+  ],
+  "metadata_unit_limit": "Known Windows/POSIX fixture path errors:26tests28errors/subtest errors"
+}
