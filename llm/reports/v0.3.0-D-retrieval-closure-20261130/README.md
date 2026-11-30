@@ -70,3 +70,13 @@ INCOMPLETE, task in_progress, chưa release hoặc tích hợp live C mới.
 Backlog sau bàn giao: chunk boundaries/overlap, ranking/top-k, semantic search
 nếu cần. Chốt protocol/gold development trước thí nghiệm, lưu cả kết quả không
 đạt, không dùng final test để tuning hoặc thay targets sau khi thấy kết quả.
+
+
+## Bản rà bàn giao tiếp theo
+
+Xem ../v0.3.0-D-review-packet-20261130/REVIEW_CHECKLIST.md và verification.json.
+Audit cũ phía trên chưa thay prediction rỗng bằng giá trị khác; không dùng nó để
+khẳng định prediction invariance. Audit mới source 950dc9c bổ sung probe khác,
+kiểm gold hit/source ID và tests phát hiện metadata-driven retrieval. Evidence
+cũ giữ nguyên để đối chiếu; số liệu retrieval không đổi. Bộ LLM + 31 consumer
+liên quan hiện đạt 307 passed, 13 skipped. Chưa human/common acceptance.

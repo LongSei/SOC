@@ -580,7 +580,7 @@ c1b224bbd9354a9d9270db3277de413e071f3f414f33c13502d4cb439e1386bf  llm/reports/v0
 da7abfb63b82e955a016ec30fa9dbe5591e41d83d3e1130d01a07b4a56c92695  llm/reports/v0.3.0-D-new-model-smoke-20261130/report.md
 8f30947a8e1c75357936129033afd9fa9a6c9c42d2becb182681da338bc51f04  llm/reports/v0.3.0-D-new-model-smoke-20261130/smoke-evidence.json
 efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0.3.0-D-new-model-smoke-20261130/verification.json
-4fa565177c5f9b22a4478c3480a77d54512a7e19efa1d9cfeca4845a7700528d  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
+7dea0fe9827e17819e4cc5babc7b7a7dbc5b02bb2921f66a36189a62365449d6  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
 1aa341e53b85ee070e223178176be907d3ce401f94221ce048f3134779e29d9e  llm/reports/v0.3.0-D-flash-lite-20261130/combined-cases.json
 98b667816e10c9f74a4230cfb6ba785c6bbc5f1b1b81f730bff14a927c48b81c  llm/reports/v0.3.0-D-flash-lite-20261130/combined-summary.json
 4d394b39d8790802efbae7b6601b353fa9338f3b06bbfd9d48da00a40b805fdc  llm/reports/v0.3.0-D-flash-lite-20261130/http-ledger.json
@@ -594,8 +594,14 @@ efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0
 ba5db87fe067ec72ff2d44bb9f070dab686dd28061e2dcfae11baddce15c2901  tests/llm/fixtures/offline-replay/packet.json
 bfdbf66170e861ed4078c53c12a7b1d38ea468cddd5601a25ecd7464486d350d  tests/llm/test_offline_replay.py
 b58332226bc4ff3305885354884f93ce3b65ea401877573f3792fbf249fff858  llm/audit_retrieval_development.py
-0f494dbb0df14222ebe8e4ad8f2699195e688165d525a9fed308390963c44be5  llm/reports/v0.3.0-D-retrieval-closure-20261130/README.md
+e0ad6027c2607ebdf69b7967b54a8f81d519a60c6a4b341ec378339ce69bb7d6  llm/reports/v0.3.0-D-retrieval-closure-20261130/README.md
 84a994dd486a24ef832389f5b753ce6fe968ea5a20a647ecf2c66e33dc2b7398  llm/reports/v0.3.0-D-retrieval-closure-20261130/audit.json
 210d78a5299f20c788c3cf577fc4f1b7b21043d51d376bf5c28a896461138ae1  llm/reports/v0.3.0-D-retrieval-closure-20261130/source-inventory.json
 661141bf1df47ac0674464f609e7d6842d75592b1d5ba9837c70439283617ed5  llm/reports/v0.3.0-D-retrieval-closure-20261130/summary.json
 78d0ee9f1991c060dead4a0d728df58dddb2f84b44dfa5fa9e56217acb121184  llm/reports/v0.3.0-D-retrieval-closure-20261130/verification.json
+8b1092483588150bf96fd686ee7a29d17b55f18059e5eaac4b1549972743af7c  llm/reports/v0.3.0-D-review-packet-20261130/REVIEW_CHECKLIST.md
+f19fbf6fc62350b1e0496dd1075877628e654f362aa38692d85c313c5e08f6f9  llm/reports/v0.3.0-D-review-packet-20261130/retrieval-audit.json
+fca14dcebab3d2e50886980f4d6758cea70124af5194ac4de8c174162a8fd8b2  llm/reports/v0.3.0-D-review-packet-20261130/retrieval-cases.json
+64fc3ce824fd5fa747c501f63d422d00828c204b5f24115bfc7f468194380770  llm/reports/v0.3.0-D-review-packet-20261130/retrieval-protocol.json
+661141bf1df47ac0674464f609e7d6842d75592b1d5ba9837c70439283617ed5  llm/reports/v0.3.0-D-review-packet-20261130/retrieval-summary.json
+fee1571d47a29a40be7617935a6f345d08d63f50c99669580de0490bc963a82a  llm/reports/v0.3.0-D-review-packet-20261130/verification.json
