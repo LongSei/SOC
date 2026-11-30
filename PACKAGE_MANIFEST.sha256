@@ -580,7 +580,7 @@ c1b224bbd9354a9d9270db3277de413e071f3f414f33c13502d4cb439e1386bf  llm/reports/v0
 da7abfb63b82e955a016ec30fa9dbe5591e41d83d3e1130d01a07b4a56c92695  llm/reports/v0.3.0-D-new-model-smoke-20261130/report.md
 8f30947a8e1c75357936129033afd9fa9a6c9c42d2becb182681da338bc51f04  llm/reports/v0.3.0-D-new-model-smoke-20261130/smoke-evidence.json
 efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0.3.0-D-new-model-smoke-20261130/verification.json
-7dea0fe9827e17819e4cc5babc7b7a7dbc5b02bb2921f66a36189a62365449d6  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
+6c1f2eb4c5a578e24447ffba0da2b333058fc0ac6007ab870f2122e9ae10d1d7  handoffs/v0.3.0/v0.3.0-D-flash-lite-20261130.md
 1aa341e53b85ee070e223178176be907d3ce401f94221ce048f3134779e29d9e  llm/reports/v0.3.0-D-flash-lite-20261130/combined-cases.json
 98b667816e10c9f74a4230cfb6ba785c6bbc5f1b1b81f730bff14a927c48b81c  llm/reports/v0.3.0-D-flash-lite-20261130/combined-summary.json
 4d394b39d8790802efbae7b6601b353fa9338f3b06bbfd9d48da00a40b805fdc  llm/reports/v0.3.0-D-flash-lite-20261130/http-ledger.json
@@ -605,3 +605,6 @@ fca14dcebab3d2e50886980f4d6758cea70124af5194ac4de8c174162a8fd8b2  llm/reports/v0
 64fc3ce824fd5fa747c501f63d422d00828c204b5f24115bfc7f468194380770  llm/reports/v0.3.0-D-review-packet-20261130/retrieval-protocol.json
 661141bf1df47ac0674464f609e7d6842d75592b1d5ba9837c70439283617ed5  llm/reports/v0.3.0-D-review-packet-20261130/retrieval-summary.json
 fee1571d47a29a40be7617935a6f345d08d63f50c99669580de0490bc963a82a  llm/reports/v0.3.0-D-review-packet-20261130/verification.json
+2799d55ef7330a81dc1aff6cd0d78597d26164d39fc30f97554a7ccb336287f8  llm/reports/v0.3.0-D-source-only-20261130/README.md
+9d9e4af9668c878b71daa561a49903f9383abce166ebaba6f2913cd42680e552  llm/reports/v0.3.0-D-source-only-20261130/receipt.json
+673c160688873a07e0df221cdb0336da2f5e4aa901ffab263984dfb11390bb1d  tests/llm/run_clean_source_check.py
