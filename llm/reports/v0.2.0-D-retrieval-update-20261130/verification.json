@@ -1,0 +1,128 @@
+{
+  "task_id": "v0.2.0-D",
+  "issue": 29,
+  "code_commit": "04f37bba7c4e201bbe5c6be6698b77149eef7245",
+  "base_commit": "7008b0af1ead5aeaa7f599343b68b1396008dcbd",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "packages": {
+      "pytest": "9.2.0",
+      "pypdf": "6.21.4",
+      "pydantic": "2.14.2",
+      "fastapi": "0.162.0",
+      "httpx": "0.28.1",
+      "scikit-learn": "1.9.1"
+    }
+  },
+  "source_sha256": {
+    "llm/compare_job_retrieval.py": "0bd2b88b5c97f34a185256c895281cc73fd372feaeb502d67aa4121d0a732b6a",
+    "tests/llm/run_source_http_smoke.py": "4492ac0ee0273a58a11a402d2a2f7a6da1094527aa2bd85bd5e0a784399fa53f",
+    "tests/llm/test_compare_job_retrieval.py": "7a5d0b556bc3aefaf1a3929ba4469f14775a0db6a89b621765bb72ffa49636a7"
+  },
+  "inputs_sha256": {
+    "data/fixtures/unsw-v2-development/runtime/replay.jsonl": "541a8319c0e0a4bfa059ceb74beb7ccabbe361ec7ac221c3c25c4cc4ff784551",
+    "llm/evaluation/event-query-dev.v1.json": "710ae05496f3bdaf8b51783609b7e413df4bc1a0b6fcd6051ec1885968388583",
+    "llm/runtime/public-pdfs-reviewed.v1.json": "06cdcdb24fa81221a58e5915c1079656f418fa1eb0659007107e02850705a636",
+    "llm/corpus/sources.reviewed.v1.json": "6d57ce3faf61133d120fe154753a756362d23b13ca9e45109d8b853d738dd4f4",
+    "llm/corpus/source-rights.v1.json": "172743efac501e55e877d4fccd1f29ed04079cc8146ecfcebeaee0ee9f9b168c"
+  },
+  "commands": [
+    {
+      "label": "metadata-unit",
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log": "artifacts\\issue29-update-20261130\\metadata-unit.log"
+    },
+    {
+      "label": "metadata-validator",
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log": "artifacts\\issue29-update-20261130\\metadata-validator.log"
+    },
+    {
+      "label": "D-tests",
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp=D:/temp/soc-issue29-20261130-D-committed",
+        "--junitxml=artifacts\\issue29-update-20261130\\D-tests.xml"
+      ],
+      "exit_code": 0,
+      "log": "artifacts\\issue29-update-20261130\\D-tests.log"
+    }
+  ],
+  "D_tests": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "13",
+      "tests": "244",
+      "time": "6.544",
+      "timestamp": "2026-11-30T09:32:05.876984+07:00",
+      "hostname": "DESKTOP-ABBCPJQ"
+    }
+  ],
+  "consumer_tests": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "1",
+      "skipped": "15",
+      "tests": "432",
+      "time": "25.119",
+      "timestamp": "2026-11-30T09:29:26.515010+07:00",
+      "hostname": "DESKTOP-ABBCPJQ"
+    }
+  ],
+  "consumer_test_note": "Run before code commit; source bytes match code_commit. 416 passed, 1 failed, 15 skipped; existing Windows isolated CLI encoding failure also reproduced on main baseline.",
+  "initial_setup_error": "First suite used a missing parent for basetemp; 194 errors are setup errors, not passes. Rerun with separate D:/temp directory.",
+  "deterministic_summary": true,
+  "deterministic_rankings": true,
+  "source_files_verified": 3,
+  "rebuild": {
+    "documents": 3,
+    "chunks": 122,
+    "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+    "index_version": "bm25-v1:bdde7901b6efcc3e"
+  },
+  "local_artifact_sha256": {
+    "artifacts/issue29-update-20261130/final-tests.xml": "0eb23bd1c4347f81cca1e11d05522750135ae420f366d027af7ce85668cf2441",
+    "artifacts/issue29-update-20261130/D-tests.xml": "d6bbc38036fceaac188c2f75d928f287b120f1557445dae632d679c0140cea54",
+    "artifacts/issue29-update-20261130/metadata-unit.log": "6c916238d053ad9566bad0790a0b7b7d18cdc6d32c60cab748d00a9513ca023c",
+    "artifacts/issue29-update-20261130/metadata-validator.log": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a",
+    "artifacts/issue29-update-20261130/committed-first/cases.json": "fca14dcebab3d2e50886980f4d6758cea70124af5194ac4de8c174162a8fd8b2",
+    "artifacts/issue29-update-20261130/committed-repeat/cases.json": "fca14dcebab3d2e50886980f4d6758cea70124af5194ac4de8c174162a8fd8b2"
+  },
+  "provider_calls": 0,
+  "independent_approval": false,
+  "release_acceptance": false,
+  "common_benchmark": "blocked_DEC03",
+  "limitations": [
+    "Existing venv; not clean dependency install.",
+    "No browser/UI rebuild; no changed UI.",
+    "Prototype HTTP selected auth checks do not prove durable C queue/restart or live Gemini.",
+    "No new permission or source distribution approval."
+  ]
+}

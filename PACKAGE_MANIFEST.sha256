@@ -228,7 +228,7 @@ f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319  llm/calibrate_
 be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358  llm/config.py
 ef3712833c01a88f290e9a93cde6db2fd815920f68a1eda79f31b6b5d40a0a3b  llm/corpus/EVALUATION.example.json
 0d4958c387257b39309d032bf372fbef492fe30cd91c911555730680485b2bfe  llm/corpus/GUIDANCE_REVIEW.v1.md
-9fe913efc39e8ea674670d927fda584bf02421e64f622ddba622b3096c2abf38  llm/corpus/README.md
+4beef742cbded1e2c89d73ad9039cb698b54f2a940f08a6cdf925d8874aa60e4  llm/corpus/README.md
 bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419  llm/corpus/development.md
 172743efac501e55e877d4fccd1f29ed04079cc8146ecfcebeaee0ee9f9b168c  llm/corpus/source-rights.v1.json
 e66da7ab18b28a2127cc0b5869a5e3ab3a7df865c8453f86766f34b44b04cfb9  llm/corpus/sources.example.json
@@ -510,7 +510,7 @@ fc80c4cf686cefe9ba49d420617905fa6a2d473d0ff030bae0b92fbeb5d04c49  versions/v0.2.
 ab5d734af0fea22a47fb5ec1d967d6e8551b851b81751ea520c1544c45213c80  versions/v0.2.0/implementation/B.md
 c17d752f052304d09851c09493c1b3dd0afe4e1f46321397f210a1d671347774  versions/v0.2.0/implementation/C.md
 a905a4a6e734123f1e790e48a7ce2eb1bf511448addb875e46472621c1a9908d  versions/v0.2.0/implementation/D.md
-75847dc6ba1dc2e3d6be22c0ace8dc99ebdfc387daa3b7273aab5894cac85254  versions/v0.2.0/implementation/tasks.yaml
+f0647935099e8347d6e8b639615e208eed8f239264d8ab642843dda703f91272  versions/v0.2.0/implementation/tasks.yaml
 0a590af80c5b0e15657904150b528bb7e596779a38189892bcd052ceec9d43ee  versions/v0.2.0/release.yaml
 882522688c274fedaedd453803b39ae948c8216ccf242e96b2ca2adc06197660  versions/v0.2.0/spec.yaml
 c25757c31f728955d26c54522da55795da9b490a6f431027b2141e8e2a2453cc  versions/v0.3.0/docs.md
@@ -553,3 +553,10 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 462ede91b61d052ea012b60dc217ea8ad6bbda854689d73d2caaf9046bd5cc7e  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
+14407a48a3ee68911f22fb21dd9f24cfadbff1b8c077246bff28aaad8fa5130a  handoffs/v0.2.0/v0.2.0-D-retrieval-evidence-20261130.md
+420bfd2d46ccc99de310e9ec5791325d797afe1a9d646e4a4f2a2f5061ce7b37  llm/reports/v0.2.0-D-retrieval-update-20261130/http-summary.json
+71b9a3592f174aa4cb697c1c03867194d5ab9dfb72e0f38a470a0c347b94c641  llm/reports/v0.2.0-D-retrieval-update-20261130/protocol.json
+ff1fa80baafdccdafedce6018223e291a6317b0a0635b40281aab38e5059b0e6  llm/reports/v0.2.0-D-retrieval-update-20261130/report.md
+1c13386598adb0784f6a0eb1a7d154e14829bc9a98d5a7146a0b84352b951dec  llm/reports/v0.2.0-D-retrieval-update-20261130/retrieval-summary.json
+210d78a5299f20c788c3cf577fc4f1b7b21043d51d376bf5c28a896461138ae1  llm/reports/v0.2.0-D-retrieval-update-20261130/source-inventory.json
+5aedc4ea4806a2d05e34fb2407d20c8ea2ee25db1e1acd2376e7740c661a1e85  llm/reports/v0.2.0-D-retrieval-update-20261130/verification.json

@@ -1,0 +1,28 @@
+{
+  "run_id": "issue29-source-d6adc6aaea",
+  "states": {
+    "evt-0001": "not_flagged",
+    "evt-0013": "brief_ready",
+    "evt-0042": "brief_failed"
+  },
+  "references": [
+    {
+      "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e",
+      "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+      "page": 10
+    }
+  ],
+  "mode": "real-http-B-real-retrieval-real-generator-stub",
+  "provider_calls": 0,
+  "retry_same_alert": true,
+  "failure_kept_alert": true,
+  "source_read_auth_401": true,
+  "source_version_mismatch_409": true,
+  "source_unknown_404": true,
+  "source_ingest_forbidden_403": true,
+  "alert_read_auth_checked": true,
+  "release_acceptance": false,
+  "limitations": "Three prototype development events; selected reader/ingest checks, not full role matrix, durable queue, load, benchmark or live LLM."
+}
