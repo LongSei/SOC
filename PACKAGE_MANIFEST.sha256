@@ -518,7 +518,7 @@ a4910204de89949910ad4182d7659951981bb5a93bf6121589ed3d67bc4aae9f  versions/v0.3.
 c2ced038b7332e5d8d42b6d6990ee359db0dbb5acd968521a2edc7a912d057b2  versions/v0.3.0/implementation/B.md
 41d92e6cfc181384551c75e520ffc7e2ab2818f391871193041caf9e9d03c950  versions/v0.3.0/implementation/C.md
 3410cdb1719a622d745763b1f8237b8e5584f3d3944e30c20f5eaa77c2824120  versions/v0.3.0/implementation/D.md
-774e38d472e6866334fd03ca28708752b3387fde769550a4731c3c2900f644d2  versions/v0.3.0/implementation/tasks.yaml
+d5e6dac5e00addb5ad916c5e35bea3b74fb77c1cbaef24cc5c9f2bd29532a6ff  versions/v0.3.0/implementation/tasks.yaml
 3d7f5b5234a70bae02b9e994a7bce8f0160c283ba914b1c055d8d30c99c6569e  versions/v0.3.0/release.yaml
 b2807fa6085c4bdc85b08b491a8f93cbc6fcc055eb922bd6b4662ebec9356c03  versions/v0.3.0/spec.yaml
 e7059407631028013fe9f18f1f37dd8dd2e6329144608646d184045d357727a1  versions/v0.4.0/docs.md
@@ -558,3 +558,12 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 64880670ee7bcb91717f694e41241346c5424cc8e1fc106db57248c8bd8c7554  llm/reports/v0.3.0-D-priority-guard/report.md
 cb46d0e5be7899ae310dbd17aa959929290bc99d0b3cb117b41f3668eaab0468  llm/reports/v0.3.0-D-priority-guard/reproduction.json
 1272cb85b0a489cc146b516d9aafa403930e5ab13b49b3b5f1a1e615772da3c4  llm/reports/v0.3.0-D-priority-guard/verification.json
+4f68872623a1e1370f47affe4b2590b2af83e2d2a098ee2cc731e44eec5cf833  handoffs/v0.3.0/v0.3.0-D-review-live-readiness.md
+3e597ca3085740bd50c1afb1c9bda2459c62b02a5cf9698879caee61d1d057d2  llm/reports/v0.3.0-D-review-live-readiness/BRANCH_IMPACT.md
+3535063ce65f38fd1a1633e6123bf43a7c14f393dba2053430b08bb989604702  llm/reports/v0.3.0-D-review-live-readiness/LIVE_PLAN.md
+e756aa584441dd8730553e2ebc2df12833ee5b8b94b54dd5313d184dfb0ead2e  llm/reports/v0.3.0-D-review-live-readiness/README.md
+63dbce013ae10d9fb50f8bf4948a51f3f1088861057366b9f5c09096ce87fb5d  llm/reports/v0.3.0-D-review-live-readiness/REVIEWER_GUIDE.md
+856b4c7cc5adb6855ffc5f53bdedc02635f838f5cfe903f442b3b0a43736853d  llm/reports/v0.3.0-D-review-live-readiness/branch-impact.json
+afd3195735fc8476a6d8100a4ba582043a8d9a33a2eb6f085c5282dd4c992e42  llm/reports/v0.3.0-D-review-live-readiness/live-plan.proposed.json
+3df9839c3dade603cfd7b31918a81003f7c94e443696f9bc358dea3af7839e8c  llm/reports/v0.3.0-D-review-live-readiness/packet-audit.json
+43aa0bd3e2756ddc6b707308cbbf069f25a7de8f0b499e7f8e75183fa429b1af  llm/reports/v0.3.0-D-review-live-readiness/verification.json
