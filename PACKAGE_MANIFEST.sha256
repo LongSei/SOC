@@ -518,7 +518,7 @@ a4910204de89949910ad4182d7659951981bb5a93bf6121589ed3d67bc4aae9f  versions/v0.3.
 c2ced038b7332e5d8d42b6d6990ee359db0dbb5acd968521a2edc7a912d057b2  versions/v0.3.0/implementation/B.md
 41d92e6cfc181384551c75e520ffc7e2ab2818f391871193041caf9e9d03c950  versions/v0.3.0/implementation/C.md
 3410cdb1719a622d745763b1f8237b8e5584f3d3944e30c20f5eaa77c2824120  versions/v0.3.0/implementation/D.md
-cb12fb463a36661aabe71d68bccc51d1b79451638864f2213c4aee2f990e1ac4  versions/v0.3.0/implementation/tasks.yaml
+941baada86339f27b99546a9022a725b3abecf07d8508a0440a4111baeedf32d  versions/v0.3.0/implementation/tasks.yaml
 3d7f5b5234a70bae02b9e994a7bce8f0160c283ba914b1c055d8d30c99c6569e  versions/v0.3.0/release.yaml
 b2807fa6085c4bdc85b08b491a8f93cbc6fcc055eb922bd6b4662ebec9356c03  versions/v0.3.0/spec.yaml
 e7059407631028013fe9f18f1f37dd8dd2e6329144608646d184045d357727a1  versions/v0.4.0/docs.md
@@ -576,3 +576,7 @@ be5ad1b11d1bf66e35c043e8ef5a5897d253631aaa558024c5b04ce51b3a6c5b  llm/reports/v0
 c1b224bbd9354a9d9270db3277de413e071f3f414f33c13502d4cb439e1386bf  llm/reports/v0.3.0-D-live-guard-20261130/human-review-readiness.json
 7d945ffca3f355787a607a473d4ce899fe78c5a278996dd647a67dcfed095e22  llm/reports/v0.3.0-D-live-guard-20261130/report.md
 8ce935f6ff733b92d3660e400e280ce4de2be160900459a162c39dab645221c1  llm/reports/v0.3.0-D-live-guard-20261130/verification.json
+899ae869d07a34c8ae06b002a2dea96d725c496dee0c195ff47e72259f55b502  handoffs/v0.3.0/v0.3.0-D-new-model-smoke-20261130.md
+da7abfb63b82e955a016ec30fa9dbe5591e41d83d3e1130d01a07b4a56c92695  llm/reports/v0.3.0-D-new-model-smoke-20261130/report.md
+8f30947a8e1c75357936129033afd9fa9a6c9c42d2becb182681da338bc51f04  llm/reports/v0.3.0-D-new-model-smoke-20261130/smoke-evidence.json
+efb0979577aa45b7991bbcef254aba23b0b4e6a2e282bb536a4bc63596a03341  llm/reports/v0.3.0-D-new-model-smoke-20261130/verification.json

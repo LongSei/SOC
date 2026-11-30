@@ -137,6 +137,7 @@ tasks:
       - "handoffs/v0.3.0/v0.3.0-D-priority-guard.md"
       - "handoffs/v0.3.0/v0.3.0-D-review-live-readiness.md"
       - "handoffs/v0.3.0/v0.3.0-D-live-guard-20261130.md"
+      - "handoffs/v0.3.0/v0.3.0-D-new-model-smoke-20261130.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"
