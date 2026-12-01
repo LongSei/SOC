@@ -262,10 +262,10 @@ b0f5dc701b5c8abcd26707dcb4b295a24fc3a0e7ccce34a3388e78d331aa053f  llm/evaluation
 70e010cf2fe48afbf5570ebbb59a8988a5416fbe4e439c90e8fc12cc010d0d7e  llm/gemini.py
 2a0c0656156e8040fac4aabfa1a4abcec33bb73475b8454530c6a50fb96d4b39  llm/handoff/v1.0.0/ARTIFACT_TRANSFER.md
 2f077bbf5f75f753eedccdc2d821c7058ed4bf2e54ad2bfe5ea30bca7b285d96  llm/handoff/v1.0.0/CURRENT_STATUS.md
-53958888a7778df0ea5fbf6fe7094bf0ee4d031bc63854772502e1005461a0ba  llm/handoff/v1.0.0/README.md
+e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-937a4d9bbfe140a4da2e8886d09fbef4d8130e9e2ced82304a888a5b473ab4e6  llm/handoff/v1.0.0/artifact-manifest.json
+c174b892f795779abbedb5adb4ce687c5fb2eedef4574e34cda92517bf9c29a7  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json

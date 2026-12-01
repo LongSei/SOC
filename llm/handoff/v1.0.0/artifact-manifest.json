@@ -134,7 +134,7 @@
     },
     {
       "path": "llm/handoff/v1.0.0/README.md",
-      "sha256": "53958888a7778df0ea5fbf6fe7094bf0ee4d031bc63854772502e1005461a0ba"
+      "sha256": "e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857"
     },
     {
       "path": "llm/handoff/v1.0.0/acceptance-matrix.json",
