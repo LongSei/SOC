@@ -1,11 +1,13 @@
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import pandas as pd
 
-from data.audit_near_duplicates import DEFAULT_SPEC, load_spec, main, run
+from data.audit_near_duplicates import DEFAULT_SPEC, load_spec, main, run, text_sha256
 from data.prepare_split import sha256
 
 COLUMNS = json.loads(
@@ -144,6 +146,34 @@ class NearDuplicateAuditTests(unittest.TestCase):
         report = json.loads((self.root / "out2/report.json").read_text(encoding="utf-8"))
         self.assertEqual(report["sanity"]["status"], "failed")
 
+
+    def test_outputs_are_written_with_lf_on_every_os(self):
+        original = Path.write_text
+        calls = []
+
+        def spy(path, data, *args, **kwargs):
+            calls.append((path.name, kwargs.get("newline")))
+            return original(path, data, *args, **kwargs)
+
+        with mock.patch.object(Path, "write_text", autospec=True, side_effect=spy):
+            self.audit()
+        self.assertEqual(sorted(calls), [("report.json", "\n"), ("summary.md", "\n")])
+        for name in ("report.json", "summary.md"):
+            self.assertNotIn(b"\r", (self.root / "out" / name).read_bytes())
+
+    def test_code_and_spec_hashes_ignore_crlf_checkout(self):
+        lf, crlf = self.root / "lf.txt", self.root / "crlf.txt"
+        lf.write_bytes(b"a\nb\n")
+        crlf.write_bytes(b"a\r\nb\r\n")
+        self.assertEqual(text_sha256(lf), text_sha256(crlf))
+        self.assertEqual(text_sha256(crlf), hashlib.sha256(b"a\nb\n").hexdigest())
+        report = self.audit()
+        self.assertEqual(report["spec_sha256"], text_sha256(DEFAULT_SPEC))
+
+    def test_spec_saved_with_utf8_bom_is_accepted(self):
+        path = self.root / "bom.json"
+        path.write_bytes(b"\xef\xbb\xbf" + DEFAULT_SPEC.read_bytes())
+        self.assertEqual(load_spec(path)["audit_version"], "1.0.0")
 
 if __name__ == "__main__":
     unittest.main()

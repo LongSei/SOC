@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import platform
@@ -25,8 +26,18 @@ LABELED = ("train", "validation")
 PAIRS = (("train", "validation"), ("train", "test"), ("validation", "test"))
 
 
+def text_sha256(path: Path) -> str:
+    """SHA-256 của file text sau khi đổi CRLF thành LF.
+
+    Dùng cho code/spec để hash giống nhau trên mọi hệ điều hành và khớp với nội
+    dung lưu trong Git, kể cả khi checkout trên Windows đổi xuống dòng thành CRLF.
+    Input dữ liệu vẫn dùng sha256 byte thô để so với split_manifest.
+    """
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def load_spec(path: Path) -> dict:
-    spec = json.loads(Path(path).read_text(encoding="utf-8"))
+    spec = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     names = [key["name"] for key in spec.get("keys", [])]
     if not names or len(names) != len(set(names)):
         raise ValueError("Spec keys must be non-empty and uniquely named")
@@ -331,9 +342,10 @@ def run(dataset_root: Path, output_dir: Path, spec_path: Path = DEFAULT_SPEC) ->
         "task_id": spec["task_id"],
         "status": "development_evidence",
         "created_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "code_sha256": sha256(Path(__file__)),
+        "hash_note": "code_sha256 và spec_sha256 tính sau khi đổi CRLF thành LF (khớp nội dung trong Git); input_sha256 và dataset_manifest_sha256 là byte thô.",
+        "code_sha256": text_sha256(Path(__file__)),
         "spec_path": spec_label,
-        "spec_sha256": sha256(spec_path),
+        "spec_sha256": text_sha256(spec_path),
         "dataset_version": manifest["dataset_version"],
         "dataset_manifest_sha256": manifest_sha,
         "input_sha256": input_hashes,
@@ -348,9 +360,11 @@ def run(dataset_root: Path, output_dir: Path, spec_path: Path = DEFAULT_SPEC) ->
     }
     report["runtime_seconds"] = round(time.perf_counter() - started, 2)
     output_dir.mkdir(parents=True)
+    # newline="\n": trên Windows, text mode mặc định ghi CRLF, làm hash ghi lại
+    # lúc tạo file lệch với bản trong Git sau khi commit.
     (output_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-                                            encoding="utf-8")
-    (output_dir / "summary.md").write_text(summary_markdown(report), encoding="utf-8")
+                                            encoding="utf-8", newline="\n")
+    (output_dir / "summary.md").write_text(summary_markdown(report), encoding="utf-8", newline="\n")
     return report
 
 
