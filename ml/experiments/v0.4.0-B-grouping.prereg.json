@@ -1,145 +1,218 @@
-﻿{
-    "version":  "v0.4.0-B-1",
-    "status":  "draft_pending_A_review",
-    "owner":  "B",
-    "reviewer":  "A",
-    "experiment":  "Signature grouping plus budgeted alert queue",
-    "fallback":  "B-2 three-level policy",
-    "decision_targets":  {
-                             "K":  50,
-                             "K_scope":  "per_batch",
-                             "fpr_max_alpha":  0.01,
-                             "recall_target":  0.999,
-                             "positive_class":  1,
-                             "negative_class":  0
-                         },
-    "scoring":  {
-                    "primary_threshold":  0.85,
-                    "sensitivity_threshold":  0.50,
-                    "threshold_source":  "ml/bundle/manifest.json",
-                    "note":  "0.50 is sensitivity analysis only. The approximately 12750 alerts estimate from the memo must not be reported as the 0.85 result."
-                },
-    "dataset":  {
-                    "version":  "2.0.0",
-                    "validation_N":  205941,
-                    "validation_attack_N":  9964,
-                    "validation_benign_N":  195977,
-                    "evaluation_cohort":  "full locked validation cohort V_B",
-                    "test_labels_permitted":  false
-                },
-    "grouping":  {
-                     "primary_key":  "strict",
-                     "reference_key":  "exact43",
-                     "robustness_key":  "strict_noTTL",
-                     "keys":  {
-                                  "exact43":  {
-                                                  "drop_features":  [
-
-                                                                    ]
-                                              },
-                                  "strict":  {
-                                                 "drop_features":  [
-                                                                       "sport",
-                                                                       "stcpb",
-                                                                       "dtcpb"
-                                                                   ]
-                                             },
-                                  "strict_noTTL":  {
-                                                       "drop_features":  [
-                                                                             "sport",
-                                                                             "stcpb",
-                                                                             "dtcpb",
-                                                                             "sttl",
-                                                                             "dttl",
-                                                                             "ct_state_ttl"
-                                                                         ]
-                                                   }
-                              },
-                     "medium_binning":  "not_selected; requires separate spec and audit"
-                 },
-    "representative_order":  [
-                                 "priority descending",
-                                 "attack score descending",
-                                 "event_id ascending"
-                             ],
-    "gates":  {
-                  "gate1":  {
-                                "target":  "coverage gain \u003e= 10 percentage points",
-                                "role":  "secondary descriptive metric",
-                                "not_sufficient_for_go":  true
-                            },
-                  "gate2":  {
-                                "name":  "label purity and MisdisposedAttack",
-                                "misdisposed_attack_max_rate":  0.001,
-                                "aggregation":  "calculate once over the complete V_B; never average per-batch rates",
-                                "denominator":  "all Attack rows in V_B",
-                                "denominator_N":  9964,
-                                "numerator":  "Attack rows whose signature group is disposed as Benign",
-                                "rounding":  "use exact numerator/denominator; do not round before pass/fail"
-                            },
-                  "gate3":  {
-                                "name":  "robustness without TTL",
-                                "compare":  "strict versus strict_noTTL",
-                                "same_threshold":  0.85,
-                                "same_K":  50,
-                                "maximum_allowed_degradation":  null,
-                                "approval":  "pending A review before prereg commit"
-                            }
-              },
-    "audit_lower_bound":  {
-                              "exact43_minority_label_rows_validation":  0,
-                              "strict_minority_label_rows_validation":  18,
-                              "strict_attack_in_normal_majority_groups":  3,
-                              "strict_attack_in_tied_groups":  14,
-                              "strict_noTTL_minority_label_rows_validation":  18,
-                              "interpretation":  "minority_label_rows is a lower bound on record-level errors under one representative per group; it is not automatically equal to MisdisposedAttack."
-                          },
-    "rare_slices_validation":  {
-                                   "Worms":  24,
-                                   "Shellcode":  122,
-                                   "required_reporting":  [
-                                                              "TP",
-                                                              "FP",
-                                                              "FN",
-                                                              "recall",
-                                                              "support"
-                                                          ]
-                               },
-    "reporting":  {
-                      "required":  [
-                                       "baseline_candidate_metrics",
-                                       "confusion_matrices",
-                                       "PR_AUC",
-                                       "AP",
-                                       "FPR",
-                                       "Recall",
-                                       "Precision",
-                                       "F1",
-                                       "MisdisposedAttack_global",
-                                       "per_batch_diagnostics",
-                                       "rare_attack_slices",
-                                       "baseline_wrong_candidate_correct_cases",
-                                       "baseline_correct_candidate_wrong_cases",
-                                       "run_ids",
-                                       "artifact_SHA256"
-                                   ]
-                  },
-    "audit_evidence":  {
-                           "sanity_status":  "passed",
-                           "report_path":  "ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/report.json",
-                           "report_sha256":  "5FC4B3B4B782D816482E8EB6638F7B602522068BD64495F32C1DD8CD5BCB5EB1",
-                           "summary_path":  "ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/summary.md",
-                           "summary_sha256":  "A13130641FA68290B4956FF496733F319C309182A8013C44D5E8A8FF30B9DFE2",
-                           "spec_sha256":  "6a781c51684c8ef11b26756354ea704e4545b48401f4525183a0aecfec93fb01",
-                           "dataset_manifest_sha256":  "92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7",
-                           "audit_code_sha256":  "ba5dfe9cb1f7697f93df3fa38ad1625b2f24d3bd89593d9d786a240a478a1fc4",
-                           "test_labels_read":  false,
-                           "model_scores_read":  false
-                       },
-    "freeze_conditions":  [
-                              "A approves Gate 2 and Gate 3 thresholds",
-                              "A+B confirm DEC04",
-                              "No final Test labels or scores are read",
-                              "No queue experiment runs before prereg approval"
-                          ]
+{
+  "version": "v0.4.0-B-1",
+  "status": "draft_pending_A_review",
+  "owner": "B",
+  "reviewer": "A",
+  "experiment": "Signature grouping plus budgeted alert queue",
+  "fallback": "B-2 three-level policy",
+  "decision_targets": {
+    "K": 50,
+    "K_scope": "per_batch",
+    "fpr_max_alpha": 0.01,
+    "recall_target": 0.999,
+    "positive_class": 1,
+    "negative_class": 0
+  },
+  "scoring": {
+    "primary_threshold": 0.85,
+    "sensitivity_threshold": 0.5,
+    "threshold_source": "ml/bundle/manifest.json",
+    "note": "0.50 is sensitivity analysis only. The approximately 12750 alerts estimate from the memo must not be reported as the 0.85 result."
+  },
+  "dataset": {
+    "version": "2.0.0",
+    "validation_N": 205941,
+    "validation_attack_N": 9964,
+    "validation_benign_N": 195977,
+    "evaluation_cohort": "full locked validation cohort V_B",
+    "test_labels_permitted": false
+  },
+  "grouping": {
+    "primary_key": "strict",
+    "reference_key": "exact43",
+    "robustness_key": "strict_noTTL",
+    "keys": {
+      "exact43": {
+        "drop_features": []
+      },
+      "strict": {
+        "drop_features": [
+          "sport",
+          "stcpb",
+          "dtcpb"
+        ]
+      },
+      "strict_noTTL": {
+        "drop_features": [
+          "sport",
+          "stcpb",
+          "dtcpb",
+          "sttl",
+          "dttl",
+          "ct_state_ttl"
+        ]
+      }
+    },
+    "medium_binning": "not_selected; requires separate spec and audit",
+    "robustness_key_role": "strict_noTTL is retained as a descriptive audit only, not Gate 3; it produces the same validation strict grouping counts and is not an informative independent gate here."
+  },
+  "representative_order": [
+    "priority descending (constant 1 for the score-only validation exports; no priority column is available)",
+    "attack score descending",
+    "event_id ascending"
+  ],
+  "gates": {
+    "gate1": {
+      "target": "coverage gain >= 10 percentage points",
+      "role": "secondary descriptive metric",
+      "not_sufficient_for_go": true
+    },
+    "gate2": {
+      "name": "label purity and MisdisposedAttack",
+      "misdisposed_attack_max_rate": 0.001,
+      "aggregation": "calculate once over the complete V_B; never average per-batch rates",
+      "denominator": "all Attack rows in V_B",
+      "denominator_N": 9964,
+      "numerator": "Attack rows whose signature group is disposed as Benign",
+      "rounding": "use exact numerator/denominator; do not round before pass/fail"
+    },
+    "gate3": {
+      "name": "strict-key train-validation leakage stratification",
+      "replaces": "strict versus strict_noTTL robustness comparison",
+      "definition": "Partition validation Attack rows by whether the strict 40-column key appears in train. Separately report train-key label majority as Attack, majority Benign, or tied; do not equate any-positive-occurrence with train-majority-same-label.",
+      "required_reporting": [
+        "seen_in_train and unseen_in_train Attack support",
+        "TP, FN, Recall separately for seen and unseen",
+        "MisdisposedAttack count and rate separately for seen and unseen",
+        "Fuzzers TP, FN, Recall and MisdisposedAttack slice",
+        "mixed-label strict-group Attack categories and counts"
+      ],
+      "observed_cohort_counts": {
+        "attack_seen_in_train": 793,
+        "attack_seen_train_majority_same_label": 732,
+        "attack_seen_train_majority_other_label": 42,
+        "attack_seen_train_label_tie": 19,
+        "attack_seen_with_any_positive_train_occurrence": 768,
+        "attack_seen_with_pure_positive_train_key": 705,
+        "attack_seen_without_any_positive_train_occurrence": 25,
+        "attack_unseen_in_train": 9171,
+        "attack_rows_in_mixed_label_groups": 19,
+        "attack_categories_in_mixed_label_groups": {
+          "Fuzzers": 19
+        }
+      },
+      "misdisposed_attack_definition": "Attack rows whose strict signature group within its chronological batch has no member with score >=0.85; K=50 queue capacity is not applied to this pre-queue diagnostic.",
+      "threshold": "No new numeric degradation threshold is invented; A review required for interpretation/acceptance.",
+      "approval": "pending A review"
+    }
+  },
+  "audit_lower_bound": {
+    "exact43_minority_label_rows_validation": 0,
+    "strict_minority_label_rows_validation": 18,
+    "strict_attack_in_normal_majority_groups": 3,
+    "strict_attack_in_tied_groups": 14,
+    "strict_noTTL_minority_label_rows_validation": 18,
+    "interpretation": "minority_label_rows is a lower bound on record-level errors under one representative per group; it is not automatically equal to MisdisposedAttack."
+  },
+  "rare_slices_validation": {
+    "Worms": 24,
+    "Shellcode": 122,
+    "required_reporting": [
+      "TP",
+      "FP",
+      "FN",
+      "recall",
+      "support"
+    ]
+  },
+  "reporting": {
+    "required": [
+      "baseline_candidate_metrics",
+      "confusion_matrices",
+      "PR_AUC",
+      "AP",
+      "FPR",
+      "Recall",
+      "Precision",
+      "F1",
+      "MisdisposedAttack_global",
+      "per_batch_diagnostics",
+      "rare_attack_slices",
+      "baseline_wrong_candidate_correct_cases",
+      "baseline_correct_candidate_wrong_cases",
+      "run_ids",
+      "artifact_SHA256",
+      "seen_unseen_attack_recall_FN_MisdisposedAttack",
+      "Fuzzers_seen_unseen_slice",
+      "chronological_and_random_seed42_batch_sensitivity",
+      "prequeue_theoretical_ceiling_vs_frozen_representative_order"
+    ]
+  },
+  "audit_evidence": {
+    "sanity_status": "passed",
+    "report_path": "ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/report.json",
+    "report_sha256": "68e11348d988d907123e194dca8e742e0305a71fb2a31a13aa1efa5039b19f0e",
+    "summary_path": "ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/summary.md",
+    "summary_sha256": "7da7ae00b40341d37de2e58c2556f84ef4b0f692b0bb9445163a906c098910d7",
+    "spec_sha256": "a8b892b081ca2c3b414ccafdc084500cc910650accb5148c557079c8f2a30530",
+    "dataset_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+    "audit_code_sha256": "2d385ebb3a89a4e1ef7a13d68e7a85028c331598b68ae006ae1ba9ce424ede74",
+    "test_labels_read": false,
+    "model_scores_read": false
+  },
+  "freeze_conditions": [
+    "A reviews Gate 2 and replacement Gate 3 reporting/interpretation",
+    "DEC04 remains locked per the existing decision; do not reopen or retune it in B-1",
+    "No final Test labels or scores are read",
+    "A reviews the pre-queue eligibility diagnostic and representative-order shortfall before any queue experiment runs"
+  ],
+  "validation_design": {
+    "partitioning": "No V_A/V_B split; full locked validation V_B is used for predeclared descriptive diagnostics only.",
+    "selection_policy": "No model, seed, threshold, grouping key, representative rule, queue order, K, FPR alpha, or recall target is selected or tuned from validation results. All are predeclared or inherited from the existing bundle/DEC04 decision.",
+    "interpretation": "Validation diagnostics are not used to tune parameters. The predeclared B-1 eligibility rule and reviewer decision determine whether a queue experiment may proceed.",
+    "test_access": "No final Test labels or scores are read."
+  },
+  "batching": {
+    "primary_partition": "chronological",
+    "batch_size_N": 10000,
+    "order": [
+      "stime ascending",
+      "record_id ascending for deterministic ties"
+    ],
+    "metadata_source": "validation_metadata.csv",
+    "metadata_fields_used_for_batching": [
+      "stime"
+    ],
+    "metadata_role": "evaluation-only; not a model feature and not used in score generation",
+    "final_incomplete_batch": "retained; 5,941 events",
+    "sensitivity_partition": {
+      "type": "random permutation",
+      "seed": 42,
+      "algorithm": "numpy RandomState(42).permutation",
+      "primary": false,
+      "final_incomplete_batch": "retained; 5,941 events"
+    }
+  },
+  "DEC04_locked": {
+    "status": "locked_per_existing_decision",
+    "K": 50,
+    "K_scope": "per_batch",
+    "fpr_max_alpha": 0.01,
+    "recall_target": 0.999,
+    "note": "DEC04 is not reopened or retuned in this B-1 preregistration update."
+  },
+  "eligibility_diagnostic": {
+    "report_path": "ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.json",
+    "report_sha256": "af85f6c88b2cbb9ee23f84f10a1cc04baf7aa3bf84d3b14ba98aea716cbb216f",
+    "threshold": 0.85,
+    "K": 50,
+    "K_scope": "per_batch",
+    "primary_partition": "chronological",
+    "chronological_min_frozen_score_ranked_gain_pp": 1.6607,
+    "chronological_min_theoretical_max_gain_pp": 13.0964,
+    "random_seed42_min_theoretical_max_gain_pp": 2.946,
+    "interpretation": "Chronological theoretical ceiling >=5pp, but frozen score-ranked representative order <5pp in all six runs. Random sensitivity ceiling <5pp. Practical B-1 effectiveness remains unproven; A review required.",
+    "queue_experiment_executed": false,
+    "queue_experiment_authorized": false
+  }
 }

@@ -534,3 +534,8 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 2d385ebb3a89a4e1ef7a13d68e7a85028c331598b68ae006ae1ba9ce424ede74  data/audit_near_duplicates.py
 a8b892b081ca2c3b414ccafdc084500cc910650accb5148c557079c8f2a30530  data/protocols/unsw-nb15-near-duplicate-audit.v1.json
 4f044a4be29d1573828855c29bba069511ca099215c8c756efaa95226e2dfb29  tests/data/test_audit_near_duplicates.py
+e9b074a1301de78f2b351cd18409297f6ec6563e77619d9997cfecf67a3d044f  ml/experiments/v0.4.0-B-grouping.prereg.json
+68e11348d988d907123e194dca8e742e0305a71fb2a31a13aa1efa5039b19f0e  ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/report.json
+7da7ae00b40341d37de2e58c2556f84ef4b0f692b0bb9445163a906c098910d7  ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/summary.md
+af85f6c88b2cbb9ee23f84f10a1cc04baf7aa3bf84d3b14ba98aea716cbb216f  ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.json
+5feeedcb597dac6d7c5960ee1529a8248d810f79e990ca1d78e4994959a53f02  ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.md

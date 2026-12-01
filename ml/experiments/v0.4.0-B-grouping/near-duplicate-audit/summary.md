@@ -1,6 +1,6 @@
 # Audit trùng/gần trùng UNSW dataset v2
 
-Spec `data/protocols/unsw-nb15-near-duplicate-audit.v1.json` (sha256 `6a781c51684c`), dataset manifest sha256 `92249537b86e`, sanity: **passed**. Không đọc nhãn test, không đọc score model.
+Spec `data/protocols/unsw-nb15-near-duplicate-audit.v1.json` (sha256 `a8b892b081ca`), dataset manifest sha256 `78773e43e613`, sanity: **passed**. Không đọc nhãn test, không đọc score model.
 
 ## Cấu trúc nhóm theo split
 

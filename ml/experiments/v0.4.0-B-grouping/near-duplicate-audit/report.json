@@ -2,21 +2,22 @@
   "audit_version": "1.0.0",
   "task_id": "v0.4.0-A",
   "status": "development_evidence",
-  "created_at_utc": "2026-12-01T13:40:50+00:00",
-  "code_sha256": "ba5dfe9cb1f7697f93df3fa38ad1625b2f24d3bd89593d9d786a240a478a1fc4",
+  "created_at_utc": "2026-12-01T16:34:21+00:00",
+  "hash_note": "code_sha256 và spec_sha256 tính sau khi đổi CRLF thành LF (khớp nội dung trong Git); input_sha256 và dataset_manifest_sha256 là byte thô.",
+  "code_sha256": "2d385ebb3a89a4e1ef7a13d68e7a85028c331598b68ae006ae1ba9ce424ede74",
   "spec_path": "data/protocols/unsw-nb15-near-duplicate-audit.v1.json",
-  "spec_sha256": "6a781c51684c8ef11b26756354ea704e4545b48401f4525183a0aecfec93fb01",
+  "spec_sha256": "a8b892b081ca2c3b414ccafdc084500cc910650accb5148c557079c8f2a30530",
   "dataset_version": "2.0.0",
-  "dataset_manifest_sha256": "92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7",
+  "dataset_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
   "input_sha256": {
-    "train_features.csv": "ffb78a6303beb0f0fad6e6256a10b771fa320e45e5790ed1ed2716a5f5d6357d",
-    "train_ids.csv": "0fd4e1fd1bcb658c3e2d49e8491b3d3163d5ae629f23921fa508e0a634f7e804",
-    "validation_features.csv": "7dc9040e19d482364c3bf52d20b8627adb6f97bec31577a679fc407281946862",
-    "validation_ids.csv": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
-    "test_features.csv": "5b1b347387b9bb5ccf1a44df0c2a704715441b7299bd0553d34fda1426fc5922",
-    "test_ids.csv": "2298e8d203cc3bfa3e73aecf8dd7f40436c465f20356a45522c5b9d469cd3e72",
-    "train_ground_truth.csv": "0d32889fc82789d6abe7a229912a847665e3a2b1f15217da2244d69c65fca3dd",
-    "validation_ground_truth.csv": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a"
+    "train_features.csv": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+    "train_ids.csv": "6e0c3fb17d240e136ad9d66343cff522b0a9e37a88dd57d6ac43f092b8f8c616",
+    "validation_features.csv": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+    "validation_ids.csv": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+    "test_features.csv": "957261e5914dec02f78ac19d6401ed72200778e3b1848b389f39373434a3856f",
+    "test_ids.csv": "832e28df45cc3588db3d1e11c1155f4fd7ec69da3ff8fe96c7b22388e8292e25",
+    "train_ground_truth.csv": "6af6e1bd7c860c82ae5abe9b954f4343774856633b3befe9f22fe195fefdbba1",
+    "validation_ground_truth.csv": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee"
   },
   "labels_read": [
     "train",
@@ -909,5 +910,5 @@
     "minority_label_rows là cận dưới lỗi khi mỗi nhóm nhận một quyết định; quy tắc chọn đại diện cụ thể có thể sai nhiều hơn.",
     "Số theo attack_cat nhỏ (ví dụ Worms) phải đọc theo số đếm, không chỉ tỷ lệ."
   ],
-  "runtime_seconds": 69.0
+  "runtime_seconds": 86.94
 }
