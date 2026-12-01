@@ -134,3 +134,44 @@ def test_deferred_demo_keeps_real_lease_active_without_spurious_failure(demo_fac
         assert generator.calls == 0
         assert client.post(f"/demo/jobs/{job['job_id']}/process").status_code == 200
         assert generator.calls == 1
+
+
+def test_priority_prose_failure_reaches_c_without_changing_alert(demo_factory, monkeypatch):
+    """C nhận typed failure; prediction/priority/case giữ nguyên, không regenerate."""
+    client, generator = demo_factory()
+    original_generate = generator.generate
+
+    def wrong_priority(payload):
+        brief = json.loads(original_generate(payload))
+        brief["summary"] = "Mức ưu tiên: Thấp."
+        return json.dumps(brief, ensure_ascii=False)
+
+    monkeypatch.setattr(generator, "generate", wrong_priority)
+    with client:
+        alert = client.post("/api/v1/events", json=event()).json()
+        job = client.get("/demo/jobs").json()[0]
+        original_job = client.app.state.demo_jobs[job["job_id"]]["job"].model_dump()
+        with db_transaction() as conn:
+            before = dict(conn.execute("SELECT * FROM predictions WHERE run_id=? AND event_id=?",
+                                       (alert["run_id"], alert["event_id"])).fetchone())
+        response = client.post(f"/demo/jobs/{job['job_id']}/process")
+        assert response.status_code == 200
+        assert response.json()["error_code"] == "ERR_LLM_PRIORITY_ASSERTION"
+        assert response.json()["callback_status"] == 200
+        saved = client.get(f"/api/v1/alerts/{alert['alert_id']}").json()
+        assert saved["brief_status"] == "failed"
+        for name in ("score", "priority", "case_status"):
+            assert saved[name] == alert[name]
+        brief = client.get(f"/api/v1/alerts/{alert['alert_id']}/brief").json()
+        assert brief["status"] == "failure"
+        assert brief["error_code"] == "ERR_LLM_PRIORITY_ASSERTION"
+        assert brief["checklist"] == brief["source_references"] == []
+        for name in ("job_id", "run_id", "event_id", "alert_id"):
+            assert brief[name] == original_job[name]
+        with db_transaction() as conn:
+            after = dict(conn.execute("SELECT * FROM predictions WHERE run_id=? AND event_id=?",
+                                      (alert["run_id"], alert["event_id"])).fetchone())
+        assert before == after
+        assert generator.calls == 1
+        assert client.post(f"/demo/jobs/{job['job_id']}/process").status_code == 409
+        assert generator.calls == 1

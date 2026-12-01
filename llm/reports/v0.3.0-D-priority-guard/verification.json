@@ -1,0 +1,108 @@
+{
+  "task_id": "v0.3.0-D",
+  "issue": 33,
+  "code_commit": "45d857f4c08c77b4c420f65ebc9e5d832f415d4d",
+  "base_commit": "7008b0af1ead5aeaa7f599343b68b1396008dcbd",
+  "source_sha256": {
+    "llm/quality.py": "eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b",
+    "llm/worker.py": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05",
+    "tests/llm/test_priority_prose.py": "3356edd20401e1cb66ed765aad872477f229681810217aa601b9672bd08e21eb",
+    "tests/llm/test_demo.py": "fe77ab18e3e40e080e09659136c1b4d2db1152c2c847a86ebd4256ab3bafd9e5"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "packages": {
+      "pytest": "9.2.0",
+      "pydantic": "2.14.2",
+      "fastapi": "0.162.0",
+      "httpx": "0.28.1"
+    }
+  },
+  "commands": [
+    {
+      "label": "D-tests",
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp=D:/temp/soc-issue33-20261130-D-commit",
+        "--junitxml=artifacts\\issue33-priority-20261130\\D-tests.xml"
+      ],
+      "exit_code": 0,
+      "log": "artifacts\\issue33-priority-20261130\\D-tests.log",
+      "log_sha256": "a477aacc387186c4f69fb2b8f961ffd3a1d11db595e398670d599ef2547bad88"
+    },
+    {
+      "label": "metadata-unit",
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log": "artifacts\\issue33-priority-20261130\\metadata-unit.log",
+      "log_sha256": "45b8472b50ee5d90e848efbbb37241d345799500cc60cf4560d037f2fefdb2b5"
+    },
+    {
+      "label": "metadata-validator",
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log": "artifacts\\issue33-priority-20261130\\metadata-validator.log",
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    }
+  ],
+  "D_tests": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "13",
+      "tests": "275",
+      "time": "6.880",
+      "timestamp": "2026-11-30T09:42:36.809644+07:00",
+      "hostname": "DESKTOP-ABBCPJQ"
+    }
+  ],
+  "consumer_tests": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "1",
+      "skipped": "15",
+      "tests": "463",
+      "time": "28.033",
+      "timestamp": "2026-11-30T09:41:09.558057+07:00",
+      "hostname": "DESKTOP-ABBCPJQ"
+    }
+  ],
+  "consumer_run_note": "Before code commit with exactly matching source bytes; known Windows CLI encoding failure retained.",
+  "local_xml_sha256": {
+    "artifacts\\issue33-priority-20261130\\D-tests.xml": "5cec513853d1ba7c180ae3f8825969da2b3c1a74ea27d70fed12956f1500985c",
+    "artifacts\\issue33-priority-20261130\\full-tests.xml": "c46b9de30170077f8ac939acc9ca91161c725b9f202bba560fd394b5afb908e6"
+  },
+  "provider_calls": 0,
+  "live_quality": "not_evaluated",
+  "human_review": "pending",
+  "release_acceptance": false,
+  "limitations": [
+    "Finite EN/VI lexical rule; may miss paraphrases or reject quoted/negated priority assertions.",
+    "No prompt/corpus/model/targets changed; historical quality reports are not updated.",
+    "ASGI callback consumer test is not network deployment/restart acceptance."
+  ]
+}

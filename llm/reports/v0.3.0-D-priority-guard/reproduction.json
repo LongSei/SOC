@@ -1,0 +1,19 @@
+{
+  "mode": "synthetic-offline-no-provider",
+  "baseline_commit": "7008b0af1ead5aeaa7f599343b68b1396008dcbd",
+  "baseline_quality_sha256": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+  "input_priority": "Unscored",
+  "input_prediction_status": "error",
+  "before": {
+    "status": "success",
+    "summary": "Luồng này chưa có kết quả phân loại đầy đủ để kết luận. Mức ưu tiên: Thấp."
+  },
+  "after": {
+    "status": "failure",
+    "error_code": "ERR_LLM_PRIORITY_ASSERTION",
+    "summary": "Chưa tạo được Incident Brief hợp lệ."
+  },
+  "method": "Same current worker with baseline validate_quality injected for before; binary=None means summary_context unchanged for this case.",
+  "provider_calls": 0,
+  "human_review": false
+}
