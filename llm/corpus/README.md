@@ -1,3 +1,5 @@
+> Cập nhật retrieval development #29 ngày 30/11/2026: [report và hướng dẫn tái hiện](../reports/v0.2.0-D-retrieval-update-20261130/report.md). Bản này kiểm lại trên main tích hợp, không đổi chunking/search hoặc thay common benchmark DEC03.
+
 # Corpus có nguồn và đánh giá tự động — v0.3.0-D
 
 Snapshot mới nhất: `sources.reviewed.v1.json`, sáu guidance được LongSei review
