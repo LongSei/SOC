@@ -1,4 +1,4 @@
-> Cập nhật #33 ngày 30/11/2026: [priority prose guard và regression evidence](reports/v0.3.0-D-priority-guard/report.md). Bản sửa từ chối model tự gán priority trong summary/uncertainty; chưa có live revalidation hoặc acceptance chấm đôi.
+> Trạng thái hiện hành 01/12/2026: [candidate offline Role D](handoff/v1.0.0/CURRENT_STATUS.md), [nhận artifact/review](handoff/v1.0.0/ARTIFACT_TRANSFER.md). Model live đã chạy gemini-3.5-flash-lite, API budget 0, INCOMPLETE/in_progress. Rubric/protocol là đề xuất chờ A/C; các chặng dưới đây mô tả lịch sử, không thay acceptance hiện hành.
 
 # Component D — triển khai theo chặng
 
@@ -158,7 +158,7 @@ python -X utf8 -m llm.demo --port 30102 --env-file llm/.env
 ```
 
 Human pilot và reviewer C vẫn cần thực hiện; không tự đánh dấu task done hoặc phát hành.
-# Bản sửa và cách chấm mới nhất
+# Bản sửa và cách chấm lịch sử
 
 Xem `handoffs/v0.3.0/v0.3.0-D-SUA-LOI-VA-VIEC-CAN-NGUOI.md`: judge v3,
 prompt v7, replay offline zero API và hướng dẫn human grading. Live reports cũ

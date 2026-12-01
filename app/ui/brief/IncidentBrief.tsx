@@ -1,5 +1,5 @@
 import React from "react";
-import { BookOpen, CheckSquare, FileText, ExternalLink, X } from "lucide-react";
+import { BookOpen, CheckSquare, FileText, ExternalLink, Info, X } from "lucide-react";
 import type { BriefResult } from "../types";
 import { SourceReference } from "./SourceReference";
 
@@ -86,6 +86,16 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
               <p className="text-xs text-ink leading-relaxed font-sans">{brief.summary}</p>
             </div>
 
+            {brief.uncertainty && (
+              <div className="bg-page border border-line p-3.5 rounded-ctl">
+                <h4 className="text-xs font-semibold text-muted flex items-center gap-1.5 mb-1.5">
+                  <Info className="w-3.5 h-3.5" />
+                  Giới hạn & Độ không chắc chắn
+                </h4>
+                <p className="text-xs text-ink leading-relaxed">{brief.uncertainty}</p>
+              </div>
+            )}
+
             {/* Checklist */}
             {!failed && <div>
               <h4 className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5 mb-2.5">
@@ -128,6 +138,12 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
               </div>
             )}
 
+            <div className="pt-2 border-t border-line text-[10px] font-mono text-muted flex flex-wrap gap-x-4 gap-y-1">
+              <span>Model: {brief.model_version || "N/A"}</span>
+              <span>Prompt: {brief.prompt_version || "N/A"}</span>
+              <span>Corpus: {brief.corpus_version || "N/A"}</span>
+              <span>Index: {brief.index_version || "N/A"}</span>
+            </div>
           </div>
 
           <div className="px-5 py-3 border-t border-line bg-structure flex justify-end">

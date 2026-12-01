@@ -1,0 +1,29 @@
+{
+  "task_id": "v0.6.0-D",
+  "recorded_at": "2026-11-26T03:50:49.640417+00:00",
+  "tested_base_commit": "8457caa43a2c7716b4fd4a0a136e8bd48308b524",
+  "working_tree": true,
+  "source_sha256": {
+    "app/ui/brief/IncidentBrief.tsx": "fc875960aa81a2669b57de76fccc0d71f3e72a93e1329dc02895db26bf8d6a32",
+    "llm/config.py": "e2bc973f91e66602b096ac8d1fdd56c72bb01d84f37e3b295807731ead6b9b3b",
+    "llm/demo.py": "1bd0154ca2a386aa59ac1904abb278b3edeb94a413dab82e33c964cefff197fc",
+    "llm/gemini.py": "9bbeb11fbe6fd2fa2bdb2232eb47c8ec324cb7380134236fc8da1df9d583146d",
+    "llm/worker.py": "9924ef1ebedd8432a753a0b2d4815b26d61f92088307099b54c05443951f3cb3",
+    "llm/telemetry.py": "6902dd1d215af5acc98d88bf10c60bc8eebd4af082d7ccd93bf1fcf7e5bdf118",
+    "tests/llm/test_monitoring_fallback_v060d.py": "900526e4a3ac2301ca74f7d10b45e01dbbb9471d37626cb2daa1a0c2d55bd95c"
+  },
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m pytest tests/llm/ tests/app/ -q -p no:cacheprovider --basetemp=D:/temp/soc-issue45-verified",
+    "passed": 299,
+    "skipped": 8,
+    "warnings": 8,
+    "exit_code": 0
+  },
+  "ui_build_exit_code": 0,
+  "metadata_validation_exit_code": 0,
+  "metadata_test_exit_code": 1,
+  "metadata_test_limit": "Windows fixture path separator KeyError",
+  "provider_mode": "scripted HTTP transport, no live provider calls",
+  "quality_gate": "blocked_DEC03_R2_final_cohort_peer_review",
+  "prior_drill_report": "historical_not_rerun_for_current_tree"
+}

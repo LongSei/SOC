@@ -1,0 +1,62 @@
+{
+  "report_id": "v0.5.0-D-retrieval-dev-eval",
+  "corpus_version": "dev-sha256:75c809e375bb1361a22aee54d45bf5f3a7772685d3153f8ea2135e660942ca8a",
+  "index_version": "keyword-overlap-v2:soc-reference-scope-v1",
+  "k": 3,
+  "note": "Development corpus eval only. Common playbook/query blocked (DEC03). Not final benchmark.",
+  "cases": [
+    {
+      "fixture": "brief_job.dev.json",
+      "job_id": "dev-job-001",
+      "n_passages": 2,
+      "has_guidance": true,
+      "source_ids": [
+        "development.md#flow-observation",
+        "development.md#byte-statistics"
+      ]
+    },
+    {
+      "fixture": "brief_job.uc01.json",
+      "job_id": "eval-job-uc01",
+      "n_passages": 3,
+      "has_guidance": true,
+      "source_ids": [
+        "development.md#flow-observation",
+        "development.md#byte-statistics",
+        "development.md#connection-context"
+      ]
+    },
+    {
+      "fixture": "brief_job.uc02.json",
+      "job_id": "eval-job-uc02",
+      "n_passages": 2,
+      "has_guidance": true,
+      "source_ids": [
+        "development.md#flow-observation",
+        "development.md#byte-statistics"
+      ]
+    },
+    {
+      "fixture": "brief_job.uc03.json",
+      "job_id": "eval-job-uc03",
+      "n_passages": 3,
+      "has_guidance": true,
+      "source_ids": [
+        "development.md#flow-observation",
+        "development.md#byte-statistics",
+        "development.md#connection-context"
+      ]
+    },
+    {
+      "fixture": "brief_job.uc04.json",
+      "job_id": "eval-job-uc04",
+      "n_passages": 3,
+      "has_guidance": true,
+      "source_ids": [
+        "development.md#flow-observation",
+        "development.md#byte-statistics",
+        "development.md#connection-context"
+      ]
+    }
+  ]
+}

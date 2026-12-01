@@ -1,0 +1,55 @@
+# Role D — candidate offline ngày 01/12/2026
+
+Task v0.4.0-D/v0.5.0-D/v0.6.0-D/v1.0.0-D, assignee HungND-flocus.
+Branch `v1.0/d-offline-reconciliation`, base Flash Lite e76423d/PR #71;
+reviewer C, A cho nguồn/gold/metrics. **INCOMPLETE / in_progress, chưa acceptance.**
+
+## Candidate và lịch sử
+
+- Giữ guard priority/protocol/corpus của #67–#71, Unscored không dùng stale binary.
+- Tích hợp counts/auth smoke từ #66, monitoring/deadline/fallback UI #58,
+  inventory/gallery #59; không nhập decisions locked hoặc task A/B/C từ branch cũ.
+- #55/#57 có conflict với main; candidate mới port riêng thay đổi D, sửa semantics
+  rubric/protocol và giữ code C hiện hành. Không merge/close PR cũ hoặc rewrite branch.
+  Reviewer đối chiếu provenance, chọn đường tích hợp; không nhập lại cả patch cũ lên candidate này.
+- Gallery, verification cũ và pilot JSON vẫn là lịch sử. Correction pilot ở
+  `llm/reports/v0.5.0-D-evaluation/pilot-reconciliation.v2.json`.
+- Inventory mới format2 hash text chuẩn LF để Windows CRLF/clone LF cùng nhận diện;
+  không dùng normalization cho raw PDF/corpus/packet hashes. Không đổi corpus pins.
+
+## Model, ngân sách và packet hiện hành
+
+Model live đã chạy: `gemini-3.5-flash-lite`; budget còn **0 requests**.
+Không đọc/chia sẻ key, không gọi thêm provider, không chuyển điểm model cũ.
+Settings giữ compatibility default lịch sử; vận hành cần model explicit qua cấu hình
+đã được owner duyệt, không suy default là model của live receipt.
+Model mới chưa có cấu hình giá: cost=null/unknown, không áp giá model khác.
+Usage thiếu không là 0; provider modelVersion ghi riêng khi có. Giá cấu hình cũ
+chỉ estimate, không invoice. Monetary cap thiếu rate từ chối trước request;
+usage thiếu sau call chặn call token/cost-limited kế tiếp. Counter trong RAM,
+không là daily/hard billing cap; DEC05 còn mở.
+
+Packet chấm duy nhất cho lượt hiện tại:
+`artifacts/issue33-flash-lite-20261130/combined-human-review/`.
+Roster 12: 9 generation success, 2 no-source failures, flow-5 not_run; form 144 hàng.
+Không sửa packet. R1/R2 còn chờ, không tự lấy 6/9 guard-pass làm semantic quality.
+Kiểm hash từ `llm/reports/v0.3.0-D-review-packet-20261130/verification.json`;
+request/usage receipts lịch sử không được cộng như các mẫu độc lập.
+
+## Việc còn cần con người/nhóm
+
+| Dependency | Người phối hợp | Đầu vào và cách kiểm lại |
+|---|---|---|
+| DEC03 | A+D | Common sources/query/gold dev-final; duyệt gold/rights, pin manifests, ghi xác nhận thật |
+| DEC05 | B+C+D | Tải, deadline end-to-end, retries/budget, queue/callback metrics; cost rates do owner xác nhận |
+| DEC06 | A+D, C consumer | Duyệt rubric/metrics/targets/units/applicability trước final test; proposal chưa freeze |
+| DEC07 | D+C, A mẫu | Duyệt matched tasks/targets/biên U02/U03; tuyển người, consent, session thật |
+| R1/R2 | Hai người thật | Nhận packet đúng hash, chấm độc lập, nộp phiếu gốc, adjudication riêng |
+| C integration | C reviewer | Budget/sink trong worker queue thật, lease/restart/stale callback, UI nguồn/auth và demo live |
+| Final evidence | A/C/D | Final manifests, live outputs, L01–L06/U01–U03 và peer review; chưa chạy vì thiếu prerequisites/budget |
+
+Tool offline `llm.evaluation_rules` không tự chấm hoặc xác nhận reviewer.
+Chunking/search nâng cao để sau, không tuning trên final test.
+Metadata Windows path và CLI encoding thuộc A/C; giữ báo lỗi thật, không sửa shared tooling ở D.
+
+Handoff run và kết quả mới: `handoffs/v1.0.0/v1.0.0-D-offline-reconciliation-20261201.md`.

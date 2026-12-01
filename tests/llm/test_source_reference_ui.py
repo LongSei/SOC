@@ -19,8 +19,9 @@ pytestmark = pytest.mark.skipif(os.environ.get("SOC_TEST_SOURCE_UI") != "1", rea
 def browser_page():
     from playwright.sync_api import sync_playwright
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, channel="chrome")
+        browser = playwright.chromium.launch(headless=True, channel=os.getenv("SOC_TEST_BROWSER_CHANNEL", "chrome"))
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
+        page.set_default_timeout(5000)
         yield page
         browser.close()
 
@@ -50,15 +51,17 @@ def ui_url():
         sock.close()
 
 
-def fixture_apis(page, source_status=200, url="https://nvlpubs.nist.gov/report.pdf#page=3", corpus_version="source-sha256:test"):
+def fixture_apis(page, source_status=200, url="https://nvlpubs.nist.gov/report.pdf#page=3", corpus_version="source-sha256:test", brief_overrides=None):
     alert = dict(alert_id="synthetic-ui-alert", run_id="synthetic-ui-run", event_id="synthetic-ui-event",
                  priority="Medium", score=.8, policy_version="synthetic-policy", case_status="open",
                  brief_status="ready", created_at_ms=1, updated_at_ms=1)
     brief = dict(job_id="synthetic-ui-job", **{k: alert[k] for k in ("alert_id", "run_id", "event_id")},
                  status="success", schema_version="1.0.0", summary="Brief synthetic cho kiểm UI.", checklist=[],
                  source_references=["synthetic#chunk"], corpus_version=corpus_version, index_version="test-index")
+    brief.update(brief_overrides or {})
+    page.route("**/api/v1/session", lambda route: route.fulfill(json=dict(user_id="synthetic-reader", roles=["reader"], auth_mode="fixture")))
     page.route("**/api/v1/alerts?*", lambda route: route.fulfill(json=[alert]))
-    page.route("**/health", lambda route: route.fulfill(json={"status": "ok", "service": "fixture", "version": "test"}))
+    page.route("**/api/v1/status", lambda route: route.fulfill(json={"status": "ok", "service": "fixture", "version": "test"}))
     page.route("**/api/v1/alerts/synthetic-ui-alert/brief", lambda route: route.fulfill(json=brief))
     def source(route):
         route.fulfill(status=source_status, json=dict(source_id="synthetic#chunk", text=CASES["html"],
@@ -118,3 +121,33 @@ def test_ui_does_not_resolve_a_brief_without_corpus_version(browser_page, ui_url
     open_reference(browser_page, ui_url)
     expect(browser_page.get_by_role("alert")).to_have_text("Brief thiếu phiên bản corpus; chưa thể đối chiếu nguồn.")
     assert calls == []
+
+
+@pytest.mark.parametrize("model,label", [("fake-reconciliation", "MOCK / STUB — chưa gọi LLM thật"),
+    ("gemini-3.5-flash-lite", "LLM — Gemini (theo model version)"),
+    (None, "Chưa xác định nguồn sinh brief")])
+def test_ui_keeps_provenance_ids_uncertainty_and_version_trace(browser_page, ui_url, model, label):
+    from playwright.sync_api import expect
+    page = browser_page
+    fixture_apis(page, brief_overrides=dict(model_version=model, prompt_version="source-brief-v7",
+                                           uncertainty="Thiếu thời gian gốc và ngữ cảnh hoạt động."))
+    page.goto(ui_url)
+    page.get_by_role("button", name="Xem Brief").click()
+    dialog = page.get_by_role("dialog", name="Incident Brief", exact=True)
+    for value in (label, "synthetic-ui-job", "synthetic-ui-alert", "synthetic-ui-run", "synthetic-ui-event",
+                  "source-brief-v7", "test-index", "Thiếu thời gian gốc và ngữ cảnh hoạt động."):
+        expect(dialog).to_contain_text(value)
+
+
+def test_ui_failure_shows_error_without_actionable_checklist(browser_page, ui_url):
+    from playwright.sync_api import expect
+    page = browser_page
+    fixture_apis(page, brief_overrides=dict(status="failure", error_code="ERR_LLM_PROTOCOL_ASSERTION",
+                                           uncertainty="Chưa có kết luận điều tra.", model_version="fake-ui"))
+    page.goto(ui_url)
+    page.get_by_role("button", name="Xem Brief").click()
+    dialog = page.get_by_role("dialog", name="Incident Brief", exact=True)
+    expect(dialog.get_by_role("alert")).to_contain_text("ERR_LLM_PROTOCOL_ASSERTION")
+    expect(dialog).to_contain_text("Alert vẫn được giữ")
+    expect(dialog).to_contain_text("Chưa có kết luận điều tra.")
+    expect(dialog.get_by_role("checkbox")).to_have_count(0)

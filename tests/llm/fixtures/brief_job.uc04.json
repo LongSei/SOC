@@ -1,0 +1,38 @@
+{
+  "job_id": "eval-job-uc04",
+  "run_id": "v0.5.0-D-eval-run-01",
+  "event_id": "uc04-event-tcp-flagged-high-priority-unknown-service",
+  "alert_id": "uc04-alert-004",
+  "allowed_evidence": {
+    "run_id": "v0.5.0-D-eval-run-01",
+    "event_id": "uc04-event-tcp-flagged-high-priority-unknown-service",
+    "features": {
+      "proto": "tcp",
+      "service": "-",
+      "dur": 0.95,
+      "spkts": 15,
+      "dpkts": 8,
+      "sbytes": 1850,
+      "dbytes": 640,
+      "state": "FIN",
+      "dsport": 8443,
+      "sport": 51200,
+      "sttl": 64,
+      "dttl": 128,
+      "ct_srv_src": 4,
+      "ct_srv_dst": 2,
+      "ct_dst_src_ltm": 3
+    }
+  },
+  "prediction": {
+    "binary_prediction": 1,
+    "score": 0.91,
+    "score_type": "probability",
+    "model_version": "v0.2.0_f2_optimized",
+    "preprocessing_version": "preproc_v0.2.0",
+    "feature_schema_version": "1.0.0",
+    "inference_latency_ms": 19.3,
+    "error_code": null
+  },
+  "priority": "High"
+}

@@ -16,6 +16,7 @@ class Settings:
     timeout_seconds: float = 30
     max_retries: int = 0
     max_output_tokens: int = 2048
+    total_deadline_seconds: float = 60.0
 
     def __post_init__(self):
         if not self.api_key.strip():
@@ -28,6 +29,8 @@ class Settings:
             raise ValueError("Retries phải từ 0 đến 2.")
         if not 128 <= self.max_output_tokens <= 4096:
             raise ValueError("Output token budget phải từ 128 đến 4096.")
+        if not 1 <= self.total_deadline_seconds <= 120:
+            raise ValueError("Total deadline phải từ 1 đến 120 giây.")
 
     @classmethod
     def load(cls, env_path: Path = ROOT / ".env"):
@@ -45,4 +48,5 @@ class Settings:
             timeout_seconds=float(values.get("D_LLM_TIMEOUT_SECONDS", "30")),
             max_retries=int(values.get("D_LLM_MAX_RETRIES", "0")),
             max_output_tokens=int(values.get("D_LLM_MAX_OUTPUT_TOKENS", "2048")),
+            total_deadline_seconds=float(values.get("D_LLM_TOTAL_DEADLINE_SECONDS", "60")),
         )
