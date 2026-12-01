@@ -657,3 +657,12 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
 5aedd805ae40b865bda3f5c901324bb2ddee4caddf3f62f380ce0f35d3de09c8  handoffs/v0.5.0/v0.5.0-D-brief-evaluation-guide-for-A.md
+b8770828e174b5129d55513a56d78817993ae544f397dadaeea873b47c2cb803  llm/learning/README.md
+9522e3bf5521e6ec3f3b92ad4f4ae756ea9de91f00cff58b0360c50fa41aab89  llm/learning/01-foundations-contracts.md
+07a205a5c596d7ba28300358268bca37b49e5fddeaf06c397b9729b10b951c1d  llm/learning/02-corpus-retrieval.md
+157c9a347f0931b0437d804ea9f31e77b1157b489a620394dcb36430dd69d4e2  llm/learning/03-generation-validation.md
+651c70c886028d61dc8cffc5b41220c4e1ac6a53b270a563d59403be7a205885  llm/learning/04-reliability-integration.md
+0f0ab22313f0e48d32e73c2fdd888ce82c3515c0025db60d124cc1a298b5dc16  llm/learning/05-evaluation-research.md
+612fbdb5497956e8164eafd2665eebf591dd891326319274d730602e81cb2641  llm/learning/06-offline-labs.md
+af532f051681bf9ebdef43f73ae36c5c7b2ee1f5ff6d092a3576bcd2c8607cf7  llm/learning/07-defense-capstone.md
+8926a31b38958103a63d930e015b38be16a6d466286341380aef43f1e8099089  handoffs/v1.0.0/v1.0.0-D-learning-curriculum-20261201.md
