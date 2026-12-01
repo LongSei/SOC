@@ -110,6 +110,9 @@ def compare(replay_path, annotations_path, output_dir, *, env_file=None, config_
             summary[name][str(k)] = {metric: sum(r[metric] for r in answerable) / len(answerable)
                                     for metric in ("hit_at_k", "recall_at_k", "mrr_at_k")}
             summary[name][str(k)]["out_of_scope_abstention"] = sum(r["abstained"] for r in empty) / len(empty)
+            summary[name][str(k)]["counts"] = dict(answerable=len(answerable), hit=sum(r["hit_at_k"] for r in answerable),
+                no_answer=len(empty), correct_abstention=sum(r["abstained"] for r in empty),
+                false_abstention=sum(r["abstained"] for r in answerable))
     qualifying = [k for k in ks if all(summary["runtime"][str(k)][m] >= t for m, t in targets.items())]
     result = dict(status="measured", cases=len(records), answerable=sum(bool(r["relevant_source_ids"]) for r in records),
                   no_answer=sum(not r["relevant_source_ids"] for r in records),
@@ -122,6 +125,7 @@ def compare(replay_path, annotations_path, output_dir, *, env_file=None, config_
                                "BriefJob fixture có prediction rỗng/Unscored, không phải inference B hoặc live dispatch C.",
                                "Không đổi runtime k tự động; recommendation cần review, không đổi target để đạt."])
     protocol = dict(annotations=annotations, runtime_profile_id=runtime.runtime_profile_id,
+                    runtime_config=dict(k=runtime.k, min_query_coverage=runtime.min_query_coverage),
                     corpus_version=runtime.corpus_version, index_version=runtime.index_version,
                     code_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                     dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()),
