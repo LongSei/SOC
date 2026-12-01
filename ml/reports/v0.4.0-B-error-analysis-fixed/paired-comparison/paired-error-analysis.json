@@ -1,0 +1,217 @@
+{
+  "milestone": "v0.4.0-B",
+  "run_id": "20261123T051412018264Z",
+  "dataset_version": "2.0.0",
+  "validation_N": 205941,
+  "positive_N": 9964,
+  "negative_N": 195977,
+  "final_test_accessed": false,
+  "decision_status": "blocked_DEC04",
+  "source_input_sha256": {
+    "experiment": "2a7947755a5e486b7363c0c2a2d44a11e393a2a1a6759cbfa9decdacf875fcf0",
+    "validation_ids": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+    "validation_ground_truth": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+    "baseline_42_scores": "bfc3c8924d76705b51bb2b06f514ae2571953c29b1ef4c96c1af2f6a03085000",
+    "baseline_42_report": "a950b88a8c175596a057ed181b19319db6a8ab4e7324d3ec6b385a77149a6e13",
+    "baseline_42_manifest.json": "291eec70d7892ddf4493bc42ba50980305cc713937d40ef78bfbc70635aba420",
+    "baseline_42_model.joblib": "9bb2a0b4fb89d7f0b5b313a01ae69289c6b9493434cf30025ccd1ac6866723bf",
+    "baseline_42_preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+    "baseline_42_metadata.json": "bb3ec52ae8bdbdd2abcc13a0715e9aa098c15c11bda917b1d6f91ade19ae4466",
+    "baseline_42_training_receipt.json": "9ba2762da495cb2d6b4a5393bc79023f56fdb59af9492fa3862267d5b0e1985c",
+    "baseline_43_scores": "8c06f21a383e1dc879ccb9f522f77196bc4e6bafbd6c294c663715dccdf45463",
+    "baseline_43_report": "e0606f3a36d2b6c5f1bc102dddd7140d200ac7d8d8870f18411d48f4c70814ee",
+    "baseline_43_manifest.json": "d5f08399d9b4ad38cc4e3c1f5bb370df54b4568dc0c820b7b9f83755197a696c",
+    "baseline_43_model.joblib": "7ef8f25e3374e81bb1c0fbeac5c042ec503b8b707907dcf404f2fe2cb8a82bfb",
+    "baseline_43_preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+    "baseline_43_metadata.json": "904d596a8bf0e0b8bb1793c5ea516e5cdfeda88b5ac2feeb85bdd1981dc5c57f",
+    "baseline_43_training_receipt.json": "40a180bcfb6cfa3b72b3ab079b616fb126ff3b0a67c30846714a791e8a9e0af6",
+    "baseline_44_scores": "b79291cdb6c82007699580f94ccf209280f4ae378d00fdf592a249898ba52867",
+    "baseline_44_report": "cbdeb88c7aa1c2014e43e5cbfae551226ff71a9a93a9508de26a025b2a4d19b3",
+    "baseline_44_manifest.json": "77af20048be589057ad20a39acb8f3a4fe61ee9ef4e52e635494585790dd4e0d",
+    "baseline_44_model.joblib": "6d6904e8c00a00f04a0e8baeb2521b6322e03690b4d32dfb6f0355ace576d944",
+    "baseline_44_preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+    "baseline_44_metadata.json": "5c3d152411f3b9a4e581063e44f9cf9e72a603824e3afdd4ab16735fe3c8f46b",
+    "baseline_44_training_receipt.json": "b0b56dc217f2d845219dbc333a20ed18ecd09aed0aa72446f97c7507b63f0c02",
+    "candidate_42_scores": "2442b39e4690d60706d0680dfc2b2bb6ea785e4f180178e631e2b2760c746de4",
+    "candidate_42_report": "4b7ab8d8f4c5b6170b3985c26304b108dd3ff9f429d1d8449957ded2e0f85b51",
+    "candidate_42_manifest.json": "5eb69c96a5b113d8098fa8b6badd8e8b3fd51b03f5ab3cba77f2a8eca881edf2",
+    "candidate_42_model.joblib": "9b5b1c6b2e82d03297d69d74a3defcd1e46b8b805e3914b309f77c9fc0fea731",
+    "candidate_42_preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+    "candidate_42_metadata.json": "7b13f135c367b1b6372f1a72009b02540b0cb8459cfa755791a55a005c6d7525",
+    "candidate_42_training_receipt.json": "3e96611ae113b37a89824e19fe15428161950cfab7eaaea5c48e65affe3abb68",
+    "candidate_43_scores": "a59bf43329963fa73c5d301cc9f463c9e014dc87f6583fc6e0aff27799d74a82",
+    "candidate_43_report": "1727164130b1b010e68bce199c0670e5b0da3ed48301de356f7efac16731015f",
+    "candidate_43_manifest.json": "4dc2a773b25305151a1895e8057c69cfffdb07954002e28c38981f6e9e379b11",
+    "candidate_43_model.joblib": "1de5e0a0b70a39915e4b0dff104b60df14ec06939fea5fa6ce34f07fe3ca3fc9",
+    "candidate_43_preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+    "candidate_43_metadata.json": "06c750921f15bcc21b6e78ab8fd032e884ca4ca1df75bfb5a4cc63293433b2c9",
+    "candidate_43_training_receipt.json": "c836427936b5a5e5e49d2c639d0c02749ddfc7e9ae460b74244304090a3aff73",
+    "candidate_44_scores": "a15db860c66d38d4bd58fbd5ba4419e0f0be42e634a2108c5a8c67092d788d67",
+    "candidate_44_report": "b9e531f3ac23562886fa2fba0aa0fe2def6c1aae0313ae237644265b31279490",
+    "candidate_44_manifest.json": "8c6a7f49dd1e9b40f3a6754d4b3421aa295860e7327d40f276ee8e85dd29b2bf",
+    "candidate_44_model.joblib": "bb6821d145e9e916c3919f8797fb93ab4ae07cda82494ad3eb8115926ee7079a",
+    "candidate_44_preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+    "candidate_44_metadata.json": "0feca6b31268f3a86ba051982350981bccaba0aa9313b74f4f15e2ad835e90fa",
+    "candidate_44_training_receipt.json": "bfc1d20f2718396cd78dd876c833b575157f034c0b9b24e80c66b06f3f1ee257"
+  },
+  "comparisons": [
+    {
+      "run_id": "20261123T051412018264Z",
+      "seed": 42,
+      "comparison": "common_threshold_0.50",
+      "baseline_threshold": 0.5,
+      "candidate_threshold": 0.5,
+      "baseline_confusion_matrix": {
+        "TP": 9961,
+        "FP": 2787,
+        "TN": 193190,
+        "FN": 3
+      },
+      "candidate_confusion_matrix": {
+        "TP": 9960,
+        "FP": 2813,
+        "TN": 193164,
+        "FN": 4
+      },
+      "baseline_wrong_candidate_right": 12,
+      "baseline_right_candidate_wrong": 39,
+      "candidate_minus_baseline_total_errors": 27,
+      "fixed_FP": 11,
+      "fixed_FN": 1,
+      "regressed_FP": 37,
+      "regressed_FN": 2
+    },
+    {
+      "run_id": "20261123T051412018264Z",
+      "seed": 43,
+      "comparison": "common_threshold_0.50",
+      "baseline_threshold": 0.5,
+      "candidate_threshold": 0.5,
+      "baseline_confusion_matrix": {
+        "TP": 9955,
+        "FP": 2780,
+        "TN": 193197,
+        "FN": 9
+      },
+      "candidate_confusion_matrix": {
+        "TP": 9960,
+        "FP": 2808,
+        "TN": 193169,
+        "FN": 4
+      },
+      "baseline_wrong_candidate_right": 12,
+      "baseline_right_candidate_wrong": 35,
+      "candidate_minus_baseline_total_errors": 23,
+      "fixed_FP": 7,
+      "fixed_FN": 5,
+      "regressed_FP": 35,
+      "regressed_FN": 0
+    },
+    {
+      "run_id": "20261123T051412018264Z",
+      "seed": 44,
+      "comparison": "common_threshold_0.50",
+      "baseline_threshold": 0.5,
+      "candidate_threshold": 0.5,
+      "baseline_confusion_matrix": {
+        "TP": 9961,
+        "FP": 2787,
+        "TN": 193190,
+        "FN": 3
+      },
+      "candidate_confusion_matrix": {
+        "TP": 9962,
+        "FP": 2812,
+        "TN": 193165,
+        "FN": 2
+      },
+      "baseline_wrong_candidate_right": 12,
+      "baseline_right_candidate_wrong": 36,
+      "candidate_minus_baseline_total_errors": 24,
+      "fixed_FP": 11,
+      "fixed_FN": 1,
+      "regressed_FP": 36,
+      "regressed_FN": 0
+    },
+    {
+      "run_id": "20261123T051412018264Z",
+      "seed": 42,
+      "comparison": "proposed_validation_thresholds",
+      "baseline_threshold": 0.55,
+      "candidate_threshold": 0.6,
+      "baseline_confusion_matrix": {
+        "TP": 9959,
+        "FP": 2761,
+        "TN": 193216,
+        "FN": 5
+      },
+      "candidate_confusion_matrix": {
+        "TP": 9959,
+        "FP": 2764,
+        "TN": 193213,
+        "FN": 5
+      },
+      "baseline_wrong_candidate_right": 35,
+      "baseline_right_candidate_wrong": 38,
+      "candidate_minus_baseline_total_errors": 3,
+      "fixed_FP": 33,
+      "fixed_FN": 2,
+      "regressed_FP": 36,
+      "regressed_FN": 2
+    },
+    {
+      "run_id": "20261123T051412018264Z",
+      "seed": 43,
+      "comparison": "proposed_validation_thresholds",
+      "baseline_threshold": 0.55,
+      "candidate_threshold": 0.6,
+      "baseline_confusion_matrix": {
+        "TP": 9955,
+        "FP": 2757,
+        "TN": 193220,
+        "FN": 9
+      },
+      "candidate_confusion_matrix": {
+        "TP": 9956,
+        "FP": 2750,
+        "TN": 193227,
+        "FN": 8
+      },
+      "baseline_wrong_candidate_right": 40,
+      "baseline_right_candidate_wrong": 32,
+      "candidate_minus_baseline_total_errors": -8,
+      "fixed_FP": 37,
+      "fixed_FN": 3,
+      "regressed_FP": 30,
+      "regressed_FN": 2
+    },
+    {
+      "run_id": "20261123T051412018264Z",
+      "seed": 44,
+      "comparison": "proposed_validation_thresholds",
+      "baseline_threshold": 0.55,
+      "candidate_threshold": 0.6,
+      "baseline_confusion_matrix": {
+        "TP": 9958,
+        "FP": 2751,
+        "TN": 193226,
+        "FN": 6
+      },
+      "candidate_confusion_matrix": {
+        "TP": 9960,
+        "FP": 2764,
+        "TN": 193213,
+        "FN": 4
+      },
+      "baseline_wrong_candidate_right": 27,
+      "baseline_right_candidate_wrong": 38,
+      "candidate_minus_baseline_total_errors": 11,
+      "fixed_FP": 24,
+      "fixed_FN": 3,
+      "regressed_FP": 37,
+      "regressed_FN": 1
+    }
+  ],
+  "case_csv": "case-transitions.csv",
+  "case_rows": 356
+}

@@ -307,11 +307,11 @@ def analyze_run(root: Path = ROOT, run_dir: Path = DEFAULT_RUN,
                 "seed": seed,
                 "model": bundle_info,
                 "source_report": {
-                    "path": str(report_path.relative_to(root)),
+                    "path": str(report_path.resolve().relative_to(root.resolve())),
                     "sha256": report_hash,
                 },
                 "source_score_csv": {
-                    "path": str(score_path.relative_to(root)),
+                    "path": str(score_path.resolve().relative_to(root.resolve())),
                     "sha256": score_hash,
                 },
                 "validation_rows": n,
@@ -388,7 +388,7 @@ def analyze_run(root: Path = ROOT, run_dir: Path = DEFAULT_RUN,
         "task": "Khóa model và policy",
         "status": "development_error_analysis_completed_selection_blocked",
         "source_commit": source_commit,
-        "source_experiment": str(experiment_path.relative_to(root)),
+        "source_experiment": str(experiment_path.resolve().relative_to(root.resolve())),
         "experiment_run_id": run_dir.name,
         "dataset_version": split_manifest.get("dataset_version"),
         "validation_cohort": {
@@ -585,7 +585,7 @@ def analyze_run(root: Path = ROOT, run_dir: Path = DEFAULT_RUN,
         "decision_status": "blocked_DEC04",
         "files": packaged_files,
         "source_inputs": {
-            name: {"path": str(path.relative_to(root)), "sha256": input_hashes[name]}
+            name: {"path": str(path.resolve().relative_to(root.resolve())), "sha256": input_hashes[name]}
             for name, path in {
                 "validation_ids.csv": ids_path,
                 "validation_ground_truth.csv": gt_path,
