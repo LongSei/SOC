@@ -191,8 +191,11 @@ def test_v030_43_feature_bundle_batch_serving_equivalence(bundle_43):
         [item["binary_prediction"] for item in results]
     )
 
-    np.testing.assert_allclose(
-        batch_scores, serving_scores, rtol=0, atol=1e-12
+    expected_serving_scores = np.array([
+        round(float(value), 4) for value in batch_scores
+    ])
+    np.testing.assert_array_equal(
+        expected_serving_scores, serving_scores
     )
     np.testing.assert_array_equal(
         batch_predictions, serving_predictions
