@@ -229,7 +229,7 @@ cf8a79bb36f5bf5cfa15b84f5d866381e4fb54932246bc45bb06e67f9d1b7a3a  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 f19ec8d6361975a137031d6548e6bccc8ab0edbd30136a4dd16e7086ecf4e408  handoffs/v1.0.0/v1.0.0-D-final-handoff.md
-5dad4af60219a6a231ab4d61f86c15b12bddb699d898e963dc5e78b1430ebc50  handoffs/v1.0.0/v1.0.0-D-offline-reconciliation-20261201.md
+61ee0488919bd2f8a9038445982c30dc007a15fa865fcf14caf86d225d37a67f  handoffs/v1.0.0/v1.0.0-D-offline-reconciliation-20261201.md
 c79ff36577945b9b3b37c5d28d7f849f13d8b51e29a895a31bad9fdf3d15fae7  llm/.env.example
 00072cd75e4be54ecff3df2b9f38f9f0de6fc91c194a48598835f499b205f07c  llm/README.md
 be84f0cde85adc29760ab70db030e0ed4f310c32c925efeb88a48ab314ab8ff8  llm/RUNBOOK.md
@@ -267,6 +267,7 @@ b0f5dc701b5c8abcd26707dcb4b295a24fc3a0e7ccce34a3388e78d331aa053f  llm/evaluation
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
 937a4d9bbfe140a4da2e8886d09fbef4d8130e9e2ced82304a888a5b473ab4e6  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
+f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
 e31b85e7eb122369a525bc7b6d8949fc9fade2768ffac4c94cf3fdb74c9bfaca  llm/handoff_bundle.py
 80d1e6c44c4665287d5711222ad128f428b4c7e0b72a616fa78b99d9f8b830ab  llm/input_validation.py
