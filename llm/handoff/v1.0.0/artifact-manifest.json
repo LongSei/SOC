@@ -34,11 +34,11 @@
     },
     {
       "path": "llm/README.md",
-      "sha256": "00072cd75e4be54ecff3df2b9f38f9f0de6fc91c194a48598835f499b205f07c"
+      "sha256": "253470b550692908c27b520b9b78113beec43497c8bb7cb0693f379db580ca43"
     },
     {
       "path": "llm/RUNBOOK.md",
-      "sha256": "be84f0cde85adc29760ab70db030e0ed4f310c32c925efeb88a48ab314ab8ff8"
+      "sha256": "6cbf820905daf4ae8ff07538cc24b65f1a14824d038b30414d88556d7879f4ec"
     },
     {
       "path": "llm/__init__.py",
@@ -89,6 +89,18 @@
       "sha256": "8758123c33b09ccf0da3abf9144d85e8dc541e683021c57fca17b75f7eb81cb8"
     },
     {
+      "path": "llm/evaluation/C_INTEGRATION_CHECKLIST.md",
+      "sha256": "c94e082259f900066921299f4ddc3bcaee4594ef51ac597e7c217c5319e38fef"
+    },
+    {
+      "path": "llm/evaluation/DECISION_REVIEW.md",
+      "sha256": "ca5c71fe625dcda2e2936eda4c5b9e79b5bead262b6f921c5184a2f21e571168"
+    },
+    {
+      "path": "llm/evaluation/REVIEW_WORKFLOW.md",
+      "sha256": "21f22a053ce77735c36c93f313345ee19fae9ca49b1bd5d2152350a945e3aef0"
+    },
+    {
       "path": "llm/evaluation/coverage-protocol.v1.json",
       "sha256": "22049a2f465b78739b43560f150b61a56cf0abb9f6119efa360da5598f0b66f5"
     },
@@ -126,11 +138,11 @@
     },
     {
       "path": "llm/handoff/v1.0.0/ARTIFACT_TRANSFER.md",
-      "sha256": "2a0c0656156e8040fac4aabfa1a4abcec33bb73475b8454530c6a50fb96d4b39"
+      "sha256": "b85fc979f767412c8767f094fa2cb4c57f88d189ef1e3805664a5e46e625fddb"
     },
     {
       "path": "llm/handoff/v1.0.0/CURRENT_STATUS.md",
-      "sha256": "2f077bbf5f75f753eedccdc2d821c7058ed4bf2e54ad2bfe5ea30bca7b285d96"
+      "sha256": "9223fd461b69940fc1c98ec0922e503520f1ecbe1551503e4059da2707567727"
     },
     {
       "path": "llm/handoff/v1.0.0/README.md",
@@ -146,7 +158,11 @@
     },
     {
       "path": "llm/handoff_bundle.py",
-      "sha256": "e31b85e7eb122369a525bc7b6d8949fc9fade2768ffac4c94cf3fdb74c9bfaca"
+      "sha256": "74e5800200eda364f7bf94d53110cae6beaa998df2105079c849f5618fc3b6ea"
+    },
+    {
+      "path": "llm/history/implementation-through-20261201.md",
+      "sha256": "8701bc0f1786966507047fae680322758ba393b4a741f873df31ab48c729fdae"
     },
     {
       "path": "llm/input_validation.py",
@@ -155,6 +171,38 @@
     {
       "path": "llm/judge.py",
       "sha256": "afd64cdf2765b65e3f5eff6f65632362dcaa79ef9986e52862e32f22c5d684fb"
+    },
+    {
+      "path": "llm/learning/01-foundations-contracts.md",
+      "sha256": "9522e3bf5521e6ec3f3b92ad4f4ae756ea9de91f00cff58b0360c50fa41aab89"
+    },
+    {
+      "path": "llm/learning/02-corpus-retrieval.md",
+      "sha256": "07a205a5c596d7ba28300358268bca37b49e5fddeaf06c397b9729b10b951c1d"
+    },
+    {
+      "path": "llm/learning/03-generation-validation.md",
+      "sha256": "157c9a347f0931b0437d804ea9f31e77b1157b489a620394dcb36430dd69d4e2"
+    },
+    {
+      "path": "llm/learning/04-reliability-integration.md",
+      "sha256": "651c70c886028d61dc8cffc5b41220c4e1ac6a53b270a563d59403be7a205885"
+    },
+    {
+      "path": "llm/learning/05-evaluation-research.md",
+      "sha256": "0f0ab22313f0e48d32e73c2fdd888ce82c3515c0025db60d124cc1a298b5dc16"
+    },
+    {
+      "path": "llm/learning/06-offline-labs.md",
+      "sha256": "612fbdb5497956e8164eafd2665eebf591dd891326319274d730602e81cb2641"
+    },
+    {
+      "path": "llm/learning/07-defense-capstone.md",
+      "sha256": "af532f051681bf9ebdef43f73ae36c5c7b2ee1f5ff6d092a3576bcd2c8607cf7"
+    },
+    {
+      "path": "llm/learning/README.md",
+      "sha256": "b8770828e174b5129d55513a56d78817993ae544f397dadaeea873b47c2cb803"
     },
     {
       "path": "llm/mock_acceptance.py",
@@ -254,7 +302,11 @@
     },
     {
       "path": "llm/review_packet.py",
-      "sha256": "8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e"
+      "sha256": "9536ef44a4770350881e581a18cf2eb4cbc9619dc1b4811cf777370e15ad6123"
+    },
+    {
+      "path": "llm/review_workspace.py",
+      "sha256": "cfa3ae9609fcab1594c9a855e75a13197a8a2e5db4a15849b350a5c0c0ad3b95"
     },
     {
       "path": "llm/runtime/legacy-development.v1.json",
@@ -438,7 +490,11 @@
     },
     {
       "path": "tests/llm/test_review_packet.py",
-      "sha256": "96b08eef0f3c96a86e4d68fce15f43cb6cf4e16cad41879a99b1a1987da2994d"
+      "sha256": "d92e49684c04d61bc27ac61fc136f1b466d302cc9191f85f0417ddbc3bf0f5ed"
+    },
+    {
+      "path": "tests/llm/test_review_workspace.py",
+      "sha256": "da82e208f08a2c5b0784e3635eca59a0c7f033f1cb3bdd6ee35219a8b3a5ad14"
     },
     {
       "path": "tests/llm/test_runtime_config.py",

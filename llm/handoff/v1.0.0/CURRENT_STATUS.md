@@ -1,7 +1,8 @@
-# Role D — candidate offline ngày 01/12/2026
+# Role D — candidate offline, cập nhật 02/12/2026
 
 Task v0.4.0-D/v0.5.0-D/v0.6.0-D/v1.0.0-D, assignee HungND-flocus.
-Branch `v1.0/d-offline-reconciliation`, base Flash Lite e76423d/PR #71;
+Candidate nền `v1.0/d-offline-reconciliation` (PR #74), base Flash Lite e76423d/PR #71;
+đợt workspace tiếp nối trên `v1.0/d-offline-review-readiness`;
 reviewer C, A cho nguồn/gold/metrics. **INCOMPLETE / in_progress, chưa acceptance.**
 
 ## Candidate và lịch sử
@@ -53,3 +54,16 @@ Chunking/search nâng cao để sau, không tuning trên final test.
 Metadata Windows path và CLI encoding thuộc A/C; giữ báo lỗi thật, không sửa shared tooling ở D.
 
 Handoff run và kết quả mới: `handoffs/v1.0.0/v1.0.0-D-offline-reconciliation-20261201.md`.
+
+## Cập nhật offline 02/12/2026
+
+README hiện hành tách lịch sử để tránh dùng nhầm hướng dẫn cũ. Export packet kiểm
+full roster/job/result/version trước ghi output. `llm.review_workspace` kiểm năm
+raw hashes và tạo R1/R2 riêng cùng worksheets L01–L04 trống. Không sửa packet gốc,
+không tạo tên/điểm/approval. Workflow và việc cần người tham gia nằm trong
+`llm/evaluation/REVIEW_WORKFLOW.md`, `DECISION_REVIEW.md`, `C_INTEGRATION_CHECKLIST.md`.
+
+Budget/sink vẫn chưa nối trong BriefRunner C; wiring proposal chưa là implementation.
+Không đổi prompt/corpus/index/model defaults, không provider call hoặc user session.
+Checks mới gắn source commit trong
+`handoffs/v1.0.0/v1.0.0-D-offline-review-readiness-20261202.md`.

@@ -50,3 +50,17 @@ approval khi chưa có người nhận/review. Adjudication ghi receipt riêng s
   "verdict": null
 }
 ```
+
+## Chuẩn bị phiếu riêng từ packet đã nhận
+
+Dùng `python -X utf8 -m llm.review_workspace audit` trong venv D trước giao R1/R2.
+Sau đó tạo output mới bằng lệnh trên một dòng:
+
+```powershell
+python -X utf8 -m llm.review_workspace prepare --output-dir artifacts/reviewer-new-workspace
+```
+
+Không sao chép raw input/output/PDF/key vào workspace; reviewer vẫn cần quyền đọc
+packet gốc. Tên/ngày/điểm/independence để trống/null, người nhận tự điền.
+Xem `llm/evaluation/REVIEW_WORKFLOW.md`. Đây là chuẩn bị chấm, không là evidence
+đã chuyển giao, đã có người chấm hoặc đã human review.

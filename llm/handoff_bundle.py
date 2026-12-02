@@ -25,7 +25,7 @@ def local_path(root, relative):
 def inventory(root=ROOT):
     root = Path(root).resolve()
     paths = set()
-    for pattern in ("llm/*.py", "tests/llm/*.py", "tests/llm/fixtures/**/*.json", "app/ui/brief/*.tsx", "llm/requirements*.txt", "llm/evaluation/*.md", "llm/evaluation/*.json"):
+    for pattern in ("llm/*.py", "tests/llm/*.py", "tests/llm/fixtures/**/*.json", "app/ui/brief/*.tsx", "llm/requirements*.txt", "llm/evaluation/*.md", "llm/evaluation/*.json", "llm/history/*.md", "llm/learning/*.md"):
         paths.update(p.relative_to(root).as_posix() for p in root.glob(pattern))
     paths.update([
         "llm/runtime/public-pdfs-reviewed.v1.json", "llm/runtime/legacy-development.v1.json",

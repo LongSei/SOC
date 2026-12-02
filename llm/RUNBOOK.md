@@ -1,4 +1,7 @@
-# Runbook D — v0.6.0-D, issue #45
+# Runbook D — candidate offline v1.0.0-D (02/12/2026)
+
+Đọc [README hiện hành](README.md), [workflow chấm](evaluation/REVIEW_WORKFLOW.md)
+và [checklist C integration](evaluation/C_INTEGRATION_CHECKLIST.md).
 
 Worker nhận BriefJob và trả BriefResult v1; C ghi state. Không đổi contract, prompt,
 corpus, index hoặc policy trong thay đổi này. Không log key, prompt hay raw features.
@@ -58,7 +61,7 @@ Không tính fallback như brief đạt rubric; đánh giá riêng theo required
 Từ root, dùng venv đã cài dependency D/C:
 
 ```powershell
-.venv\Scripts\python.exe -m pytest tests/llm/ tests/app/ -q -p no:cacheprovider --basetemp=D:\temp\soc-issue45-verified
+.venv\Scripts\python.exe -X utf8 -m pytest tests/llm/ tests/app/ -q -p no:cacheprovider -p tests.llm.offline_network_guard
 .venv\Scripts\python.exe -X utf8 scripts/test_validate_specs.py
 .venv\Scripts\python.exe -X utf8 scripts/validate_specs.py
 npm run build --prefix app/ui
@@ -67,3 +70,18 @@ npm run build --prefix app/ui
 Không gọi provider trả phí trong suite này. Cần review C, scenario ledger A, DEC03,
 DEC05 và quality evidence #41 trước nghiệm thu toàn bộ #45. Đổi model/prompt/corpus phải
 đánh giá lại chất lượng chịu tác động; unit tests không thay final benchmark/chấm đôi.
+
+## Packet hiện hành và chấm offline
+
+Chạy `python -X utf8 -m llm.review_workspace audit` bằng venv D để kiểm năm raw
+hashes đã pin, full roster, IDs/versions và form gốc trống; không ghi file hoặc call API.
+Tạo phiếu riêng bằng lệnh trên một dòng:
+
+```powershell
+python -X utf8 -m llm.review_workspace prepare --output-dir artifacts/reviewer-new-workspace
+```
+
+Output mới dưới artifacts/, tách run gốc. Thiếu/sai packet cần nhận lại snapshot,
+không sửa historical hashes. Đọc REVIEW_WORKFLOW trước giao người chấm.
+Form/receipt trống không là human review. 9 success/12 required inputs chỉ là
+delivery history; chưa có semantic pass-rate. Offline guards không là live run mới.
