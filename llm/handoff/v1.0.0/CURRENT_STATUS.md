@@ -112,3 +112,12 @@ cặp review cho13 ca/6 event, phiếu đều trống. Gold answerable chỉ1 t�
 và generic hòa10/10; chưa chứng minh event-specific quality. Xem
 llm/evaluation/EVENT_RELEVANCE_REVIEW.md và handoff v1.0.0-D-event-relevance-review-20261202.
 Metadata unit Windows vẫn lỗi baseline; validator/inventory PASS. Không acceptance.
+
+## Nhận phiếu relevance (02/12/2026)
+
+Code97c5277:597 tests D pass/17 skipped,45 focused gồm34 mới. Module
+llm.relevance_feedback kiểm hash/full roster/quote/feature và tách missing,
+insufficient_context theo từng ca/hệ. Template local60 cặp vẫn trắng;0 đã chấm.
+Hướng dẫn EVENT_RELEVANCE_REVIEW.md; handoff v1.0.0-D-relevance-feedback-20261202.md.
+Không semantic/human identity verification, không runtime change/API/acceptance.
+Metadata validator/inventory PASS; unit Windows baseline vẫn lỗi28.
