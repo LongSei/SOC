@@ -94,6 +94,10 @@ def judge_run(run_dir, corpus_path, output_dir, *, generator=None, max_requests=
     if not records:
         raise ValueError("No brief cases to judge")
     retriever = Retriever(corpus_path, min_query_coverage=protocol["suite"].get("retrieval_config", {}).get("min_query_coverage", 0))
+    k = protocol["suite"].get("k", 3)
+    if type(k) is not int or not 1 <= k <= 10:
+        raise ValueError("Judge requires valid run k")
+    retriever.k = k
     if retriever.corpus_version != protocol["corpus_version"] or retriever.index_version != protocol["index_version"]:
         raise ValueError("Judge must use exact run corpus/index")
     offline = recorded_responses is not None

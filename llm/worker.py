@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from app.backend.models.contracts import BriefJob, BriefResultInput
 from llm.config import ROOT, Settings
 from llm.gemini import GenerationError, GeminiGenerator
+from llm.generation import deadline_seconds as generator_deadline, manages_call_budget, generate_with_context
 from llm.input_validation import load_job, validate_job
 from llm.prompt import GeneratedBrief, PROMPT_VERSION, build_payload
 from llm.runtime_config import runtime_retriever
@@ -61,7 +62,7 @@ class BriefWorker:
 
     def process(self, job: BriefJob) -> BriefResultInput:
         total_start = time.perf_counter()
-        deadline_seconds = self.generator.settings.total_deadline_seconds if isinstance(self.generator, GeminiGenerator) else None
+        deadline_seconds = generator_deadline(self.generator)
         # Đầu vào không hợp lệ bị reject trước LLM, không biến thành job thành công.
         job = validate_job(job.model_dump())
 
@@ -115,17 +116,18 @@ class BriefWorker:
                     if len(payload.encode("utf-8")) > 60_000:
                         provider_status = "SKIPPED_INPUT_SIZE"
                         raise GenerationError("ERR_LLM_INPUT_SIZE")
-                    if not isinstance(self.generator, GeminiGenerator) and self.budget_tracker is not None and not self.budget_tracker.reserve_call():
+                    if not manages_call_budget(self.generator) and self.budget_tracker is not None and not self.budget_tracker.reserve_call():
                         provider_status = "SKIPPED_BUDGET_EXCEEDED"
                         raise GenerationError("ERR_LLM_BUDGET_EXCEEDED")
 
                     t_api = time.perf_counter()
                     try:
-                        if isinstance(self.generator, GeminiGenerator):
-                            raw_output = self.generator.generate(payload, budget_tracker=self.budget_tracker, remaining_seconds=deadline_seconds - (time.perf_counter() - total_start))
-                        else:
+                        if not manages_call_budget(self.generator):
                             attempts = 1
-                            raw_output = self.generator.generate(payload)
+                        raw_output = generate_with_context(
+                            self.generator, payload, budget_tracker=self.budget_tracker,
+                            remaining_seconds=deadline_seconds - (time.perf_counter() - total_start) if deadline_seconds is not None else None,
+                        )
                         attempts = 1
                         provider_status = "SUCCESS"
                     finally:
@@ -185,7 +187,7 @@ class BriefWorker:
         finally:
             total_ms = (time.perf_counter() - total_start) * 1000.0
             cost_usd = estimate_cost_usd(self.generator.model_version, prompt_tokens, completion_tokens)
-            if isinstance(self.generator, GeminiGenerator) and not usage_available:
+            if manages_call_budget(self.generator) and not usage_available:
                 cost_usd = None
             if self.budget_tracker is not None and attempts:
                 self.budget_tracker.record_usage(total_tokens, cost_usd, usage_available=usage_available)

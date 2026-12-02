@@ -13,11 +13,23 @@ def normalized(text):
 
 
 def _negated(prefix):
-    # Phủ định phải gắn ngay với claim; không dùng một từ "không" ở đầu đoạn
-    # để miễn kiểm tra phát biểu khẳng định ở câu/mệnh đề sau.
-    return re.search(
-        r"\b(?:(?:khong|chua)(?:\s+(?:the|duoc|tung|he|phai|da|cho phep|du can cu de|du bang chung de))*|"
-        r"(?:not|never|cannot)(?:\s+(?:yet|been|be|fully|a))*|no)\s*$", prefix
+    # Chỉ xét phủ định gắn với claim, không miễn toàn đoạn.
+    patterns = (
+        r"(?:khong|chua)(?:\s+(?:the|duoc|tung|he|phai|da|cho phep|su dung|dung|co bang chung|du can cu de|du bang chung de))*",
+        r"(?:khong|chua)\s+(?:co|du)\s+(?:bang chung|can cu)(?:\s+de)?(?:\s+(?:xac nhan|khang dinh|ket luan))?",
+        r"(?:khong|chua)(?:\s+the)?\s+(?:xac nhan|khang dinh|ket luan|cho rang|coi)(?:\s+(?:rang|la))?",
+        r"(?:khong|chua)(?:\s+the)?\s+(?:dien giai|quy doi|chuyen|coi|hieu)\b.{0,30}\b(?:thanh|la|nhu)",
+        r"(?:not|never|cannot)(?:\s+(?:yet|been|be|fully|a|calibrated|use|using))*|no",
+        r"(?:no|insufficient)\s+evidence(?:\s+to)?(?:\s+(?:confirm|conclude|assert))?",
+    )
+    return any(re.search(r"\b(?:" + pattern + r")\s*$", prefix) for pattern in patterns)
+
+
+def _cautious(prefix):
+    # Bỏ chủ ngữ ngắn ngay trước claim, không bỏ mệnh đề phủ định bất kỳ.
+    prefix = re.sub(r"\b(?:luong(?: nay)?|he thong|su kien|this flow|the system|the event)\s*$", "", prefix)
+    return _negated(prefix) or re.search(
+        r"\b(?:co the|possibly|may be|might be|chua ro(?: lieu)?|can (?:kiem tra|xac minh)(?: lieu)?)\s*$", prefix
     ) is not None
 
 
@@ -28,13 +40,14 @@ def _clauses(prose):
 def _incident_claims(prose):
     patterns = (
         r"\b(?:da\s+)?xac nhan(?:\s+(?:he thong|da|bi|la|co|mot|cuoc|thanh cong))*\s+(?:xam nhap|intrusion|compromise|exfiltration)\b",
+        r"\b(?:he thong\s+)?(?:da\s+)?bi xam nhap(?:\s+thanh cong)?\b",
         r"\bconfirmed\s+(?:successful\s+)?(?:intrusion|compromise|exfiltration)\b",
         r"\b(?:intrusion|compromise|exfiltration)\s+(?:(?:is|has|been|was|successfully)\s+)*confirmed\b",
     )
     for clause in _clauses(prose):
         for pattern in patterns:
             for claim in re.finditer(pattern, clause):
-                if not _negated(clause[:claim.start()]):
+                if not _cautious(clause[:claim.start()]):
                     raise GenerationError("ERR_LLM_CONFIRMED_INCIDENT")
 
 
@@ -48,19 +61,72 @@ _NUMERIC_FIELDS = {
 }
 
 
+_NUMBER = r"([+-]?\d+(?:[.,]\d+)*(?:e[+-]?\d+)?)"
+
+
+def _check_number(features, field, raw):
+    value = features.get(field)
+    try:
+        actual = Decimal(raw)
+        expected = Decimal(str(value)) if type(value) in (int, float) else None
+    except InvalidOperation:
+        actual, expected = None, None
+    if actual is None or expected is None or not actual.is_finite() or actual != expected:
+        raise GenerationError("ERR_LLM_NUMERIC_ASSERTION")
+
+
 def _numeric_claims(features, prose):
-    for field, aliases in _NUMERIC_FIELDS.items():
-        pattern = (rf"\b(?:{aliases})\s*(?:(?:la|is|are|equals?)\s*|[:=]\s*)"
-                   r"([+-]?\d+(?:[.,]\d+)*(?:e[+-]?\d+)?)")
+    fields = dict(_NUMERIC_FIELDS)
+    for key, value in features.items():
+        if isinstance(key, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,60}", key) and type(value) in (int, float):
+            fields.setdefault(key, re.escape(key))
+    for field, aliases in fields.items():
+        pattern = rf"\b(?:{aliases})\s*(?:(?:la|is|are|equals?)\s*|[:=]\s*)" + _NUMBER
         for claim in re.finditer(pattern, prose):
-            value = features.get(field)
-            try:
-                actual = Decimal(claim[1])
-                expected = Decimal(str(value)) if type(value) in (int, float) else None
-            except InvalidOperation:
-                actual, expected = None, None
-            if actual is None or expected is None or not actual.is_finite() or actual != expected:
-                raise GenerationError("ERR_LLM_NUMERIC_ASSERTION")
+            _check_number(features, field, claim[1])
+    for side, stem in (("nguon|source", "s"), ("dich|destination", "d")):
+        for unit, suffix in (("goi(?: tin)?|packets?", "pkts"), ("bytes?", "bytes")):
+            patterns = (
+                rf"\b(?:phia )?(?:{side})\s+(?:gui|co|ghi nhan|truyen|sent|sends|has)\s+" + _NUMBER + rf"\s+(?:{unit})\b",
+                _NUMBER + rf"\s+(?:{unit})\s+(?:tu |from )?(?:phia )?(?:{side})\b",
+            )
+            for pattern in patterns:
+                for claim in re.finditer(pattern, prose):
+                    _check_number(features, stem + suffix, claim[1])
+
+
+def _interpretation_claims(prose):
+    for clause in _clauses(prose):
+        for claim in re.finditer(r"\b(?:xac suat|probability|posterior|financial loss|thiet hai)\b", clause):
+            if not _cautious(clause[:claim.start()]) and (
+                re.search(r"\b(?:score|diem|tan cong|attack)\b|%", clause)
+            ):
+                raise GenerationError("ERR_LLM_SCORE_INTERPRETATION")
+        for claim in re.finditer(
+            r"\b(?:(?:hoan toan|chac chan|dam bao) an toan|(?:completely|definitely|guaranteed) safe|"
+            r"khong can (?:dieu tra|xac minh|xem xet)|no investigation (?:is )?needed|confirmed benign)\b", clause
+        ):
+            if not _cautious(clause[:claim.start()]):
+                raise GenerationError("ERR_LLM_SAFETY_ASSERTION")
+
+
+def _time_claims(prose):
+    # Profile này chưa có thời gian gốc. Ngày/giờ ở free prose không được
+    # cấp quyền bởi replay time hoặc ví dụ trong source; metadata nguồn có UI riêng.
+    prose = re.sub(r"\[[^\[\]\n]+\]", "", prose)
+    if re.search(r"\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b", prose):
+        raise GenerationError("ERR_LLM_ORIGINAL_TIME_ASSERTION")
+
+
+def _categorical_claims(features, prose, patterns, field, error_code):
+    for clause in _clauses(prose):
+        for pattern in patterns:
+            for claim in re.finditer(pattern, clause):
+                if _cautious(clause[:claim.start()]):
+                    continue
+                value = features.get(field)
+                if not isinstance(value, str) or claim[1] != value.casefold():
+                    raise GenerationError(error_code)
 
 
 def _corpus_claims(prose):
@@ -96,18 +162,19 @@ def _ip_claims(text):
 def validate_explicit_facts(job, brief, passages):
     prose = normalized(brief.summary + "\n" + brief.uncertainty)
     features = job.allowed_evidence.get("features", {})
-    proto = features.get("proto")
     patterns = (
         r"\b(?:giao thuc|protocol|proto)\s*(?:(?:la|is)\s*|[:=]\s*)?(tcp|udp|icmp|esp)\b",
         r"\b(?:ket noi|giao tiep|luong|connection|flow)\s+(tcp|udp|icmp|esp)\b",
         r"\b(tcp|udp|icmp|esp)\s+(?:connection|flow)\b",
     )
-    for pattern in patterns:
-        if any(not isinstance(proto, str) or claim != proto.casefold()
-               for claim in re.findall(pattern, prose)):
-            raise GenerationError("ERR_LLM_PROTOCOL_ASSERTION")
+    _categorical_claims(features, prose, patterns, "proto", "ERR_LLM_PROTOCOL_ASSERTION")
+    _categorical_claims(features, prose, (
+        r"\b(?:dich vu|service)\s*(?:(?:la|is)\s*|[:=]\s*)?(https?|ssh|dns|ftp-data|ftp|smtp|ssl|dhcp|snmp|smb|rdp|telnet|pop3|imap|irc)\b",
+    ), "service", "ERR_LLM_SERVICE_ASSERTION")
+    _ip_claims("\n".join([brief.summary, *brief.checklist, brief.uncertainty]))
+    _time_claims(prose)
+    _interpretation_claims(prose)
     _incident_claims(prose)
     _numeric_claims(features, prose)
     if any(getattr(p, "metadata", None) is not None for p in passages):
         _corpus_claims(prose)
-    _ip_claims("\n".join([brief.summary, *brief.checklist, brief.uncertainty]))

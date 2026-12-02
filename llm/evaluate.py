@@ -10,9 +10,11 @@ from pathlib import Path
 import re
 import subprocess
 import time
+import threading
 
 from llm.corpus_build import canonical, read_json
 from llm.gemini import GenerationError, GeminiGenerator
+from llm.generation import ContextWrapper, generate_with_context
 from llm.input_validation import validate_job
 from llm.prompt import GeneratedBrief, PROMPT_VERSION
 from llm.quality import validate_quality
@@ -21,16 +23,29 @@ from llm.worker import BriefWorker, summary_context
 from app.backend.models.contracts import BriefResultInput
 
 
-class BudgetGenerator:
+class BudgetGenerator(ContextWrapper):
     def __init__(self, generator, maximum):
+        if type(maximum) is not int or maximum < 0:
+            raise ValueError("Evaluation budget must be a nonnegative integer")
+        if getattr(generator, "max_retries", 0) != 0:
+            raise ValueError("Evaluation requires retries=0")
         self.generator, self.maximum, self.calls = generator, maximum, 0
         self.model_version = generator.model_version
+        self._local = threading.local()
 
     def generate(self, payload):
+        return self.generate_with_context(payload)
+
+    def generate_with_context(self, payload, *, budget_tracker=None, remaining_seconds=None):
+        self._reset_metrics("SKIPPED_EVALUATION_BUDGET")
         if self.calls >= self.maximum:
             raise GenerationError("ERR_EVALUATION_BUDGET")
-        self.calls += 1  # failed provider attempts count too; no retry wrapper here
-        return self.generator.generate(payload)
+        self.calls += 1
+        try:
+            return generate_with_context(self.generator, payload, budget_tracker=budget_tracker,
+                                         remaining_seconds=remaining_seconds)
+        finally:
+            self._copy_metrics()
 
 
 def retrieval_metrics(expected, actual):
@@ -56,8 +71,13 @@ def check_brief(job, result, passages, retriever):
     checks["success_contract"] = result.error_code is None
     try:
         # Core prepends context after generator schema validation; assess generated fields separately.
-        summary = result.summary.removeprefix(summary_context(job) + " ")
-        uncertainty = (result.uncertainty or "").removeprefix(retriever.disclaimer)
+        prefix = summary_context(job) + " "
+        checks["core_summary_context"] = result.summary.startswith(prefix) and result.summary.count(prefix) == 1
+        checks["core_disclaimer"] = bool(retriever.disclaimer) and (result.uncertainty or "").startswith(retriever.disclaimer) and result.uncertainty.count(retriever.disclaimer) == 1
+        if not checks["core_summary_context"] or not checks["core_disclaimer"]:
+            return checks
+        summary = result.summary[len(prefix):]
+        uncertainty = result.uncertainty[len(retriever.disclaimer):]
         brief = GeneratedBrief(summary=summary, checklist=result.checklist,
                                uncertainty=uncertainty, source_references=result.source_references)
         checks["generated_schema"] = True
@@ -117,6 +137,7 @@ def evaluate(suite_path, corpus_path, output_dir, *, generator=None, max_request
     validate_suite(suite, retriever)
     output_dir.mkdir(parents=True, exist_ok=False)
     k = suite.get("k", 3)
+    retriever.k = k
     budget = BudgetGenerator(generator, max_requests) if generator else None
     records = []
     for group in ("retrieval", "briefs"):

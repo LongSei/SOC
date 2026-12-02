@@ -34,7 +34,7 @@
     },
     {
       "path": "llm/README.md",
-      "sha256": "6331feeeae7f176afebf126b4551a4e591e7cffb53123c4ff818457f3d19ad1d"
+      "sha256": "afd97430c938fd1140a0e00262a2eb7cc0a5ff65813844cdb90f822dcebd0c31"
     },
     {
       "path": "llm/RUNBOOK.md",
@@ -86,7 +86,7 @@
     },
     {
       "path": "llm/evaluate.py",
-      "sha256": "8758123c33b09ccf0da3abf9144d85e8dc541e683021c57fca17b75f7eb81cb8"
+      "sha256": "e9f879eb9874be6763ed078be4ecb5de987bad37b9ca8aa87c8e2d4baa4c48b6"
     },
     {
       "path": "llm/evaluation/C_INTEGRATION_CHECKLIST.md",
@@ -142,11 +142,15 @@
     },
     {
       "path": "llm/factuality.py",
-      "sha256": "4c4c8a0567e215869b31e4bd6e1404cc836aefa60101a50c922ddab12b15080e"
+      "sha256": "35ddc59fd0ba36b66060ad5a27ccb974b47c7a343cd09d2ba76136828c2b5c1b"
     },
     {
       "path": "llm/gemini.py",
-      "sha256": "70e010cf2fe48afbf5570ebbb59a8988a5416fbe4e439c90e8fc12cc010d0d7e"
+      "sha256": "9d6439b3d896422de8d3f76cd5a6b36b4bd379aae22e6bd493e5128d2f2c07dc"
+    },
+    {
+      "path": "llm/generation.py",
+      "sha256": "92bcee873aa1cb11bdb2a77bd76c6a1c399bf81d2b98b236fcbb7081fc6cac7b"
     },
     {
       "path": "llm/handoff/v1.0.0/ARTIFACT_TRANSFER.md",
@@ -154,7 +158,7 @@
     },
     {
       "path": "llm/handoff/v1.0.0/CURRENT_STATUS.md",
-      "sha256": "9223fd461b69940fc1c98ec0922e503520f1ecbe1551503e4059da2707567727"
+      "sha256": "099c7ac18d7a5e5655c0903c8e69bac959cc5c27d923ea9a4df334ffd5eeeac1"
     },
     {
       "path": "llm/handoff/v1.0.0/README.md",
@@ -182,7 +186,7 @@
     },
     {
       "path": "llm/judge.py",
-      "sha256": "afd64cdf2765b65e3f5eff6f65632362dcaa79ef9986e52862e32f22c5d684fb"
+      "sha256": "a0ec3e1dcd7811a613ba57afbe8855ce312fe7309cb2007255ea90f57deb9c2f"
     },
     {
       "path": "llm/learning/01-foundations-contracts.md",
@@ -250,7 +254,7 @@
     },
     {
       "path": "llm/recording.py",
-      "sha256": "f0b3c0b36109c6b17f3bd7853363682aa99487cd8d2004c4b80973534f309a7d"
+      "sha256": "199d4039dafb0d960cc23878e52e8215c79881545e7cd46cd947fd52444b3fed"
     },
     {
       "path": "llm/reference_api.py",
@@ -346,7 +350,7 @@
     },
     {
       "path": "llm/worker.py",
-      "sha256": "0d0bd65154be59745112f92d70f6a8bdb4b86c201253926bdbe5dbc772850923"
+      "sha256": "c461946e22454de19e44569c3654aa0b251016dd9b2f8a65a4b4fdc4d3850f4e"
     },
     {
       "path": "prototype/requirements.lock.txt",
@@ -407,6 +411,10 @@
     {
       "path": "tests/llm/run_source_http_smoke.py",
       "sha256": "4492ac0ee0273a58a11a402d2a2f7a6da1094527aa2bd85bd5e0a784399fa53f"
+    },
+    {
+      "path": "tests/llm/test_audit_regressions.py",
+      "sha256": "217aae1eab7e00537695ccafcd5f9814c15c3fbc5cd456532af9d2b9b33d7cb3"
     },
     {
       "path": "tests/llm/test_audit_sources.py",

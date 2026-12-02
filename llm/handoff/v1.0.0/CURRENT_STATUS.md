@@ -67,3 +67,15 @@ Budget/sink vẫn chưa nối trong BriefRunner C; wiring proposal chưa là imp
 Không đổi prompt/corpus/index/model defaults, không provider call hoặc user session.
 Checks mới gắn source commit trong
 `handoffs/v1.0.0/v1.0.0-D-offline-review-readiness-20261202.md`.
+
+## Candidate sửa lỗi sau audit sâu
+
+Branch hiện hành `v1.0/d-output-hardening`, PR draft
+https://github.com/LongSei/SOC/pull/83, tiếp nối baseline `389eafb`.
+7 findings được theo dõi tại
+`handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md`.
+Bản sửa thêm regression cho provider envelope/usage/budget, wrappers deadline,
+guard claim/phủ định, k evaluator/judge và core prefixes.
+Kết quả cuối gắn commit code trong handoff/report follow-up; các số liệu/report
+trước trong tài liệu này giữ nguyên mốc lịch sử, không là kết quả validator mới.
+INCOMPLETE/in_progress; không có provider call, human approval hoặc release mới.

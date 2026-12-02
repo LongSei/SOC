@@ -145,3 +145,16 @@ commit code đã chạy; không gán report live lịch sử cho validator mới
 
 C vẫn cần nối budget tracker/sink vào queue thật; xem
 [checklist tích hợp](evaluation/C_INTEGRATION_CHECKLIST.md).
+
+## Đóng các nhánh lỗi từ audit sâu
+
+Đợt tiếp theo trên PR #83 sửa response shape/attempts/usage, forwarding context
+qua wrappers, k evaluator/judge và core prefixes trong recorded result.
+Guard bổ sung các cách diễn đạt đã tái hiện và ca đối chứng phủ định.
+Xem [handoff audit follow-up](../handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md)
+và `tests/llm/test_audit_regressions.py` để biết phạm vi, kết quả và giới hạn.
+
+Các lớp bọc provider dùng `generation.py` để giữ deadline/budget/metrics.
+Evaluator vẫn chỉ báo structural/development checks, không chấm semantic hoặc human.
+Ngày/giờ literal ở free prose bị chặn do profile chưa có original event time;
+không dùng timestamp replay hoặc ngày trong ví dụ nguồn để cấp quyền cho claim.
