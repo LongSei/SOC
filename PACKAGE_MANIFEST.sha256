@@ -261,11 +261,11 @@ b0f5dc701b5c8abcd26707dcb4b295a24fc3a0e7ccce34a3388e78d331aa053f  llm/evaluation
 27f2d341171d61719267a945487f36b0b54076a731f6bb5f530a773035b2ef3e  llm/evaluation_rules.py
 a5b7bec17234a9d9ac81bad00bcc6adb5a158769daca5f595f21be44cf48eb3d  llm/gemini.py
 b85fc979f767412c8767f094fa2cb4c57f88d189ef1e3805664a5e46e625fddb  llm/handoff/v1.0.0/ARTIFACT_TRANSFER.md
-af4720c268ec57855a0da0e8717e611eacf8cbb0326d262c8d98b307f450c568  llm/handoff/v1.0.0/CURRENT_STATUS.md
+e1456a92e5663c9063aaad739a878adbd7f528ee0f3a2aa4ad686998bf70d031  llm/handoff/v1.0.0/CURRENT_STATUS.md
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-bfaf64a3e8278e58e4707bb867fdeb5afc42b191e50139c27a3dce777b6c16a1  llm/handoff/v1.0.0/artifact-manifest.json
+decb138b4351080e7cff9b2a27ea457e8e9e6bca5def9a39ff2f1fa75f194ebd  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -695,6 +695,7 @@ f3844bc14c9167cffac3d32c5819469c5c6a328ab81bdd026a9ae771f91ba5c5  tests/llm/test
 55ae4143812c85525ca36780ba420301ae04113faa8e3e22a4ef91da36d74970  llm/generation.py
 2a035803a9d187976d745dc47d22bf1f8952b5a53813c8b32c3b9589d92a17ce  tests/llm/test_audit_regressions.py
 6d9109575e2a91f69c33fd374cf93a339ce381d4289e6c600ffbae00564bb764  llm/reports/v1.0.0-D-audit-fixes-20261202/verification.json
-5af1ce0252d7359369f700c3e327b6ea02d07834854dbbf7f2a59d34098aad5c  handoffs/v1.0.0/v1.0.0-D-reporting-recovery-20261202.md
+f95bd6f3e8d853566dedb7034e500d128e73f37c038b79d8a2c7327a97166006  handoffs/v1.0.0/v1.0.0-D-reporting-recovery-20261202.md
 64efed612a89c182ee1ef21156d44afa878967040beca689bbcfe6e0dc8eff5e  llm/run_ledger.py
 f58bb6684154c920ed5a5e982d2c4777cddefec68d3dd691c03533901fb506d9  tests/llm/test_reporting_recovery.py
+c50de91e98082499a38754cb0df54bca5eee8be0e1040b914a2279887343befa  llm/reports/v1.0.0-D-reporting-recovery-20261202/verification.json

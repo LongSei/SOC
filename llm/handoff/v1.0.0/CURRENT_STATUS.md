@@ -96,3 +96,11 @@ full roster khi interrupted, judge ledger validation và saved retrieval context
 Handoff: `handoffs/v1.0.0/v1.0.0-D-reporting-recovery-20261202.md`.
 Success run thiếu saved context không được judge dựng lại từ query hiện tại.
 Artifact/gates lịch sử giữ nguyên; chưa provider/human/user/acceptance mới.
+
+Kết quả reporting follow-up trên `c99afc85445aabc181bed6f17992fe4291edc4df`:
+full D552 passed/17 skipped,35 regression mới;20 probe cũ và7 reporting cases đã đối
+chiếu. Consumer185/2skip/1baselinefail; metadata unit26tests/28path errors,
+validator/inventory PASS. Report
+`llm/reports/v1.0.0-D-reporting-recovery-20261202/verification.json`.
+Legacy generation ledger qua; combined flow-1 thiếu saved context, cần đối soát,
+không tự dựng context hoặc sửa packet gốc. Không provider/human/acceptance mới.
