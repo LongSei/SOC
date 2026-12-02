@@ -158,7 +158,12 @@ no production policy is approved.
 
 The Windows raw-byte SHA-256 recorded for `validation_metadata.csv`
 (`e527ea1d...`) differs from the canonical hash (`8d1fe7f2...`).
-This is suspected to be a CRLF/LF line-ending difference. Treat the raw
-hashes as different unless LF-normalized comparison confirms equivalence.
-The repository line-ending policy in PR #80 should be applied before
-regenerating manifests or checksums.
+Confirmed on 2026-12-02 (A): `e527ea1d...` is exactly the SHA-256 of the
+canonical file after LF->CRLF conversion. The same holds for all seven data
+inputs B used (train/validation features, ids, ground truth and validation
+metadata), checked against `SOC-UNSW-v2-for-B.zip` (`affc2dcf...`); see
+`data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json`.
+Only B's local `split_manifest.json` (`92249537...`) does not match a simple
+CRLF conversion; it is metadata and does not affect the data result.
+Apply the repository line-ending policy in PR #80 before regenerating
+manifests or checksums.
