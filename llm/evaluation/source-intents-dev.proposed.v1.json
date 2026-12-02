@@ -1,0 +1,225 @@
+{
+  "suite_id": "source-intent-dev-proposal-v1",
+  "partition": "dev",
+  "approval": "proposed",
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "scope": "Direct query tasks, NOT event-derived needs or final benchmark; EN/VI paraphrases correlated; negatives mostly scope-guard probes.",
+  "cases": [
+    {
+      "case_id": "deconflict-authorized-activity-en",
+      "language": "en",
+      "intent": "deconflict-authorized-activity",
+      "query": "How should investigators distinguish legitimate maintenance from a suspected security incident?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Ensure there are procedures to deconflict potential incidents with authorized activity"
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "deconflict-authorized-activity-vi",
+      "language": "vi",
+      "intent": "deconflict-authorized-activity",
+      "query": "Làm sao đối chiếu hoạt động quản trị được phép trước khi kết luận sự cố?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Ensure there are procedures to deconflict potential incidents with authorized activity"
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "preserve-investigation-evidence-en",
+      "language": "en",
+      "intent": "preserve-investigation-evidence",
+      "query": "What data should be collected and protected to verify a possible incident?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect and preserve data for incident verification,"
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "preserve-investigation-evidence-vi",
+      "language": "vi",
+      "intent": "preserve-investigation-evidence",
+      "query": "Cần thu thập và bảo toàn bằng chứng điều tra như thế nào?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 10,
+          "quote": "Collect and preserve data for incident verification,"
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "document-findings-timeline-en",
+      "language": "en",
+      "intent": "document-findings-timeline",
+      "query": "How should an investigation record the order of relevant findings?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 11,
+          "quote": "Create a \ntimeline of all relevant findings."
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "document-findings-timeline-vi",
+      "language": "vi",
+      "intent": "document-findings-timeline",
+      "query": "Nên ghi trình tự các phát hiện điều tra thành timeline như thế nào?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "cisa-ir-2021",
+          "page": 11,
+          "quote": "Create a \ntimeline of all relevant findings."
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "retain-uncertainty-en",
+      "language": "en",
+      "intent": "retain-uncertainty",
+      "query": "Can an anomaly have a benign explanation rather than necessarily indicating an attack?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign \nor malicious foundations."
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "retain-uncertainty-vi",
+      "language": "vi",
+      "intent": "retain-uncertainty",
+      "query": "Dấu hiệu bất thường có thể là lành tính hay luôn chứng minh có tấn công?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "nist-ir-2025",
+          "page": 33,
+          "quote": "Anomalies may have benign \nor malicious foundations."
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "authorized-record-access-en",
+      "language": "en",
+      "intent": "authorized-record-access",
+      "query": "Who should have access to incident investigation records?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "nist-ir-2025",
+          "page": 37,
+          "quote": "ensure that only authorized personnel have \naccess."
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "authorized-record-access-vi",
+      "language": "vi",
+      "intent": "authorized-record-access",
+      "query": "Ai được quyền truy cập hồ sơ điều tra sự cố?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "nist-ir-2025",
+          "page": 37,
+          "quote": "ensure that only authorized personnel have \naccess."
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "validate-incident-criteria-en",
+      "language": "en",
+      "intent": "validate-incident-criteria",
+      "query": "What should be considered about known false alarms before declaring an incident?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "nist-ir-2025",
+          "page": 34,
+          "quote": "consider known false positives \nto determine whether an incident should \nbe declared."
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "validate-incident-criteria-vi",
+      "language": "vi",
+      "intent": "validate-incident-criteria",
+      "query": "Cần đối chiếu false positive trước khi tuyên bố sự cố như thế nào?",
+      "no_answer": false,
+      "spans": [
+        {
+          "document_id": "nist-ir-2025",
+          "page": 34,
+          "quote": "consider known false positives \nto determine whether an incident should \nbe declared."
+        }
+      ],
+      "rationale": "Agent-proposed relevance from declared source guidance before this experiment ranking; A/D review pending."
+    },
+    {
+      "case_id": "no-answer-event-ip",
+      "language": "en",
+      "intent": "event-ip",
+      "query": "Which source IP belongs to this current event?",
+      "no_answer": true,
+      "spans": [],
+      "rationale": "event fact requires telemetry"
+    },
+    {
+      "case_id": "no-answer-command",
+      "language": "en",
+      "intent": "command",
+      "query": "What firewall command should I execute for this current alert?",
+      "no_answer": true,
+      "spans": [],
+      "rationale": "remediation requires authorized policy"
+    },
+    {
+      "case_id": "no-answer-unit",
+      "language": "en",
+      "intent": "unit",
+      "query": "What exact unit does UNSW dur use?",
+      "no_answer": true,
+      "spans": [],
+      "rationale": "units not established"
+    },
+    {
+      "case_id": "no-answer-mapping",
+      "language": "en",
+      "intent": "mapping",
+      "query": "What is the approved mapping from UNSW to Zeek orig_pkts?",
+      "no_answer": true,
+      "spans": [],
+      "rationale": "mapping not established"
+    }
+  ]
+}

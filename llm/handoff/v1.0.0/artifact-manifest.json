@@ -97,6 +97,10 @@
       "sha256": "ca5c71fe625dcda2e2936eda4c5b9e79b5bead262b6f921c5184a2f21e571168"
     },
     {
+      "path": "llm/evaluation/RETRIEVAL_DEVELOPMENT.md",
+      "sha256": "893d501aba71c8ae6adbe1e2cd6ad962a3d0de6564befa848f443d323e16d2ee"
+    },
+    {
       "path": "llm/evaluation/REVIEW_WORKFLOW.md",
       "sha256": "21f22a053ce77735c36c93f313345ee19fae9ca49b1bd5d2152350a945e3aef0"
     },
@@ -119,6 +123,10 @@
     {
       "path": "llm/evaluation/review-proposal.v2.json",
       "sha256": "c422667e6f664bea1ca0514be89423c190b4c2ed73abea213e64764a4c2e32d6"
+    },
+    {
+      "path": "llm/evaluation/source-intents-dev.proposed.v1.json",
+      "sha256": "8a0961bb1c91b599dac1c4d1462e6562ef4eac5969960f0d3846e2e6d29f5186"
     },
     {
       "path": "llm/evaluation/v0.4.0-D-rubric-lock.md",
@@ -299,6 +307,10 @@
     {
       "path": "llm/retrieval.py",
       "sha256": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e"
+    },
+    {
+      "path": "llm/retrieval_development.py",
+      "sha256": "b60b214bb52062e5a37d61f726e25eff372b79e5497bc78a39ca93298152dad2"
     },
     {
       "path": "llm/review_packet.py",
@@ -487,6 +499,10 @@
     {
       "path": "tests/llm/test_retrieval.py",
       "sha256": "502064cf4cf7bcaa76579a373f26290c80ba4861775c50aae27470cd7ec7ddb2"
+    },
+    {
+      "path": "tests/llm/test_retrieval_development.py",
+      "sha256": "61a17417e410231490b382069924387eaa2437c06e3a0917efad05604a2059b2"
     },
     {
       "path": "tests/llm/test_review_packet.py",

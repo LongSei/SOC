@@ -265,7 +265,7 @@ b85fc979f767412c8767f094fa2cb4c57f88d189ef1e3805664a5e46e625fddb  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-5e909d39d8358c46e67f9b59fb8fabc75a73e021ebe73b8d510a170b6504c47f  llm/handoff/v1.0.0/artifact-manifest.json
+0aebe3fd1ef297fee3f97337a1f7c57a4942f56b56d66cab721f81f07c373a5a  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -653,7 +653,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 61e09a9ee11ef29d0a4d977afb071d73f1cee9e564bcf493c2cdb6d1eff0259c  versions/v1.0.0/implementation/B.md
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
-5c1a62925b1828eb3434db5e4d698fc2802338bb3ae2a721ba719e503fb6a2de  versions/v1.0.0/implementation/tasks.yaml
+13792988ef4607d7964ebfe22fffbf393cb3e5412adf48a117e85555eb0af350  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
 5aedd805ae40b865bda3f5c901324bb2ddee4caddf3f62f380ce0f35d3de09c8  handoffs/v0.5.0/v0.5.0-D-brief-evaluation-guide-for-A.md
@@ -679,3 +679,8 @@ e682e880857100ab49f0f4e2b11b8a47acf8416fc2c85a13ccff29391432ba1d  llm/reports/v1
 703a64f2443f5bc13ecab92400ded1b62fb59e9e087cdf68fb898a756b957892  llm/reports/v1.0.0-D-ai-assisted-review-20261202/report.md
 230ff002f9eaaae2a2c047626ac3f604c5b1b6fb4989fa08dfcc01b4ddb170f7  llm/reports/v1.0.0-D-ai-assisted-review-20261202/summary.json
 a0a00f8cfc7523011057851f5a2be8360b7daf60913fd51fe6a1576bd7e5e5e5  llm/reports/v1.0.0-D-ai-assisted-review-20261202/verification.json
+bc6ae666890b2b7b62c8a12924a6f3d7adabf6857ac8b5363b9799d9f3b6bedb  handoffs/v1.0.0/v1.0.0-D-retrieval-development-20261202.md
+893d501aba71c8ae6adbe1e2cd6ad962a3d0de6564befa848f443d323e16d2ee  llm/evaluation/RETRIEVAL_DEVELOPMENT.md
+8a0961bb1c91b599dac1c4d1462e6562ef4eac5969960f0d3846e2e6d29f5186  llm/evaluation/source-intents-dev.proposed.v1.json
+b60b214bb52062e5a37d61f726e25eff372b79e5497bc78a39ca93298152dad2  llm/retrieval_development.py
+61a17417e410231490b382069924387eaa2437c06e3a0917efad05604a2059b2  tests/llm/test_retrieval_development.py
