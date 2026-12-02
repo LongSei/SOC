@@ -79,3 +79,12 @@ guard claim/phủ định, k evaluator/judge và core prefixes.
 Kết quả cuối gắn commit code trong handoff/report follow-up; các số liệu/report
 trước trong tài liệu này giữ nguyên mốc lịch sử, không là kết quả validator mới.
 INCOMPLETE/in_progress; không có provider call, human approval hoặc release mới.
+
+Kết quả follow-up trên code `991ac865f445624778a82b52ee883bf41c68075e`:
+61 regression mới, full D517 passed/17 skipped; 20 probe đạt expected behavior.
+Consumer185 passed/2 skipped/1 baseline CLI Unicode failure; metadata unit26 tests/
+28 Windows path errors; validator/inventory PASS. Provider calls0. Receipt mới
+`artifacts/role-d-audit-fixes-20261202/final/`, report Git
+`llm/reports/v1.0.0-D-audit-fixes-20261202/verification.json`.
+7 findings được sửa theo ca tái hiện, vẫn pending independent review và các gates
+chất lượng/integration/human/live; không chuyển task sang done hoặc release.

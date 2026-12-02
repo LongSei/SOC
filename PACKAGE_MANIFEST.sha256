@@ -261,11 +261,11 @@ b0f5dc701b5c8abcd26707dcb4b295a24fc3a0e7ccce34a3388e78d331aa053f  llm/evaluation
 27f2d341171d61719267a945487f36b0b54076a731f6bb5f530a773035b2ef3e  llm/evaluation_rules.py
 9d6439b3d896422de8d3f76cd5a6b36b4bd379aae22e6bd493e5128d2f2c07dc  llm/gemini.py
 b85fc979f767412c8767f094fa2cb4c57f88d189ef1e3805664a5e46e625fddb  llm/handoff/v1.0.0/ARTIFACT_TRANSFER.md
-099c7ac18d7a5e5655c0903c8e69bac959cc5c27d923ea9a4df334ffd5eeeac1  llm/handoff/v1.0.0/CURRENT_STATUS.md
+82c940f9b1d75bd547e5314ce3d5e269a30e7d0ef49cdbbd479f41f2067c9f52  llm/handoff/v1.0.0/CURRENT_STATUS.md
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-387e975431b47c9321b1acc3ef60e6977d1c36fec036de19e61d91a2d6cdc53d  llm/handoff/v1.0.0/artifact-manifest.json
+088e7c6339ff1a89110209970f256aac2bf98be56f249e9e24ff554430fc14e9  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -691,6 +691,7 @@ febd67c0f0877fbc6791981edad5a49b18386498991af57c43c51c93f5166a51  handoffs/v1.0.
 35ddc59fd0ba36b66060ad5a27ccb974b47c7a343cd09d2ba76136828c2b5c1b  llm/factuality.py
 f3844bc14c9167cffac3d32c5819469c5c6a328ab81bdd026a9ae771f91ba5c5  tests/llm/test_output_hardening.py
 1860e45d3cf4068f07b63ca3f33b25674a8218942fdbbde1c71d646d45b98d25  llm/reports/v1.0.0-D-output-hardening-20261202/verification.json
-9e8b28eb6731105ad13869a7214bd3b37b13cc12016b56231d312d2aa1463f9d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
+4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 55ae4143812c85525ca36780ba420301ae04113faa8e3e22a4ef91da36d74970  llm/generation.py
 90c01b7cbb65187a61b7d10cfe678c63fa828958b672f2c276ff34e2c5b40f16  tests/llm/test_audit_regressions.py
+6d9109575e2a91f69c33fd374cf93a339ce381d4289e6c600ffbae00564bb764  llm/reports/v1.0.0-D-audit-fixes-20261202/verification.json
