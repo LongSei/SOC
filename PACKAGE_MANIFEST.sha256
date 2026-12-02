@@ -653,7 +653,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 61e09a9ee11ef29d0a4d977afb071d73f1cee9e564bcf493c2cdb6d1eff0259c  versions/v1.0.0/implementation/B.md
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
-af6f150718cfceb2c0a1492b6f6024604df0c212fd23215ad4af20f451324c1f  versions/v1.0.0/implementation/tasks.yaml
+5c1a62925b1828eb3434db5e4d698fc2802338bb3ae2a721ba719e503fb6a2de  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
 5aedd805ae40b865bda3f5c901324bb2ddee4caddf3f62f380ce0f35d3de09c8  handoffs/v0.5.0/v0.5.0-D-brief-evaluation-guide-for-A.md
@@ -675,3 +675,7 @@ cfa3ae9609fcab1594c9a855e75a13197a8a2e5db4a15849b350a5c0c0ad3b95  llm/review_wor
 da82e208f08a2c5b0784e3635eca59a0c7f033f1cb3bdd6ee35219a8b3a5ad14  tests/llm/test_review_workspace.py
 3dcd33bcb2aa6abb910bb43bdf00aa5e6a77581c9884bf9a132612c30a628221  llm/reports/v1.0.0-D-offline-readiness-20261202/report.md
 e682e880857100ab49f0f4e2b11b8a47acf8416fc2c85a13ccff29391432ba1d  llm/reports/v1.0.0-D-offline-readiness-20261202/verification.json
+6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
+703a64f2443f5bc13ecab92400ded1b62fb59e9e087cdf68fb898a756b957892  llm/reports/v1.0.0-D-ai-assisted-review-20261202/report.md
+230ff002f9eaaae2a2c047626ac3f604c5b1b6fb4989fa08dfcc01b4ddb170f7  llm/reports/v1.0.0-D-ai-assisted-review-20261202/summary.json
+a0a00f8cfc7523011057851f5a2be8360b7daf60913fd51fe6a1576bd7e5e5e5  llm/reports/v1.0.0-D-ai-assisted-review-20261202/verification.json
