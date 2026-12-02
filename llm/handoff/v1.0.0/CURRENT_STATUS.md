@@ -104,3 +104,11 @@ validator/inventory PASS. Report
 `llm/reports/v1.0.0-D-reporting-recovery-20261202/verification.json`.
 Legacy generation ledger qua; combined flow-1 thiếu saved context, cần đối soát,
 không tự dựng context hoặc sửa packet gốc. Không provider/human/acceptance mới.
+
+## Hồ sơ relevance theo event (02/12/2026)
+
+Code1f8f885: 563 tests D pass/17 skipped; zero provider calls. Thí nghiệm xuất60
+cặp review cho13 ca/6 event, phiếu đều trống. Gold answerable chỉ1 tập, Hit runtime
+và generic hòa10/10; chưa chứng minh event-specific quality. Xem
+llm/evaluation/EVENT_RELEVANCE_REVIEW.md và handoff v1.0.0-D-event-relevance-review-20261202.
+Metadata unit Windows vẫn lỗi baseline; validator/inventory PASS. Không acceptance.
