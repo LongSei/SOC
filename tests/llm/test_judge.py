@@ -31,11 +31,26 @@ def make_run(tmp_path, corpus_bundle):
     r = Retriever(corpus_bundle[0])
     run = tmp_path / "run"
     run.mkdir()
-    (run / "protocol.json").write_text(json.dumps(dict(corpus_version=r.corpus_version,index_version=r.index_version,suite={})))
-    job = load_job("tests/llm/fixtures/brief_job.dev.json").model_dump()
-    records = [dict(case_id="one",group="briefs",input=job,result=dict(status="success",summary="Quan sát",checklist=[],uncertainty="Thiếu ngữ cảnh",source_references=[])),
-               dict(case_id="failed",group="briefs",input=job,result=dict(status="failure"))]
-    (run / "cases.json").write_bytes(json.dumps(records,ensure_ascii=False).encode())
+    from llm.prompt import PROMPT_VERSION
+    from llm.worker import BriefWorker
+    from tests.llm.test_evaluation import ChoosingGenerator
+    job = load_job("tests/llm/fixtures/brief_job.dev.json")
+    class Candidate(ChoosingGenerator):
+        def generate(self, payload):
+            brief = json.loads(super().generate(payload))
+            brief["summary"] = "Quan sát"
+            return json.dumps(brief)
+    result = BriefWorker(r, Candidate()).process(job).model_dump()
+    failure = dict(result, status="failure", error_code="ERR_LLM_TIMEOUT", checklist=[], source_references=[])
+    records = [dict(case_id="one",group="briefs",state="completed",input=job.model_dump(),result=result,
+                    retrieved_source_ids=[p.source_id for p in r.for_job(job)]),
+               dict(case_id="failed",group="briefs",state="completed",input=job.model_dump(),result=failure,
+                    retrieved_source_ids=[p.source_id for p in r.for_job(job)])]
+    protocol = dict(corpus_version=r.corpus_version,index_version=r.index_version,prompt_version=PROMPT_VERSION,
+                    suite=dict(k=3,briefs=[dict(case_id=x["case_id"],job=job.model_dump(),
+                                              expected_status=x["result"]["status"]) for x in records]))
+    (run / "protocol.json").write_text(json.dumps(protocol),encoding="utf-8")
+    (run / "cases.json").write_text(json.dumps(records,ensure_ascii=False),encoding="utf-8")
     return run
 
 

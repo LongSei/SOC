@@ -34,7 +34,7 @@
     },
     {
       "path": "llm/README.md",
-      "sha256": "afd97430c938fd1140a0e00262a2eb7cc0a5ff65813844cdb90f822dcebd0c31"
+      "sha256": "11b97848609fff591e17ee3b60c1d14f68ef0cf3e82d1927c57908692519d33f"
     },
     {
       "path": "llm/RUNBOOK.md",
@@ -146,7 +146,7 @@
     },
     {
       "path": "llm/gemini.py",
-      "sha256": "9d6439b3d896422de8d3f76cd5a6b36b4bd379aae22e6bd493e5128d2f2c07dc"
+      "sha256": "a5b7bec17234a9d9ac81bad00bcc6adb5a158769daca5f595f21be44cf48eb3d"
     },
     {
       "path": "llm/generation.py",
@@ -158,7 +158,7 @@
     },
     {
       "path": "llm/handoff/v1.0.0/CURRENT_STATUS.md",
-      "sha256": "82c940f9b1d75bd547e5314ce3d5e269a30e7d0ef49cdbbd479f41f2067c9f52"
+      "sha256": "af4720c268ec57855a0da0e8717e611eacf8cbb0326d262c8d98b307f450c568"
     },
     {
       "path": "llm/handoff/v1.0.0/README.md",
@@ -186,7 +186,7 @@
     },
     {
       "path": "llm/judge.py",
-      "sha256": "a0ec3e1dcd7811a613ba57afbe8855ce312fe7309cb2007255ea90f57deb9c2f"
+      "sha256": "5d99c5e844bb8e376ab05816213696bbc4d531e6aef4a63299b46ea0c98f81a5"
     },
     {
       "path": "llm/learning/01-foundations-contracts.md",
@@ -230,7 +230,7 @@
     },
     {
       "path": "llm/pilot.py",
-      "sha256": "14c7b571a21040104376a49777252ed49b917024b62305ee2186289639a8bdc7"
+      "sha256": "389e36573fb179e6aa2db5b43ec13334dac0ea875fac1c92429adf4916217c14"
     },
     {
       "path": "llm/prepare_evaluation.py",
@@ -329,6 +329,10 @@
       "sha256": "cfa3ae9609fcab1594c9a855e75a13197a8a2e5db4a15849b350a5c0c0ad3b95"
     },
     {
+      "path": "llm/run_ledger.py",
+      "sha256": "64efed612a89c182ee1ef21156d44afa878967040beca689bbcfe6e0dc8eff5e"
+    },
+    {
       "path": "llm/runtime/legacy-development.v1.json",
       "sha256": "ee97d2dd06fba361444f1db7a6064ecdf5d97fd906193d3506269bab2cf301fd"
     },
@@ -414,7 +418,7 @@
     },
     {
       "path": "tests/llm/test_audit_regressions.py",
-      "sha256": "90c01b7cbb65187a61b7d10cfe678c63fa828958b672f2c276ff34e2c5b40f16"
+      "sha256": "2a035803a9d187976d745dc47d22bf1f8952b5a53813c8b32c3b9589d92a17ce"
     },
     {
       "path": "tests/llm/test_audit_sources.py",
@@ -466,7 +470,7 @@
     },
     {
       "path": "tests/llm/test_judge.py",
-      "sha256": "744cba4493fc30d08e35977f3a86665517b592e795de7a99c4eb18654149dd02"
+      "sha256": "328b941c00922e5a415678078be70a5b1eccbb0341a498f303c5edefa35e5f32"
     },
     {
       "path": "tests/llm/test_mock_acceptance_ui.py",
@@ -511,6 +515,10 @@
     {
       "path": "tests/llm/test_recording.py",
       "sha256": "dbef9878cf827a6c0ac67a1d45af406bd4de1570f47ce5cc25e4a35755827ef6"
+    },
+    {
+      "path": "tests/llm/test_reporting_recovery.py",
+      "sha256": "f58bb6684154c920ed5a5e982d2c4777cddefec68d3dd691c03533901fb506d9"
     },
     {
       "path": "tests/llm/test_retrieval.py",

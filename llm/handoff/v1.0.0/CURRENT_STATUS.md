@@ -88,3 +88,11 @@ Consumer185 passed/2 skipped/1 baseline CLI Unicode failure; metadata unit26 tes
 `llm/reports/v1.0.0-D-audit-fixes-20261202/verification.json`.
 7 findings được sửa theo ca tái hiện, vẫn pending independent review và các gates
 chất lượng/integration/human/live; không chuyển task sang done hoặc release.
+
+## Reporting/recovery follow-up
+
+Tiếp nối `21dee1d` trên cùng PR83: HTTP truncation typed error, Python pilot cap,
+full roster khi interrupted, judge ledger validation và saved retrieval context.
+Handoff: `handoffs/v1.0.0/v1.0.0-D-reporting-recovery-20261202.md`.
+Success run thiếu saved context không được judge dựng lại từ query hiện tại.
+Artifact/gates lịch sử giữ nguyên; chưa provider/human/user/acceptance mới.

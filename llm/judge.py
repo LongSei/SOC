@@ -13,6 +13,7 @@ from llm.evaluate import BudgetGenerator
 from llm.gemini import GeminiGenerator, GenerationError
 from llm.pilot import CRITERIA
 from llm.retrieval import Retriever
+from llm.run_ledger import validate_ledger
 
 JUDGE_VERSION = "source-semantic-judge-v3"
 QUOTE_POLICY = "source-whitespace-only-v1; returned quotes restored to exact source span"
@@ -90,9 +91,7 @@ def judge_run(run_dir, corpus_path, output_dir, *, generator=None, max_requests=
         raise ValueError("Recorded responses must map case IDs to raw strings")
     run_dir, output_dir = Path(run_dir), Path(output_dir)
     protocol = read_json(run_dir / "protocol.json")
-    records = [r for r in read_json(run_dir / "cases.json") if r["group"] == "briefs"]
-    if not records:
-        raise ValueError("No brief cases to judge")
+    ledger = read_json(run_dir / "cases.json")
     retriever = Retriever(corpus_path, min_query_coverage=protocol["suite"].get("retrieval_config", {}).get("min_query_coverage", 0))
     k = protocol["suite"].get("k", 3)
     if type(k) is not int or not 1 <= k <= 10:
@@ -100,6 +99,7 @@ def judge_run(run_dir, corpus_path, output_dir, *, generator=None, max_requests=
     retriever.k = k
     if retriever.corpus_version != protocol["corpus_version"] or retriever.index_version != protocol["index_version"]:
         raise ValueError("Judge must use exact run corpus/index")
+    records, contexts = validate_ledger(protocol, ledger, retriever)
     offline = recorded_responses is not None
     if offline and (generator is not None or max_requests != 0):
         raise ValueError("Recorded replay must not have provider or API budget")
@@ -112,7 +112,10 @@ def judge_run(run_dir, corpus_path, output_dir, *, generator=None, max_requests=
                       mode="recorded" if offline else "live", quote_policy=QUOTE_POLICY, max_requests=max_requests,
                       corpus_version=retriever.corpus_version, index_version=retriever.index_version,
                       evaluation_cases_sha256=hashlib.sha256((run_dir / "cases.json").read_bytes()).hexdigest(),
-                      source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), instruction=INSTRUCTION)
+                      source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), instruction=INSTRUCTION,
+                      context_origin="saved_retrieved_source_ids_resolved_from_pinned_corpus",
+                      evaluation_protocol_sha256=hashlib.sha256((run_dir / "protocol.json").read_bytes()).hexdigest(),
+                      saved_context_ids={key: [p.source_id for p in value] for key, value in contexts.items()})
     if offline:
         provenance["recorded_responses_sha256"] = hashlib.sha256(json.dumps(recorded_responses, sort_keys=True).encode()).hexdigest()
     (output_dir / "protocol.json").write_bytes(json.dumps(provenance, ensure_ascii=False, indent=2).encode())
@@ -126,8 +129,7 @@ def judge_run(run_dir, corpus_path, output_dir, *, generator=None, max_requests=
                 out.update(state="not_scored", reason="No recorded response; provider not called")
             else:
                 try:
-                    from llm.input_validation import validate_job
-                    passages = retriever.for_job(validate_job(record["input"]))
+                    passages = contexts[record["case_id"]]
                     payload = json.dumps(dict(job=record["input"], brief=brief, automated_checks=record.get("checks"),
                                               sources=[dict(source_id=p.source_id, text=p.text, metadata=p.metadata) for p in passages]), ensure_ascii=False)
                     if len(payload.encode()) > 100_000:

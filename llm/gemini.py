@@ -5,6 +5,7 @@ import math
 import socket
 import threading
 import time
+from http.client import HTTPException, RemoteDisconnected
 from urllib import error, request
 
 from llm.config import Settings
@@ -160,6 +161,12 @@ class GeminiGenerator:
                 except error.URLError as exc:
                     code = "ERR_LLM_TIMEOUT" if isinstance(exc.reason, (TimeoutError, socket.timeout)) else "ERR_LLM_NETWORK"
                     transient, failure, status = True, GenerationError(code), code
+                except RemoteDisconnected:
+                    transient, failure, status = True, GenerationError("ERR_LLM_NETWORK"), "ERR_LLM_NETWORK"
+                except HTTPException:
+                    # Truncated/chunked body hoặc status line sai không phải
+                    # URLError/OSError; đã có attempt, không retry output hỏng.
+                    raise GenerationError("ERR_LLM_RESPONSE") from None
                 except OSError:
                     transient, failure, status = True, GenerationError("ERR_LLM_NETWORK"), "ERR_LLM_NETWORK"
                 if not transient or attempt == self.settings.max_retries:

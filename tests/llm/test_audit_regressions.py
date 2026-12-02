@@ -245,14 +245,18 @@ def test_judge_uses_run_k(tmp_path):
     from llm.judge import judge_run
     from llm.pilot import CRITERIA
 
+    from llm.prompt import PROMPT_VERSION
     retriever = Retriever(DEFAULT_CORPUS)
+    retriever.k = 1
     run = tmp_path/"run"
     run.mkdir()
     (run/"protocol.json").write_text(json.dumps(dict(corpus_version=retriever.corpus_version,
-                index_version=retriever.index_version,suite=dict(k=1))),encoding="utf-8")
+                index_version=retriever.index_version,prompt_version=PROMPT_VERSION,
+                suite=dict(k=1,briefs=[dict(case_id="one",job=job().model_dump(),expected_status="success")]))),encoding="utf-8")
     result = BriefWorker(retriever,ChoosingGenerator()).process(job())
-    (run/"cases.json").write_text(json.dumps([dict(case_id="one",group="briefs",input=job().model_dump(),
-                                                    result=result.model_dump())]),encoding="utf-8")
+    (run/"cases.json").write_text(json.dumps([dict(case_id="one",group="briefs",state="completed",
+                                                    input=job().model_dump(),result=result.model_dump(),
+                                                    retrieved_source_ids=[p.source_id for p in retriever.for_job(job())])]),encoding="utf-8")
     class Judge:
         model_version = "fake-judge-k"
         def generate(self,payload):

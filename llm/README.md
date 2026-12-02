@@ -158,3 +158,11 @@ Các lớp bọc provider dùng `generation.py` để giữ deadline/budget/metr
 Evaluator vẫn chỉ báo structural/development checks, không chấm semantic hoặc human.
 Ngày/giờ literal ở free prose bị chặn do profile chưa có original event time;
 không dùng timestamp replay hoặc ngày trong ví dụ nguồn để cấp quyền cho claim.
+
+## Pilot recovery và context chấm lại
+
+[Handoff reporting recovery](../handoffs/v1.0.0/v1.0.0-D-reporting-recovery-20261202.md)
+ghi bản sửa HTTP bị đứt, pilot cap/recovery và full ledger/context validation.
+Pilot có full roster/blank forms trước call, summary khi interrupted và không tự
+resume. Judge dùng source IDs đã lưu từ đúng corpus; run thiếu context/protocol
+không được tự tái query để coi là bằng chứng run cũ. Không sửa artifact lịch sử.
