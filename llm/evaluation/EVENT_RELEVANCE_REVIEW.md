@@ -33,7 +33,7 @@ event-review.json hoặc raw text. Report tóm tắt không chứa đoạn ngu�
 
 Trong reviews, mỗi cặp case_id/source_id có reviewer, relevance, rationale,
 source_quote để trống; supporting_feature_keys và missing_context là danh sách rỗng.
-Không có importer hoặc tự động biến các trường này thành điểm nghiệm thu.
+Có công cụ nhận phiếu riêng ở phần dưới; không tự biến phiếu thành điểm nghiệm thu.
 
 1. Đọc features và gold rationale trước khi xem nguồn. Kiểm scope/no-answer.
 2. Đọc text và metadata nguồn; xác minh quote trong đoạn và điều kiện áp dụng.
@@ -57,3 +57,41 @@ Giữ lệnh của RETRIEVAL_DEVELOPMENT.md với output directory mới và --e
 file trống hoặc không tồn tại để tránh đọc .env mặc định. Xem event-review.json
 và summary.json:event_review. Source hash của module review được ghi trong protocol.
 Không ghi đè artifact hoặc phiếu cũ. Không promote cấu hình theo report này.
+
+## Nhận và tổng hợp phiếu đã điền
+
+Module `llm.relevance_feedback` tạo submission riêng, pin SHA256 byte-for-byte của
+packet gốc. Giữ nguyên packet, điền submission rồi xuất summary mới:
+
+```powershell
+& artifacts/role-d-lock-venv-20261130/Scripts/python.exe -X utf8 -m llm.relevance_feedback template --packet artifacts/role-d-event-relevance-20261202/experiment/event-review.json --output artifacts/role-d-event-relevance-20261202/my-reviews.json
+
+& artifacts/role-d-lock-venv-20261130/Scripts/python.exe -X utf8 -m llm.relevance_feedback summarize --packet artifacts/role-d-event-relevance-20261202/experiment/event-review.json --submission artifacts/role-d-event-relevance-20261202/my-reviews.json --output artifacts/role-d-event-relevance-20261202/my-review-summary.json
+```
+
+Dùng output chưa tồn tại; parent directory phải có. Tool không ghi đè, không sửa
+packet, submission hoặc dữ liệu cũ, không đọc env/key và không gọi provider.
+
+Chỉ sửa các trường đánh giá, giữ đủ mọi cặp case_id/source_id kể cả chưa chấm.
+Phiếu trắng hợp lệ khi bốn trường scalar là null, hai danh sách là []. Phiếu đang
+điền dở sẽ bị từ chối; lưu nháp riêng hoặc để cả hàng trắng trước khi tổng hợp.
+Mỗi hàng đã điền cần reviewer, relevance, rationale, quote nguyên văn trong source.
+event_specific cần supporting_feature_keys có thật; insufficient_context cần ít
+nhất một mục missing_context. Không lấy nhãn ML hoặc dữ kiện suy đoán làm feature.
+Các JSON duplicate key/NaN/Infinity bị từ chối thay vì nhận giá trị cuối ngầm.
+
+Summary giữ total/submitted/missing/unresolved và bốn nhãn, tách từng ca và hệ.
+insufficient_context vẫn unresolved dù đã có phiếu. Nguồn chưa chấm không bị bỏ khỏi
+mẫu số. Ca không có source pairs được liệt kê riêng, chưa có đánh giá scope/no-answer.
+Hệ không trả nguồn có total_pairs0; không được diễn giải là precision100%.
+Không tự biến nhãn thành điểm pass, sửa gold, promote runtime hoặc nghiệm thu.
+
+declared_reviewers chỉ là tên người nộp khai báo, reviewer_identity_verified=false.
+Tool không xác minh người thực sự chấm, độc lập R1/R2 hoặc semantic correctness.
+SHA256 đối chiếu sự toàn vẹn với packet đã chọn, không tự xác minh nguồn gốc:
+đối chiếu hash packet với verification.json của lượt sinh trước khi review.
+Hồ sơ có tên hệ/gold nên không blind; projections vẫn tương quan.
+Không gộp báo cáo này với điểm rubric brief hoặc productivity user tasks.
+
+Các output có quote/rationale/tên reviewer giữ local theo quyền nguồn và dữ liệu
+người dùng. Không commit raw phiếu hoặc dùng synthetic fixtures làm điểm thật.

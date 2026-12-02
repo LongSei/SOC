@@ -98,7 +98,7 @@
     },
     {
       "path": "llm/evaluation/EVENT_RELEVANCE_REVIEW.md",
-      "sha256": "d3d1fd1a6c8dd4e335f3c7d06a1929e39008d804ee97a06ad77129687567e6b0"
+      "sha256": "cdae45c3e044b4870101d0abf7c354e70eff244f0f8cb9f8c2408b95049b9d06"
     },
     {
       "path": "llm/evaluation/RETRIEVAL_DEVELOPMENT.md",
@@ -267,6 +267,10 @@
     {
       "path": "llm/reference_api.py",
       "sha256": "b6e13da8925986e55e5cc997dfd9a453fdfae82012d9f0c7ddccd4493c9d2633"
+    },
+    {
+      "path": "llm/relevance_feedback.py",
+      "sha256": "cafebe82e254c53c8a9214b2ae1c157e071eb05d3ed9b2e4f504a568f9573d39"
     },
     {
       "path": "llm/reports/v0.3.0-D-live-reviewed/generation-cases.json",
@@ -527,6 +531,10 @@
     {
       "path": "tests/llm/test_recording.py",
       "sha256": "dbef9878cf827a6c0ac67a1d45af406bd4de1570f47ce5cc25e4a35755827ef6"
+    },
+    {
+      "path": "tests/llm/test_relevance_feedback.py",
+      "sha256": "405d17b58309223e0e495840eb1d8caab20d01f21b40bc0f4743449c627465b7"
     },
     {
       "path": "tests/llm/test_reporting_recovery.py",
