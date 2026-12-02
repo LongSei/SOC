@@ -1,0 +1,230 @@
+{
+  "status": "measured_not_acceptance",
+  "version": "retrieval-development-v1",
+  "provider_calls": 0,
+  "approval": false,
+  "runtime_promoted": false,
+  "event": {
+    "runtime": {
+      "answerable": 10,
+      "no_answer": 3,
+      "hit_at_k": 1.0,
+      "recall_at_k": 0.6666666666666666,
+      "mrr_at_k": 0.95,
+      "hit": 10,
+      "false_abstention": 0,
+      "correct_abstention": 3,
+      "false_answer": 0
+    },
+    "generic": {
+      "answerable": 10,
+      "no_answer": 3,
+      "hit_at_k": 1.0,
+      "recall_at_k": 0.6666666666666666,
+      "mrr_at_k": 0.5,
+      "hit": 10,
+      "false_abstention": 0,
+      "correct_abstention": 3,
+      "false_answer": 0
+    },
+    "focused": {
+      "answerable": 10,
+      "no_answer": 3,
+      "hit_at_k": 0.5,
+      "recall_at_k": 0.16666666666666666,
+      "mrr_at_k": 0.2,
+      "hit": 5,
+      "false_abstention": 1,
+      "correct_abstention": 3,
+      "false_answer": 0
+    }
+  },
+  "intent_by_language": {
+    "en": {
+      "query": {
+        "answerable": 6,
+        "no_answer": 4,
+        "hit_at_k": 0.5,
+        "recall_at_k": 0.5,
+        "mrr_at_k": 0.4166666666666667,
+        "hit": 3,
+        "false_abstention": 0,
+        "correct_abstention": 4,
+        "false_answer": 0
+      },
+      "query_no_coverage": {
+        "answerable": 6,
+        "no_answer": 4,
+        "hit_at_k": 0.5,
+        "recall_at_k": 0.5,
+        "mrr_at_k": 0.4166666666666667,
+        "hit": 3,
+        "false_abstention": 0,
+        "correct_abstention": 4,
+        "false_answer": 0
+      },
+      "generic": {
+        "answerable": 6,
+        "no_answer": 4,
+        "hit_at_k": 0.3333333333333333,
+        "recall_at_k": 0.3333333333333333,
+        "mrr_at_k": 0.13888888888888887,
+        "hit": 2,
+        "false_abstention": 0,
+        "correct_abstention": 0,
+        "false_answer": 4
+      },
+      "rrf": {
+        "answerable": 6,
+        "no_answer": 4,
+        "hit_at_k": 0.5,
+        "recall_at_k": 0.4166666666666667,
+        "mrr_at_k": 0.3055555555555555,
+        "hit": 3,
+        "false_abstention": 0,
+        "correct_abstention": 4,
+        "false_answer": 0
+      }
+    },
+    "vi": {
+      "query": {
+        "answerable": 6,
+        "no_answer": 0,
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "hit": 0,
+        "false_abstention": 6,
+        "correct_abstention": 0,
+        "false_answer": 0
+      },
+      "query_no_coverage": {
+        "answerable": 6,
+        "no_answer": 0,
+        "hit_at_k": 0.16666666666666666,
+        "recall_at_k": 0.16666666666666666,
+        "mrr_at_k": 0.16666666666666666,
+        "hit": 1,
+        "false_abstention": 3,
+        "correct_abstention": 0,
+        "false_answer": 0
+      },
+      "generic": {
+        "answerable": 6,
+        "no_answer": 0,
+        "hit_at_k": 0.3333333333333333,
+        "recall_at_k": 0.3333333333333333,
+        "mrr_at_k": 0.13888888888888887,
+        "hit": 2,
+        "false_abstention": 0,
+        "correct_abstention": 0,
+        "false_answer": 0
+      },
+      "rrf": {
+        "answerable": 6,
+        "no_answer": 0,
+        "hit_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "hit": 0,
+        "false_abstention": 6,
+        "correct_abstention": 0,
+        "false_answer": 0
+      }
+    }
+  },
+  "audit": {
+    "old_answerable": 10,
+    "old_distinct_gold_sets": 1,
+    "new_answerable": 12,
+    "new_distinct_gold_sets": 6,
+    "sources": [
+      {
+        "document_id": "cisa-ir-2021",
+        "role": "incident-response-playbook",
+        "chunks": 58,
+        "reviewed_guidance_ids": [
+          "deconflict-authorized-activity",
+          "document-findings-timeline",
+          "preserve-investigation-evidence"
+        ]
+      },
+      {
+        "document_id": "nist-ir-2025",
+        "role": "incident-response-guidance",
+        "chunks": 53,
+        "reviewed_guidance_ids": [
+          "authorized-record-access",
+          "retain-uncertainty",
+          "validate-incident-criteria"
+        ]
+      },
+      {
+        "document_id": "zeek-conn-9-0-1",
+        "role": "field-reference-only",
+        "chunks": 11,
+        "reviewed_guidance_ids": []
+      }
+    ],
+    "protocol_sensitivity": [
+      {
+        "case_id": "full-event-1",
+        "irrelevant_invariant": true,
+        "protocol_query_changed": true,
+        "top_k_changed": true,
+        "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+      },
+      {
+        "case_id": "full-event-2",
+        "irrelevant_invariant": true,
+        "protocol_query_changed": true,
+        "top_k_changed": true,
+        "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+      },
+      {
+        "case_id": "full-event-3",
+        "irrelevant_invariant": true,
+        "protocol_query_changed": true,
+        "top_k_changed": true,
+        "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+      },
+      {
+        "case_id": "full-event-4",
+        "irrelevant_invariant": true,
+        "protocol_query_changed": true,
+        "top_k_changed": true,
+        "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+      },
+      {
+        "case_id": "full-event-5",
+        "irrelevant_invariant": true,
+        "protocol_query_changed": true,
+        "top_k_changed": true,
+        "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+      },
+      {
+        "case_id": "full-event-6",
+        "irrelevant_invariant": true,
+        "protocol_query_changed": true,
+        "top_k_changed": true,
+        "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+      },
+      {
+        "case_id": "protocol-only",
+        "irrelevant_invariant": true,
+        "protocol_query_changed": true,
+        "top_k_changed": true,
+        "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+      }
+    ]
+  },
+  "limitations": [
+    "Gold proposed by agent, requires A/D review; known corpus, not blind final",
+    "Direct query intents are not inferred event understanding; tracks cannot be pooled",
+    "All six reviewed guidance steps are general triage, not service-specific playbooks",
+    "Zeek is field reference, not approved UNSW mapping or operational instructions",
+    "Paired projections/EN-VI paraphrases are correlated, not independent samples",
+    "No retrieval/generation default, prompt, corpus or index pin changed; no provider call",
+    "No winner selected from these exploratory results; keep negative results and original denominators"
+  ]
+}
