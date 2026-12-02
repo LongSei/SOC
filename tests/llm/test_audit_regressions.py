@@ -266,3 +266,18 @@ def test_judge_uses_run_k(tmp_path):
     summary = judge_run(run,DEFAULT_CORPUS,tmp_path/"judge",generator=generator,max_requests=1)
     assert summary["status"] == "complete"
     assert generator.sources == [p.source_id for p in retriever.for_job(job(),k=1)]
+
+
+def test_evaluation_counts_actual_attempts_when_inner_budget_blocks(monkeypatch):
+    from llm.gemini import GenerationError
+    from llm.prompt import build_payload
+
+    opener = FakeOpener([])
+    monkeypatch.setattr("llm.gemini.request.build_opener",lambda *a:opener)
+    generator = BudgetGenerator(GeminiGenerator(Settings("fake-audit")),1)
+    tracker = BudgetTracker(BudgetPolicy(max_calls=0))
+    payload = build_payload(job(),Sources().for_job(job()))
+    with pytest.raises(GenerationError,match="ERR_LLM_BUDGET_EXCEEDED"):
+        generator.generate_with_context(payload,budget_tracker=tracker)
+    assert generator.calls == 0 and generator.get_last_call_metrics()["attempts"] == 0
+    assert not opener.calls

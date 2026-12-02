@@ -32,20 +32,28 @@ class BudgetGenerator(ContextWrapper):
         self.generator, self.maximum, self.calls = generator, maximum, 0
         self.model_version = generator.model_version
         self._local = threading.local()
+        self._lock = threading.Lock()
 
     def generate(self, payload):
         return self.generate_with_context(payload)
 
     def generate_with_context(self, payload, *, budget_tracker=None, remaining_seconds=None):
         self._reset_metrics("SKIPPED_EVALUATION_BUDGET")
-        if self.calls >= self.maximum:
-            raise GenerationError("ERR_EVALUATION_BUDGET")
-        self.calls += 1
+        with self._lock:
+            if self.calls >= self.maximum:
+                raise GenerationError("ERR_EVALUATION_BUDGET")
+            self.calls += 1
         try:
             return generate_with_context(self.generator, payload, budget_tracker=budget_tracker,
                                          remaining_seconds=remaining_seconds)
         finally:
             self._copy_metrics()
+            metrics = self.get_last_call_metrics()
+            # Không gọi transport (deadline/budget preflight) không tính như
+            # provider attempt; fake generator không metrics vẫn tính 1 call.
+            if metrics is not None:
+                with self._lock:
+                    self.calls += metrics["attempts"] - 1
 
 
 def retrieval_metrics(expected, actual):

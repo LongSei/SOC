@@ -86,7 +86,7 @@
     },
     {
       "path": "llm/evaluate.py",
-      "sha256": "e9f879eb9874be6763ed078be4ecb5de987bad37b9ca8aa87c8e2d4baa4c48b6"
+      "sha256": "a28e26667639099cdb02f34ebd4cd716bf36ca4405c118c6bb32a7d3c463ef4d"
     },
     {
       "path": "llm/evaluation/C_INTEGRATION_CHECKLIST.md",
@@ -414,7 +414,7 @@
     },
     {
       "path": "tests/llm/test_audit_regressions.py",
-      "sha256": "217aae1eab7e00537695ccafcd5f9814c15c3fbc5cd456532af9d2b9b33d7cb3"
+      "sha256": "90c01b7cbb65187a61b7d10cfe678c63fa828958b672f2c276ff34e2c5b40f16"
     },
     {
       "path": "tests/llm/test_audit_sources.py",

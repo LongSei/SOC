@@ -250,7 +250,7 @@ af3d1a66fe168dd77eac7a3a70529eb30e7eba967abc91d696a77a9b0026e0ff  llm/corpus/sou
 ce3ae7ddfadcccfc64dec8e61c0781e52e366f7b26b0da59f9a463840951df4c  llm/corpus/v0.2.0-D-DEC03-blockers.md
 c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce  llm/corpus_build.py
 ba54de5d7aa6e252d8bdca0738b2443e448d720eea7d1f5f5dc21c77ec935c17  llm/demo.py
-e9f879eb9874be6763ed078be4ecb5de987bad37b9ca8aa87c8e2d4baa4c48b6  llm/evaluate.py
+a28e26667639099cdb02f34ebd4cd716bf36ca4405c118c6bb32a7d3c463ef4d  llm/evaluate.py
 22049a2f465b78739b43560f150b61a56cf0abb9f6119efa360da5598f0b66f5  llm/evaluation/coverage-protocol.v1.json
 710ae05496f3bdaf8b51783609b7e413df4bc1a0b6fcd6051ec1885968388583  llm/evaluation/event-query-dev.v1.json
 ffb3be49bf2a6ebacf271ac7c90bd7d6dec3cabcec7ae8a9857edf4e4146c945  llm/evaluation/public-pdfs-spans.v1.json
@@ -265,7 +265,7 @@ b85fc979f767412c8767f094fa2cb4c57f88d189ef1e3805664a5e46e625fddb  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-afe1cbc416e2938f646c91ec7ec9ccf2d00b4857924e6c026669bb052581a979  llm/handoff/v1.0.0/artifact-manifest.json
+387e975431b47c9321b1acc3ef60e6977d1c36fec036de19e61d91a2d6cdc53d  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -691,6 +691,6 @@ febd67c0f0877fbc6791981edad5a49b18386498991af57c43c51c93f5166a51  handoffs/v1.0.
 35ddc59fd0ba36b66060ad5a27ccb974b47c7a343cd09d2ba76136828c2b5c1b  llm/factuality.py
 f3844bc14c9167cffac3d32c5819469c5c6a328ab81bdd026a9ae771f91ba5c5  tests/llm/test_output_hardening.py
 1860e45d3cf4068f07b63ca3f33b25674a8218942fdbbde1c71d646d45b98d25  llm/reports/v1.0.0-D-output-hardening-20261202/verification.json
-fccf2f58bd20a3171d1b0b80a8ca42e077a9f4ca9bf29e065ac927c69f99d979  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
+9e8b28eb6731105ad13869a7214bd3b37b13cc12016b56231d312d2aa1463f9d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 55ae4143812c85525ca36780ba420301ae04113faa8e3e22a4ef91da36d74970  llm/generation.py
-217aae1eab7e00537695ccafcd5f9814c15c3fbc5cd456532af9d2b9b33d7cb3  tests/llm/test_audit_regressions.py
+90c01b7cbb65187a61b7d10cfe678c63fa828958b672f2c276ff34e2c5b40f16  tests/llm/test_audit_regressions.py
