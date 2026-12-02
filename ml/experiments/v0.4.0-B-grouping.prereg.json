@@ -208,16 +208,32 @@
     "recall_target": null,
     "note": "DEC04 remains OPEN in docs/decisions.yaml. No FPR/recall pair is approved or locked. K=50 per 10,000-event batch is a working group assumption, not a lecturer-specified requirement. The proposal below requires A+B agreement.",
     "proposal": {
-      "status": "proposal_pending_A_B",
+      "status": "validation_thresholds_selected_proposal_pending_A_B_approval",
       "threshold_policy": {
         "t_R": {
-          "threshold": null,
+          "threshold": 0.617296224162088,
           "selection_rule": "On V_A, choose the highest threshold whose recall is at least 99.8% for each of the three baseline seeds.",
           "V_B_confirmation": "Confirm recall target of at least 99.5% on V_B and report Wilson confidence intervals.",
-          "final_test": "Target at least 99.5%; evaluate only once after policy freeze."
+          "final_test": "Target at least 99.5%; evaluate only once after policy freeze.",
+          "status": "selected_on_V_A_and_confirmed_on_V_B",
+          "observed_results": {
+            "V_A_min_recall_across_seeds": 0.99818072,
+            "V_A_FN_by_seed": {
+              "42": 4,
+              "43": 9,
+              "44": 4
+            },
+            "V_B_min_recall_across_seeds": 0.99840542,
+            "V_B_FN_by_seed": {
+              "42": 8,
+              "43": 6,
+              "44": 6
+            },
+            "selection_source": "v0.4.0-B-threshold-sweep-v1/selection.json"
+          }
         },
         "t_H": {
-          "threshold": null,
+          "threshold": 0.9496288076093665,
           "candidate_fpr_levels": [
             0.001,
             0.0025,
@@ -232,7 +248,31 @@
             "Analysis",
             "Fuzzers"
           ],
-          "feasibility_rule": "If no candidate satisfies the requirements, report no feasible threshold. Do not relax the requirements to force a pass."
+          "feasibility_rule": "If no candidate satisfies the requirements, report no feasible threshold. Do not relax the requirements to force a pass.",
+          "status": "selected_on_V_A_with_V_B_caveat_pending_A_review",
+          "observed_results": {
+            "selected_fpr_cap_on_V_A": 0.0025,
+            "V_A_min_recall": 0.91429149,
+            "V_A_max_observed_fpr": 0.00249549,
+            "V_B_min_recall": 0.9049232609128961,
+            "V_B_max_observed_fpr": 0.0027402862985685074,
+            "V_B_fpr_exceeds_selected_cap": true,
+            "V_B_rare_categories_have_true_positives_for_all_seeds": true,
+            "V_B_rare_category_caveat": {
+              "Fuzzers_recall_by_seed": {
+                "42": 0.618182,
+                "43": 0.611818,
+                "44": 0.611818
+              },
+              "Analysis_recall_by_seed": {
+                "42": 0.794643,
+                "43": 0.794643,
+                "44": 0.776786
+              }
+            },
+            "selection_source": "v0.4.0-B-threshold-sweep-v1/selection.json",
+            "review_note": "V_B maximum FPR is 0.274029%, above the 0.25% V_A selection cap. All five rare categories have at least one TP, but Fuzzers and Analysis recall are low. Do not describe t_H as fully confirmed or as an approved production threshold."
+          }
         }
       },
       "K_policy": {

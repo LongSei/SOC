@@ -143,3 +143,22 @@ The V_A/V_B follow-up was run after the split mapping had been frozen in preregi
 
 Detailed output: `ml/experiments/v0.4.0-B-grouping/k-sensitivity-v1/summary.md` (run-manifest SHA-256 `c17a3dcf32b00f496a7b315623bfa27fd5070ad1fc1d3d4debf7409ab5a154cc`).
 <!-- END K-SENSITIVITY-V1 -->
+
+
+## B-2 threshold proposal cross-reference
+
+The companion B-2 baseline 43-feature sweep selected `t_R=0.617296224162088`
+on V_A and confirmed the recall requirement on V_B. It selected
+`t_H=0.9496288076093665` on V_A at a 0.25% FPR cap. On V_B, maximum observed
+FPR was 0.274029%, above that cap; Fuzzers and Analysis recall were also low.
+These are validation-derived proposals only. DEC04 remains `pending_A_B`;
+no production policy is approved.
+
+## Validation metadata line-ending caveat
+
+The Windows raw-byte SHA-256 recorded for `validation_metadata.csv`
+(`e527ea1d...`) differs from the canonical hash (`8d1fe7f2...`).
+This is suspected to be a CRLF/LF line-ending difference. Treat the raw
+hashes as different unless LF-normalized comparison confirms equivalence.
+The repository line-ending policy in PR #80 should be applied before
+regenerating manifests or checksums.
