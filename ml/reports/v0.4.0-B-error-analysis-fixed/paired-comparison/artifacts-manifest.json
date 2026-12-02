@@ -53,12 +53,38 @@
       "size_bytes": 59171
     },
     "paired-error-analysis.json": {
-      "sha256": "87d9886d844eb31b541fb9b3f9ca4e5e4c1a8f583601acbdf97100be4ed03c59",
-      "size_bytes": 9125
+      "sha256": "ea8d960b234ada0084b0a50ce31b90bfff218207107af554016e54cd7e6f7ed4",
+      "size_bytes": 10552
     },
     "paired-error-analysis.md": {
-      "sha256": "00b8b19bfee3888a64f56883ee845a972cfbd1d7fe873ed08a6ff8a3e8338347",
-      "size_bytes": 15432
+      "sha256": "548ce89e60746d8ac864d5691eb199a3e66d52e409e08be2602b408ab02ae328",
+      "size_bytes": 16865
     }
+  },
+  "source_checksum_verification": {
+    "method": "CRLF-to-LF normalization only; no field/value transformation",
+    "dataset_version": "2.0.0",
+    "canonical_split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+    "files": {
+      "validation_ids": {
+        "source_raw_sha256": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+        "canonical_raw_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+        "source_lf_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+        "canonical_lf_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+        "lf_normalized_content_equal": true
+      },
+      "validation_ground_truth": {
+        "source_raw_sha256": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+        "canonical_raw_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+        "source_lf_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+        "canonical_lf_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+        "lf_normalized_content_equal": true
+      }
+    },
+    "validation_rows": 205941,
+    "record_ids_unique": true,
+    "record_id_order_matches_canonical": true,
+    "ground_truth_record_id_label_attack_cat_matches_canonical": true,
+    "conclusion": "The run used Windows CRLF serialization of canonical v2 validation artifacts. Raw-byte hashes differ only because of line endings; LF-normalized content, row order, IDs, labels and attack_cat values match exactly."
   }
 }
