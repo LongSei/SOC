@@ -30,11 +30,40 @@ Z95 = 1.959963984540054
 
 
 def sha256_file(path: Path) -> str:
+    """Hash exact file bytes; retain for CSVs, bundles, and score artifacts."""
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def sha256_file_lf_normalized(path: Path) -> str:
+    """Hash text after normalizing CRLF and CR line endings to LF."""
+    content = path.read_bytes()
+    content = content.replace(b"\r\n", b"\n")
+    content = content.replace(b"\r", b"\n")
+    return hashlib.sha256(content).hexdigest()
+
+
+def manifest_hash_matches_canonical(source_sha: Any, canonical_sha: str) -> bool:
+    """Compare recorded source digest without rewriting or guessing its provenance."""
+    return (
+        isinstance(source_sha, str)
+        and isinstance(canonical_sha, str)
+        and len(source_sha) == 64
+        and source_sha.lower() == canonical_sha.lower()
+    )
+
+
+def all_source_manifest_hashes_match_canonical(
+    source_hashes: list[Any], canonical_sha: str
+) -> bool:
+    """True only when every supplied source digest matches the canonical digest."""
+    return bool(source_hashes) and all(
+        manifest_hash_matches_canonical(value, canonical_sha)
+        for value in source_hashes
+    )
 
 
 def wilson(successes: int, trials: int) -> tuple[float | None, float | None]:
@@ -189,9 +218,12 @@ def main() -> int:
     cats_all = truth_df["attack_cat"].astype(str).to_numpy()
     if len(record_ids) != 205941:
         raise ValueError(f"Expected 205941 validation rows, got {len(record_ids)}")
-    canonical_manifest_path = data / "split_manifest.json"
-    canonical_manifest = load_json(canonical_manifest_path)
-    canonical_manifest_sha = sha256_file(canonical_manifest_path)
+    canonical_manifest_path = (
+        root / "data/reports/unsw-nb15-dataset-v2/split_manifest.json"
+    )
+    load_json(canonical_manifest_path)  # Validate the authoritative A v2 manifest.
+    canonical_manifest_raw_sha = sha256_file(canonical_manifest_path)
+    canonical_manifest_sha = sha256_file_lf_normalized(canonical_manifest_path)
 
     print("[2/5] Freezing V_A/V_B using the agreed SHA-256 parity mapping...", flush=True)
     parity = np.fromiter(
@@ -409,13 +441,39 @@ def main() -> int:
         "validation_inputs": {
             "validation_ids": {"path": ids_path.relative_to(root).as_posix(), "sha256": sha256_file(ids_path)},
             "validation_ground_truth": {"path": truth_path.relative_to(root).as_posix(), "sha256": sha256_file(truth_path)},
-            "canonical_split_manifest": {"path": canonical_manifest_path.relative_to(root).as_posix(), "sha256": canonical_manifest_sha},
+            "canonical_split_manifest": {
+                "path": canonical_manifest_path.relative_to(root).as_posix(),
+                "sha256": canonical_manifest_sha,
+                "sha256_raw": canonical_manifest_raw_sha,
+                "normalization": "CRLF/CR converted to LF before SHA-256",
+            },
         },
         "split_manifest_provenance_caveat": {
+            "canonical_split_manifest_path": canonical_manifest_path.relative_to(root).as_posix(),
             "canonical_split_manifest_sha256": canonical_manifest_sha,
-            "per_seed_source_split_manifest_sha256": {str(seed): provenance[str(seed)]["source_split_manifest_sha256"] for seed in SEEDS},
-            "matches_canonical": all(provenance[str(seed)]["source_split_manifest_sha256"] == canonical_manifest_sha for seed in SEEDS),
-            "note": "The seed-specific score bundles may reference the earlier 922495... split-manifest digest while the canonical data manifest is 78773...; record and retain this discrepancy for A review. IDs/ground-truth alignment and file provenance are checked independently; do not claim release approval from this sweep.",
+            "canonical_split_manifest_raw_sha256": canonical_manifest_raw_sha,
+            "canonical_hash_normalization": "CRLF/CR converted to LF",
+            "per_seed_source_split_manifest_sha256": {
+                str(seed): provenance[str(seed)]["source_split_manifest_sha256"]
+                for seed in SEEDS
+            },
+            "matches_canonical": all_source_manifest_hashes_match_canonical(
+                [
+                    provenance[str(seed)]["source_split_manifest_sha256"]
+                    for seed in SEEDS
+                ],
+                canonical_manifest_sha,
+            ),
+            "note": (
+                "The authoritative manifest is read from "
+                "data/reports/unsw-nb15-dataset-v2/split_manifest.json. "
+                "Its SHA-256 is computed after LF normalization. Per-seed "
+                "source_split_manifest_sha256 values are compared exactly as "
+                "recorded; they are never rewritten or inferred. "
+                "matches_canonical is true only if every seed digest equals "
+                "the canonical LF-normalized digest. A mismatch remains "
+                "explicit and does not establish equivalent provenance."
+            ),
         },
         "split": selection["split"],
         "baseline_seed_provenance": provenance,
