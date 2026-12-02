@@ -265,7 +265,7 @@ b85fc979f767412c8767f094fa2cb4c57f88d189ef1e3805664a5e46e625fddb  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-715e6d24092f5cb643812ab929e0877cc312db7ffae01ee2b88d89927631048b  llm/handoff/v1.0.0/artifact-manifest.json
+6e390f1ecbfd1f8e0ae8ad292193769f70f137709c193a3a4196252025308e0e  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -688,5 +688,5 @@ f4801807e9c8f0e1a2a2f45470e16efe3b248da59538587ab3b4823946a8ba0e  llm/reports/v1
 7150e4e616163d08b7e2475f9d8317fca5bff55d9849438b29157f03ee1e0a81  llm/reports/v1.0.0-D-retrieval-development-20261202/summary.json
 8b368ab696047e7a9b45ada3bc215813fd5d933189e30608aabc8392536607bf  llm/reports/v1.0.0-D-retrieval-development-20261202/verification.json
 41d7e9a0137988194ae53c961f57469b25483effe6954ec46c7db966a8b1a363  handoffs/v1.0.0/v1.0.0-D-output-hardening-20261202.md
-fa2552228e6a1c8e0583dac10c90569e0e25e6891a62d5e56ff669b2299d48ef  llm/factuality.py
-7c88a3bb4b1370dc9c59803d104b8403567c85de52a868a8782f3ddec45a033b  tests/llm/test_output_hardening.py
+4c4c8a0567e215869b31e4bd6e1404cc836aefa60101a50c922ddab12b15080e  llm/factuality.py
+f3844bc14c9167cffac3d32c5819469c5c6a328ab81bdd026a9ae771f91ba5c5  tests/llm/test_output_hardening.py

@@ -16,7 +16,7 @@ def _negated(prefix):
     # Phủ định phải gắn ngay với claim; không dùng một từ "không" ở đầu đoạn
     # để miễn kiểm tra phát biểu khẳng định ở câu/mệnh đề sau.
     return re.search(
-        r"\b(?:(?:khong|chua)(?:\s+(?:the|duoc|tung|he|phai|da))*|"
+        r"\b(?:(?:khong|chua)(?:\s+(?:the|duoc|tung|he|phai|da|cho phep|du can cu de|du bang chung de))*|"
         r"(?:not|never|cannot)(?:\s+(?:yet|been|be|fully|a))*|no)\s*$", prefix
     ) is not None
 
@@ -99,7 +99,7 @@ def validate_explicit_facts(job, brief, passages):
     proto = features.get("proto")
     patterns = (
         r"\b(?:giao thuc|protocol|proto)\s*(?:(?:la|is)\s*|[:=]\s*)?(tcp|udp|icmp|esp)\b",
-        r"\b(?:ket noi|luong|connection|flow)\s+(tcp|udp|icmp|esp)\b",
+        r"\b(?:ket noi|giao tiep|luong|connection|flow)\s+(tcp|udp|icmp|esp)\b",
         r"\b(tcp|udp|icmp|esp)\s+(?:connection|flow)\b",
     )
     for pattern in patterns:

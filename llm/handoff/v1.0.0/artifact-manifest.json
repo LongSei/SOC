@@ -142,7 +142,7 @@
     },
     {
       "path": "llm/factuality.py",
-      "sha256": "fa2552228e6a1c8e0583dac10c90569e0e25e6891a62d5e56ff669b2299d48ef"
+      "sha256": "4c4c8a0567e215869b31e4bd6e1404cc836aefa60101a50c922ddab12b15080e"
     },
     {
       "path": "llm/gemini.py",
@@ -474,7 +474,7 @@
     },
     {
       "path": "tests/llm/test_output_hardening.py",
-      "sha256": "7c88a3bb4b1370dc9c59803d104b8403567c85de52a868a8782f3ddec45a033b"
+      "sha256": "f3844bc14c9167cffac3d32c5819469c5c6a328ab81bdd026a9ae771f91ba5c5"
     },
     {
       "path": "tests/llm/test_pilot.py",
