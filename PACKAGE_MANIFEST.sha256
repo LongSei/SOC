@@ -687,6 +687,7 @@ b60b214bb52062e5a37d61f726e25eff372b79e5497bc78a39ca93298152dad2  llm/retrieval_
 f4801807e9c8f0e1a2a2f45470e16efe3b248da59538587ab3b4823946a8ba0e  llm/reports/v1.0.0-D-retrieval-development-20261202/report.md
 7150e4e616163d08b7e2475f9d8317fca5bff55d9849438b29157f03ee1e0a81  llm/reports/v1.0.0-D-retrieval-development-20261202/summary.json
 8b368ab696047e7a9b45ada3bc215813fd5d933189e30608aabc8392536607bf  llm/reports/v1.0.0-D-retrieval-development-20261202/verification.json
-41d7e9a0137988194ae53c961f57469b25483effe6954ec46c7db966a8b1a363  handoffs/v1.0.0/v1.0.0-D-output-hardening-20261202.md
+febd67c0f0877fbc6791981edad5a49b18386498991af57c43c51c93f5166a51  handoffs/v1.0.0/v1.0.0-D-output-hardening-20261202.md
 4c4c8a0567e215869b31e4bd6e1404cc836aefa60101a50c922ddab12b15080e  llm/factuality.py
 f3844bc14c9167cffac3d32c5819469c5c6a328ab81bdd026a9ae771f91ba5c5  tests/llm/test_output_hardening.py
+1860e45d3cf4068f07b63ca3f33b25674a8218942fdbbde1c71d646d45b98d25  llm/reports/v1.0.0-D-output-hardening-20261202/verification.json
