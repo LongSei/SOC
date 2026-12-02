@@ -9,7 +9,7 @@
 
 ## Summary
 
-| Comparison | Seed | B FP/FN | C FP/FN | B wrong ? C right | B right ? C wrong | Delta total errors |
+| Comparison | Seed | B FP/FN | C FP/FN | B wrong → C right | B right → C wrong | Delta total errors |
 |---|---:|---:|---:|---:|---:|---:|
 | common_threshold_0.50 | 42 | 2787/3 | 2813/4 | 12 | 39 | +27 |
 | common_threshold_0.50 | 43 | 2780/9 | 2808/4 | 12 | 35 | +23 |
@@ -18,42 +18,42 @@
 | proposed_validation_thresholds | 43 | 2757/9 | 2750/8 | 40 | 32 | -8 |
 | proposed_validation_thresholds | 44 | 2751/6 | 2764/4 | 27 | 38 | +11 |
 
-## common_threshold_0.50 ? seed 42
+## common_threshold_0.50 → seed 42
 
 ### Baseline sai → Candidate đúng (12 cases)
 `unsw-v1-1-156570` (FP); `unsw-v1-2-532053` (FP); `unsw-v1-4-36412` (FP); `unsw-v1-2-387336` (FP); `unsw-v1-4-24211` (FP); `unsw-v1-3-628128` (FN); `unsw-v1-4-24216` (FP); `unsw-v1-3-95569` (FP); `unsw-v1-4-290251` (FP); `unsw-v1-3-602822` (FP); `unsw-v1-3-466222` (FP); `unsw-v1-3-85500` (FP)
 ### Baseline đúng → Candidate sai (39 cases)
 `unsw-v1-2-537673` (FP); `unsw-v1-2-435465` (FP); `unsw-v1-3-462523` (FP); `unsw-v1-3-353070` (FP); `unsw-v1-1-14033` (FP); `unsw-v1-3-391472` (FN); `unsw-v1-1-25996` (FP); `unsw-v1-4-149588` (FP); `unsw-v1-3-97643` (FP); `unsw-v1-2-531101` (FP); `unsw-v1-3-665470` (FP); `unsw-v1-1-13589` (FP); `unsw-v1-3-681577` (FP); `unsw-v1-3-454771` (FP); `unsw-v1-3-72944` (FP); `unsw-v1-3-589753` (FP); `unsw-v1-4-175961` (FP); `unsw-v1-4-171321` (FP); `unsw-v1-1-30619` (FP); `unsw-v1-4-153959` (FP); `unsw-v1-2-604716` (FP); `unsw-v1-3-69213` (FP); `unsw-v1-3-223824` (FP); `unsw-v1-2-638986` (FP); `unsw-v1-2-607090` (FP); `unsw-v1-1-30708` (FP); `unsw-v1-4-414673` (FP); `unsw-v1-2-427098` (FP); `unsw-v1-3-608096` (FN); `unsw-v1-3-204375` (FP); `unsw-v1-4-147368` (FP); `unsw-v1-3-73420` (FP); `unsw-v1-2-638977` (FP); `unsw-v1-3-632592` (FP); `unsw-v1-4-281337` (FP); `unsw-v1-3-148288` (FP); `unsw-v1-2-427099` (FP); `unsw-v1-3-79245` (FP); `unsw-v1-4-233900` (FP)
 
-## common_threshold_0.50 ? seed 43
+## common_threshold_0.50 → seed 43
 
 ### Baseline sai → Candidate đúng (12 cases)
 `unsw-v1-3-334544` (FN); `unsw-v1-4-236338` (FN); `unsw-v1-3-81719` (FN); `unsw-v1-1-180823` (FP); `unsw-v1-4-167729` (FP); `unsw-v1-3-95569` (FP); `unsw-v1-3-334510` (FN); `unsw-v1-4-253490` (FP); `unsw-v1-3-632592` (FP); `unsw-v1-2-528895` (FP); `unsw-v1-3-335218` (FN); `unsw-v1-4-233900` (FP)
 ### Baseline đúng → Candidate sai (35 cases)
 `unsw-v1-3-470199` (FP); `unsw-v1-2-435465` (FP); `unsw-v1-4-36412` (FP); `unsw-v1-3-97643` (FP); `unsw-v1-3-407953` (FP); `unsw-v1-3-212632` (FP); `unsw-v1-4-153038` (FP); `unsw-v1-3-454771` (FP); `unsw-v1-2-542170` (FP); `unsw-v1-4-153959` (FP); `unsw-v1-1-153969` (FP); `unsw-v1-3-69213` (FP); `unsw-v1-2-639022` (FP); `unsw-v1-2-547147` (FP); `unsw-v1-2-638986` (FP); `unsw-v1-3-426037` (FP); `unsw-v1-4-149885` (FP); `unsw-v1-3-407911` (FP); `unsw-v1-1-154928` (FP); `unsw-v1-4-290251` (FP); `unsw-v1-4-281260` (FP); `unsw-v1-4-413338` (FP); `unsw-v1-4-147793` (FP); `unsw-v1-4-33500` (FP); `unsw-v1-1-147584` (FP); `unsw-v1-2-638924` (FP); `unsw-v1-3-466222` (FP); `unsw-v1-2-439612` (FP); `unsw-v1-2-439181` (FP); `unsw-v1-4-242815` (FP); `unsw-v1-4-149690` (FP); `unsw-v1-2-427099` (FP); `unsw-v1-4-400118` (FP); `unsw-v1-3-695980` (FP); `unsw-v1-3-696015` (FP)
 
-## common_threshold_0.50 ? seed 44
+## common_threshold_0.50 → seed 44
 
 ### Baseline sai → Candidate đúng (12 cases)
 `unsw-v1-1-153943` (FP); `unsw-v1-1-156570` (FP); `unsw-v1-3-42149` (FP); `unsw-v1-3-200355` (FN); `unsw-v1-3-204576` (FP); `unsw-v1-3-348713` (FP); `unsw-v1-4-281725` (FP); `unsw-v1-3-263845` (FP); `unsw-v1-2-435854` (FP); `unsw-v1-2-639125` (FP); `unsw-v1-3-462742` (FP); `unsw-v1-3-204741` (FP)
 ### Baseline đúng → Candidate sai (36 cases)
 `unsw-v1-2-537673` (FP); `unsw-v1-3-177056` (FP); `unsw-v1-4-291627` (FP); `unsw-v1-3-353070` (FP); `unsw-v1-3-454930` (FP); `unsw-v1-2-532053` (FP); `unsw-v1-4-36412` (FP); `unsw-v1-3-97643` (FP); `unsw-v1-2-485543` (FP); `unsw-v1-3-72944` (FP); `unsw-v1-1-153041` (FP); `unsw-v1-1-150813` (FP); `unsw-v1-2-604716` (FP); `unsw-v1-3-151137` (FP); `unsw-v1-4-150309` (FP); `unsw-v1-2-547147` (FP); `unsw-v1-2-638986` (FP); `unsw-v1-1-30708` (FP); `unsw-v1-3-95569` (FP); `unsw-v1-3-142869` (FP); `unsw-v1-1-30800` (FP); `unsw-v1-1-13888` (FP); `unsw-v1-3-73420` (FP); `unsw-v1-3-157514` (FP); `unsw-v1-1-30795` (FP); `unsw-v1-1-35823` (FP); `unsw-v1-3-466222` (FP); `unsw-v1-2-638977` (FP); `unsw-v1-2-439612` (FP); `unsw-v1-4-287767` (FP); `unsw-v1-4-148294` (FP); `unsw-v1-1-161886` (FP); `unsw-v1-3-256836` (FP); `unsw-v1-1-36747` (FP); `unsw-v1-3-98689` (FP); `unsw-v1-2-464552` (FP)
 
-## proposed_validation_thresholds ? seed 42
+## proposed_validation_thresholds → seed 42
 
 ### Baseline sai → Candidate đúng (35 cases)
 `unsw-v1-1-156570` (FP); `unsw-v1-2-439497` (FP); `unsw-v1-4-36412` (FP); `unsw-v1-3-212632` (FP); `unsw-v1-4-281176` (FP); `unsw-v1-2-529495` (FP); `unsw-v1-2-427241` (FP); `unsw-v1-3-212862` (FP); `unsw-v1-3-212530` (FP); `unsw-v1-3-464677` (FP); `unsw-v1-4-24211` (FP); `unsw-v1-4-422549` (FP); `unsw-v1-1-153969` (FP); `unsw-v1-3-628128` (FN); `unsw-v1-4-24216` (FP); `unsw-v1-4-281725` (FP); `unsw-v1-4-152536` (FP); `unsw-v1-2-531879` (FP); `unsw-v1-1-160155` (FP); `unsw-v1-2-427191` (FP); `unsw-v1-1-154928` (FP); `unsw-v1-3-602822` (FP); `unsw-v1-3-263845` (FP); `unsw-v1-4-281260` (FP); `unsw-v1-3-462945` (FP); `unsw-v1-4-397656` (FP); `unsw-v1-3-466222` (FP); `unsw-v1-2-439612` (FP); `unsw-v1-3-85500` (FP); `unsw-v1-2-439181` (FP); `unsw-v1-2-528895` (FP); `unsw-v1-4-149690` (FP); `unsw-v1-1-161886` (FP); `unsw-v1-2-537520` (FP); `unsw-v1-4-424115` (FN)
 ### Baseline đúng → Candidate sai (38 cases)
 `unsw-v1-2-537673` (FP); `unsw-v1-3-693555` (FP); `unsw-v1-2-435465` (FP); `unsw-v1-3-462523` (FP); `unsw-v1-1-14033` (FP); `unsw-v1-3-391472` (FN); `unsw-v1-3-217569` (FP); `unsw-v1-3-665470` (FP); `unsw-v1-3-475770` (FP); `unsw-v1-1-13589` (FP); `unsw-v1-3-681577` (FP); `unsw-v1-3-72944` (FP); `unsw-v1-1-149026` (FP); `unsw-v1-1-30649` (FP); `unsw-v1-1-30619` (FP); `unsw-v1-4-153959` (FP); `unsw-v1-3-69213` (FP); `unsw-v1-2-607090` (FP); `unsw-v1-1-30708` (FP); `unsw-v1-4-414673` (FP); `unsw-v1-2-427098` (FP); `unsw-v1-4-281332` (FP); `unsw-v1-2-678550` (FP); `unsw-v1-1-30800` (FP); `unsw-v1-3-204375` (FP); `unsw-v1-4-147368` (FP); `unsw-v1-3-73420` (FP); `unsw-v1-4-147793` (FP); `unsw-v1-1-30795` (FP); `unsw-v1-3-204818` (FP); `unsw-v1-3-204342` (FP); `unsw-v1-4-253120` (FP); `unsw-v1-3-271183` (FN); `unsw-v1-3-403341` (FP); `unsw-v1-4-287767` (FP); `unsw-v1-3-148288` (FP); `unsw-v1-2-462359` (FP); `unsw-v1-3-204819` (FP)
 
-## proposed_validation_thresholds ? seed 43
+## proposed_validation_thresholds → seed 43
 
 ### Baseline sai → Candidate đúng (40 cases)
 `unsw-v1-3-93950` (FP); `unsw-v1-3-454930` (FP); `unsw-v1-2-532053` (FP); `unsw-v1-2-485543` (FP); `unsw-v1-4-236338` (FN); `unsw-v1-3-81719` (FN); `unsw-v1-3-454927` (FP); `unsw-v1-3-616143` (FP); `unsw-v1-2-427241` (FP); `unsw-v1-1-13589` (FP); `unsw-v1-1-180823` (FP); `unsw-v1-3-589753` (FP); `unsw-v1-1-149026` (FP); `unsw-v1-1-18136` (FP); `unsw-v1-4-24211` (FP); `unsw-v1-2-604716` (FP); `unsw-v1-3-151137` (FP); `unsw-v1-4-24216` (FP); `unsw-v1-2-639117` (FP); `unsw-v1-3-469887` (FP); `unsw-v1-1-30708` (FP); `unsw-v1-4-281725` (FP); `unsw-v1-2-427191` (FP); `unsw-v1-1-164150` (FP); `unsw-v1-3-610274` (FP); `unsw-v1-1-13888` (FP); `unsw-v1-1-67482` (FP); `unsw-v1-2-639096` (FP); `unsw-v1-3-632592` (FP); `unsw-v1-4-147325` (FP); `unsw-v1-2-639125` (FP); `unsw-v1-3-204342` (FP); `unsw-v1-2-528895` (FP); `unsw-v1-4-168679` (FP); `unsw-v1-3-148288` (FP); `unsw-v1-3-416831` (FP); `unsw-v1-3-335218` (FN); `unsw-v1-3-454914` (FP); `unsw-v1-4-233900` (FP); `unsw-v1-4-291663` (FP)
 ### Baseline đúng → Candidate sai (32 cases)
 `unsw-v1-3-356408` (FP); `unsw-v1-1-110958` (FP); `unsw-v1-2-435465` (FP); `unsw-v1-2-639141` (FP); `unsw-v1-4-169254` (FP); `unsw-v1-1-25996` (FP); `unsw-v1-4-298674` (FP); `unsw-v1-3-217569` (FP); `unsw-v1-4-36412` (FP); `unsw-v1-3-212632` (FP); `unsw-v1-4-36153` (FP); `unsw-v1-2-527164` (FP); `unsw-v1-1-153969` (FP); `unsw-v1-3-157801` (FP); `unsw-v1-2-650386` (FP); `unsw-v1-3-426037` (FP); `unsw-v1-1-154928` (FP); `unsw-v1-4-155445` (FN); `unsw-v1-3-589969` (FP); `unsw-v1-3-697549` (FP); `unsw-v1-4-413338` (FP); `unsw-v1-1-79144` (FP); `unsw-v1-3-697261` (FP); `unsw-v1-4-33500` (FP); `unsw-v1-2-638924` (FP); `unsw-v1-2-439612` (FP); `unsw-v1-4-242815` (FP); `unsw-v1-4-149690` (FP); `unsw-v1-3-101295` (FN); `unsw-v1-4-400118` (FP); `unsw-v1-3-695980` (FP); `unsw-v1-3-696015` (FP)
 
-## proposed_validation_thresholds ? seed 44
+## proposed_validation_thresholds → seed 44
 
 ### Baseline sai → Candidate đúng (27 cases)
 `unsw-v1-1-153943` (FP); `unsw-v1-3-353272` (FP); `unsw-v1-4-169254` (FP); `unsw-v1-4-149588` (FP); `unsw-v1-3-454927` (FP); `unsw-v1-4-153038` (FP); `unsw-v1-3-475770` (FP); `unsw-v1-2-436698` (FP); `unsw-v1-3-200355` (FN); `unsw-v1-4-93304` (FP); `unsw-v1-1-153969` (FP); `unsw-v1-2-639117` (FP); `unsw-v1-2-427191` (FP); `unsw-v1-1-154928` (FP); `unsw-v1-3-263845` (FP); `unsw-v1-2-435854` (FP); `unsw-v1-2-439181` (FP); `unsw-v1-4-147325` (FP); `unsw-v1-2-639125` (FP); `unsw-v1-2-690071` (FN); `unsw-v1-4-173609` (FP); `unsw-v1-2-427099` (FP); `unsw-v1-3-462742` (FP); `unsw-v1-3-341399` (FP); `unsw-v1-3-696133` (FP); `unsw-v1-3-79245` (FP); `unsw-v1-2-642802` (FN)
@@ -132,3 +132,12 @@ Hai file nguồn được ghi trên Windows bằng CRLF nên SHA-256 thô khác 
 
 `case-transitions.csv` được commit cùng báo cáo này, gồm **356 trường hợp** chuyển tiếp dự đoán, kèm run ID, seed, record ID, nhãn, score, threshold và loại lỗi của Baseline/Candidate.
 <!-- SOURCE_CHECKSUM_VERIFICATION:END -->
+
+
+## Windows line-ending caveat
+
+The `case-transitions.csv` checksum in the artifacts manifest was computed
+from CRLF bytes and differs from the Git-checkout file hash. Do not manually
+overwrite the manifest checksum. Recompute it after PR #80 introduces the
+repository `.gitattributes` line-ending policy, applying that policy
+consistently.
