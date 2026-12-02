@@ -18,6 +18,7 @@ def generate_with_context(generator, payload, *, budget_tracker=None, remaining_
         return method(payload, budget_tracker=budget_tracker, remaining_seconds=remaining_seconds)
     return generator.generate(payload)
 
+
 class ContextWrapper:
     """Forward context/metrics mà không nhận dạng exact class của provider."""
     @property
@@ -42,4 +43,3 @@ class ContextWrapper:
 
     def _copy_metrics(self):
         self._local.metrics = last_call_metrics(self.generator)
-

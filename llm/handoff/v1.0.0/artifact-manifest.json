@@ -150,7 +150,7 @@
     },
     {
       "path": "llm/generation.py",
-      "sha256": "92bcee873aa1cb11bdb2a77bd76c6a1c399bf81d2b98b236fcbb7081fc6cac7b"
+      "sha256": "55ae4143812c85525ca36780ba420301ae04113faa8e3e22a4ef91da36d74970"
     },
     {
       "path": "llm/handoff/v1.0.0/ARTIFACT_TRANSFER.md",
