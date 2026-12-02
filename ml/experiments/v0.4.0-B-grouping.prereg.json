@@ -101,7 +101,7 @@
           "Fuzzers": 19
         }
       },
-      "misdisposed_attack_definition": "Attack rows whose strict signature group within its chronological batch has no member with score >=0.85; K=50 queue capacity is not applied to this pre-queue diagnostic.",
+      "misdisposed_attack_definition": "MisdisposedAttack counts Attack rows belonging to a group selected among the top K viewed groups in its batch when that group's chosen representative has ground-truth label Benign (0). Model false negatives (Attack rows with score below the model threshold) are reported separately and are not used as a proxy for MisdisposedAttack.",
       "threshold": "No new numeric degradation threshold is invented; A review required for interpretation/acceptance.",
       "approval": "pending A review"
     }
@@ -167,9 +167,9 @@
     "A reviews the pre-queue eligibility diagnostic and representative-order shortfall before any queue experiment runs"
   ],
   "validation_design": {
-    "partitioning": "No V_A/V_B split; full locked validation V_B is used for predeclared descriptive diagnostics only.",
-    "selection_policy": "No model, seed, threshold, grouping key, representative rule, queue order, K, FPR alpha, or recall target is selected or tuned from validation results. All are predeclared or inherited from the existing bundle/DEC04 decision.",
-    "interpretation": "Validation diagnostics are not used to tune parameters. The predeclared B-1 eligibility rule and reviewer decision determine whether a queue experiment may proceed.",
+    "partitioning": "Partition validation deterministically using sha256(record_id) mod 2 into V_A and V_B. Declare the parity-to-subset mapping in the generating script and record it in the output manifest.",
+    "selection_policy": "Select thresholds and K sensitivity outcomes on V_A only under the predeclared rules. Use V_B only for confirmation with Wilson confidence intervals; do not tune on V_B. Do not access final Test until the single evaluation after policy freeze.",
+    "interpretation": "V_A is the selection subset; V_B is confirmatory only. Existing B-1 eligibility values were calculated on the full validation set before this split and are historical descriptive diagnostics, not V_A or V_B selection/confirmation results.",
     "test_access": "No final Test labels or scores are read."
   },
   "batching": {
@@ -194,25 +194,124 @@
     }
   },
   "DEC04_locked": {
-    "status": "locked_per_existing_decision",
+    "status": "pending_A_B",
     "K": 50,
-    "K_scope": "per_batch",
-    "fpr_max_alpha": 0.01,
-    "recall_target": 0.999,
-    "note": "DEC04 is not reopened or retuned in this B-1 preregistration update."
+    "K_scope": "per_batch_of_10000_events",
+    "fpr_max_alpha": null,
+    "recall_target": null,
+    "note": "DEC04 remains OPEN in docs/decisions.yaml. No FPR/recall pair is approved or locked. K=50 per 10,000-event batch is a working group assumption, not a lecturer-specified requirement. The proposal below requires A+B agreement.",
+    "proposal": {
+      "status": "proposal_pending_A_B",
+      "threshold_policy": {
+        "t_R": {
+          "threshold": null,
+          "selection_rule": "On V_A, choose the highest threshold whose recall is at least 99.8% for each of the three baseline seeds.",
+          "V_B_confirmation": "Confirm recall target of at least 99.5% on V_B and report Wilson confidence intervals.",
+          "final_test": "Target at least 99.5%; evaluate only once after policy freeze."
+        },
+        "t_H": {
+          "threshold": null,
+          "candidate_fpr_levels": [
+            0.001,
+            0.0025,
+            0.005,
+            0.01
+          ],
+          "selection_rule": "Choose the lowest candidate FPR level for which High-tier recall is at least 90% and none of the rare attack categories is entirely excluded from High.",
+          "rare_attack_categories": [
+            "Worms",
+            "Shellcode",
+            "Backdoor",
+            "Analysis",
+            "Fuzzers"
+          ],
+          "feasibility_rule": "If no candidate satisfies the requirements, report no feasible threshold. Do not relax the requirements to force a pass."
+        }
+      },
+      "K_policy": {
+        "working_value": 50,
+        "scope": "per_batch_of_10000_events",
+        "basis": "Group assumption. A 10,000-event batch represents approximately 1.5 hours of UNSW traffic; K=50 is approximately 33 alerts/hour or 266 alerts per 8-hour shift.",
+        "sensitivity_values": [
+          25,
+          100,
+          200
+        ]
+      },
+      "validation_split": {
+        "method": "sha256(record_id) mod 2",
+        "selection_subset": "V_A",
+        "confirmation_subset": "V_B",
+        "confirmation_interval": "Wilson confidence interval",
+        "final_test_access": "one evaluation only after policy freeze"
+      },
+      "model_choice": {
+        "working_bundle": "baseline 43-feature bundle",
+        "candidate_status": "Not selected; existing comparison does not show a reliable improvement over baseline.",
+        "37_feature_bundle_rule": "If the serving bundle has 37 features, rerun the threshold sweep on that exact bundle before setting thresholds."
+      },
+      "threshold_sweep": {
+        "score_range": [
+          0.5,
+          0.9999
+        ],
+        "dense_upper_grid": [
+          0.9,
+          0.95,
+          0.98,
+          0.99,
+          0.995,
+          0.999,
+          0.9999
+        ],
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "subset": "V_A",
+        "metrics": [
+          "recall",
+          "FN",
+          "FP",
+          "FPR",
+          "FP_per_1000_benign",
+          "precision",
+          "alert_count",
+          "attack_slice_recall",
+          "attack_slice_support",
+          "Wilson_CI",
+          "tied_score_rows"
+        ]
+      },
+      "operational_caveats": [
+        "Validation-selected thresholds are starting values only. A real release requires shadow mode and retuning t_R/t_H against actual alert quota per shift.",
+        "Lab precision of approximately 78-85% may fall to approximately 7-10% at a real attack prevalence of 0.1%; High tier therefore requires substantially cleaner operating performance.",
+        "Version the policy and monitor alert rate and drift; retain a rollback path."
+      ]
+    }
   },
   "eligibility_diagnostic": {
     "report_path": "ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.json",
-    "report_sha256": "af85f6c88b2cbb9ee23f84f10a1cc04baf7aa3bf84d3b14ba98aea716cbb216f",
+    "report_sha256": "269afb0d6aeab88f4956dd0b39d02ef847a62cf1f82d1016ee22beab6c2d987e",
     "threshold": 0.85,
     "K": 50,
-    "K_scope": "per_batch",
+    "K_scope": "per_batch_of_10000_events",
     "primary_partition": "chronological",
     "chronological_min_frozen_score_ranked_gain_pp": 1.6607,
     "chronological_min_theoretical_max_gain_pp": 13.0964,
     "random_seed42_min_theoretical_max_gain_pp": 2.946,
-    "interpretation": "Chronological theoretical ceiling >=5pp, but frozen score-ranked representative order <5pp in all six runs. Random sensitivity ceiling <5pp. Practical B-1 effectiveness remains unproven; A review required.",
+    "interpretation": "Historical full-validation diagnostic only: frozen score-ranked gain was below 5pp in all six runs, while the chronological theoretical ceiling exceeded 5pp. These figures do not constitute V_A selection or V_B confirmation. Practical B-1 effectiveness remains unproven; no queue experiment is authorized.",
     "queue_experiment_executed": false,
-    "queue_experiment_authorized": false
+    "queue_experiment_authorized": false,
+    "K_sensitivity": {
+      "values": [
+        25,
+        100,
+        200
+      ],
+      "status": "pending_recalculation_on_V_A_then_confirmation_on_V_B"
+    },
+    "historical_full_validation_only": true
   }
 }

@@ -278,15 +278,15 @@
             "TP": 783,
             "FN": 10,
             "recall": 0.987389659520807,
-            "MisdisposedAttack": 10,
-            "MisdisposedAttack_rate": 0.012610340479192938,
+            "legacy_MisdisposedAttack": 10,
+            "legacy_MisdisposedAttack_rate": 0.012610340479192938,
             "Fuzzers": {
               "attack_support": 126,
               "TP": 116,
               "FN": 10,
               "recall": 0.9206349206349206,
-              "MisdisposedAttack": 10,
-              "MisdisposedAttack_rate": 0.07936507936507936
+              "legacy_MisdisposedAttack": 10,
+              "legacy_MisdisposedAttack_rate": 0.07936507936507936
             }
           },
           "unseen_in_train": {
@@ -294,15 +294,15 @@
             "TP": 9011,
             "FN": 160,
             "recall": 0.982553701886381,
-            "MisdisposedAttack": 160,
-            "MisdisposedAttack_rate": 0.017446298113619016,
+            "legacy_MisdisposedAttack": 160,
+            "legacy_MisdisposedAttack_rate": 0.017446298113619016,
             "Fuzzers": {
               "attack_support": 2007,
               "TP": 1883,
               "FN": 124,
               "recall": 0.9382162431489786,
-              "MisdisposedAttack": 124,
-              "MisdisposedAttack_rate": 0.06178375685102142
+              "legacy_MisdisposedAttack": 124,
+              "legacy_MisdisposedAttack_rate": 0.06178375685102142
             }
           }
         }
@@ -316,15 +316,15 @@
             "TP": 782,
             "FN": 11,
             "recall": 0.9861286254728878,
-            "MisdisposedAttack": 11,
-            "MisdisposedAttack_rate": 0.013871374527112233,
+            "legacy_MisdisposedAttack": 11,
+            "legacy_MisdisposedAttack_rate": 0.013871374527112233,
             "Fuzzers": {
               "attack_support": 126,
               "TP": 115,
               "FN": 11,
               "recall": 0.9126984126984127,
-              "MisdisposedAttack": 11,
-              "MisdisposedAttack_rate": 0.0873015873015873
+              "legacy_MisdisposedAttack": 11,
+              "legacy_MisdisposedAttack_rate": 0.0873015873015873
             }
           },
           "unseen_in_train": {
@@ -332,15 +332,15 @@
             "TP": 8991,
             "FN": 180,
             "recall": 0.9803729146221786,
-            "MisdisposedAttack": 180,
-            "MisdisposedAttack_rate": 0.019627085377821395,
+            "legacy_MisdisposedAttack": 180,
+            "legacy_MisdisposedAttack_rate": 0.019627085377821395,
             "Fuzzers": {
               "attack_support": 2007,
               "TP": 1865,
               "FN": 142,
               "recall": 0.9292476332835077,
-              "MisdisposedAttack": 142,
-              "MisdisposedAttack_rate": 0.07075236671649228
+              "legacy_MisdisposedAttack": 142,
+              "legacy_MisdisposedAttack_rate": 0.07075236671649228
             }
           }
         }
@@ -354,15 +354,15 @@
             "TP": 783,
             "FN": 10,
             "recall": 0.987389659520807,
-            "MisdisposedAttack": 10,
-            "MisdisposedAttack_rate": 0.012610340479192938,
+            "legacy_MisdisposedAttack": 10,
+            "legacy_MisdisposedAttack_rate": 0.012610340479192938,
             "Fuzzers": {
               "attack_support": 126,
               "TP": 116,
               "FN": 10,
               "recall": 0.9206349206349206,
-              "MisdisposedAttack": 10,
-              "MisdisposedAttack_rate": 0.07936507936507936
+              "legacy_MisdisposedAttack": 10,
+              "legacy_MisdisposedAttack_rate": 0.07936507936507936
             }
           },
           "unseen_in_train": {
@@ -370,15 +370,15 @@
             "TP": 8997,
             "FN": 174,
             "recall": 0.9810271508014393,
-            "MisdisposedAttack": 174,
-            "MisdisposedAttack_rate": 0.018972849198560682,
+            "legacy_MisdisposedAttack": 174,
+            "legacy_MisdisposedAttack_rate": 0.018972849198560682,
             "Fuzzers": {
               "attack_support": 2007,
               "TP": 1870,
               "FN": 137,
               "recall": 0.931738913801694,
-              "MisdisposedAttack": 137,
-              "MisdisposedAttack_rate": 0.06826108619830593
+              "legacy_MisdisposedAttack": 137,
+              "legacy_MisdisposedAttack_rate": 0.06826108619830593
             }
           }
         }
@@ -392,15 +392,15 @@
             "TP": 784,
             "FN": 9,
             "recall": 0.9886506935687264,
-            "MisdisposedAttack": 9,
-            "MisdisposedAttack_rate": 0.011349306431273645,
+            "legacy_MisdisposedAttack": 9,
+            "legacy_MisdisposedAttack_rate": 0.011349306431273645,
             "Fuzzers": {
               "attack_support": 126,
               "TP": 117,
               "FN": 9,
               "recall": 0.9285714285714286,
-              "MisdisposedAttack": 9,
-              "MisdisposedAttack_rate": 0.07142857142857142
+              "legacy_MisdisposedAttack": 9,
+              "legacy_MisdisposedAttack_rate": 0.07142857142857142
             }
           },
           "unseen_in_train": {
@@ -408,15 +408,15 @@
             "TP": 9007,
             "FN": 164,
             "recall": 0.9821175444335405,
-            "MisdisposedAttack": 164,
-            "MisdisposedAttack_rate": 0.017882455566459492,
+            "legacy_MisdisposedAttack": 164,
+            "legacy_MisdisposedAttack_rate": 0.017882455566459492,
             "Fuzzers": {
               "attack_support": 2007,
               "TP": 1873,
               "FN": 134,
               "recall": 0.9332336821126059,
-              "MisdisposedAttack": 134,
-              "MisdisposedAttack_rate": 0.06676631788739412
+              "legacy_MisdisposedAttack": 134,
+              "legacy_MisdisposedAttack_rate": 0.06676631788739412
             }
           }
         }
@@ -430,15 +430,15 @@
             "TP": 784,
             "FN": 9,
             "recall": 0.9886506935687264,
-            "MisdisposedAttack": 9,
-            "MisdisposedAttack_rate": 0.011349306431273645,
+            "legacy_MisdisposedAttack": 9,
+            "legacy_MisdisposedAttack_rate": 0.011349306431273645,
             "Fuzzers": {
               "attack_support": 126,
               "TP": 117,
               "FN": 9,
               "recall": 0.9285714285714286,
-              "MisdisposedAttack": 9,
-              "MisdisposedAttack_rate": 0.07142857142857142
+              "legacy_MisdisposedAttack": 9,
+              "legacy_MisdisposedAttack_rate": 0.07142857142857142
             }
           },
           "unseen_in_train": {
@@ -446,15 +446,15 @@
             "TP": 8991,
             "FN": 180,
             "recall": 0.9803729146221786,
-            "MisdisposedAttack": 180,
-            "MisdisposedAttack_rate": 0.019627085377821395,
+            "legacy_MisdisposedAttack": 180,
+            "legacy_MisdisposedAttack_rate": 0.019627085377821395,
             "Fuzzers": {
               "attack_support": 2007,
               "TP": 1862,
               "FN": 145,
               "recall": 0.9277528649725959,
-              "MisdisposedAttack": 145,
-              "MisdisposedAttack_rate": 0.07224713502740408
+              "legacy_MisdisposedAttack": 145,
+              "legacy_MisdisposedAttack_rate": 0.07224713502740408
             }
           }
         }
@@ -468,15 +468,15 @@
             "TP": 784,
             "FN": 9,
             "recall": 0.9886506935687264,
-            "MisdisposedAttack": 9,
-            "MisdisposedAttack_rate": 0.011349306431273645,
+            "legacy_MisdisposedAttack": 9,
+            "legacy_MisdisposedAttack_rate": 0.011349306431273645,
             "Fuzzers": {
               "attack_support": 126,
               "TP": 117,
               "FN": 9,
               "recall": 0.9285714285714286,
-              "MisdisposedAttack": 9,
-              "MisdisposedAttack_rate": 0.07142857142857142
+              "legacy_MisdisposedAttack": 9,
+              "legacy_MisdisposedAttack_rate": 0.07142857142857142
             }
           },
           "unseen_in_train": {
@@ -484,21 +484,22 @@
             "TP": 9002,
             "FN": 169,
             "recall": 0.9815723476174899,
-            "MisdisposedAttack": 169,
-            "MisdisposedAttack_rate": 0.018427652382510085,
+            "legacy_MisdisposedAttack": 169,
+            "legacy_MisdisposedAttack_rate": 0.018427652382510085,
             "Fuzzers": {
               "attack_support": 2007,
               "TP": 1873,
               "FN": 134,
               "recall": 0.9332336821126059,
-              "MisdisposedAttack": 134,
-              "MisdisposedAttack_rate": 0.06676631788739412
+              "legacy_MisdisposedAttack": 134,
+              "legacy_MisdisposedAttack_rate": 0.06676631788739412
             }
           }
         }
       }
     },
-    "misdisposed_attack_definition": "Attack rows whose strict signature group within its chronological batch has no member with score >=0.85; K=50 capacity is not applied to this threshold-only diagnostic.",
+    "legacy_misdisposed_attack_definition": "Attack rows whose strict signature group within its chronological batch has no member with score >=0.85; K=50 capacity is not applied to this threshold-only diagnostic.",
+    "misdisposed_attack_definition": "MisdisposedAttack counts Attack rows belonging to a group selected among the top K viewed groups in its batch when that group's chosen representative has ground-truth label Benign (0). Model false negatives (Attack rows with score below the model threshold) are reported separately and are not used as a proxy for MisdisposedAttack.",
     "note": "MisdisposedAttack is pre-queue, grouped-threshold diagnostic; do not present it as final queue outcome. Gate 2 acceptance remains subject to A review."
   },
   "canonical_inputs": {
@@ -526,5 +527,12 @@
     "canonical_split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
     "split_manifest_hash_matches_canonical": false,
     "provenance_caveat": "The score-analysis report records a split_manifest SHA different from the canonical manifest. Canonical validation record IDs and ground-truth rows have been verified in the exact same order, and all six score exports align to those IDs; nevertheless A should review this manifest-level provenance discrepancy before any prereg freeze or queue run."
+  },
+  "legacy_metric_notice": "Previously reported MisdisposedAttack values used the old threshold-only definition and duplicate the model FN counts. They are retained only as legacy audit values and must not be interpreted as grouping MisdisposedAttack.",
+  "misdisposed_attack_recalculation": {
+    "status": "pending",
+    "definition": "MisdisposedAttack counts Attack rows belonging to a group selected among the top K viewed groups in its batch when that group's chosen representative has ground-truth label Benign (0). Model false negatives (Attack rows with score below the model threshold) are reported separately and are not used as a proxy for MisdisposedAttack.",
+    "model_fn": "Report separately as Attack rows whose score is below the model threshold; do not use model FN as a proxy for MisdisposedAttack.",
+    "required_scope": "For each batch and K, inspect only the top-K viewed groups; count Attack rows in a viewed group whose selected representative has ground-truth label Benign."
   }
 }

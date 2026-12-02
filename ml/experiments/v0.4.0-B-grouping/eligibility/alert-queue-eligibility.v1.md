@@ -2,7 +2,9 @@
 
 **Status:** diagnostic only; no queue experiment was executed. No test labels or scores were read.
 
-## Locked evaluation protocol
+**Review correction:** DEC04 is pending A+B agreement. The existing full-validation figures are historical diagnostics only. MisdisposedAttack values below are legacy values that duplicate model FN; the corrected viewed-group metric has not yet been recomputed.
+
+## Diagnostic settings used for this historical report
 
 - Threshold: `score >= 0.85`; K: `50` per batch; batch size: `10000`.
 - Primary batches: sort by `stime` ascending; `record_id` ascending breaks timestamp ties.
@@ -56,11 +58,11 @@ The train-majority label statistic is computed from all train rows sharing a str
 - Mixed-label strict groups: **18**; minority-label rows: **18**.
 - Attack rows in mixed-label strict groups: **19**; attack categories: `{"Fuzzers": 19}`.
 
-### Recall, FN and MisdisposedAttack at threshold 0.85
+### Legacy threshold-only diagnostic at threshold 0.85 (superseded)
 
-MisdisposedAttack here is pre-queue: Attack rows whose strict group within its chronological batch has no member with score >=0.85. K=50 is not applied to this diagnostic.
+The MisdisposedAttack columns in this table are legacy values from the old threshold-only definition; they duplicate model FN and are not a valid grouping metric. The corrected definition counts Attack rows inside a top-K viewed group when the selected representative has ground-truth label Benign. That corrected metric is pending recomputation.
 
-| Model/seed | Cohort | Attack support | TP | FN | Recall | MisdisposedAttack | Misdisposed rate | Fuzzers support | Fuzzers FN | Fuzzers Recall | Fuzzers Misdisposed |
+| Model/seed | Cohort | Attack support | TP | FN | Recall | Legacy MisdisposedAttack (deprecated) | Legacy rate (deprecated) | Fuzzers support | Fuzzers FN | Fuzzers Recall | Legacy Fuzzers Misdisposed (deprecated) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | baseline-seed-42 | seen_in_train | 793 | 783 | 10 | 98.7390% | 10 | 1.2610% | 126 | 10 | 92.0635% | 10 |
 | baseline-seed-42 | unseen_in_train | 9171 | 9011 | 160 | 98.2554% | 160 | 1.7446% | 2007 | 124 | 93.8216% | 124 |
@@ -81,7 +83,7 @@ MisdisposedAttack here is pre-queue: Attack rows whose strict group within its c
 2. The frozen score-ranked representative order achieves **less than 5 pp in all six runs**. Therefore practical performance is not yet demonstrated; do not describe B-1 as passing the 5 pp target.
 3. Random seed-42 batching has a theoretical ceiling below 5 pp and is retained as sensitivity analysis only.
 4. Do not run the queue until A reviews the discrepancy between the chronological theoretical ceiling and the frozen score-ranked result, and reviews the replacement Gate 3 leakage diagnostics.
-5. DEC04 remains locked as previously decided: K=50 per batch, FPR alpha=1.0%, recall target=99.9%. This update does not reopen or retune DEC04.
+5. DEC04 remains OPEN in docs/decisions.yaml. K=50 per 10,000-event batch is a working assumption only; FPR and recall targets are pending A+B agreement. The proposal and selection rules are recorded in the preregistration.
 
 ## Provenance
 
