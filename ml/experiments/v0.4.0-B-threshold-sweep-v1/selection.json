@@ -1,0 +1,377 @@
+{
+  "selection_status": "analysis_only_no_release_policy_selected",
+  "model": "baseline only",
+  "feature_count": 43,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "split": {
+    "formula": "int(sha256(record_id.encode('utf-8')).hexdigest(), 16) % 2",
+    "even": "V_A",
+    "odd": "V_B",
+    "counts": {
+      "V_A": {
+        "rows": 103124,
+        "attacks": 4947,
+        "benign": 98177
+      },
+      "V_B": {
+        "rows": 102817,
+        "attacks": 5017,
+        "benign": 97800
+      }
+    },
+    "selection_subset": "V_A",
+    "confirmation_subset": "V_B"
+  },
+  "t_R": {
+    "target_V_A_recall_each_seed": 0.998,
+    "V_B_confirmation_target_each_seed": 0.995,
+    "per_seed_max_thresholds_on_V_A": {
+      "42": 0.6837831378644441,
+      "43": 0.617296224162088,
+      "44": 0.650783678198752
+    },
+    "selected_common_threshold": 0.617296224162088,
+    "V_A_per_seed_metrics": [
+      {
+        "split": "V_A",
+        "seed": 42,
+        "threshold": 0.617296224162088,
+        "samples": 103124,
+        "attack_support": 4947,
+        "benign_support": 98177,
+        "TP": 4943,
+        "FN": 4,
+        "FP": 1359,
+        "TN": 96818,
+        "recall": 0.9991914291489792,
+        "recall_wilson_95_lower": 0.9979226736146689,
+        "recall_wilson_95_upper": 0.9996855190695066,
+        "FPR": 0.013842345966978009,
+        "FP_per_1000_benign": 13.842345966978009,
+        "precision": 0.7843541732783244,
+        "alert_count": 6302,
+        "tied_score_rows": 0,
+        "tied_attack_rows": 0,
+        "tied_benign_rows": 0,
+        "threshold_source": "selected_t_R_common_from_V_A"
+      },
+      {
+        "split": "V_A",
+        "seed": 43,
+        "threshold": 0.617296224162088,
+        "samples": 103124,
+        "attack_support": 4947,
+        "benign_support": 98177,
+        "TP": 4938,
+        "FN": 9,
+        "FP": 1353,
+        "TN": 96824,
+        "recall": 0.9981807155852032,
+        "recall_wilson_95_lower": 0.9965457794399648,
+        "recall_wilson_95_upper": 0.9990425545831778,
+        "FPR": 0.013781231856748526,
+        "FP_per_1000_benign": 13.781231856748526,
+        "precision": 0.7849308536003815,
+        "alert_count": 6291,
+        "tied_score_rows": 1,
+        "tied_attack_rows": 1,
+        "tied_benign_rows": 0,
+        "threshold_source": "selected_t_R_common_from_V_A"
+      },
+      {
+        "split": "V_A",
+        "seed": 44,
+        "threshold": 0.617296224162088,
+        "samples": 103124,
+        "attack_support": 4947,
+        "benign_support": 98177,
+        "TP": 4943,
+        "FN": 4,
+        "FP": 1347,
+        "TN": 96830,
+        "recall": 0.9991914291489792,
+        "recall_wilson_95_lower": 0.9979226736146689,
+        "recall_wilson_95_upper": 0.9996855190695066,
+        "FPR": 0.013720117746519041,
+        "FP_per_1000_benign": 13.720117746519042,
+        "precision": 0.7858505564387918,
+        "alert_count": 6290,
+        "tied_score_rows": 0,
+        "tied_attack_rows": 0,
+        "tied_benign_rows": 0,
+        "threshold_source": "selected_t_R_common_from_V_A"
+      }
+    ],
+    "V_B_per_seed_confirmation": [
+      {
+        "split": "V_B",
+        "seed": 42,
+        "threshold": 0.617296224162088,
+        "samples": 102817,
+        "attack_support": 5017,
+        "benign_support": 97800,
+        "TP": 5009,
+        "FN": 8,
+        "FP": 1350,
+        "TN": 96450,
+        "recall": 0.9984054215666733,
+        "recall_wilson_95_lower": 0.9968564070119645,
+        "recall_wilson_95_upper": 0.9991917735602707,
+        "FPR": 0.013803680981595092,
+        "FP_per_1000_benign": 13.803680981595091,
+        "precision": 0.7877024689416575,
+        "alert_count": 6359,
+        "tied_score_rows": 0,
+        "tied_attack_rows": 0,
+        "tied_benign_rows": 0,
+        "threshold_source": "selected_t_R_common_from_V_A"
+      },
+      {
+        "split": "V_B",
+        "seed": 43,
+        "threshold": 0.617296224162088,
+        "samples": 102817,
+        "attack_support": 5017,
+        "benign_support": 97800,
+        "TP": 5011,
+        "FN": 6,
+        "FP": 1347,
+        "TN": 96453,
+        "recall": 0.998804066175005,
+        "recall_wilson_95_lower": 0.9973930786234905,
+        "recall_wilson_95_upper": 0.9994517811573608,
+        "FPR": 0.013773006134969325,
+        "FP_per_1000_benign": 13.773006134969325,
+        "precision": 0.7881409248191256,
+        "alert_count": 6358,
+        "tied_score_rows": 0,
+        "tied_attack_rows": 0,
+        "tied_benign_rows": 0,
+        "threshold_source": "selected_t_R_common_from_V_A"
+      },
+      {
+        "split": "V_B",
+        "seed": 44,
+        "threshold": 0.617296224162088,
+        "samples": 102817,
+        "attack_support": 5017,
+        "benign_support": 97800,
+        "TP": 5011,
+        "FN": 6,
+        "FP": 1342,
+        "TN": 96458,
+        "recall": 0.998804066175005,
+        "recall_wilson_95_lower": 0.9973930786234905,
+        "recall_wilson_95_upper": 0.9994517811573608,
+        "FPR": 0.013721881390593047,
+        "FP_per_1000_benign": 13.721881390593047,
+        "precision": 0.7887612151739336,
+        "alert_count": 6353,
+        "tied_score_rows": 0,
+        "tied_attack_rows": 0,
+        "tied_benign_rows": 0,
+        "threshold_source": "selected_t_R_common_from_V_A"
+      }
+    ],
+    "V_A_pass": true,
+    "V_B_confirmation_pass": true,
+    "status": "selected_on_V_A_confirmed_on_V_B"
+  },
+  "t_H": {
+    "candidate_fpr_levels": [
+      0.001,
+      0.0025,
+      0.005,
+      0.01
+    ],
+    "recall_target_each_seed_on_V_A": 0.9,
+    "rare_categories": [
+      "Fuzzers",
+      "Worms",
+      "Shellcode",
+      "Backdoor",
+      "Analysis"
+    ],
+    "candidate_results": [
+      {
+        "fpr_alpha": 0.001,
+        "common_threshold": 0.9720797482208741,
+        "in_threshold_range": true,
+        "per_seed_thresholds": {
+          "42": {
+            "threshold": 0.9706009422141261,
+            "benign_boundary_score_excluded": 0.970600942214126,
+            "max_fp_allowed": 98,
+            "boundary_tie_rows": 1
+          },
+          "43": {
+            "threshold": 0.9720797482208741,
+            "benign_boundary_score_excluded": 0.972079748220874,
+            "max_fp_allowed": 98,
+            "boundary_tie_rows": 1
+          },
+          "44": {
+            "threshold": 0.9702211615008621,
+            "benign_boundary_score_excluded": 0.970221161500862,
+            "max_fp_allowed": 98,
+            "boundary_tie_rows": 1
+          }
+        },
+        "V_A_recall_min": 0.8682029512836063,
+        "V_A_FPR_max": 0.0009981971337482303,
+        "V_A_FP_max": 98,
+        "V_A_rare_categories_all_have_TP": true,
+        "V_A_all_seed_recall_at_least_90pct": false,
+        "V_A_all_seed_FPR_within_alpha": true,
+        "feasible_on_V_A": false,
+        "V_B_recall_min_confirmation": 0.8604743870839147,
+        "V_B_FPR_max_confirmation": 0.0010736196319018406
+      },
+      {
+        "fpr_alpha": 0.0025,
+        "common_threshold": 0.9496288076093665,
+        "in_threshold_range": true,
+        "per_seed_thresholds": {
+          "42": {
+            "threshold": 0.9490789954155465,
+            "benign_boundary_score_excluded": 0.9490789954155464,
+            "max_fp_allowed": 245,
+            "boundary_tie_rows": 1
+          },
+          "43": {
+            "threshold": 0.9496288076093665,
+            "benign_boundary_score_excluded": 0.9496288076093664,
+            "max_fp_allowed": 245,
+            "boundary_tie_rows": 1
+          },
+          "44": {
+            "threshold": 0.9473458158743389,
+            "benign_boundary_score_excluded": 0.9473458158743387,
+            "max_fp_allowed": 245,
+            "boundary_tie_rows": 1
+          }
+        },
+        "V_A_recall_min": 0.914291489791793,
+        "V_A_FPR_max": 0.0024954928343705754,
+        "V_A_FP_max": 245,
+        "V_A_rare_categories_all_have_TP": true,
+        "V_A_all_seed_recall_at_least_90pct": true,
+        "V_A_all_seed_FPR_within_alpha": true,
+        "feasible_on_V_A": true,
+        "V_B_recall_min_confirmation": 0.9049232609128961,
+        "V_B_FPR_max_confirmation": 0.0027402862985685074
+      },
+      {
+        "fpr_alpha": 0.005,
+        "common_threshold": 0.9146842904331529,
+        "in_threshold_range": true,
+        "per_seed_thresholds": {
+          "42": {
+            "threshold": 0.9101312956521314,
+            "benign_boundary_score_excluded": 0.9101312956521312,
+            "max_fp_allowed": 490,
+            "boundary_tie_rows": 1
+          },
+          "43": {
+            "threshold": 0.9146842904331529,
+            "benign_boundary_score_excluded": 0.9146842904331528,
+            "max_fp_allowed": 490,
+            "boundary_tie_rows": 1
+          },
+          "44": {
+            "threshold": 0.9138043849103457,
+            "benign_boundary_score_excluded": 0.9138043849103455,
+            "max_fp_allowed": 490,
+            "boundary_tie_rows": 1
+          }
+        },
+        "V_A_recall_min": 0.9571457448958965,
+        "V_A_FPR_max": 0.004990985668741151,
+        "V_A_FP_max": 490,
+        "V_A_rare_categories_all_have_TP": true,
+        "V_A_all_seed_recall_at_least_90pct": true,
+        "V_A_all_seed_FPR_within_alpha": true,
+        "feasible_on_V_A": true,
+        "V_B_recall_min_confirmation": 0.9505680685668726,
+        "V_B_FPR_max_confirmation": 0.00532719836400818
+      },
+      {
+        "fpr_alpha": 0.01,
+        "common_threshold": 0.8198300912955329,
+        "in_threshold_range": true,
+        "per_seed_thresholds": {
+          "42": {
+            "threshold": 0.8198300912955329,
+            "benign_boundary_score_excluded": 0.8198300912955327,
+            "max_fp_allowed": 981,
+            "boundary_tie_rows": 1
+          },
+          "43": {
+            "threshold": 0.8158077998370689,
+            "benign_boundary_score_excluded": 0.8158077998370687,
+            "max_fp_allowed": 981,
+            "boundary_tie_rows": 1
+          },
+          "44": {
+            "threshold": 0.8129709623294425,
+            "benign_boundary_score_excluded": 0.8129709623294424,
+            "max_fp_allowed": 981,
+            "boundary_tie_rows": 1
+          }
+        },
+        "V_A_recall_min": 0.9888821507984638,
+        "V_A_FPR_max": 0.00999215702252055,
+        "V_A_FP_max": 981,
+        "V_A_rare_categories_all_have_TP": true,
+        "V_A_all_seed_recall_at_least_90pct": true,
+        "V_A_all_seed_FPR_within_alpha": true,
+        "feasible_on_V_A": true,
+        "V_B_recall_min_confirmation": 0.9840542156667331,
+        "V_B_FPR_max_confirmation": 0.010316973415132925
+      }
+    ],
+    "selected_candidate": {
+      "fpr_alpha": 0.0025,
+      "common_threshold": 0.9496288076093665,
+      "in_threshold_range": true,
+      "per_seed_thresholds": {
+        "42": {
+          "threshold": 0.9490789954155465,
+          "benign_boundary_score_excluded": 0.9490789954155464,
+          "max_fp_allowed": 245,
+          "boundary_tie_rows": 1
+        },
+        "43": {
+          "threshold": 0.9496288076093665,
+          "benign_boundary_score_excluded": 0.9496288076093664,
+          "max_fp_allowed": 245,
+          "boundary_tie_rows": 1
+        },
+        "44": {
+          "threshold": 0.9473458158743389,
+          "benign_boundary_score_excluded": 0.9473458158743387,
+          "max_fp_allowed": 245,
+          "boundary_tie_rows": 1
+        }
+      },
+      "V_A_recall_min": 0.914291489791793,
+      "V_A_FPR_max": 0.0024954928343705754,
+      "V_A_FP_max": 245,
+      "V_A_rare_categories_all_have_TP": true,
+      "V_A_all_seed_recall_at_least_90pct": true,
+      "V_A_all_seed_FPR_within_alpha": true,
+      "feasible_on_V_A": true,
+      "V_B_recall_min_confirmation": 0.9049232609128961,
+      "V_B_FPR_max_confirmation": 0.0027402862985685074
+    },
+    "status": "feasible_on_V_A",
+    "V_B_is_confirmation_only": true
+  },
+  "final_test_accessed": false,
+  "queue_experiment_executed": false,
+  "production_policy_created": false
+}
