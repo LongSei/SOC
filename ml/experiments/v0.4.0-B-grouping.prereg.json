@@ -162,7 +162,7 @@
   },
   "freeze_conditions": [
     "A reviews Gate 2 and replacement Gate 3 reporting/interpretation",
-    "DEC04 remains locked per the existing decision; do not reopen or retune it in B-1",
+    "DEC04 is pending_A_B (see DEC04_locked.status; the key name is kept only for script compatibility). B-1 must not retune t_R, t_H or K.",
     "No final Test labels or scores are read",
     "A reviews the pre-queue eligibility diagnostic and representative-order shortfall before any queue experiment runs"
   ],
@@ -271,7 +271,19 @@
               }
             },
             "selection_source": "v0.4.0-B-threshold-sweep-v1/selection.json",
-            "review_note": "V_B maximum FPR is 0.274029%, above the 0.25% V_A selection cap. All five rare categories have at least one TP, but Fuzzers and Analysis recall are low. Do not describe t_H as fully confirmed or as an approved production threshold."
+            "review_note": "V_B maximum FPR is 0.274029%, above the 0.25% V_A selection cap. All five rare categories have at least one TP, but Fuzzers and Analysis recall are low. Do not describe t_H as fully confirmed or as an approved production threshold.",
+            "V_B_selected_seed_counts": {
+              "recall_TP_over_attack_support": "4540/5017",
+              "max_FP_over_benign_support": "268/97800"
+            },
+            "V_B_recall_wilson_95": [
+              0.896494,
+              0.912733
+            ],
+            "V_B_fpr_wilson_95": [
+              0.002432,
+              0.003088
+            ]
           }
         }
       },
@@ -342,7 +354,36 @@
         "Validation-selected thresholds are starting values only. A real release requires shadow mode and retuning t_R/t_H against actual alert quota per shift.",
         "Lab precision of approximately 78-85% may fall to approximately 7-10% at a real attack prevalence of 0.1%; High tier therefore requires substantially cleaner operating performance.",
         "Version the policy and monitor alert rate and drift; retain a rollback path."
-      ]
+      ],
+      "A_review": {
+        "reviewer": "A",
+        "date": "2026-12-02",
+        "record": "https://github.com/LongSei/SOC/pull/79#issuecomment-7345980760",
+        "t_R": "accepted",
+        "t_H": "accepted_per_preregistered_rule_with_caveats",
+        "no_post_hoc_change": "The 0.25% cap is the lowest feasible candidate under the posted rule; switching to 0.5% after seeing results is not allowed.",
+        "caveats": [
+          "V_B FPR 0.274% (268/97,800) exceeds the 0.25% V_A cap, but its Wilson 95% interval [0.243%, 0.309%] contains 0.25%; treated as sampling variation. The threshold is not retuned on V_B.",
+          "V_B High-tier recall 90.49% (4,540/5,017), Wilson 95% [89.65%, 91.27%], is close to the 90% requirement; final Test may fall below 90% and must then be reported as not met.",
+          "The rare-slice condition (at least one TP per category) is weak. Fuzzers (~61%) and Analysis (~78-79%) are under-prioritised at High but not dropped: at t_R they are captured at about 99.6% and 96.4-97.3%. This is a High-tier priority limitation, not a coverage loss.",
+          "Analysis is the weakest rare slice even at t_R (96.4% V_A, 97.3% V_B); record as a known limitation.",
+          "UNSW-derived thresholds are initial defaults only. A real release needs shadow mode, a versioned policy with rollback, and alert-rate/drift alarms."
+        ],
+        "next_round_recommendation": "Preregister a per-slice High-tier recall floor (for example Wilson lower bound >= 50%) instead of 'at least one TP'. Not applied retroactively.",
+        "final_test_criteria": {
+          "access": "exactly one evaluation after policy freeze",
+          "t_R": "recall >= 99.5% with Wilson 95% interval",
+          "t_H": "report recall, FPR and per-rare-slice recall with Wilson 95%; reference targets recall >= 90% and FPR <= 0.25%; if missed, report 'not met' and do not reselect thresholds"
+        }
+      },
+      "data_provenance": {
+        "canonical_split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+        "canonical_split_manifest_path": "data/reports/unsw-nb15-dataset-v2/split_manifest.json",
+        "line_ending_reconciliation": "data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json",
+        "result": "All 7 data inputs B used (train features/ids/ground truth, validation features/ids/ground truth/metadata) are byte-identical to the canonical package after LF->CRLF conversion. Models, scores and thresholds were therefore computed on the canonical data.",
+        "open_item": "B's local split_manifest.json (92249537...) is not the CRLF variant of the canonical manifest (CRLF would be f2e10144...). It is metadata only and does not change the data result above; B to state what changed in that local file.",
+        "run_manifest_note": "v0.4.0-B-threshold-sweep-v1/run-manifest.json records 92249537... as canonical_split_manifest_sha256 with matches_canonical=true; read it together with this block. Generated outputs are not hand-edited."
+      }
     }
   },
   "eligibility_diagnostic": {
