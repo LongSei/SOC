@@ -166,3 +166,7 @@ ghi bản sửa HTTP bị đứt, pilot cap/recovery và full ledger/context val
 Pilot có full roster/blank forms trước call, summary khi interrupted và không tự
 resume. Judge dùng source IDs đã lưu từ đúng corpus; run thiếu context/protocol
 không được tự tái query để coi là bằng chứng run cũ. Không sửa artifact lịch sử.
+
+Review theo event: xem [hướng dẫn](evaluation/EVENT_RELEVANCE_REVIEW.md).
+Thí nghiệm xuất hồ sơ local với nguồn/gold/ranking và phiếu relevance trống;
+chưa là human review hoặc chứng minh event-specific relevance.

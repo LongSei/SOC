@@ -11,6 +11,7 @@ import subprocess
 from llm.corpus_build import read_json
 from llm.compare_job_retrieval import compile_cases
 from llm.evaluate import retrieval_metrics
+from llm.event_relevance_review import event_review
 from llm.input_validation import validate_job
 from llm.retrieval import query_for_features
 from llm.runtime_config import runtime_retriever
@@ -104,7 +105,7 @@ def experiment(replay, annotations, intents, output, *, config=None, env_file=No
     protocol = dict(experiment_version=VERSION, code_commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
         dirty=bool(subprocess.check_output(["git","status","--porcelain"],text=True).strip()),
         source_hashes={name:hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in
-                       ("llm/retrieval_development.py","llm/retrieval.py","llm/query_scope.py")},
+                       ("llm/retrieval_development.py","llm/event_relevance_review.py","llm/retrieval.py","llm/query_scope.py")},
         input_hashes=before, corpus_version=runtime.corpus_version,index_version=runtime.index_version,
         k=k, coverage=runtime.min_query_coverage, provider_calls=0, approval=False,
         experimental_parameters=dict(rrf_constant=60,rrf_depth=10),
@@ -148,6 +149,7 @@ def experiment(replay, annotations, intents, output, *, config=None, env_file=No
             gold=gold,rankings=rankings,metrics={s:retrieval_metrics(gold,v) for s,v in rankings.items()}))
     event_rows=[r for r in rows if r["track"]=="event"]
     intent_rows=[r for r in rows if r["track"]=="intent"]
+    review = event_review(events, event_rows, runtime)
     signatures=Counter(tuple(r["gold"]) for r in event_rows if r["gold"])
     sources = []
     for document in runtime._documents.values():
@@ -156,7 +158,7 @@ def experiment(replay, annotations, intents, output, *, config=None, env_file=No
         sources.append(dict(document_id=document["document_id"],role=document.get("document_role"),
                             chunks=len(chunks),reviewed_guidance_ids=sorted(guidance)))
     summary=dict(status="measured_not_acceptance",version=VERSION,provider_calls=0,approval=False,
-        runtime_promoted=False,event=aggregate(event_rows,("runtime","generic","focused")),
+        runtime_promoted=False,event_review=review["diagnostics"],event=aggregate(event_rows,("runtime","generic","focused")),
         intent_by_language={lang:aggregate([r for r in intent_rows if r["language"]==lang],("query","query_no_coverage","generic","rrf")) for lang in ("en","vi")},
         audit=dict(old_answerable=len([r for r in event_rows if r["gold"]]),old_distinct_gold_sets=len(signatures),
             new_answerable=len([r for r in intent_rows if r["gold"]]),new_distinct_gold_sets=len({tuple(r["gold"]) for r in intent_rows if r["gold"]}),
@@ -169,7 +171,7 @@ def experiment(replay, annotations, intents, output, *, config=None, env_file=No
             "No retrieval/generation default, prompt, corpus or index pin changed; no provider call",
             "No winner selected from these exploratory results; keep negative results and original denominators"])
     assert before=={name:hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in before}
-    for name,body in (("cases",rows),("summary",summary)):
+    for name,body in (("cases",rows),("summary",summary),("event-review",review)):
         (output/(name+".json")).write_text(json.dumps(body,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return summary
 

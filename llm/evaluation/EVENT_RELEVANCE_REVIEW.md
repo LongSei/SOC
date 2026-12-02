@@ -1,0 +1,59 @@
+# Review relevance theo từng event — v1.0.0-D
+
+## Mục đích và giới hạn
+
+`llm.retrieval_development` nay xuất thêm `event-review.json`. Hồ sơ chứa toàn bộ
+event/projection của bộ development, kể cả no-answer; không gọi provider, không
+đổi corpus, gold, query builder runtime, k hoặc coverage. Chưa chứng minh event-specific
+relevance cho đến khi người review đọc và đánh giá từng cặp event/source.
+
+Mỗi ca có features đã qua validate_job, run/event ID, query runtime/focused,
+gold/span/rationale đề xuất, rankings của runtime/generic/focused và metrics tính
+lại từ gold/rankings. Mỗi source thuộc hợp của gold và ba rankings có text nguyên
+trong corpus, document/page/offset/hash và vị trí ở từng hệ. Nguồn gold không được
+trả về vẫn được đưa vào để người review thấy miss; nguồn trả về ngoài gold vẫn
+được đọc để phát hiện gold thiếu. Không tái truy vấn để dựng hồ sơ.
+
+File chứa đoạn nguồn nên chỉ lưu local theo quyền của corpus; không commit/upload
+event-review.json hoặc raw text. Report tóm tắt không chứa đoạn nguồn có thể bàn giao.
+
+## Cách đọc chẩn đoán
+
+- case_count là tất cả ca; answerable/no_answer giữ riêng.
+- unique_events đếm cặp run_id/event_id; correlated_extra_projections cho biết số
+  projection bổ sung cùng event. Không coi tất cả ca là mẫu độc lập.
+- distinct_positive_gold_sets cho thấy gold có phân biệt tình huống hay chủ yếu
+  cùng triage chung. Giá trị thấp là giới hạn thiết kế, không là lỗi ranking.
+- same_runtime_generic_order đếm thứ tự hoàn toàn trùng, gồm cả hai danh sách rỗng.
+- runtime_hit_wins/ties/losses chỉ trên ca có gold; đây là chênh Hit trên gold đề
+  xuất, chưa là kết luận usefulness. Jaccard hai tập rỗng là null.
+- reviewed_pairs luôn bằng0 khi tạo hồ sơ; không tính phiếu trống là đã review.
+
+## Người review thực hiện
+
+Trong reviews, mỗi cặp case_id/source_id có reviewer, relevance, rationale,
+source_quote để trống; supporting_feature_keys và missing_context là danh sách rỗng.
+Không có importer hoặc tự động biến các trường này thành điểm nghiệm thu.
+
+1. Đọc features và gold rationale trước khi xem nguồn. Kiểm scope/no-answer.
+2. Đọc text và metadata nguồn; xác minh quote trong đoạn và điều kiện áp dụng.
+3. Chọn irrelevant, general_triage, event_specific hoặc insufficient_context.
+   Chỉ dùng event_specific nếu nêu rõ feature có thật và lý do đoạn nguồn phù hợp
+   với quan sát ấy. Protocol TCP/UDP tự nó không chứng minh loại tấn công.
+4. Điền rationale và quote, chỉ ra feature keys hỗ trợ, context thiếu như IP/time/
+   log/đơn vị. Không điền dữ kiện không có trong input.
+5. Ghi reviewer thật; giữ bản gốc và lưu bản review riêng, kèm hashes/commit và
+   lý do nếu muốn sửa gold trong một version development mới.
+6. A/D đối chiếu gold và nguồn, C review consumer nếu có đề xuất đổi runtime.
+   Không dùng kết quả đã nhìn để gọi bộ này blind final hoặc tự chọn winner.
+
+Hồ sơ hiển thị gold và tên hệ truy vấn; không phải blind review. Nguồn được trích
+khớp không tự chứng minh relevance hoặc chuyên môn SOC. Human review/targets/common
+benchmark vẫn pending. Tool này không sửa provenance thiếu của smoke flow-1.
+
+## Chạy
+
+Giữ lệnh của RETRIEVAL_DEVELOPMENT.md với output directory mới và --env-file trỏ
+file trống hoặc không tồn tại để tránh đọc .env mặc định. Xem event-review.json
+và summary.json:event_review. Source hash của module review được ghi trong protocol.
+Không ghi đè artifact hoặc phiếu cũ. Không promote cấu hình theo report này.

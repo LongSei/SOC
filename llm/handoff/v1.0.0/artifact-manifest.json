@@ -34,7 +34,7 @@
     },
     {
       "path": "llm/README.md",
-      "sha256": "11b97848609fff591e17ee3b60c1d14f68ef0cf3e82d1927c57908692519d33f"
+      "sha256": "f4c2c8564f4404316daee2ea89ac129965261675c5fb22887e59abba3cf38b80"
     },
     {
       "path": "llm/RUNBOOK.md",
@@ -97,6 +97,10 @@
       "sha256": "ca5c71fe625dcda2e2936eda4c5b9e79b5bead262b6f921c5184a2f21e571168"
     },
     {
+      "path": "llm/evaluation/EVENT_RELEVANCE_REVIEW.md",
+      "sha256": "d3d1fd1a6c8dd4e335f3c7d06a1929e39008d804ee97a06ad77129687567e6b0"
+    },
+    {
       "path": "llm/evaluation/RETRIEVAL_DEVELOPMENT.md",
       "sha256": "893d501aba71c8ae6adbe1e2cd6ad962a3d0de6564befa848f443d323e16d2ee"
     },
@@ -139,6 +143,10 @@
     {
       "path": "llm/evaluation_rules.py",
       "sha256": "27f2d341171d61719267a945487f36b0b54076a731f6bb5f530a773035b2ef3e"
+    },
+    {
+      "path": "llm/event_relevance_review.py",
+      "sha256": "2a9d51069d68e68bf86ccd9b93b00d8e39c712b587334439993df26f04109b58"
     },
     {
       "path": "llm/factuality.py",
@@ -318,7 +326,7 @@
     },
     {
       "path": "llm/retrieval_development.py",
-      "sha256": "b60b214bb52062e5a37d61f726e25eff372b79e5497bc78a39ca93298152dad2"
+      "sha256": "7433500288d4cf8ddff59c428ffa572964863defaae6ce3659b5ef91e81ee3c4"
     },
     {
       "path": "llm/review_packet.py",
@@ -451,6 +459,10 @@
     {
       "path": "tests/llm/test_evaluation_v050d.py",
       "sha256": "58ec458501ff42bb1200a3d2ccfae1783d053933c146e9459e9f98c2376fbb7e"
+    },
+    {
+      "path": "tests/llm/test_event_relevance_review.py",
+      "sha256": "4b6eebfa0b42acc0e993412a24c2dc5337ed387b7fa7ab91c85aed87c0b15992"
     },
     {
       "path": "tests/llm/test_gemini.py",
