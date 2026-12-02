@@ -97,3 +97,49 @@ The MisdisposedAttack columns in this table are legacy values from the old thres
 - The score-report manifest hash differs; validation IDs/ground truth and score ID order match canonical rows, but A should review this manifest-level provenance discrepancy before freeze/queue.
 - Test labels/scores: not read.
 - Queue benchmark: not executed.
+
+<!-- BEGIN K-SENSITIVITY-V1 -->
+## Follow-up: K sensitivity and corrected MisdisposedAttack
+
+The V_A/V_B follow-up was run after the split mapping had been frozen in preregistration. The previous full-validation values above remain historical diagnostics; this section reports the split follow-up.
+
+- Split: SHA-256 of UTF-8 `record_id`; even = V_A (103,124 rows), odd = V_B (102,817 rows), applied before batching.
+- Threshold 0.85; strict grouping; 10,000-event batches; K=25/50/100/200; baseline/candidate; seeds 42/43/44.
+- Full-validation baseline seed-42 reproduction: PASS, 4.0931606848 pp (prior report: 4.0932 pp).
+- Reconciliation: all 96 run configurations match their batch-detail sums; cohort and attack-category supports also reconcile.
+
+### Chronological coverage gain (min / median / max across three seeds)
+
+| Split | Model | K | Min (pp) | Median (pp) | Max (pp) |
+|---|---|---:|---:|---:|---:|
+| V_A | baseline | 25 | 0.7383 | 1.0910 | 2.5947 |
+| V_A | baseline | 50 | 1.2304 | 1.5837 | 3.1732 |
+| V_A | baseline | 100 | 2.3203 | 2.6570 | 4.1024 |
+| V_A | baseline | 200 | 9.0621 | 9.0638 | 9.1404 |
+| V_A | candidate | 25 | 0.6822 | 0.6839 | 0.6840 |
+| V_A | candidate | 50 | 1.2594 | 1.2625 | 1.2627 |
+| V_A | candidate | 100 | 2.2273 | 2.3321 | 2.4663 |
+| V_A | candidate | 200 | 8.7673 | 9.1021 | 9.2706 |
+| V_B | baseline | 25 | 0.6758 | 1.2450 | 2.9123 |
+| V_B | baseline | 50 | 1.5595 | 2.0578 | 3.7567 |
+| V_B | baseline | 100 | 2.8938 | 3.4238 | 4.7906 |
+| V_B | baseline | 200 | 9.9983 | 10.0638 | 10.0986 |
+| V_B | candidate | 25 | 0.6743 | 0.6744 | 0.6908 |
+| V_B | candidate | 50 | 1.5214 | 1.5544 | 1.5563 |
+| V_B | candidate | 100 | 2.7149 | 2.9188 | 2.9219 |
+| V_B | candidate | 200 | 9.7755 | 9.8565 | 10.2870 |
+
+### Corrected MisdisposedAttack
+
+- Definition: Attack rows in a selected top-K viewed group whose selected representative has ground-truth label Benign (0).
+- Result: **0 rows / 0 groups in all 96 configurations**. Selected Benign-representative groups did not contain Attack rows in these runs.
+- Model FN is separate: summed across three seeds in chronological runs, V_A baseline 246, V_A candidate 238, V_B baseline 299, V_B candidate 302.
+
+### Decision
+
+- K=50 does not reach the 5 pp target on any model/seed in either V_A or V_B chronological results.
+- K=100 also remains below 5 pp. K=200 exceeds 5 pp chronologically, but quadruples the K=50 quota and is sensitivity-only; random batching stays below 5 pp even at K=200.
+- B-1 has **not demonstrated the 5 pp objective at K=50**. No queue experiment is authorized or executed. DEC04 remains pending A+B agreement.
+
+Detailed output: `ml/experiments/v0.4.0-B-grouping/k-sensitivity-v1/summary.md` (run-manifest SHA-256 `c17a3dcf32b00f496a7b315623bfa27fd5070ad1fc1d3d4debf7409ab5a154cc`).
+<!-- END K-SENSITIVITY-V1 -->

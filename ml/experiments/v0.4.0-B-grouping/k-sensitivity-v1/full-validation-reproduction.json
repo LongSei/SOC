@@ -1,0 +1,33 @@
+{
+  "status": "pass",
+  "expected": {
+    "batches": 21,
+    "total_alerts": 11507,
+    "strict_groups_within_batches": 9989,
+    "raw_top50_alerts_covered": 650,
+    "score_ranked_group_top50_covered": 1121,
+    "multi_row_groups": 462,
+    "alert_rows_in_multi_groups": 1980,
+    "batches_with_more_than_50_groups": 13,
+    "score_ranked_coverage_gain_pp": 4.0932
+  },
+  "actual": {
+    "batches": 21,
+    "total_alerts": 11507,
+    "strict_groups_within_batches": 9989,
+    "raw_top50_alerts_covered": 650,
+    "score_ranked_group_top50_covered": 1121,
+    "score_ranked_coverage_gain_pp": 4.093160684800556,
+    "multi_row_groups": 462,
+    "alert_rows_in_multi_groups": 1980,
+    "batches_with_more_than_50_groups": 13
+  },
+  "diagnostics": {
+    "batches": 21,
+    "alert_groups": 9989,
+    "multi_alert_groups": 462,
+    "alert_rows_in_multi_alert_groups": 1980
+  },
+  "mismatches": {},
+  "note": "Reproduction check only; not used to select parameters."
+}
