@@ -679,7 +679,7 @@ e682e880857100ab49f0f4e2b11b8a47acf8416fc2c85a13ccff29391432ba1d  llm/reports/v1
 703a64f2443f5bc13ecab92400ded1b62fb59e9e087cdf68fb898a756b957892  llm/reports/v1.0.0-D-ai-assisted-review-20261202/report.md
 230ff002f9eaaae2a2c047626ac3f604c5b1b6fb4989fa08dfcc01b4ddb170f7  llm/reports/v1.0.0-D-ai-assisted-review-20261202/summary.json
 a0a00f8cfc7523011057851f5a2be8360b7daf60913fd51fe6a1576bd7e5e5e5  llm/reports/v1.0.0-D-ai-assisted-review-20261202/verification.json
-ac432674fb75c8bec607ac543690f26bdb67b028431ef4936883724be2554beb  handoffs/v1.0.0/v1.0.0-D-retrieval-development-20261202.md
+8b7f5c834cad84daebcd3a3ca4ab96249fc174723300e8bfc0155b04a1267395  handoffs/v1.0.0/v1.0.0-D-retrieval-development-20261202.md
 893d501aba71c8ae6adbe1e2cd6ad962a3d0de6564befa848f443d323e16d2ee  llm/evaluation/RETRIEVAL_DEVELOPMENT.md
 8a0961bb1c91b599dac1c4d1462e6562ef4eac5969960f0d3846e2e6d29f5186  llm/evaluation/source-intents-dev.proposed.v1.json
 b60b214bb52062e5a37d61f726e25eff372b79e5497bc78a39ca93298152dad2  llm/retrieval_development.py
