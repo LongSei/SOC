@@ -1,9 +1,9 @@
 """Ràng buộc development bổ sung; không thay semantic/human review."""
-import json
 import re
 import unicodedata
 
 from llm.gemini import GenerationError
+from llm.factuality import validate_explicit_facts
 
 
 def checklist_candidates(passages):
@@ -49,29 +49,16 @@ def validate_quality(job, brief, passages):
     candidates = set(checklist_candidates(passages))
     if any(item not in candidates for item in brief.checklist):
         raise GenerationError("ERR_LLM_UNSUPPORTED_STEP")
-    if len(set(brief.checklist)) != len(brief.checklist):
+    # Citation khác nhau không biến cùng một hành động thành hai bước.
+    actions = [re.sub(r"\s+", " ", re.sub(r"\s*\[[^\[\]\n]+\]\s*$", "", item)).strip().casefold()
+               for item in brief.checklist]
+    if len(set(actions)) != len(actions):
         raise GenerationError("ERR_LLM_DUPLICATE_STEP")
     validate_priority_prose(brief)
-    # Chi bat claim tuong minh; khong cham semantic toan van/checklist nguon.
-    prose = unicodedata.normalize("NFKD", brief.summary + "\n" + brief.uncertainty)
-    prose = "".join(c for c in prose if not unicodedata.combining(c)).casefold()
-    proto = job.allowed_evidence.get("features", {}).get("proto")
-    claims = re.findall(r"\b(?:giao thuc|protocol|proto)\s*(?:(?:la|is)\s*|[:=]\s*)?(tcp|udp|icmp|esp)\b", prose)
-    if any(not isinstance(proto, str) or claim != proto.casefold() for claim in claims):
-        raise GenerationError("ERR_LLM_PROTOCOL_ASSERTION")
-    if any(getattr(p, "metadata", None) is not None for p in passages) and re.search(
-        r"\blegacy development\b", prose
-    ):
-        raise GenerationError("ERR_LLM_SOURCE_CHARACTERIZATION")
+    validate_explicit_facts(job, brief, passages)
     text = "\n".join([brief.summary, *brief.checklist, brief.uncertainty])
     # Khi protocol chưa có units, không cho model tự gán đơn vị thời lượng.
     if "dur" in job.allowed_evidence.get("features", {}) and re.search(
         r"\b(?:giây|seconds?|milliseconds?|mili\s*giây)\b", text, re.IGNORECASE
     ):
         raise GenerationError("ERR_LLM_UNCONFIRMED_UNIT")
-    # Chặn IPv4 xuất hiện trong output nhưng không có ở evidence. Đây không
-    # phải validator toàn diện cho IPv6/hostname/time/numeric factuality.
-    ipv4 = r"\b(?:\d{1,3}\.){3}\d{1,3}\b"
-    known = set(re.findall(ipv4, json.dumps(job.allowed_evidence)))
-    if not set(re.findall(ipv4, text)) <= known:
-        raise GenerationError("ERR_LLM_INVENTED_IP")

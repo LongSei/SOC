@@ -34,11 +34,11 @@ Unscored chưa có phân loại hợp lệ; Not flagged chưa chứng minh an to
 
 | Lớp | File | Bảo đảm và giới hạn |
 |---|---|---|
-| Input | `input_validation.py` | Nested forbidden keys, IDs, priority, finite JSON; blacklist không chặn mọi leakage trong văn bản |
+| Input | `input_validation.py` | Nested forbidden keys, IDs, priority, prediction types/range, finite JSON; blacklist không chặn mọi leakage trong văn bản |
 | Retrieval | `retrieval.py`, `query_scope.py` | BM25 và query từ supported features; score không là confidence |
 | Runtime | `runtime_config.py`, `runtime/*.json` | Pin corpus/index/prompt/k/coverage; mismatch gây lỗi, không fallback ngầm |
 | Prompt | `prompt.py` | Tách instructions/evidence, loại routing IDs/replay time; model sinh bốn trường nội dung |
-| Worker | `worker.py`, `quality.py` | Code gắn IDs/versions, kiểm schema/citation/exact checklist và guards hữu hạn |
+| Worker | `worker.py`, `quality.py`, `factuality.py` | Code gắn IDs/versions, kiểm schema/citation/exact checklist và guards hữu hạn |
 | Provider | `gemini.py`, `config.py` | REST adapter, timeout/retry/deadline hữu hạn; không log key/response body |
 | Monitoring | `telemetry.py` | Timings/attempts/usage/cost; cần C nối sink/budget vào queue thật |
 | UI | `IncidentBrief.tsx`, `SourceReference.tsx` | Mock/failure/uncertainty/versions và nguồn đúng snapshot; checkbox không tự ghi audit |
@@ -115,3 +115,33 @@ DEC07 user protocol vẫn mở. C cần review queue/sink/budget cùng candidate
 hai người thật cần chấm và adjudicate. Final evaluation và user study cần
 prerequisites riêng, người thử thật và budget mới khi cần generation.
 Không dùng stub, metadata/integrity PASS hoặc agent analysis thay human review.
+
+## Bản sửa guard đầu ra ngày 02/12/2026
+
+Task `v1.0.0-D`, branch `v1.0/d-output-hardening`. Xem
+[handoff bản sửa](../handoffs/v1.0.0/v1.0.0-D-output-hardening-20261202.md)
+và regression `tests/llm/test_output_hardening.py`.
+
+- Profile UNSW hiện tại chưa có trường IP được duyệt. Output IPv4/IPv6 bị chặn;
+  IP trong note/evidence text không cấp quyền đưa địa chỉ vào brief.
+- Checklist vẫn phải exact-match guidance nguồn. Cùng hành động với citation khác
+  nhau bị coi là trùng; các bước có điều kiện/nội dung khác nhau được giữ riêng.
+- Guard đối chiếu claim số tường minh cho `spkts/dpkts/sbytes/dbytes/dur` với đúng
+  field; mở rộng cách nói về giao thức và chặn một số claim xác nhận intrusion.
+  Chỉ nhận số theo dạng JSON với dấu chấm thập phân; không tự đoán dấu phân cách.
+- Guard corpus phân biệt khẳng định với phủ định gắn trực tiếp vào claim và không
+  coi mọi lần nhắc “legacy development” là mô tả corpus.
+- Input prediction không ép string/bool thành nhãn/số. Binary phải là int 0/1
+  hoặc null; score hữu hạn trong [0,1] hoặc null; status nếu có là success/error.
+  Projection C không có status và input Unscored thiếu prediction vẫn được nhận.
+- Retrieval exception trả failure có ID/version, telemetry và attempts=0; không
+  log exception/raw evidence. Job sai input vẫn bị reject trước retrieval/provider.
+
+Đây là guard EN/VI hữu hạn, chưa xác minh mọi paraphrase, numeric feature, hostname,
+timestamp, phủ định phức tạp hoặc entailment giữa event và playbook. Không có claim
+“hết hallucination”. Prompt `source-brief-v7`, corpus/index và cấu hình retrieval
+giữ phiên bản hiện tại vì nội dung prompt/corpus chưa đổi. Kết quả mới phải gắn
+commit code đã chạy; không gán report live lịch sử cho validator mới.
+
+C vẫn cần nối budget tracker/sink vào queue thật; xem
+[checklist tích hợp](evaluation/C_INTEGRATION_CHECKLIST.md).

@@ -65,9 +65,7 @@ class BriefWorker:
         # Đầu vào không hợp lệ bị reject trước LLM, không biến thành job thành công.
         job = validate_job(job.model_dump())
 
-        t0 = time.perf_counter()
-        passages = self.retriever.for_job(job)
-        retrieval_ms = (time.perf_counter() - t0) * 1000.0
+        retrieval_ms = 0.0
 
         common = dict(
             job_id=job.job_id, run_id=job.run_id, event_id=job.event_id,
@@ -91,9 +89,21 @@ class BriefWorker:
         result: BriefResultInput | None = None
 
         try:
+            t0 = time.perf_counter()
+            try:
+                passages = self.retriever.for_job(job)
+            except Exception:
+                # Retrieval có thể lỗi file/index/adapter. Không lộ exception
+                # hoặc mất telemetry; C nhận failure cùng ID/version hiện hành.
+                passages = []
+                code = "ERR_RETRIEVAL_FAILED"
+                provider_status = "SKIPPED_RETRIEVAL_FAILED"
+            finally:
+                retrieval_ms = (time.perf_counter() - t0) * 1000.0
             if not passages:
-                code = "ERR_RETRIEVAL_NO_EVIDENCE"
-                provider_status = "SKIPPED_NO_EVIDENCE"
+                if code is None:
+                    code = "ERR_RETRIEVAL_NO_EVIDENCE"
+                    provider_status = "SKIPPED_NO_EVIDENCE"
             else:
                 try:
                     if not checklist_candidates(passages):

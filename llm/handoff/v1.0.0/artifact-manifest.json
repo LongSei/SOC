@@ -34,7 +34,7 @@
     },
     {
       "path": "llm/README.md",
-      "sha256": "253470b550692908c27b520b9b78113beec43497c8bb7cb0693f379db580ca43"
+      "sha256": "6331feeeae7f176afebf126b4551a4e591e7cffb53123c4ff818457f3d19ad1d"
     },
     {
       "path": "llm/RUNBOOK.md",
@@ -141,6 +141,10 @@
       "sha256": "27f2d341171d61719267a945487f36b0b54076a731f6bb5f530a773035b2ef3e"
     },
     {
+      "path": "llm/factuality.py",
+      "sha256": "fa2552228e6a1c8e0583dac10c90569e0e25e6891a62d5e56ff669b2299d48ef"
+    },
+    {
       "path": "llm/gemini.py",
       "sha256": "70e010cf2fe48afbf5570ebbb59a8988a5416fbe4e439c90e8fc12cc010d0d7e"
     },
@@ -174,7 +178,7 @@
     },
     {
       "path": "llm/input_validation.py",
-      "sha256": "80d1e6c44c4665287d5711222ad128f428b4c7e0b72a616fa78b99d9f8b830ab"
+      "sha256": "879e97d41a3be80f0d724509db2ab47bdba6d3c2b28be70e7fff543d51b96cb1"
     },
     {
       "path": "llm/judge.py",
@@ -238,7 +242,7 @@
     },
     {
       "path": "llm/quality.py",
-      "sha256": "a5cd77365ecadfc7fec8543423c8042d0779c831b1e67dc2b30bfe2147b3693a"
+      "sha256": "23dad11b384155a715b669cb4126391d3ff14deff536608d70b288d0c535542c"
     },
     {
       "path": "llm/query_scope.py",
@@ -342,7 +346,7 @@
     },
     {
       "path": "llm/worker.py",
-      "sha256": "91374b9da50630317580c347d57e35639bb8bb9f1424ae3fbd2a77eef71c975e"
+      "sha256": "0d0bd65154be59745112f92d70f6a8bdb4b86c201253926bdbe5dbc772850923"
     },
     {
       "path": "prototype/requirements.lock.txt",
@@ -467,6 +471,10 @@
     {
       "path": "tests/llm/test_offline_replay.py",
       "sha256": "bfdbf66170e861ed4078c53c12a7b1d38ea468cddd5601a25ecd7464486d350d"
+    },
+    {
+      "path": "tests/llm/test_output_hardening.py",
+      "sha256": "7c88a3bb4b1370dc9c59803d104b8403567c85de52a868a8782f3ddec45a033b"
     },
     {
       "path": "tests/llm/test_pilot.py",

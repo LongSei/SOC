@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,23 @@ def _check_keys(value: Any) -> None:
             _check_keys(child)
 
 
+def _check_prediction(prediction: dict[str, Any]) -> None:
+    """Kiểm kiểu projection C, không ép string/bool thành prediction hợp lệ.
+
+    C hiện có projection không kèm status; không áp schema Prediction đầy đủ
+    hoặc suy diễn rằng score là xác suất. Thiếu kết quả vẫn là Unscored ở core.
+    """
+    binary = prediction.get("binary_prediction")
+    if binary is not None and (type(binary) is not int or binary not in (0, 1)):
+        raise UnsafeJobError("Prediction binary không hợp lệ.")
+    score = prediction.get("score")
+    if score is not None and (type(score) not in (int, float)
+                              or not 0 <= score <= 1 or not math.isfinite(score)):
+        raise UnsafeJobError("Prediction score không hợp lệ.")
+    if "status" in prediction and prediction["status"] not in ("success", "error"):
+        raise UnsafeJobError("Prediction status không hợp lệ.")
+
+
 def validate_job(payload: dict[str, Any]) -> BriefJob:
     """Không sửa payload; reject nhãn, ID rỗng và ID evidence không khớp.
 
@@ -42,6 +60,7 @@ def validate_job(payload: dict[str, Any]) -> BriefJob:
     for name in ("run_id", "event_id"):
         if name in job.allowed_evidence and job.allowed_evidence[name] != getattr(job, name):
             raise UnsafeJobError(f"ID evidence không khớp: {name}.")
+    _check_prediction(job.prediction)
     # Reject NaN/Infinity và dữ liệu không serialize được trước khi tạo prompt.
     try:
         json.dumps(job.model_dump(), allow_nan=False)
