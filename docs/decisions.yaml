@@ -29,9 +29,22 @@ decisions:
     question: "ML ranking targets và policy"
     owner: "A+B"
     due: "Trước freeze v0.4.0"
-    status: "open"
-    value: null
-    confirmation_evidence: null
+    status: "locked"
+    value:
+      K: 50
+      K_scope: "per_batch_of_10000_events"
+      t_R: 0.617296224162088
+      t_H: 0.9496288076093665
+      fpr_max_alpha: 0.0025
+      recall_target: 0.995
+      model_bundle: "baseline 43-feature bundle"
+    confirmation_evidence: >-
+      A+B agreement recorded in DEC04 preregistration. A accepts t_R
+      and accepts t_H with the documented V_B caveats. Canonical
+      dataset v2 manifest SHA-256 after LF normalization is
+      78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3.
+      Historical run-manifest hash discrepancy is documented in
+      proposal.data_provenance; historical outputs are not rewritten.
   -
     id: "DEC05"
     question: "Tải hardware timeouts budget"

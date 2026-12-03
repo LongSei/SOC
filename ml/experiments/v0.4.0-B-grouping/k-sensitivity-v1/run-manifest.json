@@ -1,0 +1,174 @@
+{
+  "status": "completed_offline_validation_diagnostics",
+  "source_root": "C:\\Users\\BINH DAN\\Desktop\\SOC-v020-B",
+  "dataset_version": "2.0.0",
+  "dataset_manifest_sha256_raw": "92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7",
+  "dataset_manifest_sha256_lf_normalized": "7e5e6ae730a6559fa362f15c6b0e22e9a6347273139425a0b33def02ed777ecf",
+  "preregistration_sha256": "31d761a8bca8fe794960ec1777b9fbe3652216003b6b9681e7127df9513e21d2",
+  "eligibility_reference_sha256": "269afb0d6aeab88f4956dd0b39d02ef847a62cf1f82d1016ee22beab6c2d987e",
+  "strict_group_definition_source": "preregistration grouping.keys.strict.drop_features, cross-checked against eligibility strict_drop_features",
+  "strict_group_definition": {
+    "key": "strict",
+    "drop_features": [
+      "dtcpb",
+      "sport",
+      "stcpb"
+    ]
+  },
+  "strict_group_definition_sha256": "ea104e7dbb3133d2fc29348589b30b6ff0ca57d371b19c02db643f6eb4d2299c",
+  "data_files_accessed": [
+    {
+      "file": "train_features.csv",
+      "expected_sha256": "ffb78a6303beb0f0fad6e6256a10b771fa320e45e5790ed1ed2716a5f5d6357d",
+      "raw_sha256": "ffb78a6303beb0f0fad6e6256a10b771fa320e45e5790ed1ed2716a5f5d6357d",
+      "lf_normalized_sha256": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+      "check": "pass"
+    },
+    {
+      "file": "validation_features.csv",
+      "expected_sha256": "7dc9040e19d482364c3bf52d20b8627adb6f97bec31577a679fc407281946862",
+      "raw_sha256": "7dc9040e19d482364c3bf52d20b8627adb6f97bec31577a679fc407281946862",
+      "lf_normalized_sha256": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+      "check": "pass"
+    },
+    {
+      "file": "validation_ids.csv",
+      "expected_sha256": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+      "raw_sha256": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+      "lf_normalized_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+      "check": "pass"
+    },
+    {
+      "file": "validation_ground_truth.csv",
+      "expected_sha256": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+      "raw_sha256": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+      "lf_normalized_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+      "check": "pass"
+    },
+    {
+      "file": "validation_metadata.csv",
+      "expected_sha256": "e527ea1d2bfda95072ca11997377252560b0c10731678b8876da370da29726d1",
+      "raw_sha256": "e527ea1d2bfda95072ca11997377252560b0c10731678b8876da370da29726d1",
+      "lf_normalized_sha256": "8d1fe7f27543af660924a38fa5429e1fbefda70473111bd93618f19683b95f89",
+      "check": "pass"
+    }
+  ],
+  "score_file_sha256": {
+    "baseline-seed-42": "bfc3c8924d76705b51bb2b06f514ae2571953c29b1ef4c96c1af2f6a03085000",
+    "baseline-seed-43": "8c06f21a383e1dc879ccb9f522f77196bc4e6bafbd6c294c663715dccdf45463",
+    "baseline-seed-44": "b79291cdb6c82007699580f94ccf209280f4ae378d00fdf592a249898ba52867",
+    "candidate-seed-42": "2442b39e4690d60706d0680dfc2b2bb6ea785e4f180178e631e2b2760c746de4",
+    "candidate-seed-43": "a59bf43329963fa73c5d301cc9f463c9e014dc87f6583fc6e0aff27799d74a82",
+    "candidate-seed-44": "a15db860c66d38d4bd58fbd5ba4419e0f0be42e634a2108c5a8c67092d788d67"
+  },
+  "score_source_commit": "a1477acf1dea4cc39490dd92e9c3d04004140733",
+  "experiment_run_id": "20261123T051412018264Z",
+  "validation_rows": 205941,
+  "validation_partition_counts": {
+    "V_A": 103124,
+    "V_B": 102817
+  },
+  "hash_split": {
+    "formula": "int(sha256(record_id.encode('utf-8')).hexdigest(), 16) % 2",
+    "even": "V_A",
+    "odd": "V_B",
+    "applied_before_batching": true,
+    "uses_scores_or_labels": false
+  },
+  "train_strict_group_count": 1615786,
+  "validation_rows_seen_in_train": 2662,
+  "threshold": 0.85,
+  "batch_size_N": 10000,
+  "K_values": [
+    25,
+    50,
+    100,
+    200
+  ],
+  "strict_drop_features": [
+    "dtcpb",
+    "sport",
+    "stcpb"
+  ],
+  "strict_feature_count": 40,
+  "batching_modes": {
+    "chronological": [
+      "stime ascending",
+      "record_id ascending"
+    ],
+    "random_seed42": "numpy RandomState(42).permutation within each hash subset"
+  },
+  "misdisposed_attack_definition": "Attack rows inside a selected top-K viewed group whose selected representative has ground-truth label Benign (0); count all Attack rows in that group regardless of their own score.",
+  "model_fn_definition": "Attack rows whose own score is below threshold; reported separately, never used as a proxy for MisdisposedAttack.",
+  "misdisposed_rate_denominators": {
+    "all_attack": "MisdisposedAttack / all Attack rows in cohort",
+    "viewed_attack": "MisdisposedAttack / Attack rows inside selected viewed groups in cohort"
+  },
+  "full_validation_reproduction": {
+    "status": "pass",
+    "expected": {
+      "batches": 21,
+      "total_alerts": 11507,
+      "strict_groups_within_batches": 9989,
+      "raw_top50_alerts_covered": 650,
+      "score_ranked_group_top50_covered": 1121,
+      "multi_row_groups": 462,
+      "alert_rows_in_multi_groups": 1980,
+      "batches_with_more_than_50_groups": 13,
+      "score_ranked_coverage_gain_pp": 4.0932
+    },
+    "actual": {
+      "batches": 21,
+      "total_alerts": 11507,
+      "strict_groups_within_batches": 9989,
+      "raw_top50_alerts_covered": 650,
+      "score_ranked_group_top50_covered": 1121,
+      "score_ranked_coverage_gain_pp": 4.093160684800556,
+      "multi_row_groups": 462,
+      "alert_rows_in_multi_groups": 1980,
+      "batches_with_more_than_50_groups": 13
+    },
+    "diagnostics": {
+      "batches": 21,
+      "alert_groups": 9989,
+      "multi_alert_groups": 462,
+      "alert_rows_in_multi_alert_groups": 1980
+    },
+    "mismatches": {},
+    "note": "Reproduction check only; not used to select parameters."
+  },
+  "final_test_labels_or_scores_read": false,
+  "final_test_features_read": false,
+  "queue_experiment_executed": false,
+  "queue_experiment_authorized": false,
+  "outputs": [
+    "run-summary.csv",
+    "cohort-metrics.csv",
+    "batch-detail.csv",
+    "attack-category-detail.csv",
+    "full-validation-reproduction.json",
+    "summary.md"
+  ],
+  "script_sha256": "3b03d79c2acdc3e55803852591bc6e545f64379c29c8fb9f8f4488a63d77d624",
+  "post_processing": {
+    "generator": "finalize_b1_k_sensitivity.py",
+    "generator_sha256": "41179d2ac8cf7e93bb17a84bbf3af1890d91671710111da243127ffe4d242cf2",
+    "reconciliation": "passed",
+    "run_summary_rows": 96,
+    "cohort_rows": 288,
+    "batch_rows": 1056,
+    "attack_category_rows": 2160,
+    "aggregated_rows": 32,
+    "all_96_misdisposed_attack_counts_zero": true,
+    "final_test_accessed": false,
+    "queue_experiment_executed": false
+  },
+  "output_sha256": {
+    "run-summary.csv": "6cb6b3e482ec536d409d82bab9ead28d8b171a06e14b8b0dbb4994011dd57ebf",
+    "cohort-metrics.csv": "1746a54aebc68e057a12f6ce7c816e98e8e22bbaa523ae9fc117eb252ccc8b89",
+    "batch-detail.csv": "71184dab221fa6b3e9afe1f960500c36c3f9d8a219d8076169c8c7fb7e70877d",
+    "attack-category-detail.csv": "d483db8ea50d5a341f6e9c1a6931b0853f25299cafb2bdb1a3b492e85cfc0b97",
+    "full-validation-reproduction.json": "5e056db624302de8238a067bb3060769bce4056a3e3fc1315a9bf7ad4bfaa0a7",
+    "summary.md": "6d79cb0310fd38a0f689e56c7170aafc1568a1cdcb0c06cb0805e497b250d25d"
+  }
+}
