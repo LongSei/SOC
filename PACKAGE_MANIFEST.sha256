@@ -137,7 +137,7 @@ d964429d729708f9ab6f16eddc24dbaf057cf73acade6107b6bf7d287a5db216  docs/reference
 d964429d729708f9ab6f16eddc24dbaf057cf73acade6107b6bf7d287a5db216  docs/reference/SOC_Copilot_Team_Spec.docx
 7373c85827028752b0a255a7da8f9a08ba9392677461578acdc74062c6b7c776  docs/reference/approved-project-definition.txt
 98fd4c6d791eeb99c13bbbf883cdb6b9321ad6503d4bf190c101676218e1e049  docs/versioning.md
-be96301bda420ff742209614ca0aeca10a218fe5b27f7e9a80b1d60b658334b4  evaluation/A_WORK_STATUS.md
+8da56d6c09adf9d8a17ad4b8490376e4c906ea50bc01e9d4fefb8ba542afcc77  evaluation/A_WORK_STATUS.md
 8adad9ffef4247c858f23b9b033d94f57a7e2fabce7aa7f315e2f05c9187b501  evaluation/README.md
 cd0885473d27128e64913c92a17d3b5db58168175b420471af47246ad01fc3af  evaluation/TERMINAL_PROTOCOL.md
 fbc2e6e54d4488282c17738f6c2deeacb58e58c94f132e3fcbd9fa00dd4a4f37  evaluation/__init__.py
@@ -191,7 +191,8 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
 5316b74adc33c17f038a821018a09b982e6492c8403b0b53555fb7d66e2baf26  evaluation/reports/v1.0.0-A-evidence-index/index.json
-27af75cc203d96cd1d247b55c7ae411c9c22556f80e9525e25ab60fbde05aa3b  evaluation/reports/v1.0.0-A-evidence-index/index.md
+c46fe7f4ce01d3fdb1cfd7fde0283ee0c633d51dcb924d296be78fe3494a661e  evaluation/reports/v1.0.0-A-evidence-index/index.md
+fb211653316bc7c5c80a634491bdc039da9af22decb61d537b87ef1730fd7f7b  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
 2c576b45561842b2237a78ba35e842ec5bc19c87890500df2c9f6bff8e7869c9  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-comparison.json
 761763b8f2825f7ebf5d8640dfe75f2d56ee23f07837a1bb514b67300e97d5bc  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-rerun-receipt.json
@@ -237,7 +238,7 @@ f47cfb16eed3fcdd449301fbb78bc02e3e26c66e7c5f4020b12e277a2e443644  handoffs/v0.3.
 cf8a79bb36f5bf5cfa15b84f5d866381e4fb54932246bc45bb06e67f9d1b7a3a  handoffs/v0.4.0/v0.4.0-A-cohort-plans.md
 71fce80cca81b9b547d7d9fdb838fc73920873c640a12c34095a35ecf6df1394  handoffs/v0.4.0/v0.4.0-A-input-readiness.md
 9d36aa6a5e2c1205d202b62fc0964591089ce8db3c6b48ceb1af5b426d9aef41  handoffs/v0.4.0/v0.4.0-A-near-duplicate-audit.md
-9d9a237e3c08f19246177aa234ec089b9296e13b8ca5ef39e8c2b6475134820b  handoffs/v0.4.0/v0.4.0-A-protocol-freeze-20261203.md
+de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.0/v0.4.0-A-protocol-freeze-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 21ad99b65bd9ad5cbadcb6b5c47b817b7a18198fe075f389264b8a3098905d5f  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 c79ff36577945b9b3b37c5d28d7f849f13d8b51e29a895a31bad9fdf3d15fae7  llm/.env.example
@@ -435,7 +436,7 @@ ab6c588b575d6e14fef41d23decce124f162be10e1c5900de090e4685a0d2cef  prototype/view
 c3ac913ef118c47b6990231c66ad1eba1252af065fd572e1bc73342a07024f40  scripts/test_validate_specs.py
 f58bbf405f3733523e92b8d6e8d022d3844c4113be539d73a499ee1deb01bb5c  scripts/validate_specs.py
 6e2dbb310896c24b9ed1588955b9553e306eb04cdcc89ef80e90a68b69d2198d  shared/ownership.v1.yaml
-a108037b624a33dd4b3dddbb598c46e3a16ca61747a042ea203620c7693913b7  shared/policy.v1.yaml
+b86cbbf654786d42770fc0630db95cb43293477db01c20fa256d697feec78944  shared/policy.v1.yaml
 9977427c67f7b15d19714f25c63947a6277c6eb985ce4cac993eefd493533814  simulator/README.md
 756b267a8c1db6c3828c2c4daf4975046ced2a3723bc3b0733c68e85015bd078  simulator/__init__.py
 916d793d986f4c9f25de008b7d1d031205a2bc796ec963b60a65a7b881de6887  simulator/boundaries.py

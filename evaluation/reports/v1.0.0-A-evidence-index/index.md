@@ -15,3 +15,5 @@
 | RERUN | evaluator rerun recipes | `evaluation/rerun.py` | `ffd7bb09d6a3` | `python -m evaluation.rerun --help` | done; independent rerun by another member pending |
 
 Người tái chạy độc lập ghi tên/ngày/commit/kết quả vào PR; A không tự điền thay.
+
+Phần A cho `versions/v1.0.0/release.yaml` (điền trước, status thật pending/blocked): `evaluation/reports/v1.0.0-A-release-input/release-input.yaml`. Key protocol DEC01/DEC04: `shared/policy.v1.yaml`.
