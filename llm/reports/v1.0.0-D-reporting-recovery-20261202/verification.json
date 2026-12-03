@@ -1,0 +1,412 @@
+{
+  "task_id": "v1.0.0-D",
+  "code_commit": "c99afc85445aabc181bed6f17992fe4291edc4df",
+  "audit_source_commit": "21dee1dea00975410fa462f7bbfd130ddc43449d",
+  "branch": "v1.0/d-output-hardening",
+  "pull_request": "https://github.com/LongSei/SOC/pull/83",
+  "mode": "offline_fake_transport_and_scorer",
+  "provider_calls": 0,
+  "acceptance": false,
+  "human_review": false,
+  "dirty_before": false,
+  "dirty_after": false,
+  "live_status": "INCOMPLETE",
+  "findings": [
+    {
+      "id": "POSTFIX-01",
+      "priority": "P2",
+      "title": "HTTP response bị đứt chưa chuyển thành typed GenerationError",
+      "status": "addressed_for_reproduced_cases_pending_review"
+    },
+    {
+      "id": "POSTFIX-02",
+      "priority": "P2",
+      "title": "run_pilot Python path chưa thực thi cap theo từng HTTP attempt",
+      "status": "addressed_for_reproduced_cases_pending_review"
+    },
+    {
+      "id": "POSTFIX-03",
+      "priority": "P2",
+      "title": "Pilot bị ngắt chưa giữ đầy đủ scheduled ledger",
+      "status": "addressed_for_reproduced_cases_pending_review"
+    },
+    {
+      "id": "POSTFIX-04",
+      "priority": "P2",
+      "title": "Judge chưa kiểm duplicate/full roster trước chấm",
+      "status": "addressed_for_reproduced_cases_pending_review"
+    },
+    {
+      "id": "POSTFIX-05",
+      "priority": "P2",
+      "title": "Judge tái tính retrieval thay vì dùng context đã lưu của run",
+      "status": "addressed_for_reproduced_cases_pending_review"
+    }
+  ],
+  "verification": {
+    "regression": {
+      "passed": 35,
+      "failed": 0
+    },
+    "llm": {
+      "passed": 552,
+      "skipped": 17,
+      "failed": 0
+    },
+    "consumer": {
+      "passed": 185,
+      "skipped": 2,
+      "failed": 1,
+      "baseline": "Windows CLI UnicodeEncodeError"
+    },
+    "metadata_unit": {
+      "test_cases": 26,
+      "errors": 28,
+      "baseline": "Windows path KeyError"
+    },
+    "metadata_validator": "PASS",
+    "inventory": "PASS",
+    "prior_audit_probes": 20,
+    "reporting_probe_cases": 7,
+    "browser": "not rerun; no UI changes"
+  },
+  "checks": [
+    {
+      "name": "regression",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm/test_reporting_recovery.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 5.101,
+      "log_sha256": "c135a0b793f23d44243bcc1231961a759acd2fb057a3af45c6fa7699b3fbc556"
+    },
+    {
+      "name": "postfix_probes",
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy;runpy.run_path('artifacts/role-d-reporting-fixes-20261202/reproduce-after.py',run_name='__main__')"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 1.173,
+      "log_sha256": "2678756501cdbfd78666a4d3bdfef02621ac3d7843b9948c78f970be3f25f69a"
+    },
+    {
+      "name": "prior_runtime_probes",
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy;runpy.run_path('artifacts/role-d-audit-fixes-20261202/final/probes_runtime.py',run_name='__main__')"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.973,
+      "log_sha256": "fec26a5ff7db5051950551ffdc76a48740139d148b1ae46bc5a45154236cb945"
+    },
+    {
+      "name": "prior_evaluator_probes",
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy;runpy.run_path('artifacts/role-d-audit-fixes-20261202/final/probes_evaluator.py',run_name='__main__')"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.989,
+      "log_sha256": "e5d22269ae126c7b2832a2957d1e1c30569de849130144c1791257998d87eebc"
+    },
+    {
+      "name": "llm",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 18.96,
+      "log_sha256": "e1a7faff47c65d796e93265aa8acb5d96ec492872ea94ab524625cf9feff32df"
+    },
+    {
+      "name": "consumer",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/app",
+        "tests/prototype",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 25.079,
+      "log_sha256": "fd2bc8aa04fa2a71abaf8626a95a4ad194e2ebbe1ee13b56c5a530dd00bf3466"
+    },
+    {
+      "name": "metadata_unit",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 2.61,
+      "log_sha256": "f3772921abe933e9b0ec5aba621d21d510b9de7cea6e5cece1db2812ff84e030"
+    },
+    {
+      "name": "metadata_validator",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.567,
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.255,
+      "log_sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    },
+    {
+      "name": "synthetic_replay",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "tests/llm/fixtures/offline-replay/packet.json",
+        "--output",
+        "artifacts\\role-d-reporting-fixes-20261202\\synthetic-replay.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.557,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "historical_replay",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json",
+        "--output",
+        "artifacts\\role-d-reporting-fixes-20261202\\historical-replay.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.574,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "postfix_probes": [
+    {
+      "scenario": "truncated_http_body",
+      "outcome": {
+        "status": "failure",
+        "error_code": "ERR_LLM_RESPONSE"
+      },
+      "transport_calls": 1,
+      "attempts": 1,
+      "error_code": "ERR_LLM_RESPONSE",
+      "provider_status": "ERR_LLM_RESPONSE",
+      "usage_unknown": true
+    },
+    {
+      "scenario": "disconnect_control",
+      "outcome": {
+        "status": "failure",
+        "error_code": "ERR_LLM_NETWORK"
+      },
+      "transport_calls": 1,
+      "attempts": 1,
+      "error_code": "ERR_LLM_NETWORK",
+      "provider_status": "ERR_LLM_NETWORK",
+      "usage_unknown": true
+    },
+    {
+      "scenario": "pilot_python_retry_budget",
+      "maximum_requests": 1,
+      "transport_calls": 0,
+      "rejected_before_call": true,
+      "output_created": false,
+      "note": "Python entry rejects retries>0; no provider transport"
+    },
+    {
+      "scenario": "pilot_interrupt_ledger",
+      "scheduled": 3,
+      "recorded_ledger": 3,
+      "states": [
+        "completed",
+        "error",
+        "not_run"
+      ],
+      "interrupted": true,
+      "summary_exists": true,
+      "grading_form_exists": true
+    },
+    {
+      "scenario": "pilot_completion_control",
+      "scheduled": 3,
+      "recorded_ledger": 3
+    },
+    {
+      "scenario": "judge_duplicate_ledger",
+      "protocol_cases": 1,
+      "input_records": 2,
+      "rejected_before_scoring": true,
+      "fake_judge_calls": 0,
+      "output_created": false
+    },
+    {
+      "scenario": "judge_recomputed_context",
+      "recorded_ids": [
+        "development.md#flow-observation"
+      ],
+      "actual_judge_ids": [
+        "development.md#flow-observation"
+      ],
+      "status": "complete",
+      "note": "Counterfactual changed query implementation with identical corpus/index/k"
+    }
+  ],
+  "compatibility": {
+    "generation": {
+      "status": "PASS",
+      "briefs": 10,
+      "saved_context_cases": 8,
+      "input_hashes": {
+        "protocol.json": "5c007d04fd262458fcda97fcc9b5a25d56f29a9ea224f4be0cd8e9da6d956a5d",
+        "cases.json": "36109fe9e453e13246e1f07374d23916400d855d2fab07a14202ac1d3bf32c0c"
+      }
+    },
+    "combined": {
+      "status": "REQUIRES_RECONCILIATION",
+      "briefs": 12,
+      "case_id": "flow-1",
+      "reason": "Reused smoke success has no saved retrieved_source_ids; strict judge does not reconstruct",
+      "original_data_modified": false,
+      "human_packet_modified": false,
+      "input_hashes": {
+        "protocol.json": "688d143a5783dfa08bc89e388957281e4843d743944ff9a3fd5da220d8dbeb12",
+        "cases.json": "cbfafce2e3ab395bd23603d8785d269cd1e680284c406c3ef1f96decc1f73d82"
+      }
+    },
+    "context_pin_rule": "No requery or guess from cited subset. Require original request/context evidence, or retain unscored."
+  },
+  "historical_replay": {
+    "roster": 12,
+    "original_success": 9,
+    "states": {
+      "success": 7,
+      "failure": 2,
+      "not_replayed": 3
+    },
+    "packet_sha256": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+    "semantic_pass_rate": null
+  },
+  "artifact_path": "artifacts/role-d-reporting-fixes-20261202",
+  "raw_artifacts_distributed": false,
+  "artifact_hashes": {
+    "consumer.log": "fd2bc8aa04fa2a71abaf8626a95a4ad194e2ebbe1ee13b56c5a530dd00bf3466",
+    "historical-replay.json": "4588b5a67a790b1a48f6780d6c4484227bab31be44a3dcfde9db510a752b5355",
+    "historical_replay.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inventory.log": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10",
+    "legacy-compatibility.json": "eb314daa0251aaf55b61ab174d1190f43ba0dc71f9fbf3cf81664692d8ddd1a5",
+    "llm.log": "e1a7faff47c65d796e93265aa8acb5d96ec492872ea94ab524625cf9feff32df",
+    "metadata_unit.log": "f3772921abe933e9b0ec5aba621d21d510b9de7cea6e5cece1db2812ff84e030",
+    "metadata_validator.log": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a",
+    "pilot-single.json": "5983a1a31a0430a2842b3e1926460ad367af6bed70d353d979c184058bef07ee",
+    "pilot-three.json": "af43b84e0d1a6ff4a4759257f7f42de144eec9b74b81c6b3c2f541a698d282a4",
+    "postfix_probes.log": "2678756501cdbfd78666a4d3bdfef02621ac3d7843b9948c78f970be3f25f69a",
+    "prior_evaluator_probes.log": "e5d22269ae126c7b2832a2957d1e1c30569de849130144c1791257998d87eebc",
+    "prior_runtime_probes.log": "fec26a5ff7db5051950551ffdc76a48740139d148b1ae46bc5a45154236cb945",
+    "probe-results.json": "3b4d3ed4e8bf048a9062272e938293e86f016705cd606aa3d23ea1d1c631dc1e",
+    "receipt.json": "904b91abba85d5c6b04476a6c71633df57eaeadd5eb3ce064ed68d77cadff4b5",
+    "regression.log": "c135a0b793f23d44243bcc1231961a759acd2fb057a3af45c6fa7699b3fbc556",
+    "reproduce-after.py": "c0ae2a12326888b39db5993c62b5c7d37377f885c449562b7369c4018877a8b6",
+    "synthetic-replay.json": "bf4fbce2fce76bbcd2d475b85859fd5d49d9269a6d8f1148aa7c400487207000",
+    "synthetic_replay.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "judge-context-input/cases.json": "1d82149f17456c67e8a5d8f22fce9c7c06f8e8e2b123900427cb2eb4e825a9d5",
+    "judge-context-input/protocol.json": "534b414e0e5cf39027d85aa4b1ad303d117a7838613e6057133aacf00185ce34",
+    "judge-context-output/cases.json": "8e6b03411077144e78dd9cb2a794dadc4f441221bf772a3eac495b743921229a",
+    "judge-context-output/protocol.json": "b1497e365c03c7e8fc423e3be1b6f3753da4b240dd030bf97be9de4fa55c78ba",
+    "judge-context-output/report.md": "442889e221616d340224c3f870a6d0c2d07489848f52c74730c6bf8ea3f86caa",
+    "judge-context-output/summary.json": "04119b1951602ff6c5ee61d562549fe9ebdd78afe96d02b7d90fa9f3e6709b40",
+    "judge-duplicate-input/cases.json": "06163dfad110c35f3fcc5156e0143af93325bd3318e9f00a65ddd926cf8134d4",
+    "judge-duplicate-input/protocol.json": "534b414e0e5cf39027d85aa4b1ad303d117a7838613e6057133aacf00185ce34",
+    "pilot-control/cases.json": "ad0450d468e847d7e4c1191143c454cb7a057bc65f676e19bd23f504dbceee01",
+    "pilot-control/human_reviews.csv": "2356609613a4a94b7f0d210e50c82b66d4735e4f0020828e72fa2e934b393c2f",
+    "pilot-control/protocol.json": "d4bc2663c670cd1f50ac99ac61dfd25b36119e569d04de34b1f5b1e938f834c4",
+    "pilot-control/summary.json": "5104afe41d149ecc0f27eebed5ae3601ce6e4a6f22a8ef78dc4d7bbdea44e5ff",
+    "pilot-interrupted/cases.json": "bb55740bba1494ce26d102fca39e87239b14659da0e39903ca739033995b3e81",
+    "pilot-interrupted/human_reviews.csv": "2356609613a4a94b7f0d210e50c82b66d4735e4f0020828e72fa2e934b393c2f",
+    "pilot-interrupted/protocol.json": "d4bc2663c670cd1f50ac99ac61dfd25b36119e569d04de34b1f5b1e938f834c4",
+    "pilot-interrupted/summary.json": "d44af48db6255ba28272ccc2259a47cb2d9841f2eae5c923183aa9001d8f0e99"
+  },
+  "source_hashes": {
+    "llm/gemini.py": "a5b7bec17234a9d9ac81bad00bcc6adb5a158769daca5f595f21be44cf48eb3d",
+    "llm/pilot.py": "389e36573fb179e6aa2db5b43ec13334dac0ea875fac1c92429adf4916217c14",
+    "llm/judge.py": "5d99c5e844bb8e376ab05816213696bbc4d531e6aef4a63299b46ea0c98f81a5",
+    "llm/run_ledger.py": "64efed612a89c182ee1ef21156d44afa878967040beca689bbcfe6e0dc8eff5e",
+    "tests/llm/test_reporting_recovery.py": "f58bb6684154c920ed5a5e982d2c4777cddefec68d3dd691c03533901fb506d9",
+    "tests/llm/test_judge.py": "328b941c00922e5a415678078be70a5b1eccbb0341a498f303c5edefa35e5f32",
+    "tests/llm/test_audit_regressions.py": "2a035803a9d187976d745dc47d22bf1f8952b5a53813c8b32c3b9589d92a17ce"
+  },
+  "hash_mode": "git-blob-sha256",
+  "unchanged": [
+    "BriefJob/BriefResult v1",
+    "GeneratedBrief schema and prompt source-brief-v7",
+    "runtime corpus/index/k/coverage",
+    "backend C/state/UI",
+    "historical runs/packet/human forms"
+  ],
+  "limitations": [
+    "No live provider, final benchmark, independent review or new human/user session.",
+    "Judge rejects incomplete provenance; legacy combined flow-1 needs reconciliation rather than guessed context.",
+    "Atomic soft-interrupt recovery is not a power-loss/disk-failure guarantee; no automatic resume.",
+    "Pilot complete means processed ledger, not quality pass; inspect errors and denominators.",
+    "C queue budget/sink integration and common protocol/gold/targets remain open.",
+    "Finite EN/VI content guard remains bounded; no claim all hallucinations are prevented.",
+    "Windows baseline failures remain outside D; no claim all local checks are green."
+  ]
+}

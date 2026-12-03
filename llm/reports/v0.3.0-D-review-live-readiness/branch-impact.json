@@ -1,0 +1,137 @@
+{
+  "main_commit": "7008b0af1ead5aeaa7f599343b68b1396008dcbd",
+  "branches": [
+    {
+      "ref": "origin/v0.4/d-evaluation-lock",
+      "head_commit": "f9755c4d10217d379ca6e4ca57f9466234db8f67",
+      "overlapping_paths": {
+        "origin/v0.2/d-retrieval-evidence": [
+          "PACKAGE_MANIFEST.sha256"
+        ],
+        "origin/v0.3/d-brief-decision-guard": [
+          "PACKAGE_MANIFEST.sha256"
+        ]
+      },
+      "merge_previews": {
+        "origin/v0.2/d-retrieval-evidence": {
+          "method": "read-only git merge-tree three-argument preview; not integration proof",
+          "exit_code": 0,
+          "text_conflict_markers": 2,
+          "preview_sha256": "dee7a1ed96f8618e5f9408f64291bedf94aab83b41a7804de49beae27479b6a2"
+        },
+        "origin/v0.3/d-brief-decision-guard": {
+          "method": "read-only git merge-tree three-argument preview; not integration proof",
+          "exit_code": 0,
+          "text_conflict_markers": 2,
+          "preview_sha256": "b86bca3b3aa064649d1b45ce10ebfc539ee7fa9a95cc09647cf37b380d699621"
+        }
+      }
+    },
+    {
+      "ref": "origin/v0.5/d-evaluation-run",
+      "head_commit": "8457caa43a2c7716b4fd4a0a136e8bd48308b524",
+      "overlapping_paths": {
+        "origin/v0.2/d-retrieval-evidence": [
+          "PACKAGE_MANIFEST.sha256"
+        ],
+        "origin/v0.3/d-brief-decision-guard": [
+          "PACKAGE_MANIFEST.sha256"
+        ]
+      },
+      "merge_previews": {
+        "origin/v0.2/d-retrieval-evidence": {
+          "method": "read-only git merge-tree three-argument preview; not integration proof",
+          "exit_code": 0,
+          "text_conflict_markers": 2,
+          "preview_sha256": "5fe87129a78206b2b4d116481fe753cbbbf643e2786d712e058f53e1a1afa712"
+        },
+        "origin/v0.3/d-brief-decision-guard": {
+          "method": "read-only git merge-tree three-argument preview; not integration proof",
+          "exit_code": 0,
+          "text_conflict_markers": 2,
+          "preview_sha256": "49c4ab8177aab23e0488ebc8ce53af6d878aeb81adc7e44afe08b1e659246cf8"
+        }
+      }
+    },
+    {
+      "ref": "origin/v0.6/d-cost-fallback",
+      "head_commit": "5e6ef2db3e765ea0ddd154ddbe2428498b2edb19",
+      "overlapping_paths": {
+        "origin/v0.2/d-retrieval-evidence": [
+          "PACKAGE_MANIFEST.sha256"
+        ],
+        "origin/v0.3/d-brief-decision-guard": [
+          "PACKAGE_MANIFEST.sha256",
+          "llm/worker.py"
+        ]
+      },
+      "merge_previews": {
+        "origin/v0.2/d-retrieval-evidence": {
+          "method": "read-only git merge-tree three-argument preview; not integration proof",
+          "exit_code": 0,
+          "text_conflict_markers": 5,
+          "preview_sha256": "c5c2f52b0ba530d9d7f431bc98a43d6b4c372cc573495c8d8ba1b4e0a960ded6"
+        },
+        "origin/v0.3/d-brief-decision-guard": {
+          "method": "read-only git merge-tree three-argument preview; not integration proof",
+          "exit_code": 0,
+          "text_conflict_markers": 5,
+          "preview_sha256": "61b8590285bb5bf473a4a655cd1ed8483bac7aeb6f139be340a0d0455c5bb19f"
+        }
+      }
+    },
+    {
+      "ref": "origin/v1.0/d-final-handoff",
+      "head_commit": "b256e21ff8cbe4d418feec5a106228df6a675699",
+      "overlapping_paths": {
+        "origin/v0.2/d-retrieval-evidence": [
+          "PACKAGE_MANIFEST.sha256"
+        ],
+        "origin/v0.3/d-brief-decision-guard": [
+          "PACKAGE_MANIFEST.sha256",
+          "llm/README.md",
+          "llm/worker.py"
+        ]
+      },
+      "merge_previews": {
+        "origin/v0.2/d-retrieval-evidence": {
+          "method": "read-only git merge-tree three-argument preview; not integration proof",
+          "exit_code": 0,
+          "text_conflict_markers": 5,
+          "preview_sha256": "5b506503bd0cf7944ca32e08fc6c75a3f4e2717597625c418a67143a72fcec67"
+        },
+        "origin/v0.3/d-brief-decision-guard": {
+          "method": "read-only git merge-tree three-argument preview; not integration proof",
+          "exit_code": 0,
+          "text_conflict_markers": 6,
+          "preview_sha256": "1f7cdd8a35a22ea89e3f0f18d5755261d55711a3b1a666a0952e01a8e7ed5f26"
+        }
+      }
+    }
+  ],
+  "mutated_branches": false,
+  "limitations": [
+    "No branch merged/rebased, no unreviewed protocol changed.",
+    "Text merge clean does not prove semantics, inventory hashes or acceptance."
+  ],
+  "PR59_inventory_vs_PR67_selected_files": [
+    {
+      "path": "llm/quality.py",
+      "manifest_digest": "81e85fa967840a194dd40509c18be0103c6fabb5341a02d265849ad970323bce",
+      "PR67_digest": "eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b",
+      "matches": false
+    },
+    {
+      "path": "llm/worker.py",
+      "manifest_digest": "9924ef1ebedd8432a753a0b2d4815b26d61f92088307099b54c05443951f3cb3",
+      "PR67_digest": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05",
+      "matches": false
+    },
+    {
+      "path": "tests/llm/test_demo.py",
+      "manifest_digest": "8dbe7234b7a0f8fade7b0e718073aaf9b1dc913cf89cf13fca65e78121dbb500",
+      "PR67_digest": "fe77ab18e3e40e080e09659136c1b4d2db1152c2c847a86ebd4256ab3bafd9e5",
+      "matches": false
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "assessment_kind": "AI-assisted development review; not human R1/R2",
+  "source_commit": "2388763817ca0b745b702ad0baf98573428109e6",
+  "provider_calls": 0,
+  "human_reviewed_cases": 0,
+  "human_reviewer": null,
+  "human_approved": false,
+  "independent_review_completed": false,
+  "release_acceptance": false,
+  "original_packet_and_human_forms_unchanged": true,
+  "protected_original_hashes": {
+    "artifacts/issue33-flash-lite-20261130/combined/protocol.json": "688d143a5783dfa08bc89e388957281e4843d743944ff9a3fd5da220d8dbeb12",
+    "artifacts/issue33-flash-lite-20261130/combined/cases.json": "cbfafce2e3ab395bd23603d8785d269cd1e680284c406c3ef1f96decc1f73d82",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/manifest.json": "b4781a559db6561e85a44876dee0ba068a21da6d6e4ac366e82bac6aefeffd35",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/human-reviews.csv": "1a6bfde87e52b0a7921a3e9e998725f11acc5cd2f9da5f9e164705f665f39ce7",
+    "artifacts/role-d-readiness-20261202/review-workspace/README.md": "c0ea1d7226996837cc39e7f48afce2a0b86ec9ad19697bd46755ad49673d0678",
+    "artifacts/role-d-readiness-20261202/review-workspace/verification.json": "75839baed4dad9a8c5bb0f57c82974285308e74035eb3edec21d719167982f7b",
+    "artifacts/role-d-readiness-20261202/review-workspace/R1/citations.csv": "57346724b97187383bb7c3cdda43e9e5c5c4ed8133a5aaba8c8f91064f58434e",
+    "artifacts/role-d-readiness-20261202/review-workspace/R1/claims.csv": "a68b9d271520c101ab4dfd988fef06916d69c67d93b22fef4c1113b517510759",
+    "artifacts/role-d-readiness-20261202/review-workspace/R1/fields.csv": "508e1e3e83474b8d923c9dfe840acf9f026859cea3193f7f1824e9dee0f131fa",
+    "artifacts/role-d-readiness-20261202/review-workspace/R1/receipt.json": "73b189209350f0e4da8731a22cdb34c5d9fb1593047fe51fd43fc828a46e06c8",
+    "artifacts/role-d-readiness-20261202/review-workspace/R1/rubric.csv": "cfca256c5a3d4f665959498df98b81ea173df3b0fedd1ad2a7d19044a25d4865",
+    "artifacts/role-d-readiness-20261202/review-workspace/R1/steps.csv": "496db022bc41ad8203419e0f8f515eee44ae9c76ef8dba80398f1eed88b80132",
+    "artifacts/role-d-readiness-20261202/review-workspace/R2/citations.csv": "019e702a9d7a9d0baef6c261096d56fa4c6cb8d206f99f6d975046980fe1591b",
+    "artifacts/role-d-readiness-20261202/review-workspace/R2/claims.csv": "d57f66a1598642cdd0502e1c5cdcddaea9abc64ce7994f808b235ca888031745",
+    "artifacts/role-d-readiness-20261202/review-workspace/R2/fields.csv": "a209e359030efa6e84e63e3fade6f129ec58967099f61789cda8af19f25903c8",
+    "artifacts/role-d-readiness-20261202/review-workspace/R2/receipt.json": "53192522b42cee7b6dcf96ca4d201ce2d31796ee6ca779d652d6b0e44f84a142",
+    "artifacts/role-d-readiness-20261202/review-workspace/R2/rubric.csv": "769f82756fd368d540b464dad6a7eb1b66b861e8cde5fc7f7c7ee02c7c6a77a7",
+    "artifacts/role-d-readiness-20261202/review-workspace/R2/steps.csv": "c1295f3be5ca4f01379e63a661525a7ae6f04106f520c9a3a35db72251dde55c",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/README.md": "c0ea1d7226996837cc39e7f48afce2a0b86ec9ad19697bd46755ad49673d0678",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/verification.json": "75839baed4dad9a8c5bb0f57c82974285308e74035eb3edec21d719167982f7b",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R1/citations.csv": "57346724b97187383bb7c3cdda43e9e5c5c4ed8133a5aaba8c8f91064f58434e",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R1/claims.csv": "a68b9d271520c101ab4dfd988fef06916d69c67d93b22fef4c1113b517510759",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R1/fields.csv": "508e1e3e83474b8d923c9dfe840acf9f026859cea3193f7f1824e9dee0f131fa",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R1/receipt.json": "73b189209350f0e4da8731a22cdb34c5d9fb1593047fe51fd43fc828a46e06c8",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R1/rubric.csv": "cfca256c5a3d4f665959498df98b81ea173df3b0fedd1ad2a7d19044a25d4865",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R1/steps.csv": "496db022bc41ad8203419e0f8f515eee44ae9c76ef8dba80398f1eed88b80132",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R2/citations.csv": "019e702a9d7a9d0baef6c261096d56fa4c6cb8d206f99f6d975046980fe1591b",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R2/claims.csv": "d57f66a1598642cdd0502e1c5cdcddaea9abc64ce7994f808b235ca888031745",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R2/fields.csv": "a209e359030efa6e84e63e3fade6f129ec58967099f61789cda8af19f25903c8",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R2/receipt.json": "53192522b42cee7b6dcf96ca4d201ce2d31796ee6ca779d652d6b0e44f84a142",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R2/rubric.csv": "769f82756fd368d540b464dad6a7eb1b66b861e8cde5fc7f7c7ee02c7c6a77a7",
+    "artifacts/role-d-readiness-20261202/supplemental/review-workspace/R2/steps.csv": "c1295f3be5ca4f01379e63a661525a7ae6f04106f520c9a3a35db72251dde55c"
+  },
+  "local_output_files_sha256": {
+    "assessment.md": "f12aa457969377da6c970fa082bf2f034c60566e46a8a71548856e2b3bc33c8e",
+    "build_review.py": "0bb73f52d2c353db4a7630a8e080292cb14a4bed089f8911c9a137947e236981",
+    "case-assessments.json": "d87c40da8391aa521aeae2abc3ab4c08b689643f84dea5b0c2b95309278d45a3",
+    "citations.csv": "4af5ca9b7be283eaf7312311b6bc7f85a9d7e9f20423d0d9e890e9058a8968f1",
+    "claims.csv": "aebbcee8120be78bd531e6a40d7dadbfa97ba2b7d77463a50a3097b31a0ca6da",
+    "fields.csv": "af818d39f692958183fb1c7180e5bfd12b2a289121338db4ab4ab3b842397b16",
+    "methodology.json": "374444436f07bba9c9bd029a72f9e42f3cb78f35eb0a0f99cf8f0c6790a8b062",
+    "rubric-ai.csv": "38e8744da50183d6713382b42360276bbe2feadb98a59e29f3a324c2d7c24a33",
+    "safety-checks.csv": "c191a74caacfd49dec66a41ec2964db684bafbb6bcd923e7e09878b498db5055",
+    "steps.csv": "9e6bd7549770e5f0b26f63f983e42b78a682c8562fd8c4923928ebe5b68bf665",
+    "summary-guidance.csv": "a3e04a8cc127f24d1b94763a60a1ff93d8fe40338ccec303837620df6f36cb45",
+    "summary.json": "230ff002f9eaaae2a2c047626ac3f604c5b1b6fb4989fa08dfcc01b4ddb170f7",
+    "README.md": "86bb125ac875a78ee209bf2c898ad651a4500640a604160e518bfd44fb99dcd5"
+  },
+  "local_workspace": "artifacts/role-d-ai-review-20261202",
+  "methodology_sha256": "374444436f07bba9c9bd029a72f9e42f3cb78f35eb0a0f99cf8f0c6790a8b062",
+  "metadata_checks": [
+    {
+      "name": "metadata_unit",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log_sha256": "7520e59f24b0a44a18dd4c41bb7bd4dc0fec4850e33575d957326e173f662285"
+    },
+    {
+      "name": "metadata_validator",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    }
+  ],
+  "metadata_unit_status": "26 tests, 28 known Windows path errors; kept exit1",
+  "metadata_validator_status": "PASS",
+  "source_chunks": {
+    "distinct": 2,
+    "text_sha256_matches": true,
+    "same_id_same_text": true
+  },
+  "invariants": {
+    "all_12_cases": true,
+    "all_72_axis_rows": true,
+    "quotes_anchored": true,
+    "event_values_rechecked": true,
+    "citation_quote_mapping_anchored": true,
+    "no_original_writes": true
+  },
+  "summary_sha256": "230ff002f9eaaae2a2c047626ac3f604c5b1b6fb4989fa08dfcc01b4ddb170f7",
+  "limitations": [
+    "Proposals are authored by Codex AI, not the user or an independent human",
+    "Assessment profile was clarified after observing development outputs, not frozen final protocol",
+    "Official L01-L06 remain null; 19/19 subset checks do not establish complete brief quality",
+    "Missing/refusals/not_run remain in full roster; original R1/R2 remain blank",
+    "No new live validation, code changes, protocol confirmation, user study or acceptance"
+  ],
+  "local_verification_sha256": "399c3ebbe562b349d5eb7f17fc23bb4ef5ff803926d4a70e413aa16d6b0cc2fd",
+  "metadata_receipt_sha256": "e10d3312b5b8da51d01edb90afa7007bbc892438dda8a371d33f36f2b28de5d0"
+}

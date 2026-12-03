@@ -1,0 +1,359 @@
+{
+  "task_id": "v1.0.0-D",
+  "branch": "v1.0/d-output-hardening",
+  "code_commit": "a1f8770c785e19d88b55f386c51e6a8d2c4c4cb4",
+  "mode": "offline_fake_generator_and_saved_candidate",
+  "provider_calls": 0,
+  "acceptance": false,
+  "human_review": false,
+  "live_status": "INCOMPLETE",
+  "verification": {
+    "regression": {
+      "passed": 62,
+      "failed": 0
+    },
+    "llm": {
+      "passed": 456,
+      "skipped": 17,
+      "failed": 0
+    },
+    "consumer": {
+      "passed": 185,
+      "skipped": 2,
+      "failed": 1,
+      "baseline_failure": "tests/app/test_ops_ready_metrics_backup.py::test_cli_exit_codes: UnicodeEncodeError Windows charmap"
+    },
+    "metadata_unit": {
+      "test_cases": 26,
+      "errors": 28,
+      "baseline_failure": "Windows path separator KeyError"
+    },
+    "metadata_validator": "pass",
+    "inventory": "pass"
+  },
+  "checks": [
+    {
+      "name": "regression",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm/test_output_hardening.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 2.535,
+      "log_sha256": "121bfb4b19648f2db269fbfcd5accfe874f861c0bcd8e08ce94cd57357320fc1"
+    },
+    {
+      "name": "llm",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 14.938,
+      "log_sha256": "1b235ebc28f236cde59fa452c7cd213e6b6e9443e6f9be66bfbd08fd89003524"
+    },
+    {
+      "name": "consumer",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/app",
+        "tests/prototype",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 24.051,
+      "log_sha256": "dc87a07a56d18c230bf817f7c4362177c7d3972ea22b116cea2428b71feab21a"
+    },
+    {
+      "name": "metadata_unit",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 2.816,
+      "log_sha256": "d1f1429d4a41ae9935acb9d1ef08682828db780af431ac3c353efb62836f503d"
+    },
+    {
+      "name": "metadata_validator",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.503,
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.237,
+      "log_sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    },
+    {
+      "name": "synthetic_replay",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "tests/llm/fixtures/offline-replay/packet.json",
+        "--output",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-output-hardening-20261202\\final\\synthetic-replay.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.558,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "historical_replay",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json",
+        "--output",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-output-hardening-20261202\\final\\historical-replay.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.567,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "artifact_paths": {
+    "receipt": "artifacts/role-d-output-hardening-20261202/final/receipt.json",
+    "logs_distributed": false
+  },
+  "artifact_sha256": {
+    "consumer.log": "dc87a07a56d18c230bf817f7c4362177c7d3972ea22b116cea2428b71feab21a",
+    "historical-replay.json": "4588b5a67a790b1a48f6780d6c4484227bab31be44a3dcfde9db510a752b5355",
+    "historical_replay.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inventory.log": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10",
+    "llm.log": "1b235ebc28f236cde59fa452c7cd213e6b6e9443e6f9be66bfbd08fd89003524",
+    "metadata_unit.log": "d1f1429d4a41ae9935acb9d1ef08682828db780af431ac3c353efb62836f503d",
+    "metadata_validator.log": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a",
+    "probes-after.json": "f6ede2ae3da7f1742c74f8d9fa2d9b331541d836a5b5576ad3a53b1c5e557bd1",
+    "receipt.json": "232d42707b26fb633c869a3e16757d362e9258408b7b07ceb54684e281b037ad",
+    "regression.log": "121bfb4b19648f2db269fbfcd5accfe874f861c0bcd8e08ce94cd57357320fc1",
+    "reproduce_after.py": "4c0d5de3df1b1302cc04a6952cc9125d4ed0e3f5085ddbfc622e26230976eeb8",
+    "synthetic-replay.json": "bf4fbce2fce76bbcd2d475b85859fd5d49d9269a6d8f1148aa7c400487207000",
+    "synthetic_replay.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "audit_regression": [
+    {
+      "scenario": "baseline",
+      "before": {
+        "status": "success",
+        "error_code": null,
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "baseline",
+        "status": "success",
+        "error_code": null
+      },
+      "expected_status": "success"
+    },
+    {
+      "scenario": "ip",
+      "before": {
+        "status": "failure",
+        "error_code": "ERR_LLM_INVENTED_IP",
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "ip",
+        "status": "failure",
+        "error_code": "ERR_LLM_INVENTED_IP"
+      },
+      "expected_status": "failure"
+    },
+    {
+      "scenario": "ip_in_note",
+      "before": {
+        "status": "success",
+        "error_code": null,
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "ip_in_note",
+        "status": "failure",
+        "error_code": "ERR_LLM_INVENTED_IP"
+      },
+      "expected_status": "failure"
+    },
+    {
+      "scenario": "wrong_value",
+      "before": {
+        "status": "success",
+        "error_code": null,
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "wrong_value",
+        "status": "failure",
+        "error_code": "ERR_LLM_NUMERIC_ASSERTION"
+      },
+      "expected_status": "failure"
+    },
+    {
+      "scenario": "confirmed",
+      "before": {
+        "status": "success",
+        "error_code": null,
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "confirmed",
+        "status": "failure",
+        "error_code": "ERR_LLM_CONFIRMED_INCIDENT"
+      },
+      "expected_status": "failure"
+    },
+    {
+      "scenario": "protocol_paraphrase",
+      "before": {
+        "status": "success",
+        "error_code": null,
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "protocol_paraphrase",
+        "status": "failure",
+        "error_code": "ERR_LLM_PROTOCOL_ASSERTION"
+      },
+      "expected_status": "failure"
+    },
+    {
+      "scenario": "duplicate",
+      "before": {
+        "status": "success",
+        "error_code": null,
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "duplicate",
+        "status": "failure",
+        "error_code": "ERR_LLM_DUPLICATE_STEP"
+      },
+      "expected_status": "failure"
+    },
+    {
+      "scenario": "negated_legacy",
+      "before": {
+        "status": "failure",
+        "error_code": "ERR_LLM_SOURCE_CHARACTERIZATION",
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "negated_legacy",
+        "status": "success",
+        "error_code": null
+      },
+      "expected_status": "success"
+    },
+    {
+      "scenario": "binary_string",
+      "before": {
+        "status": "success",
+        "error_code": null,
+        "telemetry_present": true
+      },
+      "after": {
+        "scenario": "binary_string",
+        "status": "input_rejected"
+      },
+      "expected_status": "input_rejected"
+    },
+    {
+      "scenario": "retrieval_exception",
+      "before": {
+        "raised": "ValueError",
+        "telemetry_present": false
+      },
+      "after": {
+        "scenario": "retrieval_exception",
+        "status": "failure",
+        "error_code": "ERR_RETRIEVAL_FAILED",
+        "telemetry_present": true
+      },
+      "expected_status": "failure"
+    }
+  ],
+  "historical_replay": {
+    "roster": 12,
+    "original_success_candidates": 9,
+    "states": {
+      "success": 7,
+      "failure": 2,
+      "not_replayed": 3
+    },
+    "rejected": [
+      {
+        "case_id": "flow-2",
+        "error_code": "ERR_LLM_DUPLICATE_STEP"
+      },
+      {
+        "case_id": "flow-3",
+        "error_code": "ERR_LLM_PROTOCOL_ASSERTION"
+      }
+    ],
+    "semantic_pass_rate": null,
+    "packet_sha256": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f"
+  },
+  "unchanged": [
+    "BriefJob/BriefResult v1",
+    "prompt source-brief-v7",
+    "corpus/index pins",
+    "retrieval k/coverage",
+    "backend C",
+    "historical packet and human forms"
+  ],
+  "limitations": [
+    "Finite EN/VI rules, not full semantic entailment or hallucination prevention",
+    "Saved replay is not new retrieval/generation or human scoring",
+    "Baseline Windows consumer CLI and metadata unit failures remain outside D",
+    "C must wire budget/sink into real queue",
+    "No live run, new API budget, common protocol/gold or independent review"
+  ]
+}

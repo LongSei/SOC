@@ -1,0 +1,69 @@
+{
+  "task_id": "v0.3.0-D",
+  "scope": "offline_preparation_only",
+  "source_commit": "795e3560188f7e9ab54b60c1ecc137f53220b9cc",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "packages": {
+      "pypdf": "6.21.4",
+      "pydantic": "2.14.2",
+      "scikit-learn": "1.9.1"
+    }
+  },
+  "source_sha256": {
+    "llm/prepare_pilot.py": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "llm/evaluate.py": "8758123c33b09ccf0da3abf9144d85e8dc541e683021c57fca17b75f7eb81cb8",
+    "llm/review_packet.py": "8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e",
+    "evaluation/brief_reviews.py": "bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e",
+    "llm/quality.py": "eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b",
+    "llm/worker.py": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05",
+    "llm/runtime/public-pdfs-reviewed.v1.json": "06cdcdb24fa81221a58e5915c1079656f418fa1eb0659007107e02850705a636",
+    "llm/corpus/sources.reviewed.v1.json": "6d57ce3faf61133d120fe154753a756362d23b13ca9e45109d8b853d738dd4f4",
+    "llm/reports/v0.3.0-D-pilot-rubric/human-reviews.csv": "9dd445de37fed057f4794df3158ce68b9f87643530cdf60b04001181acd33332"
+  },
+  "commands": [
+    {
+      "label": "metadata-unit",
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log": "artifacts/issue33-readiness-20261130/metadata-unit.log",
+      "sha256": "af39fd86955af7c86db41efd440551c1247cdccff8cbaebf5169fad17ea044ef"
+    },
+    {
+      "label": "metadata-validator",
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/issue33-readiness-20261130/metadata-validator.log",
+      "sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    }
+  ],
+  "preparation_command": ".venv/Scripts/python.exe -B -X utf8 -m llm.prepare_pilot --replay data/fixtures/unsw-v2-development/runtime/replay.jsonl --corpus artifacts/corpus/builds/public-pdfs-reviewed-v1/corpus.json --output artifacts/issue33-readiness-20261130/suite.proposed.json --run-id d-v7-guard-dev-proposed-20261130 --min-query-coverage 0.75",
+  "preparation_exit_code": 0,
+  "packet_hash_input_result_and_embedded_sources_checked": true,
+  "suite_schema_preflight": true,
+  "provider_calls": 0,
+  "application_tests": "not_rerun_docs_evidence_only",
+  "metadata_unit": "26 tests, 28 errors/subtest errors Windows/POSIX known fixture path issue",
+  "published_evidence_sha256": {
+    "branch-impact.json": "856b4c7cc5adb6855ffc5f53bdedc02635f838f5cfe903f442b3b0a43736853d",
+    "live-plan.proposed.json": "afd3195735fc8476a6d8100a4ba582043a8d9a33a2eb6f085c5282dd4c992e42",
+    "packet-audit.json": "3df9839c3dade603cfd7b31918a81003f7c94e443696f9bc358dea3af7839e8c"
+  },
+  "semantic_grading": false,
+  "independent_review": false,
+  "live_authorized": false,
+  "release_acceptance": false
+}

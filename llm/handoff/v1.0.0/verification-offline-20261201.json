@@ -1,0 +1,605 @@
+{
+  "task_id": "v1.0.0-D",
+  "source_commit": "e585a02405ba637b6bc3e97a930830856fbfbc53",
+  "base_commit": "e76423db5abc4b56ccf354d6bb2f908c4653df00",
+  "source_hash_mode": "lf-normalized-text-sha256",
+  "source_hashes": {
+    "app/ui/brief/IncidentBrief.tsx": "36a3176589e9fa98f0265e9efad234d5d51a672419dbad88b14a4c0246276745",
+    "app/ui/brief/SourceReference.tsx": "5b1da4c49608b6c6415c16d545c698d564b0db266444075297a0ac80442f680a",
+    "llm/__init__.py": "89df6389c8b0067d1d535ab736ccf523217d1c73cf21ba9a23d8500eb8338c86",
+    "llm/audit_retrieval_development.py": "b58332226bc4ff3305885354884f93ce3b65ea401877573f3792fbf249fff858",
+    "llm/audit_sources.py": "0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9",
+    "llm/calibrate_retrieval.py": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319",
+    "llm/compare_job_retrieval.py": "0bd2b88b5c97f34a185256c895281cc73fd372feaeb502d67aa4121d0a732b6a",
+    "llm/config.py": "e2bc973f91e66602b096ac8d1fdd56c72bb01d84f37e3b295807731ead6b9b3b",
+    "llm/corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "llm/demo.py": "ba54de5d7aa6e252d8bdca0738b2443e448d720eea7d1f5f5dc21c77ec935c17",
+    "llm/evaluate.py": "8758123c33b09ccf0da3abf9144d85e8dc541e683021c57fca17b75f7eb81cb8",
+    "llm/evaluation_rules.py": "27f2d341171d61719267a945487f36b0b54076a731f6bb5f530a773035b2ef3e",
+    "llm/gemini.py": "70e010cf2fe48afbf5570ebbb59a8988a5416fbe4e439c90e8fc12cc010d0d7e",
+    "llm/handoff_bundle.py": "e31b85e7eb122369a525bc7b6d8949fc9fade2768ffac4c94cf3fdb74c9bfaca",
+    "llm/input_validation.py": "80d1e6c44c4665287d5711222ad128f428b4c7e0b72a616fa78b99d9f8b830ab",
+    "llm/judge.py": "afd64cdf2765b65e3f5eff6f65632362dcaa79ef9986e52862e32f22c5d684fb",
+    "llm/mock_acceptance.py": "04ac2c388330a5483267725243ebf3b8ac8dd7c22850bd2339c228ccf5a999c2",
+    "llm/offline_replay.py": "15f0e9c8b965d02d4d98e8d0d16cba9252a7b78b17fdf773271ac2f976832639",
+    "llm/pilot.py": "14c7b571a21040104376a49777252ed49b917024b62305ee2186289639a8bdc7",
+    "llm/prepare_evaluation.py": "7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0",
+    "llm/prepare_pilot.py": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "llm/prompt.py": "b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca",
+    "llm/quality.py": "a5cd77365ecadfc7fec8543423c8042d0779c831b1e67dc2b30bfe2147b3693a",
+    "llm/query_scope.py": "e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e",
+    "llm/recording.py": "f0b3c0b36109c6b17f3bd7853363682aa99487cd8d2004c4b80973534f309a7d",
+    "llm/reference_api.py": "b6e13da8925986e55e5cc997dfd9a453fdfae82012d9f0c7ddccd4493c9d2633",
+    "llm/retrieval.py": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e",
+    "llm/review_packet.py": "8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e",
+    "llm/runtime_config.py": "ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325",
+    "llm/source_references.py": "8b8ce5bb7564a2ba5dfba21145285489a66d9ee1c4664792c7dc04f3c7f52405",
+    "llm/telemetry.py": "a6af04d54c8fbf2362e9f6a9512abfd744381db932cc6477f31a4af8d1ad16c3",
+    "llm/worker.py": "91374b9da50630317580c347d57e35639bb8bb9f1424ae3fbd2a77eef71c975e",
+    "tests/llm/conftest.py": "f7a9f6c1f702152e9ec59ab3aafd1d4213a5a15050d9a00ac4a597c3d4e26bcf",
+    "tests/llm/offline_network_guard.py": "f718b32a0df69cce2232c406b7ceffb0aa922ba0a0676d6bf05f2ae1ca30d870",
+    "tests/llm/run_clean_source_check.py": "673c160688873a07e0df221cdb0336da2f5e4aa901ffab263984dfb11390bb1d",
+    "tests/llm/run_offline_review_check.py": "91b642e136f6838af11d877bb9612d2b56d018368fe5259db231a406b835a204",
+    "tests/llm/run_source_http_smoke.py": "4492ac0ee0273a58a11a402d2a2f7a6da1094527aa2bd85bd5e0a784399fa53f",
+    "tests/llm/test_audit_sources.py": "f7504ce811f0ac007d6c8b0e50af0973b48deccb8a6677991958e27cef0d0b00",
+    "tests/llm/test_calibrate_retrieval.py": "0295533cb4f26da1c06f0da0b8c639933e5f3b207dc2b1af700702b17b182383",
+    "tests/llm/test_compare_job_retrieval.py": "76631121cea881c6b4c6456186eb4b93268f3e503623e6521d779bf14331b7b5",
+    "tests/llm/test_corpus_build.py": "b456a7c9e9537a7f46572db581b29ca22847e280404ff89da18da14520c128b9",
+    "tests/llm/test_demo.py": "fe77ab18e3e40e080e09659136c1b4d2db1152c2c847a86ebd4256ab3bafd9e5",
+    "tests/llm/test_evaluation.py": "9061885b45627f22199fa5a50065e61fc0735e53076cba1e9e208fbcb4b85a00",
+    "tests/llm/test_evaluation_rules.py": "d6533e1a0d2208805e53d5d8417d51b6ac0b14ad0fac257fec98f0b8efe76144",
+    "tests/llm/test_evaluation_v050d.py": "58ec458501ff42bb1200a3d2ccfae1783d053933c146e9459e9f98c2376fbb7e",
+    "tests/llm/test_gemini.py": "6b0a65a0eaef42bc241c5b51e00b5c27d6ca70c113f0d2f992d84e490dc3d0e4",
+    "tests/llm/test_gemini_key_alias.py": "bb8287b2016bf9fcce6fb12b3d86b2befab96caee4b229134a527b7264bbe00e",
+    "tests/llm/test_handoff_bundle.py": "19fd41c75c861ce762e511d5c25428abc332cc8dbe2ff951c77fefb566ee1eb7",
+    "tests/llm/test_input_validation.py": "7f1e3003f92db27c97f013a3d4c5da180f25c10b7da9bf38df232c1d0e1c39d3",
+    "tests/llm/test_judge.py": "744cba4493fc30d08e35977f3a86665517b592e795de7a99c4eb18654149dd02",
+    "tests/llm/test_mock_acceptance_ui.py": "211364082a15c59d89c1b062303b9833cb01249c1b0ac98b36fd6edd08a63da6",
+    "tests/llm/test_monitoring_fallback_v060d.py": "e40537b654836c7ca626f7721c04a64db25a032cdd5756b3130c5795babad0f3",
+    "tests/llm/test_offline_replay.py": "bfdbf66170e861ed4078c53c12a7b1d38ea468cddd5601a25ecd7464486d350d",
+    "tests/llm/test_pilot.py": "68facda5b50e5b4ae82f4e394a80354139586f799f76607792c108b288370a24",
+    "tests/llm/test_prepare_evaluation.py": "da7940e752d0fc13cbd6f7b66d92e7d0f0b85efb4a930dfd14e372d0fad401eb",
+    "tests/llm/test_prepare_pilot.py": "6f931652adb57aede0d017ddd6911fea9773fac575e6fe44353e24420070af35",
+    "tests/llm/test_priority_prose.py": "3356edd20401e1cb66ed765aad872477f229681810217aa601b9672bd08e21eb",
+    "tests/llm/test_quality.py": "269544f00008b294bc7726cdd681470d71f8f5c78b284a23ae57a7382d46cb13",
+    "tests/llm/test_query_scope.py": "eb084e8c2bcc000fd409c9ee84af4cf12262c2a4d02f7f2109c441746e36b655",
+    "tests/llm/test_recording.py": "dbef9878cf827a6c0ac67a1d45af406bd4de1570f47ce5cc25e4a35755827ef6",
+    "tests/llm/test_retrieval.py": "502064cf4cf7bcaa76579a373f26290c80ba4861775c50aae27470cd7ec7ddb2",
+    "tests/llm/test_review_packet.py": "96b08eef0f3c96a86e4d68fce15f43cb6cf4e16cad41879a99b1a1987da2994d",
+    "tests/llm/test_runtime_config.py": "7926050f092283b5d8c5c788afc424bcc3be759e580248b165dba69540b56a16",
+    "tests/llm/test_source_consumer.py": "3f748b6d5e92102d9dd4ecc71a98664dcf087ef44922677b3910b33330b2638c",
+    "tests/llm/test_source_reference_ui.py": "adc7727fc4b90c9ad7b04c44520a25d0f80dad9fedb52022660ac03075f24f76",
+    "tests/llm/test_source_references.py": "84ded7f011910f57f4202a62c28689ab2536fa28a2715d6a8cfe856585eea13c",
+    "tests/llm/test_worker.py": "e8f33388d3ae4618fb182f4bdbd54c84b4cc79661d42358a9a8a019e613e532d"
+  },
+  "provider_calls": 0,
+  "api_requests_remaining": 0,
+  "live_model": "gemini-3.5-flash-lite",
+  "live_status": "INCOMPLETE",
+  "task_status": "in_progress",
+  "acceptance": false,
+  "workspace_clean_during_offline_runner": true,
+  "commands": [
+    {
+      "name": "llm",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard"
+      ],
+      "exit_code": 0,
+      "log_sha256": "d389864e927e243da7ddea63eafab1e52276f20a1e527b6b17bb007fa83cd79f"
+    },
+    {
+      "name": "consumer",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/app",
+        "tests/prototype",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "log_sha256": "a93ca0da3021a8873e4660aeb05793dfc8dec553440a6a0ff9fbebad2e49a011"
+    },
+    {
+      "name": "metadata_unit",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log_sha256": "b8f3f3527454725a9cd3f35e6159b520b506f1e84b6f914b49e7a911ad9ae9a6"
+    },
+    {
+      "name": "metadata_validator",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    },
+    {
+      "name": "synthetic_replay",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "tests/llm/fixtures/offline-replay/packet.json",
+        "--output",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-offline-20261201\\final-e585a02\\synthetic-replay.json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "user_template",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.evaluation_rules",
+        "prepare-user-study",
+        "--participants",
+        "8",
+        "--output-dir",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-offline-20261201\\final-e585a02\\user-template"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b536cc726c08608d401182c2b5d89f555ea50c70c0f29b48ee814586c029ccb1"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "annotated-doc",
+      "expected": "0.0.5",
+      "actual": "0.0.5",
+      "matches": true
+    },
+    {
+      "name": "annotated-types",
+      "expected": "0.8.0",
+      "actual": "0.8.0",
+      "matches": true
+    },
+    {
+      "name": "anyio",
+      "expected": "4.15.1",
+      "actual": "4.15.1",
+      "matches": true
+    },
+    {
+      "name": "attrs",
+      "expected": "26.1.0",
+      "actual": "26.1.0",
+      "matches": true
+    },
+    {
+      "name": "certifi",
+      "expected": "2026.10.23",
+      "actual": "2026.10.23",
+      "matches": true
+    },
+    {
+      "name": "click",
+      "expected": "8.5.0",
+      "actual": "8.5.0",
+      "matches": true
+    },
+    {
+      "name": "fastapi",
+      "expected": "0.162.0",
+      "actual": "0.162.0",
+      "matches": true
+    },
+    {
+      "name": "h11",
+      "expected": "0.16.0",
+      "actual": "0.16.0",
+      "matches": true
+    },
+    {
+      "name": "httpcore",
+      "expected": "1.0.9",
+      "actual": "1.0.9",
+      "matches": true
+    },
+    {
+      "name": "httpx",
+      "expected": "0.28.1",
+      "actual": "0.28.1",
+      "matches": true
+    },
+    {
+      "name": "idna",
+      "expected": "3.20",
+      "actual": "3.20",
+      "matches": true
+    },
+    {
+      "name": "iniconfig",
+      "expected": "2.3.1",
+      "actual": "2.3.1",
+      "matches": true
+    },
+    {
+      "name": "joblib",
+      "expected": "1.5.3",
+      "actual": "1.5.3",
+      "matches": true
+    },
+    {
+      "name": "jsonschema",
+      "expected": "4.26.0",
+      "actual": "4.26.0",
+      "matches": true
+    },
+    {
+      "name": "jsonschema-specifications",
+      "expected": "2025.9.1",
+      "actual": "2025.9.1",
+      "matches": true
+    },
+    {
+      "name": "narwhals",
+      "expected": "2.24.0",
+      "actual": "2.24.0",
+      "matches": true
+    },
+    {
+      "name": "numpy",
+      "expected": "2.2.6",
+      "actual": "2.2.6",
+      "matches": true
+    },
+    {
+      "name": "opentelemetry-api",
+      "expected": "1.45.1",
+      "actual": "1.45.1",
+      "matches": true
+    },
+    {
+      "name": "packaging",
+      "expected": "26.3",
+      "actual": "26.3",
+      "matches": true
+    },
+    {
+      "name": "pandas",
+      "expected": "2.3.0",
+      "actual": "2.3.0",
+      "matches": true
+    },
+    {
+      "name": "pluggy",
+      "expected": "1.7.0",
+      "actual": "1.7.0",
+      "matches": true
+    },
+    {
+      "name": "pyarrow",
+      "expected": "25.0.0",
+      "actual": "25.0.0",
+      "matches": true
+    },
+    {
+      "name": "pydantic",
+      "expected": "2.14.1",
+      "actual": "2.14.1",
+      "matches": true
+    },
+    {
+      "name": "pydantic_core",
+      "expected": "2.50.1",
+      "actual": "2.50.1",
+      "matches": true
+    },
+    {
+      "name": "Pygments",
+      "expected": "2.21.0",
+      "actual": "2.21.0",
+      "matches": true
+    },
+    {
+      "name": "pytest",
+      "expected": "9.1.1",
+      "actual": "9.1.1",
+      "matches": true
+    },
+    {
+      "name": "python-dateutil",
+      "expected": "2.9.0.post0",
+      "actual": "2.9.0.post0",
+      "matches": true
+    },
+    {
+      "name": "python-dotenv",
+      "expected": "1.2.4",
+      "actual": "1.2.4",
+      "matches": true
+    },
+    {
+      "name": "pytz",
+      "expected": "2025.2",
+      "actual": "2025.2",
+      "matches": true
+    },
+    {
+      "name": "PyYAML",
+      "expected": "6.0.3",
+      "actual": "6.0.3",
+      "matches": true
+    },
+    {
+      "name": "referencing",
+      "expected": "0.37.0",
+      "actual": "0.37.0",
+      "matches": true
+    },
+    {
+      "name": "rpds-py",
+      "expected": "2026.9.1",
+      "actual": "2026.9.1",
+      "matches": true
+    },
+    {
+      "name": "scikit-learn",
+      "expected": "1.9.1",
+      "actual": "1.9.1",
+      "matches": true
+    },
+    {
+      "name": "scipy",
+      "expected": "1.15.3",
+      "actual": "1.15.3",
+      "matches": true
+    },
+    {
+      "name": "six",
+      "expected": "1.17.0",
+      "actual": "1.17.0",
+      "matches": true
+    },
+    {
+      "name": "starlette",
+      "expected": "1.10.0",
+      "actual": "1.10.0",
+      "matches": true
+    },
+    {
+      "name": "threadpoolctl",
+      "expected": "3.6.0",
+      "actual": "3.6.0",
+      "matches": true
+    },
+    {
+      "name": "typing-inspection",
+      "expected": "0.4.4",
+      "actual": "0.4.4",
+      "matches": true
+    },
+    {
+      "name": "typing_extensions",
+      "expected": "4.16.0",
+      "actual": "4.16.0",
+      "matches": true
+    },
+    {
+      "name": "tzdata",
+      "expected": "2025.2",
+      "actual": "2025.2",
+      "matches": true
+    },
+    {
+      "name": "uvicorn",
+      "expected": "0.54.0",
+      "actual": "0.54.0",
+      "matches": true
+    },
+    {
+      "name": "pypdf",
+      "expected": "6.21.4",
+      "actual": "6.21.4",
+      "matches": true
+    }
+  ],
+  "fresh_dependency_install_in_this_task": false,
+  "environment_note": "D/consumer/source-only use the existing isolated 42-pin venv; browser uses the older .venv with Playwright/msedge, not that 42-pin environment.",
+  "results": {
+    "llm": "355 passed, 17 skipped",
+    "consumer": "1 failed, 185 passed, 2 skipped, 17 warnings in 22.17s",
+    "metadata_unit": "26 tests / 28 errors-subtest errors, Windows path KeyError",
+    "metadata_validator": "PASS",
+    "inventory_files": 114,
+    "inventory": "PASS, format2 canonical LF text; original PDF/packet hashes remain raw",
+    "clean_source": {
+      "source_commit": "e585a02405ba637b6bc3e97a930830856fbfbc53",
+      "clean_after": true,
+      "llm": "355 passed, 17 skipped",
+      "commands": [
+        {
+          "args": [
+            "-X",
+            "utf8",
+            "-m",
+            "pytest",
+            "tests/llm",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "-p",
+            "source_network_guard"
+          ],
+          "exit_code": 0,
+          "log_sha256": "79ec5316ccff23489d06641ebddd3c23fb9a09483fa16e30217df0ca480f815f"
+        },
+        {
+          "args": [
+            "-X",
+            "utf8",
+            "-m",
+            "llm.offline_replay",
+            "--packet",
+            "tests/llm/fixtures/offline-replay/packet.json",
+            "--output",
+            "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-offline-20261201\\clean-e585a02\\synthetic-replay.json"
+          ],
+          "exit_code": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "args": [
+            "-X",
+            "utf8",
+            "scripts/validate_specs.py"
+          ],
+          "exit_code": 0,
+          "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+        },
+        {
+          "args": [
+            "-X",
+            "utf8",
+            "scripts/test_validate_specs.py"
+          ],
+          "exit_code": 1,
+          "log_sha256": "ca3f1c9521bef7808fd5db5bd823172463365c04fa41f8b4aee3ef41013f2775"
+        }
+      ]
+    },
+    "browser": {
+      "result": "12 passed",
+      "channel": "msedge",
+      "mode": "real UI build with synthetic API fixtures; no provider",
+      "initial_setup_failures": "Chrome unavailable; stale fixture session/status routes corrected; interrupted exploratory Edge run not counted as PASS"
+    },
+    "ui_build": "npm.cmd run build --prefix app/ui: exit0; final build assets index-Cwn3cch_.js",
+    "corpus": {
+      "documents": 3,
+      "chunks": 122,
+      "sha256": "40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2"
+    },
+    "retrieval": {
+      "audit_passed": 13,
+      "cases": 13,
+      "runtime_k3": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.95,
+        "out_of_scope_abstention": 1.0,
+        "counts": {
+          "answerable": 10,
+          "hit": 10,
+          "no_answer": 3,
+          "correct_abstention": 3,
+          "false_abstention": 0
+        }
+      },
+      "generic_k3": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.5,
+        "out_of_scope_abstention": 1.0,
+        "counts": {
+          "answerable": 10,
+          "hit": 10,
+          "no_answer": 3,
+          "correct_abstention": 3,
+          "false_abstention": 0
+        }
+      }
+    },
+    "http_smoke": {
+      "run_id": "issue29-source-22f6f3586e",
+      "states": {
+        "evt-0001": "not_flagged",
+        "evt-0013": "brief_ready",
+        "evt-0042": "brief_failed"
+      },
+      "references": [
+        {
+          "source_id": "cisa-ir-2021#155940d527a4a7493b1a",
+          "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+          "index_version": "bm25-v1:bdde7901b6efcc3e",
+          "source_sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+          "page": 10
+        }
+      ],
+      "mode": "real-http-B-real-retrieval-real-generator-stub",
+      "provider_calls": 0,
+      "retry_same_alert": true,
+      "failure_kept_alert": true,
+      "source_read_auth_401": true,
+      "source_version_mismatch_409": true,
+      "source_unknown_404": true,
+      "source_ingest_forbidden_403": true,
+      "alert_read_auth_checked": true,
+      "release_acceptance": false,
+      "limitations": "Three prototype development events; selected reader/ingest checks, not full role matrix, durable queue, load, benchmark or live LLM."
+    }
+  },
+  "packet": {
+    "hashes_match": {
+      "artifacts/issue33-flash-lite-20261130/combined/protocol.json": true,
+      "artifacts/issue33-flash-lite-20261130/combined/cases.json": true,
+      "artifacts/issue33-flash-lite-20261130/combined-human-review/manifest.json": true,
+      "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json": true,
+      "artifacts/issue33-flash-lite-20261130/combined-human-review/human-reviews.csv": true
+    },
+    "rows": 144,
+    "filled_scores": 0,
+    "independent_review": "pending"
+  },
+  "artifact_hashes": {
+    "artifacts\\role-d-offline-20261201\\source-inventory.json": "fa459ddf4e362a0978593b3aaa3cd8326c2b822e003ca31565bec60ea5c7f297",
+    "artifacts\\role-d-offline-20261201\\retrieval-audit.json": "64e2ede152112848d9f40f69147627d491b7ae44e6c6584db002ce3ab48d9f40",
+    "artifacts\\role-d-offline-20261201\\retrieval-comparison\\summary.json": "1c13386598adb0784f6a0eb1a7d154e14829bc9a98d5a7146a0b84352b951dec",
+    "artifacts\\role-d-offline-20261201\\retrieval-comparison\\protocol.json": "adb171cd0f2220f99947cb807867fb084e4690bd051c752f6b48ffb241f878ab",
+    "artifacts\\role-d-offline-20261201\\retrieval-comparison\\cases.json": "fca14dcebab3d2e50886980f4d6758cea70124af5194ac4de8c174162a8fd8b2",
+    "artifacts\\role-d-offline-20261201\\source-http\\summary.json": "95fa3e09e7a670ad83a4238fb0c01b7e8b3132b0ee7f3a2540f75b8d2a692593",
+    "artifacts\\role-d-offline-20261201\\browser-final-tests.xml": "9c45f1ce386c4f5fd9713d3baa3d1eb3798ef481590175aadb4bb3f86c8aef4a",
+    "artifacts\\role-d-offline-20261201\\component-tests.xml": "52f0923bc3b2502ae131d412fdbbdeba2fbc3c676193b3e748f05e07168ac767",
+    "artifacts\\role-d-offline-20261201\\final-e585a02\\receipt.json": "8b6d492eee6487a5b314eef1ec1c39312516330d180b6f9d9dd461eadaa86f23",
+    "artifacts\\role-d-offline-20261201\\clean-e585a02\\receipt.json": "ea687306431d7f1ca477f2e0d35cf67b27ab98f636c1936154418792cfd7b466"
+  },
+  "limitations": [
+    "No final/live rerun, human grading/user sessions or reviewer approval.",
+    "Gold development not independently approved; generic baseline also Hit@3 10/10.",
+    "Metadata Windows path and consumer CLI cp1252 failure remain outside D scope.",
+    "Retrieval/http exploratory runs recorded pre-commit dirty HEAD e76423d; implementing code is byte-bound to e585a02 in this receipt, not rewritten in historical run outputs.",
+    "Original old JSON reports and gallery are historical; corrections in separate v2 report."
+  ]
+}

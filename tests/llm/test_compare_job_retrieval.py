@@ -90,3 +90,64 @@ def test_no_candidate_passes_is_not_silently_accepted(comparison_inputs, tmp_pat
     result = compare(replay, gold, tmp_path / "out", env_file=tmp_path / "absent.env", config_path=profile)
     assert result["recommended_k"] is None
     assert result["metrics"]["runtime"]["3"]["counts"] == dict(answerable=1, hit=0, no_answer=1, correct_abstention=1, false_abstention=1)
+
+
+def test_development_audit_verifies_resolution_and_metadata_independence(comparison_inputs, tmp_path):
+    from llm.audit_retrieval_development import audit
+    replay, gold, profile, _ = comparison_inputs
+    result = audit(replay, gold, profile, tmp_path / "absent.env")
+    assert result["status"] == "PASS"
+    assert result["provider_attempts"] == 0
+    assert len(result["cases"]) == 2
+    assert result["cases"][0]["resolved_source_checks"]
+    assert result["cases"][1]["hit_count"] == 0
+
+
+def test_development_audit_exposes_corrupt_source_resolution(comparison_inputs, tmp_path, monkeypatch):
+    from llm.audit_retrieval_development import audit
+    replay, gold, profile, retriever = comparison_inputs
+    resolve = retriever.resolve
+    def corrupt(source_id):
+        source = resolve(source_id)
+        source["text"] += " corruption"
+        return source
+    monkeypatch.setattr(retriever, "resolve", corrupt)
+    monkeypatch.setattr("llm.audit_retrieval_development.runtime_retriever", lambda *args: retriever)
+    result = audit(replay, gold, profile, tmp_path / "absent.env")
+    assert result["status"] == "FAIL"
+    assert not all(result["cases"][0]["resolved_source_checks"])
+
+
+@pytest.mark.parametrize("dependency", ["prediction", "priority", "identity"])
+def test_audit_detects_metadata_driven_retrieval(comparison_inputs, tmp_path, monkeypatch, dependency):
+    from llm.audit_retrieval_development import audit
+    replay, gold, profile, retriever = comparison_inputs
+    original = retriever.for_job
+    def dependent(job, k=None):
+        changed = {"prediction": bool(job.prediction), "priority": job.priority == "High",
+                   "identity": job.job_id == "audit-other-job"}[dependency]
+        return [] if changed else original(job, k)
+    monkeypatch.setattr(retriever, "for_job", dependent)
+    monkeypatch.setattr("llm.audit_retrieval_development.runtime_retriever", lambda *args: retriever)
+    report = audit(replay, gold, profile, tmp_path / "absent.env")
+    assert report["status"] == "FAIL"
+    assert report["cases"][0]["metadata_independent"] is False
+
+
+def test_audit_rejects_non_gold_hits(comparison_inputs, tmp_path, monkeypatch):
+    from llm.audit_retrieval_development import audit
+    replay, gold, profile, retriever = comparison_inputs
+    original = retriever.for_job
+    def irrelevant(job, k=None):
+        hits = original(job, k)
+        from dataclasses import replace
+        return [replace(hit, source_id="irrelevant-source") for hit in hits]
+    original_resolve = retriever.resolve
+    first_source = next(iter(retriever._chunks))
+    monkeypatch.setattr(retriever, "for_job", irrelevant)
+    monkeypatch.setattr(retriever, "resolve", lambda sid: original_resolve(first_source))
+    monkeypatch.setattr("llm.audit_retrieval_development.runtime_retriever", lambda *args: retriever)
+    report = audit(replay, gold, profile, tmp_path / "absent.env")
+    assert report["status"] == "FAIL"
+    assert report["cases"][0]["gold_hit"] is False
+    assert report["cases"][0]["routing_valid"] is False

@@ -1,0 +1,50 @@
+{
+  "status": "fail",
+  "interrupted": false,
+  "mode": "live",
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "prompt_version": "source-brief-v7",
+  "scheduled": 12,
+  "completed": 12,
+  "not_run": 0,
+  "errors": 0,
+  "case_passed": 9,
+  "case_failed": 3,
+  "answerable_denominator": 0,
+  "out_of_scope_denominator": 0,
+  "brief_denominator": 12,
+  "provider_attempts": 10,
+  "metrics": {
+    "hit_at_k": null,
+    "recall_at_k": null,
+    "mrr_at_k": null,
+    "out_of_scope_abstention": null
+  },
+  "gates": {
+    "retrieval_cases": true,
+    "retrieval_out_of_scope_cases": true,
+    "all_cases_accounted": true,
+    "brief_checks": false,
+    "no_runner_errors": true
+  },
+  "brief_processing_latency_ms": {
+    "measurement": "worker success/failure",
+    "samples": 12,
+    "p50": 7619.983,
+    "p95": 13045.906
+  },
+  "failures": [
+    "flow-2",
+    "not-flagged-context",
+    "unscored-context"
+  ],
+  "human_reviewed_cases": 0,
+  "semantic_rubric_pass_rate": null,
+  "limitations": [
+    "Development evaluation; gold relevance supplied by suite author, not independently approved.",
+    "Recorded result is not proof of provider execution; offline makes zero provider calls.",
+    "Automated checks are not semantic entailment/human review or E2E application acceptance.",
+    "Brief latency includes completed success/failure worker calls; not HTTP ingestion-to-alert SLO."
+  ]
+}

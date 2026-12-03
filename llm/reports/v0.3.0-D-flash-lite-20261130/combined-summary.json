@@ -1,0 +1,27 @@
+{
+  "status": "incomplete",
+  "original_roster": 12,
+  "completed": 11,
+  "not_run": 1,
+  "not_run_cases": [
+    "flow-5"
+  ],
+  "brief_success": 9,
+  "expected_no_source_failures": 2,
+  "model_generation_attempts_including_smoke": 9,
+  "new_phase_attempts": 8,
+  "full_roster_success": {
+    "numerator": 9,
+    "denominator": 12
+  },
+  "human_reviewed_cases": 0,
+  "semantic_pass_rate": null,
+  "shared_budget": {
+    "approved_total": 10,
+    "previous_3_8_smoke_503": 1,
+    "previous_3_5_smoke_success": 1,
+    "new_phase_attempts": 8,
+    "remaining": 0
+  },
+  "release_acceptance": false
+}

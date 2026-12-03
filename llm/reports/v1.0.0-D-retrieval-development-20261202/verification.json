@@ -1,0 +1,201 @@
+{
+  "task_id": "v1.0.0-D",
+  "source_commit": "475117631e8cd60f9e19e03a9da11855c60c3451",
+  "source_clean": true,
+  "provider_calls": 0,
+  "approval": false,
+  "runtime_promoted": false,
+  "protocol": {
+    "experiment_version": "retrieval-development-v1",
+    "code_commit": "475117631e8cd60f9e19e03a9da11855c60c3451",
+    "dirty": false,
+    "source_hashes": {
+      "llm/retrieval_development.py": "b60b214bb52062e5a37d61f726e25eff372b79e5497bc78a39ca93298152dad2",
+      "llm/retrieval.py": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e",
+      "llm/query_scope.py": "e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e"
+    },
+    "input_hashes": {
+      "data\\fixtures\\unsw-v2-development\\runtime\\replay.jsonl": "541a8319c0e0a4bfa059ceb74beb7ccabbe361ec7ac221c3c25c4cc4ff784551",
+      "llm\\evaluation\\event-query-dev.v1.json": "710ae05496f3bdaf8b51783609b7e413df4bc1a0b6fcd6051ec1885968388583",
+      "llm\\evaluation\\source-intents-dev.proposed.v1.json": "8a0961bb1c91b599dac1c4d1462e6562ef4eac5969960f0d3846e2e6d29f5186"
+    },
+    "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+    "index_version": "bm25-v1:bdde7901b6efcc3e",
+    "k": 3,
+    "coverage": 0.75,
+    "provider_calls": 0,
+    "approval": false,
+    "experimental_parameters": {
+      "rrf_constant": 60,
+      "rrf_depth": 10
+    },
+    "rule": "No automatic promotion, target changes or final/eval data; distinct tracks, EN/VI separately"
+  },
+  "checks": [
+    {
+      "name": "llm",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a0943072a7711561cd53cfe8061466bfe46f4c0d3a60bb43c2f80a72b7e36717"
+    },
+    {
+      "name": "consumer",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/app",
+        "tests/prototype",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "log_sha256": "884f8ccc020574e2c8f1c0643dbc351f5ed83caaaff260d3811765d718c55933"
+    },
+    {
+      "name": "metadata_unit",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log_sha256": "728dd8145e051e5ec45b634919f617b6af9333739fce8aad94773f76b6ebadfc"
+    },
+    {
+      "name": "metadata_validator",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    },
+    {
+      "name": "synthetic_replay",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "tests/llm/fixtures/offline-replay/packet.json",
+        "--output",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-retrieval-dev-20261202\\checks\\synthetic-replay.json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "user_template",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.evaluation_rules",
+        "prepare-user-study",
+        "--participants",
+        "8",
+        "--output-dir",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-retrieval-dev-20261202\\checks\\user-template"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b536cc726c08608d401182c2b5d89f555ea50c70c0f29b48ee814586c029ccb1"
+    }
+  ],
+  "local_artifact_hashes": {
+    "artifacts/role-d-retrieval-dev-20261202/checks/receipt.json": "d0fcf0b33b62f20c73056ca4a9f644c16530649afcc5c3f0a8c4a86721251988",
+    "artifacts/role-d-retrieval-dev-20261202/experiment/protocol.json": "190ed629178211933993b88b574af63f3b4af731e99a2504fcf68b6ba1499ca1",
+    "artifacts/role-d-retrieval-dev-20261202/experiment/cases.json": "879f1bafa4c26bbf52e957f177ec7dab66002ffe2b31de9c761f24e5fb9d9477",
+    "artifacts/role-d-retrieval-dev-20261202/experiment/summary.json": "a7cc0e035d1de98893a58d7c3b3f9a286c1300d9d3fa4c066e59adbd8b1ed775",
+    "artifacts/role-d-retrieval-dev-20261202/experiment-receipt/receipt.json": "05fb6b4ed7ccfc67beaf17863966f7fd0b48eb9260781130887bc7c0aa29286d",
+    "artifacts/role-d-retrieval-dev-20261202/consumer-rerun/receipt.json": "d668bea03116d5e4b5a6a01932667ace1213a31be4df6ee395b4b37fce3f936a"
+  },
+  "environment": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "pins": 42,
+    "matching_pins": 42,
+    "fresh_install": false
+  },
+  "tests": {
+    "llm": "394 passed, 17 skipped",
+    "consumer": "185 passed, 2 skipped, 1 failed baseline isolated CLI UnicodeEncodeError",
+    "metadata_unit": "26 tests, 28 errors baseline Windows paths",
+    "metadata_validator": "PASS"
+  },
+  "limits": [
+    "Gold proposed by agent, requires A/D review; known corpus, not blind final",
+    "Direct query intents are not inferred event understanding; tracks cannot be pooled",
+    "All six reviewed guidance steps are general triage, not service-specific playbooks",
+    "Zeek is field reference, not approved UNSW mapping or operational instructions",
+    "Paired projections/EN-VI paraphrases are correlated, not independent samples",
+    "No retrieval/generation default, prompt, corpus or index pin changed; no provider call",
+    "No winner selected from these exploratory results; keep negative results and original denominators"
+  ],
+  "consumer_first_run": {
+    "passed": 155,
+    "failed": 14,
+    "skipped": 2,
+    "errors": 17,
+    "reason": "C temp disk full caused sqlite database/disk full and later crash; preserved original log",
+    "log_sha256": "884f8ccc020574e2c8f1c0643dbc351f5ed83caaaff260d3811765d718c55933"
+  },
+  "consumer_rerun": {
+    "source_commit": "475117631e8cd60f9e19e03a9da11855c60c3451",
+    "dirty": true,
+    "reason": "Evidence docs modified after code run; application source unchanged; retry due C temp disk full",
+    "command": [
+      "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "pytest",
+      "tests/app",
+      "tests/prototype",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "-p",
+      "tests.llm.offline_network_guard",
+      "--tb=short",
+      "--basetemp",
+      "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-retrieval-dev-20261202\\consumer-rerun\\pytest-temp"
+    ],
+    "exit_code": 1,
+    "log_sha256": "c20f1d7aeca9c0da85c2fcb56a6e6a9ac3409b13cb1f7b3358530dbb04e27cbd",
+    "provider_calls": 0,
+    "result": "185 passed, 2 skipped, 1 failed baseline isolated CLI UnicodeEncodeError"
+  },
+  "consumer_application_sources_unchanged_from_code_commit": true
+}

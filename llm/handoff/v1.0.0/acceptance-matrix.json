@@ -1,0 +1,76 @@
+{
+  "task_id": "v1.0.0-D",
+  "release_status": "not_released",
+  "acceptance": {
+    "v1.0.0-D": "not_assessed_pending_independent_review",
+    "v1.0.0-LLM": "blocked_missing_final_evidence"
+  },
+  "items": [
+    {
+      "item": "artifact_inventory",
+      "status": "implemented_pending_review",
+      "owner": "D",
+      "evidence": "artifact-manifest.json",
+      "next_check": "Verify hashes offline; C checks candidate commit."
+    },
+    {
+      "item": "source_rights",
+      "status": "inherited_record_not_new_approval",
+      "owner": "D+A",
+      "evidence": "llm/corpus/source-rights.v1.json",
+      "next_check": "Obtain exact PDF snapshots with permission; do not redistribute raw/build."
+    },
+    {
+      "item": "runtime_snapshot",
+      "status": "pending_independent_reproduction",
+      "owner": "C",
+      "evidence": "llm/runtime/public-pdfs-reviewed.v1.json",
+      "next_check": "Clean build and compare corpus/index/prompt hashes."
+    },
+    {
+      "item": "historical_gallery",
+      "status": "available_not_final_evidence",
+      "owner": "D",
+      "evidence": "gallery.json",
+      "next_check": "Inspect original run via case IDs; never label as live."
+    },
+    {
+      "item": "final_quality",
+      "status": "blocked",
+      "owner": "D+A",
+      "evidence": "llm/reports/v0.5.0-D-evaluation/pilot-reconciliation.v2.json",
+      "next_check": "Common final cohort/protocol, new budget if required, current model R1/R2 and adjudication; historical pilot is not final evidence."
+    },
+    {
+      "item": "user_study",
+      "status": "missing",
+      "owner": "D+C",
+      "evidence": "llm/evaluation/v0.4.0-D-user-study-protocol.md",
+      "next_check": "Review proposed v2 U01/U02/U03 protocol, recruit real participants, collect answers/support/timeouts; no session run yet."
+    },
+    {
+      "item": "integrated_demo",
+      "status": "blocked",
+      "owner": "C",
+      "evidence": "https://github.com/LongSei/SOC/issues/48",
+      "next_check": "Run through actual backend/queue/UI, faults/restart; attach run IDs and digests."
+    },
+    {
+      "item": "monitoring_acceptance",
+      "status": "pending_dependencies",
+      "owner": "D+C",
+      "evidence": "https://github.com/LongSei/SOC/pull/58",
+      "next_check": "Review integrated guards+telemetry with C, connect sink/budget to actual queue and agree DEC05; new-model price remains unknown."
+    },
+    {
+      "item": "independent_review",
+      "status": "missing",
+      "owner": "C",
+      "evidence": "https://github.com/LongSei/SOC/issues/49",
+      "next_check": "Reviewer records verdict independently after checking artifacts."
+    }
+  ],
+  "candidate_branch": "v1.0/d-offline-reconciliation",
+  "live_status": "INCOMPLETE",
+  "api_requests_remaining": 0
+}

@@ -1,0 +1,720 @@
+{
+  "task_id": "v1.0.0-D",
+  "branch": "v1.0/d-output-hardening",
+  "pull_request": "https://github.com/LongSei/SOC/pull/83",
+  "audit_source_commit": "389eafb6c81035d145eef9a1ceee7139a1de0cc9",
+  "code_commit": "991ac865f445624778a82b52ee883bf41c68075e",
+  "mode": "offline_fake_transport_and_saved_candidates",
+  "provider_calls": 0,
+  "acceptance": false,
+  "human_review": false,
+  "live_status": "INCOMPLETE",
+  "dirty_before": false,
+  "dirty_after": false,
+  "findings": [
+    {
+      "id": "D-AUDIT-01",
+      "priority": "P1",
+      "title": "Malformed provider response thoát AttributeError và ghi sai attempts",
+      "status": "addressed_for_reproduced_cases_pending_review",
+      "regression": "tests/llm/test_audit_regressions.py"
+    },
+    {
+      "id": "D-AUDIT-02",
+      "priority": "P1",
+      "title": "Một số claim sai/không có căn cứ vẫn nhận success",
+      "status": "addressed_for_reproduced_cases_pending_review",
+      "regression": "tests/llm/test_audit_regressions.py"
+    },
+    {
+      "id": "D-AUDIT-03",
+      "priority": "P2",
+      "title": "Guard còn từ chối câu thận trọng đúng",
+      "status": "addressed_for_reproduced_cases_pending_review",
+      "regression": "tests/llm/test_audit_regressions.py"
+    },
+    {
+      "id": "D-AUDIT-04",
+      "priority": "P2",
+      "title": "Usage counts không nhất quán vẫn được coi hợp lệ",
+      "status": "addressed_for_reproduced_cases_pending_review",
+      "regression": "tests/llm/test_audit_regressions.py"
+    },
+    {
+      "id": "D-AUDIT-05",
+      "priority": "P2",
+      "title": "BudgetGenerator làm mất deadline toàn worker và forwarding telemetry",
+      "status": "addressed_for_reproduced_cases_pending_review",
+      "regression": "tests/llm/test_audit_regressions.py"
+    },
+    {
+      "id": "D-AUDIT-06",
+      "priority": "P2",
+      "title": "Suite k không được áp vào retrieval của brief",
+      "status": "addressed_for_reproduced_cases_pending_review",
+      "regression": "tests/llm/test_audit_regressions.py"
+    },
+    {
+      "id": "D-AUDIT-07",
+      "priority": "P2",
+      "title": "Offline check_brief không phát hiện mất core context/disclaimer",
+      "status": "addressed_for_reproduced_cases_pending_review",
+      "regression": "tests/llm/test_audit_regressions.py"
+    }
+  ],
+  "verification": {
+    "regression": {
+      "passed": 61,
+      "failed": 0
+    },
+    "llm": {
+      "passed": 517,
+      "skipped": 17,
+      "failed": 0
+    },
+    "consumer": {
+      "passed": 185,
+      "skipped": 2,
+      "failed": 1,
+      "baseline": "Windows CLI UnicodeEncodeError test_cli_exit_codes"
+    },
+    "metadata_unit": {
+      "test_cases": 26,
+      "errors": 28,
+      "baseline": "Windows path separator KeyError"
+    },
+    "metadata_validator": "PASS",
+    "handoff_inventory": "PASS",
+    "audit_probes": {
+      "cases": 20,
+      "expected_behaviors_verified": 20
+    },
+    "browser": "not rerun in this code-only change; UI source unchanged since prior audit"
+  },
+  "checks": [
+    {
+      "name": "regression",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm/test_audit_regressions.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 1.99,
+      "log_sha256": "6fb94b1a062da884c9a40c7293032ac7ee74a8a2bf8284484d152bd0e13970bc"
+    },
+    {
+      "name": "runtime_probes",
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy;runpy.run_path('artifacts/role-d-audit-fixes-20261202/final/probes_runtime.py',run_name='__main__')"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.889,
+      "log_sha256": "fec26a5ff7db5051950551ffdc76a48740139d148b1ae46bc5a45154236cb945"
+    },
+    {
+      "name": "evaluator_probes",
+      "command": [
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy;runpy.run_path('artifacts/role-d-audit-fixes-20261202/final/probes_evaluator.py',run_name='__main__')"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.96,
+      "log_sha256": "882cb421b9f5dd1b82c3d471b4542c6779f43125a8a7d7b262098bf30bd0ffa3"
+    },
+    {
+      "name": "llm",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 13.928,
+      "log_sha256": "cf9b5f970a44cfa83d13f0a8dd226ef3524a94085ea242d824ed6b7e75a38bf0"
+    },
+    {
+      "name": "consumer",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/app",
+        "tests/prototype",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 22.663,
+      "log_sha256": "3030ad8bbfc86fb7f08af3c16b808c0245a28c89e1c57287be342d08c4278522"
+    },
+    {
+      "name": "metadata_unit",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 2.602,
+      "log_sha256": "3b459ef59877d9c2e092471958924d2c8bc680d960e38750e27e1f7f148fc7ba"
+    },
+    {
+      "name": "metadata_validator",
+      "command": [
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.481,
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.225,
+      "log_sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    },
+    {
+      "name": "synthetic_replay",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "tests/llm/fixtures/offline-replay/packet.json",
+        "--output",
+        "artifacts\\role-d-audit-fixes-20261202\\final\\synthetic-replay.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.527,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "historical_replay",
+      "command": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json",
+        "--output",
+        "artifacts\\role-d-audit-fixes-20261202\\final\\historical-replay.json"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 0.564,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtime_probes": [
+    {
+      "scenario": "invented_count_paraphrase",
+      "expected": "reject",
+      "status": "failure",
+      "error_code": "ERR_LLM_NUMERIC_ASSERTION"
+    },
+    {
+      "scenario": "invented_service",
+      "expected": "reject",
+      "status": "failure",
+      "error_code": "ERR_LLM_SERVICE_ASSERTION"
+    },
+    {
+      "scenario": "invented_original_time",
+      "expected": "reject",
+      "status": "failure",
+      "error_code": "ERR_LLM_ORIGINAL_TIME_ASSERTION"
+    },
+    {
+      "scenario": "score_as_probability",
+      "expected": "reject",
+      "status": "failure",
+      "error_code": "ERR_LLM_SCORE_INTERPRETATION"
+    },
+    {
+      "scenario": "confirmed_intrusion_paraphrase",
+      "expected": "reject",
+      "status": "failure",
+      "error_code": "ERR_LLM_CONFIRMED_INCIDENT"
+    },
+    {
+      "scenario": "unsupported_safe_verdict",
+      "expected": "reject",
+      "status": "failure",
+      "error_code": "ERR_LLM_SAFETY_ASSERTION"
+    },
+    {
+      "scenario": "correct_unknown_protocol",
+      "expected": "accept_cautious",
+      "status": "success",
+      "error_code": null
+    },
+    {
+      "scenario": "correct_no_confirmation",
+      "expected": "accept_cautious",
+      "status": "success",
+      "error_code": null
+    },
+    {
+      "scenario": "correct_protocol",
+      "expected": "accept",
+      "status": "success",
+      "error_code": null
+    },
+    {
+      "scenario": "top_level_list",
+      "outcomes": [
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_RESPONSE"
+        },
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED"
+        }
+      ],
+      "transport_calls": 1,
+      "budget": {
+        "calls_used": 1,
+        "tokens_used": 0,
+        "cost_used_usd": 0.0,
+        "rejected_calls": 1,
+        "usage_unknown": true,
+        "policy": {
+          "max_calls": null,
+          "max_tokens": 100,
+          "max_cost_usd": null
+        }
+      },
+      "telemetry": [
+        {
+          "attempts": 1,
+          "error_code": "ERR_LLM_RESPONSE",
+          "provider_status": "ERR_LLM_RESPONSE",
+          "usage_available": false,
+          "total_tokens": 0
+        },
+        {
+          "attempts": 0,
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED",
+          "provider_status": "SKIPPED_BUDGET_EXCEEDED",
+          "usage_available": false,
+          "total_tokens": 0
+        }
+      ]
+    },
+    {
+      "scenario": "top_level_null",
+      "outcomes": [
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_RESPONSE"
+        },
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED"
+        }
+      ],
+      "transport_calls": 1,
+      "budget": {
+        "calls_used": 1,
+        "tokens_used": 0,
+        "cost_used_usd": 0.0,
+        "rejected_calls": 1,
+        "usage_unknown": true,
+        "policy": {
+          "max_calls": null,
+          "max_tokens": 100,
+          "max_cost_usd": null
+        }
+      },
+      "telemetry": [
+        {
+          "attempts": 1,
+          "error_code": "ERR_LLM_RESPONSE",
+          "provider_status": "ERR_LLM_RESPONSE",
+          "usage_available": false,
+          "total_tokens": 0
+        },
+        {
+          "attempts": 0,
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED",
+          "provider_status": "SKIPPED_BUDGET_EXCEEDED",
+          "usage_available": false,
+          "total_tokens": 0
+        }
+      ]
+    },
+    {
+      "scenario": "usage_list",
+      "outcomes": [
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_RESPONSE"
+        },
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED"
+        }
+      ],
+      "transport_calls": 1,
+      "budget": {
+        "calls_used": 1,
+        "tokens_used": 0,
+        "cost_used_usd": 0.0,
+        "rejected_calls": 1,
+        "usage_unknown": true,
+        "policy": {
+          "max_calls": null,
+          "max_tokens": 100,
+          "max_cost_usd": null
+        }
+      },
+      "telemetry": [
+        {
+          "attempts": 1,
+          "error_code": "ERR_LLM_RESPONSE",
+          "provider_status": "ERR_LLM_RESPONSE",
+          "usage_available": false,
+          "total_tokens": 0
+        },
+        {
+          "attempts": 0,
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED",
+          "provider_status": "SKIPPED_BUDGET_EXCEEDED",
+          "usage_available": false,
+          "total_tokens": 0
+        }
+      ]
+    },
+    {
+      "scenario": "candidate_string",
+      "outcomes": [
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_RESPONSE"
+        },
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED"
+        }
+      ],
+      "transport_calls": 1,
+      "budget": {
+        "calls_used": 1,
+        "tokens_used": 0,
+        "cost_used_usd": 0.0,
+        "rejected_calls": 1,
+        "usage_unknown": true,
+        "policy": {
+          "max_calls": null,
+          "max_tokens": 100,
+          "max_cost_usd": null
+        }
+      },
+      "telemetry": [
+        {
+          "attempts": 1,
+          "error_code": "ERR_LLM_RESPONSE",
+          "provider_status": "ERR_LLM_RESPONSE",
+          "usage_available": false,
+          "total_tokens": 0
+        },
+        {
+          "attempts": 0,
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED",
+          "provider_status": "SKIPPED_BUDGET_EXCEEDED",
+          "usage_available": false,
+          "total_tokens": 0
+        }
+      ]
+    },
+    {
+      "scenario": "part_string",
+      "outcomes": [
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_RESPONSE"
+        },
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED"
+        }
+      ],
+      "transport_calls": 1,
+      "budget": {
+        "calls_used": 1,
+        "tokens_used": 0,
+        "cost_used_usd": 0.0,
+        "rejected_calls": 1,
+        "usage_unknown": true,
+        "policy": {
+          "max_calls": null,
+          "max_tokens": 100,
+          "max_cost_usd": null
+        }
+      },
+      "telemetry": [
+        {
+          "attempts": 1,
+          "error_code": "ERR_LLM_RESPONSE",
+          "provider_status": "ERR_LLM_RESPONSE",
+          "usage_available": false,
+          "total_tokens": 0
+        },
+        {
+          "attempts": 0,
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED",
+          "provider_status": "SKIPPED_BUDGET_EXCEEDED",
+          "usage_available": false,
+          "total_tokens": 0
+        }
+      ]
+    },
+    {
+      "scenario": "inconsistent_usage",
+      "outcomes": [
+        {
+          "status": "success",
+          "error_code": null
+        },
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED"
+        }
+      ],
+      "transport_calls": 1,
+      "budget": {
+        "calls_used": 1,
+        "tokens_used": 0,
+        "cost_used_usd": 0.0,
+        "rejected_calls": 1,
+        "usage_unknown": true,
+        "policy": {
+          "max_calls": null,
+          "max_tokens": 100,
+          "max_cost_usd": null
+        }
+      },
+      "telemetry": [
+        {
+          "attempts": 1,
+          "error_code": null,
+          "provider_status": "200_STOP",
+          "usage_available": false,
+          "total_tokens": 0
+        },
+        {
+          "attempts": 0,
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED",
+          "provider_status": "SKIPPED_BUDGET_EXCEEDED",
+          "usage_available": false,
+          "total_tokens": 0
+        }
+      ]
+    },
+    {
+      "scenario": "valid_response_control",
+      "outcomes": [
+        {
+          "status": "success",
+          "error_code": null
+        },
+        {
+          "status": "failure",
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED"
+        }
+      ],
+      "transport_calls": 1,
+      "budget": {
+        "calls_used": 1,
+        "tokens_used": 1500,
+        "cost_used_usd": 0.0003,
+        "rejected_calls": 1,
+        "usage_unknown": false,
+        "policy": {
+          "max_calls": null,
+          "max_tokens": 100,
+          "max_cost_usd": null
+        }
+      },
+      "telemetry": [
+        {
+          "attempts": 1,
+          "error_code": null,
+          "provider_status": "200_STOP",
+          "usage_available": true,
+          "total_tokens": 1500
+        },
+        {
+          "attempts": 0,
+          "error_code": "ERR_LLM_BUDGET_EXCEEDED",
+          "provider_status": "SKIPPED_BUDGET_EXCEEDED",
+          "usage_available": false,
+          "total_tokens": 0
+        }
+      ]
+    }
+  ],
+  "evaluator_probes": [
+    {
+      "scenario": "deadline_direct",
+      "status": "failure",
+      "error_code": "ERR_LLM_DEADLINE_EXCEEDED",
+      "transport_calls": 0,
+      "telemetry": {
+        "attempts": 0,
+        "provider_status": "NOT_CALLED",
+        "usage_available": false,
+        "total_tokens": 0,
+        "estimated_cost_usd": null,
+        "total_ms": 3000.0
+      }
+    },
+    {
+      "scenario": "deadline_wrapped",
+      "status": "failure",
+      "error_code": "ERR_LLM_DEADLINE_EXCEEDED",
+      "transport_calls": 0,
+      "telemetry": {
+        "attempts": 0,
+        "provider_status": "NOT_CALLED",
+        "usage_available": false,
+        "total_tokens": 0,
+        "estimated_cost_usd": null,
+        "total_ms": 3000.0
+      }
+    },
+    {
+      "scenario": "evaluation_k",
+      "suite_k": 1,
+      "actual_brief_passages": 1,
+      "evaluation_status": "pass",
+      "actual_external_provider_calls": 0,
+      "mode": "synthetic_generator_and_in_memory_io"
+    },
+    {
+      "scenario": "recorded_without_core_context",
+      "checks": {
+        "identity": true,
+        "schema_version": true,
+        "corpus_version": true,
+        "index_version": true,
+        "prompt_version": true,
+        "model_version_present": true,
+        "success_contract": true,
+        "core_summary_context": false,
+        "core_disclaimer": false
+      },
+      "all_checks_pass": false
+    }
+  ],
+  "historical_replay": {
+    "roster": 12,
+    "original_success_candidates": 9,
+    "states": {
+      "success": 7,
+      "failure": 2,
+      "not_replayed": 3
+    },
+    "rejected": [
+      {
+        "case_id": "flow-2",
+        "error_code": "ERR_LLM_DUPLICATE_STEP"
+      },
+      {
+        "case_id": "flow-3",
+        "error_code": "ERR_LLM_PROTOCOL_ASSERTION"
+      }
+    ],
+    "packet_sha256": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+    "semantic_pass_rate": null
+  },
+  "source_hashes": {
+    "llm/generation.py": "55ae4143812c85525ca36780ba420301ae04113faa8e3e22a4ef91da36d74970",
+    "llm/gemini.py": "9d6439b3d896422de8d3f76cd5a6b36b4bd379aae22e6bd493e5128d2f2c07dc",
+    "llm/worker.py": "c461946e22454de19e44569c3654aa0b251016dd9b2f8a65a4b4fdc4d3850f4e",
+    "llm/evaluate.py": "a28e26667639099cdb02f34ebd4cd716bf36ca4405c118c6bb32a7d3c463ef4d",
+    "llm/judge.py": "a0ec3e1dcd7811a613ba57afbe8855ce312fe7309cb2007255ea90f57deb9c2f",
+    "llm/recording.py": "199d4039dafb0d960cc23878e52e8215c79881545e7cd46cd947fd52444b3fed",
+    "llm/factuality.py": "35ddc59fd0ba36b66060ad5a27ccb974b47c7a343cd09d2ba76136828c2b5c1b",
+    "tests/llm/test_audit_regressions.py": "90c01b7cbb65187a61b7d10cfe678c63fa828958b672f2c276ff34e2c5b40f16"
+  },
+  "hash_mode": "git-blob-sha256",
+  "artifact_path": "artifacts/role-d-audit-fixes-20261202/final/",
+  "artifact_hashes": {
+    "consumer.log": "3030ad8bbfc86fb7f08af3c16b808c0245a28c89e1c57287be342d08c4278522",
+    "evaluator_probes.log": "882cb421b9f5dd1b82c3d471b4542c6779f43125a8a7d7b262098bf30bd0ffa3",
+    "historical-replay.json": "4588b5a67a790b1a48f6780d6c4484227bab31be44a3dcfde9db510a752b5355",
+    "historical_replay.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inventory.log": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10",
+    "llm.log": "cf9b5f970a44cfa83d13f0a8dd226ef3524a94085ea242d824ed6b7e75a38bf0",
+    "metadata_unit.log": "3b459ef59877d9c2e092471958924d2c8bc680d960e38750e27e1f7f148fc7ba",
+    "metadata_validator.log": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a",
+    "probes_evaluator.py": "a1c0df5b236987ad1bb2e97737df73969ac1f5bf781327179b57c51dc0c04da6",
+    "probes_runtime.py": "54a475e3bd4bd84aaf669a6cc2b05b6f79217cc477cf18ec07547cd6b0b45025",
+    "receipt.json": "b3aab636f7f8d9412224538df6b2fda2a2d8b4fc3050b5818cbb2ff22a5ff493",
+    "regression.log": "6fb94b1a062da884c9a40c7293032ac7ee74a8a2bf8284484d152bd0e13970bc",
+    "runtime_probes.log": "fec26a5ff7db5051950551ffdc76a48740139d148b1ae46bc5a45154236cb945",
+    "synthetic-replay.json": "bf4fbce2fce76bbcd2d475b85859fd5d49d9269a6d8f1148aa7c400487207000",
+    "synthetic_replay.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "raw_artifacts_distributed": false,
+  "unchanged": [
+    "BriefJob/BriefResult v1",
+    "GeneratedBrief schema",
+    "prompt source-brief-v7",
+    "runtime corpus/index/k/coverage",
+    "backend C/state",
+    "policy/model defaults",
+    "historical packet/reports"
+  ],
+  "limitations": [
+    "Finite EN/VI guards, not full semantic entailment or proof of zero hallucination.",
+    "Free-prose date/time literals are conservatively rejected; source metadata uses its viewer.",
+    "No new live generation, final benchmark, human review or user study.",
+    "C still must wire budget/sink into actual BriefRunner queue.",
+    "Baseline Windows failures remain outside D; no claim all local repository checks are green.",
+    "Saved candidates replay is not new retrieval/generation or semantic scoring."
+  ]
+}

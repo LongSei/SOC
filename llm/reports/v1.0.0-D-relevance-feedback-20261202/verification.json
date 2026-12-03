@@ -1,0 +1,376 @@
+{
+  "task_id": "v1.0.0-D",
+  "source_commit": "97c5277f2fdfbbd9a2e46da17282466cfa2eb59d",
+  "source_clean": true,
+  "provider_calls": 0,
+  "approval": false,
+  "acceptance": "not_assessed",
+  "tests": {
+    "full_d_passed": 597,
+    "skipped": 17,
+    "focused_passed": 45,
+    "new_regressions": 34
+  },
+  "receipt": {
+    "source_commit": "97c5277f2fdfbbd9a2e46da17282466cfa2eb59d",
+    "source_clean": true,
+    "provider_calls": 0,
+    "checks": {
+      "llm": {
+        "command": [
+          "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+          "-X",
+          "utf8",
+          "-m",
+          "pytest",
+          "tests/llm",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "-p",
+          "tests.llm.offline_network_guard"
+        ],
+        "exit_code": 0,
+        "log": "artifacts\\role-d-relevance-feedback-20261202\\llm.log",
+        "sha256": "936f4d70db1ceea43502f6ef04f262d117902f2d9b36f66ce13c57eb49fc624a"
+      },
+      "metadata_unit": {
+        "command": [
+          "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+          "-X",
+          "utf8",
+          "scripts/test_validate_specs.py"
+        ],
+        "exit_code": 1,
+        "log": "artifacts\\role-d-relevance-feedback-20261202\\metadata_unit.log",
+        "sha256": "f668c14d1de38f8e7099794d8c8ea67a6a3fbe65fa5b19c6a792066fee5428c6"
+      },
+      "metadata_validator": {
+        "command": [
+          "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+          "-X",
+          "utf8",
+          "scripts/validate_specs.py"
+        ],
+        "exit_code": 0,
+        "log": "artifacts\\role-d-relevance-feedback-20261202\\metadata_validator.log",
+        "sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+      },
+      "inventory": {
+        "command": [
+          "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+          "-X",
+          "utf8",
+          "-m",
+          "llm.handoff_bundle",
+          "verify",
+          "--manifest",
+          "llm/handoff/v1.0.0/artifact-manifest.json"
+        ],
+        "exit_code": 0,
+        "log": "artifacts\\role-d-relevance-feedback-20261202\\inventory.log",
+        "sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+      },
+      "template": {
+        "command": [
+          "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+          "-X",
+          "utf8",
+          "-m",
+          "llm.relevance_feedback",
+          "template",
+          "--packet",
+          "artifacts\\role-d-event-relevance-20261202\\experiment\\event-review.json",
+          "--output",
+          "artifacts\\role-d-relevance-feedback-20261202\\review-template.json"
+        ],
+        "exit_code": 0,
+        "log": "artifacts\\role-d-relevance-feedback-20261202\\template.log",
+        "sha256": "c4f4750e6a7b4ce2b47206ff8556edae7db5f10733ed65eadbb8cb13e6222b1e"
+      },
+      "blank_summary": {
+        "command": [
+          "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+          "-X",
+          "utf8",
+          "-m",
+          "llm.relevance_feedback",
+          "summarize",
+          "--packet",
+          "artifacts\\role-d-event-relevance-20261202\\experiment\\event-review.json",
+          "--submission",
+          "artifacts\\role-d-relevance-feedback-20261202\\review-template.json",
+          "--output",
+          "artifacts\\role-d-relevance-feedback-20261202\\blank-summary.json"
+        ],
+        "exit_code": 0,
+        "log": "artifacts\\role-d-relevance-feedback-20261202\\blank_summary.log",
+        "sha256": "d93fbad0511f34ff8c995da6334cb00b52903464bf63690a859a1734b4784e62"
+      }
+    },
+    "duplicate_probe": {
+      "exit_code": 1,
+      "output_absent": true
+    },
+    "original_packet_sha256": "47e964573f30e466ab9fef6c3e790a32f5b6953952ba9ea321a0e020824ee2a7",
+    "original_packet_unchanged": true,
+    "blank_summary_totals": {
+      "total_pairs": 60,
+      "submitted_pairs": 0,
+      "missing_pairs": 60,
+      "labels": {
+        "irrelevant": 0,
+        "general_triage": 0,
+        "event_specific": 0,
+        "insufficient_context": 0
+      },
+      "unresolved_pairs": 60
+    }
+  },
+  "blank_summary": {
+    "format_version": 1,
+    "status": "feedback_validated_not_acceptance",
+    "partition": "dev",
+    "packet_sha256": "47e964573f30e466ab9fef6c3e790a32f5b6953952ba9ea321a0e020824ee2a7",
+    "submission_sha256": "84dedb7c4efee42bbb1a86eee7c91ccd70deb5d065e2de4b9d28f7a95373af7a",
+    "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+    "index_version": "bm25-v1:bdde7901b6efcc3e",
+    "k": 3,
+    "provider_calls": 0,
+    "approval": false,
+    "acceptance": "not_assessed",
+    "reviewer_identity_verified": false,
+    "declared_reviewers": [],
+    "totals": {
+      "total_pairs": 60,
+      "submitted_pairs": 0,
+      "missing_pairs": 60,
+      "labels": {
+        "irrelevant": 0,
+        "general_triage": 0,
+        "event_specific": 0,
+        "insufficient_context": 0
+      },
+      "unresolved_pairs": 60
+    },
+    "case_count": 13,
+    "cases_without_source_pairs": [
+      "empty",
+      "units-not-confirmed",
+      "unsupported-fields"
+    ],
+    "by_case": {
+      "full-event-1": {
+        "total_pairs": 6,
+        "submitted_pairs": 0,
+        "missing_pairs": 6,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 6
+      },
+      "full-event-2": {
+        "total_pairs": 6,
+        "submitted_pairs": 0,
+        "missing_pairs": 6,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 6
+      },
+      "full-event-3": {
+        "total_pairs": 7,
+        "submitted_pairs": 0,
+        "missing_pairs": 7,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 7
+      },
+      "full-event-4": {
+        "total_pairs": 6,
+        "submitted_pairs": 0,
+        "missing_pairs": 6,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 6
+      },
+      "full-event-5": {
+        "total_pairs": 6,
+        "submitted_pairs": 0,
+        "missing_pairs": 6,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 6
+      },
+      "full-event-6": {
+        "total_pairs": 7,
+        "submitted_pairs": 0,
+        "missing_pairs": 7,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 7
+      },
+      "protocol-only": {
+        "total_pairs": 6,
+        "submitted_pairs": 0,
+        "missing_pairs": 6,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 6
+      },
+      "bytes-only": {
+        "total_pairs": 7,
+        "submitted_pairs": 0,
+        "missing_pairs": 7,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 7
+      },
+      "packets-only": {
+        "total_pairs": 5,
+        "submitted_pairs": 0,
+        "missing_pairs": 5,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 5
+      },
+      "counts-only": {
+        "total_pairs": 4,
+        "submitted_pairs": 0,
+        "missing_pairs": 4,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 4
+      },
+      "empty": {
+        "total_pairs": 0,
+        "submitted_pairs": 0,
+        "missing_pairs": 0,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 0
+      },
+      "units-not-confirmed": {
+        "total_pairs": 0,
+        "submitted_pairs": 0,
+        "missing_pairs": 0,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 0
+      },
+      "unsupported-fields": {
+        "total_pairs": 0,
+        "submitted_pairs": 0,
+        "missing_pairs": 0,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 0
+      }
+    },
+    "by_system": {
+      "runtime": {
+        "total_pairs": 30,
+        "submitted_pairs": 0,
+        "missing_pairs": 30,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 30
+      },
+      "generic": {
+        "total_pairs": 30,
+        "submitted_pairs": 0,
+        "missing_pairs": 30,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 30
+      },
+      "focused": {
+        "total_pairs": 25,
+        "submitted_pairs": 0,
+        "missing_pairs": 25,
+        "labels": {
+          "irrelevant": 0,
+          "general_triage": 0,
+          "event_specific": 0,
+          "insufficient_context": 0
+        },
+        "unresolved_pairs": 25
+      }
+    },
+    "limitations": [
+      "Only validates submitted fields, quote containment and packet provenance, not semantic truth or reviewer identity",
+      "Known-source, unblinded, proposed development gold; no automatic gold change or runtime promotion",
+      "Missing and insufficient-context rows remain unresolved; source-empty cases have no scope judgment",
+      "Event projections are correlated, not independent; packet hash integrity does not authenticate origin",
+      "General triage is separate from event-specific relevance; no final benchmark or independent-review claim"
+    ]
+  },
+  "output_hashes": {
+    "review-template.json": "84dedb7c4efee42bbb1a86eee7c91ccd70deb5d065e2de4b9d28f7a95373af7a",
+    "blank-summary.json": "5bb560c09c6fa769c6af7e6607806b516b02484e1c2ac69e22c0de047c714de0"
+  },
+  "limits": [
+    "Metadata unit:26 tests,28 Windows path errors; exit1 retained",
+    "Backend/UI/runtime unchanged; consumer/browser not rerun",
+    "All actual review forms remain blank; no reviewer identity or semantic verification",
+    "No fix inferred for missing historical flow-1 context; no live API budget used"
+  ]
+}

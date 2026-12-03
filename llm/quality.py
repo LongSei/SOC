@@ -1,9 +1,9 @@
 """Ràng buộc development bổ sung; không thay semantic/human review."""
-import json
 import re
 import unicodedata
 
 from llm.gemini import GenerationError
+from llm.factuality import validate_explicit_facts
 
 
 def checklist_candidates(passages):
@@ -49,18 +49,16 @@ def validate_quality(job, brief, passages):
     candidates = set(checklist_candidates(passages))
     if any(item not in candidates for item in brief.checklist):
         raise GenerationError("ERR_LLM_UNSUPPORTED_STEP")
-    if len(set(brief.checklist)) != len(brief.checklist):
+    # Citation khác nhau không biến cùng một hành động thành hai bước.
+    actions = [re.sub(r"\s+", " ", re.sub(r"\s*\[[^\[\]\n]+\]\s*$", "", item)).strip().casefold()
+               for item in brief.checklist]
+    if len(set(actions)) != len(actions):
         raise GenerationError("ERR_LLM_DUPLICATE_STEP")
     validate_priority_prose(brief)
+    validate_explicit_facts(job, brief, passages)
     text = "\n".join([brief.summary, *brief.checklist, brief.uncertainty])
     # Khi protocol chưa có units, không cho model tự gán đơn vị thời lượng.
     if "dur" in job.allowed_evidence.get("features", {}) and re.search(
         r"\b(?:giây|seconds?|milliseconds?|mili\s*giây)\b", text, re.IGNORECASE
     ):
         raise GenerationError("ERR_LLM_UNCONFIRMED_UNIT")
-    # Chặn IPv4 xuất hiện trong output nhưng không có ở evidence. Đây không
-    # phải validator toàn diện cho IPv6/hostname/time/numeric factuality.
-    ipv4 = r"\b(?:\d{1,3}\.){3}\d{1,3}\b"
-    known = set(re.findall(ipv4, json.dumps(job.allowed_evidence)))
-    if not set(re.findall(ipv4, text)) <= known:
-        raise GenerationError("ERR_LLM_INVENTED_IP")

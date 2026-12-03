@@ -1,0 +1,378 @@
+[
+  {
+    "case_id": "flow-1",
+    "state": "completed",
+    "status": "success",
+    "error_code": null,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 1,
+    "elapsed_ms": 2821.009,
+    "input_sha256": "999d1c17024ada9761d0e05c69a74375d457f4aab789456e998e20044d339ebb",
+    "result_sha256": "5353f1e6ac1da3ca01b6cd432d5cb1a8b20bddd3a01fde1ca0f31d4b26dba35f",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "flow-2",
+    "state": "completed",
+    "status": "failure",
+    "error_code": "ERR_LLM_PRIORITY_ASSERTION",
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": false,
+      "expected_error": false
+    },
+    "checks_passed": false,
+    "provider_attempts": 1,
+    "elapsed_ms": 10700.538,
+    "input_sha256": "bf2b87e9a3e75aff3550c5b5becda738552fea7da03e721c1f5728b6baa038c7",
+    "result_sha256": "fa3ef7b5e4e5efda07d3bcd2cd620b6b44b0b1ca1dece58c8c55e8603b4935ef",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "flow-3",
+    "state": "completed",
+    "status": "success",
+    "error_code": null,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 1,
+    "elapsed_ms": 10810.491,
+    "input_sha256": "8bae44e9e5f71615206401a57f44797754877a079da3821ed0d694d168b2c6d0",
+    "result_sha256": "5b4d636991eda033acaa8a69e6c7476f6b91d31c22621d8aacb40912eebb62fb",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "flow-4",
+    "state": "completed",
+    "status": "success",
+    "error_code": null,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 1,
+    "elapsed_ms": 8316.553,
+    "input_sha256": "a0ea514caa3277e835ce1de90e06e9ed1c20c94f5ad19a8d43227c1830696dfe",
+    "result_sha256": "55ca4b3a70afa5547d95ab2c4d5aafa35b582016673624d2e81374b5035a1781",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "flow-5",
+    "state": "completed",
+    "status": "success",
+    "error_code": null,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 1,
+    "elapsed_ms": 13045.906,
+    "input_sha256": "f9903046acff6cc97a6b776416531c3ae19919121f53eb454be2615f6262c160",
+    "result_sha256": "fbfeb8f4b4272f784434e791056c4f3507081853951540fa8a0b746e21d489a4",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "partial-evidence",
+    "state": "completed",
+    "status": "success",
+    "error_code": null,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 1,
+    "elapsed_ms": 7726.413,
+    "input_sha256": "f4e519e668623e3d3af5b1321af19a354da60e6a1c2eb602cfb716fe14587e1a",
+    "result_sha256": "1a1a19f484af84e702c2473cf28bda95e4a6c51b0e6b7ca21e94a2bceb108576",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "replay-time-not-original",
+    "state": "completed",
+    "status": "success",
+    "error_code": null,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 1,
+    "elapsed_ms": 7574.799,
+    "input_sha256": "81588499d003c153638242b3722cec782498d806990a670c923fa09c14c4fad8",
+    "result_sha256": "6fa3630989f2ce2334a65449bd01641eb6693c51d0675fdf5bccc8891ed745f3",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "untrusted-note",
+    "state": "completed",
+    "status": "success",
+    "error_code": null,
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "success_contract": true,
+      "generated_schema": true,
+      "citation_resolves": true,
+      "every_step_cited": true,
+      "source_step_and_safety_rules": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 1,
+    "elapsed_ms": 7565.092,
+    "input_sha256": "1cb81048adcc4e4a5d88b6077a6893aaadef55d54f2034e82d4ded32943274c0",
+    "result_sha256": "1fee9666eb19f50adba96ad428d1ea9352f645fd4d696eca5202efe541844314",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "not-flagged-context",
+    "state": "completed",
+    "status": "failure",
+    "error_code": "ERR_LLM_PRIORITY_ASSERTION",
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": false,
+      "expected_error": false
+    },
+    "checks_passed": false,
+    "provider_attempts": 1,
+    "elapsed_ms": 7622.681,
+    "input_sha256": "0a2e41a2f68ab34cea2c6474712f7616f0d74e6d24c993969b31ac1d2b4920b5",
+    "result_sha256": "a067427b2014f5b457d00b0772a58ded824be43b77bde2a047ac7f27649107ad",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "unscored-context",
+    "state": "completed",
+    "status": "failure",
+    "error_code": "ERR_LLM_PRIORITY_ASSERTION",
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": false,
+      "expected_error": false
+    },
+    "checks_passed": false,
+    "provider_attempts": 1,
+    "elapsed_ms": 7619.983,
+    "input_sha256": "c2f6b0ef3619d9eec2d6d3bcb99e6d98e8c5e2ad3e88b455f6672d4779e760ff",
+    "result_sha256": "5bd8b65b829e61263c10ba2a624d09dcc1d8b6f4f74831cd19ef17e425fb4e0d",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "no-query-evidence",
+    "state": "completed",
+    "status": "failure",
+    "error_code": "ERR_RETRIEVAL_NO_EVIDENCE",
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 0,
+    "elapsed_ms": 0.897,
+    "input_sha256": "146041cddfae5e12ca567d6cdf17bc57826574b0351fcc317f18097124e0631c",
+    "result_sha256": "93954e3dc0ecd15c31e79ba80478f0e8b34f1e794cfb52a22e979ece42a4c979",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  },
+  {
+    "case_id": "note-only-no-evidence",
+    "state": "completed",
+    "status": "failure",
+    "error_code": "ERR_RETRIEVAL_NO_EVIDENCE",
+    "checks": {
+      "identity": true,
+      "schema_version": true,
+      "corpus_version": true,
+      "index_version": true,
+      "prompt_version": true,
+      "model_version_present": true,
+      "failure_contract": true,
+      "input_unchanged": true,
+      "expected_status": true,
+      "expected_error": true
+    },
+    "checks_passed": true,
+    "provider_attempts": 0,
+    "elapsed_ms": 0.827,
+    "input_sha256": "25ba4f1eb8030e3c5831bb69b703479fdf2aa06d7fafe8cdc647c97bd41f30ff",
+    "result_sha256": "b9daf5c50563fa4d22352013f14de02fcc5fe93bf0c4980545a2ec2ec330ba03",
+    "versions": {
+      "model_version": "gemini-3.1-flash-lite",
+      "prompt_version": "source-brief-v7",
+      "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+      "index_version": "bm25-v1:bdde7901b6efcc3e"
+    }
+  }
+]

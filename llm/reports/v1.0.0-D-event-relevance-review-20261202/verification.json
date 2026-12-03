@@ -1,0 +1,348 @@
+{
+  "task_id": "v1.0.0-D",
+  "source_commit": "1f8f885c83a10966a3328add4a60723c563e2e46",
+  "source_clean": true,
+  "provider_calls": 0,
+  "approval": false,
+  "checks": {
+    "llm": {
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard"
+      ],
+      "exit_code": 0,
+      "log": "artifacts\\role-d-event-relevance-20261202\\llm.log",
+      "sha256": "d78f51d3e226289b6cbb8f60befc24fc03f4be372ab0087e28dfa09319b4b0ce"
+    },
+    "metadata_unit": {
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log": "artifacts\\role-d-event-relevance-20261202\\metadata_unit.log",
+      "sha256": "62e88afa85564f5189134550f550eb3285d251e4dfdcbcce1b3fd9dcbba691d7"
+    },
+    "metadata_validator": {
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log": "artifacts\\role-d-event-relevance-20261202\\metadata_validator.log",
+      "sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    "inventory": {
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "log": "artifacts\\role-d-event-relevance-20261202\\inventory.log",
+      "sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    },
+    "experiment": {
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "llm.retrieval_development",
+        "--replay",
+        "data/fixtures/unsw-v2-development/runtime/replay.jsonl",
+        "--annotations",
+        "llm/evaluation/event-query-dev.v1.json",
+        "--intents",
+        "llm/evaluation/source-intents-dev.proposed.v1.json",
+        "--env-file",
+        "artifacts\\role-d-event-relevance-20261202\\absent.env",
+        "--output",
+        "artifacts\\role-d-event-relevance-20261202\\experiment"
+      ],
+      "exit_code": 0,
+      "log": "artifacts\\role-d-event-relevance-20261202\\experiment.log",
+      "sha256": "4574420d3bbc062880cfbd396fefdefab0506fb3e647b2c2a713a12b76401c7a"
+    }
+  },
+  "llm_result": {
+    "passed": 563,
+    "skipped": 17
+  },
+  "focused_passed": 23,
+  "new_regressions": 11,
+  "summary": {
+    "status": "measured_not_acceptance",
+    "version": "retrieval-development-v1",
+    "provider_calls": 0,
+    "approval": false,
+    "runtime_promoted": false,
+    "event_review": {
+      "case_count": 13,
+      "answerable": 10,
+      "no_answer": 3,
+      "unique_events": 6,
+      "correlated_extra_projections": 7,
+      "distinct_positive_gold_sets": 1,
+      "same_runtime_generic_order": 4,
+      "runtime_hit_wins": 0,
+      "runtime_hit_ties": 10,
+      "runtime_hit_losses": 0,
+      "review_pairs": 60,
+      "reviewed_pairs": 0
+    },
+    "event": {
+      "runtime": {
+        "answerable": 10,
+        "no_answer": 3,
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.95,
+        "hit": 10,
+        "false_abstention": 0,
+        "correct_abstention": 3,
+        "false_answer": 0
+      },
+      "generic": {
+        "answerable": 10,
+        "no_answer": 3,
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6666666666666666,
+        "mrr_at_k": 0.5,
+        "hit": 10,
+        "false_abstention": 0,
+        "correct_abstention": 3,
+        "false_answer": 0
+      },
+      "focused": {
+        "answerable": 10,
+        "no_answer": 3,
+        "hit_at_k": 0.5,
+        "recall_at_k": 0.16666666666666666,
+        "mrr_at_k": 0.2,
+        "hit": 5,
+        "false_abstention": 1,
+        "correct_abstention": 3,
+        "false_answer": 0
+      }
+    },
+    "intent_by_language": {
+      "en": {
+        "query": {
+          "answerable": 6,
+          "no_answer": 4,
+          "hit_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 0.4166666666666667,
+          "hit": 3,
+          "false_abstention": 0,
+          "correct_abstention": 4,
+          "false_answer": 0
+        },
+        "query_no_coverage": {
+          "answerable": 6,
+          "no_answer": 4,
+          "hit_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 0.4166666666666667,
+          "hit": 3,
+          "false_abstention": 0,
+          "correct_abstention": 4,
+          "false_answer": 0
+        },
+        "generic": {
+          "answerable": 6,
+          "no_answer": 4,
+          "hit_at_k": 0.3333333333333333,
+          "recall_at_k": 0.3333333333333333,
+          "mrr_at_k": 0.13888888888888887,
+          "hit": 2,
+          "false_abstention": 0,
+          "correct_abstention": 0,
+          "false_answer": 4
+        },
+        "rrf": {
+          "answerable": 6,
+          "no_answer": 4,
+          "hit_at_k": 0.5,
+          "recall_at_k": 0.4166666666666667,
+          "mrr_at_k": 0.3055555555555555,
+          "hit": 3,
+          "false_abstention": 0,
+          "correct_abstention": 4,
+          "false_answer": 0
+        }
+      },
+      "vi": {
+        "query": {
+          "answerable": 6,
+          "no_answer": 0,
+          "hit_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "hit": 0,
+          "false_abstention": 6,
+          "correct_abstention": 0,
+          "false_answer": 0
+        },
+        "query_no_coverage": {
+          "answerable": 6,
+          "no_answer": 0,
+          "hit_at_k": 0.16666666666666666,
+          "recall_at_k": 0.16666666666666666,
+          "mrr_at_k": 0.16666666666666666,
+          "hit": 1,
+          "false_abstention": 3,
+          "correct_abstention": 0,
+          "false_answer": 0
+        },
+        "generic": {
+          "answerable": 6,
+          "no_answer": 0,
+          "hit_at_k": 0.3333333333333333,
+          "recall_at_k": 0.3333333333333333,
+          "mrr_at_k": 0.13888888888888887,
+          "hit": 2,
+          "false_abstention": 0,
+          "correct_abstention": 0,
+          "false_answer": 0
+        },
+        "rrf": {
+          "answerable": 6,
+          "no_answer": 0,
+          "hit_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "hit": 0,
+          "false_abstention": 6,
+          "correct_abstention": 0,
+          "false_answer": 0
+        }
+      }
+    },
+    "audit": {
+      "old_answerable": 10,
+      "old_distinct_gold_sets": 1,
+      "new_answerable": 12,
+      "new_distinct_gold_sets": 6,
+      "sources": [
+        {
+          "document_id": "cisa-ir-2021",
+          "role": "incident-response-playbook",
+          "chunks": 58,
+          "reviewed_guidance_ids": [
+            "deconflict-authorized-activity",
+            "document-findings-timeline",
+            "preserve-investigation-evidence"
+          ]
+        },
+        {
+          "document_id": "nist-ir-2025",
+          "role": "incident-response-guidance",
+          "chunks": 53,
+          "reviewed_guidance_ids": [
+            "authorized-record-access",
+            "retain-uncertainty",
+            "validate-incident-criteria"
+          ]
+        },
+        {
+          "document_id": "zeek-conn-9-0-1",
+          "role": "field-reference-only",
+          "chunks": 11,
+          "reviewed_guidance_ids": []
+        }
+      ],
+      "protocol_sensitivity": [
+        {
+          "case_id": "full-event-1",
+          "irrelevant_invariant": true,
+          "protocol_query_changed": true,
+          "top_k_changed": true,
+          "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+        },
+        {
+          "case_id": "full-event-2",
+          "irrelevant_invariant": true,
+          "protocol_query_changed": true,
+          "top_k_changed": true,
+          "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+        },
+        {
+          "case_id": "full-event-3",
+          "irrelevant_invariant": true,
+          "protocol_query_changed": true,
+          "top_k_changed": true,
+          "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+        },
+        {
+          "case_id": "full-event-4",
+          "irrelevant_invariant": true,
+          "protocol_query_changed": true,
+          "top_k_changed": true,
+          "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+        },
+        {
+          "case_id": "full-event-5",
+          "irrelevant_invariant": true,
+          "protocol_query_changed": true,
+          "top_k_changed": true,
+          "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+        },
+        {
+          "case_id": "full-event-6",
+          "irrelevant_invariant": true,
+          "protocol_query_changed": true,
+          "top_k_changed": true,
+          "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+        },
+        {
+          "case_id": "protocol-only",
+          "irrelevant_invariant": true,
+          "protocol_query_changed": true,
+          "top_k_changed": true,
+          "interpretation": "Sensitivity only; changed ranking is not proof of relevance"
+        }
+      ]
+    },
+    "limitations": [
+      "Gold proposed by agent, requires A/D review; known corpus, not blind final",
+      "Direct query intents are not inferred event understanding; tracks cannot be pooled",
+      "All six reviewed guidance steps are general triage, not service-specific playbooks",
+      "Zeek is field reference, not approved UNSW mapping or operational instructions",
+      "Paired projections/EN-VI paraphrases are correlated, not independent samples",
+      "No retrieval/generation default, prompt, corpus or index pin changed; no provider call",
+      "No winner selected from these exploratory results; keep negative results and original denominators"
+    ]
+  },
+  "artifact_hashes": {
+    "protocol.json": "22b7ac6297cfccd61e12b7623ad9f3f15c997aa6188438c318d4e953ddc3138e",
+    "cases.json": "879f1bafa4c26bbf52e957f177ec7dab66002ffe2b31de9c761f24e5fb9d9477",
+    "summary.json": "86b755e36fd088ee75a9b3d800e400f0f7ae8b044dc19716ec23223233bad452",
+    "event-review.json": "47e964573f30e466ab9fef6c3e790a32f5b6953952ba9ea321a0e020824ee2a7"
+  },
+  "limits": [
+    "Metadata unit: 26 tests, 28 known Windows path errors; exit1 retained",
+    "No backend/UI/runtime changes; consumer/browser not rerun in this patch",
+    "No human scores, event-specific quality claim, live provider call or approval",
+    "Old flow-1 context remains missing; historical artifacts unchanged"
+  ]
+}

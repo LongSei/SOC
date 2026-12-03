@@ -1,0 +1,256 @@
+{
+  "task_id": "v0.3.0-D",
+  "mode": "development-offline",
+  "provider_attempts": 0,
+  "source_commit": "0402f9932db6cc7190d179801dafdafdc369527b",
+  "runtime_profile_id": "public-pdfs-reviewed-dev-scope-v1",
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "k": 3,
+  "min_query_coverage": 0.75,
+  "input_hashes": {
+    "data\\fixtures\\unsw-v2-development\\runtime\\replay.jsonl": "541a8319c0e0a4bfa059ceb74beb7ccabbe361ec7ac221c3c25c4cc4ff784551",
+    "llm\\evaluation\\event-query-dev.v1.json": "710ae05496f3bdaf8b51783609b7e413df4bc1a0b6fcd6051ec1885968388583",
+    "llm\\runtime\\public-pdfs-reviewed.v1.json": "06cdcdb24fa81221a58e5915c1079656f418fa1eb0659007107e02850705a636"
+  },
+  "cases": [
+    {
+      "case_id": "full-event-1",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "full-event-2",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118",
+        "cisa-ir-2021#56df18fda926aaf613aa"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "full-event-3",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "full-event-4",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#d39b753741ea11addfc2"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "full-event-5",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#970e24fdd2ae9a4dd80e"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "full-event-6",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "zeek-conn-9-0-1#06fb073f43ecc4e52118"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "protocol-only",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#dac8834555002e3a076f"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "bytes-only",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "packets-only",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#dac8834555002e3a076f",
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "counts-only",
+      "answerable": true,
+      "hit_count": 3,
+      "hit_source_ids": [
+        "cisa-ir-2021#56df18fda926aaf613aa",
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#dac8834555002e3a076f"
+      ],
+      "resolved_source_checks": [
+        true,
+        true,
+        true
+      ],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": true,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "empty",
+      "answerable": false,
+      "hit_count": 0,
+      "hit_source_ids": [],
+      "resolved_source_checks": [],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": false,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "units-not-confirmed",
+      "answerable": false,
+      "hit_count": 0,
+      "hit_source_ids": [],
+      "resolved_source_checks": [],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": false,
+      "routing_valid": true,
+      "passed": true
+    },
+    {
+      "case_id": "unsupported-fields",
+      "answerable": false,
+      "hit_count": 0,
+      "hit_source_ids": [],
+      "resolved_source_checks": [],
+      "metadata_independent": true,
+      "deterministic": true,
+      "has_supported_guidance": false,
+      "routing_valid": true,
+      "passed": true
+    }
+  ],
+  "status": "PASS",
+  "limitation": "Chỉ kiểm đường đi/source consistency; gold agent chưa A duyệt; không semantic/acceptance."
+}

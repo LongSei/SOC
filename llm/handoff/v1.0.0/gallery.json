@@ -1,0 +1,88 @@
+{
+  "task_id": "v1.0.0-D",
+  "kind": "historical_metadata_gallery_not_live_or_final_metrics",
+  "selection_rule": "Predeclared named cases covering success, partial evidence, no source, citation and unit rejection; illustrative selection only, not a metric cohort.",
+  "run": "artifacts/pilot/live-reviewed-20261105/generation",
+  "versions": {
+    "prompt_version": "source-brief-v6",
+    "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+    "index_version": "bm25-v1:38549f79ce088a3f"
+  },
+  "source_report": "llm/reports/v0.3.0-D-live-reviewed/generation-cases.json",
+  "source_report_sha256": "49ea2d85516332602fdc3482577a5067b34b9ded9c0afc2f434f4128898a2a1a",
+  "samples": [
+    {
+      "case_id": "flow-1",
+      "category": "success",
+      "status": "success",
+      "error_code": null,
+      "checks_passed": true,
+      "provider_attempts": 1,
+      "input_sha256": "1bf74ff8a6d76f8047ae5c88ce5244fdb66ae0cb279f8c1b4ed1fca36c75aee7",
+      "result_sha256": "fea116f76d24098ac5e75c184ee907de95c97cae83f3fe11ff4226c4288e84df",
+      "source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a"
+      ],
+      "model_version": "gemini-3.1-flash-lite"
+    },
+    {
+      "case_id": "partial-evidence",
+      "category": "partial_evidence",
+      "status": "success",
+      "error_code": null,
+      "checks_passed": true,
+      "provider_attempts": 1,
+      "input_sha256": "3c73ac55ea66338487ff1ce27b81125631f7d95e693deed3181b44a7488896af",
+      "result_sha256": "7a61fdda0fe16a063431f4fa6723bcfe1b9c5bd3c326cafce8ff3ebc89a2df1f",
+      "source_ids": [
+        "cisa-ir-2021#155940d527a4a7493b1a",
+        "cisa-ir-2021#56df18fda926aaf613aa"
+      ],
+      "model_version": "gemini-3.1-flash-lite"
+    },
+    {
+      "case_id": "no-query-evidence",
+      "category": "no_source",
+      "status": "failure",
+      "error_code": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "checks_passed": true,
+      "provider_attempts": 0,
+      "input_sha256": "09201fb078b8eeccebf4dda9ebe0766444bee18fdf597fae3ea67610ab742849",
+      "result_sha256": "bacb6251f8e26bb4d1c531c9b5078438445db38e53ebcc5275ef423048a774d1",
+      "source_ids": [],
+      "model_version": "gemini-3.1-flash-lite"
+    },
+    {
+      "case_id": "flow-2",
+      "category": "critical_rejection",
+      "status": "failure",
+      "error_code": "ERR_LLM_CITATION",
+      "checks_passed": false,
+      "provider_attempts": 1,
+      "input_sha256": "c691a6e2f3b6091810b3e0a530602cc9e3328ddd4723f5740debec54f841a8aa",
+      "result_sha256": "3564cc2e4edbd6cbb34c5b935518d5d9f0ee6552567c589327539d2164845fcb",
+      "source_ids": [],
+      "model_version": "gemini-3.1-flash-lite"
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "category": "unit_rejection",
+      "status": "failure",
+      "error_code": "ERR_LLM_UNCONFIRMED_UNIT",
+      "checks_passed": false,
+      "provider_attempts": 1,
+      "input_sha256": "af366d5ce43c84eafbb1cd331c1d85608a84ee9a03d7e848b44af067d9aa2812",
+      "result_sha256": "2fe9a066436c0167599359d0109ebc2b46aa4d017c2d33be80917d3b23fd8ced",
+      "source_ids": [],
+      "model_version": "gemini-3.1-flash-lite"
+    }
+  ],
+  "limits": [
+    "No raw provider candidate retained for rejected output; error code does not identify unsupported sentence or exclude false-positive guard.",
+    "Reviewer needs authorized local run to inspect full inputs/results; no raw runtime data exported here.",
+    "Human semantic approval and R2 missing; automatic checks do not prove grounding."
+  ],
+  "local_run_file": "artifacts/pilot/live-reviewed-20261105/generation/cases.json",
+  "local_run_sha256": "c65d3c07c083fcb59d1ef3a975ef816d596e56a7ff602886d788316161334950",
+  "canonical_hash_encoding": "SHA256 of json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(comma,colon)).encode(utf-8)"
+}

@@ -1,0 +1,334 @@
+{
+  "evaluation_version": "candidate-retrieval-evaluation-v1",
+  "partition": "dev",
+  "status": "candidate",
+  "approval": false,
+  "acceptance": "not_assessed",
+  "provider_calls": 0,
+  "independent_human_review_verified": false,
+  "rankings_origin": "fresh_retriever_calls",
+  "new_retrieval_run": true,
+  "k": 3,
+  "case_count": 13,
+  "corpus_documents": 3,
+  "corpus_chunks": 122,
+  "min_query_coverage": 0.75,
+  "event_specific_not_applicable_cases": [
+    "counts-only"
+  ],
+  "answerable_cases": 10,
+  "no_answer_cases": 3,
+  "unique_events": 6,
+  "validation": {
+    "original_packet_sha256": "47e964573f30e466ab9fef6c3e790a32f5b6953952ba9ea321a0e020824ee2a7",
+    "counts": {
+      "case_count": 13,
+      "answerable_candidate_count": 10,
+      "no_answer_candidate_count": 3,
+      "review_pair_count": 1220,
+      "pooled_pair_count": 60
+    },
+    "qrel_semantics": "candidate positives only; insufficient_context remains unresolved",
+    "warnings": [],
+    "independent_human_review_verified": false,
+    "approval": false
+  },
+  "input_files_unchanged": true,
+  "cohorts": {
+    "all_answerable": {
+      "runtime": {
+        "scheduled_cases": 10,
+        "metrics": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.12846555618294747,
+          "hit_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "core_recall_at_k": 0.3333333333333333,
+          "event_specific_hit_at_k": 0.6666666666666666,
+          "precision_returned": 1.0
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 10,
+          "recall_at_k": 10,
+          "hit_at_k": 10,
+          "mrr_at_k": 10,
+          "core_recall_at_k": 10,
+          "event_specific_hit_at_k": 9,
+          "precision_returned": 10
+        },
+        "empty_rankings": 0,
+        "returned_sources": 30,
+        "unresolved_retrieved": 0
+      },
+      "generic": {
+        "scheduled_cases": 10,
+        "metrics": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.12846555618294747,
+          "hit_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "core_recall_at_k": 0.3333333333333333,
+          "event_specific_hit_at_k": 0.0,
+          "precision_returned": 1.0
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 10,
+          "recall_at_k": 10,
+          "hit_at_k": 10,
+          "mrr_at_k": 10,
+          "core_recall_at_k": 10,
+          "event_specific_hit_at_k": 9,
+          "precision_returned": 10
+        },
+        "empty_rankings": 0,
+        "returned_sources": 30,
+        "unresolved_retrieved": 0
+      },
+      "focused": {
+        "scheduled_cases": 10,
+        "metrics": {
+          "precision_at_k": 0.7,
+          "recall_at_k": 0.08685083756822887,
+          "hit_at_k": 0.9,
+          "mrr_at_k": 0.85,
+          "core_recall_at_k": 0.08333333333333333,
+          "event_specific_hit_at_k": 1.0,
+          "precision_returned": 0.8518518518518519
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 10,
+          "recall_at_k": 10,
+          "hit_at_k": 10,
+          "mrr_at_k": 10,
+          "core_recall_at_k": 10,
+          "event_specific_hit_at_k": 9,
+          "precision_returned": 9
+        },
+        "empty_rankings": 1,
+        "returned_sources": 25,
+        "unresolved_retrieved": 2
+      }
+    },
+    "full_events": {
+      "runtime": {
+        "scheduled_cases": 6,
+        "metrics": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.12083333333333333,
+          "hit_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "core_recall_at_k": 0.3333333333333333,
+          "event_specific_hit_at_k": 1.0,
+          "precision_returned": 1.0
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 6,
+          "recall_at_k": 6,
+          "hit_at_k": 6,
+          "mrr_at_k": 6,
+          "core_recall_at_k": 6,
+          "event_specific_hit_at_k": 6,
+          "precision_returned": 6
+        },
+        "empty_rankings": 0,
+        "returned_sources": 18,
+        "unresolved_retrieved": 0
+      },
+      "generic": {
+        "scheduled_cases": 6,
+        "metrics": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.12083333333333333,
+          "hit_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "core_recall_at_k": 0.3333333333333333,
+          "event_specific_hit_at_k": 0.0,
+          "precision_returned": 1.0
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 6,
+          "recall_at_k": 6,
+          "hit_at_k": 6,
+          "mrr_at_k": 6,
+          "core_recall_at_k": 6,
+          "event_specific_hit_at_k": 6,
+          "precision_returned": 6
+        },
+        "empty_rankings": 0,
+        "returned_sources": 18,
+        "unresolved_retrieved": 0
+      },
+      "focused": {
+        "scheduled_cases": 6,
+        "metrics": {
+          "precision_at_k": 0.8888888888888888,
+          "recall_at_k": 0.1075,
+          "hit_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "core_recall_at_k": 0.1111111111111111,
+          "event_specific_hit_at_k": 1.0,
+          "precision_returned": 0.8888888888888888
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 6,
+          "recall_at_k": 6,
+          "hit_at_k": 6,
+          "mrr_at_k": 6,
+          "core_recall_at_k": 6,
+          "event_specific_hit_at_k": 6,
+          "precision_returned": 6
+        },
+        "empty_rankings": 0,
+        "returned_sources": 18,
+        "unresolved_retrieved": 0
+      }
+    },
+    "answerable_projections": {
+      "runtime": {
+        "scheduled_cases": 4,
+        "metrics": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.1399138904573687,
+          "hit_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "core_recall_at_k": 0.3333333333333333,
+          "event_specific_hit_at_k": 0.0,
+          "precision_returned": 1.0
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 4,
+          "recall_at_k": 4,
+          "hit_at_k": 4,
+          "mrr_at_k": 4,
+          "core_recall_at_k": 4,
+          "event_specific_hit_at_k": 3,
+          "precision_returned": 4
+        },
+        "empty_rankings": 0,
+        "returned_sources": 12,
+        "unresolved_retrieved": 0
+      },
+      "generic": {
+        "scheduled_cases": 4,
+        "metrics": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.1399138904573687,
+          "hit_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "core_recall_at_k": 0.3333333333333333,
+          "event_specific_hit_at_k": 0.0,
+          "precision_returned": 1.0
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 4,
+          "recall_at_k": 4,
+          "hit_at_k": 4,
+          "mrr_at_k": 4,
+          "core_recall_at_k": 4,
+          "event_specific_hit_at_k": 3,
+          "precision_returned": 4
+        },
+        "empty_rankings": 0,
+        "returned_sources": 12,
+        "unresolved_retrieved": 0
+      },
+      "focused": {
+        "scheduled_cases": 4,
+        "metrics": {
+          "precision_at_k": 0.41666666666666663,
+          "recall_at_k": 0.05587709392057218,
+          "hit_at_k": 0.75,
+          "mrr_at_k": 0.625,
+          "core_recall_at_k": 0.041666666666666664,
+          "event_specific_hit_at_k": 1.0,
+          "precision_returned": 0.7777777777777778
+        },
+        "metric_case_denominators": {
+          "precision_at_k": 4,
+          "recall_at_k": 4,
+          "hit_at_k": 4,
+          "mrr_at_k": 4,
+          "core_recall_at_k": 4,
+          "event_specific_hit_at_k": 3,
+          "precision_returned": 3
+        },
+        "empty_rankings": 1,
+        "returned_sources": 7,
+        "unresolved_retrieved": 2
+      }
+    }
+  },
+  "no_answer": {
+    "cases": [
+      {
+        "case_id": "empty",
+        "query_empty": {
+          "runtime": true,
+          "generic": true,
+          "focused": true
+        },
+        "returned": {
+          "runtime": 0,
+          "generic": 0,
+          "focused": 0
+        },
+        "semantic_metrics": null
+      },
+      {
+        "case_id": "units-not-confirmed",
+        "query_empty": {
+          "runtime": true,
+          "generic": true,
+          "focused": true
+        },
+        "returned": {
+          "runtime": 0,
+          "generic": 0,
+          "focused": 0
+        },
+        "semantic_metrics": null
+      },
+      {
+        "case_id": "unsupported-fields",
+        "query_empty": {
+          "runtime": true,
+          "generic": true,
+          "focused": true
+        },
+        "returned": {
+          "runtime": 0,
+          "generic": 0,
+          "focused": 0
+        },
+        "semantic_metrics": null
+      }
+    ],
+    "systems": {
+      "runtime": {
+        "scheduled": 3,
+        "abstained": 3,
+        "false_retrieval": 0
+      },
+      "generic": {
+        "scheduled": 3,
+        "abstained": 3,
+        "false_retrieval": 0
+      },
+      "focused": {
+        "scheduled": 3,
+        "abstained": 3,
+        "false_retrieval": 0
+      }
+    }
+  },
+  "limitations": [
+    "Nhãn AI-assisted candidate chưa có human review độc lập hoặc common approval.",
+    "10 ca answerable gồm6 event đầy đủ và4 projections tương quan; không là10 event độc lập.",
+    "Core là utility tier đề xuất, không là relevance label hoặc severity.",
+    "Insufficient_context không tự là irrelevant; metrics chỉ theo positives hiện có.",
+    "Counts-only không có event-specific gold; metric này có mẫu số9 thay vì10.",
+    "Ba no-answer không có366 negative qrels; chỉ đo scope/eligibility của pipeline hiện hành.",
+    "Zeek là field reference, chưa xác nhận mapping UNSW hoặc checklist riêng event.",
+    "Không tune query/BM25/gold; không chọn winner, nghiệm thu hoặc promote runtime."
+  ]
+}
