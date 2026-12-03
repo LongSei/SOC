@@ -65,6 +65,10 @@
       "sha256": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319"
     },
     {
+      "path": "llm/candidate_retrieval.py",
+      "sha256": "7a810508648ce40f0838ca3a76756c0c2a08a7ed43f4b99722f4fac66bfa858d"
+    },
+    {
       "path": "llm/compare_job_retrieval.py",
       "sha256": "0bd2b88b5c97f34a185256c895281cc73fd372feaeb502d67aa4121d0a732b6a"
     },
@@ -99,6 +103,10 @@
     {
       "path": "llm/evaluation/BLIND_RELEVANCE_REVIEW.md",
       "sha256": "f12f8287224f2f218ca34fe4d678eac8e6cc9e88f99f8bedf80178595459ad81"
+    },
+    {
+      "path": "llm/evaluation/CANDIDATE_RETRIEVAL.md",
+      "sha256": "b9e75a06c59370b6d9aed234f26ab19c06014d6b8b22f96c99ca18e1053995ec"
     },
     {
       "path": "llm/evaluation/C_INTEGRATION_CHECKLIST.md",
@@ -342,7 +350,7 @@
     },
     {
       "path": "llm/retrieval_development.py",
-      "sha256": "7433500288d4cf8ddff59c428ffa572964863defaae6ce3659b5ef91e81ee3c4"
+      "sha256": "3d9bf5e6c80be579c3e503c63ee2ea4dbfd39e00dae7d091882d71cddae43ed5"
     },
     {
       "path": "llm/review_packet.py",
@@ -455,6 +463,10 @@
     {
       "path": "tests/llm/test_calibrate_retrieval.py",
       "sha256": "0295533cb4f26da1c06f0da0b8c639933e5f3b207dc2b1af700702b17b182383"
+    },
+    {
+      "path": "tests/llm/test_candidate_retrieval.py",
+      "sha256": "50fbd148b6ce8edb1965383b84a824074dcf8390256154ff9cc5e0d079126227"
     },
     {
       "path": "tests/llm/test_compare_job_retrieval.py",

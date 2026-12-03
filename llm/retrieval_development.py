@@ -175,14 +175,32 @@ def experiment(replay, annotations, intents, output, *, config=None, env_file=No
         (output/(name+".json")).write_text(json.dumps(body,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return summary
 
-def main():
+def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    for name in ("replay","annotations","intents","output"):
-        p.add_argument("--"+name,type=Path,required=True)
+    for name in ("replay","annotations","intents"):
+        p.add_argument("--"+name,type=Path)
+    p.add_argument("--output",type=Path,required=True)
     p.add_argument("--config",type=Path)
     p.add_argument("--env-file",type=Path)
-    args=p.parse_args()
-    result=experiment(**vars(args))
+    p.add_argument("--candidate-gold",type=Path)
+    p.add_argument("--event-review",type=Path)
+    args=p.parse_args(argv)
+    if args.candidate_gold is not None:
+        if args.event_review is None:
+            p.error("candidate mode requires --event-review")
+        if any(value is not None for value in (args.replay,args.annotations,args.intents,args.env_file)):
+            p.error("candidate mode uses explicit --config, no legacy inputs or .env")
+        from llm.candidate_retrieval import evaluate_candidate
+        try:
+            result=evaluate_candidate(args.candidate_gold,args.event_review,args.output,config=args.config)
+        except (ValueError,OSError,KeyError,TypeError):
+            print(json.dumps(dict(status="fail",reason="candidate_validation_or_output_failed",approval=False)))
+            return 1
+    else:
+        if args.event_review is not None or any(value is None for value in (args.replay,args.annotations,args.intents)):
+            p.error("legacy mode requires --replay --annotations --intents")
+        result=experiment(args.replay,args.annotations,args.intents,args.output,config=args.config,env_file=args.env_file)
     print(json.dumps(result,ensure_ascii=True))
+    return 0
 if __name__=="__main__":
-    main()
+    raise SystemExit(main())
