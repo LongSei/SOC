@@ -137,4 +137,3 @@ def provenance_summary(records):
                 including_incomplete=counts(records),
                 excluding_incomplete=counts([r for r in records if not r["provenance_incomplete"]]),
                 semantic_pass_rate=None)
-
