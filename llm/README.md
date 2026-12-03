@@ -183,3 +183,10 @@ human grading. Không giao packet có gold/rank hay AI_DRAFT trước khi hai ng
 cho R1/R2 và đánh dấu context thiếu trong hồ sơ dẫn xuất. Judge mặc định vẫn strict;
 chế độ audit ghi rõ ca không được chấm. Câu/field là candidates chờ A review,
 không tự là semantic denominator. Không mở AI_DRAFT trước khi hai phiếu được nộp.
+
+## Golden Set candidate — Retrieval Evaluation mới (03/12/2026)
+
+[Adapter và metric policy](evaluation/CANDIDATE_RETRIEVAL.md) bổ sung mode
+--candidate-gold vào script development; giữ query/BM25/corpus V1. Report mới
+ở reports/v1.0.0-D-candidate-retrieval-20261203/, chỉ candidate/dev/approval=false.
+Không dùng saved rankings hoặc gán đây là nghiệm thu/human review độc lập.

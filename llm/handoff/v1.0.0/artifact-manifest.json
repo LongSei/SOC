@@ -33,8 +33,12 @@
       "sha256": "3a4aff9d3fcb992a36afb1403b76be5a541f185277e58462889cff67a196d7ad"
     },
     {
+      "path": "handoffs/v1.0.0/v1.0.0-D-evaluation-baseline-v1-20261203.md",
+      "sha256": "b4fa57a26107f290608105b7a482b7114dd53452421bc6dfbeb857fccd73136d"
+    },
+    {
       "path": "llm/README.md",
-      "sha256": "3b8c7ab04116390165635807f8520bf4bdb6eff6a625084549b8dc18f1794810"
+      "sha256": "c49b0008a626fe6e318462f922e75a9d0c34ba3379e6a9d997ba8615c45e23e8"
     },
     {
       "path": "llm/RUNBOOK.md",
@@ -53,6 +57,10 @@
       "sha256": "0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9"
     },
     {
+      "path": "llm/baseline_v1.py",
+      "sha256": "4cb859a484be7f36a7dc67072286e6a3d56b344cf10307edb108a1edfc07a324"
+    },
+    {
       "path": "llm/blind_relevance.py",
       "sha256": "5d16ae31491c9d6102125e9399780f44d237ec91b0f35533d10d358bd5b98593"
     },
@@ -63,6 +71,10 @@
     {
       "path": "llm/calibrate_retrieval.py",
       "sha256": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319"
+    },
+    {
+      "path": "llm/candidate_retrieval.py",
+      "sha256": "7a810508648ce40f0838ca3a76756c0c2a08a7ed43f4b99722f4fac66bfa858d"
     },
     {
       "path": "llm/compare_job_retrieval.py",
@@ -99,6 +111,10 @@
     {
       "path": "llm/evaluation/BLIND_RELEVANCE_REVIEW.md",
       "sha256": "f12f8287224f2f218ca34fe4d678eac8e6cc9e88f99f8bedf80178595459ad81"
+    },
+    {
+      "path": "llm/evaluation/CANDIDATE_RETRIEVAL.md",
+      "sha256": "b9e75a06c59370b6d9aed234f26ab19c06014d6b8b22f96c99ca18e1053995ec"
     },
     {
       "path": "llm/evaluation/C_INTEGRATION_CHECKLIST.md",
@@ -321,6 +337,18 @@
       "sha256": "3000671cb8db93e15f0b45f49b94906dee0890de84ce0f73c8ca4337695bfcf7"
     },
     {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/evaluation-baseline-v1.md",
+      "sha256": "120a2e56d346d32743ea0906a89d2730181e302ff85e89c6ba7c867f83c2acd5"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/metrics.json",
+      "sha256": "62bffc13a597b1236c11afb7e5554b17910bc07ecc992559f42fcb1cd06b1320"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/verification.json",
+      "sha256": "38e26a144a84d35f913ba2ede61cd124bff28abe94b270a81cc54bb6c1e669db"
+    },
+    {
       "path": "llm/requirements-corpus.txt",
       "sha256": "c8573184bf90e0c5d117b91a74027d1e26d0bd37fd735e54cf93ed6d724a3d30"
     },
@@ -342,7 +370,7 @@
     },
     {
       "path": "llm/retrieval_development.py",
-      "sha256": "7433500288d4cf8ddff59c428ffa572964863defaae6ce3659b5ef91e81ee3c4"
+      "sha256": "3d9bf5e6c80be579c3e503c63ee2ea4dbfd39e00dae7d091882d71cddae43ed5"
     },
     {
       "path": "llm/review_packet.py",
@@ -449,12 +477,20 @@
       "sha256": "f7504ce811f0ac007d6c8b0e50af0973b48deccb8a6677991958e27cef0d0b00"
     },
     {
+      "path": "tests/llm/test_baseline_v1.py",
+      "sha256": "1456914720460bc87ee01fb4b53004796b5d19a2493816dbc74c5472b48093be"
+    },
+    {
       "path": "tests/llm/test_blind_relevance.py",
       "sha256": "adf632a28fa04ab651612e356bedbfe377b5d4be55400984610c68f0d1408625"
     },
     {
       "path": "tests/llm/test_calibrate_retrieval.py",
       "sha256": "0295533cb4f26da1c06f0da0b8c639933e5f3b207dc2b1af700702b17b182383"
+    },
+    {
+      "path": "tests/llm/test_candidate_retrieval.py",
+      "sha256": "50fbd148b6ce8edb1965383b84a824074dcf8390256154ff9cc5e0d079126227"
     },
     {
       "path": "tests/llm/test_compare_job_retrieval.py",
