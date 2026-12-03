@@ -159,9 +159,74 @@ def _ip_claims(text):
         raise GenerationError("ERR_LLM_INVENTED_IP")
 
 
+def _prediction_state_claims(job, prose):
+    """Explicit raw-model claims only; finite EN/VI forms, not semantic entailment.
+
+    Mirrors summary_context for C projections (status/score may be absent).
+    A negation of intrusion does not negate a presupposed flagging result.
+    """
+    prediction = job.prediction
+    binary = prediction.get("binary_prediction")
+    state = ("unavailable" if prediction.get("status") == "error"
+             or job.priority == "Unscored" or binary is None
+             else "flagged" if binary == 1 else "not_flagged")
+    subject = r"(?:mo hinh|model|classifier|ml)"
+    patterns = (
+        ("unavailable", (
+            r"\b(?:chua|khong) co ket qua (?:phan loai|du doan)(?: day du)?\b",
+            r"\b(?:ml prediction|prediction|classification result) (?:is )?(?:unavailable|missing)\b",
+            r"\bno (?:ml )?(?:prediction|classification result) (?:is )?available\b",
+        )),
+        ("not_flagged", (
+            rf"\b{subject} (?:chua|khong)(?: he)? gan co\b",
+            rf"\b{subject} (?:has not|had not|did not|does not) (?:flag|flagged)\b",
+            r"\b(?:this |the )?flow (?:is not|was not|has not been) flagged\b",
+        )),
+        ("flagged", (
+            rf"\b{subject} (?:da )?gan co\b",
+            rf"\b{subject} (?:has |had )?(?:flagged|flags)\b",
+            r"\b(?:luong(?: nay)?|su kien(?: nay)?) (?:da )?(?:duoc|bi) gan co\b",
+            r"\b(?:this |the )?flow (?:is |was |has been )flagged\b",
+            r"\bket qua (?:cua mo hinh )?gan co\b",
+            r"\b(?:model )?flagging result\b",
+        )),
+        ("available", (
+            r"\bda co ket qua (?:phan loai|du doan)\b",
+            rf"\b{subject} da phan loai\b",
+            rf"\b{subject} (?:has )?classified (?:this |the )?flow\b",
+            r"\b(?:ml prediction|prediction|classification result) (?:is )?available\b",
+        )),
+    )
+    for clause in _clauses(prose):
+        occupied = []
+        for claimed, forms in patterns:
+            for form in forms:
+                for match in re.finditer(form, clause):
+                    if any(match.start() < end and match.end() > start
+                           for start, end in occupied):
+                        continue
+                    occupied.append(match.span())
+                    prefix = clause[:match.start()]
+                    hypothetical = re.search(
+                        r"\b(?:neu|gia su|trong truong hop|if|suppose|assuming)"
+                        r"(?:\s+(?:co|rang|that|the))*\s*$|"
+                        r"\b(?:can (?:kiem tra|xac minh)|verify|check)(?:\s+(?:lieu|whether|if))\s*$",
+                        prefix,
+                    )
+                    absent_reference = claimed in ("flagged", "available") and re.search(
+                        r"\b(?:khong co|chua co|no)\s*$", prefix)
+                    if hypothetical or absent_reference or _cautious(prefix):
+                        continue
+                    agrees = (state != "unavailable" if claimed == "available"
+                              else state == claimed)
+                    if not agrees:
+                        raise GenerationError("ERR_LLM_PREDICTION_STATE_ASSERTION")
+
+
 def validate_explicit_facts(job, brief, passages):
     prose = normalized(brief.summary + "\n" + brief.uncertainty)
     features = job.allowed_evidence.get("features", {})
+    _prediction_state_claims(job, prose)
     patterns = (
         r"\b(?:giao thuc|protocol|proto)\s*(?:(?:la|is)\s*|[:=]\s*)?(tcp|udp|icmp|esp)\b",
         r"\b(?:ket noi|giao tiep|luong|connection|flow)\s+(tcp|udp|icmp|esp)\b",

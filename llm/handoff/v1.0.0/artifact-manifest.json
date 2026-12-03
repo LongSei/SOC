@@ -178,7 +178,7 @@
     },
     {
       "path": "llm/factuality.py",
-      "sha256": "35ddc59fd0ba36b66060ad5a27ccb974b47c7a343cd09d2ba76136828c2b5c1b"
+      "sha256": "bed0a36d25be20e2ada94d2d5b7b25f6f6d1804c04b61b12d549ac1da7e1853c"
     },
     {
       "path": "llm/gemini.py",
@@ -618,7 +618,7 @@
     },
     {
       "path": "tests/llm/test_source_consumer.py",
-      "sha256": "3f748b6d5e92102d9dd4ecc71a98664dcf087ef44922677b3910b33330b2638c"
+      "sha256": "ba85e921bc93a2443af9d495cee5a0ff6dcf6816645f798605f8a6e0c579a66f"
     },
     {
       "path": "tests/llm/test_source_reference_ui.py",
@@ -635,6 +635,18 @@
     {
       "path": "tests/llm/test_prompt_v8.py",
       "sha256": "9bd6a138b10e0c7fcd95e2f781ff0f213aa2298bd65ce66568878d9d2ba8da67"
+    },
+    {
+      "path": "llm/historical_guard_regression.py",
+      "sha256": "1d88a812c707fb2d63c9be48c93823f76ef1f54e4fc569116340480784d64c9e"
+    },
+    {
+      "path": "tests/llm/test_prediction_state.py",
+      "sha256": "4593b3b0c73c5221b825bca5910685822e6dcc9eac234a45dd9cee71aa56b4a2"
+    },
+    {
+      "path": "tests/llm/test_historical_generation_regression.py",
+      "sha256": "94857ba749ea737461496b15707094bc090868ab8907800184b0a0b891147c8e"
     }
   ],
   "runtime_profile": {
