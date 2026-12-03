@@ -28,6 +28,7 @@ tasks:
     assignee: "LongSei"
     handoff_paths:
       - "handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md"
+      - "handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md"
     target: "Cuối tuần 10; contract fixture cần trước phần integration."
     handoff_record:
       - "commit_sha"

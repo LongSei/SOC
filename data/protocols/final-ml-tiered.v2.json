@@ -1,0 +1,62 @@
+{
+  "protocol_version": "soc-final-ml-tiered-v2",
+  "status": "frozen",
+  "frozen_at": "2026-12-03",
+  "supersedes": "data/protocols/final-ml-tiered.v1.json",
+  "change_from_v1": "Adds P01 Recall@K/Precision@K per chronological batch and the comparator model required by acceptance OUTCOME. Thresholds, seeds, targets and dataset hashes are unchanged. Frozen before any test score exists.",
+  "decision": "DEC04",
+  "decision_evidence": [
+    "B proposal: ml/experiments/v0.4.0-B-grouping.prereg.json DEC04_locked.proposal (commit c5d22aa, PR #79)",
+    "B sweep: ml/experiments/v0.4.0-B-threshold-sweep-v1 (commit 18291ec, PR #75)",
+    "A acceptance: https://github.com/LongSei/SOC/pull/79#issuecomment-7345980760 and PR #85",
+    "DEC04 locked in docs/decisions.yaml on PR #79 (commit 15694c8)",
+    "Data provenance: data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json (all 7 B inputs = CRLF of canonical)"
+  ],
+  "model": "baseline HistGradientBoosting, 43 features, seeds 42/43/44 (bundles of ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline)",
+  "score_semantics": "uncalibrated class-1 predict_proba; alert when score >= threshold",
+  "t_R": 0.617296224162088,
+  "t_H": 0.9496288076093665,
+  "seeds": ["42", "43", "44"],
+  "rare_attack_categories": ["Worms", "Shellcode", "Backdoor", "Analysis", "Fuzzers"],
+  "targets": {
+    "t_R_recall_min": 0.995,
+    "t_H_recall_min": 0.90,
+    "t_H_fpr_max": 0.0025
+  },
+  "review_budget": {
+    "K": 50,
+    "scope": "per batch of 10,000 events (about 33 alerts/hour)",
+    "status": "group working assumption; lecturer gave no K",
+    "sensitivity": [25, 100, 200]
+  },
+  "ranking": {
+    "metric_definition": "Team Spec P01: Recall@K = attacks in top K / all attacks in batch; Precision@K = attacks in top K / K",
+    "batch_size_N": 10000,
+    "batch_order": ["stime ascending", "record_id ascending"],
+    "batch_metadata": "test_metadata.csv (record_id, stime); evaluation-only, never a model feature",
+    "final_incomplete_batch": "retained with the same K; reported per batch (205,942 = 20 x 10,000 + 5,942)",
+    "system_rule": "alerts are events with score >= t_R; within a batch, alerts are ordered by score descending, then record_id ascending; the analyst views the first K",
+    "fewer_than_K_alerts": "budget stays K; empty positions contribute 0 attacks; actual alert count and precision on shown alerts are reported separately",
+    "missing_score": "undetermined: never an alert and never counted as detected; the attack stays in the Recall@K denominator",
+    "batch_without_attack": "Recall@K is N/A for that batch; it adds 0 to the pooled denominator",
+    "aggregation": "pooled over all batches: sum of attacks in top K / sum of attacks; Precision@K = sum of attacks in top K / (K x number of batches). Per-batch values are reported, never averaged into the headline number",
+    "comparator": {
+      "model": "candidate HistGradientBoosting from the same paired experiment (same 43 features, split and preprocessing), seeds 42/43/44",
+      "rule": "ranking-only for both models: top K of each batch by score (descending, then record_id), no threshold gate, because the candidate has no locked threshold",
+      "pairing": "baseline seed s vs candidate seed s; per-batch wins/ties/losses on attacks in top K, batches with at least one attack only",
+      "interpretation": "descriptive; chronological batches are correlated, so no significance claim"
+    },
+    "random_order_control": "analytic expectation: E[attacks in top K] = min(K, n) x attacks / n per batch",
+    "target": "none; recall_at_K_target is report-only (B-1 no-go at K=50)"
+  },
+  "split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+  "test_ids_sha256": "832e28df45cc3588db3d1e11c1155f4fd7ec69da3ff8fe96c7b22388e8292e25",
+  "test_ground_truth_sha256": "e34b9119e376c2343ce7ae2d8cfcef5d8e798d952ec296427e1e769d4c81e5f3",
+  "test_metadata_sha256": "4baf17821cec13996893933b0f35c68acade47109a1e65831327733bb3bcdec2",
+  "hash_note": "Hashes are LF text hashes taken from split_manifest.json artifacts; evaluation/final_ml.py normalizes CRLF so Windows checkouts match.",
+  "rules": [
+    "Final test is evaluated exactly once with these thresholds and this ranking rule; no reselection after viewing results.",
+    "Missing scores stay in N; a target that is missed is reported as not met.",
+    "B exports test scores (record_id,score) for the frozen baseline bundles and for the candidate bundles of the same seeds, without access to test labels; A runs the evaluator."
+  ]
+}

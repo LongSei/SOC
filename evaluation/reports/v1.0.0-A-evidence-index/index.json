@@ -1,0 +1,95 @@
+{
+  "created": "2026-12-03",
+  "owner": "A",
+  "note": "Hashes are raw bytes at branch v1.0/a-finish; outputs never overwritten by tools.",
+  "items": [
+    {
+      "group": "DATA-01",
+      "artifact": "dataset v2 split manifest",
+      "path": "data/reports/unsw-nb15-dataset-v2/split_manifest.json",
+      "sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+      "rerun": "python -m data.verify_handoff --help",
+      "status": "done"
+    },
+    {
+      "group": "DATA-01",
+      "artifact": "near-duplicate audit tool (#76)",
+      "path": "data/audit_near_duplicates.py",
+      "sha256": "2d385ebb3a89a4e1ef7a13d68e7a85028c331598b68ae006ae1ba9ce424ede74",
+      "rerun": "python data/audit_near_duplicates.py --help",
+      "status": "done"
+    },
+    {
+      "group": "DATA-01",
+      "artifact": "B line-ending reconciliation",
+      "path": "data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json",
+      "sha256": "c103445f13bcac7693f6cb1fc510f6e9636acb765b6bf4851e4f4329170c7347",
+      "rerun": "python data/reconcile_line_endings.py --source SOC-UNSW-v2-for-B.zip --observed data/reports/unsw-nb15-dataset-v2/b-line-ending-observed.v1.json --output <new>",
+      "status": "done"
+    },
+    {
+      "group": "DATA-02",
+      "artifact": "paired validation adapter",
+      "path": "evaluation/paired_validation.py",
+      "sha256": "c4f4603918dcc57510666592f95ef441eee24ca562959740824648e9703e8ebf",
+      "rerun": "python -m evaluation.paired_validation --help",
+      "status": "partial: waits B test scores + C bundle serving"
+    },
+    {
+      "group": "DATA-03",
+      "artifact": "HTTP replay smoke on main 83acdfa",
+      "path": "evaluation/reports/v0.6.0-A-load-smoke/integration_report.json",
+      "sha256": "b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86",
+      "rerun": "PYTHONPATH=. python tests/simulator/c_http_smoke.py --replay data/fixtures/unsw-v2-development/runtime/replay.jsonl --output-root <new>",
+      "status": "done (ML/brief mock)"
+    },
+    {
+      "group": "DATA-04",
+      "artifact": "18 boundary cases on main 83acdfa",
+      "path": "evaluation/reports/v0.6.0-A-fault-boundaries/report.json",
+      "sha256": "c9928002d95c1a94986019bae9729d2a70da72de239aad22c492bfccf59a7ab3",
+      "rerun": "python tests/simulator/check_app_boundaries.py --source-ref origin/main --output <new>/report.json",
+      "status": "done (starlette shim, see handoff v0.6)"
+    },
+    {
+      "group": "DATA-05",
+      "artifact": "cohort plans (dev)",
+      "path": "evaluation/cohort_plans.py",
+      "sha256": "6d7c35158fd9d91d5aba4ce323d5ba8eb639d07b2408f1aec298569e5fe944e5",
+      "rerun": "python -m evaluation.cohort_plans --help",
+      "status": "done for ML; brief/user/load wait DEC03/05/06/07"
+    },
+    {
+      "group": "ML",
+      "artifact": "final ML protocol v2 (DEC04 + P01 Recall@K, frozen)",
+      "path": "data/protocols/final-ml-tiered.v2.json",
+      "sha256": "46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c",
+      "rerun": "-",
+      "status": "done"
+    },
+    {
+      "group": "ML",
+      "artifact": "final ML evaluator",
+      "path": "evaluation/final_ml.py",
+      "sha256": "fe697569a87357d5ca25c868964d69a2abebf3ce526df6315abd17bbe475ad3d",
+      "rerun": "python -m evaluation.final_ml --protocol data/protocols/final-ml-tiered.v2.json --dataset-root <A data> --scores 42=... 43=... 44=... --comparator-scores 42=... 43=... 44=... --output-dir <new>",
+      "status": "tool done (guardrail + Recall@K/Precision@K + comparator); result waits B test scores"
+    },
+    {
+      "group": "DRIFT",
+      "artifact": "drift reference + alarm scenarios",
+      "path": "evaluation/reports/v0.6.0-A-drift/drift-report.json",
+      "sha256": "5846cca0dcdba04404ff9ead64efbdc7f2f2afcf688a3ac0d371a660670e23fa",
+      "rerun": "python -m evaluation.drift --source SOC-UNSW-v2-for-B.zip --output-dir <new>",
+      "status": "done"
+    },
+    {
+      "group": "RERUN",
+      "artifact": "evaluator rerun recipes",
+      "path": "evaluation/rerun.py",
+      "sha256": "ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3",
+      "rerun": "python -m evaluation.rerun --help",
+      "status": "done; independent rerun by another member pending"
+    }
+  ]
+}

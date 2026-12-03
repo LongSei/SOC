@@ -24,8 +24,10 @@ tasks:
       - "v0.5.0-A"
       - "v0.5.0-OUTCOME"
       - "v0.5.0-GUARDRAILS"
-    status: "planned"
-    assignee: null
+    status: "in_progress"
+    assignee: "LongSei"
+    handoff_paths:
+      - "handoffs/v0.5.0/v0.5.0-A-final-ml-evaluator.md"
     target: "Cuối tuần 8; contract fixture cần trước phần integration."
     handoff_record:
       - "commit_sha"
