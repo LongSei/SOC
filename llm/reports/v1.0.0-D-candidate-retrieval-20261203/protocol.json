@@ -1,0 +1,51 @@
+{
+  "evaluation_version": "candidate-retrieval-evaluation-v1",
+  "partition": "dev",
+  "status": "candidate",
+  "approval": false,
+  "code_commit_sha": "263cc9616846c6c11fc8e84bc4b1d33a0feac2a3",
+  "tracked_dirty": false,
+  "started_at": "2026-12-03T07:00:12.249040+00:00",
+  "input_sha256": {
+    "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-event-relevance-20261202\\experiment\\role-d-golden-set-v1-candidate-13-cases.json": "0f704144eef705bdfece30dede626f97df368c5ba6c824e18c0deab06527b10b",
+    "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-event-relevance-20261202\\experiment\\event-review.json": "47e964573f30e466ab9fef6c3e790a32f5b6953952ba9ea321a0e020824ee2a7",
+    "D:\\ai-software-engineer-old-town-road\\SOC\\llm\\runtime\\public-pdfs-reviewed.v1.json": "06cdcdb24fa81221a58e5915c1079656f418fa1eb0659007107e02850705a636",
+    "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\corpus\\builds\\public-pdfs-reviewed-v1\\corpus.json": "da6cc047bf6f23d88c5d20dd098ae6394935991702345bd6062fa4d8e07585af"
+  },
+  "python_version": "3.12.10",
+  "python_hash_seed": "0",
+  "source_sha256": "7a810508648ce40f0838ca3a76756c0c2a08a7ed43f4b99722f4fac66bfa858d",
+  "protected_implementation_sha256": {
+    "llm/retrieval.py": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e",
+    "llm/query_scope.py": "e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e",
+    "focused_query": "6b17b959695a6e65fb7d9d1967e7b3b713443fe68add40b15c0f8d7fd6bc7867",
+    "query_for_features": "ce3052f0f755f84c46b9f7c4a01685717e742eee535e423abee1de05a95c2711",
+    "bm25_tokens": "b15ac12123420c23a3b5537d26662a7425e64fbe52836d50b25175870f71a1b7"
+  },
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "corpus_documents": 3,
+  "corpus_chunks": 122,
+  "k": 3,
+  "min_query_coverage": 0.75,
+  "generic_query": "incident detection analysis verification evidence triage",
+  "rankings_origin": "fresh_retriever_calls",
+  "new_retrieval_run": true,
+  "candidate_saved_rankings_used": false,
+  "candidate_saved_metrics_used": false,
+  "provider_calls": 0,
+  "metric_policy": {
+    "positive_labels": [
+      "general_triage",
+      "event_specific"
+    ],
+    "precision_denominator": "fixed K=3",
+    "recall_denominator": "broad candidate positives",
+    "core_denominator": "core candidate tier",
+    "event_specific_denominator": "cases with nonempty event_specific gold",
+    "no_answer": "scope/abstention only; semantic metrics null",
+    "unresolved": "excluded from positives, separately counted"
+  },
+  "completed_at": "2026-12-03T07:00:12.298779+00:00",
+  "execution_status": "complete"
+}
