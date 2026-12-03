@@ -22,6 +22,7 @@ log = logging.getLogger("soc-copilot-db")
 _thread_local = threading.local()
 _global_memory_conn: Optional[sqlite3.Connection] = None
 _conn_lock = threading.Lock()
+_memory_transaction_lock = threading.RLock()
 
 
 def get_sqlite_path(custom_url: Optional[str] = None) -> str:
@@ -89,17 +90,45 @@ def get_connection(db_path: Optional[str] = None) -> sqlite3.Connection:
 
 @contextmanager
 def db_transaction(db_path: Optional[str] = None) -> Iterator[sqlite3.Connection]:
-    """Execute a block within an atomic transaction.
+    """Execute an atomic transaction.
 
-    Commits upon normal completion; rolls back on exception.
+    The in-memory database uses one shared connection across threads, so its
+    transaction lifetime must be serialized. Nested calls use savepoints to
+    avoid committing an enclosing transaction prematurely.
     """
-    conn = get_connection(db_path)
+    target = db_path or get_sqlite_path()
+    shared_memory = target == ":memory:"
+
+    if shared_memory:
+        _memory_transaction_lock.acquire()
+
     try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
+        conn = get_connection(db_path)
+        nested = conn.in_transaction
+
+        if nested:
+            conn.execute("SAVEPOINT db_transaction_nested")
+
+        try:
+            yield conn
+        except Exception:
+            if nested:
+                try:
+                    conn.execute("ROLLBACK TO SAVEPOINT db_transaction_nested")
+                    conn.execute("RELEASE SAVEPOINT db_transaction_nested")
+                except sqlite3.Error:
+                    conn.rollback()
+            else:
+                conn.rollback()
+            raise
+        else:
+            if nested:
+                conn.execute("RELEASE SAVEPOINT db_transaction_nested")
+            else:
+                conn.commit()
+    finally:
+        if shared_memory:
+            _memory_transaction_lock.release()
 
 
 def init_db(db_path: Optional[str] = None) -> None:
