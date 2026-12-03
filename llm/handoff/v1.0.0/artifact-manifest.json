@@ -33,6 +33,10 @@
       "sha256": "3a4aff9d3fcb992a36afb1403b76be5a541f185277e58462889cff67a196d7ad"
     },
     {
+      "path": "handoffs/v1.0.0/v1.0.0-D-evaluation-baseline-v1-20261203.md",
+      "sha256": "b4fa57a26107f290608105b7a482b7114dd53452421bc6dfbeb857fccd73136d"
+    },
+    {
       "path": "llm/README.md",
       "sha256": "c49b0008a626fe6e318462f922e75a9d0c34ba3379e6a9d997ba8615c45e23e8"
     },
@@ -51,6 +55,10 @@
     {
       "path": "llm/audit_sources.py",
       "sha256": "0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9"
+    },
+    {
+      "path": "llm/baseline_v1.py",
+      "sha256": "4cb859a484be7f36a7dc67072286e6a3d56b344cf10307edb108a1edfc07a324"
     },
     {
       "path": "llm/blind_relevance.py",
@@ -329,6 +337,18 @@
       "sha256": "3000671cb8db93e15f0b45f49b94906dee0890de84ce0f73c8ca4337695bfcf7"
     },
     {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/evaluation-baseline-v1.md",
+      "sha256": "120a2e56d346d32743ea0906a89d2730181e302ff85e89c6ba7c867f83c2acd5"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/metrics.json",
+      "sha256": "62bffc13a597b1236c11afb7e5554b17910bc07ecc992559f42fcb1cd06b1320"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/verification.json",
+      "sha256": "38e26a144a84d35f913ba2ede61cd124bff28abe94b270a81cc54bb6c1e669db"
+    },
+    {
       "path": "llm/requirements-corpus.txt",
       "sha256": "c8573184bf90e0c5d117b91a74027d1e26d0bd37fd735e54cf93ed6d724a3d30"
     },
@@ -455,6 +475,10 @@
     {
       "path": "tests/llm/test_audit_sources.py",
       "sha256": "f7504ce811f0ac007d6c8b0e50af0973b48deccb8a6677991958e27cef0d0b00"
+    },
+    {
+      "path": "tests/llm/test_baseline_v1.py",
+      "sha256": "1456914720460bc87ee01fb4b53004796b5d19a2493816dbc74c5472b48093be"
     },
     {
       "path": "tests/llm/test_blind_relevance.py",

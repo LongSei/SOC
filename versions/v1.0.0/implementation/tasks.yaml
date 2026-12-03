@@ -143,6 +143,7 @@ tasks:
       - "handoffs/v1.0.0/v1.0.0-D-blind-relevance-20261203.md"
       - "handoffs/v1.0.0/v1.0.0-D-brief-provenance-20261203.md"
       - "handoffs/v1.0.0/v1.0.0-D-candidate-retrieval-20261203.md"
+      - "handoffs/v1.0.0/v1.0.0-D-evaluation-baseline-v1-20261203.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"
