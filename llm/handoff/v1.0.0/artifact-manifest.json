@@ -10,7 +10,7 @@
     },
     {
       "path": "app/ui/brief/IncidentBrief.tsx",
-      "sha256": "36a3176589e9fa98f0265e9efad234d5d51a672419dbad88b14a4c0246276745"
+      "sha256": "22635b121e3b0926fae3f042918cb68d5797ac7c1d8e06f13f4830646c944f3a"
     },
     {
       "path": "app/ui/brief/SourceReference.tsx",
@@ -622,7 +622,7 @@
     },
     {
       "path": "tests/llm/test_source_reference_ui.py",
-      "sha256": "adc7727fc4b90c9ad7b04c44520a25d0f80dad9fedb52022660ac03075f24f76"
+      "sha256": "43811dfdc822760fb8e570a6dda760ec0ef4ef6733676df47742de272d3b44b6"
     },
     {
       "path": "tests/llm/test_source_references.py",
@@ -663,6 +663,18 @@
     {
       "path": "llm/reports/v1.0.0-D-generation-v8-20261203/prompt-v7-v8.diff",
       "sha256": "7896748b8362a9e52e7db1d2f101ce4c47d3a9c8217f5ac43c24c56bb5790ef9"
+    },
+    {
+      "path": "app/ui/brief/briefPresentation.ts",
+      "sha256": "1a9dbe7f2062fe60e17fe2885b838d80b61881b950706a1d9ebfbaf045bcd7d6"
+    },
+    {
+      "path": "tests/llm/test_brief_presentation.mjs",
+      "sha256": "e4fed2391761e7919151cbc6b6128ab7d8d053e6380447686f728669dac925f7"
+    },
+    {
+      "path": "tests/llm/test_brief_key_points_ui.py",
+      "sha256": "7c5b636f15de8e9715e6f1af79e835ac48259050847207e467bc12b7f50a2bec"
     }
   ],
   "runtime_profile": {
