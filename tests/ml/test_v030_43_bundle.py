@@ -170,6 +170,14 @@ def test_v030_43_feature_bundle_batch_serving_equivalence(bundle_43):
     batch_scores = adapter.predict_proba_df(probe).to_numpy()
     batch_predictions = adapter.predict_df(probe).to_numpy()
 
+    transformed_probe = transform_for_model(
+        adapter.preprocessor, probe, columns
+    )
+    assert (
+        transformed_probe.loc[2, "sbytes"]
+        == adapter.preprocessor.fill_values["sbytes"]
+    )
+
     results = []
     for index, event_features in enumerate(probe.to_dict(orient="records")):
         result = adapter.predict({
@@ -191,11 +199,15 @@ def test_v030_43_feature_bundle_batch_serving_equivalence(bundle_43):
         [item["binary_prediction"] for item in results]
     )
 
-    expected_serving_scores = np.array([
-        round(float(value), 4) for value in batch_scores
-    ])
-    np.testing.assert_array_equal(
-        expected_serving_scores, serving_scores
+    np.testing.assert_allclose(
+        serving_scores,
+        batch_scores.astype(float),
+        rtol=0.0,
+        atol=1e-15,
+    )
+    assert any(
+        float(value) != round(float(value), 4)
+        for value in batch_scores
     )
     np.testing.assert_array_equal(
         batch_predictions, serving_predictions
@@ -203,6 +215,20 @@ def test_v030_43_feature_bundle_batch_serving_equivalence(bundle_43):
 
     assert list(probe.columns) == columns
     pd.testing.assert_frame_equal(probe, before)
+
+
+def test_v030_43_feature_bundle_rejects_malformed_numeric_values(bundle_43):
+    _, train_x, columns = bundle_43
+    preprocessor = Preprocessor(
+        forbidden_columns=Preprocessor.EVENT_43_FORBIDDEN_COLUMNS
+    ).fit(train_x)
+
+    malformed = train_x.iloc[[0]].copy()
+    malformed["sbytes"] = malformed["sbytes"].astype(object)
+    malformed.iloc[0, malformed.columns.get_loc("sbytes")] = "not-a-number"
+
+    with pytest.raises(ValueError, match="Invalid non-numeric values"):
+        transform_for_model(preprocessor, malformed, columns)
 
 
 def test_v030_43_feature_bundle_rejects_schema_mismatch(bundle_43):

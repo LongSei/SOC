@@ -74,6 +74,50 @@ class Preprocessor:
         return series.map(cls.normalize_port_value)
 
     @staticmethod
+    def _coerce_numeric_series(series, column):
+        boolean_mask = series.map(
+            lambda value: (
+                isinstance(value, bool) or type(value).__name__ == "bool_"
+            )
+        )
+        if boolean_mask.any():
+            raise ValueError(
+                f"Boolean value supplied for numeric feature '{column}'"
+            )
+
+        try:
+            numeric = pd.to_numeric(series, errors="coerce")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                f"Invalid values in numeric feature '{column}'"
+            ) from exc
+
+        invalid_mask = series.notna() & numeric.isna()
+        if invalid_mask.any():
+            examples = (
+                series.loc[invalid_mask].astype(str).head(3).tolist()
+            )
+            raise ValueError(
+                f"Invalid non-numeric values in numeric feature "
+                f"'{column}': {examples}"
+            )
+
+        if pd.api.types.is_complex_dtype(numeric.dtype):
+            raise ValueError(
+                f"Complex values are not allowed in numeric feature '{column}'"
+            )
+
+        finite_mask = numeric.dropna().map(
+            lambda value: math.isfinite(float(value))
+        )
+        if not finite_mask.all():
+            raise ValueError(
+                f"Non-finite values in numeric feature '{column}'"
+            )
+
+        return numeric
+
+    @staticmethod
     def _reserved_token(base, existing):
         token = base
         while token in existing:
@@ -136,7 +180,7 @@ class Preprocessor:
                 self.categorical_unknown_tokens[col] = unknown_token
                 self.fill_values[col] = missing_token
             else:
-                numeric = pd.to_numeric(series, errors="coerce")
+                numeric = self._coerce_numeric_series(series, col)
                 median = numeric.median()
                 fill_value = 0.0 if pd.isna(median) else float(median)
 
@@ -204,7 +248,7 @@ class Preprocessor:
                 )
 
             elif col in numeric_columns:
-                numeric = pd.to_numeric(result[col], errors="coerce")
+                numeric = self._coerce_numeric_series(result[col], col)
                 result[col] = numeric.fillna(float(fill_value))
 
             else:
