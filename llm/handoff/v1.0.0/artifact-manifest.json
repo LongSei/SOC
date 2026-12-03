@@ -654,7 +654,7 @@
     },
     {
       "path": "llm/reports/v1.0.0-D-generation-v8-20261203/verification.json",
-      "sha256": "133175038699549576f70c9779cdbab8ce9cedc336cd50d3f692f791dfe67ed9"
+      "sha256": "23d25ae72245d291043f6cba4354204b1ae611f6cbdad14482c11a479b0f0cc0"
     },
     {
       "path": "llm/reports/v1.0.0-D-generation-v8-20261203/historical-regression.json",
@@ -662,7 +662,7 @@
     },
     {
       "path": "llm/reports/v1.0.0-D-generation-v8-20261203/prompt-v7-v8.diff",
-      "sha256": "02ba83582286f1828ba57b9f657e28c3a15cb0e9f72e055b392fce1e9e2a4789"
+      "sha256": "7896748b8362a9e52e7db1d2f101ce4c47d3a9c8217f5ac43c24c56bb5790ef9"
     }
   ],
   "runtime_profile": {

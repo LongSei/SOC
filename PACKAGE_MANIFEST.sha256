@@ -265,7 +265,7 @@ b6d66c02edce5007618665c1cdf4f86681edc20e9a6dd44d608ed234e0df246a  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-b6806b4d4e5a06d2973eaf80ede729af36d9ed16a2f70b52e199ec5072869f40  llm/handoff/v1.0.0/artifact-manifest.json
+a8142985fc36f0e44fd24862e031cb6208ebc53c34ef87cfefbddf6f7b07c810  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -737,6 +737,6 @@ b4fa57a26107f290608105b7a482b7114dd53452421bc6dfbeb857fccd73136d  handoffs/v1.0.
 4593b3b0c73c5221b825bca5910685822e6dcc9eac234a45dd9cee71aa56b4a2  tests/llm/test_prediction_state.py
 290bdaeb03c51205b0630ce6988983e13a488a933a9a97f43f2fa81f69f649c3  handoffs/v1.0.0/v1.0.0-D-generation-v8-20261203.md
 c1ada1ff00f9d5ba4d88e7ecbb8f922e8d98354c817d63b40518730561ee5152  llm/reports/v1.0.0-D-generation-v8-20261203/historical-regression.json
-02ba83582286f1828ba57b9f657e28c3a15cb0e9f72e055b392fce1e9e2a4789  llm/reports/v1.0.0-D-generation-v8-20261203/prompt-v7-v8.diff
+7896748b8362a9e52e7db1d2f101ce4c47d3a9c8217f5ac43c24c56bb5790ef9  llm/reports/v1.0.0-D-generation-v8-20261203/prompt-v7-v8.diff
 6648158ceb872e021d074fb116ffb64ab29e2b4dd5b11d059dfcb2f292a6df25  llm/reports/v1.0.0-D-generation-v8-20261203/report.md
-133175038699549576f70c9779cdbab8ce9cedc336cd50d3f692f791dfe67ed9  llm/reports/v1.0.0-D-generation-v8-20261203/verification.json
+23d25ae72245d291043f6cba4354204b1ae611f6cbdad14482c11a479b0f0cc0  llm/reports/v1.0.0-D-generation-v8-20261203/verification.json

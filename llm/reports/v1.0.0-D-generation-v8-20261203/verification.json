@@ -185,5 +185,7 @@
     "package_hashes": 742,
     "original_and_source_hashes": "pass",
     "diff_check": "pass"
-  }
+  },
+  "tracked_prompt_diff_sha256": "7896748b8362a9e52e7db1d2f101ce4c47d3a9c8217f5ac43c24c56bb5790ef9",
+  "tracked_diff_note": "Tracked diff uses unified=0 to avoid blank-context whitespace warnings; original local full-context diff preserved with its hash."
 }
