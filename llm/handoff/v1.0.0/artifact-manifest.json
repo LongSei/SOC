@@ -647,6 +647,22 @@
     {
       "path": "tests/llm/test_historical_generation_regression.py",
       "sha256": "94857ba749ea737461496b15707094bc090868ab8907800184b0a0b891147c8e"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/report.md",
+      "sha256": "6648158ceb872e021d074fb116ffb64ab29e2b4dd5b11d059dfcb2f292a6df25"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/verification.json",
+      "sha256": "133175038699549576f70c9779cdbab8ce9cedc336cd50d3f692f791dfe67ed9"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/historical-regression.json",
+      "sha256": "c1ada1ff00f9d5ba4d88e7ecbb8f922e8d98354c817d63b40518730561ee5152"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/prompt-v7-v8.diff",
+      "sha256": "02ba83582286f1828ba57b9f657e28c3a15cb0e9f72e055b392fce1e9e2a4789"
     }
   ],
   "runtime_profile": {

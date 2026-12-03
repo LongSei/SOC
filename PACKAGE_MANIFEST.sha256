@@ -265,7 +265,7 @@ b6d66c02edce5007618665c1cdf4f86681edc20e9a6dd44d608ed234e0df246a  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-600b49939be424d376656858567b8b8671198ccfbe8dc973873b28cee93d2f82  llm/handoff/v1.0.0/artifact-manifest.json
+b6806b4d4e5a06d2973eaf80ede729af36d9ed16a2f70b52e199ec5072869f40  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -653,7 +653,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 61e09a9ee11ef29d0a4d977afb071d73f1cee9e564bcf493c2cdb6d1eff0259c  versions/v1.0.0/implementation/B.md
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
-ffa110e0143c3723c345e6aaf9d637cf68746da1911bddf27fdcde4ee8d5d33f  versions/v1.0.0/implementation/tasks.yaml
+579ad680735bc06f933350f0243c84349127c8b4c75a59726c54657ce92498ee  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
 5aedd805ae40b865bda3f5c901324bb2ddee4caddf3f62f380ce0f35d3de09c8  handoffs/v0.5.0/v0.5.0-D-brief-evaluation-guide-for-A.md
@@ -735,3 +735,8 @@ b4fa57a26107f290608105b7a482b7114dd53452421bc6dfbeb857fccd73136d  handoffs/v1.0.
 1d88a812c707fb2d63c9be48c93823f76ef1f54e4fc569116340480784d64c9e  llm/historical_guard_regression.py
 94857ba749ea737461496b15707094bc090868ab8907800184b0a0b891147c8e  tests/llm/test_historical_generation_regression.py
 4593b3b0c73c5221b825bca5910685822e6dcc9eac234a45dd9cee71aa56b4a2  tests/llm/test_prediction_state.py
+290bdaeb03c51205b0630ce6988983e13a488a933a9a97f43f2fa81f69f649c3  handoffs/v1.0.0/v1.0.0-D-generation-v8-20261203.md
+c1ada1ff00f9d5ba4d88e7ecbb8f922e8d98354c817d63b40518730561ee5152  llm/reports/v1.0.0-D-generation-v8-20261203/historical-regression.json
+02ba83582286f1828ba57b9f657e28c3a15cb0e9f72e055b392fce1e9e2a4789  llm/reports/v1.0.0-D-generation-v8-20261203/prompt-v7-v8.diff
+6648158ceb872e021d074fb116ffb64ab29e2b4dd5b11d059dfcb2f292a6df25  llm/reports/v1.0.0-D-generation-v8-20261203/report.md
+133175038699549576f70c9779cdbab8ce9cedc336cd50d3f692f791dfe67ed9  llm/reports/v1.0.0-D-generation-v8-20261203/verification.json
