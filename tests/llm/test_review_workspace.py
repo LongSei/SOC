@@ -38,7 +38,7 @@ def packet(tmp_path, corpus_bundle):
                    model_version="test-not-live")
     failure = dict(**identity, **versions, status="failure", summary="Synthetic refusal",
                    error_code="ERR_RETRIEVAL_NO_EVIDENCE", source_references=[], model_version="test-not-live")
-    cases = [dict(case_id="success", group="briefs", state="completed", input=job, result=success),
+    cases = [dict(case_id="success", group="briefs", state="completed", input=job, result=success, retrieved_source_ids=sources),
              dict(case_id="refusal", group="briefs", state="completed", input=job, result=failure),
              dict(case_id="missing", group="briefs", state="not_run")]
     suite = {"briefs": [dict(case_id=row["case_id"], job=deepcopy(job)) for row in cases]}
@@ -67,7 +67,7 @@ def test_workspace_preserves_packet_denominator_and_blank_independent_forms(pack
         for name in ("claims", "fields", "citations", "steps"):
             with (output / slot / f"{name}.csv").open(encoding="utf-8-sig", newline="") as stream:
                 worksheet = list(csv.DictReader(stream))
-            assert len(worksheet) == 3
+            assert len(worksheet) == report["unit_counts"][name]
             assert all(row["reviewer_name"] == "" for row in worksheet)
     assert all((packet / p).read_bytes() == data for p, data in before.items())
     assert not any("allowed_evidence" in p.read_text(encoding="utf-8-sig") for p in output.rglob("*") if p.is_file())

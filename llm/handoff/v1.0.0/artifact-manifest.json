@@ -57,6 +57,10 @@
       "sha256": "5d16ae31491c9d6102125e9399780f44d237ec91b0f35533d10d358bd5b98593"
     },
     {
+      "path": "llm/brief_units.py",
+      "sha256": "9395ab22bcbdd806e074445633891209b4a61fe54ae1cb5011adde601bb45d6f"
+    },
+    {
       "path": "llm/calibrate_retrieval.py",
       "sha256": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319"
     },
@@ -114,7 +118,7 @@
     },
     {
       "path": "llm/evaluation/REVIEW_WORKFLOW.md",
-      "sha256": "21f22a053ce77735c36c93f313345ee19fae9ca49b1bd5d2152350a945e3aef0"
+      "sha256": "3a649d0563176b86875a04dce86ee6cfce8176aa4981246825c4bf1c93630b16"
     },
     {
       "path": "llm/evaluation/coverage-protocol.v1.json",
@@ -202,7 +206,7 @@
     },
     {
       "path": "llm/judge.py",
-      "sha256": "5d99c5e844bb8e376ab05816213696bbc4d531e6aef4a63299b46ea0c98f81a5"
+      "sha256": "6102df75d15d201b7d934805c6e9cdd8d54ba8f9413e73504e535a79aacf4315"
     },
     {
       "path": "llm/learning/01-foundations-contracts.md",
@@ -342,15 +346,15 @@
     },
     {
       "path": "llm/review_packet.py",
-      "sha256": "9536ef44a4770350881e581a18cf2eb4cbc9619dc1b4811cf777370e15ad6123"
+      "sha256": "d4e69ec74ef48c68e78efbcb95ad5365a414d9f0d32cc1802a40fbc43172230d"
     },
     {
       "path": "llm/review_workspace.py",
-      "sha256": "cfa3ae9609fcab1594c9a855e75a13197a8a2e5db4a15849b350a5c0c0ad3b95"
+      "sha256": "442c7ba59782152526073e93eae09f32a07ea57c96e2602e4dfbac77a5dcac22"
     },
     {
       "path": "llm/run_ledger.py",
-      "sha256": "64efed612a89c182ee1ef21156d44afa878967040beca689bbcfe6e0dc8eff5e"
+      "sha256": "9012df5b83a0dcc4fdf42f894f919b1ca48755bcf5c1ee14fbfc25957e8e55ce"
     },
     {
       "path": "llm/runtime/legacy-development.v1.json",
@@ -533,6 +537,10 @@
       "sha256": "3356edd20401e1cb66ed765aad872477f229681810217aa601b9672bd08e21eb"
     },
     {
+      "path": "tests/llm/test_provenance_units.py",
+      "sha256": "9a83d9748ca6bfee2dadf91f1201292600c87f034f9ef929a0582b2f00afbf36"
+    },
+    {
       "path": "tests/llm/test_quality.py",
       "sha256": "269544f00008b294bc7726cdd681470d71f8f5c78b284a23ae57a7382d46cb13"
     },
@@ -566,7 +574,7 @@
     },
     {
       "path": "tests/llm/test_review_workspace.py",
-      "sha256": "da82e208f08a2c5b0784e3635eca59a0c7f033f1cb3bdd6ee35219a8b3a5ad14"
+      "sha256": "cbcbd27b6966d3368c2baafb797b6d2e8af315c28b3b97dc14955a19f5025743"
     },
     {
       "path": "tests/llm/test_runtime_config.py",

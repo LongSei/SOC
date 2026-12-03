@@ -1,113 +1,124 @@
-# Quy trình chấm offline Role D — v1.0.0-D
+# Chấm brief offline — phần 2, v1.0.0-D
 
-Ngày 02/12/2026. Đề xuất worksheet, **chưa xác nhận rubric/targets**.
-Không thay spec, DEC03/06, original packet hoặc người chấm thật.
+Cập nhật 03/12/2026 theo A review PR81/83. Protocol **proposed/chờ A review**,
+không khóa DEC03/06 hoặc targets. Không chấm thay người, không gọi provider.
 
-## 1. Đầu vào và phạm vi
+## Input và provenance
 
-Packet Flash Lite development 30/11/2026:
-`artifacts/issue33-flash-lite-20261130/combined-human-review/`.
-Cần thêm `combined/protocol.json`, `combined/cases.json`. Năm raw hashes pin ở
-`llm/reports/v0.3.0-D-review-packet-20261130/verification.json`.
-Model/prompt/corpus/index theo output, không theo default/code mới.
+Packet gốc Flash Lite:
+artifacts/issue33-flash-lite-20261130/combined-human-review/.
+Kèm combined/protocol.json và combined/cases.json; năm raw hashes đã pin tại
+llm/reports/v0.3.0-D-review-packet-20261130/verification.json.
+Model/prompt/corpus/index theo run, không theo defaults/code mới.
 
-Nhóm cần xác nhận trước chấm: phạm vi JSON/prose/UI, required/core fields,
-normalization/epsilon/units, applicability, critical errors và rubric áp dụng.
-DEC06 còn open; tool không tự xác nhận. Clarification sau xem development output
-phải lưu lý do/version; không gọi đây là blind final evaluation.
+Giữ roster12:9 success lịch sử,2 failures,flow-5 not_run.
+flow-1 tái dùng từ smoke thiếu saved retrieved_source_ids: audit tạo cờ
+provenance_incomplete và reason missing_saved_retrieval_context trong roster/
+ledger dẫn xuất/report. **Không sửa packet/ledger lịch sử hoặc dựng lại context.**
+Citation chunks vẫn có thể đọc để đối chiếu, nhưng không là toàn bộ context đã
+gửi model. Cờ false chỉ nói không thiếu metadata context theo rule này, không
+xác minh request gốc, authenticity hay semantic support.
 
-## 2. Audit và tạo workspace
+Báo delivery/coverage cả với flow-1 và bỏ flow-1 ở phân tích độ nhạy, giữ12 là
+mẫu số chính. Không âm thầm bỏ case. Các kết quả cũ vẫn thuộc evaluator/run cũ;
+mỗi số mới phải ghi code commit, evaluator version, hashes và config.
 
-Từ root, dùng interpreter venv đã cài theo lockfile:
+## Chuẩn bị cùng danh sách đơn vị
 
 ```powershell
 & artifacts/role-d-lock-venv-20261130/Scripts/python.exe -X utf8 -m llm.review_workspace audit
-& artifacts/role-d-lock-venv-20261130/Scripts/python.exe -X utf8 -m llm.review_workspace prepare --output-dir artifacts/reviewer-new-workspace
+& artifacts/role-d-lock-venv-20261130/Scripts/python.exe -X utf8 -m llm.review_workspace prepare --output-dir artifacts/reviewer-brief-units-new
 ```
 
-Audit không tạo output. Prepare chỉ dùng thư mục mới dưới artifacts/, ngoài run gốc.
-Không đọc .env/PDF, gọi provider, chạy lại retrieval/generation hoặc thay packet.
-Hash khác phải tìm nguyên nhân/nhận lại snapshot; không normalize/sửa pin.
+Output phải mới dưới artifacts/, ngoài run gốc. Kiểm năm hashes, full roster,
+IDs/versions, citation chunks và form gốc trống trước ghi. Không đọc .env/PDF,
+query lại, generation hoặc sửa raw hashes. Thiếu/sai snapshot thì nhận lại đúng bản.
 
-Tool kiểm full roster protocol/ledger/material, IDs/versions, citation chunks,
-manifest và form gốc đầy đủ/trống. Integrity không xác nhận semantic support,
-quyền phân phối hoặc human review. Receipt cũng không là chữ ký nguồn cung cấp;
-nhóm vẫn cần review provenance.
+unit-list.json có rule version brief-unit-candidates-v1 và danh sách cố định.
+Raw SHA256 được ghi vào verification/receipt. Code tạo đơn vị và hash danh sách
+cần lưu trong handoff trước giao chấm. Không dùng123 annotations/72 verdict AI
+làm đáp án hoặc tự coi các annotation đó là đơn vị đã duyệt.
 
-Mỗi thư mục R1/R2 có:
+| Worksheet | Đơn vị đề xuất được tạo | Phần vẫn cần A/người chấm |
+|---|---|---|
+| claims.csv | Các span câu/đoạn từ summary,uncertainty,checklist | Câu có thể có nhiều claim hoặc không là factual claim; xác nhận granularity |
+| fields.csv | Các field JSON thực có trong BriefResult success | Chưa là danh sách required/core/applicable hoặc đầy đủ scope UI/input |
+| citations.csv | Từng citation [source_id] trong prose/checklist | Chốt occurrence/claim scope; danh sách source_references là field riêng |
+| steps.csv | Từng checklist item nguyên văn | Chấm hỗ trợ, điều kiện và applicability |
+| rubric.csv | Sáu tiêu chí/case, đủ roster12 | Không đồng nhất sáu axes với L01–L06 |
 
-| File | Cách dùng |
-|---|---|
-| rubric.csv | Sáu tiêu chí/case trên toàn roster; tên/điểm/reason/evidence trống |
-| claims.csv | Thêm từng factual claim, evidence và support verdict cho L01 |
-| fields.csv | Thêm từng required/core/applicable field và correctness cho L02 |
-| citations.csv | Thêm từng citation-claim và kiểm exists/supports cho L03 |
-| steps.csv | Thêm từng checklist step, source/precondition/applicability cho L04 |
-| receipt.json | Người nhận tự điền tên/ngày/code/độc lập; ban đầu null |
+Chỉ success đã delivered có units L01–L04; failure/not_run ở case-roster.json và
+rubric, không bịa quote/claim cho chúng. Unit_id/field_path/offset/quote và cờ
+provenance giống nhau ở R1/R2, chỉ slot khác. Không thêm/xóa/sửa rows tùy người.
+proposed_missing_unit là chỗ đề xuất thiếu; chưa thay mẫu số. Chốt bổ sung/tách/
+scope bằng version danh sách/quy tắc mới trước grading hoặc adjudication có lý do.
+Không dùng số candidate rows trực tiếp làm semantic denominator.
 
-Worksheets có một dòng khởi đầu/case. Nhân thêm dòng theo số đơn vị thực cần kiểm;
-không coi số dòng template là denominator. Các trường chấm là proposal, chưa là
-schema executable A duyệt. Không có kết quả tự chấm trong các file này.
-Workspace không sao chép raw material; reviewer cần quyền đọc packet gốc theo
-ARTIFACT_TRANSFER. Tách thư mục không thay access control.
+Giữ unit-list/raw quotes local theo quyền corpus. Workspace không sao chép input
+features/PDF/key; reviewer đọc input/output/source trong packet được phép.
+Tách thư mục không bảo đảm độc lập/access control.
 
-## 3. Giao và chấm độc lập
+## Chấm độc lập và receipt
 
-Nhóm chỉ định hai người thật, giao riêng qua kênh được phép, không để xem điểm nhau
-trước nộp. Không tự gửi file; không kèm .env/key/DB/raw logs/PII. Người không chuyên
-chỉ xác nhận điều input/nguồn hỗ trợ; thiếu cơ sở ghi unresolved. Model judge hoặc
-agent analysis không thay hai người thật.
+A xác nhận units/scope/rubric, normalization/epsilon/units, required fields,
+applicability/critical rules và mẫu số trước chấm. Chưa chốt thì chưa giao chấm.
+Nhóm chọn hai người thật và giao riêng R1/R2; không tự gửi file.
 
-Đọc input/prediction và đúng snapshots. Tách observation, prediction, hypothesis,
-confirmed evidence. Ví dụ tài liệu không là Event evidence; replay time không là
-original time; score không tự là probability. Not flagged chưa chứng minh an toàn;
-Unscored chưa có phân loại hợp lệ.
+**Không mở AI_DRAFT hoặc phiếu của người kia trước khi cả hai người nộp.**
+receipt.json thêm saw_ai_draft (null khi chưa khai, true/false khi có phiếu).
+Nếu đã xem, khai thật; không tự đổi thành false để gọi độc lập. Tên/độc lập tự khai,
+tool không xác minh danh tính. Hai slot không được khai cùng người.
+AI-assisted analysis chỉ mở sau nộp để so AI với người; không thành human R1/R2.
 
-Chấm worksheets trước rubric. Ghi câu brief, field/passage và reason. Schema đúng,
-citation tồn tại hoặc exact-match checklist chưa chứng minh support/điều kiện phù hợp.
+Mỗi worksheet giữ reviewer_name, reference_evidence, reason và proposed_missing_unit.
+Cột đánh giá để trống ban đầu. Tập giá trị executable:
+- is_factual/required/core/applicable/exists: yes,no,unresolved,not_checkable.
+- supported/supports: supported,contradicted,unresolved,not_checkable.
+- correct: correct,incorrect,unresolved,not_checkable.
 
-## 4. Rubric và missing
-
-Theo [rubric v2 đề xuất](v0.4.0-D-rubric-lock.md), sáu axes là evidence,
-completeness, citation_support, playbook_adherence, uncertainty, readability.
-Không gọi sáu axes là L01–L06. PASS xét từng điều kiện; tổng điểm không bù criterion fail.
-Hàm rubric_verdict chỉ áp quy tắc trên điểm/applicability người chấm đã nhập.
-
-Giữ 9 success lịch sử, 2 failures và flow-5 not_run trong roster 12. Thiếu output
-không bịa quote/điểm. Refusal đúng báo riêng; failure chưa delivered success, không
-mặc nhiên critical hallucination. Timeout/schema/network cũng không tự là critical
-nội dung. Critical flag cần quote/evidence cụ thể theo rubric.
-
-Form pilot nhận 0/1/2/unresolved; không sửa gốc để thêm N/A. Applicability/na_reason
-lưu sidecar theo quy tắc được thống nhất. Blank, unresolved, N/A khác nhau.
-Người chấm ghi critical flag/none rõ theo khả năng áp dụng, không để tool suy hộ.
-Phân tích historical candidates bằng guards mới chỉ là diagnostic; không đổi
-original status hoặc gọi là live validation code mới.
-
-## 5. Audit và adjudication
-
-Giữ hai phiếu originals/raw hashes. Người tổ chức ghép có kiểm soát vào file mới.
-Evaluator A có tool kiểm form:
+Các vocabularies là đề xuất của tooling, chưa được A duyệt làm shared contract.
+Không ép unresolved/not_checkable thành sai hoặc đúng. Validator đếm completed rows
+về cấu trúc, không xác nhận support/semantic verdict. Phiếu draft vẫn draft.
+Rubric vẫn0/1/2/unresolved; N/A/applicability theo proposal v2, không sửa form gốc.
 
 ```powershell
-& artifacts/role-d-lock-venv-20261130/Scripts/python.exe -X utf8 -m evaluation.brief_reviews --help
+& artifacts/role-d-lock-venv-20261130/Scripts/python.exe -X utf8 -m llm.review_workspace audit-worksheets --output-dir artifacts/reviewer-brief-units-new
 ```
 
-Tham số và quy trình chi tiết nằm ở
-`handoffs/v0.5.0/v0.5.0-D-brief-evaluation-guide-for-A.md`. Tool không tự xác nhận
-semantic support hoặc xuất đầy đủ mọi final metrics. Không sửa điểm để làm exit xanh.
+Audit kiểm cùng units/quotes/hashes, full roster, enums, receipt/exposure và cờ
+provenance; không tính L01–L06 hoặc ghép hai người thành điểm chung.
+evaluation.brief_reviews của A vẫn dùng cho rubric theo interface hiện có;
+validator worksheet mới thuộc D, chưa sửa consumer A hoặc đổi shared schema.
 
-Đối soát mọi bất đồng, cả chênh một điểm, applicability và critical flag. Adjudication
-riêng ghi case/criterion, hai nhận định gốc, evidence, verdict, người/ngày/lý do.
-Không ghi đè originals hoặc tự lấy trung bình. Chưa thống nhất thì unresolved.
+## Mẫu số và tổng hợp cần chốt
 
-## 6. Tổng hợp
+| Phép đo | Mẫu số | Missing/giới hạn |
+|---|---|---|
+| Delivery |12 inputs cần brief |9 success/2 failure/1 not_run; không gọi failure là success |
+| L01–L04 |Đơn vị đúng scope trên9 success, sau khi A chốt |Báo kèm delivery; không tự tạo claim cho case không output |
+| L05 |Query answerable có gold riêng |Không suy từ worksheet brief |
+| L06/rubric case |12 required inputs |not_run là missing, không pass; refusal theo applicability |
+| Độ nhạy provenance |Báo thêm subset11 bỏ flow-1 |Không thay mẫu số chính12 hoặc hợp thức hóa context thiếu |
 
-L01–L04 từ units/worksheets chi tiết; L05 từ query/gold riêng; L06 trên toàn required
-roster. Missing/failure/not_run không biến mất khỏi mẫu số. Chưa đủ grading thì
-semantic pass-rate null/pending, không tự là 0% hoặc 100%. Báo delivery/refusal,
-critical/missing/unresolved và agreement trước adjudication.
+Chưa có grading: semantic rates=null/pending, không tự0% hoặc100%.
+Chấm worksheets trước rubric theo input/playbook; không coi schema/citation tồn tại
+là support. Score không tự probability; replay time không là original time;
+Not flagged chưa an toàn và Unscored chưa có phân loại hợp lệ.
 
-D pin code/run/model/prompt/corpus/index và original hashes; A review aggregation,
-C review consumer/UI context. Chưa targets/protocol được duyệt thì chưa có target
-verdict. Development grading không thay final evaluation hoặc user study U01–U03.
+Giữ originals/hashes. Agreement % theo từng criterion/unit và danh sách bất đồng,
+không kappa ở mẫu nhỏ. Đối soát mọi bất đồng/applicability/critical flag, ghi
+adjudicator/ngày/evidence/reason riêng; không overwrite originals hoặc lấy trung bình.
+Adjudication ingestion và final semantic aggregation chưa triển khai trong phần2.
+
+## Judge audit thiếu context
+
+Mặc định llm.judge vẫn reject trước output/provider nếu success thiếu saved context.
+--audit-incomplete-context là opt-in: giữ case, gắn provenance_incomplete, không gọi
+scorer cho case đó, ghi skipped count và coverage including/excluding.
+Context có IDs rỗng/trùng/sai/không resolve vẫn bị reject, không được miễn.
+Đây là audit, không là quyền gọi provider hoặc acceptance. Offline dùng
+recorded_responses={} qua Python không chấm ca nào và luôn0 provider calls.
+Chưa đủ điểm thì status incomplete, không pass bằng cách giảm eligible denominator.
+
+Development grading không thay common corpus/gold/final cohort, user U01–U03
+hoặc đánh giá chuyên môn SOC. Runtime/alert/priority và ngân sách API0 giữ nguyên.

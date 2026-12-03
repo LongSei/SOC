@@ -13,6 +13,9 @@ from llm.corpus_build import read_json
 from llm.evaluation_rules import CRITERIA
 from llm.handoff_bundle import ROOT, local_path
 from llm.input_validation import validate_job
+from llm.run_ledger import context_provenance, provenance_summary
+from llm.brief_units import build_units, columns, worksheet_rows, encode, audit_worksheets
+from llm.relevance_feedback import strict_json
 
 RUN = "artifacts/issue33-flash-lite-20261130"
 PINNED_PATHS = {
@@ -27,12 +30,7 @@ FORM_FIELDS = (
     "case_id", "reviewer_slot", "reviewer_name", "criterion", "score_0_1_2_or_unresolved",
     "critical_error", "brief_quote", "reference_evidence", "reason",
 )
-WORKSHEETS = {
-    "claims": ("claim_id", "brief_quote", "reference_evidence", "supported", "reason"),
-    "fields": ("field_name", "core", "applicable", "expected", "observed", "correct", "reason"),
-    "citations": ("claim_id", "citation_id", "brief_quote", "source_version", "exists", "supports", "reason"),
-    "steps": ("step_id", "brief_quote", "source_id", "precondition", "supported", "applicable", "reason"),
-}
+
 
 
 def sha256(path):
@@ -116,7 +114,11 @@ def inspect_packet(root=ROOT, verification_path=DEFAULT_VERIFICATION):
                     or len(set(ids)) != len(ids) or set(ids) != set(checked.source_references)
                     or any(not isinstance(s.get("text"), str) or not s["text"].strip() for s in sources)):
                 raise ValueError("Citation thiếu đoạn nguồn; cần bổ sung evidence, không tự chấm")
-        roster.append({"case_id": case_id, "state": row["state"], "output_present": result is not None,
+        flags = context_provenance(record)
+        for key, value in flags.items():
+            if key in row and (type(row[key]) is not type(value) or row[key] != value):
+                raise ValueError("Packet provenance conflicts with saved ledger")
+        roster.append({**flags, "case_id": case_id, "state": row["state"], "output_present": result is not None,
                        "result_status": result.get("status") if result else None})
     reader = csv.DictReader(io.StringIO(paths["form"].read_text(encoding="utf-8-sig")))
     if reader.fieldnames != list(FORM_FIELDS):
@@ -133,6 +135,7 @@ def inspect_packet(root=ROOT, verification_path=DEFAULT_VERIFICATION):
     return {"status": "integrity_verified_not_quality_approved", "provider_calls": 0, "acceptance": False,
             "case_count": len(roster), "review_rows": len(form), "roster": roster,
             "original_packet_hashes": pins, "verification_sha256": sha256(verification),
+            "provenance": provenance_summary([dict(records[r["case_id"]], **context_provenance(records[r["case_id"]])) for r in roster]),
             "human_review_status": "pending", "semantic_pass_rate": None}, form
 
 
@@ -152,39 +155,45 @@ def prepare_workspace(output_dir, *, root=ROOT, verification_path=DEFAULT_VERIFI
     if output.exists():
         raise FileExistsError("Workspace đã tồn tại; không ghi đè phiếu chấm")
     report, form = inspect_packet(root, verification_path)
+    material_path = local_path(root, PINNED_PATHS["material"])
+    material_raw = material_path.read_bytes()
+    if hashlib.sha256(material_raw).hexdigest() != report["original_packet_hashes"][PINNED_PATHS["material"]]:
+        raise ValueError("Material changed after audit")
+    unit_packet = build_units(json.loads(material_raw), report["roster"], report["original_packet_hashes"])
+    unit_raw = encode(unit_packet)
+    report.update(unit_list_sha256=hashlib.sha256(unit_raw).hexdigest(),
+                  unit_counts={k: len(v) for k, v in unit_packet["units"].items()},
+                  algorithm_version=unit_packet["algorithm_version"])
     output.mkdir(parents=True, exist_ok=False)
+    (output / "unit-list.json").write_bytes(unit_raw)
     for slot in ("R1", "R2"):
         folder = output / slot
         folder.mkdir()
         _write_csv(folder / "rubric.csv", FORM_FIELDS, [row for row in form if row["reviewer_slot"] == slot])
-        for name, fields in WORKSHEETS.items():
-            columns = ("case_id", "reviewer_slot", "reviewer_name", "state", "output_present", *fields)
-            rows = [{key: row[key] for key in ("case_id", "state", "output_present")} | {"reviewer_slot": slot}
-                    for row in report["roster"]]
-            _write_csv(folder / f"{name}.csv", columns, rows)
+        for name in unit_packet["units"]:
+            _write_csv(folder / f"{name}.csv", columns(name), worksheet_rows(unit_packet, name, slot))
+        (folder / "case-roster.json").write_bytes(encode(report["roster"]))
         (folder / "receipt.json").write_text(json.dumps({
             "reviewer_slot": slot, "reviewer_name": None, "received_at": None,
             "source_commit": None, "independence_confirmed_by_reviewer": None, "verdict": None,
+            "saw_ai_draft": None, "unit_list_sha256": report["unit_list_sha256"],
             "original_packet_hashes": report["original_packet_hashes"],
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    text = """# Workspace chấm development — chưa có human review
+    text = """# Workspace development — protocol pending A review
 
-Không gọi provider, không sửa packet gốc. Integrity đúng không là chất lượng đạt.
-Đọc llm/evaluation/REVIEW_WORKFLOW.md trước khi chấm. Nhóm xác nhận rubric và
-phạm vi chấm trước khi điền; template không tự khóa protocol hay target.
+R1/R2 dùng cùng unit-list.json đã pin hash, không thêm/xóa hoặc sửa unit IDs/quotes.
+Đơn vị câu là candidates, không tự là factual claims. Required/core/applicable chưa khóa.
+Đọc llm/evaluation/REVIEW_WORKFLOW.md trước chấm. Không mở AI_DRAFT trước khi cả
+hai người nộp. Đã xem thì khai thật saw_ai_draft trong receipt.
 
-R1 và R2 dùng rubric.csv và bốn worksheets riêng. Các worksheets có một dòng
-khởi đầu mỗi case; nhân thêm dòng cho từng claim/field/citation/step cần kiểm.
-Không coi số dòng template là denominator đánh giá. Không có output thì không
-bịa câu trích/điểm; ghi missing/not_run và lý do theo hướng dẫn đã thống nhất.
-Tên/ngày/độc lập/điểm đều chưa có. Receipt do chính người nhận điền.
+Mỗi người giữ đủ rows; proposed_missing_unit là đề xuất, không tự đổi mẫu số.
+Case-roster giữ cả failure/not_run và provenance_incomplete. Không có output thì
+không bịa textual units. flow-1 thiếu saved context không được tự tái query.
+Đọc input/output/citation chunks trong packet gốc theo quyền; chunks được cite
+không tự là toàn bộ context đã gửi model. Unit list có raw quotes: chỉ giữ local.
 
-Đọc material/input/output/source từ packet gốc đã pin trong verification.json.
-Workspace không sao chép raw features, brief, PDF hoặc key. Cùng máy không bảo đảm
-độc lập: người tổ chức phải giao riêng từng form và kiểm quyền truy cập, không
-để hai người xem điểm nhau. Không tự gửi file cho người khác.
-Giữ phiếu gốc và đối soát mọi bất đồng ở tài liệu riêng sau khi nhận hai phiếu.
-Không dùng kết quả development này thay final evaluation hoặc user study.
+Receipt/phiếu vẫn trống; tách thư mục không xác minh độc lập. Người tổ chức giao
+riêng và đối soát sau khi nộp, không tự gửi hoặc điền dưới tên người khác.
 """
     (output / "README.md").write_text(text, encoding="utf-8")
     report["generated_files"] = {p.relative_to(output).as_posix(): sha256(p)
@@ -193,15 +202,48 @@ Không dùng kết quả development này thay final evaluation hoặc user stud
     return report
 
 
+def audit_workspace(output_dir, *, root=ROOT, verification_path=DEFAULT_VERIFICATION):
+    output = Path(output_dir).resolve()
+    root = Path(root).resolve()
+    if not output.is_relative_to(root / "artifacts") or output.is_relative_to(local_path(root, RUN)):
+        raise ValueError("Audit workspace must be separate from original run under artifacts")
+    report, _ = inspect_packet(root, verification_path)
+    raw = local_path(root, PINNED_PATHS["material"]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != report["original_packet_hashes"][PINNED_PATHS["material"]]:
+        raise ValueError("Material changed after audit")
+    expected = build_units(json.loads(raw), report["roster"], report["original_packet_hashes"])
+    units_raw = (output / "unit-list.json").read_bytes()
+    if units_raw != encode(expected):
+        raise ValueError("Unit list differs from deterministic original packet")
+    digest = hashlib.sha256(units_raw).hexdigest()
+    report["worksheet_audits"] = {}
+    names = []
+    for slot in ("R1", "R2"):
+        receipt = strict_json((output / slot / "receipt.json").read_bytes())
+        if not isinstance(receipt, dict):
+            raise ValueError("Invalid reviewer receipt")
+        if receipt.get("unit_list_sha256") != digest or receipt.get("reviewer_slot") != slot:
+            raise ValueError("Receipt unit hash/slot mismatch")
+        if (output / slot / "case-roster.json").read_bytes() != encode(report["roster"]):
+            raise ValueError("Case roster or provenance flag changed")
+        report["worksheet_audits"][slot] = audit_worksheets(output / slot, expected, slot)
+        if receipt.get("reviewer_name"):
+            names.append(receipt["reviewer_name"].strip().casefold())
+    if len(names) == 2 and names[0] == names[1]:
+        raise ValueError("Two slots cannot declare the same reviewer")
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("audit", "prepare"))
+    parser.add_argument("action", choices=("audit", "prepare", "audit-worksheets"))
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
-    if args.action == "prepare" and args.output_dir is None:
+    if args.action != "audit" and args.output_dir is None:
         parser.error("prepare cần --output-dir mới dưới artifacts/")
     try:
-        report = (prepare_workspace(args.output_dir) if args.action == "prepare" else inspect_packet()[0])
+        report = (prepare_workspace(args.output_dir) if args.action == "prepare" else
+                  audit_workspace(args.output_dir) if args.action == "audit-worksheets" else inspect_packet()[0])
     except (ValueError, OSError, KeyError, TypeError):
         print(json.dumps({"status": "blocked_invalid_or_missing_packet", "provider_calls": 0, "acceptance": False}))
         return 1

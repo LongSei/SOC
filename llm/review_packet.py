@@ -10,17 +10,21 @@ from llm.pilot import CRITERIA
 from llm.input_validation import validate_job
 from app.backend.models.contracts import BriefResultInput
 from llm.retrieval import Retriever
+from llm.run_ledger import validate_ledger, provenance_summary
 
 
 def export_packet(run_dir, corpus_path, output_dir):
     run_dir, output_dir = Path(run_dir), Path(output_dir)
     protocol = read_json(run_dir / "protocol.json")
-    records = [r for r in read_json(run_dir / "cases.json") if r["group"] == "briefs"]
+    ledger = read_json(run_dir / "cases.json")
+    records = [r for r in ledger if r["group"] == "briefs"]
     if not records:
         raise ValueError("Run has no brief cases; cannot fabricate human review material")
     retriever = Retriever(corpus_path, min_query_coverage=protocol["suite"].get("retrieval_config", {}).get("min_query_coverage", 0))
     if protocol["corpus_version"] != retriever.corpus_version or protocol["index_version"] != retriever.index_version:
         raise ValueError("Review corpus/index must match the actual run")
+    retriever.k = protocol["suite"].get("k", 3)
+    records, _ = validate_ledger(protocol, ledger, retriever, allow_incomplete_context=True)
     source_list = protocol["suite"].get("briefs", [])
     source_cases = {c["case_id"]: c for c in source_list}
     record_ids = [r["case_id"] for r in records]
@@ -50,6 +54,8 @@ def export_packet(run_dir, corpus_path, output_dir):
                 sources.append(dict(source_id=source_id, resolution_error="UNKNOWN_SOURCE"))
         packet.append(dict(case_id=record["case_id"], state=record["state"], result_origin=record.get("result_origin"),
                            input=job.model_dump(), result=result,
+                           provenance_incomplete=record["provenance_incomplete"],
+                           provenance_reason=record["provenance_reason"], context_origin=record["context_origin"],
                            automated_checks=record.get("checks"), source_chunks=sources, human_review_status="not_reviewed"))
     # Validate the complete ledger before creating any review output.
     output_dir.mkdir(parents=True, exist_ok=False)
@@ -62,7 +68,7 @@ def export_packet(run_dir, corpus_path, output_dir):
             for slot in ("R1", "R2"):
                 for criterion in CRITERIA:
                     writer.writerow(dict(case_id=record["case_id"], reviewer_slot=slot, criterion=criterion))
-    manifest = dict(case_count=len(packet), review_rows=len(packet) * 2 * len(CRITERIA), human_reviewed_cases=0,
+    manifest = dict(provenance=provenance_summary(records), case_count=len(packet), review_rows=len(packet) * 2 * len(CRITERIA), human_reviewed_cases=0,
                     corpus_version=retriever.corpus_version, index_version=retriever.index_version,
                     evaluation_protocol_sha256=hashlib.sha256((run_dir / "protocol.json").read_bytes()).hexdigest(),
                     evaluation_cases_sha256=hashlib.sha256((run_dir / "cases.json").read_bytes()).hexdigest(),
