@@ -1,18 +1,20 @@
+import math
+import numbers
 import pandas as pd
 
 
 class Preprocessor:
-    # Giữ tương thích với pipeline và bundle lịch sử 37 features.
     LEGACY_FORBIDDEN_COLUMNS = (
         "srcip", "dstip", "sport", "dsport",
         "stime", "ltime", "label", "attack_cat"
     )
 
-    # Canonical A v2: model nhận đủ 43 features.
     EVENT_43_FORBIDDEN_COLUMNS = (
         "srcip", "dstip", "stime", "ltime",
         "label", "attack_cat"
     )
+
+    PORT_COLUMNS = {"sport", "dsport"}
 
     def __init__(self, forbidden_columns=None):
         if forbidden_columns is None:
@@ -21,40 +23,196 @@ class Preprocessor:
         self.forbidden_columns = list(forbidden_columns)
         self.is_fitted = False
         self.fill_values = {}
+        self.input_columns = []
+        self.feature_columns = []
+        self.numeric_columns = []
+        self.categorical_levels = {}
+        self.categorical_missing_tokens = {}
+        self.categorical_unknown_tokens = {}
+        self.preprocessing_format_version = 2
+
+    @staticmethod
+    def normalize_port_value(value):
+        # Missing th?t s? v?n l? missing; kh?ng nh?m v?i sentinel "-".
+        try:
+            if pd.isna(value):
+                return float("nan")
+        except (TypeError, ValueError):
+            pass
+
+        if isinstance(value, bool):
+            return -1
+
+        if isinstance(value, numbers.Integral):
+            port = int(value)
+        elif isinstance(value, numbers.Real):
+            numeric = float(value)
+            if not math.isfinite(numeric):
+                return float("nan")
+            port = int(numeric) if numeric.is_integer() else -1
+        else:
+            raw = str(value).strip()
+
+            if not raw:
+                return float("nan")
+            if raw == "-":
+                return -1
+
+            try:
+                port = (
+                    int(raw, 16)
+                    if raw.lower().startswith("0x")
+                    else int(raw, 10)
+                )
+            except ValueError:
+                return -1
+
+        return port if 0 <= port <= 65535 else -1
+
+    @classmethod
+    def normalize_port_series(cls, series):
+        return series.map(cls.normalize_port_value)
+
+    @staticmethod
+    def _reserved_token(base, existing):
+        token = base
+        while token in existing:
+            token = "_" + token
+        return token
 
     def fit(self, df_train):
-        allowed_cols = [
-            col for col in df_train.columns
+        if not isinstance(df_train, pd.DataFrame):
+            raise TypeError("Training input must be a pandas DataFrame")
+        if df_train.columns.duplicated().any():
+            raise ValueError("Training input contains duplicate columns")
+
+        self.input_columns = list(df_train.columns)
+        self.feature_columns = [
+            col for col in self.input_columns
             if col not in self.forbidden_columns
         ]
 
-        for col in allowed_cols:
-            self.fill_values[col] = 0
+        if not self.feature_columns:
+            raise ValueError("No usable model features found in training data")
+
+        self.fill_values = {}
+        self.numeric_columns = []
+        self.categorical_levels = {}
+        self.categorical_missing_tokens = {}
+        self.categorical_unknown_tokens = {}
+
+        for col in self.feature_columns:
+            series = df_train[col]
+
+            if col in self.PORT_COLUMNS:
+                series = self.normalize_port_series(series)
+
+            is_categorical = (
+                pd.api.types.is_object_dtype(series.dtype)
+                or isinstance(series.dtype, pd.CategoricalDtype)
+                or pd.api.types.is_string_dtype(series.dtype)
+            )
+
+            if is_categorical:
+                observed = set(series.dropna().astype(str).tolist())
+
+                missing_token = self._reserved_token(
+                    "__SOC_MISSING__", observed
+                )
+                observed.add(missing_token)
+
+                unknown_token = self._reserved_token(
+                    "__SOC_UNKNOWN__", observed
+                )
+
+                categories = sorted(
+                    value for value in observed
+                    if value != missing_token
+                )
+                categories.extend([missing_token, unknown_token])
+
+                self.categorical_levels[col] = categories
+                self.categorical_missing_tokens[col] = missing_token
+                self.categorical_unknown_tokens[col] = unknown_token
+                self.fill_values[col] = missing_token
+            else:
+                numeric = pd.to_numeric(series, errors="coerce")
+                median = numeric.median()
+                fill_value = 0.0 if pd.isna(median) else float(median)
+
+                self.fill_values[col] = fill_value
+                self.numeric_columns.append(col)
 
         self.is_fitted = True
         return self
 
     def transform(self, df):
-        if not self.is_fitted:
+        if not getattr(self, "is_fitted", False):
             raise ValueError(
                 "Preprocessor must be fitted on training data first."
             )
+        if not isinstance(df, pd.DataFrame):
+            raise TypeError("Transform input must be a pandas DataFrame")
+        if df.columns.duplicated().any():
+            raise ValueError("Transform input contains duplicate columns")
 
-        df_transformed = df.copy()
+        result = df.copy()
 
-        cols_to_drop = [
-            col for col in self.forbidden_columns
-            if col in df_transformed.columns
+        forbidden = [
+            col for col in getattr(self, "forbidden_columns", [])
+            if col in result.columns
         ]
+        if forbidden:
+            result = result.drop(columns=forbidden)
 
-        df_transformed = df_transformed.drop(
-            columns=cols_to_drop
-        )
+        fitted_columns = getattr(self, "feature_columns", [])
+        if fitted_columns:
+            missing = [
+                col for col in fitted_columns
+                if col not in result.columns
+            ]
+            if missing:
+                raise ValueError(
+                    "Missing input features: " + ", ".join(missing)
+                )
+            result = result.loc[:, fitted_columns].copy()
 
-        for col, fill_val in self.fill_values.items():
-            if col in df_transformed.columns:
-                df_transformed[col] = (
-                    df_transformed[col].fillna(fill_val)
+        categorical_levels = getattr(self, "categorical_levels", {})
+        numeric_columns = getattr(self, "numeric_columns", [])
+
+        for col, fill_value in self.fill_values.items():
+            if col not in result.columns:
+                continue
+
+            if col in self.PORT_COLUMNS:
+                result[col] = self.normalize_port_series(result[col])
+
+            if col in categorical_levels:
+                missing_token = self.categorical_missing_tokens[col]
+                unknown_token = self.categorical_unknown_tokens[col]
+                categories = categorical_levels[col]
+
+                values = result[col].astype("string")
+                values = values.fillna(missing_token).astype(str)
+
+                allowed = set(categories)
+                values = values.where(values.isin(allowed), unknown_token)
+
+                result[col] = pd.Series(
+                    pd.Categorical(values, categories=categories),
+                    index=result.index,
                 )
 
-        return df_transformed
+            elif col in numeric_columns:
+                numeric = pd.to_numeric(result[col], errors="coerce")
+                result[col] = numeric.fillna(float(fill_value))
+
+            else:
+                # Compatibility path for old serialized preprocessors.
+                series = result[col].astype(object)
+                missing_mask = series.isna()
+                if missing_mask.any():
+                    series.loc[missing_mask] = fill_value
+                result[col] = series.infer_objects(copy=False)
+
+        return result

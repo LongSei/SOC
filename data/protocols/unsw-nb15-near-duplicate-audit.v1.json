@@ -1,0 +1,37 @@
+{
+  "audit_version": "1.0.0",
+  "task_id": "v0.4.0-A",
+  "status": "proposed",
+  "owner": "A",
+  "reviewers": ["B"],
+  "dataset_version": "2.0.0",
+  "purpose": "Đo cấu trúc trùng/gần trùng của dataset v2 dưới các key bỏ bớt feature, để B-1 (gộp alert theo signature) và việc diễn giải validation biết trước mức nén, độ thuần nhãn và overlap train↔validation/test. Không đổi split, nhãn hay dedup đã chốt.",
+  "equality": "Bằng nhau tuyệt đối trên giá trị đã parse như data.load_dataset (read_csv keep_default_na=False, na_values=[''], float_precision=round_trip); null bằng null; pandas groupby dropna=False trên ba split ghép lại.",
+  "labels": {
+    "read": ["train", "validation"],
+    "never_read": ["test"],
+    "note": "Test chỉ đo overlap theo features; không mở test_ground_truth.csv."
+  },
+  "keys": [
+    {
+      "name": "exact43",
+      "drop": [],
+      "purpose": "Kiểm tra lại cam kết v2: số nhóm phải bằng feature_overlap.unique_feature_groups trong split_manifest, overlap giữa split = 0, nhóm mâu thuẫn binary label = 0."
+    },
+    {
+      "name": "strict",
+      "drop": ["sport", "stcpb", "dtcpb"],
+      "purpose": "Bỏ port nguồn và TCP base sequence number, là các giá trị đổi ngẫu nhiên theo từng kết nối. Đây là key strict trong memo B-1."
+    },
+    {
+      "name": "strict_noTTL",
+      "drop": ["sport", "stcpb", "dtcpb", "sttl", "dttl", "ct_state_ttl"],
+      "purpose": "Như strict nhưng bỏ thêm ba feature TTL vốn được biết là shortcut gần với nhãn trên UNSW-NB15; dùng để xem độ thuần nhãn có dựa vào TTL hay không."
+    }
+  ],
+  "not_in_scope": [
+    "Key có chia bin (ví dụ medium của B-1) thuộc grouping spec của B; có thể chạy bằng spec khác khi B chốt.",
+    "Độ thuần nhóm chỉ trong tập alert đã gắn cờ cần score của B; audit này không đọc score.",
+    "Không chạy model, không chọn ngưỡng, không dùng nhãn test."
+  ]
+}

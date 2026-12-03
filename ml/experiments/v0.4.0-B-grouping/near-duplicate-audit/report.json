@@ -1,0 +1,914 @@
+{
+  "audit_version": "1.0.0",
+  "task_id": "v0.4.0-A",
+  "status": "development_evidence",
+  "created_at_utc": "2026-12-01T16:34:21+00:00",
+  "hash_note": "code_sha256 và spec_sha256 tính sau khi đổi CRLF thành LF (khớp nội dung trong Git); input_sha256 và dataset_manifest_sha256 là byte thô.",
+  "code_sha256": "2d385ebb3a89a4e1ef7a13d68e7a85028c331598b68ae006ae1ba9ce424ede74",
+  "spec_path": "data/protocols/unsw-nb15-near-duplicate-audit.v1.json",
+  "spec_sha256": "a8b892b081ca2c3b414ccafdc084500cc910650accb5148c557079c8f2a30530",
+  "dataset_version": "2.0.0",
+  "dataset_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+  "input_sha256": {
+    "train_features.csv": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+    "train_ids.csv": "6e0c3fb17d240e136ad9d66343cff522b0a9e37a88dd57d6ac43f092b8f8c616",
+    "validation_features.csv": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+    "validation_ids.csv": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+    "test_features.csv": "957261e5914dec02f78ac19d6401ed72200778e3b1848b389f39373434a3856f",
+    "test_ids.csv": "832e28df45cc3588db3d1e11c1155f4fd7ec69da3ff8fe96c7b22388e8292e25",
+    "train_ground_truth.csv": "6af6e1bd7c860c82ae5abe9b954f4343774856633b3befe9f22fe195fefdbba1",
+    "validation_ground_truth.csv": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee"
+  },
+  "labels_read": [
+    "train",
+    "validation"
+  ],
+  "test_labels_read": false,
+  "model_scores_read": false,
+  "environment": {
+    "python": "3.13.14",
+    "pandas": "2.3.0",
+    "numpy": "2.2.6",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "keys": {
+    "exact43": {
+      "drop": [],
+      "columns_used": 43,
+      "total_rows": 2059414,
+      "total_groups": 2032395,
+      "by_split": {
+        "train": {
+          "rows": 1647531,
+          "groups": 1626006,
+          "rows_per_group": 1.0132379585315183,
+          "multi_row_groups": 6756,
+          "rows_in_multi_row_groups": 28281,
+          "rows_in_10_largest_groups": 374,
+          "share_rows_in_10_largest_groups": 0.00022700635071510035,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 92
+          }
+        },
+        "validation": {
+          "rows": 205941,
+          "groups": 203158,
+          "rows_per_group": 1.0136986975654416,
+          "multi_row_groups": 840,
+          "rows_in_multi_row_groups": 3623,
+          "rows_in_10_largest_groups": 282,
+          "share_rows_in_10_largest_groups": 0.0013693242239282124,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 56
+          }
+        },
+        "test": {
+          "rows": 205942,
+          "groups": 203231,
+          "rows_per_group": 1.0133395003714984,
+          "multi_row_groups": 816,
+          "rows_in_multi_row_groups": 3527,
+          "rows_in_10_largest_groups": 303,
+          "share_rows_in_10_largest_groups": 0.0014712880325528548,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 99
+          }
+        }
+      },
+      "cross_split": {
+        "train__validation": {
+          "shared_groups": 0,
+          "train_rows_in_shared_groups": 0,
+          "validation_rows_in_shared_groups": 0,
+          "validation_share_in_shared_groups": 0.0
+        },
+        "train__test": {
+          "shared_groups": 0,
+          "train_rows_in_shared_groups": 0,
+          "test_rows_in_shared_groups": 0,
+          "test_share_in_shared_groups": 0.0
+        },
+        "validation__test": {
+          "shared_groups": 0,
+          "validation_rows_in_shared_groups": 0,
+          "test_rows_in_shared_groups": 0,
+          "test_share_in_shared_groups": 0.0
+        }
+      },
+      "validation_seen_in_train": {
+        "by_label": {
+          "normal": {
+            "rows": 195977,
+            "key_seen_in_train": 0,
+            "train_majority_same_label": 0,
+            "train_majority_other_label": 0,
+            "train_tied": 0
+          },
+          "attack": {
+            "rows": 9964,
+            "key_seen_in_train": 0,
+            "train_majority_same_label": 0,
+            "train_majority_other_label": 0,
+            "train_tied": 0
+          }
+        },
+        "attack_by_attack_cat": {
+          "Analysis": {
+            "attack_rows": 223,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Backdoor": {
+            "attack_rows": 204,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "DoS": {
+            "attack_rows": 611,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Exploits": {
+            "attack_rows": 2790,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Fuzzers": {
+            "attack_rows": 2133,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Generic": {
+            "attack_rows": 2514,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Reconnaissance": {
+            "attack_rows": 1343,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Shellcode": {
+            "attack_rows": 122,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Worms": {
+            "attack_rows": 24,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          }
+        }
+      },
+      "label_purity": {
+        "validation": {
+          "labeled_rows": 205941,
+          "attack_rows": 9964,
+          "normal_rows": 195977,
+          "groups_with_both_labels": 0,
+          "rows_in_groups_with_both_labels": 0,
+          "minority_label_rows": 0,
+          "attack_rows_in_normal_majority_groups": 0,
+          "attack_rows_in_tied_groups": 0,
+          "normal_rows_in_attack_majority_groups": 0,
+          "attack_groups_with_multiple_attack_cat": 206,
+          "attack_rows_in_multi_attack_cat_groups": 1353,
+          "by_attack_cat": {
+            "Analysis": {
+              "attack_rows": 223,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Backdoor": {
+              "attack_rows": 204,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "DoS": {
+              "attack_rows": 611,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Exploits": {
+              "attack_rows": 2790,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Fuzzers": {
+              "attack_rows": 2133,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Generic": {
+              "attack_rows": 2514,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Reconnaissance": {
+              "attack_rows": 1343,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Shellcode": {
+              "attack_rows": 122,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Worms": {
+              "attack_rows": 24,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            }
+          }
+        },
+        "train+validation": {
+          "labeled_rows": 1853472,
+          "attack_rows": 89678,
+          "normal_rows": 1763794,
+          "groups_with_both_labels": 0,
+          "rows_in_groups_with_both_labels": 0,
+          "minority_label_rows": 0,
+          "attack_rows_in_normal_majority_groups": 0,
+          "attack_rows_in_tied_groups": 0,
+          "normal_rows_in_attack_majority_groups": 0,
+          "attack_groups_with_multiple_attack_cat": 1878,
+          "attack_rows_in_multi_attack_cat_groups": 11704,
+          "by_attack_cat": {
+            "Analysis": {
+              "attack_rows": 1964,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Backdoor": {
+              "attack_rows": 1781,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "DoS": {
+              "attack_rows": 5115,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Exploits": {
+              "attack_rows": 24801,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Fuzzers": {
+              "attack_rows": 19645,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Generic": {
+              "attack_rows": 22816,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Reconnaissance": {
+              "attack_rows": 12036,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Shellcode": {
+              "attack_rows": 1358,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Worms": {
+              "attack_rows": 162,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            }
+          }
+        }
+      }
+    },
+    "strict": {
+      "drop": [
+        "sport",
+        "stcpb",
+        "dtcpb"
+      ],
+      "columns_used": 40,
+      "total_rows": 2059414,
+      "total_groups": 2017620,
+      "by_split": {
+        "train": {
+          "rows": 1647531,
+          "groups": 1615786,
+          "rows_per_group": 1.0196467849083974,
+          "multi_row_groups": 11887,
+          "rows_in_multi_row_groups": 43632,
+          "rows_in_10_largest_groups": 1180,
+          "share_rows_in_10_largest_groups": 0.000716223245571707,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 373
+          }
+        },
+        "validation": {
+          "rows": 205941,
+          "groups": 202817,
+          "rows_per_group": 1.0154030480679628,
+          "multi_row_groups": 990,
+          "rows_in_multi_row_groups": 4114,
+          "rows_in_10_largest_groups": 314,
+          "share_rows_in_10_largest_groups": 0.0015247085330264494,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 56
+          }
+        },
+        "test": {
+          "rows": 205942,
+          "groups": 202847,
+          "rows_per_group": 1.0152578051437784,
+          "multi_row_groups": 1014,
+          "rows_in_multi_row_groups": 4109,
+          "rows_in_10_largest_groups": 339,
+          "share_rows_in_10_largest_groups": 0.0016460945314700256,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 99
+          }
+        }
+      },
+      "cross_split": {
+        "train__validation": {
+          "shared_groups": 1823,
+          "train_rows_in_shared_groups": 5089,
+          "validation_rows_in_shared_groups": 2662,
+          "validation_share_in_shared_groups": 0.012926032213109579
+        },
+        "train__test": {
+          "shared_groups": 1829,
+          "train_rows_in_shared_groups": 5179,
+          "test_rows_in_shared_groups": 2734,
+          "test_share_in_shared_groups": 0.01327558244554292
+        },
+        "validation__test": {
+          "shared_groups": 339,
+          "validation_rows_in_shared_groups": 647,
+          "test_rows_in_shared_groups": 654,
+          "test_share_in_shared_groups": 0.0031756513969952707
+        }
+      },
+      "validation_seen_in_train": {
+        "by_label": {
+          "normal": {
+            "rows": 195977,
+            "key_seen_in_train": 1869,
+            "train_majority_same_label": 1814,
+            "train_majority_other_label": 40,
+            "train_tied": 15
+          },
+          "attack": {
+            "rows": 9964,
+            "key_seen_in_train": 793,
+            "train_majority_same_label": 732,
+            "train_majority_other_label": 42,
+            "train_tied": 19
+          }
+        },
+        "attack_by_attack_cat": {
+          "Analysis": {
+            "attack_rows": 223,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Backdoor": {
+            "attack_rows": 204,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "DoS": {
+            "attack_rows": 611,
+            "key_seen_in_train": 1,
+            "train_majority_attack": 1
+          },
+          "Exploits": {
+            "attack_rows": 2790,
+            "key_seen_in_train": 2,
+            "train_majority_attack": 2
+          },
+          "Fuzzers": {
+            "attack_rows": 2133,
+            "key_seen_in_train": 126,
+            "train_majority_attack": 65
+          },
+          "Generic": {
+            "attack_rows": 2514,
+            "key_seen_in_train": 302,
+            "train_majority_attack": 302
+          },
+          "Reconnaissance": {
+            "attack_rows": 1343,
+            "key_seen_in_train": 362,
+            "train_majority_attack": 362
+          },
+          "Shellcode": {
+            "attack_rows": 122,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Worms": {
+            "attack_rows": 24,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          }
+        }
+      },
+      "label_purity": {
+        "validation": {
+          "labeled_rows": 205941,
+          "attack_rows": 9964,
+          "normal_rows": 195977,
+          "groups_with_both_labels": 18,
+          "rows_in_groups_with_both_labels": 40,
+          "minority_label_rows": 18,
+          "attack_rows_in_normal_majority_groups": 3,
+          "attack_rows_in_tied_groups": 14,
+          "normal_rows_in_attack_majority_groups": 1,
+          "attack_groups_with_multiple_attack_cat": 206,
+          "attack_rows_in_multi_attack_cat_groups": 1353,
+          "by_attack_cat": {
+            "Analysis": {
+              "attack_rows": 223,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Backdoor": {
+              "attack_rows": 204,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "DoS": {
+              "attack_rows": 611,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Exploits": {
+              "attack_rows": 2790,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Fuzzers": {
+              "attack_rows": 2133,
+              "in_groups_with_both_labels": 19,
+              "in_normal_majority_groups": 3,
+              "in_tied_groups": 14
+            },
+            "Generic": {
+              "attack_rows": 2514,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Reconnaissance": {
+              "attack_rows": 1343,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Shellcode": {
+              "attack_rows": 122,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Worms": {
+              "attack_rows": 24,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            }
+          }
+        },
+        "train+validation": {
+          "labeled_rows": 1853472,
+          "attack_rows": 89678,
+          "normal_rows": 1763794,
+          "groups_with_both_labels": 390,
+          "rows_in_groups_with_both_labels": 1580,
+          "minority_label_rows": 597,
+          "attack_rows_in_normal_majority_groups": 207,
+          "attack_rows_in_tied_groups": 219,
+          "normal_rows_in_attack_majority_groups": 171,
+          "attack_groups_with_multiple_attack_cat": 1884,
+          "attack_rows_in_multi_attack_cat_groups": 11721,
+          "by_attack_cat": {
+            "Analysis": {
+              "attack_rows": 1964,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Backdoor": {
+              "attack_rows": 1781,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "DoS": {
+              "attack_rows": 5115,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Exploits": {
+              "attack_rows": 24801,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Fuzzers": {
+              "attack_rows": 19645,
+              "in_groups_with_both_labels": 760,
+              "in_normal_majority_groups": 207,
+              "in_tied_groups": 219
+            },
+            "Generic": {
+              "attack_rows": 22816,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Reconnaissance": {
+              "attack_rows": 12036,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Shellcode": {
+              "attack_rows": 1358,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Worms": {
+              "attack_rows": 162,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            }
+          }
+        }
+      }
+    },
+    "strict_noTTL": {
+      "drop": [
+        "sport",
+        "stcpb",
+        "dtcpb",
+        "sttl",
+        "dttl",
+        "ct_state_ttl"
+      ],
+      "columns_used": 37,
+      "total_rows": 2059414,
+      "total_groups": 2017610,
+      "by_split": {
+        "train": {
+          "rows": 1647531,
+          "groups": 1615780,
+          "rows_per_group": 1.0196505712411343,
+          "multi_row_groups": 11891,
+          "rows_in_multi_row_groups": 43642,
+          "rows_in_10_largest_groups": 1180,
+          "share_rows_in_10_largest_groups": 0.000716223245571707,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 373
+          }
+        },
+        "validation": {
+          "rows": 205941,
+          "groups": 202817,
+          "rows_per_group": 1.0154030480679628,
+          "multi_row_groups": 990,
+          "rows_in_multi_row_groups": 4114,
+          "rows_in_10_largest_groups": 314,
+          "share_rows_in_10_largest_groups": 0.0015247085330264494,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 56
+          }
+        },
+        "test": {
+          "rows": 205942,
+          "groups": 202847,
+          "rows_per_group": 1.0152578051437784,
+          "multi_row_groups": 1014,
+          "rows_in_multi_row_groups": 4109,
+          "rows_in_10_largest_groups": 339,
+          "share_rows_in_10_largest_groups": 0.0016460945314700256,
+          "group_size": {
+            "p50": 1.0,
+            "p90": 1.0,
+            "p99": 1.0,
+            "max": 99
+          }
+        }
+      },
+      "cross_split": {
+        "train__validation": {
+          "shared_groups": 1823,
+          "train_rows_in_shared_groups": 5089,
+          "validation_rows_in_shared_groups": 2662,
+          "validation_share_in_shared_groups": 0.012926032213109579
+        },
+        "train__test": {
+          "shared_groups": 1832,
+          "train_rows_in_shared_groups": 5184,
+          "test_rows_in_shared_groups": 2738,
+          "test_share_in_shared_groups": 0.01329500538986705
+        },
+        "validation__test": {
+          "shared_groups": 340,
+          "validation_rows_in_shared_groups": 648,
+          "test_rows_in_shared_groups": 655,
+          "test_share_in_shared_groups": 0.003180507133076303
+        }
+      },
+      "validation_seen_in_train": {
+        "by_label": {
+          "normal": {
+            "rows": 195977,
+            "key_seen_in_train": 1869,
+            "train_majority_same_label": 1814,
+            "train_majority_other_label": 40,
+            "train_tied": 15
+          },
+          "attack": {
+            "rows": 9964,
+            "key_seen_in_train": 793,
+            "train_majority_same_label": 732,
+            "train_majority_other_label": 42,
+            "train_tied": 19
+          }
+        },
+        "attack_by_attack_cat": {
+          "Analysis": {
+            "attack_rows": 223,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Backdoor": {
+            "attack_rows": 204,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "DoS": {
+            "attack_rows": 611,
+            "key_seen_in_train": 1,
+            "train_majority_attack": 1
+          },
+          "Exploits": {
+            "attack_rows": 2790,
+            "key_seen_in_train": 2,
+            "train_majority_attack": 2
+          },
+          "Fuzzers": {
+            "attack_rows": 2133,
+            "key_seen_in_train": 126,
+            "train_majority_attack": 65
+          },
+          "Generic": {
+            "attack_rows": 2514,
+            "key_seen_in_train": 302,
+            "train_majority_attack": 302
+          },
+          "Reconnaissance": {
+            "attack_rows": 1343,
+            "key_seen_in_train": 362,
+            "train_majority_attack": 362
+          },
+          "Shellcode": {
+            "attack_rows": 122,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          },
+          "Worms": {
+            "attack_rows": 24,
+            "key_seen_in_train": 0,
+            "train_majority_attack": 0
+          }
+        }
+      },
+      "label_purity": {
+        "validation": {
+          "labeled_rows": 205941,
+          "attack_rows": 9964,
+          "normal_rows": 195977,
+          "groups_with_both_labels": 18,
+          "rows_in_groups_with_both_labels": 40,
+          "minority_label_rows": 18,
+          "attack_rows_in_normal_majority_groups": 3,
+          "attack_rows_in_tied_groups": 14,
+          "normal_rows_in_attack_majority_groups": 1,
+          "attack_groups_with_multiple_attack_cat": 206,
+          "attack_rows_in_multi_attack_cat_groups": 1353,
+          "by_attack_cat": {
+            "Analysis": {
+              "attack_rows": 223,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Backdoor": {
+              "attack_rows": 204,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "DoS": {
+              "attack_rows": 611,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Exploits": {
+              "attack_rows": 2790,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Fuzzers": {
+              "attack_rows": 2133,
+              "in_groups_with_both_labels": 19,
+              "in_normal_majority_groups": 3,
+              "in_tied_groups": 14
+            },
+            "Generic": {
+              "attack_rows": 2514,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Reconnaissance": {
+              "attack_rows": 1343,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Shellcode": {
+              "attack_rows": 122,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Worms": {
+              "attack_rows": 24,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            }
+          }
+        },
+        "train+validation": {
+          "labeled_rows": 1853472,
+          "attack_rows": 89678,
+          "normal_rows": 1763794,
+          "groups_with_both_labels": 395,
+          "rows_in_groups_with_both_labels": 1593,
+          "minority_label_rows": 602,
+          "attack_rows_in_normal_majority_groups": 209,
+          "attack_rows_in_tied_groups": 222,
+          "normal_rows_in_attack_majority_groups": 171,
+          "attack_groups_with_multiple_attack_cat": 1885,
+          "attack_rows_in_multi_attack_cat_groups": 11723,
+          "by_attack_cat": {
+            "Analysis": {
+              "attack_rows": 1964,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Backdoor": {
+              "attack_rows": 1781,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "DoS": {
+              "attack_rows": 5115,
+              "in_groups_with_both_labels": 1,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 1
+            },
+            "Exploits": {
+              "attack_rows": 24801,
+              "in_groups_with_both_labels": 1,
+              "in_normal_majority_groups": 1,
+              "in_tied_groups": 0
+            },
+            "Fuzzers": {
+              "attack_rows": 19645,
+              "in_groups_with_both_labels": 760,
+              "in_normal_majority_groups": 207,
+              "in_tied_groups": 219
+            },
+            "Generic": {
+              "attack_rows": 22816,
+              "in_groups_with_both_labels": 3,
+              "in_normal_majority_groups": 1,
+              "in_tied_groups": 2
+            },
+            "Reconnaissance": {
+              "attack_rows": 12036,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Shellcode": {
+              "attack_rows": 1358,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            },
+            "Worms": {
+              "attack_rows": 162,
+              "in_groups_with_both_labels": 0,
+              "in_normal_majority_groups": 0,
+              "in_tied_groups": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "sanity": {
+    "status": "passed",
+    "key": "exact43",
+    "checks": [
+      {
+        "id": "groups_match_split_manifest",
+        "expected": 2032395,
+        "actual": 2032395,
+        "passed": true
+      },
+      {
+        "id": "no_cross_split_overlap",
+        "expected": 0,
+        "actual": 0,
+        "passed": true
+      },
+      {
+        "id": "no_binary_conflict_train_validation",
+        "expected": 0,
+        "actual": 0,
+        "passed": true
+      }
+    ]
+  },
+  "limitations": [
+    "Bằng nhau tuyệt đối trên giá trị đã parse; không đo gần trùng mờ (chia bin, khoảng cách).",
+    "Overlap dưới key thô hơn exact43 không vi phạm contract split v2 (chỉ cam kết rời nhau trên 43 features); nó cho biết cấu trúc gần trùng có thể làm metric validation lạc quan.",
+    "Test chỉ đo overlap theo features với train/validation; nhãn test không được đọc.",
+    "Độ thuần ở đây tính trên mọi dòng của split, không chỉ dòng đã bị gắn cờ; độ thuần trong hàng đợi alert cần score của B.",
+    "minority_label_rows là cận dưới lỗi khi mỗi nhóm nhận một quyết định; quy tắc chọn đại diện cụ thể có thể sai nhiều hơn.",
+    "Số theo attack_cat nhỏ (ví dụ Worms) phải đọc theo số đếm, không chỉ tỷ lệ."
+  ],
+  "runtime_seconds": 86.94
+}
