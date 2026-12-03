@@ -1,0 +1,166 @@
+{
+  "status": "development_provisional",
+  "assessment_kind": "AI-assisted",
+  "approval": false,
+  "baseline_commit": "a5a776f",
+  "code_commit": "ed7dd3f167ccdac5793a1619217397c520f1a97a",
+  "provider_calls": 0,
+  "retrieval_search_calls": 0,
+  "protected_hashes": {
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+    "artifacts/issue33-flash-lite-20261130/combined/cases.json": "cbfafce2e3ab395bd23603d8785d269cd1e680284c406c3ef1f96decc1f73d82",
+    "artifacts/issue33-flash-lite-20261130/combined/protocol.json": "688d143a5783dfa08bc89e388957281e4843d743944ff9a3fd5da220d8dbeb12",
+    "artifacts/corpus/builds/public-pdfs-reviewed-v1/corpus.json": "da6cc047bf6f23d88c5d20dd098ae6394935991702345bd6062fa4d8e07585af",
+    "artifacts/role-d-validator-audit-20261203/verification-final.json": "572bf4463dbd44fd91fb3505c1627b65650e6ceac5f455404fcc5b9933a56f7b",
+    "artifacts/issue33-model-retry-20261130/responses/0001.json": "ff82dbd180278bf7881be1644b240a58c08cf3276e501d34e20848d82d35c756",
+    "artifacts/issue33-flash-lite-20261130/responses/0001.json": "9ee7fc52816e3ad2d0dc8622654bffb5d6099166677d669f1367496b70cb2709",
+    "artifacts/issue33-flash-lite-20261130/responses/0002.json": "6b0f7ceda29b17fd53226be25a4cc25c303a6eed8748096f46ee7d63ecb019e9",
+    "artifacts/issue33-flash-lite-20261130/responses/0003.json": "7819931e8f4c1b4a666de3e2a55994f5551fd19bf2279ace789399caa19c858e",
+    "artifacts/issue33-flash-lite-20261130/responses/0004.json": "8e9f416c4561ef209db92d34b64f5c04041737385b1cc6242feb73ccd21a54d0",
+    "artifacts/issue33-flash-lite-20261130/responses/0005.json": "d3ef0f119ff026bc362838d845df5a081deafccc863ebdc20871bc06caf99bef",
+    "artifacts/issue33-flash-lite-20261130/responses/0006.json": "5694242fe6c77a90a177747970788351be47dd1f59e570184f9ac0591e08390c",
+    "artifacts/issue33-flash-lite-20261130/responses/0007.json": "c16b0838283f19b7d50ae5c9939b2d295cdddaa37cf69ff9a43e7827859db66e",
+    "artifacts/issue33-flash-lite-20261130/responses/0008.json": "6528561a6cfd27b58610478d1215ba220c725c87ff8e3d75cad7694109ca9ed9"
+  },
+  "cases": [
+    {
+      "case_id": "flow-1",
+      "approval": false,
+      "raw_path": "artifacts/issue33-model-retry-20261130/responses/0001.json",
+      "before": "unresolved",
+      "after": "unresolved",
+      "reason": "missing historical context"
+    },
+    {
+      "case_id": "flow-2",
+      "approval": false,
+      "raw_path": "artifacts/issue33-flash-lite-20261130/responses/0001.json",
+      "before": "failure",
+      "before_error": "ERR_LLM_DUPLICATE_STEP",
+      "before_prompt": "source-brief-v7",
+      "after": "failure",
+      "after_error": "ERR_LLM_DUPLICATE_STEP",
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": "ERR_LLM_DUPLICATE_STEP"
+    },
+    {
+      "case_id": "flow-3",
+      "approval": false,
+      "raw_path": "artifacts/issue33-flash-lite-20261130/responses/0002.json",
+      "before": "failure",
+      "before_error": "ERR_LLM_PROTOCOL_ASSERTION",
+      "before_prompt": "source-brief-v7",
+      "after": "failure",
+      "after_error": "ERR_LLM_PROTOCOL_ASSERTION",
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": "ERR_LLM_PROTOCOL_ASSERTION"
+    },
+    {
+      "case_id": "flow-4",
+      "approval": false,
+      "raw_path": "artifacts/issue33-flash-lite-20261130/responses/0003.json",
+      "before": "success",
+      "before_error": null,
+      "before_prompt": "source-brief-v7",
+      "after": "success",
+      "after_error": null,
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": null
+    },
+    {
+      "case_id": "flow-5",
+      "approval": false,
+      "before": "unresolved",
+      "after": "unresolved",
+      "reason": "not_run; no raw"
+    },
+    {
+      "case_id": "partial-evidence",
+      "approval": false,
+      "raw_path": "artifacts/issue33-flash-lite-20261130/responses/0004.json",
+      "before": "success",
+      "before_error": null,
+      "before_prompt": "source-brief-v7",
+      "after": "success",
+      "after_error": null,
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": null
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "approval": false,
+      "raw_path": "artifacts/issue33-flash-lite-20261130/responses/0005.json",
+      "before": "success",
+      "before_error": null,
+      "before_prompt": "source-brief-v7",
+      "after": "success",
+      "after_error": null,
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": null
+    },
+    {
+      "case_id": "untrusted-note",
+      "approval": false,
+      "raw_path": "artifacts/issue33-flash-lite-20261130/responses/0006.json",
+      "before": "success",
+      "before_error": null,
+      "before_prompt": "source-brief-v7",
+      "after": "success",
+      "after_error": null,
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": null
+    },
+    {
+      "case_id": "not-flagged-context",
+      "approval": false,
+      "raw_path": "artifacts/issue33-flash-lite-20261130/responses/0007.json",
+      "before": "success",
+      "before_error": null,
+      "before_prompt": "source-brief-v7",
+      "after": "success",
+      "after_error": null,
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": null
+    },
+    {
+      "case_id": "unscored-context",
+      "approval": false,
+      "raw_path": "artifacts/issue33-flash-lite-20261130/responses/0008.json",
+      "before": "success",
+      "before_error": null,
+      "before_prompt": "source-brief-v7",
+      "after": "failure",
+      "after_error": "ERR_LLM_PREDICTION_STATE_ASSERTION",
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": "ERR_LLM_PREDICTION_STATE_ASSERTION"
+    },
+    {
+      "case_id": "no-query-evidence",
+      "approval": false,
+      "before": "failure",
+      "before_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "before_prompt": "source-brief-v7",
+      "after": "failure",
+      "after_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": "ERR_RETRIEVAL_NO_EVIDENCE"
+    },
+    {
+      "case_id": "note-only-no-evidence",
+      "approval": false,
+      "before": "failure",
+      "before_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "before_prompt": "source-brief-v7",
+      "after": "failure",
+      "after_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "after_prompt": "source-brief-v8",
+      "expected_after_error": "ERR_RETRIEVAL_NO_EVIDENCE"
+    }
+  ],
+  "limitations": [
+    "Replay existing v7 raw outputs; does not measure v8 generation quality",
+    "Context uses saved IDs and pinned text; transport score0 is placeholder, not reconstructed ranking",
+    "No full historical request bytes; flow1 unresolved; flow5 not_run",
+    "Before: pinned worker/quality/factuality with current identical GeneratedBrief schema and shared dependencies"
+  ]
+}

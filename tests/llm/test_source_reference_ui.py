@@ -5,6 +5,7 @@ from pathlib import Path
 import socket
 import threading
 import time
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -22,6 +23,12 @@ def browser_page():
         browser = playwright.chromium.launch(headless=True, channel=os.getenv("SOC_TEST_BROWSER_CHANNEL", "chrome"))
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
         page.set_default_timeout(5000)
+        page.set_default_navigation_timeout(15000)
+        # Static UI includes web fonts. Keep browser traffic strictly local so
+        # load timing never depends on an external font service.
+        page.route("**/*", lambda route: route.continue_()
+                   if urlsplit(route.request.url).hostname in {"127.0.0.1", "localhost", "::1"}
+                   else route.abort())
         yield page
         browser.close()
 

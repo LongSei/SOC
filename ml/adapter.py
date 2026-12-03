@@ -305,7 +305,7 @@ class PredictionAdapter:
                 "event_id": event_payload.get("event_id", "unknown_event"),
                 "status": "success",
                 "binary_prediction": binary_prediction,
-                "score": round(score, 4),
+                "score": score,
                 "score_type": self.score_type,
                 "model_version": self.model_version,
                 "preprocessing_version": self.preprocessing_version,

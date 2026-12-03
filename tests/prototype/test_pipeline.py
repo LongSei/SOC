@@ -52,7 +52,7 @@ def test_gemini_health_reports_configuration_without_secret(tmp_path,model,monke
     assert health['retrieval_config']['profile_id']=='legacy-development-explicit-v1'
     assert health['retrieval_config']['min_query_coverage']==0
     assert health['retrieval_config']['k']==3
-    assert health['retrieval_config']['prompt_version']=='source-brief-v7'
+    assert health['retrieval_config']['prompt_version']=='source-brief-v8'
     assert health['llm_configured'] is (key_name is not None)
     assert health['llm_error_code']==(None if key_name else 'ERR_LLM_CONFIG')
     assert secret not in response.text
@@ -65,7 +65,7 @@ def test_flagged_runs_worker_and_keeps_model_values(app_client):
     assert receipt.status_code==201
     trace=wait(runtime,'evt-0013')
     assert trace['state']=='brief_ready'
-    assert trace['prediction']['score']==.9306
+    assert abs(trace['prediction']['score'] - 0.9306061864248524) < 1e-12
     assert event==before
     stages={stage['id']:stage for stage in trace['stages']}
     assert all(stage['status']=='success' for stage in stages.values())

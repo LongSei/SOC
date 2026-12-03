@@ -10,7 +10,7 @@
     },
     {
       "path": "app/ui/brief/IncidentBrief.tsx",
-      "sha256": "36a3176589e9fa98f0265e9efad234d5d51a672419dbad88b14a4c0246276745"
+      "sha256": "22635b121e3b0926fae3f042918cb68d5797ac7c1d8e06f13f4830646c944f3a"
     },
     {
       "path": "app/ui/brief/SourceReference.tsx",
@@ -30,7 +30,7 @@
     },
     {
       "path": "docs/decisions.yaml",
-      "sha256": "3a4aff9d3fcb992a36afb1403b76be5a541f185277e58462889cff67a196d7ad"
+      "sha256": "cb78345722a141b0e1d9bd557323fae8cfa394b7b8559d52ba567c13d2561f69"
     },
     {
       "path": "handoffs/v1.0.0/v1.0.0-D-evaluation-baseline-v1-20261203.md",
@@ -178,7 +178,7 @@
     },
     {
       "path": "llm/factuality.py",
-      "sha256": "35ddc59fd0ba36b66060ad5a27ccb974b47c7a343cd09d2ba76136828c2b5c1b"
+      "sha256": "bed0a36d25be20e2ada94d2d5b7b25f6f6d1804c04b61b12d549ac1da7e1853c"
     },
     {
       "path": "llm/gemini.py",
@@ -278,7 +278,7 @@
     },
     {
       "path": "llm/prompt.py",
-      "sha256": "b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca"
+      "sha256": "818838d1a6331e1183fe04061360ff5b64b262a8020ce601bc088953e4bf4787"
     },
     {
       "path": "llm/quality.py",
@@ -386,11 +386,11 @@
     },
     {
       "path": "llm/runtime/legacy-development.v1.json",
-      "sha256": "ee97d2dd06fba361444f1db7a6064ecdf5d97fd906193d3506269bab2cf301fd"
+      "sha256": "f9accf4ce536ca129d9f9017841c944cecd2ba2d68ed82710a37c23e1a4f65e6"
     },
     {
       "path": "llm/runtime/public-pdfs-reviewed.v1.json",
-      "sha256": "06cdcdb24fa81221a58e5915c1079656f418fa1eb0659007107e02850705a636"
+      "sha256": "cadaf71c78ae4874c666fd2dcf036bb042d522248c388c2f04aa31aa4faad32b"
     },
     {
       "path": "llm/runtime_config.py",
@@ -418,7 +418,7 @@
     },
     {
       "path": "shared/policy.v1.yaml",
-      "sha256": "a108037b624a33dd4b3dddbb598c46e3a16ca61747a042ea203620c7693913b7"
+      "sha256": "b86cbbf654786d42770fc0630db95cb43293477db01c20fa256d697feec78944"
     },
     {
       "path": "tests/llm/conftest.py",
@@ -478,7 +478,7 @@
     },
     {
       "path": "tests/llm/test_baseline_v1.py",
-      "sha256": "1456914720460bc87ee01fb4b53004796b5d19a2493816dbc74c5472b48093be"
+      "sha256": "47fba546a4a33ccfe6aee6eb0c39f8ae4b4ed74ebbb9b6617eb3fa7de9dde694"
     },
     {
       "path": "tests/llm/test_blind_relevance.py",
@@ -618,11 +618,11 @@
     },
     {
       "path": "tests/llm/test_source_consumer.py",
-      "sha256": "3f748b6d5e92102d9dd4ecc71a98664dcf087ef44922677b3910b33330b2638c"
+      "sha256": "ba85e921bc93a2443af9d495cee5a0ff6dcf6816645f798605f8a6e0c579a66f"
     },
     {
       "path": "tests/llm/test_source_reference_ui.py",
-      "sha256": "adc7727fc4b90c9ad7b04c44520a25d0f80dad9fedb52022660ac03075f24f76"
+      "sha256": "43811dfdc822760fb8e570a6dda760ec0ef4ef6733676df47742de272d3b44b6"
     },
     {
       "path": "tests/llm/test_source_references.py",
@@ -631,6 +631,58 @@
     {
       "path": "tests/llm/test_worker.py",
       "sha256": "e8f33388d3ae4618fb182f4bdbd54c84b4cc79661d42358a9a8a019e613e532d"
+    },
+    {
+      "path": "tests/llm/test_prompt_v8.py",
+      "sha256": "9bd6a138b10e0c7fcd95e2f781ff0f213aa2298bd65ce66568878d9d2ba8da67"
+    },
+    {
+      "path": "llm/historical_guard_regression.py",
+      "sha256": "1d88a812c707fb2d63c9be48c93823f76ef1f54e4fc569116340480784d64c9e"
+    },
+    {
+      "path": "tests/llm/test_prediction_state.py",
+      "sha256": "4593b3b0c73c5221b825bca5910685822e6dcc9eac234a45dd9cee71aa56b4a2"
+    },
+    {
+      "path": "tests/llm/test_historical_generation_regression.py",
+      "sha256": "94857ba749ea737461496b15707094bc090868ab8907800184b0a0b891147c8e"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/report.md",
+      "sha256": "6648158ceb872e021d074fb116ffb64ab29e2b4dd5b11d059dfcb2f292a6df25"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/verification.json",
+      "sha256": "23d25ae72245d291043f6cba4354204b1ae611f6cbdad14482c11a479b0f0cc0"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/historical-regression.json",
+      "sha256": "c1ada1ff00f9d5ba4d88e7ecbb8f922e8d98354c817d63b40518730561ee5152"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/prompt-v7-v8.diff",
+      "sha256": "7896748b8362a9e52e7db1d2f101ce4c47d3a9c8217f5ac43c24c56bb5790ef9"
+    },
+    {
+      "path": "app/ui/brief/briefPresentation.ts",
+      "sha256": "1a9dbe7f2062fe60e17fe2885b838d80b61881b950706a1d9ebfbaf045bcd7d6"
+    },
+    {
+      "path": "tests/llm/test_brief_presentation.mjs",
+      "sha256": "e4fed2391761e7919151cbc6b6128ab7d8d053e6380447686f728669dac925f7"
+    },
+    {
+      "path": "tests/llm/test_brief_key_points_ui.py",
+      "sha256": "7c5b636f15de8e9715e6f1af79e835ac48259050847207e467bc12b7f50a2bec"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-brief-ui-20261203/report.md",
+      "sha256": "ca6da5652a1181310cb2a9ef1819d3c4314abebb23358e450cd54e6f21a40d62"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-brief-ui-20261203/verification.json",
+      "sha256": "8eecd1b0f010365d2ed7f49080c95e3ae27660ff10fb8fe0dfadf26cf3997723"
     }
   ],
   "runtime_profile": {

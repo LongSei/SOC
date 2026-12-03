@@ -73,7 +73,15 @@
       "path": "evaluation/final_ml.py",
       "sha256": "fe697569a87357d5ca25c868964d69a2abebf3ce526df6315abd17bbe475ad3d",
       "rerun": "python -m evaluation.final_ml --protocol data/protocols/final-ml-tiered.v2.json --dataset-root <A data> --scores 42=... 43=... 44=... --comparator-scores 42=... 43=... 44=... --output-dir <new>",
-      "status": "tool done (guardrail + Recall@K/Precision@K + comparator); result waits B test scores"
+      "status": "tool done; result run 2026-12-03 (see next item)"
+    },
+    {
+      "group": "ML",
+      "artifact": "final ML test result (one run, B scores a8311ca)",
+      "path": "evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json",
+      "sha256": "3c67beb22693afb28e069e8030dc9f39556ef16ad42d054dc1c43c269273fc87",
+      "rerun": "python -m evaluation.final_ml --protocol data/protocols/final-ml-tiered.v2.json --dataset-root <A data> --scores 42=... --comparator-scores 42=... --output-dir <new>",
+      "status": "done: recall targets met; t_H FPR 0.262-0.276% > 0.25% (fail); Recall@50 = 650/9965 at ceiling, tie with comparator"
     },
     {
       "group": "DRIFT",

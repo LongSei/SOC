@@ -1,0 +1,66 @@
+{
+  "format": "B-P0-source-provenance-reconciliation-v1",
+  "artifact_source_commit": "a8311ca85b43c6cc9e36bd1bd970383da58c2428",
+  "recorded_training_commit": "33a166ca6231a9dca85b2e79c0f32d0291c7cd51",
+  "recorded_working_tree_status": "dirty",
+  "single_clean_training_commit_established": false,
+  "source_files": [
+    {
+      "path": "ml/train_compare.py",
+      "receipt_sha256": "a19259ea6533e888e30a1731df121246e323f9989b665353f9aad16d10b722c9",
+      "matching_commit": "fea9afaf4250e5bc4a4019f85d135ad9a0e4ae86",
+      "matching_byte_representation": [
+        "raw",
+        "LF"
+      ],
+      "commit_subject": "feat(ml): add paired baseline-candidate validation benchmark"
+    },
+    {
+      "path": "ml/preprocess.py",
+      "receipt_sha256": "b34a67d3f736b985e8d3f582fd861fff867a7019bee2c3e8f79cb00609d713b1",
+      "matching_commit": "fea9afaf4250e5bc4a4019f85d135ad9a0e4ae86",
+      "matching_byte_representation": [
+        "CRLF"
+      ],
+      "commit_subject": "feat(ml): add paired baseline-candidate validation benchmark"
+    },
+    {
+      "path": "ml/features.py",
+      "receipt_sha256": "074a6ec5011844f62e4fb5fce6bf50dedf7b53e7f836afab38ada189075f116d",
+      "matching_commit": "bda2b5efd55abed73cc9a1f3db4457688dcf9e05",
+      "matching_byte_representation": [
+        "CRLF"
+      ],
+      "commit_subject": "fix(ml): sửa serving pandas và bổ sung validation evidence"
+    },
+    {
+      "path": "ml/metrics.py",
+      "receipt_sha256": "491626a9641cab329dc3c8e14fc5697d76c04a6822846667c12d0c18e79178f7",
+      "matching_commit": "bda2b5efd55abed73cc9a1f3db4457688dcf9e05",
+      "matching_byte_representation": [
+        "CRLF"
+      ],
+      "commit_subject": "fix(ml): sửa serving pandas và bổ sung validation evidence"
+    },
+    {
+      "path": "ml/provenance.py",
+      "receipt_sha256": "b15df5fcff8d8a74eb9232348a382fef8723fbae79d81f4593dfabb1cd183249",
+      "matching_commit": "7c88ab360f95b1141f98f73e5ceb77d3a1a601a4",
+      "matching_byte_representation": [
+        "CRLF"
+      ],
+      "commit_subject": "feat(ml): Triển khai cơ chế Training Receipt / Model Provenance"
+    }
+  ],
+  "interpretation": "The historical receipts identify exact source-file hashes, and each listed hash was matched to a Git commit at file level. The matching files come from different commits; no single common source commit was found. Preserve the historical training_commit and dirty status. This reconciliation does not claim a clean, single-commit training run.",
+  "split_manifest": {
+    "historical_receipt_sha256": "92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7",
+    "canonical_lf_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+    "canonical_crlf_sha256": "f2e1014462f0204e780a7580b079551d998b8349915397f19251e5cab243bed8",
+    "historical_hash_matches_line_ending_variant": false,
+    "note": "The historical split_manifest.json hash is not explained by LF/CRLF conversion. Its original bytes are not preserved among the verified historical artifacts, so exact field-level differences cannot be reconstructed. The separate reconciliation recorded that the seven Train/Validation data input files were CRLF variants of canonical data files. Preserve this metadata caveat; do not rewrite the old receipt.",
+    "related_artifact": "data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json"
+  },
+  "portable_bundle_hash_policy": "The historical manifest expects CRLF hashes for metadata.json and training_receipt.json. The ZIP contains those exact CRLF bytes; ZIP preserves bytes across operating systems. Do not unpack and re-checkout these files through Git before validating the bundle.",
+  "no_test_labels_or_metrics_accessed": true
+}

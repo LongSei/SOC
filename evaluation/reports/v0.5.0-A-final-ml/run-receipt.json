@@ -1,0 +1,27 @@
+{
+  "started_utc": "2026-12-03T10:43:46Z",
+  "finished_utc": "2026-12-03T10:43:58Z",
+  "exit_code": 2,
+  "python": "3.11.18",
+  "environment": "rented cloud CPU instance (details withheld)",
+  "evaluator_commit": "827f236564986bf3dc00fe0087aea4d2ab1f0c63",
+  "scores_commit": "2f829a9840af23d2703b89f54f9d6bf3bb994b9d",
+  "inputs_sha256": {
+    "code/data/protocols/final-ml-tiered.v2.json": "46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c",
+    "code/evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "code/evaluation/__pycache__/__init__.cpython-311.pyc": "ce5ae60e32cd1f2e5b0b31a2d7a9fc9867b654dc134b96ce2b1f61dde9930cec",
+    "code/evaluation/__pycache__/final_ml.cpython-311.pyc": "6493f36c45ecd965cc2f61088a25d9b859a22756a62aa276fa4e3486a3c9d876",
+    "code/evaluation/final_ml.py": "fe697569a87357d5ca25c868964d69a2abebf3ce526df6315abd17bbe475ad3d",
+    "data/split_manifest.json": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+    "data/test_ground_truth.csv": "e34b9119e376c2343ce7ae2d8cfcef5d8e798d952ec296427e1e769d4c81e5f3",
+    "data/test_ids.csv": "832e28df45cc3588db3d1e11c1155f4fd7ec69da3ff8fe96c7b22388e8292e25",
+    "data/test_metadata.csv": "4baf17821cec13996893933b0f35c68acade47109a1e65831327733bb3bcdec2",
+    "scores/export-manifest.json": "f8967eb1c3aaa3d4ad5ccbf2dc3482dc0e994f190eed6592095a329632b65002",
+    "scores/test-scores-baseline-seed-42.csv": "169a04a53ee89d688af62d4bd47d3aad1d3385331ca6e1eba8ad1dd7928138db",
+    "scores/test-scores-baseline-seed-43.csv": "84b627a204880e12d57182f5e231b590fe0738eb426b1f40d5757516b78db473",
+    "scores/test-scores-baseline-seed-44.csv": "a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578",
+    "scores/test-scores-candidate-seed-42.csv": "2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863",
+    "scores/test-scores-candidate-seed-43.csv": "9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452",
+    "scores/test-scores-candidate-seed-44.csv": "25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62"
+  }
+}

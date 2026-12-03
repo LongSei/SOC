@@ -1,0 +1,138 @@
+[
+  {
+    "fpr_alpha": 0.001,
+    "common_threshold": 0.9720797482208741,
+    "in_threshold_range": true,
+    "per_seed_thresholds": {
+      "42": {
+        "threshold": 0.9706009422141261,
+        "benign_boundary_score_excluded": 0.970600942214126,
+        "max_fp_allowed": 98,
+        "boundary_tie_rows": 1
+      },
+      "43": {
+        "threshold": 0.9720797482208741,
+        "benign_boundary_score_excluded": 0.972079748220874,
+        "max_fp_allowed": 98,
+        "boundary_tie_rows": 1
+      },
+      "44": {
+        "threshold": 0.9702211615008621,
+        "benign_boundary_score_excluded": 0.970221161500862,
+        "max_fp_allowed": 98,
+        "boundary_tie_rows": 1
+      }
+    },
+    "V_A_recall_min": 0.8682029512836063,
+    "V_A_FPR_max": 0.0009981971337482303,
+    "V_A_FP_max": 98,
+    "V_A_rare_categories_all_have_TP": true,
+    "V_A_all_seed_recall_at_least_90pct": false,
+    "V_A_all_seed_FPR_within_alpha": true,
+    "feasible_on_V_A": false,
+    "V_B_recall_min_confirmation": 0.8604743870839147,
+    "V_B_FPR_max_confirmation": 0.0010736196319018406
+  },
+  {
+    "fpr_alpha": 0.0025,
+    "common_threshold": 0.9496288076093665,
+    "in_threshold_range": true,
+    "per_seed_thresholds": {
+      "42": {
+        "threshold": 0.9490789954155465,
+        "benign_boundary_score_excluded": 0.9490789954155464,
+        "max_fp_allowed": 245,
+        "boundary_tie_rows": 1
+      },
+      "43": {
+        "threshold": 0.9496288076093665,
+        "benign_boundary_score_excluded": 0.9496288076093664,
+        "max_fp_allowed": 245,
+        "boundary_tie_rows": 1
+      },
+      "44": {
+        "threshold": 0.9473458158743389,
+        "benign_boundary_score_excluded": 0.9473458158743387,
+        "max_fp_allowed": 245,
+        "boundary_tie_rows": 1
+      }
+    },
+    "V_A_recall_min": 0.914291489791793,
+    "V_A_FPR_max": 0.0024954928343705754,
+    "V_A_FP_max": 245,
+    "V_A_rare_categories_all_have_TP": true,
+    "V_A_all_seed_recall_at_least_90pct": true,
+    "V_A_all_seed_FPR_within_alpha": true,
+    "feasible_on_V_A": true,
+    "V_B_recall_min_confirmation": 0.9049232609128961,
+    "V_B_FPR_max_confirmation": 0.0027402862985685074
+  },
+  {
+    "fpr_alpha": 0.005,
+    "common_threshold": 0.9146842904331529,
+    "in_threshold_range": true,
+    "per_seed_thresholds": {
+      "42": {
+        "threshold": 0.9101312956521314,
+        "benign_boundary_score_excluded": 0.9101312956521312,
+        "max_fp_allowed": 490,
+        "boundary_tie_rows": 1
+      },
+      "43": {
+        "threshold": 0.9146842904331529,
+        "benign_boundary_score_excluded": 0.9146842904331528,
+        "max_fp_allowed": 490,
+        "boundary_tie_rows": 1
+      },
+      "44": {
+        "threshold": 0.9138043849103457,
+        "benign_boundary_score_excluded": 0.9138043849103455,
+        "max_fp_allowed": 490,
+        "boundary_tie_rows": 1
+      }
+    },
+    "V_A_recall_min": 0.9571457448958965,
+    "V_A_FPR_max": 0.004990985668741151,
+    "V_A_FP_max": 490,
+    "V_A_rare_categories_all_have_TP": true,
+    "V_A_all_seed_recall_at_least_90pct": true,
+    "V_A_all_seed_FPR_within_alpha": true,
+    "feasible_on_V_A": true,
+    "V_B_recall_min_confirmation": 0.9505680685668726,
+    "V_B_FPR_max_confirmation": 0.00532719836400818
+  },
+  {
+    "fpr_alpha": 0.01,
+    "common_threshold": 0.8198300912955329,
+    "in_threshold_range": true,
+    "per_seed_thresholds": {
+      "42": {
+        "threshold": 0.8198300912955329,
+        "benign_boundary_score_excluded": 0.8198300912955327,
+        "max_fp_allowed": 981,
+        "boundary_tie_rows": 1
+      },
+      "43": {
+        "threshold": 0.8158077998370689,
+        "benign_boundary_score_excluded": 0.8158077998370687,
+        "max_fp_allowed": 981,
+        "boundary_tie_rows": 1
+      },
+      "44": {
+        "threshold": 0.8129709623294425,
+        "benign_boundary_score_excluded": 0.8129709623294424,
+        "max_fp_allowed": 981,
+        "boundary_tie_rows": 1
+      }
+    },
+    "V_A_recall_min": 0.9888821507984638,
+    "V_A_FPR_max": 0.00999215702252055,
+    "V_A_FP_max": 981,
+    "V_A_rare_categories_all_have_TP": true,
+    "V_A_all_seed_recall_at_least_90pct": true,
+    "V_A_all_seed_FPR_within_alpha": true,
+    "feasible_on_V_A": true,
+    "V_B_recall_min_confirmation": 0.9840542156667331,
+    "V_B_FPR_max_confirmation": 0.010316973415132925
+  }
+]
