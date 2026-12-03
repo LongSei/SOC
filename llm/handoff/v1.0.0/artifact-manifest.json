@@ -53,6 +53,10 @@
       "sha256": "0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9"
     },
     {
+      "path": "llm/blind_relevance.py",
+      "sha256": "5d16ae31491c9d6102125e9399780f44d237ec91b0f35533d10d358bd5b98593"
+    },
+    {
       "path": "llm/calibrate_retrieval.py",
       "sha256": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319"
     },
@@ -89,6 +93,10 @@
       "sha256": "a28e26667639099cdb02f34ebd4cd716bf36ca4405c118c6bb32a7d3c463ef4d"
     },
     {
+      "path": "llm/evaluation/BLIND_RELEVANCE_REVIEW.md",
+      "sha256": "f12f8287224f2f218ca34fe4d678eac8e6cc9e88f99f8bedf80178595459ad81"
+    },
+    {
       "path": "llm/evaluation/C_INTEGRATION_CHECKLIST.md",
       "sha256": "c94e082259f900066921299f4ddc3bcaee4594ef51ac597e7c217c5319e38fef"
     },
@@ -98,7 +106,7 @@
     },
     {
       "path": "llm/evaluation/EVENT_RELEVANCE_REVIEW.md",
-      "sha256": "cdae45c3e044b4870101d0abf7c354e70eff244f0f8cb9f8c2408b95049b9d06"
+      "sha256": "0f8af13d5b225640a2f54f5c13d1de5e763c7cf70b96cd06ea954b01e1d08352"
     },
     {
       "path": "llm/evaluation/RETRIEVAL_DEVELOPMENT.md",
@@ -435,6 +443,10 @@
     {
       "path": "tests/llm/test_audit_sources.py",
       "sha256": "f7504ce811f0ac007d6c8b0e50af0973b48deccb8a6677991958e27cef0d0b00"
+    },
+    {
+      "path": "tests/llm/test_blind_relevance.py",
+      "sha256": "adf632a28fa04ab651612e356bedbfe377b5d4be55400984610c68f0d1408625"
     },
     {
       "path": "tests/llm/test_calibrate_retrieval.py",

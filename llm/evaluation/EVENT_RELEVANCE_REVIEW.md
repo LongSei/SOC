@@ -1,5 +1,9 @@
 # Review relevance theo từng event — v1.0.0-D
 
+> Trước khi giao người chấm mới: dùng [phiếu ẩn hệ/gold](BLIND_RELEVANCE_REVIEW.md).
+> Hồ sơ đầy đủ và công cụ một phiếu bên dưới dành cho organizer/đối soát lịch sử;
+> không đưa gold/rank/rationale cho R1/R2 trước khi nộp. Protocol mới chờ A review.
+
 ## Mục đích và giới hạn
 
 `llm.retrieval_development` nay xuất thêm `event-review.json`. Hồ sơ chứa toàn bộ
@@ -35,7 +39,8 @@ Trong reviews, mỗi cặp case_id/source_id có reviewer, relevance, rationale,
 source_quote để trống; supporting_feature_keys và missing_context là danh sách rỗng.
 Có công cụ nhận phiếu riêng ở phần dưới; không tự biến phiếu thành điểm nghiệm thu.
 
-1. Đọc features và gold rationale trước khi xem nguồn. Kiểm scope/no-answer.
+1. Với bản ẩn, chỉ đọc features và nguồn. Gold rationale chỉ mở ở bước đối soát
+   sau khi cả hai phiếu đã nộp; scope/no-answer cần đánh giá cấp case riêng.
 2. Đọc text và metadata nguồn; xác minh quote trong đoạn và điều kiện áp dụng.
 3. Chọn irrelevant, general_triage, event_specific hoặc insufficient_context.
    Chỉ dùng event_specific nếu nêu rõ feature có thật và lý do đoạn nguồn phù hợp
