@@ -1,0 +1,98 @@
+# Phần A cho versions/v1.0.0/release.yaml — bản điền trước (03/12/2026)
+#
+# versions/ có một editor cho mỗi version/PR (shared/ownership.v1.yaml), nên A
+# không sửa release.yaml trực tiếp. Người giữ release record (#48) chép các mục
+# dưới đây sang release.yaml khi release. Chỉ đổi status sang "pass" khi đủ mọi
+# required_evidence; validator chỉ chấp nhận "pass" lúc status release là "released".
+#
+# code_commit_sha ở đây là commit chứa công cụ hiện tại (PR #87). Khi release, thay
+# bằng commit đã merge vào main và tính lại sha256 nếu file đổi.
+
+source_task: "v1.0.0-A"
+author: "A"
+expected_reviewer: "B"
+prepared_at_commit: "4c1a194d0a324b835d7119bb60e4c18b06e348a1"
+
+release_fields:
+  dataset_manifest_digest:
+    value: "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3"
+    file: "data/reports/unsw-nb15-dataset-v2/split_manifest.json"
+    note: "DEC01; so hash sau khi đổi CRLF->LF"
+  shared_policy_digest:
+    value: null
+    note: "Tính khi freeze policy. shared/policy.v1.yaml còn 'proposed' và còn 10 key chưa chốt (DEC03/05/06/07)."
+
+acceptance_results:
+  - id: "v1.0.0-A"
+    criterion: "Người khác tái chạy evaluator được; báo nguồn/split/count/checksum"
+    status: "pending"
+    done:
+      - "Nguồn, split, count, checksum: split manifest + shared/policy.v1.yaml (DEC01)"
+      - "Công thức tái chạy: evaluation/rerun.py, handoff v1.0.0-A-reproducible-evaluator.md"
+    missing:
+      - "Một thành viên khác A tái chạy và ghi tên/ngày/commit/kết quả vào PR"
+    evidence:
+      - file: "handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md"
+        sha256: "382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259"
+      - file: "evaluation/rerun.py"
+        sha256: "ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3"
+      - file: "evaluation/reports/v1.0.0-A-evidence-index/index.json"
+        sha256: "0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc"
+
+  - id: "v1.0.0-OUTCOME"
+    criterion: "Recall@K và Precision@K trên N/K/cohort đã khóa, so baseline."
+    status: "reported_pending_review"
+    result: "Recall@50 = 650/9965 (6,52%) ở seed 42/44, 649 ở seed 43; chạm trần 13 batch có attack x 50; precision trên alert hiển thị 100%; Precision@K gộp 61,9% (8 batch không attack tính mẫu số K); candidate hoà ở trần (chênh tối đa 1); ngẫu nhiên 0,52%. Không có target Recall@K (DEC04). Chỉ số không phân biệt được hai mô hình trên UNSW test."
+    missing:
+      - "Peer review của B trên kết quả"
+    locked_inputs:
+      N: 10000
+      K: 50
+      cohort: "toàn bộ test split, 205.942 event, missing score vẫn trong mẫu số"
+      comparison: "baseline (hệ thống, có gate t_R) với candidate (chỉ xếp hạng) và mốc thứ tự ngẫu nhiên"
+    required_evidence:
+      evaluation_report:
+        file: "evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json"
+        sha256: "3c67beb22693afb28e069e8030dc9f39556ef16ad42d054dc1c43c269273fc87"
+        interpretation: "evaluation/reports/v0.5.0-A-final-ml/README.md"
+      evaluation_manifest:
+        file: "data/protocols/final-ml-tiered.v2.json"
+        sha256: "46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c"
+      peer_review_record: null  # review của B trên #87 và trên PR đăng kết quả
+    tool:
+      - file: "evaluation/final_ml.py"
+        sha256: "fe697569a87357d5ca25c868964d69a2abebf3ce526df6315abd17bbe475ad3d"
+      - file: "tests/evaluation/test_final_ml.py"
+        sha256: "a078f91d6cd9e6663f54efb7ddf3f81bc83ad4a44c7fd007d714c831501bd5a9"
+
+  - id: "v1.0.0-GUARDRAILS"
+    criterion: "FPR cùng recall; lỗi brief nghiêm trọng và mẫu số theo spec."
+    status: "fail"
+    parts:
+      fpr_with_recall:
+        status: "fail"
+        result: "Recall@t_R 99,80-99,86% (đạt >= 99,5%); Recall@t_H 90,41-90,59% (đạt >= 90%); FPR@t_H 0,262% / 0,268% / 0,276% ở seed 42/43/44, không đạt <= 0,25%. Không chọn lại ngưỡng sau khi xem test."
+        locked_targets: "recall >= 0,995 tại t_R = 0.617296224162088; FPR <= 0,0025 tại t_H = 0.9496288076093665 (DEC04)"
+      critical_brief_errors:
+        status: "blocked"
+        blocked_on: "D sửa #86/#88 theo review A, giao phiếu, adjudicate; DEC06 rubric_and_tolerance chưa chốt"
+        denominator_rule: "handoffs/v0.4.0/v0.4.0-A-protocol-freeze-20261203.md mục 3"
+        fixed_target: "observed_critical_brief_errors_on_safety_suite = 0 (shared/policy.v1.yaml)"
+    required_evidence:
+      evaluation_report:
+        file: "evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json"
+        sha256: "3c67beb22693afb28e069e8030dc9f39556ef16ad42d054dc1c43c269273fc87"
+        note: "chỉ phần ML; phần brief chờ D"
+      evaluation_manifest:
+        file: "data/protocols/final-ml-tiered.v2.json"
+        sha256: "46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c"
+      peer_review_record: null
+
+known_limitations:
+  - "Final test ML đã chạy một lần (03/12): FPR tầng High không đạt 0,25% ở cả 3 seed; không được ghi là đạt."
+  - "Recall@50 chạm trần 650/9.965 vì attack dồn vào 13/21 batch, mỗi batch nhiều hơn K rất nhiều; baseline và candidate hoà ở trần nên chỉ số không phân biệt được hai mô hình."
+  - "Đơn vị feature theo mô tả gốc UNSW-NB15, chưa kiểm độc lập."
+  - "Smoke/fault chạy với ML/brief mock trên main 83acdfa; cần chạy lại khi C bật SOC_ML_ADAPTER=bundle."
+  - "Load test chưa đúng quy mô: DEC05 (tải, phần cứng, timeout, budget) chưa chốt."
+  - "Chưa có thành viên khác tái chạy evaluator độc lập."
+  - "Các key DEC04 trong shared/policy.v1.yaml chỉ có hiệu lực khi #79 được merge."

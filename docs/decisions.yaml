@@ -5,9 +5,9 @@ decisions:
     question: "Dataset và protocol"
     owner: "A+B"
     due: "Đầu tuần 4"
-    status: "open"
-    value: null
-    confirmation_evidence: null
+    status: "confirmed"
+    value: "UNSW-NB15 v2: exact dedup 49 cột; grouped stratified split 80/10/10 theo 43 features, seed 42; split_manifest sha256 78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3; allowlist 43 features; validation V_A/V_B = sha256(record_id) mod 2"
+    confirmation_evidence: "A: handoffs/v0.4.0/v0.4.0-A-protocol-freeze-20261203.md. B dùng gói này từ v0.2 (release-artifacts/SOC-v0.2.0-B) và prereg B-1; đối soát: data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json. B phản đối thì revert."
   -
     id: "DEC02"
     question: "Executable contracts và stack"
