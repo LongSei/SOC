@@ -265,7 +265,7 @@ b6d66c02edce5007618665c1cdf4f86681edc20e9a6dd44d608ed234e0df246a  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-8bff6db983c25b9999a6f819e7af82dc701c6e686966083e6a53b2d02874066e  llm/handoff/v1.0.0/artifact-manifest.json
+26523c61cd6c68c60ba7890f2f3f94a96f082b1616600ec2a34751c3b92b798d  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -653,7 +653,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 61e09a9ee11ef29d0a4d977afb071d73f1cee9e564bcf493c2cdb6d1eff0259c  versions/v1.0.0/implementation/B.md
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
-579ad680735bc06f933350f0243c84349127c8b4c75a59726c54657ce92498ee  versions/v1.0.0/implementation/tasks.yaml
+f2ee3ac69d648060b22ab955792fd195d3ed1dbd38fb68144b07a512defe84a6  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
 5aedd805ae40b865bda3f5c901324bb2ddee4caddf3f62f380ce0f35d3de09c8  handoffs/v0.5.0/v0.5.0-D-brief-evaluation-guide-for-A.md
@@ -743,3 +743,6 @@ c1ada1ff00f9d5ba4d88e7ecbb8f922e8d98354c817d63b40518730561ee5152  llm/reports/v1
 1a9dbe7f2062fe60e17fe2885b838d80b61881b950706a1d9ebfbaf045bcd7d6  app/ui/brief/briefPresentation.ts
 7c5b636f15de8e9715e6f1af79e835ac48259050847207e467bc12b7f50a2bec  tests/llm/test_brief_key_points_ui.py
 e4fed2391761e7919151cbc6b6128ab7d8d053e6380447686f728669dac925f7  tests/llm/test_brief_presentation.mjs
+223edcedcd34cf6458d28d775614adf3a8065d82fd6f98693c72021515863f38  handoffs/v1.0.0/v1.0.0-D-brief-ui-20261203.md
+ca6da5652a1181310cb2a9ef1819d3c4314abebb23358e450cd54e6f21a40d62  llm/reports/v1.0.0-D-brief-ui-20261203/report.md
+8eecd1b0f010365d2ed7f49080c95e3ae27660ff10fb8fe0dfadf26cf3997723  llm/reports/v1.0.0-D-brief-ui-20261203/verification.json
