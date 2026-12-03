@@ -3,7 +3,7 @@ import copy
 import hashlib
 import importlib.util
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import tempfile
 import unittest
 
@@ -16,24 +16,27 @@ class ValidationTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name).resolve()
-        template = json.loads((PACKAGE/'tests/metadata/template.json').read_text())
+        template = json.loads((PACKAGE/'tests/metadata/template.json').read_text(encoding='utf-8'))
         self.data = template['metadata']
         for relative, text in template['files'].items():
-            p=self.root/relative;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
+            p=self.root/relative;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding='utf-8')
         self.sync()
     def tearDown(self):
         self.tmp.cleanup()
     def sync(self):
         for relative,obj in self.data.items():
-            p=self.root/relative;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj,ensure_ascii=False))
+            p=self.root/relative;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj,ensure_ascii=False),encoding='utf-8')
+    def rel(self,p):
+        # Metadata keys and paths are POSIX; str() would give backslashes on Windows.
+        return p.relative_to(self.root).as_posix()
     def errors(self):
         self.sync()
-        return validator.validate(self.root, lambda p: copy.deepcopy(self.data[str(p.relative_to(self.root))]))
+        return validator.validate(self.root, lambda p: copy.deepcopy(self.data[self.rel(p)]))
     def base(self):return self.data['versions/v0.1.0/spec.yaml']
     def digest(self,p):return hashlib.sha256(p.read_bytes()).hexdigest()
     def evidence(self,name):
         p=self.root/'evidence'/name;p.parent.mkdir(exist_ok=True);p.write_text('{"synthetic_metadata_test":true}')
-        return {'path':str(p.relative_to(self.root)),'sha256':self.digest(p),'code_commit_sha':'a'*40}
+        return {'path':self.rel(p),'sha256':self.digest(p),'code_commit_sha':'a'*40}
     def release_first(self):
         s=self.base();s['status']='frozen';s['actual_progress']='complete'
         self.data['versions.yaml']['milestones'][0]['status']='frozen'
@@ -76,7 +79,7 @@ class ValidationTests(unittest.TestCase):
     def test_existing_handoff_path(self):
         path=self.root/'handoffs/v0.1.0/v0.1.0-A-data-audit.md'
         path.parent.mkdir(parents=True);path.write_text('Synthetic handoff; not runtime evidence.')
-        self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=[str(path.relative_to(self.root))]
+        self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=[self.rel(path)]
         self.assertEqual(self.errors(),[])
 
     def test_handoff_paths_must_be_list(self):
@@ -88,10 +91,40 @@ class ValidationTests(unittest.TestCase):
         self.assertTrue(self.errors())
 
     def test_handoff_path_rejects_absolute_and_traversal(self):
-        for relative in (str(self.root/'README.md'),'../escape.md'):
+        for relative in (str(self.root/'README.md'),self.root.as_posix()+'/README.md','../escape.md'):
             with self.subTest(path=relative):
                 self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=[relative]
                 self.assertTrue(self.errors())
+
+    def test_handoff_path_rejects_windows_forms(self):
+        # These must fail on every OS, not only where the file happens to be missing.
+        for relative in ('C:\\pkg\\README.md','C:/pkg/README.md','C:README.md','\\\\srv\\share\\README.md',
+                         'docs\\START_HERE.md','docs\\..\\..\\escape.md'):
+            with self.subTest(path=relative):
+                self.data['versions/v0.1.0/implementation/tasks.yaml']['tasks'][0]['handoff_paths']=[relative]
+                self.assertTrue(self.errors())
+
+    def test_evidence_rejects_windows_absolute(self):
+        r=self.release_first();rec=r['review_record']
+        rec['path']=str(PureWindowsPath('C:/')/rec['path']);self.assertTrue(self.errors())
+
+    def test_reference_rejects_backslash(self):
+        doc=self.base()['documentation'];self.assertEqual(self.errors(),[])
+        self.base()['documentation']=doc.replace('/','\\') if '/' in doc else '.\\'+doc
+        self.assertTrue(self.errors())
+
+    def test_owned_path_rejects_windows_forms(self):
+        for owned in ('C:\\app\\','app\\sub/'):
+            with self.subTest(path=owned):
+                paths=self.data['shared/ownership.v1.yaml']['members']['D']['paths'];paths.append(owned)
+                try:self.assertTrue(self.errors())
+                finally:paths.remove(owned)
+
+    def test_metadata_paths_are_posix_helpers(self):
+        for ok in ('handoffs/v0.4.0/a.md','app/'):
+            self.assertTrue(validator.package_relative(ok),ok)
+        for bad in ('/abs/a.md','C:\\a.md','C:a.md','\\\\srv\\s\\a.md','a\\b.md','../a.md','a/../../b.md','',None):
+            self.assertFalse(validator.package_relative(bad),bad)
 
     def test_duplicate_handoff_paths(self):
         path=self.root/'handoff.md';path.write_text('Synthetic handoff.')

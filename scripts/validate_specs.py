@@ -1,5 +1,5 @@
 """Check versioned planning metadata. Product behavior requires separate tests/review."""
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import argparse
 import hashlib
 import json
@@ -30,6 +30,23 @@ PROTOCOL_KEYS = {
 FINAL_GROUPS = {'OUTCOME','GUARDRAILS','SYSTEM_USER','ML','LLM'}
 
 
+def absolute_or_native(value):
+    """True when a metadata path is absolute or OS-specific on POSIX *or* Windows.
+
+    Metadata paths are POSIX strings. Backslashes, drive letters (``C:``) and UNC
+    shares are rejected so the same file validates identically on every OS.
+    """
+    windows = PureWindowsPath(value)
+    return ('\\' in value or PurePosixPath(value).is_absolute()
+            or bool(windows.drive) or windows.is_absolute())
+
+
+def package_relative(value):
+    """True for a non-empty POSIX package-relative path without '..' traversal."""
+    return (isinstance(value, str) and bool(value) and not absolute_or_native(value)
+            and '..' not in PurePosixPath(value).parts)
+
+
 def validate(root, loader):
     root = Path(root).resolve()
     errors = []
@@ -45,6 +62,8 @@ def validate(root, loader):
         return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', value) is not None
     def resolve(base, relative, label):
         if not check(isinstance(relative, str) and bool(relative), f'{label}: missing path'):
+            return None
+        if not check(not absolute_or_native(relative), f'{label}: path must be relative POSIX {relative}'):
             return None
         p = (base / relative).resolve()
         if not check(p.is_relative_to(root) and p.is_file(), f'{label}: missing/outside-package file {relative}'):
@@ -111,8 +130,8 @@ def validate(root, loader):
         owned_paths = []
         for owner, meta in members.items():
             for p in meta.get('paths', []):
-                check(isinstance(p, str) and not PurePosixPath(p).is_absolute() and '..' not in PurePosixPath(p).parts, f'{version}: invalid owned path')
-                owned_paths.append((owner, p.rstrip('/') + '/'))
+                if check(package_relative(p), f'{version}: invalid owned path'):
+                    owned_paths.append((owner, p.rstrip('/') + '/'))
         for i, (a, p) in enumerate(owned_paths):
             for b, q in owned_paths[i+1:]:
                 check(a == b or not (p.startswith(q) or q.startswith(p)), f'{version}: overlapping owners {a}:{p}, {b}:{q}')
@@ -159,7 +178,7 @@ def validate(root, loader):
                 for relative in handoff_paths:
                     if not check(isinstance(relative, str) and bool(relative), f'{version}:{owner}: invalid handoff path'):
                         continue
-                    if not check(not PurePosixPath(relative).is_absolute() and '..' not in PurePosixPath(relative).parts,
+                    if not check(package_relative(relative),
                                  f'{version}:{owner}: handoff path must be package-relative without traversal'):
                         continue
                     check(relative not in seen_handoffs, f'{version}:{owner}: duplicate handoff path')
@@ -199,7 +218,7 @@ def validate(root, loader):
                 if p:
                     check(rec.get('sha256') == hashlib.sha256(p.read_bytes()).hexdigest(), f'{version}:{name}: schema digest mismatch')
                     try:
-                        obj = json.loads(p.read_text())
+                        obj = json.loads(p.read_text(encoding='utf-8'))
                         check(isinstance(obj,dict) and bool(obj), f'{version}:{name}: invalid schema object')
                     except (ValueError,UnicodeError):
                         check(False, f'{version}:{name}: schema must be JSON')
