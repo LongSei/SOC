@@ -5,9 +5,9 @@ decisions:
     question: "Dataset và protocol"
     owner: "A+B"
     due: "Đầu tuần 4"
-    status: "open"
-    value: null
-    confirmation_evidence: null
+    status: "confirmed"
+    value: "UNSW-NB15 v2: exact dedup 49 cột; grouped stratified split 80/10/10 theo 43 features, seed 42; split_manifest sha256 78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3; allowlist 43 features; validation V_A/V_B = sha256(record_id) mod 2"
+    confirmation_evidence: "A: handoffs/v0.4.0/v0.4.0-A-protocol-freeze-20261203.md. B dùng gói này từ v0.2 (release-artifacts/SOC-v0.2.0-B) và prereg B-1; đối soát: data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json. B phản đối thì revert."
   -
     id: "DEC02"
     question: "Executable contracts và stack"
@@ -29,9 +29,9 @@ decisions:
     question: "ML ranking targets và policy"
     owner: "A+B"
     due: "Trước freeze v0.4.0"
-    status: "open"
-    value: null
-    confirmation_evidence: null
+    status: "confirmed"
+    value: "Chính sách hai tầng trên baseline 43 features: t_R=0.617296224162088 (recall >= 99.5%), t_H=0.9496288076093665 (FPR <= 0.25%, recall High tham chiếu >= 90%); K=50 mỗi batch 10.000 event (giả định năng lực), độ nhạy 25/100/200; final test đánh giá một lần"
+    confirmation_evidence: "B đề xuất: ml/experiments/v0.4.0-B-grouping.prereg.json (c5d22aa, PR #79), sweep 18291ec (PR #75). A chấp nhận: PR #79 comment 7345980760, PR #85. Protocol: data/protocols/final-ml-tiered.v1.json. B phản đối thì revert."
   -
     id: "DEC05"
     question: "Tải hardware timeouts budget"

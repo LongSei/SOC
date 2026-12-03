@@ -1,0 +1,25 @@
+{
+  "status": "pass",
+  "c_commit": "83acdfa1e3878d3867e4abe0f51e29fdc9d3f6a8",
+  "source_ref": "origin/main",
+  "isolated_server": true,
+  "user_server_modified": false,
+  "sent_logical_events": 50,
+  "first_http_accepted": 50,
+  "first_alert_returned": 50,
+  "duplicate_http_accepted": 50,
+  "same_alert_ids_on_repeat": true,
+  "stored_alert_count_after_repeat": 50,
+  "missing_event_ids": [],
+  "unexpected_event_ids": [],
+  "duplicate_event_ids": [],
+  "all_feature_values_match_replay": true,
+  "brief_ready_with_matching_ids": 50,
+  "conflicting_payload_status": 409,
+  "label_injection_status": 422,
+  "limits": [
+    "C ML/brief are mock; no detection or LLM quality evaluated",
+    "C policy, 43-feature validation and synchronous brief gaps are not fixed by this transport smoke",
+    "Developer replay has fixed virtual timestamps; actual HTTP times logged separately"
+  ]
+}

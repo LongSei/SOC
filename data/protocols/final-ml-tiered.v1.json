@@ -1,0 +1,38 @@
+{
+  "protocol_version": "soc-final-ml-tiered-v1",
+  "status": "frozen",
+  "frozen_at": "2026-12-03",
+  "decision": "DEC04",
+  "decision_evidence": [
+    "B proposal: ml/experiments/v0.4.0-B-grouping.prereg.json DEC04_locked.proposal (commit c5d22aa, PR #79)",
+    "B sweep: ml/experiments/v0.4.0-B-threshold-sweep-v1 (commit 18291ec, PR #75)",
+    "A acceptance: https://github.com/LongSei/SOC/pull/79#issuecomment-7345980760 and PR #85",
+    "Data provenance: data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json (all 7 B inputs = CRLF of canonical)"
+  ],
+  "model": "baseline HistGradientBoosting, 43 features, seeds 42/43/44 (bundles of ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline)",
+  "score_semantics": "uncalibrated class-1 predict_proba; alert when score >= threshold",
+  "t_R": 0.617296224162088,
+  "t_H": 0.9496288076093665,
+  "seeds": ["42", "43", "44"],
+  "rare_attack_categories": ["Worms", "Shellcode", "Backdoor", "Analysis", "Fuzzers"],
+  "targets": {
+    "t_R_recall_min": 0.995,
+    "t_H_recall_min": 0.90,
+    "t_H_fpr_max": 0.0025
+  },
+  "review_budget": {
+    "K": 50,
+    "scope": "per batch of 10,000 events (about 33 alerts/hour)",
+    "status": "group working assumption; lecturer gave no K",
+    "sensitivity": [25, 100, 200]
+  },
+  "split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+  "test_ids_sha256": "832e28df45cc3588db3d1e11c1155f4fd7ec69da3ff8fe96c7b22388e8292e25",
+  "test_ground_truth_sha256": "e34b9119e376c2343ce7ae2d8cfcef5d8e798d952ec296427e1e769d4c81e5f3",
+  "hash_note": "Hashes are LF text hashes; evaluation/final_ml.py normalizes CRLF so Windows checkouts match.",
+  "rules": [
+    "Final test is evaluated exactly once with these thresholds; no reselection after viewing results.",
+    "Missing scores stay in N; a target that is missed is reported as not met.",
+    "B exports test scores (record_id,score) from the frozen bundles without access to test labels; A runs the evaluator."
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "tool": "data/reconcile_line_endings.py",
+  "source_name": "SOC-UNSW-v2-for-B.zip",
+  "source_sha256": "affc2dcf9acee26e76cae1f943166647b2deb098cb23e263787db5e0ec1db77f",
+  "observed_sources": {
+    "split_manifest.json": "release-artifacts/SOC-v0.2.0-B/experiment.json (input_file_sha256), per-seed bundle manifests, v0.4.0-B-threshold-sweep-v1/run-manifest.json, k-sensitivity-v1/run-manifest.json",
+    "train_features.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json",
+    "train_ids.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json",
+    "train_ground_truth.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json",
+    "validation_features.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json",
+    "validation_ids.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json; v0.4.0-B-threshold-sweep-v1/run-manifest.json",
+    "validation_ground_truth.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json; v0.4.0-B-threshold-sweep-v1/run-manifest.json",
+    "validation_metadata.csv": "ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.md"
+  },
+  "files": [
+    {
+      "file": "split_manifest.json",
+      "observed_sha256": "92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7",
+      "raw_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+      "lf_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+      "crlf_sha256": "f2e1014462f0204e780a7580b079551d998b8349915397f19251e5cab243bed8",
+      "size_bytes": 10578,
+      "status": "no_match"
+    },
+    {
+      "file": "train_features.csv",
+      "observed_sha256": "ffb78a6303beb0f0fad6e6256a10b771fa320e45e5790ed1ed2716a5f5d6357d",
+      "raw_sha256": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+      "lf_sha256": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+      "crlf_sha256": "ffb78a6303beb0f0fad6e6256a10b771fa320e45e5790ed1ed2716a5f5d6357d",
+      "size_bytes": 316145776,
+      "status": "crlf_variant"
+    },
+    {
+      "file": "train_ground_truth.csv",
+      "observed_sha256": "0d32889fc82789d6abe7a229912a847665e3a2b1f15217da2244d69c65fca3dd",
+      "raw_sha256": "6af6e1bd7c860c82ae5abe9b954f4343774856633b3befe9f22fe195fefdbba1",
+      "lf_sha256": "6af6e1bd7c860c82ae5abe9b954f4343774856633b3befe9f22fe195fefdbba1",
+      "crlf_sha256": "0d32889fc82789d6abe7a229912a847665e3a2b1f15217da2244d69c65fca3dd",
+      "size_bytes": 42714697,
+      "status": "crlf_variant"
+    },
+    {
+      "file": "train_ids.csv",
+      "observed_sha256": "0fd4e1fd1bcb658c3e2d49e8491b3d3163d5ae629f23921fa508e0a634f7e804",
+      "raw_sha256": "6e0c3fb17d240e136ad9d66343cff522b0a9e37a88dd57d6ac43f092b8f8c616",
+      "lf_sha256": "6e0c3fb17d240e136ad9d66343cff522b0a9e37a88dd57d6ac43f092b8f8c616",
+      "crlf_sha256": "0fd4e1fd1bcb658c3e2d49e8491b3d3163d5ae629f23921fa508e0a634f7e804",
+      "size_bytes": 65330853,
+      "status": "crlf_variant"
+    },
+    {
+      "file": "validation_features.csv",
+      "observed_sha256": "7dc9040e19d482364c3bf52d20b8627adb6f97bec31577a679fc407281946862",
+      "raw_sha256": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+      "lf_sha256": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+      "crlf_sha256": "7dc9040e19d482364c3bf52d20b8627adb6f97bec31577a679fc407281946862",
+      "size_bytes": 39511681,
+      "status": "crlf_variant"
+    },
+    {
+      "file": "validation_ground_truth.csv",
+      "observed_sha256": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+      "raw_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+      "lf_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+      "crlf_sha256": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+      "size_bytes": 5339054,
+      "status": "crlf_variant"
+    },
+    {
+      "file": "validation_ids.csv",
+      "observed_sha256": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+      "raw_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+      "lf_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+      "crlf_sha256": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+      "size_bytes": 8166127,
+      "status": "crlf_variant"
+    },
+    {
+      "file": "validation_metadata.csv",
+      "observed_sha256": "e527ea1d2bfda95072ca11997377252560b0c10731678b8876da370da29726d1",
+      "raw_sha256": "8d1fe7f27543af660924a38fa5429e1fbefda70473111bd93618f19683b95f89",
+      "lf_sha256": "8d1fe7f27543af660924a38fa5429e1fbefda70473111bd93618f19683b95f89",
+      "crlf_sha256": "e527ea1d2bfda95072ca11997377252560b0c10731678b8876da370da29726d1",
+      "size_bytes": 16122422,
+      "status": "crlf_variant"
+    }
+  ],
+  "status_counts": {
+    "no_match": 1,
+    "crlf_variant": 7
+  }
+}

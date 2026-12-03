@@ -25,7 +25,12 @@ def smoke(repo, replay, output, source_ref="origin/main"):
     if output.exists():
         raise FileExistsError("Choose a new smoke output directory")
     revision = subprocess.check_output(["git", "rev-parse", source_ref], cwd=repo, text=True).strip()
-    archive = subprocess.check_output(["git", "archive", revision, "app"], cwd=repo)
+    # Backend hiện import llm/ml/contracts và đọc Event schema của A trong data/fixtures;
+    # chỉ lấy các đường dẫn có ở revision đó.
+    present = set(subprocess.check_output(["git", "ls-tree", "-r", "-d", "--name-only", revision],
+                                          cwd=repo, text=True).split())
+    parts = [d for d in ("app", "llm", "ml", "contracts", "shared", "data/fixtures") if d in present]
+    archive = subprocess.check_output(["git", "archive", revision, *parts], cwd=repo)
     output.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="soc-c-http-smoke-") as tmp:
         source = Path(tmp)
@@ -73,8 +78,12 @@ def smoke(repo, replay, output, source_ref="origin/main"):
                 event["features"]["label"] = 1
                 label_reject = post_status(event)
                 assert conflict == 409 and label_reject == 422
-                with urllib.request.urlopen(base + "/api/v1/alerts?limit=500", timeout=5) as response:
-                    alerts = json.load(response)
+                def get_json(path):
+                    # Backend nay yêu cầu key cả cho lệnh đọc.
+                    request = urllib.request.Request(base + path, headers={"X-API-Key": key})
+                    with urllib.request.urlopen(request, timeout=5) as response:
+                        return json.load(response)
+                alerts = get_json("/api/v1/alerts?limit=500")
                 assert len(alerts) == len(events)
                 expected_keys = {(run_id, e["event_id"]) for e in events}
                 stored_keys = Counter((a["run_id"], a["event_id"]) for a in alerts)
@@ -87,9 +96,7 @@ def smoke(repo, replay, output, source_ref="origin/main"):
                 brief_count = 0
                 for alert in alerts:
                     assert alert["flow_features"] == source_features[alert["event_id"]]
-                    with urllib.request.urlopen(base + "/api/v1/alerts/" + alert["alert_id"] + "/brief",
-                                                timeout=5) as response:
-                        brief = json.load(response)
+                    brief = get_json("/api/v1/alerts/" + alert["alert_id"] + "/brief")
                     assert all(brief[k] == alert[k] for k in ["run_id", "event_id", "alert_id"])
                     assert brief["status"] == "success" and alert["brief_status"] == "ready"
                     brief_count += 1
