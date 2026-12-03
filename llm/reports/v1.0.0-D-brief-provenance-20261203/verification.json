@@ -1,0 +1,352 @@
+{
+  "task_id": "v1.0.0-D",
+  "partition": "development",
+  "status": "in_progress_not_acceptance",
+  "code_commit_sha": "2869e3aa4d36c19d39f697e66683c91dccda7080",
+  "runs": [
+    {
+      "name": "D",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--basetemp",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.tmp\\role-d-provenance-full-20261203"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T03:41:09.753923+00:00",
+      "ended_at": "2026-12-03T03:41:43.507933+00:00",
+      "log": "artifacts\\role-d-brief-provenance-check-20261203\\D.log",
+      "log_sha256": "eb0c539ba8c4f0b5e2619f8d5beba4544420a33e1f55fc199305ad9db8dcfc9e"
+    },
+    {
+      "name": "A_rubric_consumer",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/evaluation/test_brief_reviews.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--basetemp",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.tmp\\role-d-provenance-consumer-20261203"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T03:41:43.509083+00:00",
+      "ended_at": "2026-12-03T03:41:44.894680+00:00",
+      "log": "artifacts\\role-d-brief-provenance-check-20261203\\A_rubric_consumer.log",
+      "log_sha256": "bfff28858f10087496c483599f28d2f6204ba10fea360c644d05cda4b7ac399c"
+    },
+    {
+      "name": "metadata_unit",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "started_at": "2026-12-03T03:41:44.895646+00:00",
+      "ended_at": "2026-12-03T03:41:49.817927+00:00",
+      "log": "artifacts\\role-d-brief-provenance-check-20261203\\metadata_unit.log",
+      "log_sha256": "d5a74e903dd06f256af0bce15d1013f530394a3dd4bfb3e6d0120eb063cf6369"
+    },
+    {
+      "name": "metadata_validator",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T03:41:49.819922+00:00",
+      "ended_at": "2026-12-03T03:41:50.458324+00:00",
+      "log": "artifacts\\role-d-brief-provenance-check-20261203\\metadata_validator.log",
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T03:41:50.459324+00:00",
+      "ended_at": "2026-12-03T03:41:50.699831+00:00",
+      "log": "artifacts\\role-d-brief-provenance-check-20261203\\inventory.log",
+      "log_sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    }
+  ],
+  "D_result": {
+    "passed": 653,
+    "skipped": 17,
+    "new_tests_vs_base": 29
+  },
+  "A_rubric_consumer": {
+    "passed": 20
+  },
+  "metadata_unit": {
+    "tests": 26,
+    "errors": 28,
+    "status": "baseline_windows_path_errors"
+  },
+  "packet_audit": {
+    "code_commit_sha": "2869e3aa4d36c19d39f697e66683c91dccda7080",
+    "original_packet_hashes": {
+      "artifacts/issue33-flash-lite-20261130/combined/protocol.json": "688d143a5783dfa08bc89e388957281e4843d743944ff9a3fd5da220d8dbeb12",
+      "artifacts/issue33-flash-lite-20261130/combined/cases.json": "cbfafce2e3ab395bd23603d8785d269cd1e680284c406c3ef1f96decc1f73d82",
+      "artifacts/issue33-flash-lite-20261130/combined-human-review/manifest.json": "b4781a559db6561e85a44876dee0ba068a21da6d6e4ac366e82bac6aefeffd35",
+      "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+      "artifacts/issue33-flash-lite-20261130/combined-human-review/human-reviews.csv": "1a6bfde87e52b0a7921a3e9e998725f11acc5cd2f9da5f9e164705f665f39ce7"
+    },
+    "original_packet_unchanged": true,
+    "unit_list_sha256": "cb67bba09bd391266d6c1ea07f7259f7388f68aa8389f56369e42279e1e77439",
+    "unit_counts": {
+      "claims": 107,
+      "fields": 135,
+      "citations": 19,
+      "steps": 19
+    },
+    "unit_algorithm": "brief-unit-candidates-v1",
+    "provenance": {
+      "provenance_incomplete_case_ids": [
+        "flow-1"
+      ],
+      "provenance_incomplete_count": 1,
+      "including_incomplete": {
+        "scheduled": 12,
+        "successful_outputs": 9,
+        "failed_outputs": 2,
+        "not_run": 1,
+        "runner_errors": 0
+      },
+      "excluding_incomplete": {
+        "scheduled": 11,
+        "successful_outputs": 8,
+        "failed_outputs": 2,
+        "not_run": 1,
+        "runner_errors": 0
+      },
+      "semantic_pass_rate": null
+    },
+    "worksheet_audits": {
+      "R1": {
+        "worksheet_counts": {
+          "claims": {
+            "total_units": 107,
+            "completed_rows": 0,
+            "draft_rows": 0,
+            "missing_unit_proposals": 0
+          },
+          "fields": {
+            "total_units": 135,
+            "completed_rows": 0,
+            "draft_rows": 0,
+            "missing_unit_proposals": 0
+          },
+          "citations": {
+            "total_units": 19,
+            "completed_rows": 0,
+            "draft_rows": 0,
+            "missing_unit_proposals": 0
+          },
+          "steps": {
+            "total_units": 19,
+            "completed_rows": 0,
+            "draft_rows": 0,
+            "missing_unit_proposals": 0
+          }
+        },
+        "semantic_metrics": null,
+        "approval": false
+      },
+      "R2": {
+        "worksheet_counts": {
+          "claims": {
+            "total_units": 107,
+            "completed_rows": 0,
+            "draft_rows": 0,
+            "missing_unit_proposals": 0
+          },
+          "fields": {
+            "total_units": 135,
+            "completed_rows": 0,
+            "draft_rows": 0,
+            "missing_unit_proposals": 0
+          },
+          "citations": {
+            "total_units": 19,
+            "completed_rows": 0,
+            "draft_rows": 0,
+            "missing_unit_proposals": 0
+          },
+          "steps": {
+            "total_units": 19,
+            "completed_rows": 0,
+            "draft_rows": 0,
+            "missing_unit_proposals": 0
+          }
+        },
+        "semantic_metrics": null,
+        "approval": false
+      }
+    },
+    "strict_missing_context_rejected": true,
+    "judge_summary": {
+      "judge_version": "source-semantic-judge-v4",
+      "mode": "recorded",
+      "quote_policy": "source-whitespace-only-v1; returned quotes restored to exact source span",
+      "scheduled": 12,
+      "scored": 0,
+      "provider_attempts": 0,
+      "errors": 0,
+      "not_scored": 12,
+      "critical_errors": 0,
+      "criteria": {
+        "evidence": {
+          "mean": null,
+          "scored": 0,
+          "scheduled": 12
+        },
+        "completeness": {
+          "mean": null,
+          "scored": 0,
+          "scheduled": 12
+        },
+        "citation_support": {
+          "mean": null,
+          "scored": 0,
+          "scheduled": 12
+        },
+        "playbook_adherence": {
+          "mean": null,
+          "scored": 0,
+          "scheduled": 12
+        },
+        "uncertainty": {
+          "mean": null,
+          "scored": 0,
+          "scheduled": 12
+        },
+        "readability": {
+          "mean": null,
+          "scored": 0,
+          "scheduled": 12
+        }
+      },
+      "human_reviewed_cases": 0,
+      "acceptance": "not_assessed",
+      "limitations": [
+        "Model-assisted assessment, not independent human truth.",
+        "Quote matching does not prove entailment.",
+        "Same generator/judge model can share bias; compare with two human reviewers."
+      ],
+      "provenance": {
+        "provenance_incomplete_case_ids": [
+          "flow-1"
+        ],
+        "provenance_incomplete_count": 1,
+        "including_incomplete": {
+          "scheduled": 12,
+          "successful_outputs": 9,
+          "failed_outputs": 2,
+          "not_run": 1,
+          "runner_errors": 0
+        },
+        "excluding_incomplete": {
+          "scheduled": 11,
+          "successful_outputs": 8,
+          "failed_outputs": 2,
+          "not_run": 1,
+          "runner_errors": 0
+        },
+        "semantic_pass_rate": null
+      },
+      "skipped_provenance_incomplete": 1,
+      "score_coverage_sensitivity": {
+        "including_incomplete": {
+          "scheduled": 12,
+          "successful_outputs": 9,
+          "scored": 0,
+          "unscored": 12
+        },
+        "excluding_incomplete": {
+          "scheduled": 11,
+          "successful_outputs": 8,
+          "scored": 0,
+          "unscored": 11
+        }
+      },
+      "eligible_briefs": 9,
+      "unscored_eligible": 9,
+      "criteria_missing_scores": 0,
+      "status": "incomplete"
+    },
+    "derived_ledger_sha256": "237c74e6ea324f9cd13d4d60b37f7f9c92c897985b56e8f2d83ef1b19178e0e3",
+    "generated_files": {
+      "R1/case-roster.json": "a76a20419631152835c88e2e424578bff9672b66c0a9d066d49aac51353a1329",
+      "R1/citations.csv": "41be58fad813bac175f7c4bb38faf5fd872ddadbd1978b47fdecceb6ef4442a0",
+      "R1/claims.csv": "4ad9bfafc441ae62bbb309e8f63f5ec135f87fdd17f505e2c29297773bd91c37",
+      "R1/fields.csv": "93549bb926376a64beccbad86153e89796bf5ae81d45ad51875fda22e0d4435a",
+      "R1/receipt.json": "2b8562a39e2fb125b720fdf43c22f43a5893d96d125683937bc88934935c0a46",
+      "R1/rubric.csv": "cfca256c5a3d4f665959498df98b81ea173df3b0fedd1ad2a7d19044a25d4865",
+      "R1/steps.csv": "56194b7722f6db0b0452d8256f5584f55015fc8edf992c4ac03b426eb619d377",
+      "R2/case-roster.json": "a76a20419631152835c88e2e424578bff9672b66c0a9d066d49aac51353a1329",
+      "R2/citations.csv": "3be7218fcebfc36f470ed284681facaab0336e9dad331ebbc7884c57b1a6f401",
+      "R2/claims.csv": "1ac67353a439a231ed0493cfa8b4442b28332d789c5c60fac99a4bf6186218f5",
+      "R2/fields.csv": "86ef54c0c61e20e6f3d55b48a16ee277ef147469d9e2e7051e7e15eeb6f17499",
+      "R2/receipt.json": "d7a3a9b62c9fdc11fa1bf05457685bd5196714176a715156fb3a2e21cac6448b",
+      "R2/rubric.csv": "769f82756fd368d540b464dad6a7eb1b66b861e8cde5fc7f7c7ee02c7c6a77a7",
+      "R2/steps.csv": "ab4a013a02f3ba544940a7b48d676e2833a67df6640458f85956053e562ae241",
+      "README.md": "ec17befe5754a46cd6d3b31df482ca93fb0c641c618cedab6481176cec44081a",
+      "unit-list.json": "cb67bba09bd391266d6c1ea07f7259f7388f68aa8389f56369e42279e1e77439"
+    },
+    "provider_calls": 0,
+    "human_reviews": 0,
+    "approval": false,
+    "semantic_metrics": null,
+    "derived_review_packet": {
+      "case_count": 12,
+      "review_rows": 144,
+      "provenance_incomplete_case_ids": [
+        "flow-1"
+      ],
+      "original_packet_unchanged": true,
+      "files": {
+        "artifacts\\role-d-brief-provenance-20261203\\derived-review-packet\\human-reviews.csv": "1a6bfde87e52b0a7921a3e9e998725f11acc5cd2f9da5f9e164705f665f39ce7",
+        "artifacts\\role-d-brief-provenance-20261203\\derived-review-packet\\manifest.json": "b6f5b443faebb345a0810705bba244bd037a034eb0067bb10c224f2b1758d836",
+        "artifacts\\role-d-brief-provenance-20261203\\derived-review-packet\\review-material.json": "c8d16bba1a5fd2e129adc883b858f01550d4103fa8c450c22915a0ce9b40edbf"
+      }
+    }
+  },
+  "provider_calls": 0,
+  "human_reviews": 0,
+  "approval": false,
+  "limitations": [
+    "Units/worksheet vocabulary are proposed, not A-approved semantic denominators.",
+    "False missing-context flag does not authenticate original request.",
+    "No adjudication ingestion or paired semantic aggregation; no provider/final/user evaluation."
+  ]
+}

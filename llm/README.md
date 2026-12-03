@@ -176,3 +176,10 @@ chưa là human review hoặc chứng minh event-specific relevance.
 Công cụ mới và hướng dẫn: [BLIND_RELEVANCE_REVIEW.md](evaluation/BLIND_RELEVANCE_REVIEW.md).
 Chỉ chuẩn bị/đối chiếu hai phiếu; protocol chờ A review, chưa metric quality hoặc
 human grading. Không giao packet có gold/rank hay AI_DRAFT trước khi hai người nộp.
+
+## Provenance và đơn vị chấm brief — phần 2 (03/12/2026)
+
+[Workflow chấm brief](evaluation/REVIEW_WORKFLOW.md) nay dùng cùng unit-list đã pin
+cho R1/R2 và đánh dấu context thiếu trong hồ sơ dẫn xuất. Judge mặc định vẫn strict;
+chế độ audit ghi rõ ca không được chấm. Câu/field là candidates chờ A review,
+không tự là semantic denominator. Không mở AI_DRAFT trước khi hai phiếu được nộp.

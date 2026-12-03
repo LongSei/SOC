@@ -231,7 +231,7 @@ e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.
 f19ec8d6361975a137031d6548e6bccc8ab0edbd30136a4dd16e7086ecf4e408  handoffs/v1.0.0/v1.0.0-D-final-handoff.md
 61ee0488919bd2f8a9038445982c30dc007a15fa865fcf14caf86d225d37a67f  handoffs/v1.0.0/v1.0.0-D-offline-reconciliation-20261201.md
 c79ff36577945b9b3b37c5d28d7f849f13d8b51e29a895a31bad9fdf3d15fae7  llm/.env.example
-89b977542a750fec8cc0485c262cf888d2eabb65bdc0b65569f8e289ef72be54  llm/README.md
+3b8c7ab04116390165635807f8520bf4bdb6eff6a625084549b8dc18f1794810  llm/README.md
 6cbf820905daf4ae8ff07538cc24b65f1a14824d038b30414d88556d7879f4ec  llm/RUNBOOK.md
 89df6389c8b0067d1d535ab736ccf523217d1c73cf21ba9a23d8500eb8338c86  llm/__init__.py
 b58332226bc4ff3305885354884f93ce3b65ea401877573f3792fbf249fff858  llm/audit_retrieval_development.py
@@ -265,7 +265,7 @@ b6d66c02edce5007618665c1cdf4f86681edc20e9a6dd44d608ed234e0df246a  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-4d9c4b03cfdf56ffe7e18c793f43f163c4d4d21a5a8c147262cfeef8c2573903  llm/handoff/v1.0.0/artifact-manifest.json
+8019de0ca12165908514621b49789b726cb18c5e5665133962d7f32ca5069e74  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -653,7 +653,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 61e09a9ee11ef29d0a4d977afb071d73f1cee9e564bcf493c2cdb6d1eff0259c  versions/v1.0.0/implementation/B.md
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
-09225848055617bb57a20d2e55583abf038e92680aeb40e7cdd842d9d5e7fed9  versions/v1.0.0/implementation/tasks.yaml
+61a4cbf640da63df803f64760ebb928e0245c5329965210cd904c4ebcf399c68  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
 5aedd805ae40b865bda3f5c901324bb2ddee4caddf3f62f380ce0f35d3de09c8  handoffs/v0.5.0/v0.5.0-D-brief-evaluation-guide-for-A.md
@@ -715,3 +715,5 @@ f12f8287224f2f218ca34fe4d678eac8e6cc9e88f99f8bedf80178595459ad81  llm/evaluation
 adf632a28fa04ab651612e356bedbfe377b5d4be55400984610c68f0d1408625  tests/llm/test_blind_relevance.py
 9395ab22bcbdd806e074445633891209b4a61fe54ae1cb5011adde601bb45d6f  llm/brief_units.py
 9a83d9748ca6bfee2dadf91f1201292600c87f034f9ef929a0582b2f00afbf36  tests/llm/test_provenance_units.py
+254ad7cdecb5ff29540d24e79184c88a1e3b0f7ba8b3dd6c8e9b5ac027e1e855  handoffs/v1.0.0/v1.0.0-D-brief-provenance-20261203.md
+6c6abb460a174c358869fb6a87800654364c1f64c76729011099555f8e4e5f0d  llm/reports/v1.0.0-D-brief-provenance-20261203/verification.json
