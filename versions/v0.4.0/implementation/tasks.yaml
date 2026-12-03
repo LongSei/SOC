@@ -28,6 +28,7 @@ tasks:
     handoff_paths:
       - "handoffs/v0.4.0/v0.4.0-A-cohort-plans.md"
       - "handoffs/v0.4.0/v0.4.0-A-input-readiness.md"
+      - "handoffs/v0.4.0/v0.4.0-A-near-duplicate-audit.md"
     handoff_record:
       - "commit_sha"
       - "contract_version"
