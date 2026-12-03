@@ -1,10 +1,14 @@
 """Đánh giá ML cuối cho chính sách hai tầng (t_R, t_H) trên test, chạy đúng một lần.
 
 Đầu vào:
-- protocol JSON đã chốt (ngưỡng, seeds, targets, hash dataset gốc);
-- thư mục dataset của A có test_ids.csv, test_ground_truth.csv, split_manifest.json;
-- score CSV của B cho từng seed (record_id,score), sinh từ bundle đã freeze.
+- protocol JSON đã chốt (ngưỡng, seeds, targets, luật xếp hạng, hash dataset gốc);
+- thư mục dataset của A có test_ids.csv, test_ground_truth.csv, test_metadata.csv,
+  split_manifest.json;
+- score CSV của B cho từng seed (record_id,score), sinh từ bundle baseline đã freeze;
+- tùy chọn: score CSV của mô hình đối chứng (candidate) cho cùng các seed.
 
+Báo recall/FPR tại t_R và t_H (guardrail) và Recall@K/Precision@K theo batch thời gian
+(kết quả chính P01), so với mô hình đối chứng và thứ tự ngẫu nhiên.
 Không chọn lại ngưỡng, không đổi target sau khi thấy kết quả. Output là thư mục mới;
 công cụ từ chối ghi đè. Chỉ dùng standard library.
 """
@@ -18,7 +22,13 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
-PROTOCOL_VERSION = "soc-final-ml-tiered-v1"
+PROTOCOL_VERSION = "soc-final-ml-tiered-v2"
+HASHED_FILES = {
+    "split_manifest_sha256": "split_manifest.json",
+    "test_ids_sha256": "test_ids.csv",
+    "test_ground_truth_sha256": "test_ground_truth.csv",
+    "test_metadata_sha256": "test_metadata.csv",
+}
 TIERS = ("high", "review", "none", "missing")
 
 
@@ -63,9 +73,17 @@ def load_protocol(path: Path) -> dict:
         raise ValueError("seeds phải là danh sách không trùng")
     if p.get("status") != "frozen":
         raise ValueError("Protocol chưa frozen; không chạy final test")
-    for key in ("split_manifest_sha256", "test_ids_sha256", "test_ground_truth_sha256"):
+    for key in HASHED_FILES:
         if not isinstance(p.get(key), str) or len(p[key]) != 64:
             raise ValueError(f"Thiếu {key}")
+    budget, ranking = p.get("review_budget"), p.get("ranking")
+    if not isinstance(budget, dict) or not isinstance(ranking, dict):
+        raise ValueError("Thiếu review_budget/ranking")
+    ks = [budget.get("K"), *budget.get("sensitivity", [])]
+    if not all(type(k) is int and k > 0 for k in ks) or len(set(ks)) != len(ks):
+        raise ValueError("K và sensitivity phải là số nguyên dương, không trùng")
+    if type(ranking.get("batch_size_N")) is not int or ranking["batch_size_N"] <= 0:
+        raise ValueError("batch_size_N phải là số nguyên dương")
     return p
 
 
@@ -90,6 +108,118 @@ def read_truth(path: Path, ids):
     if set(truth) != set(ids):
         raise ValueError("Ground truth và test_ids khác tập record_id")
     return truth
+
+
+def read_stime(path: Path, ids):
+    """record_id -> stime (số). Chỉ dùng để chia batch theo thời gian, không phải feature."""
+    stime = {}
+    with Path(path).open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        if not {"record_id", "stime"} <= set(reader.fieldnames or []):
+            raise ValueError("test_metadata cần cột record_id,stime")
+        for r in reader:
+            rid = r["record_id"]
+            if rid in stime:
+                raise ValueError("test_metadata trùng record_id")
+            try:
+                value = float(r["stime"])
+            except ValueError:
+                raise ValueError(f"stime không phải số ({rid})") from None
+            if not math.isfinite(value):
+                raise ValueError(f"stime không hữu hạn ({rid})")
+            stime[rid] = value
+    if set(stime) != set(ids):
+        raise ValueError("test_metadata và test_ids khác tập record_id")
+    return stime
+
+
+def make_batches(ids, stime, size):
+    """Batch liên tiếp theo (stime, record_id); giữ batch cuối không đủ N."""
+    ordered = sorted(ids, key=lambda i: (stime[i], i))
+    return [ordered[i:i + size] for i in range(0, len(ordered), size)]
+
+
+def ranked(batch, scores, gate):
+    """Thứ tự analyst xem: score giảm dần rồi record_id; gate=None là xếp toàn batch."""
+    pool = [i for i in batch if scores.get(i) is not None and (gate is None or scores[i] >= gate)]
+    return sorted(pool, key=lambda i: (-scores[i], i))
+
+
+def top_k(batches, truth, scores, k, gate):
+    """Recall@K/Precision@K theo P01; trả (pooled, per_batch, hits theo batch)."""
+    rows, hits_list = [], []
+    for b, batch in enumerate(batches):
+        order = ranked(batch, scores, gate)
+        shown = order[:k]
+        hits = sum(truth[i][0] for i in shown)
+        attacks = sum(truth[i][0] for i in batch)
+        hits_list.append(hits)
+        rows.append({
+            "batch": b, "n": len(batch), "complete": len(batch) == len(batches[0]),
+            "attacks": attacks, "alerts": len(order), "shown": len(shown), "attacks_in_top_k": hits,
+            "undetermined": sum(1 for i in batch if scores.get(i) is None),
+            "recall_at_k": ratio(hits, attacks), "precision_at_k": hits / k,
+            "precision_on_shown": ratio(hits, len(shown)),
+        })
+    total_hits = sum(hits_list)
+    total_attacks = sum(r["attacks"] for r in rows)
+    total_shown = sum(r["shown"] for r in rows)
+    pooled = {
+        "K": k, "batches": len(rows), "batches_with_attack": sum(r["attacks"] > 0 for r in rows),
+        "batches_below_K_alerts": sum(r["alerts"] < k for r in rows),
+        "attacks": total_attacks, "attacks_in_top_k": total_hits,
+        "recall_at_k": ratio(total_hits, total_attacks), "recall_at_k_wilson_95": wilson(total_hits, total_attacks),
+        "precision_at_k": total_hits / (k * len(rows)) if rows else None,
+        "shown": total_shown, "precision_on_shown": ratio(total_hits, total_shown),
+        "undetermined": sum(r["undetermined"] for r in rows),
+    }
+    return pooled, rows, hits_list
+
+
+def random_control(batches, truth, k):
+    """Kỳ vọng nếu analyst xem K event ngẫu nhiên trong batch."""
+    expected = sum(min(k, len(b)) * sum(truth[i][0] for i in b) / len(b) for b in batches)
+    attacks = sum(truth[i][0] for b in batches for i in b)
+    return {"K": k, "expected_attacks_in_top_k": expected, "recall_at_k": ratio(expected, attacks),
+            "precision_at_k": expected / (k * len(batches)) if batches else None}
+
+
+def paired(base_hits, comp_hits, batches, truth):
+    """So từng batch có attack; mô tả, không kiểm định (batch liền thời gian tương quan)."""
+    wins = ties = losses = 0
+    for b, batch in enumerate(batches):
+        if not any(truth[i][0] for i in batch):
+            continue
+        d = base_hits[b] - comp_hits[b]
+        wins += d > 0
+        ties += d == 0
+        losses += d < 0
+    return {"baseline_wins": wins, "ties": ties, "baseline_losses": losses,
+            "attacks_in_top_k_difference": sum(base_hits) - sum(comp_hits)}
+
+
+def evaluate_ranking(batches, truth, scores, comparator, protocol):
+    t_r = protocol["t_R"]
+    k_main = protocol["review_budget"]["K"]
+    ks = [k_main, *protocol["review_budget"].get("sensitivity", [])]
+    system, rows, sys_hits = top_k(batches, truth, scores, k_main, t_r)
+    ranking_only, _, base_hits = top_k(batches, truth, scores, k_main, None)
+    out = {
+        "system_at_t_R": system,
+        "system_per_batch": rows,
+        "system_sensitivity": {str(k): top_k(batches, truth, scores, k, t_r)[0] for k in ks[1:]},
+        "baseline_ranking_only": ranking_only,
+        "batches_where_gate_changed_top_k": sum(a != b for a, b in zip(sys_hits, base_hits)),
+        "random_order_control": {str(k): random_control(batches, truth, k) for k in ks},
+    }
+    if comparator is None:
+        out["comparator_ranking_only"] = None
+        out["comparison"] = None
+    else:
+        comp, _, comp_hits = top_k(batches, truth, comparator, k_main, None)
+        out["comparator_ranking_only"] = comp
+        out["comparison"] = paired(base_hits, comp_hits, batches, truth)
+    return out
 
 
 def read_scores(path: Path, ids):
@@ -193,17 +323,13 @@ def verdicts(result, targets):
     }
 
 
-def run(protocol_path, dataset_root, score_paths: dict, output_dir):
+def run(protocol_path, dataset_root, score_paths: dict, output_dir, comparator_paths: dict | None = None):
     output_dir = Path(output_dir)
     if output_dir.exists():
         raise FileExistsError("Output đã tồn tại; final test chỉ chạy một lần, không ghi đè")
     protocol = load_protocol(protocol_path)
     root = Path(dataset_root)
-    files = {
-        "split_manifest_sha256": root / "split_manifest.json",
-        "test_ids_sha256": root / "test_ids.csv",
-        "test_ground_truth_sha256": root / "test_ground_truth.csv",
-    }
+    files = {key: root / name for key, name in HASHED_FILES.items()}
     observed = {k: text_sha256(p) for k, p in files.items()}
     mismatched = [k for k in files if observed[k] != protocol[k]]
     if mismatched:
@@ -211,8 +337,13 @@ def run(protocol_path, dataset_root, score_paths: dict, output_dir):
     seeds = [str(s) for s in protocol["seeds"]]
     if set(score_paths) != set(seeds):
         raise ValueError(f"Cần score cho đúng các seed {seeds}")
+    comparator_paths = comparator_paths or {}
+    if comparator_paths and set(comparator_paths) != set(seeds):
+        raise ValueError(f"Score đối chứng phải có đủ các seed {seeds}")
     ids = read_ids(files["test_ids_sha256"])
     truth = read_truth(files["test_ground_truth_sha256"], ids)
+    batches = make_batches(ids, read_stime(files["test_metadata_sha256"], ids),
+                           protocol["ranking"]["batch_size_N"])
     per_seed, inputs = {}, {}
     for seed in seeds:
         path = Path(score_paths[seed])
@@ -220,8 +351,15 @@ def run(protocol_path, dataset_root, score_paths: dict, output_dir):
         result = evaluate_seed(ids, truth, scores, protocol)
         result["score_file_counts"] = counts
         result["verdicts"] = verdicts(result, protocol.get("targets", {}))
-        per_seed[seed] = result
         inputs[f"scores_seed_{seed}"] = {"name": path.name, "sha256": text_sha256(path)}
+        comparator = None
+        if comparator_paths:
+            cpath = Path(comparator_paths[seed])
+            comparator, ccounts = read_scores(cpath, ids)
+            result["comparator_score_file_counts"] = ccounts
+            inputs[f"comparator_scores_seed_{seed}"] = {"name": cpath.name, "sha256": text_sha256(cpath)}
+        result["ranking"] = evaluate_ranking(batches, truth, scores, comparator, protocol)
+        per_seed[seed] = result
     worst = {
         "t_R_recall_min": min(r["at_t_R"]["recall"] for r in per_seed.values()),
         "t_H_recall_min": min(r["at_t_H"]["recall"] for r in per_seed.values()),
@@ -238,10 +376,15 @@ def run(protocol_path, dataset_root, score_paths: dict, output_dir):
         "targets": protocol.get("targets", {}),
         "worst_seed": worst,
         "all_seeds_meet_targets": all(all(v is True for v in r["verdicts"].values()) for r in per_seed.values()),
+        "ranking_protocol": protocol["ranking"],
+        "batches": {"count": len(batches), "sizes": sorted({len(b) for b in batches}, reverse=True)},
+        "outcome_status": "reported_with_comparator" if comparator_paths else "incomplete_missing_comparator",
         "per_seed": per_seed,
         "notes": [
             "Final test được đánh giá một lần với ngưỡng đã freeze; không chọn lại ngưỡng sau khi xem kết quả.",
             "Missing score vẫn nằm trong N: attack thiếu score tính là bị bỏ sót, benign thiếu score không tạo alert.",
+            "Recall@K gộp trên mọi batch (tổng attack trong top K / tổng attack); không lấy trung bình tỷ lệ từng batch.",
+            "So với mô hình đối chứng chỉ để mô tả: batch liền thời gian tương quan nên không kết luận ý nghĩa thống kê.",
             "Chỉ số trên UNSW là offline; release thật vẫn cần shadow mode, rollback và giám sát drift.",
         ],
     }
@@ -284,6 +427,29 @@ def summary_markdown(r):
     lines += ["", "## Verdict theo seed", ""]
     for seed, s in r["per_seed"].items():
         lines.append(f"- Seed {seed}: " + ", ".join(f"{k}={v}" for k, v in s["verdicts"].items()))
+    k = r["ranking_protocol"].get("batch_size_N")
+    lines += ["", f"## Recall@K và Precision@K (P01, batch {k} event theo stime)", "",
+              f"Batch: {r['batches']['count']}; trạng thái so sánh: `{r['outcome_status']}`.", "",
+              "| Seed | Hệ | K | Attack trong top K / tổng attack | Recall@K (Wilson 95%) | Precision@K | Batch dưới K alert |",
+              "|---:|---|---:|---|---|---:|---:|"]
+    for seed, s in r["per_seed"].items():
+        g = s["ranking"]
+        rows = [("baseline, gate t_R", g["system_at_t_R"]), ("baseline, xếp toàn batch", g["baseline_ranking_only"])]
+        if g["comparator_ranking_only"]:
+            rows.append(("đối chứng, xếp toàn batch", g["comparator_ranking_only"]))
+        rows += [("baseline, gate t_R (độ nhạy)", v) for v in g["system_sensitivity"].values()]
+        for name, m in rows:
+            lines.append(f"| {seed} | {name} | {m['K']} | {m['attacks_in_top_k']} / {m['attacks']} | "
+                         f"{pct(m['recall_at_k'])} {ci(m['recall_at_k_wilson_95'])} | {pct(m['precision_at_k'])} | "
+                         f"{m['batches_below_K_alerts']} |")
+        rc = g["random_order_control"][str(g["system_at_t_R"]["K"])]
+        lines.append(f"| {seed} | thứ tự ngẫu nhiên (kỳ vọng) | {rc['K']} | {rc['expected_attacks_in_top_k']:.1f} | "
+                     f"{pct(rc['recall_at_k'])} | {pct(rc['precision_at_k'])} | |")
+        if g["comparison"]:
+            c = g["comparison"]
+            lines.append(f"\nSeed {seed}, baseline so với đối chứng theo batch có attack: thắng {c['baseline_wins']}, "
+                         f"hòa {c['ties']}, thua {c['baseline_losses']}; chênh tổng attack trong top K: "
+                         f"{c['attacks_in_top_k_difference']}.\n")
     lines += ["", *[f"- {n}" for n in r["notes"]], ""]
     return "\n".join(lines)
 
@@ -292,16 +458,24 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--protocol", type=Path, required=True)
     parser.add_argument("--dataset-root", type=Path, required=True)
-    parser.add_argument("--scores", nargs="+", required=True, metavar="SEED=PATH")
+    parser.add_argument("--scores", nargs="+", required=True, metavar="SEED=PATH",
+                        help="score của bundle baseline đã freeze")
+    parser.add_argument("--comparator-scores", nargs="+", default=[], metavar="SEED=PATH",
+                        help="score của mô hình đối chứng (candidate) cho cùng các seed")
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
-    paths = {}
-    for item in args.scores:
-        seed, sep, path = item.partition("=")
-        if not sep or not seed or not path or seed in paths:
-            parser.error("--scores phải có dạng SEED=PATH, không trùng seed")
-        paths[seed] = path
-    report = run(args.protocol, args.dataset_root, paths, args.output_dir)
+
+    def pairs(items, flag):
+        paths = {}
+        for item in items:
+            seed, sep, path = item.partition("=")
+            if not sep or not seed or not path or seed in paths:
+                parser.error(f"{flag} phải có dạng SEED=PATH, không trùng seed")
+            paths[seed] = path
+        return paths
+
+    report = run(args.protocol, args.dataset_root, pairs(args.scores, "--scores"), args.output_dir,
+                 pairs(args.comparator_scores, "--comparator-scores"))
     print(json.dumps(report["worst_seed"], ensure_ascii=False))
     return 0 if report["all_seeds_meet_targets"] else 2
 

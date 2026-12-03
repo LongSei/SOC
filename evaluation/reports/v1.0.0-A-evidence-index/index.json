@@ -61,9 +61,9 @@
     },
     {
       "group": "ML",
-      "artifact": "final ML protocol (DEC04 frozen)",
-      "path": "data/protocols/final-ml-tiered.v1.json",
-      "sha256": "1ed2b02c3fc9761f5b79f6d5ecce0c896cb148aca8de76b40455a8bb28279e24",
+      "artifact": "final ML protocol v2 (DEC04 + P01 Recall@K, frozen)",
+      "path": "data/protocols/final-ml-tiered.v2.json",
+      "sha256": "46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c",
       "rerun": "-",
       "status": "done"
     },
@@ -71,9 +71,9 @@
       "group": "ML",
       "artifact": "final ML evaluator",
       "path": "evaluation/final_ml.py",
-      "sha256": "c214ef1864c84e576300b1fb2f756770c399a2a995d93890cb7c75843615ac26",
-      "rerun": "python -m evaluation.final_ml --protocol data/protocols/final-ml-tiered.v1.json --dataset-root <A data> --scores 42=... 43=... 44=... --output-dir <new>",
-      "status": "tool done; result waits B test scores"
+      "sha256": "fe697569a87357d5ca25c868964d69a2abebf3ce526df6315abd17bbe475ad3d",
+      "rerun": "python -m evaluation.final_ml --protocol data/protocols/final-ml-tiered.v2.json --dataset-root <A data> --scores 42=... 43=... 44=... --comparator-scores 42=... 43=... 44=... --output-dir <new>",
+      "status": "tool done (guardrail + Recall@K/Precision@K + comparator); result waits B test scores"
     },
     {
       "group": "DRIFT",

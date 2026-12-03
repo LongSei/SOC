@@ -9,8 +9,8 @@
 | DATA-03 | HTTP replay smoke on main 83acdfa | `evaluation/reports/v0.6.0-A-load-smoke/integration_report.json` | `b47164bf090d` | `PYTHONPATH=. python tests/simulator/c_http_smoke.py --replay data/fixtures/unsw-v2-development/runtime/replay.jsonl --output-root <new>` | done (ML/brief mock) |
 | DATA-04 | 18 boundary cases on main 83acdfa | `evaluation/reports/v0.6.0-A-fault-boundaries/report.json` | `c9928002d95c` | `python tests/simulator/check_app_boundaries.py --source-ref origin/main --output <new>/report.json` | done (starlette shim, see handoff v0.6) |
 | DATA-05 | cohort plans (dev) | `evaluation/cohort_plans.py` | `6d7c35158fd9` | `python -m evaluation.cohort_plans --help` | done for ML; brief/user/load wait DEC03/05/06/07 |
-| ML | final ML protocol (DEC04 frozen) | `data/protocols/final-ml-tiered.v1.json` | `1ed2b02c3fc9` | `-` | done |
-| ML | final ML evaluator | `evaluation/final_ml.py` | `c214ef1864c8` | `python -m evaluation.final_ml --protocol data/protocols/final-ml-tiered.v1.json --dataset-root <A data> --scores 42=... 43=... 44=... --output-dir <new>` | tool done; result waits B test scores |
+| ML | final ML protocol v2 (DEC04 + P01 Recall@K, frozen) | `data/protocols/final-ml-tiered.v2.json` | `46ff775afb1e` | `-` | done |
+| ML | final ML evaluator | `evaluation/final_ml.py` | `fe697569a873` | `python -m evaluation.final_ml --protocol data/protocols/final-ml-tiered.v2.json --dataset-root <A data> --scores 42=... 43=... 44=... --comparator-scores 42=... 43=... 44=... --output-dir <new>` | tool done (guardrail + Recall@K/Precision@K + comparator); result waits B test scores |
 | DRIFT | drift reference + alarm scenarios | `evaluation/reports/v0.6.0-A-drift/drift-report.json` | `5846cca0dcdb` | `python -m evaluation.drift --source SOC-UNSW-v2-for-B.zip --output-dir <new>` | done |
 | RERUN | evaluator rerun recipes | `evaluation/rerun.py` | `ffd7bb09d6a3` | `python -m evaluation.rerun --help` | done; independent rerun by another member pending |
 

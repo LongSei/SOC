@@ -1,7 +1,8 @@
 {
   "protocol_version": "soc-final-ml-tiered-v1",
-  "status": "frozen",
+  "status": "superseded",
   "frozen_at": "2026-12-03",
+  "superseded_by": "data/protocols/final-ml-tiered.v2.json (adds Recall@K/Precision@K and comparator before any test score existed)",
   "decision": "DEC04",
   "decision_evidence": [
     "B proposal: ml/experiments/v0.4.0-B-grouping.prereg.json DEC04_locked.proposal (commit c5d22aa, PR #79)",
