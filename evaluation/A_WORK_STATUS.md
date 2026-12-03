@@ -11,7 +11,7 @@ acceptance hay peer review. Chỉ mục evidence đầy đủ: `evaluation/repor
 | v0.1 / #16 | Protocol, ZIP hashes, loader, replay, 18 boundary cases | — |
 | v0.2 / #26 | Evaluator ML/ranking đủ mẫu số, paired validation adapter, intake CLI | — |
 | v0.3 / #30 | Reconciliation/latency HTTP, giữ alert khi LLM lỗi, retry/restart | Phiếu R2 thật (D) |
-| v0.4 / #34 | Công cụ audit gần trùng (#76); DEC01 và DEC04 **confirmed** (`docs/decisions.yaml`); protocol final ML frozen (`data/protocols/final-ml-tiered.v1.json`); ma trận DATA-01–05 cập nhật; quy tắc mẫu số brief/retrieval cho DEC03/06. Handoff `v0.4.0-A-protocol-freeze-20261203.md` | B giải thích `split_manifest.json` cục bộ `92249537`; DEC03/06 (D), DEC05 (B+C+D), DEC07 (D+C) |
+| v0.4 / #34 | Công cụ audit gần trùng (#76); DEC01 **confirmed** (`docs/decisions.yaml`); DEC04 B ghi `locked` trong #79 (`15694c8`), cùng giá trị với protocol của A; protocol final ML frozen (`data/protocols/final-ml-tiered.v1.json`); ma trận DATA-01–05 cập nhật; quy tắc mẫu số brief/retrieval cho DEC03/06. Handoff `v0.4.0-A-protocol-freeze-20261203.md` | B giải thích `split_manifest.json` cục bộ `92249537`; DEC03/06 (D), DEC05 (B+C+D), DEC07 (D+C) |
 | v0.5 / #38 | `evaluation/final_ml.py` + 5 test: final test một lần, missing trong N, Wilson, lát hiếm, verdict. Hash protocol đã khớp file test thật của A | **B xuất score test** 3 seed → A chạy ngay. Metric brief/user chờ D/C |
 | v0.6 / #42 | `evaluation/drift.py` + báo cáo drift (6/6 kịch bản alarm đúng; phát hiện 3 cột thiếu theo giai đoạn); HTTP smoke trên main `83acdfa` pass (sửa harness); 18/18 ca biên pass | Load đúng quy mô cần DEC05; chạy lại khi C bật bundle thật |
 | v1.0 / #46 | Chỉ mục evidence 11 artifact kèm hash và lệnh tái chạy; rerun recipes | Kết quả final ML; một thành viên khác tái chạy độc lập |
@@ -39,6 +39,6 @@ acceptance hay peer review. Chỉ mục evidence đầy đủ: `evaluation/repor
 
 ## Giới hạn
 
-- DEC01/DEC04 được ghi confirmed dựa trên đề xuất của B và chấp nhận của A; B phản đối thì revert.
+- DEC01 được ghi confirmed dựa trên việc B đã dùng gói v2 và đối soát CRLF; B phản đối thì revert. DEC04 do B khoá trong #79; #87 không sửa khối DEC04 để tránh conflict.
 - Chưa chạy final test (chưa có score test). Không chạy final trên dữ liệu giả.
 - Smoke/fault chạy với ML/brief mock của C; không phải đo chất lượng detection hay LLM.
