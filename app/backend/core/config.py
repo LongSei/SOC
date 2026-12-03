@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 # Load from .env if present
 _env_file = Path(__file__).resolve().parent.parent.parent.parent / ".env"
@@ -89,6 +90,14 @@ class Settings:
     # Backpressure: >= số job queued/leased này thì alert mới vẫn được ghi, brief failed
     # ERR_QUEUE_FULL (không từ chối ingest). 0 = không giới hạn.
     brief_queue_max: int = int(os.getenv("SOC_BRIEF_QUEUE_MAX", "1000"))
+    # Wiring D BudgetTracker & JsonlTelemetrySink (C_INTEGRATION_CHECKLIST.md).
+    # Rỗng = không giới hạn/không ghi file (giữ hành vi mặc định cho tests cũ).
+    brief_max_calls: Optional[int] = (
+        int(os.getenv("SOC_LLM_MAX_CALLS", "").strip())
+        if os.getenv("SOC_LLM_MAX_CALLS", "").strip()
+        else None
+    )
+    brief_telemetry_path: str = os.getenv("SOC_LLM_TELEMETRY_PATH", "").strip()
 
     # Giới hạn request ingest (issue #36). Body lớn hơn -> 413; batch dài hơn -> 413.
     max_body_bytes: int = int(os.getenv("SOC_MAX_BODY_BYTES", str(1024 * 1024)))
