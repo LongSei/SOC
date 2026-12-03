@@ -30,7 +30,7 @@
     },
     {
       "path": "docs/decisions.yaml",
-      "sha256": "3a4aff9d3fcb992a36afb1403b76be5a541f185277e58462889cff67a196d7ad"
+      "sha256": "cb78345722a141b0e1d9bd557323fae8cfa394b7b8559d52ba567c13d2561f69"
     },
     {
       "path": "handoffs/v1.0.0/v1.0.0-D-evaluation-baseline-v1-20261203.md",
@@ -418,7 +418,7 @@
     },
     {
       "path": "shared/policy.v1.yaml",
-      "sha256": "a108037b624a33dd4b3dddbb598c46e3a16ca61747a042ea203620c7693913b7"
+      "sha256": "b86cbbf654786d42770fc0630db95cb43293477db01c20fa256d697feec78944"
     },
     {
       "path": "tests/llm/conftest.py",
@@ -478,7 +478,7 @@
     },
     {
       "path": "tests/llm/test_baseline_v1.py",
-      "sha256": "7d7628e618ff5138e2b119f5be79b4c0d2efd308c7d41f2b29b08a9239223df5"
+      "sha256": "47fba546a4a33ccfe6aee6eb0c39f8ae4b4ed74ebbb9b6617eb3fa7de9dde694"
     },
     {
       "path": "tests/llm/test_blind_relevance.py",
