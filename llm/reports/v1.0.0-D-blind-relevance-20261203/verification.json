@@ -1,0 +1,131 @@
+{
+  "task_id": "v1.0.0-D",
+  "partition": "development",
+  "status": "in_progress_not_acceptance",
+  "code_commit_sha": "19ded63efa3f1dfedc3acf8a750da6b716404fec",
+  "runs": [
+    {
+      "name": "D",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "tests.llm.offline_network_guard",
+        "--basetemp",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.tmp\\role-d-blind-pytest-20261203"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T02:59:34.759662+00:00",
+      "ended_at": "2026-12-03T02:59:53.205947+00:00",
+      "log": "artifacts\\role-d-blind-check-20261203\\D.log",
+      "log_sha256": "a6e09b91acf84f4e8f244b61a96bbe94c960bb6a12c5b0c5cc782b6055a16469"
+    },
+    {
+      "name": "metadata_unit",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "started_at": "2026-12-03T02:59:53.205947+00:00",
+      "ended_at": "2026-12-03T02:59:56.099178+00:00",
+      "log": "artifacts\\role-d-blind-check-20261203\\metadata_unit.log",
+      "log_sha256": "f8886313569c632523e3586bf9556377ff2520ce4d2b075f68b76612d173a6e6"
+    },
+    {
+      "name": "metadata_validator",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T02:59:56.099178+00:00",
+      "ended_at": "2026-12-03T02:59:56.728538+00:00",
+      "log": "artifacts\\role-d-blind-check-20261203\\metadata_validator.log",
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T02:59:56.728538+00:00",
+      "ended_at": "2026-12-03T02:59:56.998131+00:00",
+      "log": "artifacts\\role-d-blind-check-20261203\\inventory.log",
+      "log_sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    }
+  ],
+  "D_result": {
+    "passed": 624,
+    "skipped": 17,
+    "new_tests": 27
+  },
+  "metadata_unit": {
+    "tests": 26,
+    "errors": 28,
+    "status": "baseline_windows_path_errors"
+  },
+  "workspace": {
+    "source_commit": "19ded63",
+    "original_packet_sha256": "47e964573f30e466ab9fef6c3e790a32f5b6953952ba9ea321a0e020824ee2a7",
+    "original_packet_unchanged": true,
+    "prepared": {
+      "workspace_id": "c73414b57c22147d8401cc5a15c89a7f",
+      "case_count": 13,
+      "pair_count": 60,
+      "contexts_without_sources": 3,
+      "provider_calls": 0,
+      "approval": false
+    },
+    "totals": {
+      "total_pairs": 60,
+      "r1_submitted": 0,
+      "r2_submitted": 0,
+      "paired_submitted": 0,
+      "paired_resolved": 0,
+      "label_agreements": 0,
+      "label_agreement_rate": null,
+      "missing_either": 60,
+      "insufficient_either": 0
+    },
+    "unique_events": 6,
+    "cases_without_source_pairs": [
+      "empty",
+      "units-not-confirmed",
+      "unsupported-fields"
+    ],
+    "workspace_files": {
+      "artifacts\\role-d-blind-review-20261203\\organizer\\comparison-blank.json": "5967c2e5031e6e6a25d49c029a75df97b3eddbbd977fcc2122f1068055e26653",
+      "artifacts\\role-d-blind-review-20261203\\organizer\\mapping.json": "9c33b9803ccad28766f25ad253a57ef9f5eb3ddcdfbba24134ed0c2d2d54a734",
+      "artifacts\\role-d-blind-review-20261203\\R1\\material.json": "b7ea0f756d49e9b9af61202a3c64ed706c83adf9d6144d89f0f9342ecd11c6de",
+      "artifacts\\role-d-blind-review-20261203\\R1\\submission.json": "63968fc45d5b6bc3acdf2a20e1128eeb7743c9335415c626049266de6f5be70f",
+      "artifacts\\role-d-blind-review-20261203\\R2\\material.json": "2c2c7cf8e0600e8d856230b3ec5934074a0263ef805391af4c2623da1230f9f0",
+      "artifacts\\role-d-blind-review-20261203\\R2\\submission.json": "20e835186209a8a42f18883dfc7fc4df3db1f89910162405b829ab647031f230"
+    },
+    "provider_calls": 0,
+    "approval": false
+  },
+  "consumer_browser": "not_rerun_offline_tooling_only",
+  "provider_calls": 0,
+  "human_reviews": 0,
+  "approval": false
+}

@@ -170,3 +170,9 @@ không được tự tái query để coi là bằng chứng run cũ. Không s�
 Review theo event: xem [hướng dẫn](evaluation/EVENT_RELEVANCE_REVIEW.md).
 Thí nghiệm xuất hồ sơ local với nguồn/gold/ranking và phiếu relevance trống;
 chưa là human review hoặc chứng minh event-specific relevance.
+
+## Phiếu retrieval ẩn hệ/gold — phần 1 (03/12/2026)
+
+Công cụ mới và hướng dẫn: [BLIND_RELEVANCE_REVIEW.md](evaluation/BLIND_RELEVANCE_REVIEW.md).
+Chỉ chuẩn bị/đối chiếu hai phiếu; protocol chờ A review, chưa metric quality hoặc
+human grading. Không giao packet có gold/rank hay AI_DRAFT trước khi hai người nộp.
