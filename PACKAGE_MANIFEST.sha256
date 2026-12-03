@@ -533,3 +533,11 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 3eb8c41c0714b81e97b3f5a3de27b682b91022b80cd52a88ab54007f05be74ae  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
+d9aaaa144b63600abeb8ce968fa13fc3cf444ce85b47dac563f74ea52878c77a  ml/export_test_scores_v05.py
+169a04a53ee89d688af62d4bd47d3aad1d3385331ca6e1eba8ad1dd7928138db  ml/reports/v0.5.0-B-final-test-scores/test-scores-baseline-seed-42.csv
+84b627a204880e12d57182f5e231b590fe0738eb426b1f40d5757516b78db473  ml/reports/v0.5.0-B-final-test-scores/test-scores-baseline-seed-43.csv
+a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.5.0-B-final-test-scores/test-scores-baseline-seed-44.csv
+2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-42.csv
+9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
+25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
+f8967eb1c3aaa3d4ad5ccbf2dc3482dc0e994f190eed6592095a329632b65002  ml/reports/v0.5.0-B-final-test-scores/export-manifest.json
