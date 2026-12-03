@@ -1,5 +1,9 @@
 # Báo cáo mô hình Baseline và so sánh ghép cặp – SOC v0.2.0-B
 
+> **TRẠNG THÁI: TÀI LIỆU LỊCH SỬ — ĐÃ ĐƯỢC DEC04 THAY THẾ CHO QUYẾT ĐỊNH ML HIỆN HÀNH.**
+>
+> Tài liệu này lưu lại kết quả Validation của thí nghiệm v0.2.0-B nhằm phục vụ truy xuất lịch sử. Các đề xuất lựa chọn Candidate/threshold trong tài liệu này đã bị DEC04 và protocol final-ML hiện hành thay thế; không dùng nội dung cũ để chọn bundle/seed, đặt threshold/ranking policy hoặc phê duyệt production. DEC04 cùng protocol đã đóng băng là nguồn chuẩn hiện hành. Tài liệu lịch sử này không thay thế kết quả đánh giá Test chính thức.
+
 ## 1. Tổng quan
 
 Báo cáo này ghi nhận kết quả Baseline của hệ thống SOC v0.2.0 và phần so sánh ghép cặp Baseline–Candidate trên Validation. Mục tiêu là xây dựng mốc tham chiếu có thể tái lập cho phát hiện xâm nhập mạng bằng bộ dữ liệu UNSW-NB15 v2.

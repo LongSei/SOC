@@ -1,5 +1,9 @@
 # Quyết định lựa chọn mô hình – thí nghiệm ghép cặp v0.2.0-B
 
+> **TRẠNG THÁI: TÀI LIỆU LỊCH SỬ — ĐÃ ĐƯỢC DEC04 THAY THẾ CHO QUYẾT ĐỊNH ML HIỆN HÀNH.**
+>
+> Tài liệu này lưu lại kết quả Validation của thí nghiệm v0.2.0-B nhằm phục vụ truy xuất lịch sử. Các đề xuất lựa chọn Candidate/threshold trong tài liệu này đã bị DEC04 và protocol final-ML hiện hành thay thế; không dùng nội dung cũ để chọn bundle/seed, đặt threshold/ranking policy hoặc phê duyệt production. DEC04 cùng protocol đã đóng băng là nguồn chuẩn hiện hành. Tài liệu lịch sử này không thay thế kết quả đánh giá Test chính thức.
+
 ## 1. Phạm vi và trạng thái quyết định
 
 Tài liệu này ghi nhận quyết định kỹ thuật dựa trên kết quả validation của thí nghiệm ghép cặp Baseline–Candidate, sử dụng cùng tập Train, Validation, bộ tiền xử lý chỉ fit trên Train và 43 đặc trưng đầu vào theo protocol A v2.
