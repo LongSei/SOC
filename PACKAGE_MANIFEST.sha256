@@ -541,3 +541,7 @@ a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.
 9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
 25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
 f8967eb1c3aaa3d4ad5ccbf2dc3482dc0e994f190eed6592095a329632b65002  ml/reports/v0.5.0-B-final-test-scores/export-manifest.json
+e58b04d40991ff4d41bc8be0c8dfaeb9eb96079397d8fb2e087e467db49fe2eb  handoffs/v0.4.0/b-p0-serving-handoff/candidate-seed-42.portable.zip
+8b776a1a0a1904005fb0a21377b13cb5236566393ad9a987f521c03853ae58b4  handoffs/v0.4.0/b-p0-serving-handoff/baseline-seed-43.portable.zip
+ab034d9617237a271d435c87725147118c40b7744181194b476f2fd2e69f509a  handoffs/v0.4.0/b-p0-serving-handoff/source-provenance.json
+aac05ae0bbfc7e5b591aa0495e3aa8149e59e616d9369915995adf4b9200169d  handoffs/v0.4.0/b-p0-serving-handoff/README.md
