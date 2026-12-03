@@ -1,0 +1,21 @@
+<section id="architecture" style="gap:28px">
+<p class="eyebrow">Kiến trúc</p>
+<h2>Năm component, nối qua contract có version</h2>
+<div style="position:relative; width:1664px; height:580px">
+<x-connector class="link" x1="380" y1="125" x2="642" y2="125" head="end"></x-connector>
+<x-connector class="link" x1="1022" y1="125" x2="1284" y2="125" head="end"></x-connector>
+<x-connector class="link" x1="720" y1="210" x2="560" y2="400" head="both"></x-connector>
+<x-connector class="link" x1="944" y1="210" x2="1104" y2="400" head="both"></x-connector>
+<div class="node" style="left:0; top:40px"><h3>Dữ liệu &amp; simulator</h3><p>UNSW-NB15, split, replay event qua HTTP</p></div>
+<div class="node core" style="left:642px; top:40px"><h3>Backend API</h3><p>Kiểm input, áp policy, lưu alert và audit</p></div>
+<div class="node" style="left:1284px; top:40px"><h3>Dashboard</h3><p>Analyst xem, xác nhận, chuyển cấp, đóng case</p></div>
+<div class="node" style="left:321px; top:400px"><h3>Mô hình ML</h3><p>Bundle có checksum, adapter chấm score</p></div>
+<div class="node" style="left:963px; top:400px"><h3>LLM &amp; RAG</h3><p>BM25 trên playbook, Gemini, guard</p></div>
+<p class="lbl" style="left:400px; top:76px; width:220px">Event</p>
+<p class="lbl" style="left:1042px; top:76px; width:220px">Alert</p>
+<p class="lbl" style="left:300px; top:278px; width:310px; text-align:right">Prediction</p>
+<p class="lbl" style="left:1060px; top:278px; width:330px">BriefJob / BriefResult</p>
+</div>
+<p class="small soft">Đánh giá và giám sát (evaluator, drift, metrics) đọc dữ liệu ở ngoài luồng chính. Chỉ backend được ghi event, alert, case và audit.</p>
+<aside>Hệ thống gồm năm component. Dữ liệu và simulator phát event qua HTTP. Backend API kiểm input, gọi mô hình ML để lấy score, áp policy, lưu alert và audit. Mô hình ML là một bundle có checksum, chấm điểm qua adapter. Component LLM và RAG nhận BriefJob, truy xuất playbook và trả brief về backend. Dashboard là nơi analyst thao tác. Các component nói chuyện qua contract có version: Event, Prediction, Alert, BriefJob và BriefResult. Vì chỉ backend được ghi dữ liệu, khi ML hay LLM hỏng thì alert vẫn được lưu, chỉ thiếu score hoặc brief.</aside>
+</section>

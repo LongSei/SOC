@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>SOC Copilot - Thuyết trình</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&amp;family=Inter:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --navy: #10192B;
+  --navy2: #18243A;
+  --paper: #F5F3EE;
+  --paper2: #E9E5DC;
+  --orange: #E8843C;
+  --blue: #6FA8DC;
+  --ink: #1B2333;
+  --ink-soft: #4A5568;
+  --mist: #C3CFDF;
+}
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+section { padding: 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px; background: var(--paper); counter-increment: page; }
+section.dark { background: var(--navy); color: var(--paper); }
+section.alt { background: var(--paper2); }
+section.accent { background: var(--orange); color: var(--navy); }
+h1, h2, h3 { font-family: 'Be Vietnam Pro', Georgia, sans-serif; margin: 0; }
+h1 { font-size: 120px; font-weight: 700; line-height: 1.05; }
+h2 { font-size: 72px; font-weight: 700; line-height: 1.1; }
+h3 { font-size: 44px; font-weight: 600; line-height: 1.2; }
+p { font-size: 32px; line-height: 1.4; margin: 0; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--orange); }
+section.accent .eyebrow { color: var(--navy); }
+.lead { font-size: 44px; line-height: 1.3; color: var(--ink-soft); }
+section.dark .lead { color: var(--mist); }
+.soft { color: var(--ink-soft); }
+section.dark .soft { color: var(--mist); }
+.small { font-size: 24px; }
+.row { display: flex; gap: 32px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.card { background: #FBFAF6; border-radius: 16px; padding: 36px 40px; display: flex; flex-direction: column; gap: 12px; }
+section.alt .card { background: var(--paper); }
+section.dark .card { background: var(--navy2); }
+.card h3 { font-size: 36px; }
+.card .num { font-family: 'Be Vietnam Pro', Georgia, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: var(--ink); }
+section.dark .card .num { color: var(--paper); }
+.card .num.warn { color: var(--orange); }
+.card .tag { font-size: 24px; font-weight: 600; color: var(--orange); }
+.card .ok { font-size: 24px; font-weight: 600; color: #2F6E9E; }
+section.dark .card .ok { color: var(--blue); }
+.bar { border-left: 8px solid var(--orange); padding-left: 32px; }
+.bullets { margin: 0; padding-left: 40px; font-size: 32px; line-height: 1.45; }
+.bullets li { margin-bottom: 14px; }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+section.dark .foot { color: var(--mist); }
+section.hasfoot { padding: 128px 128px 160px; }
+.flow { display: flex; align-items: stretch; gap: 0; }
+.step { flex: 1; background: #FBFAF6; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 10px; }
+.step .k { font-size: 24px; font-weight: 600; color: var(--orange); }
+.step h3 { font-size: 34px; }
+.step p { font-size: 26px; color: var(--ink-soft); }
+.arrow { width: 56px; display: flex; align-items: center; justify-content: center; }
+.arrow x-shape { width: 36px; height: 20px; background: var(--ink-soft); }
+.fig { background: #FBFAF6; border-radius: 16px; padding: 24px; display: flex; justify-content: center; }
+.node { position: absolute; width: 380px; height: 170px; box-sizing: border-box; background: #FBFAF6; border: 2px solid #D6CFC2; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 8px; }
+.node.core { background: var(--navy); border-color: var(--navy); }
+.node h3 { font-size: 32px; }
+.node p { font-size: 24px; color: var(--ink-soft); line-height: 1.3; }
+.node.core h3 { color: var(--paper); }
+.node.core p { color: var(--mist); }
+.link { color: var(--ink-soft); border-width: 3px; }
+.lbl { position: absolute; font-size: 24px; font-weight: 600; color: var(--orange); }
+table.t { font-size: 30px; color: var(--ink); width: 100%; }
+.rise { animation: rise 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; padding: 0; background: #555; }
+section { width: 1920px; height: 1080px; position: relative; overflow: hidden;
+          break-after: page; page-break-after: always; margin: 0 auto; }
+@media screen { section { margin: 0 auto 24px; } }
+.rise { animation: none !important; }
+aside { display: none; }
+table.t { border-collapse: collapse; }
+table.t th { text-align: left; font-weight: 600; padding: 0 0 16px; }
+table.t td { padding: 14px 24px 14px 0; border-top: 1px solid rgba(127,127,127,.35); vertical-align: top; }
+svg.conn { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+</style></head><body>
+<section id="cover" class="dark" style="justify-content:space-between">
+<p class="eyebrow rise">Đề tài 6 · Nhóm [số nhóm] · MLOps</p>
+<div style="display:flex; flex-direction:column; gap:32px">
+<h1 class="rise" style="--i:1">SOC Copilot</h1>
+<p class="lead rise" style="--i:2; width:1400px">Trợ lý phân loại và giải thích alert an ninh mạng: mô hình ML xếp hạng, LLM viết brief có dẫn nguồn, analyst ra quyết định.</p>
+</div>
+<p class="small soft rise" style="--i:3">Thành viên: [Họ tên] · [Họ tên] · [Họ tên] · [Họ tên]</p>
+<aside>Xin chào thầy cô và các bạn. Nhóm em trình bày SOC Copilot, đề tài số 6: hỗ trợ trung tâm an ninh mạng phát hiện và xử lý xâm nhập. Ý chính: ML chấm điểm từng flow để xếp hạng alert, LLM viết brief có dẫn nguồn, còn quyết định cuối cùng luôn là của analyst. Phần đầu là slide, cuối video là demo sản phẩm chạy thật.</aside>
+</section>
+
+<section id="problem">
+<p class="eyebrow">Bài toán</p>
+<h2 style="width:1500px">Một analyst, ~10.000 flow mỗi ngày, chỉ xem kịp ~50 alert</h2>
+<div class="grid2">
+<div class="card rise" style="--i:0"><h3>Bắt gần như mọi attack</h3><p class="soft">Lọt attack nguy hiểm hơn báo nhầm: ưu tiên recall.</p></div>
+<div class="card rise" style="--i:1"><h3>Xếp alert theo mức ưu tiên</h3><p class="soft">Không đọc hết được, nên phải biết xem gì trước.</p></div>
+<div class="card rise" style="--i:2"><h3>Giải thích từng alert</h3><p class="soft">Brief và checklist lấy từ playbook, có dẫn nguồn.</p></div>
+<div class="card rise" style="--i:3"><h3>Không im lặng khi lỗi</h3><p class="soft">Event lỗi không bao giờ bị coi là bình thường.</p></div>
+</div>
+<aside>Bối cảnh: một mạng nhỏ, cỡ một phòng lab hoặc một phân đoạn mạng, khoảng 10 nghìn flow mỗi ngày, một analyst xem được khoảng 50 alert mỗi ngày. Từ đó ra bốn yêu cầu: bắt gần như mọi attack, xếp hạng alert để biết xem gì trước, giải thích từng alert bằng brief có nguồn, và khi hệ thống lỗi thì không được âm thầm coi event là bình thường. Dữ liệu là UNSW-NB15, phân loại nhị phân Normal và Malicious.</aside>
+</section>
+
+<section id="product" class="alt">
+<p class="eyebrow">Chức năng chính</p>
+<h2>Từ network event đến quyết định của analyst</h2>
+<div class="flow">
+<div class="step rise" style="--i:0"><p class="k">01</p><h3>Event</h3><p>43 feature flow, không kèm nhãn, kiểm schema</p></div>
+<div class="arrow"><svg width="36" height="20" viewBox="0 0 36 20" aria-hidden="true"><path d="M0 7h22V0l14 10-14 10v-7H0z" fill="#4A5568"/></svg></div>
+<div class="step rise" style="--i:1"><p class="k">02</p><h3>ML score</h3><p>HistGradientBoosting tự train trên UNSW-NB15</p></div>
+<div class="arrow"><svg width="36" height="20" viewBox="0 0 36 20" aria-hidden="true"><path d="M0 7h22V0l14 10-14 10v-7H0z" fill="#4A5568"/></svg></div>
+<div class="step rise" style="--i:2"><p class="k">03</p><h3>Alert</h3><p>Policy theo ngưỡng, lưu alert trước khi gọi LLM</p></div>
+<div class="arrow"><svg width="36" height="20" viewBox="0 0 36 20" aria-hidden="true"><path d="M0 7h22V0l14 10-14 10v-7H0z" fill="#4A5568"/></svg></div>
+<div class="step rise" style="--i:3"><p class="k">04</p><h3>LLM brief</h3><p>Gemini + BM25 trên playbook CISA, NIST, Zeek</p></div>
+<div class="arrow"><svg width="36" height="20" viewBox="0 0 36 20" aria-hidden="true"><path d="M0 7h22V0l14 10-14 10v-7H0z" fill="#4A5568"/></svg></div>
+<div class="step rise" style="--i:4"><p class="k">05</p><h3>Analyst</h3><p>Xác nhận, đánh dấu FP, chuyển cấp, đóng case</p></div>
+</div>
+<p class="soft bar" style="width:1500px">Mọi thao tác được ghi audit. ML gợi ý, LLM giải thích, con người quyết định.</p>
+<aside>Luồng sản phẩm có năm bước. Event đi vào với 43 feature và không có nhãn. Mô hình ML do nhóm tự train chấm điểm. Backend áp policy theo ngưỡng để tạo alert, và lưu alert trước rồi mới gọi LLM. LLM truy xuất playbook công khai của CISA, NIST và tài liệu Zeek để viết brief và checklist có dẫn nguồn. Cuối cùng analyst xác nhận, đánh dấu báo nhầm, chuyển cấp hoặc đóng case, mọi thao tác đều có audit.</aside>
+</section>
+
+<section id="architecture" style="gap:28px">
+<p class="eyebrow">Kiến trúc</p>
+<h2>Năm component, nối qua contract có version</h2>
+<div style="position:relative; width:1664px; height:580px">
+<svg class="conn" width="1" height="1"><line x1="380.0" y1="125.0" x2="642.0" y2="125.0" stroke="#4A5568" stroke-width="3"/><path d="M642.0 125.0L626.4 134.0L626.4 116.0z" fill="#4A5568"/></svg>
+<svg class="conn" width="1" height="1"><line x1="1022.0" y1="125.0" x2="1284.0" y2="125.0" stroke="#4A5568" stroke-width="3"/><path d="M1284.0 125.0L1268.4 134.0L1268.4 116.0z" fill="#4A5568"/></svg>
+<svg class="conn" width="1" height="1"><line x1="720.0" y1="210.0" x2="560.0" y2="400.0" stroke="#4A5568" stroke-width="3"/><path d="M560.0 400.0L563.2 382.3L576.9 393.9z" fill="#4A5568"/><path d="M720.0 210.0L716.8 227.7L703.1 216.1z" fill="#4A5568"/></svg>
+<svg class="conn" width="1" height="1"><line x1="944.0" y1="210.0" x2="1104.0" y2="400.0" stroke="#4A5568" stroke-width="3"/><path d="M1104.0 400.0L1087.1 393.9L1100.8 382.3z" fill="#4A5568"/><path d="M944.0 210.0L960.9 216.1L947.2 227.7z" fill="#4A5568"/></svg>
+<div class="node" style="left:0; top:40px"><h3>Dữ liệu &amp; simulator</h3><p>UNSW-NB15, split, replay event qua HTTP</p></div>
+<div class="node core" style="left:642px; top:40px"><h3>Backend API</h3><p>Kiểm input, áp policy, lưu alert và audit</p></div>
+<div class="node" style="left:1284px; top:40px"><h3>Dashboard</h3><p>Analyst xem, xác nhận, chuyển cấp, đóng case</p></div>
+<div class="node" style="left:321px; top:400px"><h3>Mô hình ML</h3><p>Bundle có checksum, adapter chấm score</p></div>
+<div class="node" style="left:963px; top:400px"><h3>LLM &amp; RAG</h3><p>BM25 trên playbook, Gemini, guard</p></div>
+<p class="lbl" style="left:400px; top:76px; width:220px">Event</p>
+<p class="lbl" style="left:1042px; top:76px; width:220px">Alert</p>
+<p class="lbl" style="left:300px; top:278px; width:310px; text-align:right">Prediction</p>
+<p class="lbl" style="left:1060px; top:278px; width:330px">BriefJob / BriefResult</p>
+</div>
+<p class="small soft">Đánh giá và giám sát (evaluator, drift, metrics) đọc dữ liệu ở ngoài luồng chính. Chỉ backend được ghi event, alert, case và audit.</p>
+<aside>Hệ thống gồm năm component. Dữ liệu và simulator phát event qua HTTP. Backend API kiểm input, gọi mô hình ML để lấy score, áp policy, lưu alert và audit. Mô hình ML là một bundle có checksum, chấm điểm qua adapter. Component LLM và RAG nhận BriefJob, truy xuất playbook và trả brief về backend. Dashboard là nơi analyst thao tác. Các component nói chuyện qua contract có version: Event, Prediction, Alert, BriefJob và BriefResult. Vì chỉ backend được ghi dữ liệu, khi ML hay LLM hỏng thì alert vẫn được lưu, chỉ thiếu score hoặc brief.</aside>
+</section>
+
+<section id="decisions" class="alt">
+<p class="eyebrow">Quyết định thiết kế</p>
+<h2>Bốn quyết định định hình hệ thống</h2>
+<div class="grid2">
+<div class="card rise" style="--i:0"><h3>Alert lưu trước, brief là phần phụ</h3><p class="soft">Alert và BriefJob ghi trong một transaction (outbox SQLite). LLM hỏng thì alert vẫn còn.</p></div>
+<div class="card rise" style="--i:1"><h3>Không mặc định Normal</h3><p class="soft">ML lỗi hoặc thiếu score thì alert thành Unscored, vẫn nằm trong mẫu số khi đánh giá.</p></div>
+<div class="card rise" style="--i:2"><h3>Một tầng alert, ngưỡng t_R = 0,617</h3><p class="soft">Ngưỡng cao nhất còn giữ recall ≥ 99,8% trên validation. Alert xếp theo score.</p></div>
+<div class="card rise" style="--i:3"><h3>Chốt trước khi xem test</h3><p class="soft">Ngưỡng và protocol freeze trên validation; dataset, bundle, protocol đều có SHA-256.</p></div>
+</div>
+<aside>Bốn quyết định quan trọng. Một: alert được lưu trước, brief chỉ là phần phụ, nên LLM hỏng không làm mất alert. Hai: không bao giờ mặc định Normal; ML lỗi thì alert thành Unscored. Ba: sản phẩm dùng một tầng alert với ngưỡng t_R chọn trên validation để giữ recall ít nhất 99,8%, alert xếp theo score. Bốn: mọi ngưỡng và protocol được chốt trước khi chạm vào test, và mọi file đều có hash để tái lập.</aside>
+</section>
+
+<section id="failsafe" class="dark">
+<p class="eyebrow">Khi AI không chắc chắn hoặc lỗi</p>
+<h2>Mỗi tình huống lỗi có một đường xử lý an toàn</h2>
+<table class="t" style="color:#F5F3EE; font-size:30px">
+<tr><th style="width:38%">Tình huống</th><th>Hệ thống làm gì</th></tr>
+<tr><td>ML lỗi, không nạp được bundle</td><td>Alert Unscored, đưa lên xem trước, không tạo brief</td></tr>
+<tr><td>LLM thiếu bằng chứng</td><td>Từ chối viết, ghi giới hạn vào trường uncertainty</td></tr>
+<tr><td>LLM lỗi, timeout, queue đầy</td><td>Brief trả mã lỗi; alert, score, priority giữ nguyên</td></tr>
+<tr><td>Input sai schema hoặc chèn nhãn</td><td>Trả 422, event không vào hệ thống</td></tr>
+<tr><td>Giá trị phân loại chưa thấy</td><td>Map sang token unknown; cờ ood là đề xuất</td></tr>
+</table>
+<aside>Đây là cách hệ thống xử lý khi AI không chắc chắn hoặc hỏng. ML lỗi thì alert thành Unscored và được xem trước. LLM không đủ bằng chứng thì từ chối, ghi rõ vào trường uncertainty. LLM lỗi, timeout hay hàng đợi đầy thì brief báo mã lỗi, còn alert giữ nguyên. Input sai schema hoặc chèn nhãn bị chặn với mã 422. Riêng giá trị phân loại lạ hiện chỉ map sang token unknown; cờ ngoài phân phối mới là đề xuất. Phần demo cuối video sẽ cho thấy các tình huống này chạy thật.</aside>
+</section>
+
+<section id="ml">
+<p class="eyebrow">Kết quả ML · test giữ kín, chạy một lần</p>
+<h2>Bắt 99,8% attack, nhưng tầng High trượt mục tiêu FPR</h2>
+<div class="grid3">
+<div class="card rise" style="--i:0"><p class="num">99,8%</p><p class="ok">Đạt mục tiêu ≥ 99,5%</p><p class="soft">Recall tại t_R; lọt 14-20 trên 9.965 attack</p></div>
+<div class="card rise" style="--i:1"><p class="num">50/50</p><p class="ok">Chạm trần</p><p class="soft">Ở mọi batch có attack, 50 alert đầu đều là attack</p></div>
+<div class="card rise" style="--i:2"><p class="num warn">0,26-0,28%</p><p class="tag">Không đạt mục tiêu ≤ 0,25%</p><p class="soft">FPR tầng High, nên tầng này bị bỏ</p></div>
+</div>
+<p class="soft bar" style="width:1560px">205.942 event, 3 seed lệch dưới 0,2 điểm %. Cái giá: ~143 alert lành trên 10.000 event lành, gần gấp 3 sức xem của một analyst.</p>
+<aside>Kết quả ML trên tập test giữ kín, chạy đúng một lần theo protocol đã chốt. Recall tại ngưỡng t_R đạt 99,8%, chỉ lọt 14 đến 20 trên gần 10 nghìn attack. Ở mọi batch có attack, 50 alert đầu tiên đều là attack thật. Nhưng tầng High không đạt mục tiêu FPR 0,25%, ra 0,26 đến 0,28%, nên nhóm bỏ tầng này chứ không chỉnh lại ngưỡng sau khi xem test. Cái giá phải trả là khoảng 143 alert lành trên 10 nghìn event lành.</aside>
+</section>
+
+<section id="recall" class="alt" style="gap:32px">
+<p class="eyebrow">Xếp hạng · K = 50 alert mỗi batch 10.000 event</p>
+<h2>Analyst xem 50 alert đầu là gặp attack thật</h2>
+<div class="fig" style="align-self:flex-start"><img src="../report/figures/recall-at-k-seed42.png" alt="Biểu đồ theo 21 batch (seed 42): số alert mỗi batch so với K = 50; ở batch có attack, cả 50 alert đầu đều là attack" style="width:1034px; height:500px; object-fit:contain"></div>
+<p class="small soft">Nguồn: evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json · seed 42, 21 batch theo thời gian</p>
+<aside>Biểu đồ này là góc nhìn của analyst. Chia test thành các batch 10 nghìn event, mỗi batch tương đương một ngày, và analyst chỉ xem 50 alert đầu theo score. Ở mọi batch có attack, 50 alert đầu đều là attack thật, tức là đạt trần. Nhưng ở batch có tấn công, tổng số alert gấp 15 đến 25 lần sức xem, nên khi bị tấn công lớn vẫn cần thêm người.</aside>
+</section>
+
+<section id="llm">
+<p class="eyebrow">Kết quả LLM · sơ bộ, AI hỗ trợ chấm, chưa có người chấm</p>
+<h2>Brief bám nguồn tốt, nhưng chưa đạt chuẩn rubric</h2>
+<div class="row" style="gap:64px; align-items:flex-start">
+<table class="t" style="width:1000px; font-size:30px">
+<tr><th style="width:72%">Chỉ số (12 ca lịch sử, prompt v7)</th><th>Kết quả</th></tr>
+<tr><td>Câu khẳng định có bằng chứng</td><td>113/124 (91%)</td></tr>
+<tr><td>Trường bắt buộc đúng</td><td>58/79 (73%)</td></tr>
+<tr><td>Citation hỗ trợ đúng (chặt)</td><td>17/19</td></tr>
+<tr><td>Bước checklist có nguồn và điều kiện</td><td>17/19</td></tr>
+<tr><td>Brief giao được / từ chối đúng</td><td>9/12 · 2/2</td></tr>
+<tr><td>Brief đạt toàn bộ rubric</td><td>0/12</td></tr>
+</table>
+<div style="display:flex; flex-direction:column; gap:28px; width:600px">
+<div class="card"><h3>Retrieval</h3><p class="soft">Hit@3 = 1,0 nhưng Recall@3 chỉ 0,128: chưa chứng minh được truy vấn theo event tốt hơn truy vấn chung.</p></div>
+<div class="card"><h3>Đã sửa ở v8</h3><p class="soft">Lỗi ghi proto=sep thành TCP; chưa chạy lại với Gemini.</p></div>
+</div>
+</div>
+<aside>Phần LLM mới có đánh giá sơ bộ, do AI hỗ trợ chấm, chưa có người chấm thật. Trên 12 ca lịch sử với prompt v7: 91% câu khẳng định có bằng chứng, 17 trên 19 citation đúng, và từ chối đúng cả 2 ca không có bằng chứng. Nhưng chưa brief nào đạt toàn bộ rubric. Retrieval có Hit@3 bằng 1 nhưng Recall@3 thấp, nên chưa chứng minh được truy vấn theo event tốt hơn. Lỗi ghi sai giao thức sep thành TCP đã được sửa trong prompt v8 nhưng chưa chạy lại.</aside>
+</section>
+
+<section id="system" class="alt">
+<p class="eyebrow">Kết quả toàn hệ thống và vận hành</p>
+<h2>Hệ thống chạy ổn định, lỗi được phát hiện và ghi lại</h2>
+<div class="grid3">
+<div class="card rise" style="--i:0"><p class="num">50/50</p><p class="soft">Event replay qua HTTP đều có alert; gửi lặp giữ alert_id</p></div>
+<div class="card rise" style="--i:1"><p class="num">18/18</p><p class="soft">Ca biên (input sai, retry, xung đột) trả đúng mã lỗi</p></div>
+<div class="card rise" style="--i:2"><p class="num">≤ 1,3 s</p><p class="soft">p95 latency alert trên máy dev, mục tiêu 2 s (mẫu nhỏ)</p></div>
+<div class="card rise" style="--i:3"><p class="num">1.321</p><p class="soft">Test pass trên CI mỗi commit; mọi file có SHA-256</p></div>
+<div class="card rise" style="--i:4"><p class="num">9</p><p class="soft">Sự cố trong runbook: dấu hiệu, xác minh, phục hồi, rollback</p></div>
+<div class="card rise" style="--i:5"><p class="num">/ready</p><p class="soft">Health, metrics và backup-restore có kiểm integrity</p></div>
+</div>
+<aside>Về toàn hệ thống: replay 50 event qua HTTP thì cả 50 đều có alert, gửi lặp vẫn giữ nguyên alert. 18 ca biên như input sai, retry, xung đột đều trả đúng mã lỗi. Latency p95 dưới 1,3 giây so với mục tiêu 2 giây, nhưng mới đo trên máy dev với mẫu nhỏ. CI chạy hơn 1.300 test ở mỗi commit, mọi file có hash. Vận hành có endpoint health, ready và metrics, backup-restore có kiểm integrity, và runbook cho 9 loại sự cố.</aside>
+</section>
+
+<section id="limits">
+<p class="eyebrow">Hạn chế</p>
+<h2>Những gì nhóm chưa làm được</h2>
+<div class="grid2">
+<div class="card rise" style="--i:0"><h3>Chỉ đo trong phân phối</h3><p class="soft">Split ngẫu nhiên trên UNSW-NB15 (lab 2015); 5/41 cửa sổ đã báo drift. Cờ ood và drift hằng ngày mới là đề xuất.</p></div>
+<div class="card rise" style="--i:1"><h3>Quá tải alert</h3><p class="soft">Ngày yên vẫn ~143 alert lành, gấp 3 lần K = 50; tầng High bị bỏ vì FPR không đạt.</p></div>
+<div class="card rise" style="--i:2"><h3>LLM chưa có người chấm</h3><p class="soft">0/12 brief đạt rubric, chưa có user study; prompt v8 chưa chạy với Gemini.</p></div>
+<div class="card rise" style="--i:3"><h3>Serving chưa khớp bản đánh giá</h3><p class="soft">Backend vẫn serve bundle 37 feature (ngưỡng 0,85); parity batch-serving chưa kiểm.</p></div>
+</div>
+<aside>Nhóm cũng nói rõ những gì chưa làm được. Một: mới đánh giá trong phân phối, trên dữ liệu lab năm 2015; cờ ngoài phân phối và giám sát drift hằng ngày mới là đề xuất. Hai: ngày không có tấn công vẫn có khoảng 143 alert lành, gấp ba sức xem của một người. Ba: phần LLM chưa có người chấm và chưa có user study. Bốn: backend vẫn đang serve bundle cũ 37 feature, chưa phải bundle 43 feature đã đánh giá.</aside>
+</section>
+
+<section id="demo" class="accent" style="justify-content:center">
+<p class="eyebrow">Tiếp theo</p>
+<h1 style="font-size:120px">Demo sản phẩm chạy thật</h1>
+<div style="display:flex; flex-direction:column; gap:16px; margin-top:24px">
+<p style="font-size:36px; font-weight:600">1 · Luồng bình thường</p>
+<p style="font-size:36px; font-weight:600">2 · AI không chắc chắn hoặc lỗi</p>
+<p style="font-size:36px; font-weight:600">3 · Sự cố hệ thống và phục hồi</p>
+</div>
+<aside>Phần slide đến đây là hết. Tiếp theo là demo sản phẩm chạy thật với ba tình huống: luồng bình thường từ event đến khi analyst xử lý alert, tình huống AI không chắc chắn hoặc lỗi, và một sự cố hệ thống cùng cách hệ thống phát hiện và phục hồi.</aside>
+</section>
+
+</body></html>

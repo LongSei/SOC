@@ -1,0 +1,66 @@
+:root {
+  --navy: #10192B;
+  --navy2: #18243A;
+  --paper: #F5F3EE;
+  --paper2: #E9E5DC;
+  --orange: #E8843C;
+  --blue: #6FA8DC;
+  --ink: #1B2333;
+  --ink-soft: #4A5568;
+  --mist: #C3CFDF;
+}
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+section { padding: 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px; background: var(--paper); counter-increment: page; }
+section.dark { background: var(--navy); color: var(--paper); }
+section.alt { background: var(--paper2); }
+section.accent { background: var(--orange); color: var(--navy); }
+h1, h2, h3 { font-family: 'Be Vietnam Pro', Georgia, sans-serif; margin: 0; }
+h1 { font-size: 120px; font-weight: 700; line-height: 1.05; }
+h2 { font-size: 72px; font-weight: 700; line-height: 1.1; }
+h3 { font-size: 44px; font-weight: 600; line-height: 1.2; }
+p { font-size: 32px; line-height: 1.4; margin: 0; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--orange); }
+section.accent .eyebrow { color: var(--navy); }
+.lead { font-size: 44px; line-height: 1.3; color: var(--ink-soft); }
+section.dark .lead { color: var(--mist); }
+.soft { color: var(--ink-soft); }
+section.dark .soft { color: var(--mist); }
+.small { font-size: 24px; }
+.row { display: flex; gap: 32px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.card { background: #FBFAF6; border-radius: 16px; padding: 36px 40px; display: flex; flex-direction: column; gap: 12px; }
+section.alt .card { background: var(--paper); }
+section.dark .card { background: var(--navy2); }
+.card h3 { font-size: 36px; }
+.card .num { font-family: 'Be Vietnam Pro', Georgia, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: var(--ink); }
+section.dark .card .num { color: var(--paper); }
+.card .num.warn { color: var(--orange); }
+.card .tag { font-size: 24px; font-weight: 600; color: var(--orange); }
+.card .ok { font-size: 24px; font-weight: 600; color: #2F6E9E; }
+section.dark .card .ok { color: var(--blue); }
+.bar { border-left: 8px solid var(--orange); padding-left: 32px; }
+.bullets { margin: 0; padding-left: 40px; font-size: 32px; line-height: 1.45; }
+.bullets li { margin-bottom: 14px; }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+section.dark .foot { color: var(--mist); }
+section.hasfoot { padding: 128px 128px 160px; }
+.flow { display: flex; align-items: stretch; gap: 0; }
+.step { flex: 1; background: #FBFAF6; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 10px; }
+.step .k { font-size: 24px; font-weight: 600; color: var(--orange); }
+.step h3 { font-size: 34px; }
+.step p { font-size: 26px; color: var(--ink-soft); }
+.arrow { width: 56px; display: flex; align-items: center; justify-content: center; }
+.arrow x-shape { width: 36px; height: 20px; background: var(--ink-soft); }
+.fig { background: #FBFAF6; border-radius: 16px; padding: 24px; display: flex; justify-content: center; }
+.node { position: absolute; width: 380px; height: 170px; box-sizing: border-box; background: #FBFAF6; border: 2px solid #D6CFC2; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 8px; }
+.node.core { background: var(--navy); border-color: var(--navy); }
+.node h3 { font-size: 32px; }
+.node p { font-size: 24px; color: var(--ink-soft); line-height: 1.3; }
+.node.core h3 { color: var(--paper); }
+.node.core p { color: var(--mist); }
+.link { color: var(--ink-soft); border-width: 3px; }
+.lbl { position: absolute; font-size: 24px; font-weight: 600; color: var(--orange); }
+table.t { font-size: 30px; color: var(--ink); width: 100%; }
+.rise { animation: rise 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }

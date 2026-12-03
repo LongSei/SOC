@@ -1,0 +1,11 @@
+<section id="ml">
+<p class="eyebrow">Kết quả ML · test giữ kín, chạy một lần</p>
+<h2>Bắt 99,8% attack, nhưng tầng High trượt mục tiêu FPR</h2>
+<div class="grid3">
+<div class="card rise" style="--i:0"><p class="num">99,8%</p><p class="ok">Đạt mục tiêu ≥ 99,5%</p><p class="soft">Recall tại t_R; lọt 14-20 trên 9.965 attack</p></div>
+<div class="card rise" style="--i:1"><p class="num">50/50</p><p class="ok">Chạm trần</p><p class="soft">Ở mọi batch có attack, 50 alert đầu đều là attack</p></div>
+<div class="card rise" style="--i:2"><p class="num warn">0,26-0,28%</p><p class="tag">Không đạt mục tiêu ≤ 0,25%</p><p class="soft">FPR tầng High, nên tầng này bị bỏ</p></div>
+</div>
+<p class="soft bar" style="width:1560px">205.942 event, 3 seed lệch dưới 0,2 điểm %. Cái giá: ~143 alert lành trên 10.000 event lành, gần gấp 3 sức xem của một analyst.</p>
+<aside>Kết quả ML trên tập test giữ kín, chạy đúng một lần theo protocol đã chốt. Recall tại ngưỡng t_R đạt 99,8%, chỉ lọt 14 đến 20 trên gần 10 nghìn attack. Ở mọi batch có attack, 50 alert đầu tiên đều là attack thật. Nhưng tầng High không đạt mục tiêu FPR 0,25%, ra 0,26 đến 0,28%, nên nhóm bỏ tầng này chứ không chỉnh lại ngưỡng sau khi xem test. Cái giá phải trả là khoảng 143 alert lành trên 10 nghìn event lành.</aside>
+</section>
