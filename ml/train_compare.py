@@ -31,6 +31,7 @@ from data.load_dataset import load_split  # noqa: E402
 from ml.features import transform_for_model  # noqa: E402
 from ml.metrics import attack_recall_slices, binary_metrics  # noqa: E402
 from ml.preprocess import Preprocessor  # noqa: E402
+from ml.schema import validate_feature_columns  # noqa: E402
 from ml.provenance import generate_training_receipt  # noqa: E402
 
 REFERENCE_THRESHOLD = 0.5  # diagnostic only; not a DEC04-approved policy threshold
@@ -215,7 +216,7 @@ def _artifact_manifest(bundle_dir: Path, *, role: str, seed: int,
     policy_proposal_path = ROOT / "ml" / "policy.v0.2.0.proposed.json"
     return {
         "manifest_format_version": 1,
-        "milestone": "v0.2.0-B",
+        "milestone": "v0.3.0-B",
         "artifact_role": role,
         "model_version": model_version,
         "preprocessing_version": preprocessing_version,
@@ -231,6 +232,9 @@ def _artifact_manifest(bundle_dir: Path, *, role: str, seed: int,
         "model_feature_columns": model_features,
         "excluded_from_model_features": [name for name in input_features if name not in model_features],
         "prediction_contract_version": "1.0.0",
+        "event_schema_version": "1.0.0",
+        "feature_schema_version": f"unsw-nb15-v{dataset_version}-{len(input_features)}f",
+        "score_type": "uncalibrated_predict_proba",
         "score_semantics": "uncalibrated predict_proba for binary class 1; not calibrated attack probability or business severity",
         "threshold_selection": {
             "status": "blocked_DEC04",
@@ -268,6 +272,11 @@ def save_model_bundle(bundle_dir: Path, *, role: str, seed: int,
     metadata = {
         "model_version": model_version,
         "preprocessing_version": preprocessing_version,
+        "event_schema_version": "1.0.0",
+        "feature_schema_version": f"unsw-nb15-v{dataset_version}-{len(input_features)}f",
+        "event_feature_columns": input_features,
+        "model_feature_columns": model_features,
+        "score_type": "uncalibrated_predict_proba",
         "algorithm": "HistGradientBoostingClassifier",
         "model_role": role,
         "seed": seed,
@@ -338,14 +347,26 @@ def run_experiment(dataset_root: Path, output_root: Path, seeds: list[int], rank
         raise ValueError("Validation ground truth record_id order does not align with validation IDs")
     categories = truth["attack_cat"].astype(str).to_numpy()
 
-    event_input_features = list(X_train.columns)
-    model_source_features = list(X_train.columns)
-
-    if len(event_input_features) != 43:
-        raise ValueError(
-            f"Expected exactly 43 A v2 input features, "
-        f"got {len(event_input_features)}"
+    # Schema chu?n l?y t? manifest A, kh?ng suy lu?n ch? t? s? l??ng c?t.
+    event_input_features = validate_feature_columns(
+        split_manifest.get("feature_columns")
     )
+
+    for split_name, frame in (("train", X_train), ("validation", X_val)):
+        if frame.columns.duplicated().any():
+            raise ValueError(f"{split_name} contains duplicate feature columns")
+
+        if set(frame.columns) != set(event_input_features):
+            missing = sorted(set(event_input_features) - set(frame.columns))
+            extra = sorted(set(frame.columns) - set(event_input_features))
+            raise ValueError(
+                f"{split_name} feature schema mismatch; "
+                f"missing={missing}, extra={extra}"
+            )
+
+    X_train = X_train.loc[:, event_input_features].copy()
+    X_val = X_val.loc[:, event_input_features].copy()
+    model_source_features = list(event_input_features)
 
     dataset_info = {
         "dataset_name": "UNSW-NB15",
@@ -383,8 +404,8 @@ def run_experiment(dataset_root: Path, output_root: Path, seeds: list[int], rank
             ranking = ranking_at_k(y_val, scores, val_ids, ranking_ks)
             reference_metrics = binary_metrics(y_val, scores, REFERENCE_THRESHOLD)
             model_config = estimator.get_params(deep=True)
-            model_version = f"v0.2.0-{role}-seed-{seed}"
-            preprocessing_version = "preproc-v0.2.0-paired-train-only"
+            model_version = f"v0.3.0-{role}-seed-{seed}"
+            preprocessing_version = "preproc-v0.3.0-a-v2-43f"
             eval_info = {
                 "split": "validation",
                 "reference_threshold": REFERENCE_THRESHOLD,
@@ -411,7 +432,7 @@ def run_experiment(dataset_root: Path, output_root: Path, seeds: list[int], rank
             pd.DataFrame({"record_id": val_ids, "score": scores}).to_csv(score_path, index=False)
             report = {
                 "status": "validation_development_not_accepted",
-                "milestone": "v0.2.0-B",
+                "milestone": "v0.3.0-B",
                 "role": role,
                 "seed": seed,
                 "started_at_utc": started_at,
@@ -424,7 +445,7 @@ def run_experiment(dataset_root: Path, output_root: Path, seeds: list[int], rank
                 "validation_samples": len(X_val),
                 "feature_schema": {
                     "event_input_count": len(event_input_features),
-                    "model_source_count_after_legacy_jitter_exclusion": len(model_source_features),
+                    "model_source_count": len(model_source_features),
                     "model_input_count": len(model_features),
                     "event_input_columns": event_input_features,
                     "model_source_columns": model_source_features,
@@ -515,7 +536,7 @@ def run_experiment(dataset_root: Path, output_root: Path, seeds: list[int], rank
 
     summary = {
         "status": "paired_validation_runs_completed_not_accepted",
-        "milestone": "v0.2.0-B",
+        "milestone": "v0.3.0-B",
         "created_at_utc": utc_now(),
         "dataset_version": split_manifest["dataset_version"],
         "dataset_root": str(dataset_root),
@@ -552,7 +573,7 @@ def run_experiment(dataset_root: Path, output_root: Path, seeds: list[int], rank
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, default=ROOT / "data/processed/unsw-dataset-v2")
-    parser.add_argument("--output-root", type=Path, default=ROOT / "runs/v0.2.0-B")
+    parser.add_argument("--output-root", type=Path, default=ROOT / "runs/v0.3.0-B")
     parser.add_argument("--seeds", type=str, default="42", help="Comma-separated unique seeds; all results are retained")
     parser.add_argument("--ranking-k", type=int, nargs="*", default=[], help="Optional provisional score-only K values; must be 1..N")
     parser.add_argument("--candidate-max-iter", type=int, default=200)

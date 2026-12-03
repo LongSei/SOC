@@ -92,6 +92,13 @@ def test_run_experiment_writes_paired_isolated_bundles_and_comparison(tmp_path, 
         "ct_dst_sport_ltm", "ct_dst_src_ltm", "sport", "dsport", "sjit", "djit", "sintpkt", "dintpkt",
     ]
 
+    (dataset_root / "split_manifest.json").write_text(
+        json.dumps({
+            "dataset_version": "2.0.0",
+            "feature_columns": feature_columns
+        })
+    )
+
     def frame_and_ids(n, prefix):
         frame = pd.DataFrame(index=range(n))
         for column in feature_columns:
