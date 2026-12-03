@@ -1,0 +1,191 @@
+{
+  "status": "development_provisional",
+  "assessment_kind": "AI-assisted",
+  "approval": false,
+  "provider_calls": 0,
+  "code_commit": "ed7dd3f167ccdac5793a1619217397c520f1a97a",
+  "prompt_commit": "c1c830b",
+  "guard_commit": "ed7dd3f",
+  "baseline_commit": "a5a776f",
+  "prompt_version": "source-brief-v8",
+  "model": "gemini-3.5-flash-lite",
+  "schema_version": "1.0.0",
+  "corpus_documents": 3,
+  "corpus_chunks": 122,
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "k": 3,
+  "payload_changed": false,
+  "generated_schema_changed": false,
+  "external_contract_changed": false,
+  "unchanged_git_blobs": {
+    "llm/retrieval.py": "0e3b1c6dc3a3203b9920bf96c27d8ae537b9b632",
+    "llm/query_scope.py": "491dbf84179776c6f58ea86afd617b224b75ebf3",
+    "llm/quality.py": "14be3924c13b79abafc70d7372a85ceeeadb467d",
+    "llm/worker.py": "a3cdb9ec97f4b3017c04d70548b25b955c6d620e",
+    "llm/config.py": "31d85b9210cb0fb4101b6e8c84cfd472f445ee65",
+    "app/backend/models/contracts.py": "7e411290a0b169373286dc6961676e1daf8df1ae",
+    "llm/candidate_retrieval.py": "3624c2ff4dc9e4c524c600082b04fa8889365ae3"
+  },
+  "source_hashes": {
+    "llm/prompt.py": "818838d1a6331e1183fe04061360ff5b64b262a8020ce601bc088953e4bf4787",
+    "llm/factuality.py": "bed0a36d25be20e2ada94d2d5b7b25f6f6d1804c04b61b12d549ac1da7e1853c",
+    "llm/historical_guard_regression.py": "1d88a812c707fb2d63c9be48c93823f76ef1f54e4fc569116340480784d64c9e",
+    "llm/runtime/public-pdfs-reviewed.v1.json": "cadaf71c78ae4874c666fd2dcf036bb042d522248c388c2f04aa31aa4faad32b",
+    "llm/runtime/legacy-development.v1.json": "f9accf4ce536ca129d9f9017841c944cecd2ba2d68ed82710a37c23e1a4f65e6",
+    "tests/llm/test_prompt_v8.py": "9bd6a138b10e0c7fcd95e2f781ff0f213aa2298bd65ce66568878d9d2ba8da67",
+    "tests/llm/test_prediction_state.py": "4593b3b0c73c5221b825bca5910685822e6dcc9eac234a45dd9cee71aa56b4a2",
+    "tests/llm/test_historical_generation_regression.py": "94857ba749ea737461496b15707094bc090868ab8907800184b0a0b891147c8e",
+    "tests/llm/test_source_consumer.py": "ba85e921bc93a2443af9d495cee5a0ff6dcf6816645f798605f8a6e0c579a66f",
+    "tests/llm/test_baseline_v1.py": "7d7628e618ff5138e2b119f5be79b4c0d2efd308c7d41f2b29b08a9239223df5"
+  },
+  "gold_sha256": "0f704144eef705bdfece30dede626f97df368c5ba6c824e18c0deab06527b10b",
+  "protected_inputs": {
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+    "artifacts/issue33-flash-lite-20261130/combined/cases.json": "cbfafce2e3ab395bd23603d8785d269cd1e680284c406c3ef1f96decc1f73d82",
+    "artifacts/issue33-flash-lite-20261130/combined/protocol.json": "688d143a5783dfa08bc89e388957281e4843d743944ff9a3fd5da220d8dbeb12",
+    "artifacts/corpus/builds/public-pdfs-reviewed-v1/corpus.json": "da6cc047bf6f23d88c5d20dd098ae6394935991702345bd6062fa4d8e07585af",
+    "artifacts/role-d-validator-audit-20261203/verification-final.json": "572bf4463dbd44fd91fb3505c1627b65650e6ceac5f455404fcc5b9933a56f7b",
+    "artifacts/issue33-model-retry-20261130/responses/0001.json": "ff82dbd180278bf7881be1644b240a58c08cf3276e501d34e20848d82d35c756",
+    "artifacts/issue33-flash-lite-20261130/responses/0001.json": "9ee7fc52816e3ad2d0dc8622654bffb5d6099166677d669f1367496b70cb2709",
+    "artifacts/issue33-flash-lite-20261130/responses/0002.json": "6b0f7ceda29b17fd53226be25a4cc25c303a6eed8748096f46ee7d63ecb019e9",
+    "artifacts/issue33-flash-lite-20261130/responses/0003.json": "7819931e8f4c1b4a666de3e2a55994f5551fd19bf2279ace789399caa19c858e",
+    "artifacts/issue33-flash-lite-20261130/responses/0004.json": "8e9f416c4561ef209db92d34b64f5c04041737385b1cc6242feb73ccd21a54d0",
+    "artifacts/issue33-flash-lite-20261130/responses/0005.json": "d3ef0f119ff026bc362838d845df5a081deafccc863ebdc20871bc06caf99bef",
+    "artifacts/issue33-flash-lite-20261130/responses/0006.json": "5694242fe6c77a90a177747970788351be47dd1f59e570184f9ac0591e08390c",
+    "artifacts/issue33-flash-lite-20261130/responses/0007.json": "c16b0838283f19b7d50ae5c9939b2d295cdddaa37cf69ff9a43e7827859db66e",
+    "artifacts/issue33-flash-lite-20261130/responses/0008.json": "6528561a6cfd27b58610478d1215ba220c725c87ff8e3d75cad7694109ca9ed9"
+  },
+  "originals_unchanged": true,
+  "commands": [
+    {
+      "name": "historical",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "llm.historical_guard_regression",
+        "--output",
+        "artifacts\\role-d-generation-v8-20261203\\historical-regression.json"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T08:21:05.641772+00:00",
+      "log": "artifacts/role-d-generation-v8-20261203/historical.log",
+      "log_sha256": "bfb1ef2f04a5d335bbd77cb5af3e0b0ad3a47bca1745847dd96fbdfbbf7fbfa2"
+    },
+    {
+      "name": "metadata_unit",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "started_at": "2026-12-03T08:21:06.457845+00:00",
+      "log": "artifacts/role-d-generation-v8-20261203/metadata_unit.log",
+      "log_sha256": "235522251386722435812ee1ac66a0a40b69aa55bca9081bded47c6c4274bdc0"
+    },
+    {
+      "name": "metadata_validate",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T08:21:10.668923+00:00",
+      "log": "artifacts/role-d-generation-v8-20261203/metadata_validate.log",
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "llm.handoff_bundle",
+        "verify",
+        "--manifest",
+        "llm/handoff/v1.0.0/artifact-manifest.json"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-12-03T08:21:11.725500+00:00",
+      "log": "artifacts/role-d-generation-v8-20261203/inventory.log",
+      "log_sha256": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10"
+    }
+  ],
+  "tests": [
+    {
+      "name": "prompt",
+      "result": "63 passed",
+      "exit_code": 0
+    },
+    {
+      "name": "guard_old_guards",
+      "result": "228 passed",
+      "exit_code": 0
+    },
+    {
+      "name": "guard_historical",
+      "result": "105 passed",
+      "exit_code": 0
+    },
+    {
+      "name": "guard_historical_consumer_inventory",
+      "result": "123 passed",
+      "exit_code": 0
+    },
+    {
+      "name": "full_initial",
+      "result": "817 passed,17 skipped,1 failed inventory checksum; fixed manifest",
+      "exit_code": 1
+    },
+    {
+      "name": "full_final",
+      "result": "819 passed,17 skipped,1 existing Starlette deprecation warning",
+      "exit_code": 0,
+      "code_commit": "ed7dd3f",
+      "command": "python -X utf8 -m pytest tests/llm -q --tb=short -p no:cacheprovider -p tests.llm.offline_network_guard --basetemp .tmp/v8-full-final"
+    }
+  ],
+  "historical_summary": {
+    "executable_success_cases": 8,
+    "before_reject": 2,
+    "after_reject": 3,
+    "controls_accept": 5,
+    "controls_total": 5,
+    "flow1": "unresolved",
+    "flow5": "not_run",
+    "no_evidence_refusals": 2
+  },
+  "live_smoke": {
+    "executed": false,
+    "existing_authorized_budget": 0,
+    "proposed_requests": 3,
+    "retries": 0,
+    "judge_requests": 0
+  },
+  "output_hashes": {
+    "commands.json": "735a474b4e96a00e3abb9c49e21dd191938ca6bd170af6ce1ec83fb1e1de0d52",
+    "historical-regression.json": "c1ada1ff00f9d5ba4d88e7ecbb8f922e8d98354c817d63b40518730561ee5152",
+    "historical.log": "bfb1ef2f04a5d335bbd77cb5af3e0b0ad3a47bca1745847dd96fbdfbbf7fbfa2",
+    "inventory.log": "5435def5b4e913939a51dd447888901a486c0cee93309b6e7ce7496af4bcdc10",
+    "metadata_unit.log": "235522251386722435812ee1ac66a0a40b69aa55bca9081bded47c6c4274bdc0",
+    "metadata_validate.log": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a",
+    "prompt-v7-v8.diff": "02ba83582286f1828ba57b9f657e28c3a15cb0e9f72e055b392fce1e9e2a4789",
+    "report.md": "6648158ceb872e021d074fb116ffb64ab29e2b4dd5b11d059dfcb2f292a6df25"
+  },
+  "final_checks": {
+    "handoff_tests": "15 passed",
+    "metadata_validator": "pass",
+    "inventory": "pass",
+    "package_hashes": 742,
+    "original_and_source_hashes": "pass",
+    "diff_check": "pass"
+  },
+  "tracked_prompt_diff_sha256": "7896748b8362a9e52e7db1d2f101ce4c47d3a9c8217f5ac43c24c56bb5790ef9",
+  "tracked_diff_note": "Tracked diff uses unified=0 to avoid blank-context whitespace warnings; original local full-context diff preserved with its hash."
+}

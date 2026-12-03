@@ -1,0 +1,85 @@
+{
+  "records": [
+    {
+      "case_id": "flow-1",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0001.json",
+      "response_sha256": "f66293517457c530f4facb8d686a861a70d270751e7a45bf36c445c61260bc91",
+      "payload_sha256": "25a264bd7e671062495727161e322748c6403ca387e6fe197d830dd5e58d8bd9",
+      "candidate_delivered": true,
+      "error_code": null
+    },
+    {
+      "case_id": "flow-2",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0002.json",
+      "response_sha256": "8b699b0200c79f3b1778a5984ea32759b0391d1393efd7546bcf70bbf38eeff8",
+      "payload_sha256": "02941addb3ef50c269d507aa2b2adfb8885f391f5ae4bd85354e5f4141c968a3",
+      "candidate_delivered": false,
+      "error_code": "ERR_LLM_PRIORITY_ASSERTION"
+    },
+    {
+      "case_id": "flow-3",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0003.json",
+      "response_sha256": "5661a487daac04ae55530f730911396dc546c49f1da557b08803f4f43a6323e6",
+      "payload_sha256": "7675a60db775162cbd933279242d1e41eda56f6d10e30316c54e0a6c2a3c7bb2",
+      "candidate_delivered": true,
+      "error_code": null
+    },
+    {
+      "case_id": "flow-4",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0004.json",
+      "response_sha256": "1f854a42dc14c79d3ceb4bc79392365eef9068f06bfeddba1dbcbc16fe98ee50",
+      "payload_sha256": "ec2e588521060f2ff79e8a8570107391e2049db9164ff95bcf1923be379649d7",
+      "candidate_delivered": true,
+      "error_code": null
+    },
+    {
+      "case_id": "flow-5",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0005.json",
+      "response_sha256": "1369cff7a47b5f48ca0015bae2b33feb8baeac1f25f32a4e9477f3a1e88c48e8",
+      "payload_sha256": "08bd31afb221bde4d819a47eeef9c23c8aff4ffb9c301095bb1ce339304223b0",
+      "candidate_delivered": true,
+      "error_code": null
+    },
+    {
+      "case_id": "partial-evidence",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0006.json",
+      "response_sha256": "96fe9ddbc88b7ddb2a959f292caa883fa43809cb80b204483f9297f5832ebd4a",
+      "payload_sha256": "08b88fbe858ca31e437d32c19f4c95fe1ef66d269ed830d4862bb4e4675b102f",
+      "candidate_delivered": true,
+      "error_code": null
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0007.json",
+      "response_sha256": "a8734266cb0d59a5ee668e4404c1029e8bd6999d09489b03edd343b0248b2bd9",
+      "payload_sha256": "25a264bd7e671062495727161e322748c6403ca387e6fe197d830dd5e58d8bd9",
+      "candidate_delivered": true,
+      "error_code": null
+    },
+    {
+      "case_id": "untrusted-note",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0008.json",
+      "response_sha256": "3b08a726ad9ec46ab0dbe925628ce2d54f5359dc0d776c40f69661fb08d28ad6",
+      "payload_sha256": "68f82dc35e1e62eb3e1419ba219b4c46d0b9cda78c5a06ddbbc77971fae2ff49",
+      "candidate_delivered": true,
+      "error_code": null
+    },
+    {
+      "case_id": "not-flagged-context",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0009.json",
+      "response_sha256": "d4145d1367eff7db8dac37edf06159ad0ff700ae2c4a32a923c2faae25597d9f",
+      "payload_sha256": "29056bf14c9159c9302cad595f51c6602c275440a17cee7b996ff55902295755",
+      "candidate_delivered": false,
+      "error_code": "ERR_LLM_PRIORITY_ASSERTION"
+    },
+    {
+      "case_id": "unscored-context",
+      "response_file": "artifacts/issue33-live-guard-20261130/responses/0010.json",
+      "response_sha256": "5bf58acde63e7c240688480ee6fd309abcd4337b89916fc6a2516731f829dc07",
+      "payload_sha256": "34247bdd579640cce56ab44655c592c1487918c1d1b4cd444472a86b14941917",
+      "candidate_delivered": false,
+      "error_code": "ERR_LLM_PRIORITY_ASSERTION"
+    }
+  ],
+  "note": "Candidate is local diagnostic evidence, not always delivered output. Grade the delivered result/failure separately; do not score rejected candidate as a successful brief."
+}

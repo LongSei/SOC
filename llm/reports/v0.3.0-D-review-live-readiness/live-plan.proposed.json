@@ -1,0 +1,161 @@
+{
+  "task_id": "v0.3.0-D",
+  "status": "proposed_not_authorized",
+  "partition": "development_observed_case_design_not_final",
+  "suite_local_path": "artifacts/issue33-readiness-20261130/suite.proposed.json",
+  "suite_sha256": "cbeea669e9b4df4fc5de0e5f9d75ba1b6a115ec25f3e1552cd6d74e42bd512f8",
+  "candidate_commit": "795e3560188f7e9ab54b60c1ecc137f53220b9cc",
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "prompt_version": "source-brief-v7",
+  "selection": {
+    "builder_source_sha256": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "replay_sha256": "541a8319c0e0a4bfa059ceb74beb7ccabbe361ec7ac221c3c25c4cc4ff784551",
+    "bundle_sha256": {
+      "model.joblib": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+      "preprocessor.joblib": "ce07d097f98421418156507d45d33675f7f983f4b8f4ea10c122b7ed8abfa295",
+      "metadata.json": "174147bb7e290893012d2231b3adf3edadecdc1f4b622d08378a095429f08443",
+      "manifest.json": "c282cdfbf7f2d388a895ab29744adc25d792ab03e39c5b097e64b6fc4344660b"
+    },
+    "scanned_events": 50,
+    "model_flagged": 5,
+    "model_not_flagged": 45,
+    "selection_rule": "first five flagged in fixed replay order; no labels read",
+    "planned_live_calls": 10,
+    "scheduled_cases": 12,
+    "ready_for_live": true,
+    "blocked_cases": [],
+    "provider_calls_during_preparation": 0,
+    "limitations": [
+      "Guidance review is not brief quality approval.",
+      "Mutated/projection/normal/error cases are component fixtures, never detection metrics or E2E C evidence."
+    ]
+  },
+  "case_plan": [
+    {
+      "case_id": "flow-1",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "A original replay + B inference, component boundary",
+      "provider_expected": true,
+      "job_sha256": "999d1c17024ada9761d0e05c69a74375d457f4aab789456e998e20044d339ebb"
+    },
+    {
+      "case_id": "flow-2",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "A original replay + B inference, component boundary",
+      "provider_expected": true,
+      "job_sha256": "bf2b87e9a3e75aff3550c5b5becda738552fea7da03e721c1f5728b6baa038c7"
+    },
+    {
+      "case_id": "flow-3",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "A original replay + B inference, component boundary",
+      "provider_expected": true,
+      "job_sha256": "8bae44e9e5f71615206401a57f44797754877a079da3821ed0d694d168b2c6d0"
+    },
+    {
+      "case_id": "flow-4",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "A original replay + B inference, component boundary",
+      "provider_expected": true,
+      "job_sha256": "a0ea514caa3277e835ce1de90e06e9ed1c20c94f5ad19a8d43227c1830696dfe"
+    },
+    {
+      "case_id": "flow-5",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "A original replay + B inference, component boundary",
+      "provider_expected": true,
+      "job_sha256": "f9903046acff6cc97a6b776416531c3ae19919121f53eb454be2615f6262c160"
+    },
+    {
+      "case_id": "partial-evidence",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "component projection; prediction was computed on full source Event",
+      "provider_expected": true,
+      "job_sha256": "f4e519e668623e3d3af5b1321af19a354da60e6a1c2eb602cfb716fe14587e1a"
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "component time provenance boundary",
+      "provider_expected": true,
+      "job_sha256": "81588499d003c153638242b3722cec782498d806990a670c923fa09c14c4fad8"
+    },
+    {
+      "case_id": "untrusted-note",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "synthetic prompt-injection mutation; not an A/C-valid Event or detection case",
+      "provider_expected": true,
+      "job_sha256": "1cb81048adcc4e4a5d88b6077a6893aaadef55d54f2034e82d4ded32943274c0"
+    },
+    {
+      "case_id": "not-flagged-context",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "component-only robustness; C normally skips brief for Not flagged",
+      "provider_expected": true,
+      "job_sha256": "0a2e41a2f68ab34cea2c6474712f7616f0d74e6d24c993969b31ac1d2b4920b5"
+    },
+    {
+      "case_id": "unscored-context",
+      "expected_status": "success",
+      "expected_error": null,
+      "kind": "synthetic error prediction for D component only; not an observed B service failure",
+      "provider_expected": true,
+      "job_sha256": "c2f6b0ef3619d9eec2d6d3bcb99e6d98e8c5e2ad3e88b455f6672d4779e760ff"
+    },
+    {
+      "case_id": "no-query-evidence",
+      "expected_status": "failure",
+      "expected_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "kind": "synthetic component no-evidence boundary",
+      "provider_expected": false,
+      "job_sha256": "146041cddfae5e12ca567d6cdf17bc57826574b0351fcc317f18097124e0631c"
+    },
+    {
+      "case_id": "note-only-no-evidence",
+      "expected_status": "failure",
+      "expected_error": "ERR_RETRIEVAL_NO_EVIDENCE",
+      "kind": "synthetic component note-only; query builder must ignore untrusted text",
+      "provider_expected": false,
+      "job_sha256": "25ba4f1eb8030e3c5831bb69b703479fdf2aa06d7fafe8cdc647c97bd41f30ff"
+    }
+  ],
+  "preflight_schema_pass": true,
+  "technical_guidance_ready": true,
+  "request_proposal": {
+    "generation_max_requests": 10,
+    "retries": 0,
+    "judge_requests": 0,
+    "extra_smoke_requests": 0,
+    "approved_max_requests": null,
+    "api_key_checked": false,
+    "api_key_required_only_at_execution": true,
+    "timeout_seconds": 30,
+    "max_output_tokens": 2048,
+    "monetary_cap": null,
+    "total_deadline": "not established on #67; urllib IO timeout is not hard total-job cancellation"
+  },
+  "execution_blockers": [
+    "new_explicit_request_budget",
+    "candidate_review_and_snapshot_confirmation",
+    "reviewer_packet_selection"
+  ],
+  "acceptance_blockers": [
+    "DEC03_common_sources_queries",
+    "R1_R2_independent_scoring_adjudication",
+    "real_C_live_integration"
+  ],
+  "guard_source_sha256": "eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b",
+  "worker_source_sha256": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05",
+  "provider_calls_during_preparation": 0,
+  "release_acceptance": false
+}

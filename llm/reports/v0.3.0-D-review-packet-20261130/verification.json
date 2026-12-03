@@ -1,0 +1,38 @@
+{
+  "task_id": "v0.3.0-D",
+  "status": "ready_for_independent_review",
+  "source_commit": "950dc9c7d28b2939c6ca5f1cbfcca4d802f66283",
+  "source_hashes": {
+    "llm/audit_retrieval_development.py": "b58332226bc4ff3305885354884f93ce3b65ea401877573f3792fbf249fff858",
+    "tests/llm/test_compare_job_retrieval.py": "3967574c13fa9e06a901f9f0a2a75d8b04f97f432a527b5bea552fb40837d7f2",
+    "llm/retrieval.py": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e",
+    "llm/quality.py": "a5cd77365ecadfc7fec8543423c8042d0779c831b1e67dc2b30bfe2147b3693a",
+    "llm/worker.py": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05",
+    "llm/runtime_config.py": "ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325",
+    "llm/compare_job_retrieval.py": "ec08d4788c4c4d1ee1cfe109392b267884acc55de2796eadd7bd7e552eb3ca91"
+  },
+  "provider_attempts": 0,
+  "packet_hashes_verified": {
+    "artifacts/issue33-flash-lite-20261130/combined/protocol.json": "688d143a5783dfa08bc89e388957281e4843d743944ff9a3fd5da220d8dbeb12",
+    "artifacts/issue33-flash-lite-20261130/combined/cases.json": "cbfafce2e3ab395bd23603d8785d269cd1e680284c406c3ef1f96decc1f73d82",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/manifest.json": "b4781a559db6561e85a44876dee0ba068a21da6d6e4ac366e82bac6aefeffd35",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/review-material.json": "26a0f350e05c5228317c1f17891a20351885955f8cb6769b1180f50efb0b5f0f",
+    "artifacts/issue33-flash-lite-20261130/combined-human-review/human-reviews.csv": "1a6bfde87e52b0a7921a3e9e998725f11acc5cd2f9da5f9e164705f665f39ce7"
+  },
+  "roster": {
+    "total": 12,
+    "generation_success": 9,
+    "expected_no_source_failure": 2,
+    "not_run": 1
+  },
+  "human_review_status": "pending",
+  "live_status": "INCOMPLETE",
+  "acceptance": false,
+  "tests": {
+    "command": "python -X utf8 -m pytest tests/llm tests/app/test_failsafe_and_brief.py tests/app/test_brief_worker_modes.py tests/app/test_brief_queue_actions.py -q -p no:cacheprovider",
+    "result": "307 passed, 13 skipped",
+    "code_binding": "Working-tree source bytes verified equal source_commit; evidence/docs changes follow separately.",
+    "metadata_validator": "PASS",
+    "metadata_unit": "26 tests; FAILED errors=28 Windows path KeyError"
+  }
+}

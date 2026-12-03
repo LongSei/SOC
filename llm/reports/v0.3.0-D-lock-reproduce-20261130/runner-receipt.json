@@ -1,0 +1,314 @@
+{
+  "source_commit": "1bf473a26a4c1a8c0ab346f269b90140df46f342",
+  "clean_after": true,
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "dependency_install_tested": false,
+  "dependencies": [
+    {
+      "name": "annotated-doc",
+      "expected": "0.0.5",
+      "actual": "0.0.5",
+      "matches": true
+    },
+    {
+      "name": "annotated-types",
+      "expected": "0.8.0",
+      "actual": "0.8.0",
+      "matches": true
+    },
+    {
+      "name": "anyio",
+      "expected": "4.15.1",
+      "actual": "4.15.1",
+      "matches": true
+    },
+    {
+      "name": "attrs",
+      "expected": "26.1.0",
+      "actual": "26.1.0",
+      "matches": true
+    },
+    {
+      "name": "certifi",
+      "expected": "2026.10.23",
+      "actual": "2026.10.23",
+      "matches": true
+    },
+    {
+      "name": "click",
+      "expected": "8.5.0",
+      "actual": "8.5.0",
+      "matches": true
+    },
+    {
+      "name": "fastapi",
+      "expected": "0.162.0",
+      "actual": "0.162.0",
+      "matches": true
+    },
+    {
+      "name": "h11",
+      "expected": "0.16.0",
+      "actual": "0.16.0",
+      "matches": true
+    },
+    {
+      "name": "httpcore",
+      "expected": "1.0.9",
+      "actual": "1.0.9",
+      "matches": true
+    },
+    {
+      "name": "httpx",
+      "expected": "0.28.1",
+      "actual": "0.28.1",
+      "matches": true
+    },
+    {
+      "name": "idna",
+      "expected": "3.20",
+      "actual": "3.20",
+      "matches": true
+    },
+    {
+      "name": "iniconfig",
+      "expected": "2.3.1",
+      "actual": "2.3.1",
+      "matches": true
+    },
+    {
+      "name": "joblib",
+      "expected": "1.5.3",
+      "actual": "1.5.3",
+      "matches": true
+    },
+    {
+      "name": "jsonschema",
+      "expected": "4.26.0",
+      "actual": "4.26.0",
+      "matches": true
+    },
+    {
+      "name": "jsonschema-specifications",
+      "expected": "2025.9.1",
+      "actual": "2025.9.1",
+      "matches": true
+    },
+    {
+      "name": "narwhals",
+      "expected": "2.24.0",
+      "actual": "2.24.0",
+      "matches": true
+    },
+    {
+      "name": "numpy",
+      "expected": "2.2.6",
+      "actual": "2.2.6",
+      "matches": true
+    },
+    {
+      "name": "opentelemetry-api",
+      "expected": "1.45.1",
+      "actual": "1.45.1",
+      "matches": true
+    },
+    {
+      "name": "packaging",
+      "expected": "26.3",
+      "actual": "26.3",
+      "matches": true
+    },
+    {
+      "name": "pandas",
+      "expected": "2.3.0",
+      "actual": "2.3.0",
+      "matches": true
+    },
+    {
+      "name": "pluggy",
+      "expected": "1.7.0",
+      "actual": "1.7.0",
+      "matches": true
+    },
+    {
+      "name": "pyarrow",
+      "expected": "25.0.0",
+      "actual": "25.0.0",
+      "matches": true
+    },
+    {
+      "name": "pydantic",
+      "expected": "2.14.1",
+      "actual": "2.14.1",
+      "matches": true
+    },
+    {
+      "name": "pydantic_core",
+      "expected": "2.50.1",
+      "actual": "2.50.1",
+      "matches": true
+    },
+    {
+      "name": "Pygments",
+      "expected": "2.21.0",
+      "actual": "2.21.0",
+      "matches": true
+    },
+    {
+      "name": "pytest",
+      "expected": "9.1.1",
+      "actual": "9.1.1",
+      "matches": true
+    },
+    {
+      "name": "python-dateutil",
+      "expected": "2.9.0.post0",
+      "actual": "2.9.0.post0",
+      "matches": true
+    },
+    {
+      "name": "python-dotenv",
+      "expected": "1.2.4",
+      "actual": "1.2.4",
+      "matches": true
+    },
+    {
+      "name": "pytz",
+      "expected": "2025.2",
+      "actual": "2025.2",
+      "matches": true
+    },
+    {
+      "name": "PyYAML",
+      "expected": "6.0.3",
+      "actual": "6.0.3",
+      "matches": true
+    },
+    {
+      "name": "referencing",
+      "expected": "0.37.0",
+      "actual": "0.37.0",
+      "matches": true
+    },
+    {
+      "name": "rpds-py",
+      "expected": "2026.9.1",
+      "actual": "2026.9.1",
+      "matches": true
+    },
+    {
+      "name": "scikit-learn",
+      "expected": "1.9.1",
+      "actual": "1.9.1",
+      "matches": true
+    },
+    {
+      "name": "scipy",
+      "expected": "1.15.3",
+      "actual": "1.15.3",
+      "matches": true
+    },
+    {
+      "name": "six",
+      "expected": "1.17.0",
+      "actual": "1.17.0",
+      "matches": true
+    },
+    {
+      "name": "starlette",
+      "expected": "1.10.0",
+      "actual": "1.10.0",
+      "matches": true
+    },
+    {
+      "name": "threadpoolctl",
+      "expected": "3.6.0",
+      "actual": "3.6.0",
+      "matches": true
+    },
+    {
+      "name": "typing-inspection",
+      "expected": "0.4.4",
+      "actual": "0.4.4",
+      "matches": true
+    },
+    {
+      "name": "typing_extensions",
+      "expected": "4.16.0",
+      "actual": "4.16.0",
+      "matches": true
+    },
+    {
+      "name": "tzdata",
+      "expected": "2025.2",
+      "actual": "2025.2",
+      "matches": true
+    },
+    {
+      "name": "uvicorn",
+      "expected": "0.54.0",
+      "actual": "0.54.0",
+      "matches": true
+    },
+    {
+      "name": "pypdf",
+      "expected": "6.21.4",
+      "actual": "6.21.4",
+      "matches": true
+    }
+  ],
+  "commands": [
+    {
+      "args": [
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "tests/llm",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "source_network_guard"
+      ],
+      "exit_code": 0,
+      "log_sha256": "3172445b878d7af98b1a7ed20ae7b018285e9f78fe989c3e64ba1b6af654b65c"
+    },
+    {
+      "args": [
+        "-X",
+        "utf8",
+        "-m",
+        "llm.offline_replay",
+        "--packet",
+        "tests/llm/fixtures/offline-replay/packet.json",
+        "--output",
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\lock-source-results-1bf473a\\synthetic-replay.json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    },
+    {
+      "args": [
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "log_sha256": "d67f5e8de7d53d284938abf01be429bfa3c8b4bd9168e5c8f3e37aa17cd63df7"
+    }
+  ],
+  "runner_sha256": "673c160688873a07e0df221cdb0336da2f5e4aa901ffab263984dfb11390bb1d",
+  "network_policy": "pytest blocks non-loopback sockets; loopback allowed for Windows asyncio",
+  "provider_calls": 0,
+  "source_only": true
+}

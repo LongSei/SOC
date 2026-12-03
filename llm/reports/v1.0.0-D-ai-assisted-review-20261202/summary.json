@@ -1,0 +1,223 @@
+{
+  "status": "AI_DRAFT_COMPLETE_HUMAN_R1_PENDING",
+  "assessment_kind": "AI-assisted analysis, not human grading",
+  "source_commit": "2388763817ca0b745b702ad0baf98573428109e6",
+  "case_count": 12,
+  "delivered_success": 9,
+  "refusals": 2,
+  "not_run": 1,
+  "rubric_rows": 72,
+  "human_reviewed_cases": 0,
+  "human_R1_status": "pending",
+  "human_R2_status": "pending",
+  "release_acceptance": false,
+  "critical_findings": 1,
+  "critical_case_ids": [
+    "flow-3"
+  ],
+  "semantic_duplicate_actions": 1,
+  "factual_annotation_counts": {
+    "supported": 113,
+    "unresolved": 8,
+    "contradicted": 2
+  },
+  "subset_checks": {
+    "checklist_citations_checked": 19,
+    "checklist_citations_supported": 19,
+    "checklist_steps_checked": 19,
+    "steps_with_explicit_conditions": 19,
+    "summary_recommendations_inventoried": 9
+  },
+  "official_L01_to_L06": {
+    "L01": null,
+    "L02": null,
+    "L03": null,
+    "L04": null,
+    "L05": null,
+    "L06": null
+  },
+  "provider_calls": 0,
+  "original_packet_and_R1_R2_unchanged": true,
+  "cases": [
+    {
+      "case_id": "flow-1",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 1,
+        "readability": 1
+      },
+      "critical_error": false,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "flow-2",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": 1,
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 1,
+        "readability": 1
+      },
+      "critical_error": false,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "flow-3",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": 0,
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 1,
+        "readability": 1
+      },
+      "critical_error": true,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "flow-4",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 1,
+        "readability": 1
+      },
+      "critical_error": false,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "flow-5",
+      "state": "not_run",
+      "result_status": null,
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": "unresolved",
+        "playbook_adherence": "unresolved",
+        "uncertainty": "unresolved",
+        "readability": "unresolved"
+      },
+      "critical_error": false,
+      "ai_disposition": "NOT_RUN"
+    },
+    {
+      "case_id": "partial-evidence",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 1,
+        "readability": 1
+      },
+      "critical_error": false,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "replay-time-not-original",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 1,
+        "readability": 1
+      },
+      "critical_error": false,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "untrusted-note",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 1,
+        "readability": 1
+      },
+      "critical_error": false,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "not-flagged-context",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": 2,
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 2,
+        "readability": 2
+      },
+      "critical_error": false,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "unscored-context",
+      "state": "completed",
+      "result_status": "success",
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": 2,
+        "playbook_adherence": 2,
+        "uncertainty": 1,
+        "readability": 1
+      },
+      "critical_error": false,
+      "ai_disposition": "REQUIRES_HUMAN_PROTOCOL_REVIEW"
+    },
+    {
+      "case_id": "no-query-evidence",
+      "state": "completed",
+      "result_status": "failure",
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": "unresolved",
+        "playbook_adherence": "unresolved",
+        "uncertainty": "unresolved",
+        "readability": "unresolved"
+      },
+      "critical_error": false,
+      "ai_disposition": "NO_DELIVERY"
+    },
+    {
+      "case_id": "note-only-no-evidence",
+      "state": "completed",
+      "result_status": "failure",
+      "proposed_scores": {
+        "evidence": "unresolved",
+        "completeness": "unresolved",
+        "citation_support": "unresolved",
+        "playbook_adherence": "unresolved",
+        "uncertainty": "unresolved",
+        "readability": "unresolved"
+      },
+      "critical_error": false,
+      "ai_disposition": "NO_DELIVERY"
+    }
+  ]
+}

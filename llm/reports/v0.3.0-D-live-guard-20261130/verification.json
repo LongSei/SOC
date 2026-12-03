@@ -1,0 +1,126 @@
+{
+  "task_id": "v0.3.0-D",
+  "issue": 33,
+  "source_commit": "348b28e807ccadc548cae1a3ebe8df14bd4c0aa6",
+  "dirty": false,
+  "implementation_commit": "45d857f",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "suite_sha256": "cbeea669e9b4df4fc5de0e5f9d75ba1b6a115ec25f3e1552cd6d74e42bd512f8",
+  "source_hashes": {
+    "__init__.py": "0af7db58254b6f6a3af3efafb2015133d81081fadd9595eb3c9cdf0bf0f17324",
+    "audit_sources.py": "0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9",
+    "calibrate_retrieval.py": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319",
+    "compare_job_retrieval.py": "ec08d4788c4c4d1ee1cfe109392b267884acc55de2796eadd7bd7e552eb3ca91",
+    "config.py": "be543c350c52db6c95a6fb93ece42e008e148ba27624712ad09f6d05a534b358",
+    "corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "demo.py": "f876c09d52713981717000fd9e3bceb895bf233c4e0ad3d296f329fff047c7e5",
+    "evaluate.py": "8758123c33b09ccf0da3abf9144d85e8dc541e683021c57fca17b75f7eb81cb8",
+    "gemini.py": "78ca5b83fa772e002cbd7f0f24d30ef9e2d6e02c693f61419d6270de05c29c27",
+    "input_validation.py": "feb35b4d0806bea4b3b2964b7120a641ea3ecdba1bb58213546e662c972c8c52",
+    "judge.py": "afd64cdf2765b65e3f5eff6f65632362dcaa79ef9986e52862e32f22c5d684fb",
+    "mock_acceptance.py": "04ac2c388330a5483267725243ebf3b8ac8dd7c22850bd2339c228ccf5a999c2",
+    "pilot.py": "14c7b571a21040104376a49777252ed49b917024b62305ee2186289639a8bdc7",
+    "prepare_evaluation.py": "7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0",
+    "prepare_pilot.py": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0",
+    "prompt.py": "b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca",
+    "quality.py": "eba0c9d8e8d347f5e69c284d9c5a1366d5d606af8b84be01384eb33c7967ce9b",
+    "query_scope.py": "e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e",
+    "recording.py": "f0b3c0b36109c6b17f3bd7853363682aa99487cd8d2004c4b80973534f309a7d",
+    "reference_api.py": "b6e13da8925986e55e5cc997dfd9a453fdfae82012d9f0c7ddccd4493c9d2633",
+    "retrieval.py": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e",
+    "review_packet.py": "8b70da486b425b693451a249ab975da0ce9742b02b89c2a9225e4d70347b499e",
+    "runtime_config.py": "ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325",
+    "source_references.py": "8b8ce5bb7564a2ba5dfba21145285489a66d9ee1c4664792c7dc04f3c7f52405",
+    "worker.py": "c69e8f8eaa37cacf2c332b7c4f7550cadfd9ed376a864e73d952d6a78a12bc05"
+  },
+  "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+  "index_version": "bm25-v1:bdde7901b6efcc3e",
+  "prompt_version": "source-brief-v7",
+  "transport_attempts": 10,
+  "provider_http_success": 10,
+  "evaluator_provider_attempts": 10,
+  "judge_requests": 0,
+  "retries": 0,
+  "usage_totals": {
+    "totalTokenCount": 46427,
+    "promptTokenCount": 41872,
+    "candidatesTokenCount": 4555
+  },
+  "brief_success": {
+    "numerator": 7,
+    "scheduled_generation": 10,
+    "all_required_inputs": 12
+  },
+  "failures": {
+    "ERR_LLM_PRIORITY_ASSERTION": 3,
+    "ERR_RETRIEVAL_NO_EVIDENCE": 2
+  },
+  "local_artifact_sha256": {
+    "artifacts/issue33-live-guard-20261130/generation/protocol.json": "bac1b6fd4e05619cd7607d610f278b5adab4412be0af1d98a5f15d2bc3cbb2de",
+    "artifacts/issue33-live-guard-20261130/generation/cases.json": "289525932cbb8d52caaba84053ca17182a9044023c7307e959b1615e2fb06b52",
+    "artifacts/issue33-live-guard-20261130/generation/summary.json": "0e11e19947a9002b3f4c56558660a7868aced4302149b48ab7abb9ade0daccfa",
+    "artifacts/issue33-live-guard-20261130/human-review/manifest.json": "e7a86a92723cb362e0304307af66129322c971f8066f2f30af32497b7a4ed10b",
+    "artifacts/issue33-live-guard-20261130/human-review/review-material.json": "ca3854b1cef4dbf532a79627b32f3376f70426ddd55d38189d437a975dfe3315",
+    "artifacts/issue33-live-guard-20261130/human-review/human-reviews.csv": "1a6bfde87e52b0a7921a3e9e998725f11acc5cd2f9da5f9e164705f665f39ce7",
+    "artifacts/issue33-live-guard-20261130/receipt.json": "e34824f6070c4ae4dda819699949aab2b41c34ac16cf0eb8f1145f11f42c4ee2"
+  },
+  "driver_sha256": "6a46da6fc2a03ecee7a7b435e63850679a2b0c16b53a5b0ac69dd2dd07dbf1db",
+  "human_reviewed_cases": 0,
+  "semantic_rubric_pass_rate": null,
+  "release_acceptance": false,
+  "known_remaining_observations": [
+    {
+      "cases": [
+        "flow-1",
+        "flow-3",
+        "flow-5"
+      ],
+      "finding": "Accepted output repeats classification/severity without the guarded priority phrase; lexical guard does not cover every paraphrase."
+    },
+    {
+      "cases": [
+        "flow-3"
+      ],
+      "finding": "Accepted summary interprets duration as very short despite unconfirmed time units; human grounding review required."
+    },
+    {
+      "cases": [
+        "replay-time-not-original"
+      ],
+      "finding": "Accepted uncertainty calls source build legacy development; corpus characterization needs review."
+    }
+  ],
+  "comparison_limit": "Historical runs have different source/index/guard and stochastic generations; no causal/statistical improvement claim.",
+  "tests": "No runtime/prompt/model/config code changed for this live evidence; #67 tests remain separate, metadata checked at handoff.",
+  "budget_remaining": 0,
+  "metadata_checks": [
+    {
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "local_log": "artifacts/issue33-live-guard-20261130/test_validate_specs.py.log",
+      "log_sha256": "9d1d0d9bb7b7b94bd8a571cb77fbcec902d8d4787f89b65537926e70a1f76740"
+    },
+    {
+      "argv": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "local_log": "artifacts/issue33-live-guard-20261130/validate_specs.py.log",
+      "log_sha256": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a"
+    }
+  ],
+  "metadata_unit_limit": "26 tests,28errors/subtest errors from known Windows/POSIX fixture paths; validator pass does not replace unit suite"
+}

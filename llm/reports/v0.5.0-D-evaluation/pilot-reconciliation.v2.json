@@ -1,0 +1,40 @@
+{
+  "task_id": "v0.5.0-D",
+  "status": "historical_report_not_acceptance",
+  "acceptance": false,
+  "historical_report_sha256": "56439e66717279c88fea440085441d5026745d847cfa1164f8f7864fcbceb3eb",
+  "actual_generation_versions": {
+    "prompt_version": "source-brief-v6",
+    "corpus_version": "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+    "index_version": "bm25-v1:38549f79ce088a3f",
+    "requested_models_from_ledger": [
+      "gemini-3.1-flash-lite"
+    ]
+  },
+  "source_run_id": "d-live-reviewed-20261105",
+  "roster": {
+    "required": 12,
+    "delivered_success": 5,
+    "generation_rejected": 5,
+    "no_source_refusals": 2
+  },
+  "delivery_success_fraction": {
+    "numerator": 5,
+    "denominator": 12,
+    "value": 0.4166666666666667
+  },
+  "semantic_pass_rate": null,
+  "final_L01_L06": null,
+  "human_review_status": "incomplete_unbound_R1_missing_R2",
+  "critical_content_errors": null,
+  "note": "Guard errors and no-source refusals are not automatically critical hallucinations.",
+  "legacy_claims_not_revalidated": [
+    "v7 metadata for v6 run",
+    "R1 PASS not final paired result",
+    "frozen DEC06/07 not independently confirmed"
+  ],
+  "current_model": "gemini-3.5-flash-lite",
+  "current_packet": "artifacts/issue33-flash-lite-20261130/combined-human-review/",
+  "transfer_scores_to_current_model": false,
+  "api_requests_remaining": 0
+}

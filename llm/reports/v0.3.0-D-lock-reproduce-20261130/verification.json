@@ -1,0 +1,47 @@
+{
+  "task_id": "v0.3.0-D",
+  "source_commit": "1bf473a26a4c1a8c0ab346f269b90140df46f342",
+  "fresh_venv_created": true,
+  "dependency_install_tested": true,
+  "installation": {
+    "command": [
+      "artifacts/role-d-lock-venv-20261130/Scripts/python.exe",
+      "-m",
+      "pip",
+      "--isolated",
+      "--disable-pip-version-check",
+      "install",
+      "--index-url",
+      "https://pypi.org/simple",
+      "--no-input",
+      "--timeout",
+      "15",
+      "--retries",
+      "0",
+      "-r",
+      "prototype/requirements.lock.txt",
+      "-r",
+      "llm/requirements-corpus.txt"
+    ],
+    "exit_code": 0,
+    "log_sha256": "bdb7e9264bb9f4ee2a7e05de84e19637e80117fd556d233a1892a5fdbf68a3bb",
+    "lock_hashes": {
+      "prototype/requirements.lock.txt": "75439e577d2a7ab8cf0e020c26574b369f71e4917fc1d4e313ade65bd3578b43",
+      "llm/requirements-corpus.txt": "c8573184bf90e0c5d117b91a74027d1e26d0bd37fd735e54cf93ed6d724a3d30"
+    }
+  },
+  "pip_check": {
+    "exit_code": 0,
+    "log_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+  },
+  "pins_checked": 42,
+  "pin_mismatches": 0,
+  "tests": "276 passed, 13 skipped",
+  "synthetic_cli_exit": 0,
+  "metadata_validator_exit": 0,
+  "metadata_unit_exit": 1,
+  "metadata_unit_limitation": "26 tests, 28 errors/subtest errors Windows path KeyError",
+  "provider_calls": 0,
+  "live_status": "INCOMPLETE",
+  "acceptance": false
+}

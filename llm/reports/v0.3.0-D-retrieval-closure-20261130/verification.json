@@ -1,0 +1,34 @@
+{
+  "task_id": "v0.3.0-D",
+  "source_base_commit": "0402f9932db6cc7190d179801dafdafdc369527b",
+  "provider_attempts": 0,
+  "source_hashes": {
+    "llm/audit_retrieval_development.py": "9a74490294e2d86688db317b79b3711abf4ba35da3ab17b41a7cf102f2a2b993",
+    "llm/compare_job_retrieval.py": "ec08d4788c4c4d1ee1cfe109392b267884acc55de2796eadd7bd7e552eb3ca91",
+    "llm/retrieval.py": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e",
+    "llm/runtime_config.py": "ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325",
+    "llm/query_scope.py": "e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e",
+    "llm/corpus_build.py": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce",
+    "llm/prompt.py": "b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca",
+    "tests/llm/test_compare_job_retrieval.py": "738f2eb321452eb4556980db33f7d9397d902d61cd2063e3c4e58cc2b59a547c"
+  },
+  "comparison_protocol_sha256": "89c128e08ca1c2f12ddb7d93b2e1cac242ae4d79defc08bed36df6eaaf30720b",
+  "comparison_cases_sha256": "fca14dcebab3d2e50886980f4d6758cea70124af5194ac4de8c174162a8fd8b2",
+  "input_hashes": {
+    "data\\fixtures\\unsw-v2-development\\runtime\\replay.jsonl": "541a8319c0e0a4bfa059ceb74beb7ccabbe361ec7ac221c3c25c4cc4ff784551",
+    "llm\\evaluation\\event-query-dev.v1.json": "710ae05496f3bdaf8b51783609b7e413df4bc1a0b6fcd6051ec1885968388583"
+  },
+  "rebuild": {
+    "corpus_sha256": "40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2",
+    "chunks_identical": true,
+    "documents": 3,
+    "chunks": 122
+  },
+  "tests": {
+    "llm": "272 passed, 13 skipped",
+    "brief_consumers": "31 passed",
+    "metadata_validator": "PASS",
+    "metadata_unit": "26 tests; FAILED errors=28, Windows path KeyError"
+  },
+  "acceptance": false
+}

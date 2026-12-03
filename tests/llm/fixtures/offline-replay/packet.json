@@ -1,0 +1,235 @@
+[
+  {
+    "case_id": "protocol",
+    "state": "completed",
+    "input": {
+      "job_id": "dev-job-001",
+      "run_id": "dev-run-001",
+      "event_id": "dev-event-001",
+      "alert_id": "dev-alert-001",
+      "allowed_evidence": {
+        "run_id": "dev-run-001",
+        "event_id": "dev-event-001",
+        "features": {
+          "proto": "udp"
+        }
+      },
+      "prediction": {
+        "binary_prediction": 1,
+        "score": 0.8,
+        "model_version": "development-mock"
+      },
+      "priority": "High"
+    },
+    "result": {
+      "status": "success",
+      "corpus_version": "synthetic",
+      "index_version": "synthetic",
+      "summary": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên cao. Luồng sử dụng giao thức TCP.",
+      "uncertainty": "Corpus nguồn đã pin phiên bản; chưa thay playbook chung hoặc review ngữ nghĩa. Thiếu ngữ cảnh.",
+      "checklist": [
+        "Nếu có dữ liệu. Kiểm tra thêm. [synthetic]"
+      ],
+      "source_references": [
+        "synthetic"
+      ]
+    },
+    "source_chunks": [
+      {
+        "source_id": "synthetic",
+        "document_id": "synthetic",
+        "text": "Synthetic reference only.",
+        "guidance": [
+          {
+            "reviewed": true,
+            "reviewed_by": "synthetic-fixture",
+            "source_quote": "Synthetic reference only.",
+            "conditions": "Nếu có dữ liệu.",
+            "instruction": "Kiểm tra thêm."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "priority",
+    "state": "completed",
+    "input": {
+      "job_id": "dev-job-001",
+      "run_id": "dev-run-001",
+      "event_id": "dev-event-001",
+      "alert_id": "dev-alert-001",
+      "allowed_evidence": {
+        "run_id": "dev-run-001",
+        "event_id": "dev-event-001",
+        "features": {
+          "proto": "udp"
+        }
+      },
+      "prediction": {
+        "binary_prediction": 1,
+        "score": 0.8,
+        "model_version": "development-mock"
+      },
+      "priority": "High"
+    },
+    "result": {
+      "status": "success",
+      "corpus_version": "synthetic",
+      "index_version": "synthetic",
+      "summary": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên cao. Priority is High.",
+      "uncertainty": "Corpus nguồn đã pin phiên bản; chưa thay playbook chung hoặc review ngữ nghĩa. Thiếu ngữ cảnh.",
+      "checklist": [
+        "Nếu có dữ liệu. Kiểm tra thêm. [synthetic]"
+      ],
+      "source_references": [
+        "synthetic"
+      ]
+    },
+    "source_chunks": [
+      {
+        "source_id": "synthetic",
+        "document_id": "synthetic",
+        "text": "Synthetic reference only.",
+        "guidance": [
+          {
+            "reviewed": true,
+            "reviewed_by": "synthetic-fixture",
+            "source_quote": "Synthetic reference only.",
+            "conditions": "Nếu có dữ liệu.",
+            "instruction": "Kiểm tra thêm."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "corpus",
+    "state": "completed",
+    "input": {
+      "job_id": "dev-job-001",
+      "run_id": "dev-run-001",
+      "event_id": "dev-event-001",
+      "alert_id": "dev-alert-001",
+      "allowed_evidence": {
+        "run_id": "dev-run-001",
+        "event_id": "dev-event-001",
+        "features": {
+          "proto": "udp"
+        }
+      },
+      "prediction": {
+        "binary_prediction": 1,
+        "score": 0.8,
+        "model_version": "development-mock"
+      },
+      "priority": "High"
+    },
+    "result": {
+      "status": "success",
+      "corpus_version": "synthetic",
+      "index_version": "synthetic",
+      "summary": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên cao. Cần đối chiếu thêm.",
+      "uncertainty": "Corpus nguồn đã pin phiên bản; chưa thay playbook chung hoặc review ngữ nghĩa. Corpus legacy development.",
+      "checklist": [
+        "Nếu có dữ liệu. Kiểm tra thêm. [synthetic]"
+      ],
+      "source_references": [
+        "synthetic"
+      ]
+    },
+    "source_chunks": [
+      {
+        "source_id": "synthetic",
+        "document_id": "synthetic",
+        "text": "Synthetic reference only.",
+        "guidance": [
+          {
+            "reviewed": true,
+            "reviewed_by": "synthetic-fixture",
+            "source_quote": "Synthetic reference only.",
+            "conditions": "Nếu có dữ liệu.",
+            "instruction": "Kiểm tra thêm."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "control",
+    "state": "completed",
+    "input": {
+      "job_id": "dev-job-001",
+      "run_id": "dev-run-001",
+      "event_id": "dev-event-001",
+      "alert_id": "dev-alert-001",
+      "allowed_evidence": {
+        "run_id": "dev-run-001",
+        "event_id": "dev-event-001",
+        "features": {
+          "proto": "udp"
+        }
+      },
+      "prediction": {
+        "binary_prediction": 1,
+        "score": 0.8,
+        "model_version": "development-mock"
+      },
+      "priority": "High"
+    },
+    "result": {
+      "status": "success",
+      "corpus_version": "synthetic",
+      "index_version": "synthetic",
+      "summary": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên cao. Giao thức UDP.",
+      "uncertainty": "Corpus nguồn đã pin phiên bản; chưa thay playbook chung hoặc review ngữ nghĩa. Thiếu ngữ cảnh.",
+      "checklist": [
+        "Nếu có dữ liệu. Kiểm tra thêm. [synthetic]"
+      ],
+      "source_references": [
+        "synthetic"
+      ]
+    },
+    "source_chunks": [
+      {
+        "source_id": "synthetic",
+        "document_id": "synthetic",
+        "text": "Synthetic reference only.",
+        "guidance": [
+          {
+            "reviewed": true,
+            "reviewed_by": "synthetic-fixture",
+            "source_quote": "Synthetic reference only.",
+            "conditions": "Nếu có dữ liệu.",
+            "instruction": "Kiểm tra thêm."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "not-run",
+    "state": "not_run",
+    "input": {
+      "job_id": "dev-job-001",
+      "run_id": "dev-run-001",
+      "event_id": "dev-event-001",
+      "alert_id": "dev-alert-001",
+      "allowed_evidence": {
+        "run_id": "dev-run-001",
+        "event_id": "dev-event-001",
+        "features": {
+          "proto": "udp"
+        }
+      },
+      "prediction": {
+        "binary_prediction": 1,
+        "score": 0.8,
+        "model_version": "development-mock"
+      },
+      "priority": "High"
+    },
+    "result": null,
+    "source_chunks": []
+  }
+]

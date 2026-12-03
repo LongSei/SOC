@@ -1,0 +1,77 @@
+{
+  "task_id": "v0.4.0-D",
+  "status": "proposed",
+  "acceptance": false,
+  "supersedes_proposal_commit": "f9755c4d10217d379ca6e4ca57f9466234db8f67",
+  "decisions": {
+    "DEC03": {
+      "status": "pending_confirmation",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "evidence": null
+    },
+    "DEC05": {
+      "status": "pending_confirmation",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "evidence": null
+    },
+    "DEC06": {
+      "status": "pending_confirmation",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "evidence": null
+    },
+    "DEC07": {
+      "status": "pending_confirmation",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "evidence": null
+    }
+  },
+  "historical_proposals_not_approved": {
+    "retrieval_k": 3,
+    "hit_at_k_target": 0.8,
+    "recall_at_k_target": 0.5,
+    "brief_pass_rate_target": 0.6,
+    "completion_target": 0.8,
+    "brief_latency_p95_seconds": 10,
+    "participants": [
+      6,
+      8
+    ],
+    "cases": 4,
+    "time_limit_seconds": 600,
+    "U01_reduction": 0.4,
+    "U02_accuracy": 0.8
+  },
+  "unresolved": {
+    "U02_non_degradation_margin": null,
+    "U03_non_degradation_margin": null,
+    "final_cohort_manifest": null,
+    "end_to_end_deadline_and_load": null
+  },
+  "current_live_model": "gemini-3.5-flash-lite",
+  "api_requests_remaining": 0,
+  "rubric_criteria": [
+    "evidence",
+    "completeness",
+    "citation_support",
+    "playbook_adherence",
+    "uncertainty",
+    "readability"
+  ],
+  "LLM_metrics": {
+    "L01": "supported factual claims",
+    "L02": "correct applicable fields",
+    "L03": "supporting citations",
+    "L04": "supported steps with preconditions",
+    "L05": "Hit@k",
+    "L06": "passing briefs / required inputs"
+  },
+  "user_metrics": {
+    "U01": "time/completion/timeout",
+    "U02": "correct / assigned",
+    "U03": "correct support / assigned requiring evidence"
+  }
+}

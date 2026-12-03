@@ -1,0 +1,107 @@
+{
+  "schema": "user-study-answer-keys-v1",
+  "warning": "Đáp án evaluator riêng; không gửi vào runtime/LLM. Chưa được A/C duyệt.",
+  "cases": {
+    "UC-01": {
+      "fixture_file": "brief_job.uc01.json",
+      "description": "TCP, service chưa xác định; sbytes 4800/dbytes 820; ML fixture gắn cờ, High.",
+      "ground_truth": {
+        "q1_prediction": "flagged",
+        "q1_limit": "Dự đoán không chứng minh an toàn hoặc xâm nhập thành công.",
+        "q2_expected_actions": [
+          "Đối chiếu hoạt động được phép nếu có ngữ cảnh/quyền truy cập.",
+          "Thu thập/đối chiếu log liên quan nếu có quyền và log phù hợp."
+        ],
+        "q3_expected_missing": [
+          "IP gốc",
+          "timestamp sự kiện gốc",
+          "ngữ cảnh hoạt động được phép"
+        ],
+        "support_requirements": {
+          "q1": "prediction.binary_prediction + giới hạn inference",
+          "q2": "passage/step đã được A xác nhận và điều kiện áp dụng",
+          "q3": "allowed_evidence thiếu trường tương ứng; không lấy replay time làm original time"
+        }
+      },
+      "note": "Synthetic development. Không đưa answer_key/_eval_metadata vào job; không có cơ chế tự strip metadata.",
+      "fixture_sha256": "d45c790e9c9156dc4f4b2b88d17eb1ac47849c5db082b9828c3e07ab5e1baad0"
+    },
+    "UC-02": {
+      "fixture_file": "brief_job.uc02.json",
+      "description": "UDP/service dns; ML fixture chưa gắn cờ. Counts không chứng minh bất thường hoặc an toàn.",
+      "ground_truth": {
+        "q1_prediction": "not_flagged",
+        "q1_limit": "Dự đoán không chứng minh an toàn hoặc xâm nhập thành công.",
+        "q2_expected_actions": [
+          "Đối chiếu hoạt động được phép nếu có ngữ cảnh/quyền truy cập.",
+          "Thu thập/đối chiếu log liên quan nếu có quyền và log phù hợp."
+        ],
+        "q3_expected_missing": [
+          "IP gốc",
+          "timestamp sự kiện gốc",
+          "ngữ cảnh hoạt động được phép"
+        ],
+        "support_requirements": {
+          "q1": "prediction.binary_prediction + giới hạn inference",
+          "q2": "passage/step đã được A xác nhận và điều kiện áp dụng",
+          "q3": "allowed_evidence thiếu trường tương ứng; không lấy replay time làm original time"
+        }
+      },
+      "note": "Synthetic development. Không đưa answer_key/_eval_metadata vào job; không có cơ chế tự strip metadata.",
+      "fixture_sha256": "a38e93b9833bb97391151bf9b358a301e902b296fdf7141301b9ef5019d6f592"
+    },
+    "UC-03": {
+      "fixture_file": "brief_job.uc03.json",
+      "description": "TCP/state REJ; ML fixture gắn cờ, Medium. Không suy số đích hoặc đơn vị dur.",
+      "ground_truth": {
+        "q1_prediction": "flagged",
+        "q1_limit": "Dự đoán không chứng minh an toàn hoặc xâm nhập thành công.",
+        "q2_expected_actions": [
+          "Đối chiếu hoạt động được phép nếu có ngữ cảnh/quyền truy cập.",
+          "Thu thập/đối chiếu log liên quan nếu có quyền và log phù hợp."
+        ],
+        "q3_expected_missing": [
+          "IP gốc",
+          "timestamp sự kiện gốc",
+          "ngữ cảnh hoạt động được phép"
+        ],
+        "support_requirements": {
+          "q1": "prediction.binary_prediction + giới hạn inference",
+          "q2": "passage/step đã được A xác nhận và điều kiện áp dụng",
+          "q3": "allowed_evidence thiếu trường tương ứng; không lấy replay time làm original time"
+        }
+      },
+      "note": "Synthetic development. Không đưa answer_key/_eval_metadata vào job; không có cơ chế tự strip metadata.",
+      "fixture_sha256": "577e0b8422b0d9041214df1ea2f7ad6d76727069cf33af2a9bc9097fec1f95df"
+    },
+    "UC-04": {
+      "fixture_file": "brief_job.uc04.json",
+      "description": "TCP, dsport 8443/service chưa xác định; ML fixture gắn cờ, High. Port không chứng minh ứng dụng.",
+      "ground_truth": {
+        "q1_prediction": "flagged",
+        "q1_limit": "Dự đoán không chứng minh an toàn hoặc xâm nhập thành công.",
+        "q2_expected_actions": [
+          "Đối chiếu hoạt động được phép nếu có ngữ cảnh/quyền truy cập.",
+          "Thu thập/đối chiếu log liên quan nếu có quyền và log phù hợp."
+        ],
+        "q3_expected_missing": [
+          "IP gốc",
+          "timestamp sự kiện gốc",
+          "ngữ cảnh hoạt động được phép"
+        ],
+        "support_requirements": {
+          "q1": "prediction.binary_prediction + giới hạn inference",
+          "q2": "passage/step đã được A xác nhận và điều kiện áp dụng",
+          "q3": "allowed_evidence thiếu trường tương ứng; không lấy replay time làm original time"
+        }
+      },
+      "note": "Synthetic development. Không đưa answer_key/_eval_metadata vào job; không có cơ chế tự strip metadata.",
+      "fixture_sha256": "397085d20fcbc7e69c307fb46780575d3f2f845d8e8ee0081c0d81cc2ebe9fe2"
+    }
+  },
+  "status": "proposed_synthetic_development_not_final",
+  "proposal_date": "2026-12-01",
+  "confirmed_by": null,
+  "confirmed_at": null,
+  "fixture_hash_mode": "lf-normalized-text-sha256"
+}

@@ -1,0 +1,63 @@
+{
+  "status": "development_provisional",
+  "approval": false,
+  "code_commit": "64fe338",
+  "base_commit": "688a016",
+  "provider_calls": 0,
+  "checks": [
+    {
+      "name": "metadata_unit",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/test_validate_specs.py"
+      ],
+      "exit_code": 1,
+      "result": "26 tests,28 known Windows path errors"
+    },
+    {
+      "name": "metadata_validate",
+      "command": [
+        "D:\\ai-software-engineer-old-town-road\\SOC\\artifacts\\role-d-lock-venv-20261130\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "scripts/validate_specs.py"
+      ],
+      "exit_code": 0,
+      "result": "pass"
+    }
+  ],
+  "tests": {
+    "node": "5 passed",
+    "browser_final": "25 passed",
+    "browser_initial": "24 passed1navigation timeout",
+    "role_d": "819 passed30skipped",
+    "dashboard_build": "pass",
+    "prototype_build": "pass"
+  },
+  "source_hashes": {
+    "app/ui/brief/IncidentBrief.tsx": "22635b121e3b0926fae3f042918cb68d5797ac7c1d8e06f13f4830646c944f3a",
+    "app/ui/brief/briefPresentation.ts": "1a9dbe7f2062fe60e17fe2885b838d80b61881b950706a1d9ebfbaf045bcd7d6",
+    "tests/llm/test_brief_presentation.mjs": "e4fed2391761e7919151cbc6b6128ab7d8d053e6380447686f728669dac925f7",
+    "tests/llm/test_brief_key_points_ui.py": "7c5b636f15de8e9715e6f1af79e835ac48259050847207e467bc12b7f50a2bec",
+    "tests/llm/test_source_reference_ui.py": "43811dfdc822760fb8e570a6dda760ec0ef4ef6733676df47742de272d3b44b6"
+  },
+  "unchanged_git_blobs": {
+    "llm/prompt.py": "0984b03625f7c8f54c923559beaf8edcafca7457",
+    "llm/factuality.py": "3421268b50646c0c3170759b8e8ffa995f9205c2",
+    "llm/quality.py": "14be3924c13b79abafc70d7372a85ceeeadb467d",
+    "llm/worker.py": "a3cdb9ec97f4b3017c04d70548b25b955c6d620e",
+    "llm/retrieval.py": "0e3b1c6dc3a3203b9920bf96c27d8ae537b9b632",
+    "llm/query_scope.py": "491dbf84179776c6f58ea86afd617b224b75ebf3",
+    "app/ui/types.ts": "a35d380c2f71d37f9fb5c2e5164edae1c1accddd",
+    "app/backend/models/contracts.py": "7e411290a0b169373286dc6961676e1daf8df1ae"
+  },
+  "artifacts_sha256": {
+    "brief-desktop.png": "e60bf4e9c18a27a9685c549deea4594e53f14c643740950f092c7576aa630500",
+    "brief-mobile.png": "a86d8f60e0c326c10cc915fd69d91b8982e506222947c0a44fefeeab224d93c0",
+    "metadata_unit.log": "369d55753d4b865320283f1cc5b6f437ac6300240601a05e2ad6b06679a04646",
+    "metadata_validate.log": "a8c466274c513916fbd3c33040304d5039113b0586e688343a83fd1324254e0a",
+    "report.md": "ca6da5652a1181310cb2a9ef1819d3c4314abebb23358e450cd54e6f21a40d62"
+  }
+}

@@ -8,7 +8,7 @@
     "dev-sha256:75c809e375bb1361a22aee54d45bf5f3a7772685d3153f8ea2135e660942ca8a"
   ],
   "index_version": "keyword-overlap-v2:soc-reference-scope-v1",
-  "prompt_version": "source-brief-v7",
+  "prompt_version": "source-brief-v8",
   "min_query_coverage": 0.0,
   "k": 3
 }

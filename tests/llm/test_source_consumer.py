@@ -12,7 +12,7 @@ from llm.retrieval import Retriever
 from llm.worker import BriefWorker
 
 
-@pytest.mark.parametrize("failure", [False, True])
+@pytest.mark.parametrize("failure", [False, True, "ml-state"])
 def test_c_callback_reader_same_snapshot_and_failure_keeps_alert(corpus_bundle, tmp_path, monkeypatch, failure):
     db = str(tmp_path / "consumer.sqlite")
     monkeypatch.setattr("app.backend.core.database.get_sqlite_path", lambda *a: db)
@@ -27,10 +27,14 @@ def test_c_callback_reader_same_snapshot_and_failure_keeps_alert(corpus_bundle, 
         calls = 0
         def generate(self, payload):
             self.calls += 1
-            if failure:
+            if failure is True:
                 raise GenerationError("ERR_LLM_TIMEOUT_INJECTED")
-            step = json.loads(payload)["allowed_checklist_items"][0]
-            return json.dumps(dict(summary="Cần đối chiếu thêm ngữ cảnh.", checklist=[step],
+            data = json.loads(payload)
+            step = data["allowed_checklist_items"][0]
+            wrong_state = ("Mô hình chưa gắn cờ." if data["prediction"].get("binary_prediction") == 1
+                           and data["prediction"].get("status") != "error" and data["priority"] != "Unscored"
+                           else "Mô hình đã gắn cờ.")
+            return json.dumps(dict(summary=wrong_state if failure == "ml-state" else "Cần đối chiếu thêm ngữ cảnh.", checklist=[step],
                                    uncertainty="Chưa xác nhận xâm nhập.", source_references=[step.rsplit("[", 1)[1][:-1]]))
     generator = Generator()
     try:
@@ -54,7 +58,7 @@ def test_c_callback_reader_same_snapshot_and_failure_keeps_alert(corpus_bundle, 
             assert saved_alert["case_status"] == alert["case_status"]
             assert saved_alert["brief_status"] == ("failed" if failure else "ready")
             if failure:
-                assert brief["source_references"] == [] and brief["error_code"] == "ERR_LLM_TIMEOUT_INJECTED"
+                assert brief["source_references"] == [] and brief["error_code"] == ("ERR_LLM_PREDICTION_STATE_ASSERTION" if failure == "ml-state" else "ERR_LLM_TIMEOUT_INJECTED")
             else:
                 for source_id in brief["source_references"]:
                     response = client.get("/api/v1/source-references", params=dict(source_id=source_id,

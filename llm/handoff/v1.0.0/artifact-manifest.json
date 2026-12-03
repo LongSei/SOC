@@ -1,0 +1,783 @@
+{
+  "format_version": 2,
+  "hash_mode": "lf-normalized-text-sha256",
+  "task_id": "v1.0.0-D",
+  "scope": "review_candidate_not_release",
+  "files": [
+    {
+      "path": "app/backend/models/contracts.py",
+      "sha256": "ae17998e4c2d7248011ac13e4d88fc0179ac18ef0b4ab7ac75b617565575c731"
+    },
+    {
+      "path": "app/ui/brief/IncidentBrief.tsx",
+      "sha256": "22635b121e3b0926fae3f042918cb68d5797ac7c1d8e06f13f4830646c944f3a"
+    },
+    {
+      "path": "app/ui/brief/SourceReference.tsx",
+      "sha256": "5b1da4c49608b6c6415c16d545c698d564b0db266444075297a0ac80442f680a"
+    },
+    {
+      "path": "app/ui/package-lock.json",
+      "sha256": "970549f9c8c9cd7fa6375a596ecdc22d445fa7e0f194a20be3088d1ead034248"
+    },
+    {
+      "path": "app/ui/package.json",
+      "sha256": "49d6bf4bd6596cee9ffcdc8351e5427956da762a162093a9ffe3c7c69ead7498"
+    },
+    {
+      "path": "contracts/v1/catalog.yaml",
+      "sha256": "844d8a786edb6b4e180d6c22bbc521881a0ac1d291ae8707938dd389956b558a"
+    },
+    {
+      "path": "docs/decisions.yaml",
+      "sha256": "3a4aff9d3fcb992a36afb1403b76be5a541f185277e58462889cff67a196d7ad"
+    },
+    {
+      "path": "handoffs/v1.0.0/v1.0.0-D-evaluation-baseline-v1-20261203.md",
+      "sha256": "b4fa57a26107f290608105b7a482b7114dd53452421bc6dfbeb857fccd73136d"
+    },
+    {
+      "path": "llm/README.md",
+      "sha256": "c49b0008a626fe6e318462f922e75a9d0c34ba3379e6a9d997ba8615c45e23e8"
+    },
+    {
+      "path": "llm/RUNBOOK.md",
+      "sha256": "6cbf820905daf4ae8ff07538cc24b65f1a14824d038b30414d88556d7879f4ec"
+    },
+    {
+      "path": "llm/__init__.py",
+      "sha256": "89df6389c8b0067d1d535ab736ccf523217d1c73cf21ba9a23d8500eb8338c86"
+    },
+    {
+      "path": "llm/audit_retrieval_development.py",
+      "sha256": "b58332226bc4ff3305885354884f93ce3b65ea401877573f3792fbf249fff858"
+    },
+    {
+      "path": "llm/audit_sources.py",
+      "sha256": "0ce4ff4e4da9fff67be3f0cc97fcd19b983936892e1f36a749deb379728d5bd9"
+    },
+    {
+      "path": "llm/baseline_v1.py",
+      "sha256": "4cb859a484be7f36a7dc67072286e6a3d56b344cf10307edb108a1edfc07a324"
+    },
+    {
+      "path": "llm/blind_relevance.py",
+      "sha256": "5d16ae31491c9d6102125e9399780f44d237ec91b0f35533d10d358bd5b98593"
+    },
+    {
+      "path": "llm/brief_units.py",
+      "sha256": "9395ab22bcbdd806e074445633891209b4a61fe54ae1cb5011adde601bb45d6f"
+    },
+    {
+      "path": "llm/calibrate_retrieval.py",
+      "sha256": "f966b0b3b095b57c05ab28002f78f90697908f13a10663a0b31009451c0a2319"
+    },
+    {
+      "path": "llm/candidate_retrieval.py",
+      "sha256": "7a810508648ce40f0838ca3a76756c0c2a08a7ed43f4b99722f4fac66bfa858d"
+    },
+    {
+      "path": "llm/compare_job_retrieval.py",
+      "sha256": "0bd2b88b5c97f34a185256c895281cc73fd372feaeb502d67aa4121d0a732b6a"
+    },
+    {
+      "path": "llm/config.py",
+      "sha256": "e2bc973f91e66602b096ac8d1fdd56c72bb01d84f37e3b295807731ead6b9b3b"
+    },
+    {
+      "path": "llm/corpus/development.md",
+      "sha256": "bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419"
+    },
+    {
+      "path": "llm/corpus/source-rights.v1.json",
+      "sha256": "172743efac501e55e877d4fccd1f29ed04079cc8146ecfcebeaee0ee9f9b168c"
+    },
+    {
+      "path": "llm/corpus/sources.reviewed.v1.json",
+      "sha256": "6d57ce3faf61133d120fe154753a756362d23b13ca9e45109d8b853d738dd4f4"
+    },
+    {
+      "path": "llm/corpus_build.py",
+      "sha256": "c7dbba6b5b853724dd3931998af4184094811d61240a3bba341c6deefbbd08ce"
+    },
+    {
+      "path": "llm/demo.py",
+      "sha256": "ba54de5d7aa6e252d8bdca0738b2443e448d720eea7d1f5f5dc21c77ec935c17"
+    },
+    {
+      "path": "llm/evaluate.py",
+      "sha256": "a28e26667639099cdb02f34ebd4cd716bf36ca4405c118c6bb32a7d3c463ef4d"
+    },
+    {
+      "path": "llm/evaluation/BLIND_RELEVANCE_REVIEW.md",
+      "sha256": "f12f8287224f2f218ca34fe4d678eac8e6cc9e88f99f8bedf80178595459ad81"
+    },
+    {
+      "path": "llm/evaluation/CANDIDATE_RETRIEVAL.md",
+      "sha256": "b9e75a06c59370b6d9aed234f26ab19c06014d6b8b22f96c99ca18e1053995ec"
+    },
+    {
+      "path": "llm/evaluation/C_INTEGRATION_CHECKLIST.md",
+      "sha256": "c94e082259f900066921299f4ddc3bcaee4594ef51ac597e7c217c5319e38fef"
+    },
+    {
+      "path": "llm/evaluation/DECISION_REVIEW.md",
+      "sha256": "ca5c71fe625dcda2e2936eda4c5b9e79b5bead262b6f921c5184a2f21e571168"
+    },
+    {
+      "path": "llm/evaluation/EVENT_RELEVANCE_REVIEW.md",
+      "sha256": "0f8af13d5b225640a2f54f5c13d1de5e763c7cf70b96cd06ea954b01e1d08352"
+    },
+    {
+      "path": "llm/evaluation/RETRIEVAL_DEVELOPMENT.md",
+      "sha256": "893d501aba71c8ae6adbe1e2cd6ad962a3d0de6564befa848f443d323e16d2ee"
+    },
+    {
+      "path": "llm/evaluation/REVIEW_WORKFLOW.md",
+      "sha256": "3a649d0563176b86875a04dce86ee6cfce8176aa4981246825c4bf1c93630b16"
+    },
+    {
+      "path": "llm/evaluation/coverage-protocol.v1.json",
+      "sha256": "22049a2f465b78739b43560f150b61a56cf0abb9f6119efa360da5598f0b66f5"
+    },
+    {
+      "path": "llm/evaluation/event-query-dev.v1.json",
+      "sha256": "710ae05496f3bdaf8b51783609b7e413df4bc1a0b6fcd6051ec1885968388583"
+    },
+    {
+      "path": "llm/evaluation/public-pdfs-spans.v1.json",
+      "sha256": "ffb3be49bf2a6ebacf271ac7c90bd7d6dec3cabcec7ae8a9857edf4e4146c945"
+    },
+    {
+      "path": "llm/evaluation/public-pdfs-spans.v2.json",
+      "sha256": "b8d61ae89698760874dc4cdbcf093649c4e18449de1ff00d7e0cec07c30039ce"
+    },
+    {
+      "path": "llm/evaluation/review-proposal.v2.json",
+      "sha256": "c422667e6f664bea1ca0514be89423c190b4c2ed73abea213e64764a4c2e32d6"
+    },
+    {
+      "path": "llm/evaluation/source-intents-dev.proposed.v1.json",
+      "sha256": "8a0961bb1c91b599dac1c4d1462e6562ef4eac5969960f0d3846e2e6d29f5186"
+    },
+    {
+      "path": "llm/evaluation/v0.4.0-D-rubric-lock.md",
+      "sha256": "b0f5dc701b5c8abcd26707dcb4b295a24fc3a0e7ccce34a3388e78d331aa053f"
+    },
+    {
+      "path": "llm/evaluation/v0.4.0-D-user-study-protocol.md",
+      "sha256": "2b6ef1363b507dc62d380f22e8fab217f2e15364d14ff42d104b07381d25e858"
+    },
+    {
+      "path": "llm/evaluation_rules.py",
+      "sha256": "27f2d341171d61719267a945487f36b0b54076a731f6bb5f530a773035b2ef3e"
+    },
+    {
+      "path": "llm/event_relevance_review.py",
+      "sha256": "2a9d51069d68e68bf86ccd9b93b00d8e39c712b587334439993df26f04109b58"
+    },
+    {
+      "path": "llm/factuality.py",
+      "sha256": "bed0a36d25be20e2ada94d2d5b7b25f6f6d1804c04b61b12d549ac1da7e1853c"
+    },
+    {
+      "path": "llm/gemini.py",
+      "sha256": "a5b7bec17234a9d9ac81bad00bcc6adb5a158769daca5f595f21be44cf48eb3d"
+    },
+    {
+      "path": "llm/generation.py",
+      "sha256": "55ae4143812c85525ca36780ba420301ae04113faa8e3e22a4ef91da36d74970"
+    },
+    {
+      "path": "llm/handoff/v1.0.0/ARTIFACT_TRANSFER.md",
+      "sha256": "b85fc979f767412c8767f094fa2cb4c57f88d189ef1e3805664a5e46e625fddb"
+    },
+    {
+      "path": "llm/handoff/v1.0.0/CURRENT_STATUS.md",
+      "sha256": "b6d66c02edce5007618665c1cdf4f86681edc20e9a6dd44d608ed234e0df246a"
+    },
+    {
+      "path": "llm/handoff/v1.0.0/README.md",
+      "sha256": "e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857"
+    },
+    {
+      "path": "llm/handoff/v1.0.0/acceptance-matrix.json",
+      "sha256": "2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3"
+    },
+    {
+      "path": "llm/handoff/v1.0.0/gallery.json",
+      "sha256": "6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0"
+    },
+    {
+      "path": "llm/handoff_bundle.py",
+      "sha256": "74e5800200eda364f7bf94d53110cae6beaa998df2105079c849f5618fc3b6ea"
+    },
+    {
+      "path": "llm/history/implementation-through-20261201.md",
+      "sha256": "8701bc0f1786966507047fae680322758ba393b4a741f873df31ab48c729fdae"
+    },
+    {
+      "path": "llm/input_validation.py",
+      "sha256": "879e97d41a3be80f0d724509db2ab47bdba6d3c2b28be70e7fff543d51b96cb1"
+    },
+    {
+      "path": "llm/judge.py",
+      "sha256": "6102df75d15d201b7d934805c6e9cdd8d54ba8f9413e73504e535a79aacf4315"
+    },
+    {
+      "path": "llm/learning/01-foundations-contracts.md",
+      "sha256": "9522e3bf5521e6ec3f3b92ad4f4ae756ea9de91f00cff58b0360c50fa41aab89"
+    },
+    {
+      "path": "llm/learning/02-corpus-retrieval.md",
+      "sha256": "07a205a5c596d7ba28300358268bca37b49e5fddeaf06c397b9729b10b951c1d"
+    },
+    {
+      "path": "llm/learning/03-generation-validation.md",
+      "sha256": "157c9a347f0931b0437d804ea9f31e77b1157b489a620394dcb36430dd69d4e2"
+    },
+    {
+      "path": "llm/learning/04-reliability-integration.md",
+      "sha256": "651c70c886028d61dc8cffc5b41220c4e1ac6a53b270a563d59403be7a205885"
+    },
+    {
+      "path": "llm/learning/05-evaluation-research.md",
+      "sha256": "0f0ab22313f0e48d32e73c2fdd888ce82c3515c0025db60d124cc1a298b5dc16"
+    },
+    {
+      "path": "llm/learning/06-offline-labs.md",
+      "sha256": "612fbdb5497956e8164eafd2665eebf591dd891326319274d730602e81cb2641"
+    },
+    {
+      "path": "llm/learning/07-defense-capstone.md",
+      "sha256": "af532f051681bf9ebdef43f73ae36c5c7b2ee1f5ff6d092a3576bcd2c8607cf7"
+    },
+    {
+      "path": "llm/learning/README.md",
+      "sha256": "b8770828e174b5129d55513a56d78817993ae544f397dadaeea873b47c2cb803"
+    },
+    {
+      "path": "llm/mock_acceptance.py",
+      "sha256": "04ac2c388330a5483267725243ebf3b8ac8dd7c22850bd2339c228ccf5a999c2"
+    },
+    {
+      "path": "llm/offline_replay.py",
+      "sha256": "15f0e9c8b965d02d4d98e8d0d16cba9252a7b78b17fdf773271ac2f976832639"
+    },
+    {
+      "path": "llm/pilot.py",
+      "sha256": "389e36573fb179e6aa2db5b43ec13334dac0ea875fac1c92429adf4916217c14"
+    },
+    {
+      "path": "llm/prepare_evaluation.py",
+      "sha256": "7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0"
+    },
+    {
+      "path": "llm/prepare_pilot.py",
+      "sha256": "ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0"
+    },
+    {
+      "path": "llm/prompt.py",
+      "sha256": "818838d1a6331e1183fe04061360ff5b64b262a8020ce601bc088953e4bf4787"
+    },
+    {
+      "path": "llm/quality.py",
+      "sha256": "23dad11b384155a715b669cb4126391d3ff14deff536608d70b288d0c535542c"
+    },
+    {
+      "path": "llm/query_scope.py",
+      "sha256": "e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e"
+    },
+    {
+      "path": "llm/recording.py",
+      "sha256": "199d4039dafb0d960cc23878e52e8215c79881545e7cd46cd947fd52444b3fed"
+    },
+    {
+      "path": "llm/reference_api.py",
+      "sha256": "b6e13da8925986e55e5cc997dfd9a453fdfae82012d9f0c7ddccd4493c9d2633"
+    },
+    {
+      "path": "llm/relevance_feedback.py",
+      "sha256": "cafebe82e254c53c8a9214b2ae1c157e071eb05d3ed9b2e4f504a568f9573d39"
+    },
+    {
+      "path": "llm/reports/v0.3.0-D-live-reviewed/generation-cases.json",
+      "sha256": "49ea2d85516332602fdc3482577a5067b34b9ded9c0afc2f434f4128898a2a1a"
+    },
+    {
+      "path": "llm/reports/v0.3.0-D-live-reviewed/generation-summary.json",
+      "sha256": "74f7444706cf9f69fc884a3dacac7a64b82962dc926783aeaf9314debf71bba9"
+    },
+    {
+      "path": "llm/reports/v0.3.0-D-pilot-rubric/human-reviews.csv",
+      "sha256": "da6bf222bb192cec187deb5e8ff23eed1820eaea75a15794e8058268e7d00033"
+    },
+    {
+      "path": "llm/reports/v0.5.0-D-evaluation/README.md",
+      "sha256": "da0852cd061345c7718d74fa97cc6aaf34d0a1fff0bf75166a4554d047d3fe91"
+    },
+    {
+      "path": "llm/reports/v0.5.0-D-evaluation/answer-keys.json",
+      "sha256": "513399bf2317a99fce981a937bc4dc61f42360261ac1a449c8b0fde04e191f5a"
+    },
+    {
+      "path": "llm/reports/v0.5.0-D-evaluation/pilot-reconciliation.v2.json",
+      "sha256": "c4d0140d4ce3501ee1741a98887cf8f11f41f439af8a63908500c2a46e8e2725"
+    },
+    {
+      "path": "llm/reports/v0.5.0-D-evaluation/retrieval-dev-eval.json",
+      "sha256": "5b8a72a9e7a38679bbcf1298ca965a12ad0c71d31d56549fb935eee38c0a2ea3"
+    },
+    {
+      "path": "llm/reports/v0.5.0-D-evaluation/rubric-eval-pilot.json",
+      "sha256": "51ac8753228600e729ff69a8e8a15cac87fff778a7ad9bb54e888068dc0b7570"
+    },
+    {
+      "path": "llm/reports/v0.6.0-D-monitoring/verification.json",
+      "sha256": "3000671cb8db93e15f0b45f49b94906dee0890de84ce0f73c8ca4337695bfcf7"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/evaluation-baseline-v1.md",
+      "sha256": "120a2e56d346d32743ea0906a89d2730181e302ff85e89c6ba7c867f83c2acd5"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/metrics.json",
+      "sha256": "62bffc13a597b1236c11afb7e5554b17910bc07ecc992559f42fcb1cd06b1320"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/verification.json",
+      "sha256": "38e26a144a84d35f913ba2ede61cd124bff28abe94b270a81cc54bb6c1e669db"
+    },
+    {
+      "path": "llm/requirements-corpus.txt",
+      "sha256": "c8573184bf90e0c5d117b91a74027d1e26d0bd37fd735e54cf93ed6d724a3d30"
+    },
+    {
+      "path": "llm/requirements-demo.txt",
+      "sha256": "0e47f03f18e5117cab49862b0f8dccde6a46e45b27661049ee546d00ff638216"
+    },
+    {
+      "path": "llm/requirements-test.txt",
+      "sha256": "d1db508dde727d2794653e5399aed426b0064ee61fb328713f77ba74c1fb2c4b"
+    },
+    {
+      "path": "llm/requirements.txt",
+      "sha256": "c5f9ad27b312e5b7f4a2d24c2698b6a13f382aafef7d21ffb8706eddacfb5b9a"
+    },
+    {
+      "path": "llm/retrieval.py",
+      "sha256": "736669b1abe1e0eb0323e3b1879d9a90d4c83af11686f9b7c5ba7791c949c57e"
+    },
+    {
+      "path": "llm/retrieval_development.py",
+      "sha256": "3d9bf5e6c80be579c3e503c63ee2ea4dbfd39e00dae7d091882d71cddae43ed5"
+    },
+    {
+      "path": "llm/review_packet.py",
+      "sha256": "d4e69ec74ef48c68e78efbcb95ad5365a414d9f0d32cc1802a40fbc43172230d"
+    },
+    {
+      "path": "llm/review_workspace.py",
+      "sha256": "442c7ba59782152526073e93eae09f32a07ea57c96e2602e4dfbac77a5dcac22"
+    },
+    {
+      "path": "llm/run_ledger.py",
+      "sha256": "13af6ad061b2c2b8b7a7b6216739eb2d54c54f68546ddfad945824fbd4049467"
+    },
+    {
+      "path": "llm/runtime/legacy-development.v1.json",
+      "sha256": "f9accf4ce536ca129d9f9017841c944cecd2ba2d68ed82710a37c23e1a4f65e6"
+    },
+    {
+      "path": "llm/runtime/public-pdfs-reviewed.v1.json",
+      "sha256": "cadaf71c78ae4874c666fd2dcf036bb042d522248c388c2f04aa31aa4faad32b"
+    },
+    {
+      "path": "llm/runtime_config.py",
+      "sha256": "ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325"
+    },
+    {
+      "path": "llm/source_references.py",
+      "sha256": "8b8ce5bb7564a2ba5dfba21145285489a66d9ee1c4664792c7dc04f3c7f52405"
+    },
+    {
+      "path": "llm/telemetry.py",
+      "sha256": "a6af04d54c8fbf2362e9f6a9512abfd744381db932cc6477f31a4af8d1ad16c3"
+    },
+    {
+      "path": "llm/worker.py",
+      "sha256": "c461946e22454de19e44569c3654aa0b251016dd9b2f8a65a4b4fdc4d3850f4e"
+    },
+    {
+      "path": "prototype/requirements.lock.txt",
+      "sha256": "75439e577d2a7ab8cf0e020c26574b369f71e4917fc1d4e313ade65bd3578b43"
+    },
+    {
+      "path": "shared/ownership.v1.yaml",
+      "sha256": "6e2dbb310896c24b9ed1588955b9553e306eb04cdcc89ef80e90a68b69d2198d"
+    },
+    {
+      "path": "shared/policy.v1.yaml",
+      "sha256": "a108037b624a33dd4b3dddbb598c46e3a16ca61747a042ea203620c7693913b7"
+    },
+    {
+      "path": "tests/llm/conftest.py",
+      "sha256": "f7a9f6c1f702152e9ec59ab3aafd1d4213a5a15050d9a00ac4a597c3d4e26bcf"
+    },
+    {
+      "path": "tests/llm/fixtures/brief_job.dev.json",
+      "sha256": "c57a8997406611d60d92d905df30ff49c405797a7713907dbcfabf95f9d91b77"
+    },
+    {
+      "path": "tests/llm/fixtures/brief_job.uc01.json",
+      "sha256": "d45c790e9c9156dc4f4b2b88d17eb1ac47849c5db082b9828c3e07ab5e1baad0"
+    },
+    {
+      "path": "tests/llm/fixtures/brief_job.uc02.json",
+      "sha256": "a38e93b9833bb97391151bf9b358a301e902b296fdf7141301b9ef5019d6f592"
+    },
+    {
+      "path": "tests/llm/fixtures/brief_job.uc03.json",
+      "sha256": "577e0b8422b0d9041214df1ea2f7ad6d76727069cf33af2a9bc9097fec1f95df"
+    },
+    {
+      "path": "tests/llm/fixtures/brief_job.uc04.json",
+      "sha256": "397085d20fcbc7e69c307fb46780575d3f2f845d8e8ee0081c0d81cc2ebe9fe2"
+    },
+    {
+      "path": "tests/llm/fixtures/offline-replay/packet.json",
+      "sha256": "ba5db87fe067ec72ff2d44bb9f070dab686dd28061e2dcfae11baddce15c2901"
+    },
+    {
+      "path": "tests/llm/fixtures/source_reference_cases.v1.json",
+      "sha256": "1adb5d497972b55642174d3d477b1bd438b111924bcaff387b87d9d0d98759b8"
+    },
+    {
+      "path": "tests/llm/offline_network_guard.py",
+      "sha256": "f718b32a0df69cce2232c406b7ceffb0aa922ba0a0676d6bf05f2ae1ca30d870"
+    },
+    {
+      "path": "tests/llm/run_clean_source_check.py",
+      "sha256": "673c160688873a07e0df221cdb0336da2f5e4aa901ffab263984dfb11390bb1d"
+    },
+    {
+      "path": "tests/llm/run_offline_review_check.py",
+      "sha256": "91b642e136f6838af11d877bb9612d2b56d018368fe5259db231a406b835a204"
+    },
+    {
+      "path": "tests/llm/run_source_http_smoke.py",
+      "sha256": "4492ac0ee0273a58a11a402d2a2f7a6da1094527aa2bd85bd5e0a784399fa53f"
+    },
+    {
+      "path": "tests/llm/test_audit_regressions.py",
+      "sha256": "2a035803a9d187976d745dc47d22bf1f8952b5a53813c8b32c3b9589d92a17ce"
+    },
+    {
+      "path": "tests/llm/test_audit_sources.py",
+      "sha256": "f7504ce811f0ac007d6c8b0e50af0973b48deccb8a6677991958e27cef0d0b00"
+    },
+    {
+      "path": "tests/llm/test_baseline_v1.py",
+      "sha256": "7d7628e618ff5138e2b119f5be79b4c0d2efd308c7d41f2b29b08a9239223df5"
+    },
+    {
+      "path": "tests/llm/test_blind_relevance.py",
+      "sha256": "adf632a28fa04ab651612e356bedbfe377b5d4be55400984610c68f0d1408625"
+    },
+    {
+      "path": "tests/llm/test_calibrate_retrieval.py",
+      "sha256": "0295533cb4f26da1c06f0da0b8c639933e5f3b207dc2b1af700702b17b182383"
+    },
+    {
+      "path": "tests/llm/test_candidate_retrieval.py",
+      "sha256": "50fbd148b6ce8edb1965383b84a824074dcf8390256154ff9cc5e0d079126227"
+    },
+    {
+      "path": "tests/llm/test_compare_job_retrieval.py",
+      "sha256": "76631121cea881c6b4c6456186eb4b93268f3e503623e6521d779bf14331b7b5"
+    },
+    {
+      "path": "tests/llm/test_corpus_build.py",
+      "sha256": "b456a7c9e9537a7f46572db581b29ca22847e280404ff89da18da14520c128b9"
+    },
+    {
+      "path": "tests/llm/test_demo.py",
+      "sha256": "fe77ab18e3e40e080e09659136c1b4d2db1152c2c847a86ebd4256ab3bafd9e5"
+    },
+    {
+      "path": "tests/llm/test_evaluation.py",
+      "sha256": "9061885b45627f22199fa5a50065e61fc0735e53076cba1e9e208fbcb4b85a00"
+    },
+    {
+      "path": "tests/llm/test_evaluation_rules.py",
+      "sha256": "d6533e1a0d2208805e53d5d8417d51b6ac0b14ad0fac257fec98f0b8efe76144"
+    },
+    {
+      "path": "tests/llm/test_evaluation_v050d.py",
+      "sha256": "58ec458501ff42bb1200a3d2ccfae1783d053933c146e9459e9f98c2376fbb7e"
+    },
+    {
+      "path": "tests/llm/test_event_relevance_review.py",
+      "sha256": "4b6eebfa0b42acc0e993412a24c2dc5337ed387b7fa7ab91c85aed87c0b15992"
+    },
+    {
+      "path": "tests/llm/test_gemini.py",
+      "sha256": "6b0a65a0eaef42bc241c5b51e00b5c27d6ca70c113f0d2f992d84e490dc3d0e4"
+    },
+    {
+      "path": "tests/llm/test_gemini_key_alias.py",
+      "sha256": "bb8287b2016bf9fcce6fb12b3d86b2befab96caee4b229134a527b7264bbe00e"
+    },
+    {
+      "path": "tests/llm/test_handoff_bundle.py",
+      "sha256": "19fd41c75c861ce762e511d5c25428abc332cc8dbe2ff951c77fefb566ee1eb7"
+    },
+    {
+      "path": "tests/llm/test_input_validation.py",
+      "sha256": "7f1e3003f92db27c97f013a3d4c5da180f25c10b7da9bf38df232c1d0e1c39d3"
+    },
+    {
+      "path": "tests/llm/test_judge.py",
+      "sha256": "328b941c00922e5a415678078be70a5b1eccbb0341a498f303c5edefa35e5f32"
+    },
+    {
+      "path": "tests/llm/test_mock_acceptance_ui.py",
+      "sha256": "211364082a15c59d89c1b062303b9833cb01249c1b0ac98b36fd6edd08a63da6"
+    },
+    {
+      "path": "tests/llm/test_monitoring_fallback_v060d.py",
+      "sha256": "e40537b654836c7ca626f7721c04a64db25a032cdd5756b3130c5795babad0f3"
+    },
+    {
+      "path": "tests/llm/test_offline_replay.py",
+      "sha256": "bfdbf66170e861ed4078c53c12a7b1d38ea468cddd5601a25ecd7464486d350d"
+    },
+    {
+      "path": "tests/llm/test_output_hardening.py",
+      "sha256": "f3844bc14c9167cffac3d32c5819469c5c6a328ab81bdd026a9ae771f91ba5c5"
+    },
+    {
+      "path": "tests/llm/test_pilot.py",
+      "sha256": "68facda5b50e5b4ae82f4e394a80354139586f799f76607792c108b288370a24"
+    },
+    {
+      "path": "tests/llm/test_prepare_evaluation.py",
+      "sha256": "da7940e752d0fc13cbd6f7b66d92e7d0f0b85efb4a930dfd14e372d0fad401eb"
+    },
+    {
+      "path": "tests/llm/test_prepare_pilot.py",
+      "sha256": "6f931652adb57aede0d017ddd6911fea9773fac575e6fe44353e24420070af35"
+    },
+    {
+      "path": "tests/llm/test_priority_prose.py",
+      "sha256": "3356edd20401e1cb66ed765aad872477f229681810217aa601b9672bd08e21eb"
+    },
+    {
+      "path": "tests/llm/test_provenance_units.py",
+      "sha256": "9a83d9748ca6bfee2dadf91f1201292600c87f034f9ef929a0582b2f00afbf36"
+    },
+    {
+      "path": "tests/llm/test_quality.py",
+      "sha256": "269544f00008b294bc7726cdd681470d71f8f5c78b284a23ae57a7382d46cb13"
+    },
+    {
+      "path": "tests/llm/test_query_scope.py",
+      "sha256": "eb084e8c2bcc000fd409c9ee84af4cf12262c2a4d02f7f2109c441746e36b655"
+    },
+    {
+      "path": "tests/llm/test_recording.py",
+      "sha256": "dbef9878cf827a6c0ac67a1d45af406bd4de1570f47ce5cc25e4a35755827ef6"
+    },
+    {
+      "path": "tests/llm/test_relevance_feedback.py",
+      "sha256": "405d17b58309223e0e495840eb1d8caab20d01f21b40bc0f4743449c627465b7"
+    },
+    {
+      "path": "tests/llm/test_reporting_recovery.py",
+      "sha256": "f58bb6684154c920ed5a5e982d2c4777cddefec68d3dd691c03533901fb506d9"
+    },
+    {
+      "path": "tests/llm/test_retrieval.py",
+      "sha256": "502064cf4cf7bcaa76579a373f26290c80ba4861775c50aae27470cd7ec7ddb2"
+    },
+    {
+      "path": "tests/llm/test_retrieval_development.py",
+      "sha256": "61a17417e410231490b382069924387eaa2437c06e3a0917efad05604a2059b2"
+    },
+    {
+      "path": "tests/llm/test_review_packet.py",
+      "sha256": "d92e49684c04d61bc27ac61fc136f1b466d302cc9191f85f0417ddbc3bf0f5ed"
+    },
+    {
+      "path": "tests/llm/test_review_workspace.py",
+      "sha256": "cbcbd27b6966d3368c2baafb797b6d2e8af315c28b3b97dc14955a19f5025743"
+    },
+    {
+      "path": "tests/llm/test_runtime_config.py",
+      "sha256": "7926050f092283b5d8c5c788afc424bcc3be759e580248b165dba69540b56a16"
+    },
+    {
+      "path": "tests/llm/test_source_consumer.py",
+      "sha256": "ba85e921bc93a2443af9d495cee5a0ff6dcf6816645f798605f8a6e0c579a66f"
+    },
+    {
+      "path": "tests/llm/test_source_reference_ui.py",
+      "sha256": "43811dfdc822760fb8e570a6dda760ec0ef4ef6733676df47742de272d3b44b6"
+    },
+    {
+      "path": "tests/llm/test_source_references.py",
+      "sha256": "84ded7f011910f57f4202a62c28689ab2536fa28a2715d6a8cfe856585eea13c"
+    },
+    {
+      "path": "tests/llm/test_worker.py",
+      "sha256": "e8f33388d3ae4618fb182f4bdbd54c84b4cc79661d42358a9a8a019e613e532d"
+    },
+    {
+      "path": "tests/llm/test_prompt_v8.py",
+      "sha256": "9bd6a138b10e0c7fcd95e2f781ff0f213aa2298bd65ce66568878d9d2ba8da67"
+    },
+    {
+      "path": "llm/historical_guard_regression.py",
+      "sha256": "1d88a812c707fb2d63c9be48c93823f76ef1f54e4fc569116340480784d64c9e"
+    },
+    {
+      "path": "tests/llm/test_prediction_state.py",
+      "sha256": "4593b3b0c73c5221b825bca5910685822e6dcc9eac234a45dd9cee71aa56b4a2"
+    },
+    {
+      "path": "tests/llm/test_historical_generation_regression.py",
+      "sha256": "94857ba749ea737461496b15707094bc090868ab8907800184b0a0b891147c8e"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/report.md",
+      "sha256": "6648158ceb872e021d074fb116ffb64ab29e2b4dd5b11d059dfcb2f292a6df25"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/verification.json",
+      "sha256": "23d25ae72245d291043f6cba4354204b1ae611f6cbdad14482c11a479b0f0cc0"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/historical-regression.json",
+      "sha256": "c1ada1ff00f9d5ba4d88e7ecbb8f922e8d98354c817d63b40518730561ee5152"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-generation-v8-20261203/prompt-v7-v8.diff",
+      "sha256": "7896748b8362a9e52e7db1d2f101ce4c47d3a9c8217f5ac43c24c56bb5790ef9"
+    },
+    {
+      "path": "app/ui/brief/briefPresentation.ts",
+      "sha256": "1a9dbe7f2062fe60e17fe2885b838d80b61881b950706a1d9ebfbaf045bcd7d6"
+    },
+    {
+      "path": "tests/llm/test_brief_presentation.mjs",
+      "sha256": "e4fed2391761e7919151cbc6b6128ab7d8d053e6380447686f728669dac925f7"
+    },
+    {
+      "path": "tests/llm/test_brief_key_points_ui.py",
+      "sha256": "7c5b636f15de8e9715e6f1af79e835ac48259050847207e467bc12b7f50a2bec"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-brief-ui-20261203/report.md",
+      "sha256": "ca6da5652a1181310cb2a9ef1819d3c4314abebb23358e450cd54e6f21a40d62"
+    },
+    {
+      "path": "llm/reports/v1.0.0-D-brief-ui-20261203/verification.json",
+      "sha256": "8eecd1b0f010365d2ed7f49080c95e3ae27660ff10fb8fe0dfadf26cf3997723"
+    }
+  ],
+  "runtime_profile": {
+    "version": 1,
+    "profile_id": "public-pdfs-reviewed-dev-scope-v1",
+    "mode": "source",
+    "corpus_path": "../../artifacts/corpus/builds/public-pdfs-reviewed-v1/corpus.json",
+    "corpus_versions": [
+      "source-sha256:40eb6d64e86a948c0bd6bb9baa66b9f004ba53093f59973a490b97c3bc9acaf2"
+    ],
+    "index_version": "bm25-v1:bdde7901b6efcc3e",
+    "prompt_version": "source-brief-v7",
+    "min_query_coverage": 0.75,
+    "k": 3
+  },
+  "sources": [
+    {
+      "document_id": "cisa-ir-2021",
+      "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+      "publisher": "Cybersecurity and Infrastructure Security Agency",
+      "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "revision": "Publication: November 2021; user PDF marked TLP:WHITE, metadata modified March 2022",
+      "sha256": "171c6ebfbb979253d20e09976f7f86eaa06b6bbf7e890bd324c930f32c380ae5",
+      "reuse_status": "local-development-only-pending-copyright-confirmation",
+      "redistribute_raw_or_build": false,
+      "rights_record": "llm/corpus/source-rights.v1.json",
+      "guidance_mapping": [
+        {
+          "step_id": "deconflict-authorized-activity",
+          "page": 10,
+          "reviewed": true
+        },
+        {
+          "step_id": "preserve-investigation-evidence",
+          "page": 10,
+          "reviewed": true
+        },
+        {
+          "step_id": "document-findings-timeline",
+          "page": 11,
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "document_id": "nist-ir-2025",
+      "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "publisher": "National Institute of Standards and Technology",
+      "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+      "revision": "Final, April 2025",
+      "sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+      "reuse_status": "us-government-publication-with-attribution",
+      "redistribute_raw_or_build": false,
+      "rights_record": "llm/corpus/source-rights.v1.json",
+      "guidance_mapping": [
+        {
+          "step_id": "retain-uncertainty",
+          "page": 33,
+          "reviewed": true
+        },
+        {
+          "step_id": "authorized-record-access",
+          "page": 37,
+          "reviewed": true
+        },
+        {
+          "step_id": "validate-incident-criteria",
+          "page": 34,
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "document_id": "zeek-conn-9-0-1",
+      "title": "conn.log — Book of Zeek (9.0.1)",
+      "publisher": "Zeek Project",
+      "url": "https://docs.zeek.org/en/current/reference/logs/conn.html",
+      "revision": "9.0.1, browser print PDF created 2026-11-05",
+      "sha256": "c4c8875ef3114550967dbb67fdaf7f2670e156283eef799d8a6e89a8fb5e26d3",
+      "reuse_status": "cc-by-4.0-with-attribution-and-external-content-exceptions",
+      "redistribute_raw_or_build": false,
+      "rights_record": "llm/corpus/source-rights.v1.json",
+      "guidance_mapping": []
+    }
+  ],
+  "external_artifacts": [
+    {
+      "path": "artifacts/corpus/builds/public-pdfs-reviewed-v1/corpus.json",
+      "required_for": "source runtime",
+      "distributed": false
+    }
+  ],
+  "limits": [
+    "Hashes không chứng minh chất lượng hoặc quyền phân phối",
+    "Không bao gồm .env/key/raw PDF/prompt/user data",
+    "Chưa có final evaluation và peer review"
+  ]
+}
