@@ -278,7 +278,7 @@
     },
     {
       "path": "llm/prompt.py",
-      "sha256": "b349ebf7c75df15ae11c2f5180349ebff814e02e41005d78d397b40f0a6363ca"
+      "sha256": "818838d1a6331e1183fe04061360ff5b64b262a8020ce601bc088953e4bf4787"
     },
     {
       "path": "llm/quality.py",
@@ -386,11 +386,11 @@
     },
     {
       "path": "llm/runtime/legacy-development.v1.json",
-      "sha256": "ee97d2dd06fba361444f1db7a6064ecdf5d97fd906193d3506269bab2cf301fd"
+      "sha256": "f9accf4ce536ca129d9f9017841c944cecd2ba2d68ed82710a37c23e1a4f65e6"
     },
     {
       "path": "llm/runtime/public-pdfs-reviewed.v1.json",
-      "sha256": "06cdcdb24fa81221a58e5915c1079656f418fa1eb0659007107e02850705a636"
+      "sha256": "cadaf71c78ae4874c666fd2dcf036bb042d522248c388c2f04aa31aa4faad32b"
     },
     {
       "path": "llm/runtime_config.py",
@@ -478,7 +478,7 @@
     },
     {
       "path": "tests/llm/test_baseline_v1.py",
-      "sha256": "1456914720460bc87ee01fb4b53004796b5d19a2493816dbc74c5472b48093be"
+      "sha256": "7d7628e618ff5138e2b119f5be79b4c0d2efd308c7d41f2b29b08a9239223df5"
     },
     {
       "path": "tests/llm/test_blind_relevance.py",
@@ -631,6 +631,10 @@
     {
       "path": "tests/llm/test_worker.py",
       "sha256": "e8f33388d3ae4618fb182f4bdbd54c84b4cc79661d42358a9a8a019e613e532d"
+    },
+    {
+      "path": "tests/llm/test_prompt_v8.py",
+      "sha256": "9bd6a138b10e0c7fcd95e2f781ff0f213aa2298bd65ce66568878d9d2ba8da67"
     }
   ],
   "runtime_profile": {

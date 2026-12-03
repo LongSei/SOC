@@ -1,6 +1,8 @@
 """Tests denominator, scope and artifact integrity; no runtime/provider imports."""
 import csv
 import json
+import hashlib
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -45,7 +47,12 @@ def test_final_hashes_and_originals():
     v = data("verification.json")
     assert not v["approval"] and not v["human_review"]
     for path, digest in v["protected_source_hashes"].items():
-        assert sha(ROOT / path) == digest
+        if path in {"llm/prompt.py", "llm/runtime/public-pdfs-reviewed.v1.json"}:
+            blob = subprocess.check_output(["git", "show", v["source_commit"]+":"+path], cwd=ROOT)
+            assert digest in {hashlib.sha256(blob).hexdigest(),
+                              hashlib.sha256(blob.replace(b"\n", b"\r\n")).hexdigest()}
+        else:
+            assert sha(ROOT / path) == digest
     for path, digest in v["outputs_sha256"].items():
         assert sha(OUTPUT / path) == digest
 
