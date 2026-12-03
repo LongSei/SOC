@@ -122,7 +122,9 @@ def test_run_experiment_writes_paired_isolated_bundles_and_comparison(tmp_path, 
     output_root = tmp_path / "runs"
     run_dir = train_compare.run_experiment(dataset_root, output_root, [42], [], 120)
 
-    summary = json.loads((run_dir / "experiment.json").read_text())
+    summary = json.loads(
+        (run_dir / "experiment.json").read_text(encoding="utf-8")
+    )
     comparison = json.loads((run_dir / "comparisons/seed-42.json").read_text())
     assert summary["release_acceptance"] is False
     assert summary["run_records"][0]["selection_status"] == "blocked_DEC04"
