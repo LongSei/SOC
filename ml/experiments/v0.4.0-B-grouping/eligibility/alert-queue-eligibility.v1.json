@@ -1,0 +1,1046 @@
+{
+  "schema_version": "1.0.0",
+  "status": "prequeue_diagnostic_only",
+  "queue_experiment_executed": false,
+  "final_test_labels_or_scores_read": false,
+  "threshold": 0.85,
+  "K": 50,
+  "K_scope": "per_batch",
+  "batch_size_N": 10000,
+  "grouping_key": "strict",
+  "strict_drop_features": [
+    "sport",
+    "stcpb",
+    "dtcpb"
+  ],
+  "representative_order": [
+    "priority descending (constant 1; score exports have no priority column)",
+    "representative score descending",
+    "event_id ascending"
+  ],
+  "representative_definition": "highest score within a batch/signature group; event_id ascending tie-break",
+  "coverage_gain_definition": "(sum of alert rows covered by selected 50 groups - raw top-50 alert rows) / total alerts across validation batches * 100",
+  "partitions": {
+    "chronological": {
+      "primary": true,
+      "ordering": [
+        "stime ascending",
+        "record_id ascending for deterministic ties"
+      ],
+      "metadata_file": "validation_metadata.csv",
+      "metadata_fields_used_for_batching": [
+        "stime"
+      ],
+      "N": 10000,
+      "partial_final_batch": "retained (5,941 events)",
+      "results": [
+        {
+          "model": "baseline",
+          "seed": 42,
+          "batches": 21,
+          "total_alerts": 11507,
+          "strict_groups_within_batches": 9989,
+          "max_removed_by_grouping": 1518,
+          "multi_row_groups": 462,
+          "alert_rows_in_multi_groups": 1980,
+          "batches_with_more_than_50_groups": 13,
+          "raw_top50_alerts_covered": 650,
+          "score_ranked_group_top50_covered": 1121,
+          "score_ranked_coverage_gain_pp": 4.0932,
+          "theoretical_largest_group_top50_covered": 2157,
+          "theoretical_max_coverage_gain_pp": 13.0964
+        },
+        {
+          "model": "baseline",
+          "seed": 43,
+          "batches": 21,
+          "total_alerts": 11460,
+          "strict_groups_within_batches": 9942,
+          "max_removed_by_grouping": 1518,
+          "multi_row_groups": 462,
+          "alert_rows_in_multi_groups": 1980,
+          "batches_with_more_than_50_groups": 13,
+          "raw_top50_alerts_covered": 650,
+          "score_ranked_group_top50_covered": 848,
+          "score_ranked_coverage_gain_pp": 1.7277,
+          "theoretical_largest_group_top50_covered": 2157,
+          "theoretical_max_coverage_gain_pp": 13.1501
+        },
+        {
+          "model": "baseline",
+          "seed": 44,
+          "batches": 21,
+          "total_alerts": 11466,
+          "strict_groups_within_batches": 9948,
+          "max_removed_by_grouping": 1518,
+          "multi_row_groups": 462,
+          "alert_rows_in_multi_groups": 1980,
+          "batches_with_more_than_50_groups": 13,
+          "raw_top50_alerts_covered": 650,
+          "score_ranked_group_top50_covered": 890,
+          "score_ranked_coverage_gain_pp": 2.0931,
+          "theoretical_largest_group_top50_covered": 2157,
+          "theoretical_max_coverage_gain_pp": 13.1432
+        },
+        {
+          "model": "candidate",
+          "seed": 42,
+          "batches": 21,
+          "total_alerts": 11501,
+          "strict_groups_within_batches": 9983,
+          "max_removed_by_grouping": 1518,
+          "multi_row_groups": 462,
+          "alert_rows_in_multi_groups": 1980,
+          "batches_with_more_than_50_groups": 13,
+          "raw_top50_alerts_covered": 650,
+          "score_ranked_group_top50_covered": 841,
+          "score_ranked_coverage_gain_pp": 1.6607,
+          "theoretical_largest_group_top50_covered": 2157,
+          "theoretical_max_coverage_gain_pp": 13.1032
+        },
+        {
+          "model": "candidate",
+          "seed": 43,
+          "batches": 21,
+          "total_alerts": 11485,
+          "strict_groups_within_batches": 9967,
+          "max_removed_by_grouping": 1518,
+          "multi_row_groups": 462,
+          "alert_rows_in_multi_groups": 1980,
+          "batches_with_more_than_50_groups": 13,
+          "raw_top50_alerts_covered": 650,
+          "score_ranked_group_top50_covered": 855,
+          "score_ranked_coverage_gain_pp": 1.7849,
+          "theoretical_largest_group_top50_covered": 2157,
+          "theoretical_max_coverage_gain_pp": 13.1215
+        },
+        {
+          "model": "candidate",
+          "seed": 44,
+          "batches": 21,
+          "total_alerts": 11493,
+          "strict_groups_within_batches": 9975,
+          "max_removed_by_grouping": 1518,
+          "multi_row_groups": 462,
+          "alert_rows_in_multi_groups": 1980,
+          "batches_with_more_than_50_groups": 13,
+          "raw_top50_alerts_covered": 650,
+          "score_ranked_group_top50_covered": 841,
+          "score_ranked_coverage_gain_pp": 1.6619,
+          "theoretical_largest_group_top50_covered": 2157,
+          "theoretical_max_coverage_gain_pp": 13.1123
+        }
+      ],
+      "minimum_score_ranked_gain_pp": 1.6607,
+      "minimum_theoretical_max_gain_pp": 13.0964,
+      "all_frozen_score_ranked_runs_reach_5pp": false,
+      "all_theoretical_ceilings_reach_5pp": true
+    },
+    "random_seed42": {
+      "primary": false,
+      "purpose": "sensitivity partition only",
+      "algorithm": "numpy RandomState(42).permutation",
+      "N": 10000,
+      "partial_final_batch": "retained (5,941 events)",
+      "results": [
+        {
+          "model": "baseline",
+          "seed": 42,
+          "batches": 21,
+          "total_alerts": 11507,
+          "strict_groups_within_batches": 11168,
+          "max_removed_by_grouping": 339,
+          "multi_row_groups": 269,
+          "alert_rows_in_multi_groups": 608,
+          "batches_with_more_than_50_groups": 21,
+          "raw_top50_alerts_covered": 1050,
+          "score_ranked_group_top50_covered": 1122,
+          "score_ranked_coverage_gain_pp": 0.6257,
+          "theoretical_largest_group_top50_covered": 1389,
+          "theoretical_max_coverage_gain_pp": 2.946
+        },
+        {
+          "model": "baseline",
+          "seed": 43,
+          "batches": 21,
+          "total_alerts": 11460,
+          "strict_groups_within_batches": 11121,
+          "max_removed_by_grouping": 339,
+          "multi_row_groups": 269,
+          "alert_rows_in_multi_groups": 608,
+          "batches_with_more_than_50_groups": 21,
+          "raw_top50_alerts_covered": 1050,
+          "score_ranked_group_top50_covered": 1081,
+          "score_ranked_coverage_gain_pp": 0.2705,
+          "theoretical_largest_group_top50_covered": 1389,
+          "theoretical_max_coverage_gain_pp": 2.9581
+        },
+        {
+          "model": "baseline",
+          "seed": 44,
+          "batches": 21,
+          "total_alerts": 11466,
+          "strict_groups_within_batches": 11127,
+          "max_removed_by_grouping": 339,
+          "multi_row_groups": 269,
+          "alert_rows_in_multi_groups": 608,
+          "batches_with_more_than_50_groups": 21,
+          "raw_top50_alerts_covered": 1050,
+          "score_ranked_group_top50_covered": 1081,
+          "score_ranked_coverage_gain_pp": 0.2704,
+          "theoretical_largest_group_top50_covered": 1389,
+          "theoretical_max_coverage_gain_pp": 2.9566
+        },
+        {
+          "model": "candidate",
+          "seed": 42,
+          "batches": 21,
+          "total_alerts": 11501,
+          "strict_groups_within_batches": 11162,
+          "max_removed_by_grouping": 339,
+          "multi_row_groups": 269,
+          "alert_rows_in_multi_groups": 608,
+          "batches_with_more_than_50_groups": 21,
+          "raw_top50_alerts_covered": 1050,
+          "score_ranked_group_top50_covered": 1074,
+          "score_ranked_coverage_gain_pp": 0.2087,
+          "theoretical_largest_group_top50_covered": 1389,
+          "theoretical_max_coverage_gain_pp": 2.9476
+        },
+        {
+          "model": "candidate",
+          "seed": 43,
+          "batches": 21,
+          "total_alerts": 11485,
+          "strict_groups_within_batches": 11146,
+          "max_removed_by_grouping": 339,
+          "multi_row_groups": 269,
+          "alert_rows_in_multi_groups": 608,
+          "batches_with_more_than_50_groups": 21,
+          "raw_top50_alerts_covered": 1050,
+          "score_ranked_group_top50_covered": 1072,
+          "score_ranked_coverage_gain_pp": 0.1916,
+          "theoretical_largest_group_top50_covered": 1389,
+          "theoretical_max_coverage_gain_pp": 2.9517
+        },
+        {
+          "model": "candidate",
+          "seed": 44,
+          "batches": 21,
+          "total_alerts": 11493,
+          "strict_groups_within_batches": 11154,
+          "max_removed_by_grouping": 339,
+          "multi_row_groups": 269,
+          "alert_rows_in_multi_groups": 608,
+          "batches_with_more_than_50_groups": 21,
+          "raw_top50_alerts_covered": 1050,
+          "score_ranked_group_top50_covered": 1072,
+          "score_ranked_coverage_gain_pp": 0.1914,
+          "theoretical_largest_group_top50_covered": 1389,
+          "theoretical_max_coverage_gain_pp": 2.9496
+        }
+      ],
+      "minimum_theoretical_max_gain_pp": 2.946,
+      "all_theoretical_ceilings_reach_5pp": false
+    }
+  },
+  "overall_interpretation": {
+    "chronological_theoretical_ceiling": "PASS >=5pp",
+    "chronological_frozen_score_ranking": "FAIL <5pp for all six model/seed runs",
+    "random_seed42_theoretical_ceiling": "FAIL <5pp for all six model/seed runs",
+    "decision": "Do not claim B-1 passes the practical 5pp objective. Chronological upper bound exceeds 5pp, so the predeclared maximum-possible no-go condition is not met. Frozen representative ordering is below 5pp and requires A review before any queue run.",
+    "queue_authorized": false
+  },
+  "cohort_and_leakage": {
+    "definition": "seen_in_train means the 40-column strict key occurs at least once in canonical train; unseen_in_train means it does not.",
+    "validation_rows_with_strict_key_in_train": 2662,
+    "attack_seen_in_train": 793,
+    "attack_seen_train_majority_same_label": 732,
+    "attack_seen_train_majority_other_label": 42,
+    "attack_seen_train_label_tie": 19,
+    "attack_seen_with_any_positive_train_occurrence": 768,
+    "attack_seen_with_pure_positive_train_key": 705,
+    "attack_seen_without_any_positive_train_occurrence": 25,
+    "attack_unseen_in_train": 9171,
+    "strict_mixed_label_groups": 18,
+    "strict_minority_label_rows": 18,
+    "attack_rows_in_mixed_label_groups": 19,
+    "attack_categories_in_mixed_label_groups": {
+      "Fuzzers": 19
+    },
+    "metrics_by_model_seed": {
+      "baseline-seed-42": {
+        "threshold": 0.85,
+        "primary_batching": "chronological_stime_ascending",
+        "cohorts": {
+          "seen_in_train": {
+            "attack_support": 793,
+            "TP": 783,
+            "FN": 10,
+            "recall": 0.987389659520807,
+            "legacy_MisdisposedAttack": 10,
+            "legacy_MisdisposedAttack_rate": 0.012610340479192938,
+            "Fuzzers": {
+              "attack_support": 126,
+              "TP": 116,
+              "FN": 10,
+              "recall": 0.9206349206349206,
+              "legacy_MisdisposedAttack": 10,
+              "legacy_MisdisposedAttack_rate": 0.07936507936507936
+            }
+          },
+          "unseen_in_train": {
+            "attack_support": 9171,
+            "TP": 9011,
+            "FN": 160,
+            "recall": 0.982553701886381,
+            "legacy_MisdisposedAttack": 160,
+            "legacy_MisdisposedAttack_rate": 0.017446298113619016,
+            "Fuzzers": {
+              "attack_support": 2007,
+              "TP": 1883,
+              "FN": 124,
+              "recall": 0.9382162431489786,
+              "legacy_MisdisposedAttack": 124,
+              "legacy_MisdisposedAttack_rate": 0.06178375685102142
+            }
+          }
+        }
+      },
+      "baseline-seed-43": {
+        "threshold": 0.85,
+        "primary_batching": "chronological_stime_ascending",
+        "cohorts": {
+          "seen_in_train": {
+            "attack_support": 793,
+            "TP": 782,
+            "FN": 11,
+            "recall": 0.9861286254728878,
+            "legacy_MisdisposedAttack": 11,
+            "legacy_MisdisposedAttack_rate": 0.013871374527112233,
+            "Fuzzers": {
+              "attack_support": 126,
+              "TP": 115,
+              "FN": 11,
+              "recall": 0.9126984126984127,
+              "legacy_MisdisposedAttack": 11,
+              "legacy_MisdisposedAttack_rate": 0.0873015873015873
+            }
+          },
+          "unseen_in_train": {
+            "attack_support": 9171,
+            "TP": 8991,
+            "FN": 180,
+            "recall": 0.9803729146221786,
+            "legacy_MisdisposedAttack": 180,
+            "legacy_MisdisposedAttack_rate": 0.019627085377821395,
+            "Fuzzers": {
+              "attack_support": 2007,
+              "TP": 1865,
+              "FN": 142,
+              "recall": 0.9292476332835077,
+              "legacy_MisdisposedAttack": 142,
+              "legacy_MisdisposedAttack_rate": 0.07075236671649228
+            }
+          }
+        }
+      },
+      "baseline-seed-44": {
+        "threshold": 0.85,
+        "primary_batching": "chronological_stime_ascending",
+        "cohorts": {
+          "seen_in_train": {
+            "attack_support": 793,
+            "TP": 783,
+            "FN": 10,
+            "recall": 0.987389659520807,
+            "legacy_MisdisposedAttack": 10,
+            "legacy_MisdisposedAttack_rate": 0.012610340479192938,
+            "Fuzzers": {
+              "attack_support": 126,
+              "TP": 116,
+              "FN": 10,
+              "recall": 0.9206349206349206,
+              "legacy_MisdisposedAttack": 10,
+              "legacy_MisdisposedAttack_rate": 0.07936507936507936
+            }
+          },
+          "unseen_in_train": {
+            "attack_support": 9171,
+            "TP": 8997,
+            "FN": 174,
+            "recall": 0.9810271508014393,
+            "legacy_MisdisposedAttack": 174,
+            "legacy_MisdisposedAttack_rate": 0.018972849198560682,
+            "Fuzzers": {
+              "attack_support": 2007,
+              "TP": 1870,
+              "FN": 137,
+              "recall": 0.931738913801694,
+              "legacy_MisdisposedAttack": 137,
+              "legacy_MisdisposedAttack_rate": 0.06826108619830593
+            }
+          }
+        }
+      },
+      "candidate-seed-42": {
+        "threshold": 0.85,
+        "primary_batching": "chronological_stime_ascending",
+        "cohorts": {
+          "seen_in_train": {
+            "attack_support": 793,
+            "TP": 784,
+            "FN": 9,
+            "recall": 0.9886506935687264,
+            "legacy_MisdisposedAttack": 9,
+            "legacy_MisdisposedAttack_rate": 0.011349306431273645,
+            "Fuzzers": {
+              "attack_support": 126,
+              "TP": 117,
+              "FN": 9,
+              "recall": 0.9285714285714286,
+              "legacy_MisdisposedAttack": 9,
+              "legacy_MisdisposedAttack_rate": 0.07142857142857142
+            }
+          },
+          "unseen_in_train": {
+            "attack_support": 9171,
+            "TP": 9007,
+            "FN": 164,
+            "recall": 0.9821175444335405,
+            "legacy_MisdisposedAttack": 164,
+            "legacy_MisdisposedAttack_rate": 0.017882455566459492,
+            "Fuzzers": {
+              "attack_support": 2007,
+              "TP": 1873,
+              "FN": 134,
+              "recall": 0.9332336821126059,
+              "legacy_MisdisposedAttack": 134,
+              "legacy_MisdisposedAttack_rate": 0.06676631788739412
+            }
+          }
+        }
+      },
+      "candidate-seed-43": {
+        "threshold": 0.85,
+        "primary_batching": "chronological_stime_ascending",
+        "cohorts": {
+          "seen_in_train": {
+            "attack_support": 793,
+            "TP": 784,
+            "FN": 9,
+            "recall": 0.9886506935687264,
+            "legacy_MisdisposedAttack": 9,
+            "legacy_MisdisposedAttack_rate": 0.011349306431273645,
+            "Fuzzers": {
+              "attack_support": 126,
+              "TP": 117,
+              "FN": 9,
+              "recall": 0.9285714285714286,
+              "legacy_MisdisposedAttack": 9,
+              "legacy_MisdisposedAttack_rate": 0.07142857142857142
+            }
+          },
+          "unseen_in_train": {
+            "attack_support": 9171,
+            "TP": 8991,
+            "FN": 180,
+            "recall": 0.9803729146221786,
+            "legacy_MisdisposedAttack": 180,
+            "legacy_MisdisposedAttack_rate": 0.019627085377821395,
+            "Fuzzers": {
+              "attack_support": 2007,
+              "TP": 1862,
+              "FN": 145,
+              "recall": 0.9277528649725959,
+              "legacy_MisdisposedAttack": 145,
+              "legacy_MisdisposedAttack_rate": 0.07224713502740408
+            }
+          }
+        }
+      },
+      "candidate-seed-44": {
+        "threshold": 0.85,
+        "primary_batching": "chronological_stime_ascending",
+        "cohorts": {
+          "seen_in_train": {
+            "attack_support": 793,
+            "TP": 784,
+            "FN": 9,
+            "recall": 0.9886506935687264,
+            "legacy_MisdisposedAttack": 9,
+            "legacy_MisdisposedAttack_rate": 0.011349306431273645,
+            "Fuzzers": {
+              "attack_support": 126,
+              "TP": 117,
+              "FN": 9,
+              "recall": 0.9285714285714286,
+              "legacy_MisdisposedAttack": 9,
+              "legacy_MisdisposedAttack_rate": 0.07142857142857142
+            }
+          },
+          "unseen_in_train": {
+            "attack_support": 9171,
+            "TP": 9002,
+            "FN": 169,
+            "recall": 0.9815723476174899,
+            "legacy_MisdisposedAttack": 169,
+            "legacy_MisdisposedAttack_rate": 0.018427652382510085,
+            "Fuzzers": {
+              "attack_support": 2007,
+              "TP": 1873,
+              "FN": 134,
+              "recall": 0.9332336821126059,
+              "legacy_MisdisposedAttack": 134,
+              "legacy_MisdisposedAttack_rate": 0.06676631788739412
+            }
+          }
+        }
+      }
+    },
+    "legacy_misdisposed_attack_definition": "Attack rows whose strict signature group within its chronological batch has no member with score >=0.85; K=50 capacity is not applied to this threshold-only diagnostic.",
+    "misdisposed_attack_definition": "MisdisposedAttack counts Attack rows belonging to a group selected among the top K viewed groups in its batch when that group's chosen representative has ground-truth label Benign (0). Model false negatives (Attack rows with score below the model threshold) are reported separately and are not used as a proxy for MisdisposedAttack.",
+    "note": "MisdisposedAttack is pre-queue, grouped-threshold diagnostic; do not present it as final queue outcome. Gate 2 acceptance remains subject to A review."
+  },
+  "canonical_inputs": {
+    "split_manifest.json": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+    "validation_ids.csv": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+    "validation_features.csv": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+    "validation_ground_truth.csv": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+    "validation_metadata.csv": "e527ea1d2bfda95072ca11997377252560b0c10731678b8876da370da29726d1"
+  },
+  "score_provenance": {
+    "score_source_commit": "a1477acf1dea4cc39490dd92e9c3d04004140733",
+    "experiment_run_id": "20261123T051412018264Z",
+    "experiment_json_sha256": "2a7947755a5e486b7363c0c2a2d44a11e393a2a1a6759cbfa9decdacf875fcf0",
+    "score_exports_sha256": {
+      "baseline-seed-42": "bfc3c8924d76705b51bb2b06f514ae2571953c29b1ef4c96c1af2f6a03085000",
+      "baseline-seed-43": "8c06f21a383e1dc879ccb9f522f77196bc4e6bafbd6c294c663715dccdf45463",
+      "baseline-seed-44": "b79291cdb6c82007699580f94ccf209280f4ae378d00fdf592a249898ba52867",
+      "candidate-seed-42": "2442b39e4690d60706d0680dfc2b2bb6ea785e4f180178e631e2b2760c746de4",
+      "candidate-seed-43": "a59bf43329963fa73c5d301cc9f463c9e014dc87f6583fc6e0aff27799d74a82",
+      "candidate-seed-44": "a15db860c66d38d4bd58fbd5ba4419e0f0be42e634a2108c5a8c67092d788d67"
+    },
+    "score_semantics": "uncalibrated predict_proba for binary class 1",
+    "alert_rule": "score >= 0.85",
+    "score_report_split_manifest_sha256": "92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7",
+    "canonical_split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+    "split_manifest_hash_matches_canonical": false,
+    "provenance_caveat": "The score-analysis report records a split_manifest SHA different from the canonical manifest. Canonical validation record IDs and ground-truth rows have been verified in the exact same order, and all six score exports align to those IDs; nevertheless A should review this manifest-level provenance discrepancy before any prereg freeze or queue run."
+  },
+  "legacy_metric_notice": "Previously reported MisdisposedAttack values used the old threshold-only definition and duplicate the model FN counts. They are retained only as legacy audit values and must not be interpreted as grouping MisdisposedAttack.",
+  "misdisposed_attack_recalculation": {
+    "status": "completed",
+    "definition": "MisdisposedAttack counts Attack rows belonging to a group selected among the top K viewed groups in its batch when that group's chosen representative has ground-truth label Benign (0). Model false negatives (Attack rows with score below the model threshold) are reported separately and are not used as a proxy for MisdisposedAttack.",
+    "model_fn": "Report separately as Attack rows whose score is below the model threshold; do not use model FN as a proxy for MisdisposedAttack.",
+    "required_scope": "For each batch and K, inspect only the top-K viewed groups; count Attack rows in a viewed group whose selected representative has ground-truth label Benign.",
+    "result_path": "ml/experiments/v0.4.0-B-grouping/k-sensitivity-v1/summary.md",
+    "result": "0 MisdisposedAttack rows and 0 groups across 96 configurations; model FN reported separately."
+  },
+  "k_sensitivity_followup_v1": {
+    "status": "completed_offline_validation_diagnostic",
+    "run_manifest_path": "ml/experiments/v0.4.0-B-grouping/k-sensitivity-v1/run-manifest.json",
+    "run_manifest_sha256": "c17a3dcf32b00f496a7b315623bfa27fd5070ad1fc1d3d4debf7409ab5a154cc",
+    "summary_path": "ml/experiments/v0.4.0-B-grouping/k-sensitivity-v1/summary.md",
+    "summary_sha256": "6d79cb0310fd38a0f689e56c7170aafc1568a1cdcb0c06cb0805e497b250d25d",
+    "preregistration_sha256_at_run": "31d761a8bca8fe794960ec1777b9fbe3652216003b6b9681e7127df9513e21d2",
+    "validation_partition_counts": {
+      "V_A": 103124,
+      "V_B": 102817
+    },
+    "K_values": [
+      25,
+      50,
+      100,
+      200
+    ],
+    "batch_size_N": 10000,
+    "threshold": 0.85,
+    "reconciliation": "passed: 96 run rows matched 1,056 batch rows; cohort and attack-category counts reconciled",
+    "run_rows": 96,
+    "cohort_rows": 288,
+    "batch_rows": 1056,
+    "attack_category_rows": 2160,
+    "misdisposed_attack_definition": "Attack rows in a selected top-K viewed group whose selected representative has ground-truth label Benign (0), regardless of the Attack row score.",
+    "misdisposed_attack_result": {
+      "count_across_96_configurations": 0,
+      "groups_across_96_configurations": 0,
+      "interpretation": "No selected group with a Benign representative contained Attack rows in these validation diagnostics."
+    },
+    "model_fn_is_separate": true,
+    "model_fn_totals_across_three_seeds_chronological": {
+      "V_A_baseline": 246,
+      "V_A_candidate": 238,
+      "V_B_baseline": 299,
+      "V_B_candidate": 302
+    },
+    "aggregated_results_min_median_max_pp": [
+      {
+        "partition": "V_A",
+        "batching": "chronological",
+        "model": "baseline",
+        "K": 25,
+        "seeds": 3,
+        "gain_min_pp": 0.7382668307259623,
+        "gain_median_pp": 1.0909730775998592,
+        "gain_max_pp": 2.594670406732118,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 246
+      },
+      {
+        "partition": "V_A",
+        "batching": "chronological",
+        "model": "baseline",
+        "K": 50,
+        "seeds": 3,
+        "gain_min_pp": 1.230444717876604,
+        "gain_median_pp": 1.5836705965159248,
+        "gain_max_pp": 3.173211781206171,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 246
+      },
+      {
+        "partition": "V_A",
+        "batching": "chronological",
+        "model": "baseline",
+        "K": 100,
+        "seeds": 3,
+        "gain_min_pp": 2.320267182281596,
+        "gain_median_pp": 2.657047334154496,
+        "gain_max_pp": 4.102384291725105,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 246
+      },
+      {
+        "partition": "V_A",
+        "batching": "chronological",
+        "model": "baseline",
+        "K": 200,
+        "seeds": 3,
+        "gain_min_pp": 9.062115080063347,
+        "gain_median_pp": 9.063814866760168,
+        "gain_max_pp": 9.140446475654773,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 9,
+        "model_fn_count_total": 246
+      },
+      {
+        "partition": "V_A",
+        "batching": "chronological",
+        "model": "candidate",
+        "K": 25,
+        "seeds": 3,
+        "gain_min_pp": 0.6821759664159525,
+        "gain_median_pp": 0.6838506049447659,
+        "gain_max_pp": 0.6839705366538057,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 238
+      },
+      {
+        "partition": "V_A",
+        "batching": "chronological",
+        "model": "candidate",
+        "K": 50,
+        "seeds": 3,
+        "gain_min_pp": 1.2594017841525276,
+        "gain_median_pp": 1.262493424513414,
+        "gain_max_pp": 1.2627148368993335,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 238
+      },
+      {
+        "partition": "V_A",
+        "batching": "chronological",
+        "model": "candidate",
+        "K": 100,
+        "seeds": 3,
+        "gain_min_pp": 2.22728867064188,
+        "gain_median_pp": 2.332105909170612,
+        "gain_max_pp": 2.4663284939653662,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 238
+      },
+      {
+        "partition": "V_A",
+        "batching": "chronological",
+        "model": "candidate",
+        "K": 200,
+        "seeds": 3,
+        "gain_min_pp": 8.76731544800982,
+        "gain_median_pp": 9.10206944931603,
+        "gain_max_pp": 9.270596466678327,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 9,
+        "model_fn_count_total": 238
+      },
+      {
+        "partition": "V_A",
+        "batching": "random_seed42",
+        "model": "baseline",
+        "K": 25,
+        "seeds": 3,
+        "gain_min_pp": 0.1407707196903044,
+        "gain_median_pp": 0.15820003515556336,
+        "gain_max_pp": 0.5084151472650772,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 246
+      },
+      {
+        "partition": "V_A",
+        "batching": "random_seed42",
+        "model": "baseline",
+        "K": 50,
+        "seeds": 3,
+        "gain_min_pp": 0.2815414393806088,
+        "gain_median_pp": 0.29882228862717525,
+        "gain_max_pp": 0.6661991584852734,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 246
+      },
+      {
+        "partition": "V_A",
+        "batching": "random_seed42",
+        "model": "baseline",
+        "K": 100,
+        "seeds": 3,
+        "gain_min_pp": 0.8613113025136228,
+        "gain_median_pp": 0.9116409537166901,
+        "gain_max_pp": 0.9502023579095548,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 246
+      },
+      {
+        "partition": "V_A",
+        "batching": "random_seed42",
+        "model": "baseline",
+        "K": 200,
+        "seeds": 3,
+        "gain_min_pp": 2.1620671471260327,
+        "gain_median_pp": 2.1739130434782608,
+        "gain_max_pp": 2.1819461551997184,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 61,
+        "model_fn_count_total": 246
+      },
+      {
+        "partition": "V_A",
+        "batching": "random_seed42",
+        "model": "candidate",
+        "K": 25,
+        "seeds": 3,
+        "gain_min_pp": 0.12274241627213747,
+        "gain_median_pp": 0.12276394247632409,
+        "gain_max_pp": 0.13993353157250307,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 238
+      },
+      {
+        "partition": "V_A",
+        "batching": "random_seed42",
+        "model": "candidate",
+        "K": 50,
+        "seeds": 3,
+        "gain_min_pp": 0.2630194634402946,
+        "gain_median_pp": 0.2630655910206945,
+        "gain_max_pp": 0.27986706314500615,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 238
+      },
+      {
+        "partition": "V_A",
+        "batching": "random_seed42",
+        "model": "candidate",
+        "K": 100,
+        "seeds": 3,
+        "gain_min_pp": 0.8065930212169033,
+        "gain_median_pp": 0.876885303402315,
+        "gain_max_pp": 0.9270596466678328,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 238
+      },
+      {
+        "partition": "V_A",
+        "batching": "random_seed42",
+        "model": "candidate",
+        "K": 200,
+        "seeds": 3,
+        "gain_min_pp": 2.1689697393737974,
+        "gain_median_pp": 2.174294231106435,
+        "gain_max_pp": 2.174675552437741,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 68,
+        "model_fn_count_total": 238
+      },
+      {
+        "partition": "V_B",
+        "batching": "chronological",
+        "model": "baseline",
+        "K": 25,
+        "seeds": 3,
+        "gain_min_pp": 0.6757927568878878,
+        "gain_median_pp": 1.245028531903856,
+        "gain_max_pp": 2.9122867482336723,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 2,
+        "model_fn_count_total": 299
+      },
+      {
+        "partition": "V_B",
+        "batching": "chronological",
+        "model": "baseline",
+        "K": 50,
+        "seeds": 3,
+        "gain_min_pp": 1.5595217466643563,
+        "gain_median_pp": 2.0577554902299844,
+        "gain_max_pp": 3.7566775805617785,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 2,
+        "model_fn_count_total": 299
+      },
+      {
+        "partition": "V_B",
+        "batching": "chronological",
+        "model": "baseline",
+        "K": 100,
+        "seeds": 3,
+        "gain_min_pp": 2.89377924103275,
+        "gain_median_pp": 3.4238284627356044,
+        "gain_max_pp": 4.790625538514561,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 3,
+        "model_fn_count_total": 299
+      },
+      {
+        "partition": "V_B",
+        "batching": "chronological",
+        "model": "baseline",
+        "K": 200,
+        "seeds": 3,
+        "gain_min_pp": 9.998267198059262,
+        "gain_median_pp": 10.063760124073754,
+        "gain_max_pp": 10.098564758775723,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 42,
+        "model_fn_count_total": 299
+      },
+      {
+        "partition": "V_B",
+        "batching": "chronological",
+        "model": "candidate",
+        "K": 25,
+        "seeds": 3,
+        "gain_min_pp": 0.6742738589211619,
+        "gain_median_pp": 0.6743904547812554,
+        "gain_max_pp": 0.690846286701209,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 302
+      },
+      {
+        "partition": "V_B",
+        "batching": "chronological",
+        "model": "candidate",
+        "K": 50,
+        "seeds": 3,
+        "gain_min_pp": 1.5214384508990317,
+        "gain_median_pp": 1.5544041450777202,
+        "gain_max_pp": 1.5562856648798202,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 1,
+        "model_fn_count_total": 302
+      },
+      {
+        "partition": "V_B",
+        "batching": "chronological",
+        "model": "candidate",
+        "K": 100,
+        "seeds": 3,
+        "gain_min_pp": 2.7148538820681307,
+        "gain_median_pp": 2.918825561312608,
+        "gain_max_pp": 2.9218533886583677,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 3,
+        "model_fn_count_total": 302
+      },
+      {
+        "partition": "V_B",
+        "batching": "chronological",
+        "model": "candidate",
+        "K": 200,
+        "seeds": 3,
+        "gain_min_pp": 9.775474956822107,
+        "gain_median_pp": 9.856475877572194,
+        "gain_max_pp": 10.286998616874136,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 43,
+        "model_fn_count_total": 302
+      },
+      {
+        "partition": "V_B",
+        "batching": "random_seed42",
+        "model": "baseline",
+        "K": 25,
+        "seeds": 3,
+        "gain_min_pp": 0.17328019407381737,
+        "gain_median_pp": 0.22479681826041847,
+        "gain_max_pp": 0.5859038428399104,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 1,
+        "model_fn_count_total": 299
+      },
+      {
+        "partition": "V_B",
+        "batching": "random_seed42",
+        "model": "baseline",
+        "K": 50,
+        "seeds": 3,
+        "gain_min_pp": 0.34656038814763473,
+        "gain_median_pp": 0.44959363652083695,
+        "gain_max_pp": 0.7065311046010684,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 1,
+        "model_fn_count_total": 299
+      },
+      {
+        "partition": "V_B",
+        "batching": "random_seed42",
+        "model": "baseline",
+        "K": 100,
+        "seeds": 3,
+        "gain_min_pp": 1.0743372032576677,
+        "gain_median_pp": 1.0893999654158741,
+        "gain_max_pp": 1.1545752197139412,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 3,
+        "model_fn_count_total": 299
+      },
+      {
+        "partition": "V_B",
+        "batching": "random_seed42",
+        "model": "baseline",
+        "K": 200,
+        "seeds": 3,
+        "gain_min_pp": 2.240220575564363,
+        "gain_median_pp": 2.247968182604185,
+        "gain_max_pp": 2.2526425229596256,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 82,
+        "model_fn_count_total": 299
+      },
+      {
+        "partition": "V_B",
+        "batching": "random_seed42",
+        "model": "candidate",
+        "K": 25,
+        "seeds": 3,
+        "gain_min_pp": 0.06915629322268327,
+        "gain_median_pp": 0.15544041450777202,
+        "gain_max_pp": 0.155628566487982,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 302
+      },
+      {
+        "partition": "V_B",
+        "batching": "random_seed42",
+        "model": "candidate",
+        "K": 50,
+        "seeds": 3,
+        "gain_min_pp": 0.25933609958506226,
+        "gain_median_pp": 0.3626943005181347,
+        "gain_max_pp": 0.3631333218052914,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 0,
+        "model_fn_count_total": 302
+      },
+      {
+        "partition": "V_B",
+        "batching": "random_seed42",
+        "model": "candidate",
+        "K": 100,
+        "seeds": 3,
+        "gain_min_pp": 1.001727115716753,
+        "gain_median_pp": 1.0548158395296559,
+        "gain_max_pp": 1.1929460580912863,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 3,
+        "model_fn_count_total": 302
+      },
+      {
+        "partition": "V_B",
+        "batching": "random_seed42",
+        "model": "candidate",
+        "K": 200,
+        "seeds": 3,
+        "gain_min_pp": 2.245250431778929,
+        "gain_median_pp": 2.247579529737206,
+        "gain_max_pp": 2.247968182604185,
+        "misdisposed_attack_count_total": 0,
+        "misdisposed_attack_groups_total": 0,
+        "selected_groups_with_benign_rep_total": 82,
+        "model_fn_count_total": 302
+      }
+    ],
+    "interpretation": {
+      "K50_chronological_5pp_target": "not_met_on_V_A_or_V_B_for_any_model_seed",
+      "K100_chronological_5pp_target": "not_met_on_V_A_or_V_B_for_any_model_seed",
+      "K200_chronological": "exceeds_5pp_but_uses_four_times_the_K50_quota; sensitivity_only",
+      "random_seed42": "below_5pp_even_at_K200",
+      "decision": "B-1 has not demonstrated the 5pp objective at K=50; do not claim pass or authorize queue experiment."
+    },
+    "final_test_labels_or_scores_read": false,
+    "queue_experiment_executed": false,
+    "queue_experiment_authorized": false,
+    "artifacts": {
+      "run-summary.csv": "6cb6b3e482ec536d409d82bab9ead28d8b171a06e14b8b0dbb4994011dd57ebf",
+      "cohort-metrics.csv": "1746a54aebc68e057a12f6ce7c816e98e8e22bbaa523ae9fc117eb252ccc8b89",
+      "batch-detail.csv": "71184dab221fa6b3e9afe1f960500c36c3f9d8a219d8076169c8c7fb7e70877d",
+      "attack-category-detail.csv": "d483db8ea50d5a341f6e9c1a6931b0853f25299cafb2bdb1a3b492e85cfc0b97",
+      "full-validation-reproduction.json": "5e056db624302de8238a067bb3060769bce4056a3e3fc1315a9bf7ad4bfaa0a7",
+      "summary.md": "6d79cb0310fd38a0f689e56c7170aafc1568a1cdcb0c06cb0805e497b250d25d"
+    }
+  }
+}

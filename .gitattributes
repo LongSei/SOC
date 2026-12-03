@@ -1,0 +1,42 @@
+# Quy ước line ending cho repo dùng nhiều checksum (PACKAGE_MANIFEST.sha256,
+# code_sha256/spec_sha256 trong report, hash artifact trong prereg/handoff).
+# Mục tiêu: file trên máy mọi người, kể cả Windows có core.autocrlf=true, có
+# đúng từng byte như trong Git, để hash tính ở máy nào cũng khớp.
+
+# Mặc định: Git tự nhận text/binary; text luôn là LF trong repo và working tree.
+* text=auto eol=lf
+
+# Code, docs, cấu hình: luôn LF.
+*.py    text eol=lf
+*.md    text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.toml  text eol=lf
+*.txt   text eol=lf
+*.sh    text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.js    text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.sha256 text eol=lf
+
+# Dữ liệu và evidence có hash ghi lại: giữ nguyên byte, Git không chuyển đổi.
+# Hash tính lúc tạo file vẫn khớp sau commit/checkout trên mọi hệ điều hành.
+# Repo đang có CSV lưu CRLF (fixture A, phiếu chấm D); -text giữ nguyên chúng.
+*.csv   -text
+*.jsonl -text
+*.json  -text
+
+# Binary.
+*.pdf    binary
+*.docx   binary
+*.xlsx   binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.mp4    binary
+*.zip    binary
+*.joblib binary
+*.pkl    binary
+*.parquet binary

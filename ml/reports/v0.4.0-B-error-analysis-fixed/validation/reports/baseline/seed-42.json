@@ -1,0 +1,2350 @@
+{
+  "status": "validation_development_not_accepted",
+  "milestone": "v0.2.0-B",
+  "role": "baseline",
+  "seed": 42,
+  "started_at_utc": "2026-11-23T05:14:34.286095Z",
+  "completed_at_utc": "2026-11-23T05:15:18.619544Z",
+  "training_seconds": 38.9285297000024,
+  "dataset_version": "2.0.0",
+  "input_file_sha256": {
+    "split_manifest.json": "92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7",
+    "train_features.csv": "ffb78a6303beb0f0fad6e6256a10b771fa320e45e5790ed1ed2716a5f5d6357d",
+    "train_ids.csv": "0fd4e1fd1bcb658c3e2d49e8491b3d3163d5ae629f23921fa508e0a634f7e804",
+    "train_ground_truth.csv": "0d32889fc82789d6abe7a229912a847665e3a2b1f15217da2244d69c65fca3dd",
+    "validation_features.csv": "7dc9040e19d482364c3bf52d20b8627adb6f97bec31577a679fc407281946862",
+    "validation_ids.csv": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+    "validation_ground_truth.csv": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a"
+  },
+  "split": "train_fit_validation_evaluate",
+  "train_samples": 1647531,
+  "validation_samples": 205941,
+  "feature_schema": {
+    "event_input_count": 43,
+    "model_source_count_after_legacy_jitter_exclusion": 43,
+    "model_input_count": 43,
+    "event_input_columns": [
+      "sport",
+      "dsport",
+      "proto",
+      "state",
+      "dur",
+      "sbytes",
+      "dbytes",
+      "sttl",
+      "dttl",
+      "sloss",
+      "dloss",
+      "service",
+      "sload",
+      "dload",
+      "spkts",
+      "dpkts",
+      "swin",
+      "dwin",
+      "stcpb",
+      "dtcpb",
+      "smeansz",
+      "dmeansz",
+      "trans_depth",
+      "res_bdy_len",
+      "sjit",
+      "djit",
+      "sintpkt",
+      "dintpkt",
+      "tcprtt",
+      "synack",
+      "ackdat",
+      "is_sm_ips_ports",
+      "ct_state_ttl",
+      "ct_flw_http_mthd",
+      "is_ftp_login",
+      "ct_ftp_cmd",
+      "ct_srv_src",
+      "ct_srv_dst",
+      "ct_dst_ltm",
+      "ct_src_ltm",
+      "ct_src_dport_ltm",
+      "ct_dst_sport_ltm",
+      "ct_dst_src_ltm"
+    ],
+    "model_source_columns": [
+      "sport",
+      "dsport",
+      "proto",
+      "state",
+      "dur",
+      "sbytes",
+      "dbytes",
+      "sttl",
+      "dttl",
+      "sloss",
+      "dloss",
+      "service",
+      "sload",
+      "dload",
+      "spkts",
+      "dpkts",
+      "swin",
+      "dwin",
+      "stcpb",
+      "dtcpb",
+      "smeansz",
+      "dmeansz",
+      "trans_depth",
+      "res_bdy_len",
+      "sjit",
+      "djit",
+      "sintpkt",
+      "dintpkt",
+      "tcprtt",
+      "synack",
+      "ackdat",
+      "is_sm_ips_ports",
+      "ct_state_ttl",
+      "ct_flw_http_mthd",
+      "is_ftp_login",
+      "ct_ftp_cmd",
+      "ct_srv_src",
+      "ct_srv_dst",
+      "ct_dst_ltm",
+      "ct_src_ltm",
+      "ct_src_dport_ltm",
+      "ct_dst_sport_ltm",
+      "ct_dst_src_ltm"
+    ],
+    "model_feature_columns": [
+      "sport",
+      "dsport",
+      "proto",
+      "state",
+      "dur",
+      "sbytes",
+      "dbytes",
+      "sttl",
+      "dttl",
+      "sloss",
+      "dloss",
+      "service",
+      "sload",
+      "dload",
+      "spkts",
+      "dpkts",
+      "swin",
+      "dwin",
+      "stcpb",
+      "dtcpb",
+      "smeansz",
+      "dmeansz",
+      "trans_depth",
+      "res_bdy_len",
+      "sjit",
+      "djit",
+      "sintpkt",
+      "dintpkt",
+      "tcprtt",
+      "synack",
+      "ackdat",
+      "is_sm_ips_ports",
+      "ct_state_ttl",
+      "ct_flw_http_mthd",
+      "is_ftp_login",
+      "ct_ftp_cmd",
+      "ct_srv_src",
+      "ct_srv_dst",
+      "ct_dst_ltm",
+      "ct_src_ltm",
+      "ct_src_dport_ltm",
+      "ct_dst_sport_ltm",
+      "ct_dst_src_ltm"
+    ],
+    "excluded_from_model_features": []
+  },
+  "model_version": "v0.2.0-baseline-seed-42",
+  "preprocessing_version": "preproc-v0.2.0-paired-train-only",
+  "model_config": {
+    "categorical_features": "from_dtype",
+    "class_weight": "balanced",
+    "early_stopping": "auto",
+    "interaction_cst": null,
+    "l2_regularization": 0.0,
+    "learning_rate": 0.1,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 100,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.0",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0",
+    "PyYAML": "6.0.3"
+  },
+  "bundle_manifest_sha256": "291eec70d7892ddf4493bc42ba50980305cc713937d40ef78bfbc70635aba420",
+  "validation_scores_file": "predictions\\baseline\\seed-42.csv",
+  "validation_scores_sha256": "bfc3c8924d76705b51bb2b06f514ae2571953c29b1ef4c96c1af2f6a03085000",
+  "reference_metrics": {
+    "samples": 205941,
+    "positive_samples": 9964,
+    "negative_samples": 195977,
+    "positive_prevalence": 0.048382789245463506,
+    "threshold": 0.5,
+    "precision": 0.7813774709758393,
+    "recall": 0.9996989160979526,
+    "fpr": 0.014221056552554637,
+    "f1": 0.8771574498062699,
+    "f2": 0.9467911185461182,
+    "average_precision": 0.9872433102922991,
+    "pr_auc_trapezoid": 0.987121182027487,
+    "confusion_matrix": {
+      "TP": 9961,
+      "FP": 2787,
+      "TN": 193190,
+      "FN": 3
+    }
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.1,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.1,
+        "precision": 0.7762973352033661,
+        "recall": 0.9998996386993175,
+        "fpr": 0.014649678278573506,
+        "f1": 0.8740240371962453,
+        "f2": 0.9454355665211616,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9963,
+          "FP": 2871,
+          "TN": 193106,
+          "FN": 1
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2132,
+          "FN": 1,
+          "recall": 0.9995311767463666,
+          "recall_wilson_95": [
+            0.9973490751580866,
+            0.9999172363894636
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1343,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9971478017731515,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.15,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.15,
+        "precision": 0.7771450858034321,
+        "recall": 0.9998996386993175,
+        "fpr": 0.014578241324237028,
+        "f1": 0.874561095505618,
+        "f2": 0.9456868403067811,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9963,
+          "FP": 2857,
+          "TN": 193120,
+          "FN": 1
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2132,
+          "FN": 1,
+          "recall": 0.9995311767463666,
+          "recall_wilson_95": [
+            0.9973490751580866,
+            0.9999172363894636
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1343,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9971478017731515,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.2,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.2,
+        "precision": 0.7775696558183095,
+        "recall": 0.9998996386993175,
+        "fpr": 0.014542522847068789,
+        "f1": 0.8748298722395399,
+        "f2": 0.9458125272930946,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9963,
+          "FP": 2850,
+          "TN": 193127,
+          "FN": 1
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2132,
+          "FN": 1,
+          "recall": 0.9995311767463666,
+          "recall_wilson_95": [
+            0.9973490751580866,
+            0.9999172363894636
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1343,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9971478017731515,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.25,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.25,
+        "precision": 0.7779946899890676,
+        "recall": 0.9998996386993175,
+        "fpr": 0.01450680436990055,
+        "f1": 0.8750988142292491,
+        "f2": 0.9459382476928335,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9963,
+          "FP": 2843,
+          "TN": 193134,
+          "FN": 1
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2132,
+          "FN": 1,
+          "recall": 0.9995311767463666,
+          "recall_wilson_95": [
+            0.9973490751580866,
+            0.9999172363894636
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1343,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9971478017731515,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.3,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.3,
+        "precision": 0.7784201890772716,
+        "recall": 0.9998996386993175,
+        "fpr": 0.01447108589273231,
+        "f1": 0.875367921627202,
+        "f2": 0.9460640015193239,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9963,
+          "FP": 2836,
+          "TN": 193141,
+          "FN": 1
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2132,
+          "FN": 1,
+          "recall": 0.9995311767463666,
+          "recall_wilson_95": [
+            0.9973490751580866,
+            0.9999172363894636
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1343,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9971478017731515,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.35,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.35,
+        "precision": 0.7788461538461539,
+        "recall": 0.9998996386993175,
+        "fpr": 0.014435367415564072,
+        "f1": 0.8756371945860433,
+        "f2": 0.9461897887858988,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9963,
+          "FP": 2829,
+          "TN": 193148,
+          "FN": 1
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2132,
+          "FN": 1,
+          "recall": 0.9995311767463666,
+          "recall_wilson_95": [
+            0.9973490751580866,
+            0.9999172363894636
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1343,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9971478017731515,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.4,
+        "precision": 0.7789942910768749,
+        "recall": 0.9996989160979526,
+        "fpr": 0.014420059496777684,
+        "f1": 0.8756538174146191,
+        "f2": 0.9460896985354178,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9961,
+          "FP": 2826,
+          "TN": 193151,
+          "FN": 3
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2131,
+          "FN": 2,
+          "recall": 0.9990623534927332,
+          "recall_wilson_95": [
+            0.9965875248364956,
+            0.9997428258367725
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1342,
+          "FN": 1,
+          "recall": 0.9992553983618764,
+          "recall_wilson_95": [
+            0.9957942985671546,
+            0.9998685474326936
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.45,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.45,
+        "precision": 0.7796649968691296,
+        "recall": 0.9996989160979526,
+        "fpr": 0.014363930461227593,
+        "f1": 0.8760773966578715,
+        "f2": 0.9462874297005623,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9961,
+          "FP": 2815,
+          "TN": 193162,
+          "FN": 3
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2131,
+          "FN": 2,
+          "recall": 0.9990623534927332,
+          "recall_wilson_95": [
+            0.9965875248364956,
+            0.9997428258367725
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1342,
+          "FN": 1,
+          "recall": 0.9992553983618764,
+          "recall_wilson_95": [
+            0.9957942985671546,
+            0.9998685474326936
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.5,
+        "precision": 0.7813774709758393,
+        "recall": 0.9996989160979526,
+        "fpr": 0.014221056552554637,
+        "f1": 0.8771574498062699,
+        "f2": 0.9467911185461182,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9961,
+          "FP": 2787,
+          "TN": 193190,
+          "FN": 3
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 223,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9830654464987788,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2131,
+          "FN": 2,
+          "recall": 0.9990623534927332,
+          "recall_wilson_95": [
+            0.9965875248364956,
+            0.9997428258367725
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1342,
+          "FN": 1,
+          "recall": 0.9992553983618764,
+          "recall_wilson_95": [
+            0.9957942985671546,
+            0.9998685474326936
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.55,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.55,
+        "precision": 0.782940251572327,
+        "recall": 0.9994981934965878,
+        "fpr": 0.014088387923072605,
+        "f1": 0.8780638335390584,
+        "f2": 0.9471051430310408,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9959,
+          "FP": 2761,
+          "TN": 193216,
+          "FN": 5
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 221,
+          "FN": 2,
+          "recall": 0.9910313901345291,
+          "recall_wilson_95": [
+            0.96789495741479,
+            0.9975370281602437
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2131,
+          "FN": 2,
+          "recall": 0.9990623534927332,
+          "recall_wilson_95": [
+            0.9965875248364956,
+            0.9997428258367725
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1342,
+          "FN": 1,
+          "recall": 0.9992553983618764,
+          "recall_wilson_95": [
+            0.9957942985671546,
+            0.9998685474326936
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.6,
+        "precision": 0.7850327261256999,
+        "recall": 0.9990967482938579,
+        "fpr": 0.01390979553723141,
+        "f1": 0.8792227864870833,
+        "f2": 0.9474275272664979,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9955,
+          "FP": 2726,
+          "TN": 193251,
+          "FN": 9
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 220,
+          "FN": 3,
+          "recall": 0.9865470852017937,
+          "recall_wilson_95": [
+            0.9612008178987123,
+            0.995414437214449
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2128,
+          "FN": 5,
+          "recall": 0.9976558837318331,
+          "recall_wilson_95": [
+            0.9945241371877852,
+            0.9989983308626368
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1342,
+          "FN": 1,
+          "recall": 0.9992553983618764,
+          "recall_wilson_95": [
+            0.9957942985671546,
+            0.9998685474326936
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.65,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.65,
+        "precision": 0.7888686276064378,
+        "recall": 0.9985949417904456,
+        "fpr": 0.013588329242717257,
+        "f1": 0.881428001948886,
+        "f2": 0.9481789246983934,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9950,
+          "FP": 2663,
+          "TN": 193314,
+          "FN": 14
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 218,
+          "FN": 5,
+          "recall": 0.9775784753363229,
+          "recall_wilson_95": [
+            0.948596064926777,
+            0.9903857292626396
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2790,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2126,
+          "FN": 7,
+          "recall": 0.9967182372245663,
+          "recall_wilson_95": [
+            0.9932411410303377,
+            0.99840940527152
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1341,
+          "FN": 2,
+          "recall": 0.9985107967237528,
+          "recall_wilson_95": [
+            0.9945863785205813,
+            0.9995915117059637
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.7,
+        "precision": 0.7946442845723422,
+        "recall": 0.9976916900843035,
+        "fpr": 0.013108681120743761,
+        "f1": 0.8846667259944825,
+        "f2": 0.9491845854180193,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9941,
+          "FP": 2569,
+          "TN": 193408,
+          "FN": 23
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 215,
+          "FN": 8,
+          "recall": 0.9641255605381166,
+          "recall_wilson_95": [
+            0.9308197982934869,
+            0.9817118045103121
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2789,
+          "FN": 1,
+          "recall": 0.9996415770609319,
+          "recall_wilson_95": [
+            0.9979724392132924,
+            0.9999367267480576
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2121,
+          "FN": 12,
+          "recall": 0.9943741209563994,
+          "recall_wilson_95": [
+            0.9901919266509489,
+            0.9967788152794985
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1341,
+          "FN": 2,
+          "recall": 0.9985107967237528,
+          "recall_wilson_95": [
+            0.9945863785205813,
+            0.9995915117059637
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.75,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.75,
+        "precision": 0.8046387154326494,
+        "recall": 0.9957848253713368,
+        "fpr": 0.012292258785469724,
+        "f1": 0.8900650370038126,
+        "f2": 0.9506198861785502,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9922,
+          "FP": 2409,
+          "TN": 193568,
+          "FN": 42
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 209,
+          "FN": 14,
+          "recall": 0.9372197309417041,
+          "recall_wilson_95": [
+            0.8973929077366942,
+            0.9622383122958702
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 611,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2788,
+          "FN": 2,
+          "recall": 0.9992831541218637,
+          "recall_wilson_95": [
+            0.9973899127397673,
+            0.9998033929877509
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2110,
+          "FN": 23,
+          "recall": 0.9892170651664323,
+          "recall_wilson_95": [
+            0.9838711291894234,
+            0.9928040431239212
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1340,
+          "FN": 3,
+          "recall": 0.9977661950856291,
+          "recall_wilson_95": [
+            0.9934529141391326,
+            0.9992400203141092
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.8,
+        "precision": 0.8216364543489106,
+        "recall": 0.991670012043356,
+        "fpr": 0.010945161932267562,
+        "f1": 0.898681218735789,
+        "f2": 0.9522570448325045,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9881,
+          "FP": 2145,
+          "TN": 193832,
+          "FN": 83
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 201,
+          "FN": 22,
+          "recall": 0.9013452914798207,
+          "recall_wilson_95": [
+            0.8551526546763779,
+            0.9339447216612069
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 610,
+          "FN": 1,
+          "recall": 0.9983633387888707,
+          "recall_wilson_95": [
+            0.9907882131074833,
+            0.9997110306619622
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2788,
+          "FN": 2,
+          "recall": 0.9992831541218637,
+          "recall_wilson_95": [
+            0.9973899127397673,
+            0.9998033929877509
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 2078,
+          "FN": 55,
+          "recall": 0.974214721050164,
+          "recall_wilson_95": [
+            0.9665882617503421,
+            0.9801361625859761
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1340,
+          "FN": 3,
+          "recall": 0.9977661950856291,
+          "recall_wilson_95": [
+            0.9934529141391326,
+            0.9992400203141092
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.85,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.85,
+        "precision": 0.8511340922916486,
+        "recall": 0.9829385788839823,
+        "fpr": 0.008740821627027662,
+        "f1": 0.91230031204881,
+        "f2": 0.953410042248311,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9794,
+          "FP": 1713,
+          "TN": 194264,
+          "FN": 170
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 195,
+          "FN": 28,
+          "recall": 0.874439461883408,
+          "recall_wilson_95": [
+            0.824514799673419,
+            0.9116821938929309
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 609,
+          "FN": 2,
+          "recall": 0.9967266775777414,
+          "recall_wilson_95": [
+            0.9881444952100901,
+            0.9991018774796524
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2787,
+          "FN": 3,
+          "recall": 0.9989247311827957,
+          "recall_wilson_95": [
+            0.9968431998046765,
+            0.9996342456890099
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 1999,
+          "FN": 134,
+          "recall": 0.9371776840131271,
+          "recall_wilson_95": [
+            0.9260738072275059,
+            0.9467097080405285
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1340,
+          "FN": 3,
+          "recall": 0.9977661950856291,
+          "recall_wilson_95": [
+            0.9934529141391326,
+            0.9992400203141092
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "metrics": {
+        "samples": 205941,
+        "positive_samples": 9964,
+        "negative_samples": 195977,
+        "positive_prevalence": 0.048382789245463506,
+        "threshold": 0.9,
+        "precision": 0.8943537097526831,
+        "recall": 0.961762344439984,
+        "fpr": 0.005776188022063813,
+        "f1": 0.9268339861695439,
+        "f2": 0.9474797809020981,
+        "average_precision": 0.9872433102922991,
+        "pr_auc_trapezoid": 0.987121182027487,
+        "confusion_matrix": {
+          "TP": 9583,
+          "FP": 1132,
+          "TN": 194845,
+          "FN": 381
+        }
+      },
+      "rare_attack_category_slices": [
+        {
+          "attack_cat": "Analysis",
+          "samples": 223,
+          "TP": 190,
+          "FN": 33,
+          "recall": 0.852017937219731,
+          "recall_wilson_95": [
+            0.799465874262549,
+            0.8926474669944388
+          ]
+        },
+        {
+          "attack_cat": "Backdoor",
+          "samples": 204,
+          "TP": 204,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.981517360191317,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "DoS",
+          "samples": 611,
+          "TP": 608,
+          "FN": 3,
+          "recall": 0.9950900163666121,
+          "recall_wilson_95": [
+            0.985664714637036,
+            0.9983287869730041
+          ]
+        },
+        {
+          "attack_cat": "Exploits",
+          "samples": 2790,
+          "TP": 2785,
+          "FN": 5,
+          "recall": 0.9982078853046595,
+          "recall_wilson_95": [
+            0.9958114446746992,
+            0.999234280351324
+          ]
+        },
+        {
+          "attack_cat": "Fuzzers",
+          "samples": 2133,
+          "TP": 1796,
+          "FN": 337,
+          "recall": 0.8420065635255509,
+          "recall_wilson_95": [
+            0.8259148934030911,
+            0.8568685643856822
+          ]
+        },
+        {
+          "attack_cat": "Generic",
+          "samples": 2514,
+          "TP": 2514,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Reconnaissance",
+          "samples": 1343,
+          "TP": 1340,
+          "FN": 3,
+          "recall": 0.9977661950856291,
+          "recall_wilson_95": [
+            0.9934529141391326,
+            0.9992400203141092
+          ]
+        },
+        {
+          "attack_cat": "Shellcode",
+          "samples": 122,
+          "TP": 122,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.969473821610987,
+            1.0
+          ]
+        },
+        {
+          "attack_cat": "Worms",
+          "samples": 24,
+          "TP": 24,
+          "FN": 0,
+          "recall": 1.0,
+          "recall_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ]
+        }
+      ]
+    }
+  ],
+  "ranking": {
+    "status": "blocked_no_approved_k",
+    "n": 205941,
+    "positive_total": 9964,
+    "ordering_rule": "score DESC, record_id ASC (provisional only)",
+    "results": []
+  },
+  "threshold_selection": {
+    "status": "blocked_DEC04",
+    "selected_threshold": null,
+    "source": "validation"
+  },
+  "winner_selection": {
+    "status": "blocked_DEC04",
+    "winner": null
+  },
+  "final_test_accessed": false,
+  "release_acceptance": false
+}

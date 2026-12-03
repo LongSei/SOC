@@ -38,14 +38,59 @@ fixed_test_targets:
   alert_traceability_rate: 1.0
   observed_critical_brief_errors_on_safety_suite: 0
 unresolved:
-  dataset_files_and_checksums: null
-  split_protocol: null
-  feature_allowlist_and_units: null
-  review_budget_K: null
-  batch_N: null
-  recall_target: null
-  fpr_max_alpha: null
-  recall_at_K_target: null
+  # Key có giá trị = đã chốt theo decision ghi kèm; null = chưa chốt (owner trong
+  # handoffs/v0.4.0/v0.4.0-A-protocol-freeze-20261203.md). Policy vẫn "proposed"
+  # cho tới khi peer review và freeze theo freeze_rule của từng spec.
+  dataset_files_and_checksums:
+    decision: "DEC01"
+    dataset: "UNSW-NB15 v2"
+    rows_raw: 2540047
+    rows_after_exact_dedup_49_columns: 2059414
+    split_manifest: "data/reports/unsw-nb15-dataset-v2/split_manifest.json"
+    split_manifest_sha256: "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3"
+    line_ending_rule: "So hash sau khi đổi CRLF->LF (data/reconcile_line_endings.py)"
+    evidence: "data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json"
+  split_protocol:
+    decision: "DEC01"
+    method: "grouped stratified theo 43 features, 80/10/10, seed 42"
+    rows: {train: 1647531, validation: 205941, test: 205942}
+    cross_split_exact43_overlap: 0
+    validation_subsplit: "V_A/V_B = sha256(record_id) mod 2"
+    test_use: "chỉ final evaluation, protocol data/protocols/final-ml-tiered.v2.json"
+  feature_allowlist_and_units:
+    decision: "DEC01"
+    allowlist: "43 cột feature_columns trong split manifest"
+    excluded_from_inference: ["label", "attack_cat", "record_id", "srcip", "dstip", "stime", "ltime", "sport_raw", "dsport_raw"]
+    units: "Theo mô tả gốc UNSW-NB15; chưa kiểm độc lập (giới hạn đã biết)"
+  review_budget_K:
+    decision: "DEC04"
+    value: 50
+    scope: "mỗi batch_N event"
+    sensitivity: [25, 100, 200]
+    rationale: "Giả định năng lực review của nhóm; giảng viên không giao K"
+  batch_N:
+    decision: "DEC04"
+    value: 10000
+    order: "stime tăng dần, hoà thì record_id tăng dần; giữ batch cuối thiếu"
+  recall_target:
+    decision: "DEC04"
+    value: 0.995
+    threshold_name: "t_R"
+    threshold: 0.617296224162088
+    selected_on: "validation"
+    model_bundle: "baseline 43-feature (ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42|43|44)"
+  fpr_max_alpha:
+    decision: "DEC04"
+    value: 0.0025
+    threshold_name: "t_H"
+    threshold: 0.9496288076093665
+    selected_on: "validation"
+    caveat: "Chấp nhận t_H kèm caveat V_B ghi trong prereg DEC04"
+  recall_at_K_target:
+    decision: "DEC04"
+    value: "none"
+    reason: "B-1 no-go ở K=50 (lợi 1,2-3,8 điểm %, dưới mốc 5 điểm %); không đặt target"
+    reporting: "Recall@K/Precision@K vẫn báo theo P01, luật batch và đối chứng trong data/protocols/final-ml-tiered.v2.json"
   playbook_and_query_versions: null
   retrieval_k: null
   hit_at_k_target: null
@@ -56,6 +101,9 @@ unresolved:
   timeout_retry_and_api_budget: null
   rubric_and_tolerance: null
   user_sample_case_count_and_time_limit: null
+decision_sources:
+  DEC01: "docs/decisions.yaml (confirmed, PR #87)"
+  DEC04: "docs/decisions.yaml (locked bởi B ở PR #79, commit 15694c8). Các key DEC04 ở trên chỉ có hiệu lực khi #79 được merge; nếu #79 đổi giá trị thì sửa theo #79."
 change_control:
   git_is_history: true
   author_and_reviewer_distinct: true

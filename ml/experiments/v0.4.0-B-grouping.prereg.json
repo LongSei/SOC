@@ -1,0 +1,412 @@
+{
+  "version": "v0.4.0-B-1",
+  "status": "draft_pending_A_review",
+  "owner": "B",
+  "reviewer": "A",
+  "experiment": "Signature grouping plus budgeted alert queue",
+  "fallback": "B-2 three-level policy",
+  "decision_targets": {
+    "K": 50,
+    "K_scope": "per_batch",
+    "fpr_max_alpha": 0.01,
+    "recall_target": 0.999,
+    "positive_class": 1,
+    "negative_class": 0
+  },
+  "scoring": {
+    "primary_threshold": 0.85,
+    "sensitivity_threshold": 0.5,
+    "threshold_source": "ml/bundle/manifest.json",
+    "note": "0.50 is sensitivity analysis only. The approximately 12750 alerts estimate from the memo must not be reported as the 0.85 result."
+  },
+  "dataset": {
+    "version": "2.0.0",
+    "validation_N": 205941,
+    "validation_attack_N": 9964,
+    "validation_benign_N": 195977,
+    "evaluation_cohort": "full locked validation cohort V_B",
+    "test_labels_permitted": false
+  },
+  "grouping": {
+    "primary_key": "strict",
+    "reference_key": "exact43",
+    "robustness_key": "strict_noTTL",
+    "keys": {
+      "exact43": {
+        "drop_features": []
+      },
+      "strict": {
+        "drop_features": [
+          "sport",
+          "stcpb",
+          "dtcpb"
+        ]
+      },
+      "strict_noTTL": {
+        "drop_features": [
+          "sport",
+          "stcpb",
+          "dtcpb",
+          "sttl",
+          "dttl",
+          "ct_state_ttl"
+        ]
+      }
+    },
+    "medium_binning": "not_selected; requires separate spec and audit",
+    "robustness_key_role": "strict_noTTL is retained as a descriptive audit only, not Gate 3; it produces the same validation strict grouping counts and is not an informative independent gate here."
+  },
+  "representative_order": [
+    "priority descending (constant 1 for the score-only validation exports; no priority column is available)",
+    "attack score descending",
+    "event_id ascending"
+  ],
+  "gates": {
+    "gate1": {
+      "target": "coverage gain >= 10 percentage points",
+      "role": "secondary descriptive metric",
+      "not_sufficient_for_go": true
+    },
+    "gate2": {
+      "name": "label purity and MisdisposedAttack",
+      "misdisposed_attack_max_rate": 0.001,
+      "aggregation": "calculate once over the complete V_B; never average per-batch rates",
+      "denominator": "all Attack rows in V_B",
+      "denominator_N": 9964,
+      "numerator": "Attack rows whose signature group is disposed as Benign",
+      "rounding": "use exact numerator/denominator; do not round before pass/fail"
+    },
+    "gate3": {
+      "name": "strict-key train-validation leakage stratification",
+      "replaces": "strict versus strict_noTTL robustness comparison",
+      "definition": "Partition validation Attack rows by whether the strict 40-column key appears in train. Separately report train-key label majority as Attack, majority Benign, or tied; do not equate any-positive-occurrence with train-majority-same-label.",
+      "required_reporting": [
+        "seen_in_train and unseen_in_train Attack support",
+        "TP, FN, Recall separately for seen and unseen",
+        "MisdisposedAttack count and rate separately for seen and unseen",
+        "Fuzzers TP, FN, Recall and MisdisposedAttack slice",
+        "mixed-label strict-group Attack categories and counts"
+      ],
+      "observed_cohort_counts": {
+        "attack_seen_in_train": 793,
+        "attack_seen_train_majority_same_label": 732,
+        "attack_seen_train_majority_other_label": 42,
+        "attack_seen_train_label_tie": 19,
+        "attack_seen_with_any_positive_train_occurrence": 768,
+        "attack_seen_with_pure_positive_train_key": 705,
+        "attack_seen_without_any_positive_train_occurrence": 25,
+        "attack_unseen_in_train": 9171,
+        "attack_rows_in_mixed_label_groups": 19,
+        "attack_categories_in_mixed_label_groups": {
+          "Fuzzers": 19
+        }
+      },
+      "misdisposed_attack_definition": "MisdisposedAttack counts Attack rows belonging to a group selected among the top K viewed groups in its batch when that group's chosen representative has ground-truth label Benign (0). Model false negatives (Attack rows with score below the model threshold) are reported separately and are not used as a proxy for MisdisposedAttack.",
+      "threshold": "No new numeric degradation threshold is invented; A review required for interpretation/acceptance.",
+      "approval": "pending A review"
+    }
+  },
+  "audit_lower_bound": {
+    "exact43_minority_label_rows_validation": 0,
+    "strict_minority_label_rows_validation": 18,
+    "strict_attack_in_normal_majority_groups": 3,
+    "strict_attack_in_tied_groups": 14,
+    "strict_noTTL_minority_label_rows_validation": 18,
+    "interpretation": "minority_label_rows is a lower bound on record-level errors under one representative per group; it is not automatically equal to MisdisposedAttack."
+  },
+  "rare_slices_validation": {
+    "Worms": 24,
+    "Shellcode": 122,
+    "required_reporting": [
+      "TP",
+      "FP",
+      "FN",
+      "recall",
+      "support"
+    ]
+  },
+  "reporting": {
+    "required": [
+      "baseline_candidate_metrics",
+      "confusion_matrices",
+      "PR_AUC",
+      "AP",
+      "FPR",
+      "Recall",
+      "Precision",
+      "F1",
+      "MisdisposedAttack_global",
+      "per_batch_diagnostics",
+      "rare_attack_slices",
+      "baseline_wrong_candidate_correct_cases",
+      "baseline_correct_candidate_wrong_cases",
+      "run_ids",
+      "artifact_SHA256",
+      "seen_unseen_attack_recall_FN_MisdisposedAttack",
+      "Fuzzers_seen_unseen_slice",
+      "chronological_and_random_seed42_batch_sensitivity",
+      "prequeue_theoretical_ceiling_vs_frozen_representative_order"
+    ]
+  },
+  "audit_evidence": {
+    "sanity_status": "passed",
+    "report_path": "ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/report.json",
+    "report_sha256": "68e11348d988d907123e194dca8e742e0305a71fb2a31a13aa1efa5039b19f0e",
+    "summary_path": "ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/summary.md",
+    "summary_sha256": "7da7ae00b40341d37de2e58c2556f84ef4b0f692b0bb9445163a906c098910d7",
+    "spec_sha256": "a8b892b081ca2c3b414ccafdc084500cc910650accb5148c557079c8f2a30530",
+    "dataset_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+    "audit_code_sha256": "2d385ebb3a89a4e1ef7a13d68e7a85028c331598b68ae006ae1ba9ce424ede74",
+    "test_labels_read": false,
+    "model_scores_read": false
+  },
+  "freeze_conditions": [
+    "A reviews Gate 2 and replacement Gate 3 reporting/interpretation",
+    "DEC04 is pending_A_B (see DEC04_locked.status; the key name is kept only for script compatibility). B-1 must not retune t_R, t_H or K.",
+    "No final Test labels or scores are read",
+    "A reviews the pre-queue eligibility diagnostic and representative-order shortfall before any queue experiment runs"
+  ],
+  "validation_design": {
+    "partitioning": "Compute SHA-256 from each UTF-8 record_id before batching or score/label inspection; even digest integer modulo 2 maps to V_A, odd maps to V_B. Sort each subset chronologically and form independent batches of 10,000.",
+    "selection_policy": "Select thresholds and K sensitivity outcomes on V_A only under the predeclared rules. Use V_B only for confirmation with Wilson confidence intervals; do not tune on V_B. Do not access final Test until the single evaluation after policy freeze.",
+    "interpretation": "V_A is the selection subset; V_B is confirmatory only. Existing B-1 eligibility values were calculated on the full validation set before this split and are historical descriptive diagnostics, not V_A or V_B selection/confirmation results.",
+    "test_access": "No final Test labels or scores are read.",
+    "hash_split_mapping": {
+      "formula": "int(sha256(record_id.encode('utf-8')).hexdigest(), 16) % 2",
+      "even": "V_A",
+      "odd": "V_B",
+      "applied_before_batching": true,
+      "uses_scores_or_labels": false
+    }
+  },
+  "batching": {
+    "primary_partition": "chronological",
+    "batch_size_N": 10000,
+    "order": [
+      "stime ascending",
+      "record_id ascending for deterministic ties"
+    ],
+    "metadata_source": "validation_metadata.csv",
+    "metadata_fields_used_for_batching": [
+      "stime"
+    ],
+    "metadata_role": "evaluation-only; not a model feature and not used in score generation",
+    "final_incomplete_batch": "retained; 5,941 events",
+    "sensitivity_partition": {
+      "type": "random permutation",
+      "seed": 42,
+      "algorithm": "numpy RandomState(42).permutation",
+      "primary": false,
+      "final_incomplete_batch": "retained; 5,941 events"
+    }
+  },
+  "DEC04_locked": {
+    "status": "locked",
+    "K": 50,
+    "K_scope": "per_batch_of_10000_events",
+    "fpr_max_alpha": 0.0025,
+    "recall_target": 0.995,
+    "note": "DEC04 locked by A+B. K=50 per 10,000-event batch. t_R is selected on V_A and confirmed on V_B. t_H is accepted using the 0.25% V_A selection cap, with the documented V_B FPR and rare-category caveats. These are validation-derived starting thresholds, not approved production guarantees. Final Test is evaluated once after policy freeze.",
+    "proposal": {
+      "status": "approved_A_B_with_V_B_caveats",
+      "threshold_policy": {
+        "t_R": {
+          "threshold": 0.617296224162088,
+          "selection_rule": "On V_A, choose the highest threshold whose recall is at least 99.8% for each of the three baseline seeds.",
+          "V_B_confirmation": "Confirm recall target of at least 99.5% on V_B and report Wilson confidence intervals.",
+          "final_test": "Target at least 99.5%; evaluate only once after policy freeze.",
+          "status": "selected_on_V_A_and_confirmed_on_V_B",
+          "observed_results": {
+            "V_A_min_recall_across_seeds": 0.99818072,
+            "V_A_FN_by_seed": {
+              "42": 4,
+              "43": 9,
+              "44": 4
+            },
+            "V_B_min_recall_across_seeds": 0.99840542,
+            "V_B_FN_by_seed": {
+              "42": 8,
+              "43": 6,
+              "44": 6
+            },
+            "selection_source": "v0.4.0-B-threshold-sweep-v1/selection.json"
+          }
+        },
+        "t_H": {
+          "threshold": 0.9496288076093665,
+          "candidate_fpr_levels": [
+            0.001,
+            0.0025,
+            0.005,
+            0.01
+          ],
+          "selection_rule": "Choose the lowest candidate FPR level for which High-tier recall is at least 90% and none of the rare attack categories is entirely excluded from High.",
+          "rare_attack_categories": [
+            "Worms",
+            "Shellcode",
+            "Backdoor",
+            "Analysis",
+            "Fuzzers"
+          ],
+          "feasibility_rule": "If no candidate satisfies the requirements, report no feasible threshold. Do not relax the requirements to force a pass.",
+          "status": "accepted_by_A_with_V_B_caveat",
+          "observed_results": {
+            "selected_fpr_cap_on_V_A": 0.0025,
+            "V_A_min_recall": 0.91429149,
+            "V_A_max_observed_fpr": 0.00249549,
+            "V_B_min_recall": 0.9049232609128961,
+            "V_B_max_observed_fpr": 0.0027402862985685074,
+            "V_B_fpr_exceeds_selected_cap": true,
+            "V_B_rare_categories_have_true_positives_for_all_seeds": true,
+            "V_B_rare_category_caveat": {
+              "Fuzzers_recall_by_seed": {
+                "42": 0.618182,
+                "43": 0.611818,
+                "44": 0.611818
+              },
+              "Analysis_recall_by_seed": {
+                "42": 0.794643,
+                "43": 0.794643,
+                "44": 0.776786
+              }
+            },
+            "selection_source": "v0.4.0-B-threshold-sweep-v1/selection.json",
+            "review_note": "V_B maximum FPR is 0.274029%, above the 0.25% V_A selection cap. All five rare categories have at least one TP, but Fuzzers and Analysis recall are low. Do not describe t_H as fully confirmed or as an approved production threshold.",
+            "V_B_selected_seed_counts": {
+              "recall_TP_over_attack_support": "4540/5017",
+              "max_FP_over_benign_support": "268/97800"
+            },
+            "V_B_recall_wilson_95": [
+              0.896494,
+              0.912733
+            ],
+            "V_B_fpr_wilson_95": [
+              0.002432,
+              0.003088
+            ]
+          }
+        }
+      },
+      "K_policy": {
+        "working_value": 50,
+        "scope": "per_batch_of_10000_events",
+        "basis": "Group assumption. A 10,000-event batch represents approximately 1.5 hours of UNSW traffic; K=50 is approximately 33 alerts/hour or 266 alerts per 8-hour shift.",
+        "sensitivity_values": [
+          25,
+          100,
+          200
+        ]
+      },
+      "validation_split": {
+        "method": "sha256(record_id) mod 2",
+        "selection_subset": "V_A",
+        "confirmation_subset": "V_B",
+        "confirmation_interval": "Wilson confidence interval",
+        "final_test_access": "one evaluation only after policy freeze",
+        "parity_mapping": {
+          "formula": "int(sha256(record_id.encode('utf-8')).hexdigest(), 16) % 2",
+          "even": "V_A",
+          "odd": "V_B",
+          "applied_before_batching": true,
+          "uses_scores_or_labels": false
+        }
+      },
+      "model_choice": {
+        "working_bundle": "baseline 43-feature bundle",
+        "candidate_status": "Not selected; existing comparison does not show a reliable improvement over baseline.",
+        "37_feature_bundle_rule": "If the serving bundle has 37 features, rerun the threshold sweep on that exact bundle before setting thresholds."
+      },
+      "threshold_sweep": {
+        "score_range": [
+          0.5,
+          0.9999
+        ],
+        "dense_upper_grid": [
+          0.9,
+          0.95,
+          0.98,
+          0.99,
+          0.995,
+          0.999,
+          0.9999
+        ],
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "subset": "V_A",
+        "metrics": [
+          "recall",
+          "FN",
+          "FP",
+          "FPR",
+          "FP_per_1000_benign",
+          "precision",
+          "alert_count",
+          "attack_slice_recall",
+          "attack_slice_support",
+          "Wilson_CI",
+          "tied_score_rows"
+        ]
+      },
+      "operational_caveats": [
+        "Validation-selected thresholds are starting values only. A real release requires shadow mode and retuning t_R/t_H against actual alert quota per shift.",
+        "Lab precision of approximately 78-85% may fall to approximately 7-10% at a real attack prevalence of 0.1%; High tier therefore requires substantially cleaner operating performance.",
+        "Version the policy and monitor alert rate and drift; retain a rollback path."
+      ],
+      "A_review": {
+        "reviewer": "A",
+        "date": "2026-12-02",
+        "record": "https://github.com/LongSei/SOC/pull/79#issuecomment-7345980760",
+        "t_R": "accepted",
+        "t_H": "accepted_per_preregistered_rule_with_caveats",
+        "no_post_hoc_change": "The 0.25% cap is the lowest feasible candidate under the posted rule; switching to 0.5% after seeing results is not allowed.",
+        "caveats": [
+          "V_B FPR 0.274% (268/97,800) exceeds the 0.25% V_A cap, but its Wilson 95% interval [0.243%, 0.309%] contains 0.25%; treated as sampling variation. The threshold is not retuned on V_B.",
+          "V_B High-tier recall 90.49% (4,540/5,017), Wilson 95% [89.65%, 91.27%], is close to the 90% requirement; final Test may fall below 90% and must then be reported as not met.",
+          "The rare-slice condition (at least one TP per category) is weak. Fuzzers (~61%) and Analysis (~78-79%) are under-prioritised at High but not dropped: at t_R they are captured at about 99.6% and 96.4-97.3%. This is a High-tier priority limitation, not a coverage loss.",
+          "Analysis is the weakest rare slice even at t_R (96.4% V_A, 97.3% V_B); record as a known limitation.",
+          "UNSW-derived thresholds are initial defaults only. A real release needs shadow mode, a versioned policy with rollback, and alert-rate/drift alarms."
+        ],
+        "next_round_recommendation": "Preregister a per-slice High-tier recall floor (for example Wilson lower bound >= 50%) instead of 'at least one TP'. Not applied retroactively.",
+        "final_test_criteria": {
+          "access": "exactly one evaluation after policy freeze",
+          "t_R": "recall >= 99.5% with Wilson 95% interval",
+          "t_H": "report recall, FPR and per-rare-slice recall with Wilson 95%; reference targets recall >= 90% and FPR <= 0.25%; if missed, report 'not met' and do not reselect thresholds"
+        }
+      },
+      "data_provenance": {
+        "canonical_split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+        "canonical_split_manifest_path": "data/reports/unsw-nb15-dataset-v2/split_manifest.json",
+        "line_ending_reconciliation": "data/reports/unsw-nb15-dataset-v2/b-line-ending-reconciliation.v1.json",
+        "result": "All 7 data inputs B used (train features/ids/ground truth, validation features/ids/ground truth/metadata) are byte-identical to the canonical package after LF->CRLF conversion. Models, scores and thresholds were therefore computed on the canonical data.",
+        "open_item": "Historical B-local split_manifest.json was recorded with raw SHA-256 92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7; k-sensitivity-v1/run-manifest.json records its LF-normalized SHA-256 as 7e5e6ae730a6559fa362f15c6b0e22e9a6347273139425a0b33def02ed777ecf. The canonical v2 manifest has SHA-256 78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3 in LF/raw form and f2e1014462f0204e780a7580b079551d998b8349915397f19251e5cab243bed8 in CRLF form. The byte-level reconciliation records the historical 92249537... hash as no_match, so this discrepancy is not explained by line endings alone. The original local bytes matching 92249537... are not preserved among the verifiable historical artifacts; therefore the exact field-level changes cannot be reconstructed. Separately, all seven Train/Validation data inputs were confirmed as CRLF variants of their canonical files. Treat 92249537... only as historical local manifest provenance; the canonical dataset identity remains 78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3.",
+        "run_manifest_note": "The historical v0.4.0-B-threshold-sweep-v1/run-manifest.json retains canonical_split_manifest_sha256=92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7 and matches_canonical=true. These are self-reported historical fields, not byte-level proof; the subsequent reconciliation reports no_match for 92249537.... The k-sensitivity-v1/run-manifest.json records raw hash 92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7 and LF-normalized hash 7e5e6ae730a6559fa362f15c6b0e22e9a6347273139425a0b33def02ed777ecf, both distinct from the canonical 78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3. Preserve generated run manifests unchanged for audit; use 78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3 as the canonical source of truth. Do not hand-edit generated historical outputs."
+      }
+    }
+  },
+  "eligibility_diagnostic": {
+    "report_path": "ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.json",
+    "report_sha256": "269afb0d6aeab88f4956dd0b39d02ef847a62cf1f82d1016ee22beab6c2d987e",
+    "threshold": 0.85,
+    "K": 50,
+    "K_scope": "per_batch_of_10000_events",
+    "primary_partition": "chronological",
+    "chronological_min_frozen_score_ranked_gain_pp": 1.6607,
+    "chronological_min_theoretical_max_gain_pp": 13.0964,
+    "random_seed42_min_theoretical_max_gain_pp": 2.946,
+    "interpretation": "Historical full-validation diagnostic only: frozen score-ranked gain was below 5pp in all six runs, while the chronological theoretical ceiling exceeded 5pp. These figures do not constitute V_A selection or V_B confirmation. Practical B-1 effectiveness remains unproven; no queue experiment is authorized.",
+    "queue_experiment_executed": false,
+    "queue_experiment_authorized": false,
+    "K_sensitivity": {
+      "values": [
+        25,
+        100,
+        200
+      ],
+      "status": "pending_recalculation_on_V_A_then_confirmation_on_V_B"
+    },
+    "historical_full_validation_only": true
+  }
+}

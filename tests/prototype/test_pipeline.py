@@ -65,7 +65,7 @@ def test_flagged_runs_worker_and_keeps_model_values(app_client):
     assert receipt.status_code==201
     trace=wait(runtime,'evt-0013')
     assert trace['state']=='brief_ready'
-    assert trace['prediction']['score']==.9306
+    assert abs(trace['prediction']['score'] - 0.9306061864248524) < 1e-12
     assert event==before
     stages={stage['id']:stage for stage in trace['stages']}
     assert all(stage['status']=='success' for stage in stages.values())

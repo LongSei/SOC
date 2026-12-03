@@ -1,0 +1,165 @@
+{
+  "format_version": 1,
+  "status": "scores_exported_awaiting_A_evaluation",
+  "created_utc": "2026-12-03T08:19:00.309833+00:00",
+  "purpose": "Final ML score-only export; no Test labels accessed",
+  "repository_commit_before_export": "f2d1ed3d214dc231ed7210baf7619221d4d270e3",
+  "export_script_sha256": "d9aaaa144b63600abeb8ce968fa13fc3cf444ce85b47dac563f74ea52878c77a",
+  "python_version": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "pandas_version": "2.3.0",
+  "numpy_version": "2.2.6",
+  "scikit_learn_version": "1.9.1",
+  "protocol": {
+    "source_commit": "827f236564986bf3dc00fe0087aea4d2ab1f0c63",
+    "protocol_version": "soc-final-ml-tiered-v2",
+    "sha256": "46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c",
+    "status": "frozen",
+    "t_R": 0.617296224162088,
+    "t_H": 0.9496288076093665,
+    "seeds": [
+      "42",
+      "43",
+      "44"
+    ],
+    "K": 50,
+    "sensitivity": [
+      25,
+      100,
+      200
+    ]
+  },
+  "dataset": {
+    "version": "2.0.0",
+    "rows": 205942,
+    "test_features_sha256_raw": "5b1b347387b9bb5ccf1a44df0c2a704715441b7299bd0553d34fda1426fc5922",
+    "test_ids_sha256_lf": "832e28df45cc3588db3d1e11c1155f4fd7ec69da3ff8fe96c7b22388e8292e25",
+    "test_metadata_sha256_lf": "4baf17821cec13996893933b0f35c68acade47109a1e65831327733bb3bcdec2",
+    "canonical_split_manifest_sha256_lf": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3"
+  },
+  "score_semantics": "uncalibrated class-1 predict_proba; no threshold applied",
+  "labels_accessed": false,
+  "bundles": {
+    "baseline-seed-42": {
+      "bundle_manifest_sha256": "291eec70d7892ddf4493bc42ba50980305cc713937d40ef78bfbc70635aba420",
+      "artifacts": {
+        "model.joblib": "9bb2a0b4fb89d7f0b5b313a01ae69289c6b9493434cf30025ccd1ac6866723bf",
+        "preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+        "metadata.json": "bb3ec52ae8bdbdd2abcc13a0715e9aa098c15c11bda917b1d6f91ade19ae4466",
+        "training_receipt.json": "9ba2762da495cb2d6b4a5393bc79023f56fdb59af9492fa3862267d5b0e1985c"
+      }
+    },
+    "baseline-seed-43": {
+      "bundle_manifest_sha256": "d5f08399d9b4ad38cc4e3c1f5bb370df54b4568dc0c820b7b9f83755197a696c",
+      "artifacts": {
+        "model.joblib": "7ef8f25e3374e81bb1c0fbeac5c042ec503b8b707907dcf404f2fe2cb8a82bfb",
+        "preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+        "metadata.json": "904d596a8bf0e0b8bb1793c5ea516e5cdfeda88b5ac2feeb85bdd1981dc5c57f",
+        "training_receipt.json": "40a180bcfb6cfa3b72b3ab079b616fb126ff3b0a67c30846714a791e8a9e0af6"
+      }
+    },
+    "baseline-seed-44": {
+      "bundle_manifest_sha256": "77af20048be589057ad20a39acb8f3a4fe61ee9ef4e52e635494585790dd4e0d",
+      "artifacts": {
+        "model.joblib": "6d6904e8c00a00f04a0e8baeb2521b6322e03690b4d32dfb6f0355ace576d944",
+        "preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+        "metadata.json": "5c3d152411f3b9a4e581063e44f9cf9e72a603824e3afdd4ab16735fe3c8f46b",
+        "training_receipt.json": "b0b56dc217f2d845219dbc333a20ed18ecd09aed0aa72446f97c7507b63f0c02"
+      }
+    },
+    "candidate-seed-42": {
+      "bundle_manifest_sha256": "5eb69c96a5b113d8098fa8b6badd8e8b3fd51b03f5ab3cba77f2a8eca881edf2",
+      "artifacts": {
+        "model.joblib": "9b5b1c6b2e82d03297d69d74a3defcd1e46b8b805e3914b309f77c9fc0fea731",
+        "preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+        "metadata.json": "7b13f135c367b1b6372f1a72009b02540b0cb8459cfa755791a55a005c6d7525",
+        "training_receipt.json": "3e96611ae113b37a89824e19fe15428161950cfab7eaaea5c48e65affe3abb68"
+      }
+    },
+    "candidate-seed-43": {
+      "bundle_manifest_sha256": "4dc2a773b25305151a1895e8057c69cfffdb07954002e28c38981f6e9e379b11",
+      "artifacts": {
+        "model.joblib": "1de5e0a0b70a39915e4b0dff104b60df14ec06939fea5fa6ce34f07fe3ca3fc9",
+        "preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+        "metadata.json": "06c750921f15bcc21b6e78ab8fd032e884ca4ca1df75bfb5a4cc63293433b2c9",
+        "training_receipt.json": "c836427936b5a5e5e49d2c639d0c02749ddfc7e9ae460b74244304090a3aff73"
+      }
+    },
+    "candidate-seed-44": {
+      "bundle_manifest_sha256": "8c6a7f49dd1e9b40f3a6754d4b3421aa295860e7327d40f276ee8e85dd29b2bf",
+      "artifacts": {
+        "model.joblib": "bb6821d145e9e916c3919f8797fb93ab4ae07cda82494ad3eb8115926ee7079a",
+        "preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+        "metadata.json": "0feca6b31268f3a86ba051982350981bccaba0aa9313b74f4f15e2ad835e90fa",
+        "training_receipt.json": "bfc1d20f2718396cd78dd876c833b575157f034c0b9b24e80c66b06f3f1ee257"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "file": "test-scores-baseline-seed-42.csv",
+      "role": "baseline",
+      "seed": 42,
+      "rows": 205942,
+      "columns": [
+        "record_id",
+        "score"
+      ],
+      "sha256": "169a04a53ee89d688af62d4bd47d3aad1d3385331ca6e1eba8ad1dd7928138db"
+    },
+    {
+      "file": "test-scores-baseline-seed-43.csv",
+      "role": "baseline",
+      "seed": 43,
+      "rows": 205942,
+      "columns": [
+        "record_id",
+        "score"
+      ],
+      "sha256": "84b627a204880e12d57182f5e231b590fe0738eb426b1f40d5757516b78db473"
+    },
+    {
+      "file": "test-scores-baseline-seed-44.csv",
+      "role": "baseline",
+      "seed": 44,
+      "rows": 205942,
+      "columns": [
+        "record_id",
+        "score"
+      ],
+      "sha256": "a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578"
+    },
+    {
+      "file": "test-scores-candidate-seed-42.csv",
+      "role": "candidate",
+      "seed": 42,
+      "rows": 205942,
+      "columns": [
+        "record_id",
+        "score"
+      ],
+      "sha256": "2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863"
+    },
+    {
+      "file": "test-scores-candidate-seed-43.csv",
+      "role": "candidate",
+      "seed": 43,
+      "rows": 205942,
+      "columns": [
+        "record_id",
+        "score"
+      ],
+      "sha256": "9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452"
+    },
+    {
+      "file": "test-scores-candidate-seed-44.csv",
+      "role": "candidate",
+      "seed": 44,
+      "rows": 205942,
+      "columns": [
+        "record_id",
+        "score"
+      ],
+      "sha256": "25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62"
+    }
+  ]
+}

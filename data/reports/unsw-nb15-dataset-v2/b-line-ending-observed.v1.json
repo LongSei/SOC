@@ -1,0 +1,22 @@
+{
+  "observed_sources": {
+    "split_manifest.json": "release-artifacts/SOC-v0.2.0-B/experiment.json (input_file_sha256), per-seed bundle manifests, v0.4.0-B-threshold-sweep-v1/run-manifest.json, k-sensitivity-v1/run-manifest.json",
+    "train_features.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json",
+    "train_ids.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json",
+    "train_ground_truth.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json",
+    "validation_features.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json",
+    "validation_ids.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json; v0.4.0-B-threshold-sweep-v1/run-manifest.json",
+    "validation_ground_truth.csv": "release-artifacts/SOC-v0.2.0-B/experiment.json; v0.4.0-B-threshold-sweep-v1/run-manifest.json",
+    "validation_metadata.csv": "ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.md"
+  },
+  "observed": {
+    "split_manifest.json": "92249537b86ed08b348b57468c17de347769e5404f8b49d0d5a74670611dcfe7",
+    "train_features.csv": "ffb78a6303beb0f0fad6e6256a10b771fa320e45e5790ed1ed2716a5f5d6357d",
+    "train_ids.csv": "0fd4e1fd1bcb658c3e2d49e8491b3d3163d5ae629f23921fa508e0a634f7e804",
+    "train_ground_truth.csv": "0d32889fc82789d6abe7a229912a847665e3a2b1f15217da2244d69c65fca3dd",
+    "validation_features.csv": "7dc9040e19d482364c3bf52d20b8627adb6f97bec31577a679fc407281946862",
+    "validation_ids.csv": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+    "validation_ground_truth.csv": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+    "validation_metadata.csv": "e527ea1d2bfda95072ca11997377252560b0c10731678b8876da370da29726d1"
+  }
+}
