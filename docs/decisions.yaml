@@ -26,9 +26,9 @@ decisions:
     confirmation_evidence: null
   -
     id: "DEC04"
-    question: "ML ranking targets v? policy"
+    question: "ML ranking targets và policy"
     owner: "A+B"
-    due: "Tr??c freeze v0.4.0"
+    due: "Trước freeze v0.4.0"
     status: "locked"
     value:
       K: 50
