@@ -137,7 +137,7 @@ d964429d729708f9ab6f16eddc24dbaf057cf73acade6107b6bf7d287a5db216  docs/reference
 d964429d729708f9ab6f16eddc24dbaf057cf73acade6107b6bf7d287a5db216  docs/reference/SOC_Copilot_Team_Spec.docx
 7373c85827028752b0a255a7da8f9a08ba9392677461578acdc74062c6b7c776  docs/reference/approved-project-definition.txt
 98fd4c6d791eeb99c13bbbf883cdb6b9321ad6503d4bf190c101676218e1e049  docs/versioning.md
-8da56d6c09adf9d8a17ad4b8490376e4c906ea50bc01e9d4fefb8ba542afcc77  evaluation/A_WORK_STATUS.md
+08d6b91f1c836e2fc76766df9acf27608d2f9bb85ac3b2c6a26dc8a03231fafa  evaluation/A_WORK_STATUS.md
 8adad9ffef4247c858f23b9b033d94f57a7e2fabce7aa7f315e2f05c9187b501  evaluation/README.md
 cd0885473d27128e64913c92a17d3b5db58168175b420471af47246ad01fc3af  evaluation/TERMINAL_PROTOCOL.md
 fbc2e6e54d4488282c17738f6c2deeacb58e58c94f132e3fcbd9fa00dd4a4f37  evaluation/__init__.py
@@ -181,6 +181,11 @@ c246e5ac279b426908b4b68c980985fc0340a13f742c64ca7495b730da222f6e  evaluation/rep
 8984d3d64400331ac1812642c2ffb41736861157f9ff7af3e9f9f620a4a674a6  evaluation/reports/v0.4.0-A-input-readiness/review-form-audit.json
 f189b0b67359f68c0bc5a3fb4b2df297057019bf832f31ef8c7c2c6c06363d9a  evaluation/reports/v0.4.0-A-input-readiness/verification.json
 36a1a2c14b3d7547c4e94f94be78f3aa59eac35d2cfc4efee80598a96600ae4e  evaluation/reports/v0.4.0-A-readiness/verification.json
+903583bcd7c8fcc07381efe02f6b593f39bbd0785b76fba2c5c2004dc2621936  evaluation/reports/v0.5.0-A-final-ml/README.md
+3c67beb22693afb28e069e8030dc9f39556ef16ad42d054dc1c43c269273fc87  evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json
+845064ff8135badb60ec05b8fb32eec53815584999ac8004987abb2e9dd6591a  evaluation/reports/v0.5.0-A-final-ml/run-receipt.json
+88fe125bafabc304c7ee9ede540a1d2df06844c43f0da05452a1fc77608b1032  evaluation/reports/v0.5.0-A-final-ml/stdout.txt
+b4f94a9c082ce28644b4a130e82ab68ea23a6f92c200ce9c0020034231a4ab06  evaluation/reports/v0.5.0-A-final-ml/summary.md
 5846cca0dcdba04404ff9ead64efbdc7f2f2afcf688a3ac0d371a660670e23fa  evaluation/reports/v0.6.0-A-drift/drift-report.json
 a9a6660118468aea124804c9454269d28a66997071c7b654a6cecd4084628b75  evaluation/reports/v0.6.0-A-drift/summary.md
 c9928002d95c1a94986019bae9729d2a70da72de239aad22c492bfccf59a7ab3  evaluation/reports/v0.6.0-A-fault-boundaries/report.json
@@ -190,9 +195,9 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 1dab8590b5d1079f40c16cac1a89518c874607329e7af23468a8d43fe0be40a4  evaluation/reports/v0.6.0-A-load-smoke/first/run_report.json
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
-5316b74adc33c17f038a821018a09b982e6492c8403b0b53555fb7d66e2baf26  evaluation/reports/v1.0.0-A-evidence-index/index.json
-c46fe7f4ce01d3fdb1cfd7fde0283ee0c633d51dcb924d296be78fe3494a661e  evaluation/reports/v1.0.0-A-evidence-index/index.md
-fb211653316bc7c5c80a634491bdc039da9af22decb61d537b87ef1730fd7f7b  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
+0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
+8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
+d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
 2c576b45561842b2237a78ba35e842ec5bc19c87890500df2c9f6bff8e7869c9  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-comparison.json
 761763b8f2825f7ebf5d8640dfe75f2d56ee23f07837a1bb514b67300e97d5bc  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-rerun-receipt.json
@@ -240,7 +245,7 @@ cf8a79bb36f5bf5cfa15b84f5d866381e4fb54932246bc45bb06e67f9d1b7a3a  handoffs/v0.4.
 9d36aa6a5e2c1205d202b62fc0964591089ce8db3c6b48ceb1af5b426d9aef41  handoffs/v0.4.0/v0.4.0-A-near-duplicate-audit.md
 de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.0/v0.4.0-A-protocol-freeze-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
-21ad99b65bd9ad5cbadcb6b5c47b817b7a18198fe075f389264b8a3098905d5f  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 c79ff36577945b9b3b37c5d28d7f849f13d8b51e29a895a31bad9fdf3d15fae7  llm/.env.example
 00506793599970f78f49cd25cd6f2da8025656d977f9565c8a790771b0d9682c  llm/README.md
 89df6389c8b0067d1d535ab736ccf523217d1c73cf21ba9a23d8500eb8338c86  llm/__init__.py
@@ -585,7 +590,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 cb46d0e5be7899ae310dbd17aa959929290bc99d0b3cb117b41f3668eaab0468  llm/reports/v0.3.0-D-priority-guard/reproduction.json
 1272cb85b0a489cc146b516d9aafa403930e5ab13b49b3b5f1a1e615772da3c4  llm/reports/v0.3.0-D-priority-guard/verification.json
 14407a48a3ee68911f22fb21dd9f24cfadbff1b8c077246bff28aaad8fa5130a  handoffs/v0.2.0/v0.2.0-D-retrieval-evidence-20261130.md
-36652046039cea99e171492017e7adb2e4221217ea28987e7f2fbc3ffea7fae2  handoffs/v0.5.0/v0.5.0-A-final-ml-evaluator.md
+64c814f84469bfe46b7c642b71dd75333b81056a3028971e4144a95e15ea43e6  handoffs/v0.5.0/v0.5.0-A-final-ml-evaluator.md
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 420bfd2d46ccc99de310e9ec5791325d797afe1a9d646e4a4f2a2f5061ce7b37  llm/reports/v0.2.0-D-retrieval-update-20261130/http-summary.json
 71b9a3592f174aa4cb697c1c03867194d5ab9dfb72e0f38a470a0c347b94c641  llm/reports/v0.2.0-D-retrieval-update-20261130/protocol.json
