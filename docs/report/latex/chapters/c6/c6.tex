@@ -1,16 +1,20 @@
 \chapter{Discussion}
 
+Qua quá trình xây dựng và kiểm thử, nhóm phân định rõ phạm vi khẳng định, các trade-off thiết kế và hướng cải thiện cho phiên bản tiếp theo.
+
 \section{Kết quả khẳng định, hạn chế và trade-offs}
 
 \begin{itemize}
-\item \textbf{Tầng ML:} Khẳng định phát hiện 99,8\% attack trên test giữ kín (lọt 14-20/9.965), ổn định dưới 0,2 điểm \% qua ba seed, 50 alert đầu ở mọi batch có attack đều là attack thật và latency p95 là 39 ms. Trade-off chính là bỏ tầng High do FPR 0,262-0,276\% không đạt $\leq$ 0,25\%; chấp nhận $\sim$143 alert lành mỗi ngày bình thường (gấp 3 lần $K=50$, gấp 15-25 lần khi có attack) để giữ recall cao. Chưa khẳng định candidate hơn baseline, nhóm cực hiếm (Worms, Shellcode) hay ngoài phân phối (5/41 cửa sổ UNSW đã báo drift, score chưa hiệu chỉnh).
-\item \textbf{Tầng LLM và RAG:} Khẳng định khóa chặt bốn trường đầu ra, chặn tự gán priority hay bịa IP, 19/19 citation khớp nguồn, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Hạn chế gồm chưa có user study, L06 ở đánh giá sơ bộ còn 0/12 (3/124 câu mâu thuẫn), retrieval chưa bám sát từng event và prompt cũ từng nhầm giao thức ít gặp sang TCP (đã chỉnh ở v8).
+\item \textbf{Tầng ML:} Hệ thống khẳng định phát hiện 99,8\% attack trên test giữ kín (lọt 14-20/9.965), ổn định dưới 0,2 điểm \% qua ba seed, 50 alert đầu ở mọi batch có attack đều là attack thật và latency p95 đạt 39 ms. Trade-off chính là loại bỏ tầng High do FPR 0,262-0,276\% không đạt $\leq$ 0,25\%; chấp nhận $\sim$143 alert lành mỗi ngày bình thường (gấp 3 lần $K = 50$, gấp 15-25 lần khi có attack) để giữ recall cao. Chưa khẳng định candidate hơn baseline, khả năng bắt nhóm cực hiếm (Worms, Shellcode) hay hiệu năng ngoài phân phối (5/41 cửa sổ UNSW đã báo drift và score chưa hiệu chỉnh).
+\item \textbf{Tầng LLM và RAG:} Hệ thống khẳng định khóa chặt bốn trường đầu ra, chặn tự gán priority hay bịa IP, đạt 19/19 citation khớp nguồn, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Hạn chế gồm chưa có user study chứng minh hiệu quả tăng tốc, L06 ở đánh giá sơ bộ còn 0/12 (3/124 câu mâu thuẫn), retrieval chưa bám sát từng event và prompt cũ từng nhầm giao thức ít gặp sang TCP (đã điều chỉnh ở v8).
 \end{itemize}
 
 \section{Hướng cải thiện tiếp theo}
 
+Nhóm đề xuất ba ưu tiên phát triển cho giai đoạn tới:
+
 \begin{enumerate}
 \item Đánh giá OOD (chia split theo thời gian, bỏ một loại attack khỏi train), triển khai cờ OOD, giám sát drift hàng ngày và hiệu chỉnh xác suất score.
-\item Tổ chức người thật chấm độc lập brief/retrieval và chạy user study A/B trên 6-8 người dùng với 4 kịch bản thực tế.
-\item Thực hiện load test đúng quy mô mục tiêu và đóng gói container kèm Prometheus.
+\item Tổ chức người thật chấm độc lập cho brief lẫn retrieval, sau đó chạy user study A/B trên 6-8 người dùng với 4 kịch bản thực tế.
+\item Thực hiện load test đúng quy mô mục tiêu và đóng gói hệ thống bằng container kèm công cụ giám sát Prometheus.
 \end{enumerate}

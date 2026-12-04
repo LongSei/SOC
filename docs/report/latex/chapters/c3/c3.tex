@@ -4,13 +4,13 @@ Cả bốn thành phần đều đã hoàn thiện mã nguồn, vượt qua unit
 
 \section{Dữ liệu, simulator và mô hình ML}
 
-Tập UNSW-NB15 được lọc trùng trên 49 cột (2.540.047 còn 2.059.414 dòng), chuẩn hóa port hex và chia split 80/10/10 phân tầng theo nhóm 43 feature để không overlap (Bảng~3.1). Simulator HTTP replay 50 event không nhãn kèm 18 ca biên (retry, xung đột, 14 dạng input sai); evaluator độc lập đo PSI drift và chạy final test một lần (Wilson 95\%, Recall@K).
+Tập UNSW-NB15 được làm sạch thành phiên bản v2 bằng cách lọc trùng lặp trên 49 cột (giảm từ 2.540.047 xuống 2.059.414 dòng), chuẩn hóa port hex sang thập phân và chia split 80/10/10 phân tầng theo nhóm 43 feature với seed cố định để không overlap giữa các split (Bảng~3.1). Bên cạnh đó, simulator HTTP replay 50 event không nhãn kèm 18 ca biên về retry, xung đột và 14 dạng input sai; còn evaluator độc lập đo PSI drift và chạy final test một lần (Wilson 95\%, Recall@K theo batch).
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.05}
+\renewcommand{\arraystretch}{1.12}
 \caption{Kích thước các split sau khi làm sạch và phân chia}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.275\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.161\linewidth}}
 \toprule
@@ -23,16 +23,18 @@ Test & 205.942 & 195.977 & 9.965 \\
 \end{tabular}
 \end{table}
 
+Phần triển khai ML áp dụng quy trình kiểm chứng chéo chặt chẽ:
+
 \begin{itemize}
-\item Baseline và candidate đều dùng \texttt{HistGradientBoostingClassifier} \cite{pedregosa2011sklearn} cân bằng trọng số trên 43 feature (seed 42, 43, 44); bản candidate dùng 200 vòng lặp, learning rate 0,05 và L2 = 1.
-\item Preprocessing chỉ fit trên train (median và vocabulary kèm token thiếu/chưa thấy). Trên validation, $t_R = 0{,}6173$ giữ recall $\geq$ 99,8\%, còn $t_H = 0{,}9496$ giới hạn FPR 0,25\% trên phần chọn (tối đa 0,274\% trên phần xác nhận).
-\item Adapter kiểm SHA-256 trước khi load, đạt latency trung vị 18,9 ms và p95 39,0 ms (n = 500).
+\item Mô hình baseline và candidate đều dùng \texttt{HistGradientBoostingClassifier} \cite{pedregosa2011sklearn} cân bằng trọng số trên 43 feature qua ba seed (42, 43, 44); bản candidate tăng lên 200 vòng lặp, learning rate 0,05 và điều chuẩn L2 bằng 1.
+\item Preprocessing chỉ fit trên train (giá trị số thiếu điền median, cột phân loại dùng vocabulary kèm token cho giá trị thiếu và chưa thấy). Trên validation, $t_R = 0{,}6173$ giữ recall $\geq$ 99,8\%, còn $t_H = 0{,}9496$ giới hạn FPR 0,25\% trên phần chọn và tối đa 0,274\% trên phần xác nhận.
+\item Adapter đóng gói model, preprocessor, metadata và SHA-256; từ chối load khi lệch checksum hoặc sai kiểu dữ liệu, đạt latency trung vị 18,9 ms và p95 39,0 ms (n = 500).
 \end{itemize}
 
 \section{Backend, giao diện và LLM/RAG}
 
 \begin{itemize}
-\item Backend FastAPI + SQLite (7 bảng) kiểm tra event bằng Pydantic và JSON Schema, gọi ML, áp policy rồi ghi đồng thời alert và BriefJob trong một transaction idempotent. Hàng đợi quản lý lease, retry, deadline; kết quả trễ bị đánh dấu stale, queue đầy vẫn giữ alert.
-\item Bảo mật fail-closed gồm bốn vai trò, token $\geq$ 16 ký tự so khớp hằng thời gian, đăng nhập cookie HttpOnly trên SPA (React/TypeScript/Tailwind) và ghi audit log mọi thao tác.
-\item Worker LLM lọc nhãn đáp án, dùng BM25 lấy ba chunk từ corpus 101 trang / 122 chunk (CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3}, Zeek \cite{zeekconn}) và gọi Gemini Flash Lite (timeout 30 s, retry 429/5xx). Guard khóa JSON bốn trường, bắt buộc citation khớp chunk, checklist bám nguyên văn và chặn tự gán priority hay bịa IP; prompt v8 cùng UI nổi bật ý chính đã vào nhánh chính.
+\item Backend FastAPI + SQLite (7 bảng) kiểm tra event bằng Pydantic và JSON Schema, gọi ML, áp policy rồi ghi đồng thời alert và BriefJob trong một transaction idempotent. Hàng đợi quản lý lease, retry và deadline; kết quả quá hạn bị đánh dấu stale, khi queue đầy thì alert vẫn lưu.
+\item Bảo mật áp dụng fail-closed gồm bốn vai trò, token $\geq$ 16 ký tự so khớp hằng thời gian, đăng nhập cookie HttpOnly trên SPA (React/TypeScript/Tailwind) và ghi audit log mọi thao tác của analyst.
+\item Worker LLM lọc bỏ nhãn đáp án, dùng BM25 lấy ba chunk liên quan nhất từ corpus 101 trang / 122 chunk (CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3}, Zeek \cite{zeekconn}) và gọi Gemini Flash Lite (timeout 30 s, retry lỗi 429/5xx). Guard khóa JSON bốn trường (câu priority do hệ thống tự gắn), bắt buộc citation khớp chunk, checklist bám nguyên văn và chặn tự gán priority hay bịa IP; prompt v8 cùng UI làm nổi bật ý chính đã vào nhánh chính.
 \end{itemize}
