@@ -12,8 +12,8 @@
 \end{itemize}
 \item LLM: soạn nháp brief có ràng buộc, dẫn nguồn cho analyst tham khảo trước.
 \begin{itemize}
-\item Khẳng định được: chỉ 4 trường, guard chặn tự gán priority, bịa IP, khẳng định sự cố; 19/19 citation khớp nguồn, 17/19 bước checklist có nguồn và điều kiện; từ chối đúng 2/2 ca không có bằng chứng; lỗi LLM không ảnh hưởng alert; nguồn CISA, NIST, Zeek có hash.
-\item Không khẳng định: brief giúp analyst xử lý nhanh hơn, vì chưa có user study; brief đạt chuẩn, vì L06 = 0/12; không bao giờ bịa, vì có 3/124 câu mâu thuẫn; retrieval bám đúng event; đánh giá độc lập; prompt v8 đã chạy thực tế.
+\item Khẳng định được: có worker, structured output, source provenance, UI Brief và guards hữu hạn; kết quả v7, live v8 và paired candidate được báo riêng ở mục 4.2. Backend giữ Alert khi Brief lỗi; không dùng technical checks thay semantic quality.
+\item Không khẳng định: candidate tốt hơn tổng thể, Brief đạt official acceptance, không có hallucination hoặc tăng năng suất analyst; chưa có Independent Human Review/User Study. Proposed pass không phải official/human result.
 \end{itemize}
 \end{itemize}
 
@@ -25,16 +25,15 @@
 \item Đánh giá chỉ trong phân phối, split ngẫu nhiên trên UNSW-NB15 lab 2015 dạng nhị phân, giả định quy mô mạng nhỏ. Ngay trong UNSW, 5/41 cửa sổ 10.000 event đã báo động drift.
 \item Cờ \texttt{ood}, giám sát drift vận hành và quy tắc xử lý alert vượt K mới là đề xuất.
 \item Score chưa hiệu chỉnh và parity batch-serving chưa kiểm trên bundle thật, nên chỉ dùng để xếp hạng.
-\item Brief v7 ghi sai \texttt{proto=sep} thành TCP do prompt có ví dụ TCP cố định; v8 tại PR \#91 bỏ ví dụ, cấm thay giá trị lạ bằng giá trị phổ biến nhưng chưa chạy lại với Gemini. Không brief nào nêu score ML, tức 0/8, nên cần đối chiếu dữ liệu gốc.
-\item Retrieval chưa bám event, corpus chỉ gồm 3 tài liệu công khai, nên cần đọc đoạn nguồn trước khi thực hiện checklist.
-\item Brief phụ thuộc Gemini API, chưa đo chi phí thực tế, nên chấp nhận alert không có brief và đặt hạn mức request.
-\item Nhánh \texttt{main} vẫn serve bundle 37 feature ngưỡng 0,85 do bundle 43 feature chưa đóng gói; prompt v8 đã tích hợp nhưng chưa chạy thực tế, nên số liệu brief ở 4.2 là của v7, cần nêu rõ khi demo.
+\item Historical SEP/TCP và ML-state có mitigation/offline regression, không chứng minh loại bỏ hoàn toàn. Candidate live chỉ ba ca, generic recommendations và ML diagnosis chưa được kiểm soát đầy đủ; score vẫn thiếu. Giữ v8 main, candidate experimental cần verification thêm.
+\item Retrieval coverage thấp, corpus ba tài liệu có usage limits; chưa chọn winner hoặc có RAG vs No-RAG. Chưa đánh giá giá trị với analyst bằng User Study.
+\item Gemini cost unknown; telemetry/budget chưa wiring đầy đủ. Live worker chưa thay current E2E Gemini backend/UI; phải xác nhận runtime mode (backend mặc định mock, prototype mặc định stub). Clone sạch có thể thiếu corpus/local artifacts. Bundle ML serving giữ giới hạn như mục 3.2.
 \end{itemize}
 
 \textbf{Hướng cải thiện.} Ba ưu tiên gồm mở rộng đánh giá ML, đánh giá người thật và hoàn thiện triển khai.
 
 \begin{enumerate}
 \item Đánh giá ngoài phân phối bằng split thời gian, bỏ hẳn một loại attack khỏi train; triển khai cờ \texttt{ood}, theo dõi drift hằng ngày; hiệu chỉnh score, kiểm parity batch-serving.
-\item Để người thật đánh giá brief, retrieval; chạy user study A/B gồm 6-8 người, 4 case.
+\item Thống nhất score pass-through A/B/C/D, mở rộng candidate verification, cải thiện uncertainty/recommendation grounding; controlled prompt và RAG vs No-RAG, retrieval optimization khi có evidence; Human Review, User Study và performance/reliability.
 \item Chốt DEC05, chạy load test đúng quy mô, bổ sung container và Prometheus.
 \end{enumerate}
