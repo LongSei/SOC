@@ -206,7 +206,8 @@ def run_scenario(sc, source, flagged, workroot, drain_timeout):
         drain_s = time.perf_counter() - t_sent
         stop.set(); th.join(timeout=5)
         after = srv.proc_stats()
-        lat = [r[2] for r in results if r and r[1] == 201]
+        lat = [r[2] for r in results if r and r[1] in (200, 201)]
+        lat_alert = [r[2] for r in results if r and r[1] == 201]
         codes = {}
         for r in results:
             key = str(r[1]) if r else "not_sent"
@@ -218,8 +219,11 @@ def run_scenario(sc, source, flagged, workroot, drain_timeout):
             "send_seconds": round(send_s, 1),
             "throughput_events_per_s": round(len(events) / send_s, 1),
             "http_status_counts": codes,
-            "latency_ms_201": {"n": len(lat), "p50": pct(lat, .5), "p95": pct(lat, .95),
-                               "p99": pct(lat, .99), "max": max(lat) if lat else None},
+            "latency_ms_ok": {"n": len(lat), "p50": pct(lat, .5), "p95": pct(lat, .95),
+                              "p99": pct(lat, .99), "max": max(lat) if lat else None,
+                              "note": "200 = Not flagged, 201 = tạo alert"},
+            "latency_ms_201_alert": {"n": len(lat_alert), "p50": pct(lat_alert, .5), "p95": pct(lat_alert, .95),
+                                     "p99": pct(lat_alert, .99), "max": max(lat_alert) if lat_alert else None},
             "latency_target_p95_ms": 2000,
             "db": {"events": srv.q("SELECT COUNT(*) FROM events")[0][0],
                    "predictions_by_status": dict(srv.q("SELECT status, COUNT(*) FROM predictions GROUP BY status")),
@@ -254,7 +258,7 @@ def main():
         for e in source:
             ev = dict(e, run_id="probe")
             code, _ = post(srv, ev)
-            if code != 201:
+            if code not in (200, 201):
                 raise RuntimeError(f"probe event {e['event_id']} -> {code}")
         flagged = {r[0] for r in srv.q("SELECT event_id FROM alerts WHERE run_id='probe'")}
         bundle = json.loads((ROOT / "ml/bundle/metadata.json").read_text())
@@ -286,7 +290,7 @@ def main():
              "| Kịch bản | Gửi (s) | event/s | HTTP | p50 ms | p95 ms | p99 ms | Alert | Brief | Hàng đợi max | Xả hàng đợi (s) |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in report["scenarios"]:
-        L = r["latency_ms_201"]; d = r["db"]; b = r["brief_queue"]
+        L = r["latency_ms_ok"]; d = r["db"]; b = r["brief_queue"]
         f = lambda v: "-" if v is None else f"{v:.0f}"
         lines.append(f"| {r['scenario']['name']} | {r['send_seconds']} | {r['throughput_events_per_s']} | "
                      f"{r['http_status_counts']} | {f(L['p50'])} | {f(L['p95'])} | {f(L['p99'])} | {d['alerts']} | "
