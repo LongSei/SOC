@@ -53,6 +53,8 @@ class Settings:
 
     # Adapter ML: "mock" (mặc định, xác định cho tests) hoặc "bundle" (ml.adapter.PredictionAdapter của B).
     ml_adapter: str = os.getenv("SOC_ML_ADAPTER", "mock").strip().lower()
+    ml_bundle_dir: str = os.getenv("SOC_ML_BUNDLE_DIR", "ml/bundle").strip()
+    ml_threshold_override: str = os.getenv("SOC_ML_THRESHOLD_OVERRIDE", "").strip()
     # Policy: "mock-score-bands" (ngưỡng mock bên dưới) hoặc "binary-review"
     # (binary=0 -> Not flagged, binary=1 -> Review Required/Medium; High chưa bật).
     policy_mode: str = os.getenv("SOC_POLICY_MODE", "mock-score-bands").strip().lower()
