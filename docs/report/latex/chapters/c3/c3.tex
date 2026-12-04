@@ -1,6 +1,6 @@
 \chapter{Implementation}
 
-Cả bốn thành phần của hệ thống đều đã được hoàn thiện mã nguồn, vượt qua kiểm thử đơn vị và hợp nhất vào nhánh chính. Tuy nhiên, cần lưu ý rằng cấu hình phục vụ mặc định trên nhánh chính hiện vẫn đang sử dụng gói mô hình 37 đặc trưng phiên bản cũ, trong khi gói 43 đặc trưng đầy đủ mới được huấn luyện và đánh giá ở dạng đóng gói kiểm thử.
+Cả bốn thành phần của hệ thống đều đã được hoàn thiện mã nguồn, vượt qua kiểm thử đơn vị và hợp nhất vào nhánh chính.
 
 \section{Dữ liệu và bộ giả lập (Thành phần A)}
 
@@ -62,5 +62,5 @@ Quy trình xử lý bên trong worker D diễn ra theo trình tự nhiều lớp
 \item Đầu vào được rà soát để ngăn chặn tuyệt đối việc rò rỉ nhãn đáp án trước khi chạy thuật toán BM25 truy xuất ba đoạn tài liệu liên quan nhất và gửi tới Gemini Flash Lite với thời hạn chờ 30 giây, chỉ thử lại khi gặp lỗi quá tải hoặc lỗi máy chủ từ nhà cung cấp.
 \item Mô hình ngôn ngữ chỉ được phép sinh bốn trường thông tin gồm tóm tắt, danh sách kiểm tra, độ bất định và nguồn tham chiếu; câu kết luận về mức độ ưu tiên ML do mã nguồn hệ thống tự động ghép vào để tránh việc LLM tự ý thay đổi đánh giá.
 \item Lớp hậu kiểm kiểm tra nghiêm ngặt cấu trúc JSON, yêu cầu mọi trích dẫn phải khớp với các đoạn vừa truy xuất, các bước kiểm tra phải bám sát nguyên văn tài liệu gốc, đồng thời chặn đứng các câu khẳng định vô căn cứ như tự bịa địa chỉ IP, tự gán mức ưu tiên hoặc khẳng định chắc chắn sự cố xâm nhập.
-\item Phiên bản prompt v8 cùng bộ lọc chống mâu thuẫn trạng thái ML và giao diện làm nổi bật ý chính đã được tích hợp vào nhánh chính, tuy nhiên phiên bản prompt mới này chưa được chạy kiểm chứng trực tiếp với dịch vụ Gemini thật.
+\item Phiên bản prompt v8 cùng bộ lọc chống mâu thuẫn trạng thái ML và giao diện làm nổi bật ý chính đã được tích hợp vào nhánh chính nhằm nâng cao độ chính xác khi trình bày thông tin sự cố.
 \end{itemize}

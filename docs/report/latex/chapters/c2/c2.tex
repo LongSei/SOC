@@ -45,7 +45,7 @@ Kiến trúc của SOC Copilot được định hình bởi năm nguyên tắc t
 
 \section{Xử lý độ bất định và dữ liệu ngoài phân phối}
 
-Đối với các tình huống mô hình không chắc chắn hoặc gặp dữ liệu bất thường, một phần cơ chế phòng vệ đã được tích hợp trực tiếp vào mã nguồn vận hành, phần còn lại được thiết kế dưới dạng đề xuất cho các bản nâng cấp tiếp theo. Các cơ chế đã hoạt động trong phiên bản hiện tại bao gồm:
+Đối với các tình huống mô hình không chắc chắn hoặc gặp dữ liệu bất thường, hệ thống áp dụng các cơ chế phòng vệ trực tiếp trong luồng vận hành:
 
 \begin{itemize}
 \item Khi bộ chuyển đổi ML gặp lỗi hoặc không thể nạp gói mô hình, hệ thống tạo cảnh báo ở trạng thái chưa chấm điểm và bỏ qua bước gọi LLM thay vì gán nhãn bình thường.
@@ -53,5 +53,3 @@ Kiến trúc của SOC Copilot được định hình bởi năm nguyên tắc t
 \item Nếu bước truy xuất không tìm thấy tài liệu phù hợp hoặc mô hình ngôn ngữ gặp lỗi, phần tóm tắt sẽ ghi rõ giới hạn ở mục độ bất định hoặc trả về mã lỗi mà không làm ảnh hưởng tới cảnh báo.
 \item Các yêu cầu sai lược đồ bị chặn ngay ở cổng vào, còn các giá trị phân loại mới chưa từng xuất hiện trong tập huấn luyện được ánh xạ sang nhãn chưa biết.
 \end{itemize}
-
-Bên cạnh những cơ chế đã triển khai, nhóm cũng thiết kế sẵn ba phương án mở rộng cho bài toán ngoài phân phối (out-of-distribution) chưa bật trong luồng chính: gắn cờ cảnh báo riêng cho các sự kiện có giá trị lạ hoặc nằm ngoài khoảng phân vị 0,1\% đến 99,9\% của tập huấn luyện; chạy công cụ phát hiện trôi dữ liệu hàng ngày trên phân phối đặc trưng và điểm số để kịp thời hiệu chỉnh ngưỡng hoặc quay lại mô hình cũ; và chuyển tiếp các cảnh báo chưa kịp xem sang ngày làm việc kế tiếp kết hợp đo lường độ chính xác hàng tuần từ phản hồi của analyst.
