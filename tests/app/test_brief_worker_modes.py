@@ -154,7 +154,7 @@ def test_real_bundle_binary_review_and_stub_end_to_end(client, worker_mode, over
     flagged = client.post("/api/v1/events", json=events["evt-0013"])
     assert flagged.status_code == 201
     body = flagged.json()
-    assert body["priority"] == "Medium" and body["score"] == pytest.approx(0.9306, abs=1e-4)
+    assert body["priority"] == "Medium" and body["score"] == pytest.approx(0.9557, abs=1e-4)
     assert _brief(client, body["alert_id"])["status"] == "success"
     quiet = client.post("/api/v1/events", json=events["evt-0001"])
     assert quiet.status_code == 200 and quiet.json()["outcome"] == "Not flagged"

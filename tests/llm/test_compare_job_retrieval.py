@@ -39,7 +39,7 @@ def test_comparison_uses_real_job_query_and_separate_denominators(comparison_inp
     assert result["recommended_k"] == 1
     assert result["metrics"]["runtime"]["1"]["hit_at_k"] == 1
     assert result["metrics"]["runtime"]["3"]["counts"] == dict(answerable=1, hit=1, no_answer=1, correct_abstention=1, false_abstention=0)
-    protocol = json.loads((tmp_path / "out/protocol.json").read_text())
+    protocol = json.loads((tmp_path / "out/protocol.json").read_text(encoding="utf-8"))
     assert protocol["runtime_config"] == dict(k=3, min_query_coverage=0.0)
     assert result["metrics"]["bm25_feature_names"]["1"]["hit_at_k"] == 0
     records = json.loads((tmp_path / "out/cases.json").read_text())

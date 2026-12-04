@@ -69,7 +69,12 @@ def test_symlink_to_outside_package_is_rejected(tmp_path):
     run, data, _ = bundle(tmp_path)
     (run / "baseline.json").unlink()
     outside = tmp_path / "outside.json"; outside.write_text("{}")
-    (run / "baseline.json").symlink_to(outside)
+    try:
+        (run / "baseline.json").symlink_to(outside)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows symlink creation requires additional privileges")
+        raise
     with pytest.raises(ValueError):
         inspect(run, data)
 

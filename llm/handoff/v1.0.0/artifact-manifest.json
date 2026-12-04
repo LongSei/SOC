@@ -494,7 +494,7 @@
     },
     {
       "path": "tests/llm/test_compare_job_retrieval.py",
-      "sha256": "76631121cea881c6b4c6456186eb4b93268f3e503623e6521d779bf14331b7b5"
+      "sha256": "8d3f6a60e99746e6ccc9adc2a1f1430ecfe8c6aeddf62e7df0da2cdd284a066b"
     },
     {
       "path": "tests/llm/test_corpus_build.py",

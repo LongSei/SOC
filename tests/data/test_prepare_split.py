@@ -16,7 +16,7 @@ from data.verify_prepared import verify_prepared
 
 class PrepareSplitTests(unittest.TestCase):
     def setUp(self):
-        self.protocol = yaml.safe_load(DEFAULT_PROTOCOL.read_text())
+        self.protocol = yaml.safe_load(DEFAULT_PROTOCOL.read_text(encoding="utf-8"))
         self.inventory = pd.read_csv(REPO_ROOT / self.protocol["feature_inventory"])
 
     def records(self, count=200):
