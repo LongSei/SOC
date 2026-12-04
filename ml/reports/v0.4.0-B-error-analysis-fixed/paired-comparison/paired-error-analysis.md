@@ -119,21 +119,21 @@ A case marked fixed means Baseline was wrong and Candidate was correct; a regres
 
 Run ID: `20261123T051412018264Z`.
 
-Hai file nguồn được ghi trên Windows bằng CRLF nên SHA-256 thô khác bản canonical dùng LF. Sau khi chỉ chuẩn hóa `CRLF → LF`, nội dung khớp tuyệt đối:
+Đã đối chiếu các bản Validation đang được commit với gói canonical UNSW v2. Hai file trong checkout hiện tại có byte và SHA-256 trùng khớp trực tiếp với bản canonical; 205.941 `record_id` (không trùng), thứ tự ID, `label` và `attack_cat` đều khớp. Đã chạy thêm `data.load_dataset.load_split` trên canonical root; số dòng, record ID và nhãn trả về đều khớp với CSV canonical.
 
-| File | SHA-256 nguồn (raw) | SHA-256 canonical (raw) | SHA-256 sau chuẩn hóa LF |
+Các SHA-256 được ghi cho input của run lịch sử vẫn được giữ nguyên riêng bên dưới. Vì raw bytes tại đúng thời điểm run không còn được lưu trong checkout hiện tại, phép kiểm tra này xác nhận nội dung của bản evidence hiện có so với canonical, nhưng **không khẳng định** chênh lệch hash lịch sử chỉ do CRLF.
+
+| File | SHA-256 input run lịch sử (được ghi nhận) | SHA-256 checkout hiện tại | SHA-256 canonical |
 |---|---|---|---|
 | validation_ids.csv | `2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3` | `ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c` | `ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c` |
 | validation_ground_truth.csv | `ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a` | `f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee` | `f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee` |
 
-Đã đối chiếu 205.941 bản ghi: ID duy nhất, thứ tự record ID, `label` và `attack_cat` đều khớp canonical. Không có thay đổi nội dung dữ liệu; khác biệt checksum thô chỉ do line ending. Manifest canonical: `78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3`.
+Canonical split manifest SHA-256: `78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3`.
 
 ### Case-level evidence
 
-`case-transitions.csv` được commit cùng báo cáo này, gồm **356 trường hợp** chuyển tiếp dự đoán, kèm run ID, seed, record ID, nhãn, score, threshold và loại lỗi của Baseline/Candidate.
+`case-transitions.csv` đã có trong `main` từ merge trước; không tạo bản sao. Artifact P0 gốc có CRLF, 59.171 byte, SHA-256 `b14013b8868720c0bc5916b8d9e2003c8a4eadf590f2a3c47250f32854bd5b4a`. Bản Git checkout dùng LF, 58.814 byte, SHA-256 `7c04bd3fff8edcad2e85908c8a6717f09e14c948bedfb9c0c96fe77556aa4e2c`. Hai bản giống hệt sau chuẩn hóa `CRLF → LF`; 356 dòng dữ liệu parse giống hệt. Khác biệt chỉ ở line ending của artifact này.
 <!-- SOURCE_CHECKSUM_VERIFICATION:END -->
-
-
 ## Windows line-ending caveat
 
 The `case-transitions.csv` checksum in the artifacts manifest was computed
