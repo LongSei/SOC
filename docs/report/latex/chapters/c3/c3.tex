@@ -1,10 +1,10 @@
 \chapter{Implementation}
 
-Cả bốn thành phần của hệ thống đều đã được hoàn thiện mã nguồn, vượt qua kiểm thử đơn vị và hợp nhất vào nhánh chính.
+Cả bốn thành phần đều đã hoàn thiện mã nguồn, vượt qua kiểm thử đơn vị và hợp nhất vào nhánh chính.
 
 \section{Dữ liệu và bộ giả lập (Thành phần A)}
 
-Thành phần A chịu trách nhiệm làm sạch bộ dữ liệu UNSW-NB15 để tạo phiên bản v2, loại bỏ các bản ghi trùng lặp hoàn toàn trên 49 cột nhằm thu gọn từ 2.540.047 dòng xuống còn 2.059.414 dòng. Các giá trị cổng mạng dạng thập lục phân được quy đổi về số thập phân, giá trị bất hợp lệ chuyển thành -1, và nhãn tấn công có tên gần giống nhau được gộp nhất quán. Sau đó, dữ liệu được chia theo tỉ lệ 80/10/10 có phân tầng dựa trên nhóm 43 đặc trưng với hạt giống cố định để bảo đảm các luồng mạng giống hệt nhau không bị tách sang hai tập khác nhau, triệt tiêu hoàn toàn nguy cơ chồng chéo dữ liệu và mâu thuẫn nhãn giữa các tập (Bảng~3.1).
+Thành phần A làm sạch UNSW-NB15 thành phiên bản v2, loại bỏ các dòng trùng lặp hoàn toàn trên 49 cột để thu gọn từ 2.540.047 xuống 2.059.414 dòng, quy đổi cổng mạng thập lục phân sang thập phân và gộp nhất quán các nhãn gần giống nhau. Dữ liệu được chia 80/10/10 phân tầng theo nhóm 43 đặc trưng với hạt giống cố định, đảm bảo các luồng giống nhau không rơi vào hai tập khác nhau và không chồng chéo nhãn (Bảng~3.1).
 
 \begin{table}[htbp]
 \centering
@@ -14,7 +14,7 @@ Thành phần A chịu trách nhiệm làm sạch bộ dữ liệu UNSW-NB15 đ�
 \caption{Kích thước các tập dữ liệu sau khi làm sạch và phân chia}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.275\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.161\linewidth}}
 \toprule
-\textbf{Tập dữ liệu} & \textbf{Tổng số dòng} & \textbf{Bình thường} & \textbf{Tấn công} \\
+\textbf{Tập dữ liệu} & \textbf{Số dòng} & \textbf{Bình thường} & \textbf{Tấn công} \\
 \midrule
 Huấn luyện (Train) & 1.647.531 & 1.567.817 & 79.714 \\
 Thẩm định (Validation) & 205.941 & 195.977 & 9.964 \\
@@ -23,44 +23,42 @@ Kiểm thử (Test) & 205.942 & 195.977 & 9.965 \\
 \end{tabular}
 \end{table}
 
-Để phục vụ kiểm thử tích hợp và đánh giá độc lập, thành phần A xây dựng thêm hai công cụ bổ trợ quan trọng:
+Ngoài dữ liệu, thành phần A cung cấp thêm hai công cụ kiểm thử và đánh giá độc lập:
 
 \begin{itemize}
-\item Bộ giả lập HTTP phát lại 50 sự kiện mẫu không kèm nhãn, giữ nguyên từng byte dữ liệu, mã định danh và dấu thời gian khi thử lại, đồng thời bao phủ 18 tình huống biên như gửi trùng, xung đột và 14 dạng dữ liệu đầu vào sai.
-\item Bộ đánh giá độc lập tính toán các chỉ số trên toàn bộ mẫu số đầy đủ, đối chiếu trạng thái cuối cùng của từng sự kiện, đo độ trôi phân phối bằng chỉ số PSI và thực thi kiểm thử cuối cùng một lần duy nhất với khoảng tin cậy Wilson 95\% cùng chỉ số Recall@K theo từng lô.
+\item Bộ giả lập HTTP phát lại 50 sự kiện không nhãn, giữ nguyên từng byte, mã định danh và dấu thời gian khi thử lại, bao phủ 18 ca biên về gửi trùng, xung đột và 14 dạng dữ liệu sai.
+\item Bộ đánh giá độc lập tính chỉ số trên mẫu số đầy đủ, đối chiếu trạng thái cuối cùng, đo độ trôi phân phối bằng PSI và chạy kiểm thử cuối cùng một lần với khoảng tin cậy Wilson 95\% cùng Recall@K theo lô.
 \end{itemize}
 
 \section{Mô hình học máy (Thành phần B)}
 
-Dựa trên tập đặc trưng, phương án chia dữ liệu và các chỉ tiêu ngưỡng do thành phần A quy định, thành phần B tiến hành huấn luyện mô hình, đóng gói bộ suy luận và xuất điểm dự đoán. Toàn bộ các bản cập nhật và gói mô hình đều trải qua quy trình kiểm duyệt chéo nghiêm ngặt. Các đặc điểm kỹ thuật chính của tầng học máy gồm:
+Dựa trên bộ đặc trưng, phương án chia dữ liệu và chỉ tiêu do A quy định, thành phần B huấn luyện mô hình, đóng gói bộ suy luận và xuất điểm số dưới quy trình duyệt chéo:
 
 \begin{itemize}
-\item Cả mô hình cơ sở và mô hình ứng viên đều sử dụng thuật toán \texttt{HistGradientBoostingClassifier} của thư viện scikit-learn \cite{pedregosa2011sklearn} với trọng số lớp cân bằng trên 43 đặc trưng và ba hạt giống ngẫu nhiên (42, 43, 44). Mô hình ứng viên tăng số vòng lặp lên 200, giảm tốc độ học xuống 0,05 và thêm hệ số điều chuẩn L2 bằng 1 so với cấu hình mặc định của bản cơ sở.
-\item Bộ tiền xử lý chỉ học các tham số thống kê trên tập huấn luyện: giá trị số bị thiếu được điền bằng trung vị của tập huấn luyện, còn các cột phân loại sử dụng từ điển đã học kèm hai mã riêng cho giá trị thiếu và giá trị lạ.
-\item Tập thẩm định được chia đôi bằng hàm băm mã bản ghi thành phần chọn ngưỡng và phần kiểm chứng độc lập. Ngưỡng rà soát $t_R = 0{,}6173$ được chọn sao cho giữ được độ phủ từ 99,8\% trở lên trên mọi hạt giống; ngưỡng mức cao $t_H = 0{,}9496$ giới hạn tỉ lệ báo động giả ở mức 0,25\% trên phần chọn và ghi nhận mức tối đa 0,274\% khi kiểm chứng chéo.
-\item Bộ chuyển đổi suy luận đóng gói mô hình, bộ tiền xử lý, siêu dữ liệu và tệp kê khai mã băm SHA-256. Trước khi nạp, hệ thống đối chiếu checksum và lược đồ, từ chối các giá trị số sai kiểu và trả về mã lỗi rõ ràng khi sai lệch phiên bản. Thời gian suy luận trực tiếp trên mô hình đạt trung vị 18,9 ms và phân vị thứ 95 là 39,0 ms trên 500 mẫu thử.
+\item Mô hình cơ sở và ứng viên đều dùng \texttt{HistGradientBoostingClassifier} \cite{pedregosa2011sklearn} cân bằng trọng số trên 43 đặc trưng với ba hạt giống (42, 43, 44). Bản ứng viên tăng lên 200 vòng lặp, tốc độ học 0,05 và điều chuẩn L2 bằng 1.
+\item Bộ tiền xử lý chỉ học trên tập huấn luyện: giá trị số thiếu được điền trung vị, cột phân loại dùng từ điển đã học kèm mã riêng cho giá trị thiếu và giá trị lạ.
+\item Tập thẩm định được chia đôi để chọn và xác nhận ngưỡng: $t_R = 0{,}6173$ giữ độ phủ từ 99,8\% trở lên; $t_H = 0{,}9496$ giới hạn tỉ lệ báo động giả 0,25\% trên phần chọn và đạt tối đa 0,274\% trên phần xác nhận.
+\item Bộ chuyển đổi đóng gói mô hình, bộ tiền xử lý, siêu dữ liệu và mã băm SHA-256; từ chối nạp khi lệch checksum hoặc sai kiểu dữ liệu, đạt độ trễ suy luận trung vị 18,9 ms và p95 là 39,0 ms trên 500 mẫu.
 \end{itemize}
 
-\section{Ứng dụng trung tâm, hàng đợi và giao diện (Thành phần C)}
+\section{Ứng dụng trung tâm và giao diện (Thành phần C)}
 
-Thành phần C đóng vai trò xương sống điều phối toàn bộ luồng nghiệp vụ và lưu trữ trạng thái. Hệ thống sử dụng FastAPI kết hợp cơ sở dữ liệu SQLite gồm bảy bảng chính để quản lý sự kiện, kết quả dự đoán, cảnh báo, công việc tóm tắt, kết quả LLM, thao tác của analyst và nhật ký kiểm toán. Các cơ chế cốt lõi được cài đặt như sau:
+Thành phần C dùng FastAPI kết hợp SQLite gồm bảy bảng để điều phối toàn bộ nghiệp vụ và lưu trữ trạng thái:
 
 \begin{itemize}
-\item Cổng tiếp nhận kiểm tra sự kiện bằng cả Pydantic lẫn lược đồ JSON chuẩn của A, gọi bộ chuyển đổi ML, áp dụng chính sách ngưỡng và lưu đồng thời cảnh báo cùng công việc tóm tắt trong một giao tác nguyên tử, bảo đảm tính lũy đẳng dựa trên dấu vân tay nội dung sự kiện.
-\item Hàng đợi công việc tóm tắt trong SQLite quản lý thời hạn thuê (lease), số lần thử lại và hạn chót xử lý; các kết quả trả về quá hạn sẽ bị đánh dấu lỗi thời, còn khi hàng đợi đầy thì cảnh báo vẫn được giữ nguyên với trạng thái bản tóm tắt báo đầy hàng đợi.
-\item Cơ chế bảo mật áp dụng nguyên tắc đóng mặc định (fail-closed) với bốn vai trò tách biệt và mã thông báo tối thiểu 16 ký tự được so khớp theo thời gian hằng số; hệ thống từ chối mọi yêu cầu nếu chưa cấu hình khóa truy cập và luôn ghi nhận danh tính người thực hiện vào nhật ký kiểm toán.
-\item Giao diện người dùng dạng trang đơn được xây dựng bằng React, TypeScript và Tailwind CSS, cho phép người vận hành đăng nhập qua cookie bảo mật, lọc cảnh báo, xem chi tiết luồng mạng, đọc bản tóm tắt và ghi nhận quyết định xử lý.
+\item Cổng tiếp nhận kiểm tra sự kiện bằng Pydantic và lược đồ JSON của A, gọi ML, áp policy rồi ghi đồng thời cảnh báo và công việc tóm tắt trong một giao tác lũy đẳng.
+\item Hàng đợi trong SQLite quản lý thời hạn thuê (lease), số lần thử và hạn chót; kết quả quá hạn bị đánh dấu lỗi thời, còn khi hàng đợi đầy thì cảnh báo vẫn lưu và trạng thái tóm tắt báo đầy.
+\item Cơ chế bảo mật đóng mặc định với bốn vai trò và mã thông báo tối thiểu 16 ký tự so khớp hằng thời gian, từ chối mọi yêu cầu nếu thiếu khóa truy cập và ghi nhận danh tính vào nhật ký kiểm toán.
+\item Giao diện trang đơn xây dựng bằng React, TypeScript và Tailwind CSS hỗ trợ đăng nhập cookie bảo mật, lọc cảnh báo, xem chi tiết luồng mạng, đọc bản tóm tắt và ghi nhận thao tác.
 \end{itemize}
 
 \section{Mô hình ngôn ngữ và truy xuất tri thức (Thành phần D)}
 
-Thành phần D đảm nhiệm việc tạo bản tóm tắt giải thích cho từng cảnh báo thông qua quy trình kiểm soát chặt chẽ nhằm hạn chế tối đa hiện tượng bịa đặt thông tin. Hệ thống sử dụng kho tài liệu chuẩn gồm ba nguồn công khai là cẩm nang ứng phó sự cố của CISA \cite{cisa2021playbooks}, tài liệu NIST SP 800-61r3 \cite{nist2025sp80061r3} và tài liệu mô tả nhật ký mạng của Zeek \cite{zeekconn}, được cắt thành 122 đoạn văn bản trên tổng số 101 trang.
-
-Quy trình xử lý bên trong worker D diễn ra theo trình tự nhiều lớp bảo vệ:
+Thành phần D sử dụng kho tài liệu gồm cẩm nang CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3} và tài liệu Zeek \cite{zeekconn} (101 trang, 122 đoạn) để soạn thảo bản tóm tắt có kiểm soát:
 
 \begin{itemize}
-\item Đầu vào được rà soát để ngăn chặn tuyệt đối việc rò rỉ nhãn đáp án trước khi chạy thuật toán BM25 truy xuất ba đoạn tài liệu liên quan nhất và gửi tới Gemini Flash Lite với thời hạn chờ 30 giây, chỉ thử lại khi gặp lỗi quá tải hoặc lỗi máy chủ từ nhà cung cấp.
-\item Mô hình ngôn ngữ chỉ được phép sinh bốn trường thông tin gồm tóm tắt, danh sách kiểm tra, độ bất định và nguồn tham chiếu; câu kết luận về mức độ ưu tiên ML do mã nguồn hệ thống tự động ghép vào để tránh việc LLM tự ý thay đổi đánh giá.
-\item Lớp hậu kiểm kiểm tra nghiêm ngặt cấu trúc JSON, yêu cầu mọi trích dẫn phải khớp với các đoạn vừa truy xuất, các bước kiểm tra phải bám sát nguyên văn tài liệu gốc, đồng thời chặn đứng các câu khẳng định vô căn cứ như tự bịa địa chỉ IP, tự gán mức ưu tiên hoặc khẳng định chắc chắn sự cố xâm nhập.
-\item Phiên bản prompt v8 cùng bộ lọc chống mâu thuẫn trạng thái ML và giao diện làm nổi bật ý chính đã được tích hợp vào nhánh chính nhằm nâng cao độ chính xác khi trình bày thông tin sự cố.
+\item Đầu vào được lọc bỏ hoàn toàn nhãn đáp án trước khi truy xuất BM25 lấy ba đoạn liên quan nhất và gọi Gemini Flash Lite (thời hạn 30 giây, chỉ thử lại khi gặp lỗi 429 hoặc 5xx).
+\item LLM chỉ sinh bốn trường gồm tóm tắt, checklist, độ bất định và nguồn tham chiếu; câu kết luận về mức ưu tiên do mã nguồn hệ thống tự gắn.
+\item Lớp hậu kiểm khóa chặt cấu trúc JSON, yêu cầu trích dẫn khớp với các đoạn đã truy xuất, bước kiểm tra bám sát nguyên văn nguồn và chặn hành vi tự gán ưu tiên, bịa địa chỉ IP hay khẳng định xâm nhập.
+\item Phiên bản prompt v8 cùng bộ lọc chống mâu thuẫn trạng thái ML và giao diện làm nổi bật ý chính đã được tích hợp vào nhánh chính.
 \end{itemize}

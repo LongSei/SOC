@@ -1,24 +1,24 @@
 \chapter{Deployment \& Operations}
 
-Ở trạng thái hiện tại, SOC Copilot có thể khởi chạy hoàn chỉnh từ một bản sao mã nguồn sạch, được trang bị sẵn các cổng kiểm tra sức khỏe, bộ đếm giám sát, quy trình sao lưu dữ liệu và cẩm nang xử lý sự cố. Tuy nhiên, hệ thống đang được triển khai ở mức nguyên mẫu chạy trên một máy đơn lẻ, chưa đóng gói container và chưa hỗ trợ kiến trúc sẵn sàng cao (high availability).
+SOC Copilot có thể khởi chạy hoàn chỉnh từ bản sao mã nguồn sạch với các cổng kiểm tra sức khỏe, bộ đếm giám sát, sao lưu dữ liệu và cẩm nang xử lý sự cố, ở mức nguyên mẫu chạy trên một máy đơn lẻ.
 
 \section{Triển khai và tích hợp liên tục}
 
-Toàn bộ ứng dụng trung tâm chạy trên nền tảng FastAPI thông qua máy chủ Uvicorn tại cổng mặc định 30100, kết hợp với cơ sở dữ liệu SQLite bật chế độ ghi đồng thời WAL và phục vụ trực tiếp giao diện React đã biên dịch. Kịch bản điều khiển máy chủ hỗ trợ đầy đủ các thao tác khởi chạy, chạy nền, dừng và kiểm tra trạng thái dựa trên tệp cấu hình môi trường mẫu, trong đó luồng chạy thật kết nối bộ chuyển đổi mô hình học máy với chính sách hai trạng thái và worker sinh tóm tắt.
+Ứng dụng trung tâm chạy trên FastAPI qua Uvicorn (cổng 30100) với SQLite bật chế độ WAL và phục vụ trực tiếp giao diện React đã biên dịch. Kịch bản điều khiển hỗ trợ khởi chạy, chạy nền, dừng và kiểm tra trạng thái dựa trên cấu hình môi trường kết nối bộ chuyển đổi ML thật, chính sách hai trạng thái và worker tóm tắt.
 
-Quy trình tích hợp liên tục (CI) được thiết lập tự động cho mọi lần đẩy mã và yêu cầu hợp nhất với hai nhánh kiểm tra song song:
+Quy trình tích hợp liên tục (CI) chạy tự động ở mỗi lần đẩy mã với hai nhánh song song:
 
 \begin{itemize}
-\item Nhánh kiểm tra Python (chạy trên Ubuntu 24.04 và Python 3.11 với khóa API để trống) thực hiện cài đặt đúng các thư viện đã ghim phiên bản, kiểm tra toàn vẹn mã băm của toàn bộ tệp trong gói, xác thực lược đồ đặc tả và chạy đầy đủ bộ kiểm thử tự động cho từng thành phần.
-\item Nhánh kiểm tra giao diện (sử dụng Node 22) thực hiện cài đặt thư viện chuẩn xác theo tệp khóa, kiểm tra kiểu dữ liệu TypeScript và biên dịch bản đóng gói giao diện bằng Vite.
+\item Nhánh Python (Ubuntu 24.04, Python 3.11, khóa API rỗng) cài đặt thư viện theo tệp khóa, kiểm tra mã băm SHA-256 của toàn bộ tệp trong gói, xác thực lược đồ đặc tả và chạy đầy đủ bộ kiểm thử tự động.
+\item Nhánh giao diện (Node 22) cài đặt thư viện chuẩn xác, kiểm tra kiểu dữ liệu TypeScript và biên dịch bản đóng gói bằng Vite.
 \end{itemize}
 
-\section{Giám sát, tính tái lập và quy trình xử lý sự cố}
+\section{Giám sát, tính tái lập và xử lý sự cố}
 
-Để phục vụ việc vận hành thực tế và truy vết khi có bất thường, hệ thống cung cấp đồng thời các cơ chế giám sát trực tuyến, đảm bảo tính tái lập và tài liệu ứng phó sự cố:
+Hệ thống trang bị đồng thời các cơ chế giám sát trực tuyến, đảm bảo tính tái lập và tài liệu ứng phó sự cố:
 
 \begin{itemize}
-\item \textbf{Kiểm tra sức khỏe và đo lường:} Hai điểm cuối kiểm tra trạng thái sẽ trả về mã lỗi 503 nếu cơ sở dữ liệu không ghi được, lược đồ sự kiện chưa nạp, thiếu thông tin xác thực, bộ chuyển đổi ML chưa sẵn sàng hoặc tiến trình nền bị dừng. Điểm cuối đo lường cung cấp thống kê số lượng sự kiện, cảnh báo theo mức độ ưu tiên, độ sâu hàng đợi, tuổi của tác vụ chờ lâu nhất và bộ đếm các mã lỗi HTTP phát sinh. Công cụ phát hiện trôi dữ liệu tham chiếu từ tập huấn luyện đã phát hiện chính xác 6 trên 6 kịch bản mô phỏng và hiện được vận hành ngoại tuyến.
-\item \textbf{Tính tái lập:} Mọi tệp trong gói mã nguồn đều được quản lý mã băm SHA-256 và kiểm tra tự động ở mỗi lần đẩy mã, đi kèm tệp khóa phiên bản thư viện thống nhất. Lần chạy kiểm thử cuối cùng trên máy chủ đám mây cũng lưu lại biên nhận ghi rõ mã băm của mọi tệp đầu vào.
-\item \textbf{Xử lý sự cố và sao lưu:} Tài liệu hướng dẫn vận hành liệt kê sẵn bảng gồm 9 kịch bản sự cố thường gặp kèm dấu hiệu nhận biết, cách xác minh và bước khôi phục tương ứng. Quá trình sao lưu được thực hiện trực tuyến qua API của SQLite; trước khi khôi phục, hệ thống luôn kiểm tra tính toàn vẹn dữ liệu, giữ lại một bản dự phòng an toàn và đối chiếu số dòng cũng như mã băm của từng bảng.
+\item \textbf{Giám sát sức khỏe và đo lường:} Hai điểm cuối kiểm tra trả về mã 503 nếu cơ sở dữ liệu không ghi được, lược đồ chưa nạp, thiếu khóa xác thực, bộ chuyển đổi ML chưa sẵn sàng hoặc worker dừng. Điểm cuối đo lường thống kê số sự kiện, cảnh báo, độ sâu hàng đợi, tuổi tác vụ lâu nhất và bộ đếm lỗi HTTP. Công cụ phát hiện trôi dữ liệu từ tập huấn luyện báo động đúng 6/6 kịch bản mô phỏng khi chạy ngoại tuyến.
+\item \textbf{Tính tái lập:} Mọi tệp trong gói đều có mã băm SHA-256 được CI kiểm tra tự động cùng tệp khóa thư viện; lần kiểm thử cuối cùng trên máy chủ đám mây cũng lưu biên nhận ghi rõ mã băm các tệp đầu vào.
+\item \textbf{Xử lý sự cố và sao lưu:} Tài liệu vận hành liệt kê 9 kịch bản sự cố thường gặp kèm dấu hiệu, cách kiểm tra và bước phục hồi. Quá trình sao lưu chạy trực tuyến bằng API của SQLite; trước khi khôi phục, hệ thống kiểm tra toàn vẹn dữ liệu, giữ bản dự phòng an toàn và đối chiếu số dòng lẫn mã băm từng bảng.
 \end{itemize}

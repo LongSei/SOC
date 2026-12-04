@@ -1,32 +1,32 @@
 \chapter{Discussion}
 
-Qua quá trình xây dựng và kiểm thử thực nghiệm, nhóm đã xác định rõ ranh giới những gì hệ thống hiện tại có thể khẳng định chắc chắn và những giới hạn chưa được phép tuyên bố, làm cơ sở cho định hướng phát triển ở các phiên bản tiếp theo.
+Qua quá trình xây dựng và kiểm thử, nhóm đã xác định rõ ranh giới những gì hệ thống có thể khẳng định và các hạn chế cần khắc phục ở giai đoạn tiếp theo.
 
 \section{Định vị vai trò và phạm vi khẳng định}
 
-Trong thiết kế của SOC Copilot, mô hình học máy đóng vai trò xếp hạng mức độ rủi ro để analyst biết cần ưu tiên xử lý cảnh báo nào trước, còn mô hình ngôn ngữ lớn đóng vai trò soạn thảo bản nháp tóm tắt có ràng buộc và dẫn nguồn để rút ngắn thời gian đọc hiểu ban đầu. Dựa trên bằng chứng thực nghiệm đã thu thập, phạm vi khẳng định được phân định rõ ràng cho từng tầng:
+Mô hình học máy đóng vai trò xếp hạng rủi ro để analyst biết ưu tiên xem cảnh báo nào trước, còn LLM soạn bản nháp tóm tắt có dẫn nguồn để rút ngắn thời gian đọc hiểu. Phạm vi khẳng định cho từng tầng được phân định rõ:
 
 \begin{itemize}
-\item \textbf{Đối với tầng học máy:} Hệ thống có thể khẳng định khả năng phát hiện 99,8\% số cuộc tấn công trên tập kiểm thử giữ kín (chỉ bỏ lọt 14 đến 20 trên tổng số 9.965 tấn công), giữ ổn định với độ lệch dưới 0,2 điểm phần trăm qua ba hạt giống, bảo đảm toàn bộ 50 cảnh báo đầu tiên ở mọi lô có tấn công đều là tấn công thật và đạt độ trễ suy luận p95 là 39 ms. Ngược lại, nhóm không khẳng định mô hình đạt tỉ lệ báo động giả dưới 0,25\% ở tầng cao, không khẳng định mô hình ứng viên vượt trội hơn mô hình cơ sở, không bảo đảm bắt trọn các nhóm tấn công cực hiếm như Worms hay Shellcode (vốn chỉ có 9 và 153 mẫu), và chưa chứng minh khả năng vận hành ngoài phân phối hay sẵn sàng cho môi trường sản xuất.
-\item \textbf{Đối với tầng ngôn ngữ và RAG:} Hệ thống khẳng định cơ chế kiểm soát chặt đầu ra khi giới hạn đúng bốn trường thông tin, chặn thành công hành vi tự gán mức ưu tiên hay bịa địa chỉ IP, đạt 19/19 trích dẫn khớp nguồn, 17/19 bước kiểm tra có căn cứ đúng điều kiện, từ chối đúng cả hai trường hợp thiếu bằng chứng và bảo toàn tuyệt đối cảnh báo khi LLM gặp lỗi. Ngược lại, nhóm chưa khẳng định bản tóm tắt giúp analyst làm việc nhanh hơn (do chưa có thử nghiệm người dùng), chỉ số đạt trọn vẹn bộ tiêu chí ở đánh giá sơ bộ còn bằng 0/12, vẫn còn 3/124 câu khẳng định mâu thuẫn và chưa chứng minh được truy xuất bám sát từng sự kiện riêng lẻ.
+\item \textbf{Tầng học máy:} Hệ thống khẳng định phát hiện 99,8\% tấn công trên tập kiểm thử giữ kín (lọt 14 đến 20/9.965), ổn định với độ lệch dưới 0,2 điểm phần trăm qua ba hạt giống, bảo đảm 50 cảnh báo đầu ở mọi lô có tấn công đều là tấn công thật và đạt độ trễ p95 là 39 ms. Ngược lại, nhóm không khẳng định FPR tầng cao dưới 0,25\%, không khẳng định mô hình ứng viên tốt hơn cơ sở, không bảo đảm bắt trọn các nhóm cực hiếm như Worms hay Shellcode (chỉ có 9 và 153 mẫu) và chưa chứng minh khả năng chạy ngoài phân phối.
+\item \textbf{Tầng ngôn ngữ và RAG:} Hệ thống khẳng định kiểm soát chặt đầu ra ở đúng bốn trường, chặn hành vi tự gán ưu tiên hay bịa IP, đạt 19/19 trích dẫn khớp nguồn, 17/19 bước kiểm tra đúng điều kiện, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên cảnh báo khi LLM lỗi. Ngược lại, nhóm chưa khẳng định bản tóm tắt giúp analyst nhanh hơn (chưa có thử nghiệm người dùng), tỉ lệ đạt trọn vẹn bộ tiêu chí ở đánh giá sơ bộ còn 0/12, vẫn còn 3/124 câu mâu thuẫn và chưa chứng minh truy xuất bám sát từng sự kiện.
 \end{itemize}
 
 \section{Các hạn chế còn tồn tại}
 
-Bên cạnh những kết quả đạt được, phiên bản hiện tại vẫn còn một số điểm nghẽn kỹ thuật và thực nghiệm cần được nhìn nhận thẳng thắn:
+Phiên bản hiện tại vẫn còn một số điểm nghẽn kỹ thuật và thực nghiệm cần khắc phục:
 
 \begin{itemize}
-\item \textbf{Áp lực cảnh báo và loại bỏ tầng cao:} Vì không đạt ngưỡng báo động giả 0,25\% (phát sinh khoảng 26 đến 28 cảnh báo sai mỗi ngày thay vì mức tối đa 25), tầng ưu tiên cao đã bị loại bỏ. Ngay cả trong những ngày không có tấn công, hệ thống vẫn tạo ra khoảng 143 cảnh báo lành, gần gấp ba lần năng lực rà soát 50 cảnh báo mỗi ngày của một analyst; khi có tấn công thực sự, khối lượng cảnh báo tăng gấp 15 đến 25 lần giới hạn này.
-\item \textbf{Giới hạn về phân phối dữ liệu và hiệu chỉnh điểm:} Tập kiểm thử được chia ngẫu nhiên từ bộ dữ liệu UNSW-NB15 năm 2015 cho bài toán nhị phân với giả định mạng quy mô nhỏ. Ngay bên trong bộ dữ liệu này đã có 5 trên 41 cửa sổ thời gian phát sinh cảnh báo trôi dữ liệu. Điểm số đầu ra cũng chưa được hiệu chỉnh xác suất nên chỉ phù hợp để xếp hạng tương đối.
-\item \textbf{Độ chính xác của bản tóm tắt LLM:} Trong đánh giá sơ bộ, phiên bản prompt cũ từng gặp lỗi nhầm giao thức ít gặp sang TCP do ví dụ minh họa cố định và chưa đưa vào điểm số của mô hình học máy; nội dung này đã được điều chỉnh ở phiên bản prompt v8 nhằm ngăn việc suy diễn giá trị lạ sang giá trị phổ biến.
+\item \textbf{Áp lực cảnh báo và loại bỏ tầng cao:} Vì không đạt ngưỡng báo động giả 0,25\% (phát sinh khoảng 26 đến 28 cảnh báo sai mỗi ngày thay vì tối đa 25), tầng cao đã bị bỏ. Ngay cả ngày không có tấn công, hệ thống vẫn tạo khoảng 143 cảnh báo lành, gần gấp ba năng lực 50 cảnh báo/ngày; khi có tấn công, số cảnh báo tăng gấp 15 đến 25 lần.
+\item \textbf{Giới hạn phân phối và hiệu chỉnh điểm:} Tập kiểm thử chia ngẫu nhiên từ bộ UNSW-NB15 năm 2015 cho bài toán nhị phân với giả định mạng nhỏ, trong đó đã có 5/41 cửa sổ thời gian phát sinh cảnh báo trôi dữ liệu. Điểm số đầu ra chưa được hiệu chỉnh xác suất nên chỉ dùng để xếp hạng tương đối.
+\item \textbf{Độ chính xác của bản tóm tắt LLM:} Trong đánh giá sơ bộ, prompt cũ từng nhầm giao thức ít gặp sang TCP do ví dụ cố định và chưa đưa điểm ML vào tóm tắt; nội dung này đã được điều chỉnh ở prompt v8 để ngăn suy diễn giá trị lạ.
 \end{itemize}
 
 \section{Hướng cải thiện tiếp theo}
 
-Để đưa hệ thống tiến gần hơn tới môi trường vận hành thực tế, nhóm đề xuất ba hướng phát triển ưu tiên trong giai đoạn kế tiếp:
+Nhóm đề xuất ba hướng phát triển ưu tiên cho giai đoạn kế tiếp:
 
 \begin{enumerate}
-\item Thực hiện đánh giá ngoài phân phối bằng cách chia dữ liệu theo trục thời gian và loại bỏ hoàn toàn một nhóm tấn công khỏi tập huấn luyện, đồng thời triển khai đầy đủ cờ ngoài phân phối, giám sát trôi dữ liệu hàng ngày và hiệu chỉnh xác suất điểm số.
-\item Tổ chức chấm điểm độc lập bởi con người cho cả bản tóm tắt lẫn kết quả truy xuất, sau đó tiến hành thử nghiệm đối chứng A/B trên 6 đến 8 người dùng với 4 kịch bản sự cố thực tế.
+\item Đánh giá ngoài phân phối bằng cách chia dữ liệu theo thời gian và loại bỏ một nhóm tấn công khỏi tập huấn luyện, đồng thời triển khai cờ ngoài phân phối, giám sát trôi dữ liệu hàng ngày và hiệu chỉnh xác suất điểm số.
+\item Tổ chức chấm điểm độc lập bởi con người cho cả bản tóm tắt lẫn kết quả truy xuất, sau đó chạy thử nghiệm đối chứng A/B trên 6 đến 8 người dùng với 4 kịch bản thực tế.
 \item Thực hiện kiểm thử chịu tải đúng quy mô mục tiêu và đóng gói hệ thống bằng container kèm công cụ giám sát Prometheus.
 \end{enumerate}
