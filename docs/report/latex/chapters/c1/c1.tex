@@ -46,6 +46,6 @@ Hệ thống được cụ thể hóa thành mười yêu cầu chức năng t�
 Bên cạnh các chức năng trên, nhóm đã thống nhất khóa một số chỉ tiêu đánh giá định lượng trước khi chạy kiểm thử cuối cùng, trong khi các chỉ tiêu cho LLM, kiểm thử tải và nghiên cứu người dùng vẫn giữ ở trạng thái mở để hoàn thiện ở giai đoạn tiếp theo:
 
 \begin{itemize}
-\item Về mặt hệ thống, độ trễ phân vị thứ 95 (p95) để tạo cảnh báo không vượt quá 2.000 ms; đồng thời tỉ lệ xử lý an toàn với dữ liệu sai, tỉ lệ ghi nhận lịch sử thao tác và khả năng truy vết cảnh báo đều phải đạt 100\%, không có lỗi nghiêm trọng trong bộ kiểm tra an toàn của LLM.
+\item Về mặt hệ thống, độ trễ phân vị thứ 95 (p95) để tạo cảnh báo không được vượt quá 2.000 ms; đồng thời tỉ lệ xử lý an toàn với dữ liệu sai, tỉ lệ ghi nhận lịch sử thao tác và khả năng truy vết cảnh báo đều phải đạt 100\%, và bộ kiểm tra an toàn của LLM không được phép phát sinh lỗi nghiêm trọng nào.
 \item Về mặt học máy (theo quyết định DEC04 trên tập thẩm định), ngưỡng rà soát $t_R$ phải duy trì độ phủ ít nhất 99,5\%; ngưỡng cảnh báo cao $t_H$ cần giữ tỉ lệ báo động giả không quá 0,25\% với độ phủ tham chiếu từ 90\% trở lên; dung lượng xem xét mỗi lô 10.000 sự kiện được ấn định là 50 cảnh báo đứng đầu.
 \end{itemize}

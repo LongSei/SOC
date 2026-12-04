@@ -55,7 +55,7 @@ Bên cạnh đánh giá từng mô hình, hệ thống đã trải qua các bài
 \begin{itemize}
 \item Khi phát lại 50 sự kiện qua HTTP, toàn bộ 50 sự kiện đều tạo được cảnh báo và bản tóm tắt sẵn sàng; các yêu cầu gửi lặp giữ nguyên mã cảnh báo, yêu cầu xung đột nội dung trả về mã 409 và yêu cầu chèn nhãn đáp án bị từ chối với mã 422.
 \item Toàn bộ 18 tình huống biên mô phỏng đầu vào sai, thử lại kết nối và xung đột dữ liệu đều trả về đúng mã lỗi quy định.
-\item Độ trễ xử lý cảnh báo đo trên máy phát triển với mẫu nhỏ đạt phân vị thứ 95 từ 730 ms đến 1.277 ms, nằm dưới ngưỡng mục tiêu 2.000 ms (chưa đo tải ở quy mô mạng lớn).
+\item Độ trễ xử lý cảnh báo đo trên máy phát triển với mẫu nhỏ đạt phân vị thứ 95 từ 730 ms đến 1.277 ms, nằm dưới ngưỡng mục tiêu 2.000 ms, tuy nhiên hệ thống chưa được đo tải ở quy mô mạng lớn.
 \item Các kịch bản kiểm thử tự động xác nhận rằng khi LLM hoặc ML gặp sự cố, cảnh báo vẫn được bảo toàn; lỗi ML luôn tạo ra cảnh báo ở trạng thái chưa chấm điểm, các yêu cầu thiếu khóa xác thực bị từ chối và việc bấm thao tác hai lần chỉ ghi nhận một dòng nhật ký kiểm toán.
 \end{itemize}
 

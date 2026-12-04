@@ -49,7 +49,7 @@ Thành phần C đóng vai trò xương sống điều phối toàn bộ luồng
 \item Cổng tiếp nhận kiểm tra sự kiện bằng cả Pydantic lẫn lược đồ JSON chuẩn của A, gọi bộ chuyển đổi ML, áp dụng chính sách ngưỡng và lưu đồng thời cảnh báo cùng công việc tóm tắt trong một giao tác nguyên tử, bảo đảm tính lũy đẳng dựa trên dấu vân tay nội dung sự kiện.
 \item Hàng đợi công việc tóm tắt trong SQLite quản lý thời hạn thuê (lease), số lần thử lại và hạn chót xử lý; các kết quả trả về quá hạn sẽ bị đánh dấu lỗi thời, còn khi hàng đợi đầy thì cảnh báo vẫn được giữ nguyên với trạng thái bản tóm tắt báo đầy hàng đợi.
 \item Cơ chế bảo mật áp dụng nguyên tắc đóng mặc định (fail-closed) với bốn vai trò tách biệt và mã thông báo tối thiểu 16 ký tự được so khớp theo thời gian hằng số; hệ thống từ chối mọi yêu cầu nếu chưa cấu hình khóa truy cập và luôn ghi nhận danh tính người thực hiện vào nhật ký kiểm toán.
-\item Giao diện người dùng một trang xây dựng bằng React, TypeScript và Tailwind CSS, hỗ trợ đăng nhập qua cookie bảo mật, lọc cảnh báo, xem chi tiết luồng mạng, đọc bản tóm tắt và ghi nhận quyết định xử lý.
+\item Giao diện người dùng dạng trang đơn được xây dựng bằng React, TypeScript và Tailwind CSS, cho phép người vận hành đăng nhập qua cookie bảo mật, lọc cảnh báo, xem chi tiết luồng mạng, đọc bản tóm tắt và ghi nhận quyết định xử lý.
 \end{itemize}
 
 \section{Mô hình ngôn ngữ và truy xuất tri thức (Thành phần D)}
