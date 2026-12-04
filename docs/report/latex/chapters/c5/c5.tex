@@ -1,29 +1,29 @@
 \chapter{Deployment \& Operations}
 
-Hệ thống chạy được từ một checkout sạch, có health/ready, metrics, backup-restore và runbook sự cố. Đây là prototype chạy trên một máy, chưa có HA hay container.
+Hệ thống chạy được từ checkout sạch, kèm health/ready, metrics, backup-restore và runbook sự cố. Đây là prototype một máy, chưa có HA hay container.
 
-\textbf{Triển khai.} Backend FastAPI chạy bằng uvicorn (cổng 30100), SQLite chế độ WAL, backend phục vụ luôn bản build React (\texttt{app/\allowbreak{}ui/\allowbreak{}dist}). \texttt{deployment/\allowbreak{}run\_server.\allowbreak{}sh} có run/start/stop/status và đọc \texttt{server.\allowbreak{}env}; \texttt{server.\allowbreak{}env.\allowbreak{}example} cấu hình luồng thật: adapter ML \texttt{bundle}, policy \texttt{binary-\allowbreak{}review}, worker brief \texttt{stub}. Không có Docker/compose.
+\textbf{Triển khai.} Backend FastAPI chạy uvicorn cổng 30100 với SQLite WAL, phục vụ trực tiếp build React tại \texttt{app/\allowbreak{}ui/\allowbreak{}dist}. \texttt{deployment/\allowbreak{}run\_server.\allowbreak{}sh} hỗ trợ run/start/stop/status, đọc \texttt{server.\allowbreak{}env}; \texttt{server.\allowbreak{}env.\allowbreak{}example} cấu hình luồng thật gồm adapter ML \texttt{bundle}, policy \texttt{binary-\allowbreak{}review}, worker brief \texttt{stub}. Không có Docker/compose.
 
-\textbf{CI} (\texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}ci.\allowbreak{}yml}, mỗi push và PR, action pin theo SHA): job \texttt{python} (Ubuntu 24.04, Python 3.11.15, \texttt{GEMINI\_API\_KEY} rỗng) cài lockfile, chạy \texttt{sha256sum -\allowbreak{}c PACKAGE\_MANIFEST.\allowbreak{}sha256} và \texttt{validate\_specs.\allowbreak{}py}, rồi pytest cho \texttt{tests/\allowbreak{}} và từng thư mục app, data, llm, ml, prototype, simulator; job \texttt{ui} (Node 22.12.0) chạy \texttt{npm ci}, \texttt{tsc} và \texttt{vite build}.
+\textbf{CI.} Workflow \texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}ci.\allowbreak{}yml} chạy mỗi push và PR với action pin SHA. Job \texttt{python} dùng Ubuntu 24.04, Python 3.11.15, \texttt{GEMINI\_API\_KEY} rỗng; cài từ lockfile, chạy \texttt{sha256sum -\allowbreak{}c PACKAGE\_MANIFEST.\allowbreak{}sha256}, \texttt{validate\_specs.\allowbreak{}py}, rồi chạy pytest cho \texttt{tests/\allowbreak{}} và từng thư mục app, data, llm, ml, prototype, simulator. Job \texttt{ui} dùng Node 22.12.0, chạy \texttt{npm ci}, \texttt{tsc}, \texttt{vite build}.
 
-\textbf{Monitoring.}
+\textbf{Monitoring.} Hệ thống giám sát qua health/ready, metrics và drift offline.
 
 \begin{itemize}
-\item \texttt{/\allowbreak{}health} và \texttt{/\allowbreak{}ready}: trả 503 nếu DB không ghi được, chưa nạp schema Event, thiếu credential, chưa nạp adapter ML hoặc worker brief dừng.
-\item \texttt{/\allowbreak{}api/\allowbreak{}v1/\allowbreak{}metrics}: event, alert theo priority/brief/case, action, audit, độ sâu hàng đợi, tuổi job lâu nhất (đọc từ DB) và bộ đếm lỗi 409/413/422/429/500.
-\item Drift (\texttt{evaluation/\allowbreak{}drift.\allowbreak{}py}, A): tham chiếu từ train, báo động đúng 6/6 kịch bản; hiện chạy offline.
+\item \texttt{/\allowbreak{}health}, \texttt{/\allowbreak{}ready}: trả 503 khi DB không ghi được, chưa nạp schema Event, thiếu credential, chưa nạp adapter ML hoặc worker brief dừng.
+\item \texttt{/\allowbreak{}api/\allowbreak{}v1/\allowbreak{}metrics}: thống kê event, alert theo priority/brief/case, action, audit, độ sâu hàng đợi, tuổi job lâu nhất đọc từ DB và đếm lỗi 409/413/422/429/500.
+\item Drift trong \texttt{evaluation/\allowbreak{}drift.\allowbreak{}py}: tham chiếu từ train, báo động đúng 6/6 kịch bản; hiện chạy offline.
 \end{itemize}
 
-\textbf{Tái lập.}
+\textbf{Tái lập.} Hệ thống hỗ trợ tái lập qua hash file, lockfile và receipt.
 
 \begin{itemize}
-\item Mọi file trong gói có SHA-256 trong \texttt{PACKAGE\_MANIFEST.\allowbreak{}sha256}, CI kiểm ở mỗi commit; dependency pin trong \texttt{prototype/\allowbreak{}requirements.\allowbreak{}lock.\allowbreak{}txt}.
-\item Final test chạy trên một máy cloud thuê, kèm receipt ghi hash mọi input (\texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}5.\allowbreak{}0-\allowbreak{}A-\allowbreak{}final-\allowbreak{}ml/\allowbreak{}run-\allowbreak{}receipt.\allowbreak{}json}).
+\item Mọi file trong gói có SHA-256 ở \texttt{PACKAGE\_MANIFEST.\allowbreak{}sha256}, CI kiểm tra mỗi commit; dependency pin tại \texttt{prototype/\allowbreak{}requirements.\allowbreak{}lock.\allowbreak{}txt}.
+\item Final test chạy trên một máy cloud thuê, kèm receipt ghi hash mọi input tại \texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}5.\allowbreak{}0-\allowbreak{}A-\allowbreak{}final-\allowbreak{}ml/\allowbreak{}run-\allowbreak{}receipt.\allowbreak{}json}.
 \end{itemize}
 
-\textbf{Xử lý sự cố.}
+\textbf{Xử lý sự cố.} Ứng phó sự cố dựa vào runbook, rollback và backup-restore.
 
 \begin{itemize}
-\item \texttt{deployment/\allowbreak{}RUNBOOK.\allowbreak{}md} có bảng 9 sự cố (dấu hiệu, cách xác minh, cách phục hồi) và quy trình rollback.
-\item Backup chạy online bằng SQLite backup API; restore kiểm \texttt{integrity\_check}, giữ bản \texttt{.\allowbreak{}before-\allowbreak{}restore}, so số dòng và hash từng bảng.
+\item \texttt{deployment/\allowbreak{}RUNBOOK.\allowbreak{}md} gồm quy trình rollback và bảng 9 sự cố nêu dấu hiệu, cách xác minh và phục hồi.
+\item Backup online qua SQLite backup API; restore chạy \texttt{integrity\_check}, giữ bản \texttt{.\allowbreak{}before-\allowbreak{}restore}, đối chiếu số dòng và hash từng bảng.
 \end{itemize}

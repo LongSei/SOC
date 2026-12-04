@@ -1,57 +1,57 @@
 \chapter{System Architecture \& Design}
 
-Hệ thống gồm 4 thành phần, mỗi người sở hữu một thành phần, nối với nhau bằng 5 contract. Chỉ backend của C ghi event, alert, case và audit. Khi ML hoặc LLM lỗi, alert vẫn được lưu, chỉ thiếu score hoặc brief.
+Hệ thống gồm 4 thành phần do từng thành viên sở hữu, kết nối qua 5 contract. Chỉ backend ghi event, alert, case và audit. Khi ML hay LLM lỗi, alert vẫn được lưu và chỉ thiếu score hoặc brief.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\linewidth]{img/architecture.png}
-\caption{Kiến trúc SOC Copilot: 4 thành phần, 5 contract (\texttt{docs/\allowbreak{}architecture.md}, \texttt{contracts/\allowbreak{}v1/\allowbreak{}catalog.yaml})}
+\includegraphics[width=0.74\linewidth]{img/architecture.png}
+\caption{Kiến trúc SOC Copilot: 4 thành phần, 5 contract tại \texttt{docs/\allowbreak{}architecture.md} và \texttt{contracts/\allowbreak{}v1/\allowbreak{}catalog.yaml}}
 \end{figure}
 
-Luồng chính: event đi từ simulator của A vào API của C, được mô hình ML (A chỉ định, B triển khai) chấm điểm, rồi C áp policy và lưu alert cùng BriefJob trong một transaction. Worker của D lấy job, sinh brief và gọi lại C; analyst xem và thao tác trên dashboard. Evaluator của A ghép nhãn theo ID ở ngoài runtime, nên nhãn không bao giờ đi vào inference hay LLM.
+Trong luồng chính, event từ simulator vào API của backend để mô hình ML chấm điểm; backend áp policy, lưu alert cùng BriefJob trong một transaction. Worker LLM nhận job, sinh brief rồi trả về backend; analyst xem và thao tác trên dashboard. Evaluator ghép nhãn theo ID ngoài runtime nên nhãn không bao giờ vào inference hay LLM.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\caption{Năm contract giữa các thành phần (\texttt{contracts/v1/})}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.199\linewidth}>{\raggedright\arraybackslash}p{0.596\linewidth}}
+\caption{Năm contract giữa các thành phần trong \texttt{contracts/v1/}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.525\linewidth}}
 \toprule
 \textbf{Contract} & \textbf{Producer $\rightarrow$ Consumer} & \textbf{Nội dung chính} \\
 \midrule
-Event v1 & A $\rightarrow$ C, B & 43 feature, \texttt{run\_id}, \texttt{event\_id}, không nhãn \\
-Prediction v1 & B $\rightarrow$ C & score, label dự đoán, model version \\
-Alert v1 & C $\rightarrow$ D, UI, A & priority, case\_status, brief\_status \\
-BriefJob v1 & C $\rightarrow$ D & alert + feature cho phép, deadline \\
-BriefResult v1 & D $\rightarrow$ C & summary, checklist, uncertainty, nguồn, mã lỗi, version \\
+Event v1 & Simulator $\rightarrow$ Backend, ML & 43 feature, \texttt{run\_id}, \texttt{event\_id}, không nhãn \\
+Prediction v1 & ML $\rightarrow$ Backend & score, label dự đoán, model version \\
+Alert v1 & Backend $\rightarrow$ LLM, UI, Evaluator & priority, case\_status, brief\_status \\
+BriefJob v1 & Backend $\rightarrow$ LLM & alert + feature cho phép, deadline \\
+BriefResult v1 & LLM $\rightarrow$ Backend & summary, checklist, uncertainty, nguồn, mã lỗi, version \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Quyết định thiết kế.}
+\nhanxet{\textbf{Quyết định thiết kế.} Alert được lưu độc lập với LLM, hệ thống không mặc định Normal, chỉ chạy một tầng alert, mọi artifact có checksum và mọi thay đổi phải qua review chéo.}
 
 \begin{itemize}
-\item Alert được lưu trước khi gọi LLM (outbox trong SQLite). Brief là phần phụ: khi queue đầy hoặc LLM lỗi, alert vẫn còn và brief báo lỗi.
-\item Không mặc định Normal. Input sai trả 422, ML lỗi cho alert \texttt{Unscored}, event thiếu score vẫn nằm trong mẫu số khi đánh giá.
-\item Một tầng alert: event có score $\geq$ t\_R thành alert và được xếp theo score. DEC04 còn đặt ngưỡng t\_H cho tầng High (FPR $\leq$ 0,25\%); tầng này không đạt target trên test nên bị bỏ khỏi v1.0 (mục 4.1). Cả hai ngưỡng chọn trên validation, freeze trước khi chạm test.
+\item Alert lưu trước khi gọi LLM qua outbox SQLite; brief là phần phụ nên khi queue đầy hay LLM lỗi, alert vẫn còn, brief báo lỗi.
+\item Không mặc định gán Normal: input sai trả 422, lỗi ML tạo alert \texttt{Unscored}, event thiếu score vẫn tính trong mẫu số đánh giá.
+\item Chỉ dùng một tầng alert: event có score $\geq$ t\_R thành alert, xếp theo score. DEC04 còn đặt ngưỡng t\_H cho tầng High với FPR $\leq$ 0,25\%, nhưng không đạt target trên test nên bị loại khỏi v1.0, xem mục 4.1. Hai ngưỡng chọn trên validation và freeze trước khi chạm test.
 \item Dataset, bundle, protocol và mọi file trong gói có SHA-256; adapter từ chối bundle lệch checksum.
-\item Mỗi thư mục có một chủ sở hữu và review chéo là bắt buộc. \texttt{scripts/\allowbreak{}validate\_specs.\allowbreak{}py} chặn release khi thiếu bằng chứng hoặc khi người review trùng người viết.
+\item Mỗi thư mục một chủ sở hữu, bắt buộc review chéo; \texttt{scripts/\allowbreak{}validate\_specs.\allowbreak{}py} chặn release khi thiếu bằng chứng hay người review trùng người viết.
 \end{itemize}
 
-\textbf{Xử lý khi không chắc chắn và ngoài phân phối.} Đã có trong code:
+\textbf{Xử lý khi không chắc chắn và ngoài phân phối.} Code đã triển khai xử lý lỗi ML, sự cố LLM, sai schema và audit thao tác analyst.
 
 \begin{itemize}
-\item ML lỗi hoặc không nạp được bundle: alert \texttt{Unscored}, không tạo brief, không bao giờ thành Normal.
-\item Score $\geq$ t\_R: analyst xác nhận, đánh dấu FP, chuyển cấp hoặc đóng; mỗi thao tác ghi audit.
-\item LLM thiếu bằng chứng thì ghi giới hạn trong \texttt{uncertainty} hoặc từ chối; LLM lỗi, timeout, queue đầy thì brief trả mã lỗi, alert giữ nguyên.
-\item Input sai schema trả 422; giá trị phân loại chưa thấy được map sang token unknown nhưng chưa gắn cờ.
+\item Lỗi ML hoặc lỗi nạp bundle tạo alert \texttt{Unscored}, không tạo brief và không bao giờ gán Normal.
+\item Khi score $\geq$ t\_R, analyst xác nhận, đánh dấu FP, chuyển cấp hay đóng; mọi thao tác ghi audit.
+\item LLM thiếu bằng chứng ghi giới hạn vào \texttt{uncertainty} hay từ chối; khi LLM lỗi, timeout hay queue đầy, brief trả mã lỗi, alert giữ nguyên.
+\item Input sai schema trả 422; giá trị phân loại chưa thấy ánh xạ sang token unknown nhưng chưa gắn cờ.
 \end{itemize}
 
-Đề xuất, chưa triển khai:
+Đề xuất chưa triển khai gồm gắn cờ ngoài phân phối, giám sát drift và chuyển alert chưa xem.
 
 \begin{itemize}
-\item Cờ \texttt{ood} cho event có giá trị phân loại chưa thấy, số ngoài p0,1-p99,9 của train hoặc thiếu ở cột vốn không thiếu; event có cờ thành alert cần xem dù score thấp (đo tỉ lệ gắn cờ trên validation trước khi bật).
-\item \texttt{evaluation/\allowbreak{}drift.\allowbreak{}py} chạy mỗi ngày trên feature, phân phối score, tỉ lệ alert và tỉ lệ thiếu của 3 cột; khi báo động thì tạm không tin score thấp, hiệu chỉnh lại t\_R trên mẫu có nhãn hoặc rollback bundle.
-\item Alert chưa xem chuyển sang hôm sau theo score, \texttt{Unscored} xem trước; nhãn từ thao tác analyst dùng để đo precision theo tuần.
+\item Gắn cờ \texttt{ood} khi giá trị phân loại chưa thấy, số ngoài p0,1-p99,9 của train hay thiếu ở cột vốn không thiếu; event có cờ thành alert cần xem dù score thấp; đo tỉ lệ gắn cờ trên validation trước khi bật.
+\item Chạy \texttt{evaluation/\allowbreak{}drift.\allowbreak{}py} hằng ngày trên feature, phân phối score, tỉ lệ alert và tỉ lệ thiếu 3 cột; khi có cảnh báo, nhóm tạm không tin score thấp, hiệu chỉnh t\_R trên mẫu có nhãn hay rollback bundle.
+\item Alert chưa xem chuyển sang hôm sau theo score, ưu tiên \texttt{Unscored}; nhãn từ thao tác analyst dùng đo precision theo tuần.
 \end{itemize}

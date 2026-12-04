@@ -1,0 +1,45 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,fit,backgrounds}
+\renewcommand{\familydefault}{\sfdefault}
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  box/.style={draw=gray!55, rounded corners=4pt, line width=0.7pt, fill=white, align=left, inner sep=6pt, text width=#1},
+  box/.default=4.2cm,
+  inner/.style={draw=gray!55, rounded corners=4pt, line width=0.7pt, fill=gray!8, align=left, inner sep=6pt, text width=5.4cm},
+  arr/.style={-latex, gray!70, line width=0.8pt},
+  lab/.style={font=\sffamily\footnotesize, text=gray!80!black}
+]
+% backend inner boxes
+\node[inner] (ing) at (0,0) {\textbf{Ingest /api/v1/events}\\ kiểm schema Event, idempotent};
+\node[inner, below=0.45cm of ing] (pol) {\textbf{Policy t\_R, một tầng}\\ ML lỗi $\rightarrow$ Unscored, không Normal};
+\node[inner, below=0.45cm of pol, draw=blue!60!black, line width=1.1pt, fill=blue!7] (sto) {\textbf{Store: alert, case, audit}\\ alert + BriefJob trong một transaction};
+\node[inner, below=0.45cm of sto] (que) {\textbf{Hàng đợi brief bền}\\ lease, retry, deadline};
+\begin{scope}[on background layer]
+\node[fit=(ing)(que), inner sep=10pt] (bk0) {};
+\draw[gray!55, rounded corners=6pt, line width=0.7pt, fill=gray!14]
+  (bk0.south west) rectangle ($(bk0.north east)+(0,0.55)$);
+\end{scope}
+\node[anchor=north west, font=\sffamily\bfseries] at ($(bk0.north west)+(0.12,0.5)$) {Backend FastAPI + SQLite};
+% side boxes
+\node[box, left=1.4cm of ing] (sim) {\textbf{Simulator}\\ replay, không nhãn};
+\node[box, right=1.4cm of ing] (ml) {\textbf{ML adapter}\\ HGB, chiếu 43$\rightarrow$37 cột\\ kiểm checksum, schema};
+\node[box, left=1.4cm of que] (ev) {\textbf{Evaluator}\\ offline, join nhãn theo ID};
+\node[box, right=1.4cm of que] (bw) {\textbf{Brief worker}\\ BM25 k=3 + Gemini\\ guard, citation nguồn};
+\node[box=6.0cm, below=1.2cm of que] (ui) {\textbf{Dashboard analyst (React)}\\ xem alert, brief; thao tác $\rightarrow$ audit};
+% arrows
+\draw[arr] (ing) -- (pol); \draw[arr] (pol) -- (sto); \draw[arr] (sto) -- (que);
+\draw[arr] (sim.east) -- node[lab, above]{Event} (sim.east -| ing.west);
+\draw[arr] (ing.east |- ml.west) -- node[lab, above]{features} (ml.west);
+\draw[arr] (ml.south) |- node[lab, pos=0.75, above]{score} (pol.east);
+\draw[arr] (sto.west) -| node[lab, pos=0.25, above]{trạng thái cuối} (ev.north);
+\draw[arr] (que.east |- bw.west) -- node[lab, above]{BriefJob} (bw.west);
+\draw[arr] (bw.north) |- node[lab, pos=0.75, above]{BriefResult} (sto.east);
+\draw[arr] (bk0.south) -- node[lab, right]{REST API, cookie HttpOnly} (ui.north);
+\node[font=\sffamily\bfseries\large, anchor=south] at ($(bk0.north)+(0,0.85)$) {Alert được lưu trước brief; LLM lỗi không làm mất alert};
+\end{tikzpicture}
+\end{document}

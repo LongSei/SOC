@@ -2,37 +2,39 @@
 
 \textbf{Định vị và use case.}
 
+\nhanxet{Với cả phần ML và phần LLM, nhóm tách rõ điều đã khẳng định được và điều chưa khẳng định được.}
+
 \begin{itemize}
-\item ML: xếp hạng alert để analyst biết xem gì trước (đánh giá trên UNSW-NB15).
+\item ML: xếp hạng alert cho analyst chọn thứ tự kiểm tra, đánh giá trên UNSW-NB15.
 \begin{itemize}
-\item Khẳng định được: bắt 99,8\% attack trên test giữ kín (lọt 14-20/9.965); ở mọi batch có attack, 50 alert đầu đều là attack; ngưỡng chốt trước khi xem test, 3 seed chênh $<$ 0,2 điểm \%; adapter p95 39 ms; tầng High không đạt FPR nên bị bỏ, ngưỡng không bị chỉnh lại.
-\item Không khẳng định: FPR tầng High $<$ 0,25\%; candidate tốt hơn baseline (hai mô hình ngang nhau); bắt 100\% Worms/Shellcode (chỉ 9 và 153 mẫu); chạy tốt ngoài phân phối; sẵn sàng production hoặc phát hiện zero-day.
+\item Khẳng định được: phát hiện 99,8\% attack trên test giữ kín, sót 14-20/9.965; mọi batch có attack, 50 alert đầu đều là attack; ngưỡng chốt trước khi xem test, 3 seed chênh $<$ 0,2 điểm \%; adapter p95 39 ms; loại tầng High do không đạt FPR, không chỉnh ngưỡng.
+\item Không khẳng định: FPR tầng High $<$ 0,25\%; candidate tốt hơn baseline, vì hai mô hình tương đương; phát hiện 100\% Worms/Shellcode, vì chỉ có 9 và 153 mẫu; chạy tốt ngoài phân phối; sẵn sàng production hoặc phát hiện zero-day.
 \end{itemize}
-\item LLM: soạn bản nháp brief có ràng buộc và dẫn nguồn cho analyst đọc trước.
+\item LLM: soạn nháp brief có ràng buộc, dẫn nguồn cho analyst tham khảo trước.
 \begin{itemize}
-\item Khẳng định được: chỉ 4 trường, guard chặn tự gán priority, bịa IP, khẳng định sự cố; 19/19 citation khớp nguồn, 17/19 bước checklist có nguồn và điều kiện; từ chối đúng 2/2 ca không có bằng chứng; LLM lỗi không ảnh hưởng alert; nguồn CISA, NIST, Zeek có hash.
-\item Không khẳng định: brief giúp analyst nhanh hơn (chưa có user study); brief đạt chuẩn (L06 = 0/12); không bao giờ bịa (3/124 câu mâu thuẫn); retrieval theo đúng event; đánh giá độc lập; prompt v8 đã chạy thật.
+\item Khẳng định được: chỉ 4 trường, guard chặn tự gán priority, bịa IP, khẳng định sự cố; 19/19 citation khớp nguồn, 17/19 bước checklist có nguồn và điều kiện; từ chối đúng 2/2 ca không có bằng chứng; lỗi LLM không ảnh hưởng alert; nguồn CISA, NIST, Zeek có hash.
+\item Không khẳng định: brief giúp analyst xử lý nhanh hơn, vì chưa có user study; brief đạt chuẩn, vì L06 = 0/12; không bao giờ bịa, vì có 3/124 câu mâu thuẫn; retrieval bám đúng event; đánh giá độc lập; prompt v8 đã chạy thực tế.
 \end{itemize}
 \end{itemize}
 
-\textbf{Hạn chế.}
+\textbf{Hạn chế.} Các giới hạn nằm ở đánh giá, lượng alert, brief và phần chưa triển khai.
 
 \begin{itemize}
-\item Tầng High không đạt FPR $\leq$ 0,25\% ($\sim$26-28 alert sai mỗi ngày so với mức cho phép 25) nên bị bỏ; muốn có tầng hành động nhanh phải chọn lại ngưỡng trên dữ liệu mới.
-\item Ngày không có tấn công vẫn có $\sim$143 alert lành, gần gấp 3 lần K = 50; khi có tấn công, số alert gấp 15-25 lần K. Analyst xem theo score và cần phương án tăng người.
-\item Test chỉ trong phân phối (split ngẫu nhiên), dữ liệu là UNSW-NB15 (lab 2015), phân loại nhị phân, quy mô mạng nhỏ là giả định. Ngay trong UNSW, 5/41 cửa sổ 10.000 event đã báo động drift.
-\item Cờ \texttt{ood}, giám sát drift khi chạy thật và quy tắc cho alert vượt K mới là đề xuất.
-\item Score chưa hiệu chỉnh, parity batch-serving chưa kiểm trên bundle thật: chỉ dùng score để xếp hạng.
-\item Brief v7 ghi sai \texttt{proto=sep} thành TCP vì prompt có ví dụ TCP cố định; v8 đã bỏ ví dụ và cấm thay giá trị lạ bằng giá trị phổ biến (PR \#91) nhưng chưa chạy lại với Gemini. Không brief nào đưa score ML (0/8): cần đối chiếu dữ liệu gốc.
-\item Retrieval chưa bám theo event, corpus chỉ 3 tài liệu công khai: đọc đoạn nguồn trước khi làm theo checklist.
-\item Brief phụ thuộc Gemini API, chưa đo chi phí thật: chấp nhận alert không có brief, đặt hạn mức request.
-\item \texttt{main} vẫn serve bundle 37 feature (ngưỡng 0,85) vì bundle 43 feature chưa được đóng gói; prompt v8 đã vào nhưng chưa chạy thật, số liệu brief ở 4.2 là của v7. Khi demo cần nói rõ.
+\item Tầng High bị loại do không đạt FPR $\leq$ 0,25\%, tức $\sim$26-28 alert sai/ngày so với mức cho phép 25; cần chọn lại ngưỡng trên dữ liệu mới để có tầng hành động nhanh.
+\item Ngày không tấn công vẫn có $\sim$143 alert lành, gần gấp 3 lần K = 50; khi có tấn công, alert gấp 15-25 lần K. Analyst xem theo score, cần phương án bổ sung nhân sự.
+\item Đánh giá chỉ trong phân phối, split ngẫu nhiên trên UNSW-NB15 lab 2015 dạng nhị phân, giả định quy mô mạng nhỏ. Ngay trong UNSW, 5/41 cửa sổ 10.000 event đã báo động drift.
+\item Cờ \texttt{ood}, giám sát drift vận hành và quy tắc xử lý alert vượt K mới là đề xuất.
+\item Score chưa hiệu chỉnh và parity batch-serving chưa kiểm trên bundle thật, nên chỉ dùng để xếp hạng.
+\item Brief v7 ghi sai \texttt{proto=sep} thành TCP do prompt có ví dụ TCP cố định; v8 tại PR \#91 bỏ ví dụ, cấm thay giá trị lạ bằng giá trị phổ biến nhưng chưa chạy lại với Gemini. Không brief nào nêu score ML, tức 0/8, nên cần đối chiếu dữ liệu gốc.
+\item Retrieval chưa bám event, corpus chỉ gồm 3 tài liệu công khai, nên cần đọc đoạn nguồn trước khi thực hiện checklist.
+\item Brief phụ thuộc Gemini API, chưa đo chi phí thực tế, nên chấp nhận alert không có brief và đặt hạn mức request.
+\item Nhánh \texttt{main} vẫn serve bundle 37 feature ngưỡng 0,85 do bundle 43 feature chưa đóng gói; prompt v8 đã tích hợp nhưng chưa chạy thực tế, nên số liệu brief ở 4.2 là của v7, cần nêu rõ khi demo.
 \end{itemize}
 
-\textbf{Hướng cải thiện.}
+\textbf{Hướng cải thiện.} Ba ưu tiên gồm mở rộng đánh giá ML, đánh giá người thật và hoàn thiện triển khai.
 
 \begin{enumerate}
-\item Đánh giá ngoài phân phối: split theo thời gian và bỏ hẳn một loại attack khỏi train; triển khai cờ \texttt{ood} và drift hằng ngày; hiệu chỉnh score, kiểm parity batch-serving.
-\item Cho người thật chấm brief và retrieval; chạy user study A/B (6-8 người, 4 case).
-\item Chốt DEC05, load test đúng quy mô, thêm container và Prometheus.
+\item Đánh giá ngoài phân phối bằng split thời gian, bỏ hẳn một loại attack khỏi train; triển khai cờ \texttt{ood}, theo dõi drift hằng ngày; hiệu chỉnh score, kiểm parity batch-serving.
+\item Để người thật đánh giá brief, retrieval; chạy user study A/B gồm 6-8 người, 4 case.
+\item Chốt DEC05, chạy load test đúng quy mô, bổ sung container và Prometheus.
 \end{enumerate}

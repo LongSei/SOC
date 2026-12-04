@@ -1,17 +1,17 @@
 \chapter{Problem \& Requirements}
 
-SOC Copilot hỗ trợ analyst xử lý alert an ninh mạng. Mô hình ML chấm điểm từng flow, LLM viết brief có dẫn nguồn, còn quyết định cuối cùng vẫn do analyst đưa ra.
+SOC Copilot hỗ trợ analyst xử lý alert an ninh mạng: mô hình ML chấm điểm từng flow, LLM tạo brief có dẫn nguồn, còn quyết định cuối cùng thuộc về analyst.
 
-\textbf{Bài toán.} Mạng mục tiêu nhỏ: giả định $\sim$10.000 flow/ngày (một phòng lab hoặc một phân đoạn mạng), một analyst xem được $\sim$50 alert/ngày. Hệ thống cần: (1) phát hiện gần như mọi attack; (2) xếp alert theo mức ưu tiên; (3) giải thích mỗi alert bằng brief và checklist lấy từ playbook; (4) không bao giờ âm thầm coi một event lỗi là bình thường.
+\textbf{Bài toán.} Mạng mục tiêu quy mô nhỏ cỡ phòng lab hoặc phân đoạn mạng, giả định $\sim$10.000 flow/ngày, còn một analyst xem xét được $\sim$50 alert/ngày. Hệ thống cần: (1) phát hiện gần như mọi attack; (2) xếp alert theo mức ưu tiên; (3) giải thích mỗi alert qua brief và checklist từ playbook; (4) không bao giờ âm thầm coi event lỗi là bình thường.
 
-\textbf{Phạm vi} (\texttt{shared/\allowbreak{}policy.\allowbreak{}v1.\allowbreak{}yaml}):
+\textbf{Phạm vi.} File \texttt{shared/\allowbreak{}policy.\allowbreak{}v1.\allowbreak{}yaml} quy định phạm vi bài toán và các bất biến hệ thống.
 
 \begin{itemize}
-\item Trong phạm vi: dataset UNSW-NB15 \cite{moustafa2015unsw}, nhãn nhị phân Normal/Malicious, một baseline tự train và ít nhất một candidate, brief LLM + retrieval, đánh giá tác vụ người dùng.
-\item Bất biến: preprocessing chỉ fit trên train; ngưỡng chọn trên validation; \texttt{label}/\texttt{attack\_cat} không bao giờ vào inference hay LLM; alert được lưu trước khi gọi LLM; event lỗi hoặc chưa chấm điểm không được trả về Normal.
+\item Trong phạm vi: dataset UNSW-NB15 \cite{moustafa2015unsw} nhãn nhị phân Normal/Malicious, một baseline tự train và ít nhất một candidate, brief LLM + retrieval, đánh giá tác vụ người dùng.
+\item Bất biến: preprocessing chỉ fit trên train, ngưỡng chọn trên validation; \texttt{label}/\allowbreak{}\texttt{attack\_cat} không bao giờ vào inference hay LLM; lưu alert trước khi gọi LLM; event lỗi hoặc chưa chấm điểm không được trả về Normal.
 \end{itemize}
 
-\textbf{Yêu cầu chức năng} (FR-01-10, đầy đủ từ v0.4.0):
+\textbf{Yêu cầu chức năng.} Bảng sau tóm tắt FR-01-10, đầy đủ từ v0.4.0.
 
 \begin{table}[htbp]
 \centering
@@ -19,28 +19,28 @@ SOC Copilot hỗ trợ analyst xử lý alert an ninh mạng. Mô hình ML chấ
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
 \caption{Yêu cầu chức năng FR-01 đến FR-10}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.055\linewidth}>{\raggedright\arraybackslash}p{0.731\linewidth}>{\raggedright\arraybackslash}p{0.153\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.88\linewidth}}
 \toprule
-\textbf{FR} & \textbf{Yêu cầu} & \textbf{Phụ trách chính} \\
+\textbf{FR} & \textbf{Yêu cầu} \\
 \midrule
-01 & Nhận event, kiểm schema/kiểu/thiếu/ràng buộc trước inference & A, C \\
-02 & ML tự train: Normal/Malicious, score, model version & A, B \\
-03 & Từ score và policy ngưỡng tạo alert kèm priority & A, B, C \\
-04 & Dashboard: alert, priority, thông tin flow, score, trạng thái & C \\
-05 & LLM + retrieval tạo Brief/Checklist có căn cứ & D \\
-06 & Analyst xác nhận, đánh dấu FP, chuyển cấp, đóng case; hệ ghi lại & C \\
-07 & Xử lý input sai, ML/LLM lỗi, thiếu bằng chứng; không mặc định Normal & A, C, D \\
-08 & Truy vết event ID, input, version, score, nguồn LLM, thao tác & A, C \\
-09 & Monitoring chất lượng dữ liệu, volume, latency, lỗi, drift & A, C \\
-10 & Xác thực, phân quyền, quản lý API key, bảo vệ log & C \\
+01 & Nhận event, kiểm tra schema/kiểu/thiếu/ràng buộc trước inference \\
+02 & ML tự train trả về Normal/Malicious, score, model version \\
+03 & Tạo alert kèm priority từ score và policy ngưỡng \\
+04 & Dashboard hiển thị alert, priority, thông tin flow, score, trạng thái \\
+05 & LLM + retrieval tạo Brief/Checklist có căn cứ \\
+06 & Analyst xác nhận, đánh dấu FP, chuyển cấp, đóng case và hệ thống ghi lại \\
+07 & Xử lý input sai, lỗi ML/LLM, thiếu bằng chứng; không mặc định Normal \\
+08 & Truy vết event ID, input, version, score, nguồn LLM, thao tác \\
+09 & Monitoring chất lượng dữ liệu, volume, latency, lỗi, drift \\
+10 & Xác thực, phân quyền, quản lý API key, bảo vệ log \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Target đã khóa.}
+\nhanxet{\textbf{Target đã khóa.} Nhóm đã chốt các chỉ tiêu cố định trong policy và tiêu chí chọn ngưỡng ML theo DEC04; target cho LLM, tải và user study chưa chốt.}
 
 \begin{itemize}
-\item Cố định trong policy: p95 latency alert $\leq$ 2.000 ms; tỉ lệ fail-safe với input sai, audit quyết định và truy vết alert đều = 100\%; 0 lỗi brief nghiêm trọng trên bộ kiểm an toàn.
-\item DEC04 (ML, chọn trên validation): ngưỡng Review t\_R phải giữ recall $\geq$ 99,5\%; ngưỡng High t\_H phải có FPR $\leq$ 0,25\% và recall tham chiếu $\geq$ 90\%; K = 50 alert mỗi batch 10.000 event ($\approx$ một ngày); không đặt target Recall@K.
-\item Các target cho LLM, tải và user study (DEC03, DEC05-DEC07) chưa chốt.
+\item Cố định trong policy: p95 latency alert $\leq$ 2.000 ms; fail-safe với input sai, audit quyết định và truy vết alert đều = 100\%; 0 lỗi brief nghiêm trọng trên bộ kiểm tra an toàn.
+\item DEC04 cho ML, chọn trên validation: ngưỡng Review t\_R phải giữ recall $\geq$ 99,5\%; ngưỡng High t\_H phải đạt FPR $\leq$ 0,25\%, recall tham chiếu $\geq$ 90\%; K = 50 alert mỗi batch 10.000 event, tức $\approx$ một ngày; không đặt target Recall@K.
+\item Các target LLM, tải và user study gồm DEC03, DEC05-DEC07 chưa được chốt.
 \end{itemize}

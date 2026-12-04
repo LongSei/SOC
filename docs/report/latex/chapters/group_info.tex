@@ -1,7 +1,7 @@
 \chapter*{Thông tin nhóm}
 \addcontentsline{toc}{chapter}{Thông tin nhóm}
 
-Đề tài: \textbf{SOC Copilot - trợ lý phân loại và giải thích alert an ninh mạng (ML + LLM)}. Nhóm số: \textit{[điền số nhóm]}. Mã nguồn: repo GitHub \texttt{LongSei/\allowbreak{}SOC}.
+Nhóm số \textit{[điền số nhóm]} thực hiện đề tài \textbf{SOC Copilot - trợ lý phân loại và giải thích alert an ninh mạng kết hợp ML + LLM}; mã nguồn lưu tại GitHub \texttt{LongSei/\allowbreak{}SOC}.
 
 \begin{table}[htbp]
 \centering
@@ -11,14 +11,14 @@
 \caption{Thành viên và đóng góp chính}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.255\linewidth}>{\raggedright\arraybackslash}p{0.181\linewidth}>{\raggedright\arraybackslash}p{0.504\linewidth}}
 \toprule
-\textbf{Vai trò} & \textbf{Thành viên (GitHub)} & \textbf{Đóng góp chính} \\
+\textbf{Vai trò} & \textbf{Thành viên, GitHub} & \textbf{Đóng góp chính} \\
 \midrule
-A - Dữ liệu, đánh giá, định hướng ML & \textit{[Họ tên]} (LongSei) & Dataset UNSW-NB15 v2 và split; chỉ định yêu cầu và phương pháp ML (feature, split, tiêu chí ngưỡng DEC04, protocol final), review mọi PR ML; simulator, evaluator, drift, smoke/fault, chạy final test (\texttt{data/\allowbreak{}}, \texttt{simulator/\allowbreak{}}, \texttt{evaluation/\allowbreak{}}) \\
-C - Ứng dụng và vận hành & \textit{[Họ tên]} (xhatsu) & Toàn bộ backend API, queue brief, phân quyền, dashboard, triển khai và CI đang chạy trên main (\texttt{app/\allowbreak{}}, \texttt{deployment/\allowbreak{}}) \\
-D - LLM và RAG & \textit{[Họ tên]} (HungND-flocus) & Corpus và retrieval, sinh brief bằng LLM, guard, đánh giá rubric và relevance (\texttt{llm/\allowbreak{}}, \texttt{app/\allowbreak{}ui/\allowbreak{}brief}) \\
-B - ML & \textit{[Họ tên]} (minh-lo) & Triển khai ML theo chỉ định của A: baseline/candidate, chọn ngưỡng hai tầng trên validation, adapter serving, xuất score test (\texttt{ml/\allowbreak{}}) \\
+Dữ liệu, đánh giá, định hướng ML & \textit{[Họ tên]}, LongSei & Dataset UNSW-NB15 v2 và split; chỉ định yêu cầu, phương pháp ML gồm feature, split, tiêu chí ngưỡng DEC04, protocol final, và review mọi PR ML; simulator, evaluator, drift, smoke/fault và chạy final test; thư mục \texttt{data/\allowbreak{}}, \texttt{simulator/\allowbreak{}}, \texttt{evaluation/\allowbreak{}} \\
+Ứng dụng và vận hành & \textit{[Họ tên]}, xhatsu & Toàn bộ backend API, queue brief, phân quyền, dashboard, triển khai và CI đang chạy trên main; thư mục \texttt{app/\allowbreak{}}, \texttt{deployment/\allowbreak{}} \\
+LLM và RAG & \textit{[Họ tên]}, HungND-flocus & Corpus và retrieval, sinh brief bằng LLM, guard, đánh giá rubric và relevance; thư mục \texttt{llm/\allowbreak{}}, \texttt{app/\allowbreak{}ui/\allowbreak{}brief} \\
+ML & \textit{[Họ tên]}, minh-lo & Triển khai ML theo chỉ định của LongSei: baseline/candidate, chọn ngưỡng hai tầng trên validation, adapter serving và xuất score test; thư mục \texttt{ml/\allowbreak{}} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Bảng xếp thành viên theo mức đóng góp: A nhiều nhất, C thứ hai. A cũng là người review chính trên các PR. Review chéo đi theo cặp: A và B review nhau, C và D review nhau (\texttt{shared/\allowbreak{}ownership.\allowbreak{}v1.\allowbreak{}yaml}).
+Bảng trên sắp xếp thành viên theo mức đóng góp, trong đó LongSei nhiều nhất và xhatsu thứ hai. LongSei cũng đảm nhiệm vai trò review chính trên các PR, còn review chéo thực hiện theo cặp giữa LongSei với minh-lo và giữa xhatsu với HungND-flocus; phân công này được ghi trong \texttt{shared/\allowbreak{}ownership.\allowbreak{}v1.\allowbreak{}yaml}.

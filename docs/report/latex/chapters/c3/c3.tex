@@ -1,12 +1,14 @@
 \chapter{Implementation}
 
-Cả bốn thành phần đều có code chạy được và có test. Toàn bộ đã vào \texttt{main} (PR \#93 gộp A/B, PR \#94 gộp D); riêng bundle backend serve mặc định vẫn là bản 37 feature cũ (mục 3.2).
+Cả bốn thành phần đều có mã nguồn chạy được, có test, đã gộp vào \texttt{main} qua PR \#93 cho phần dữ liệu và ML, PR \#94 cho phần LLM; riêng bundle mặc định backend serve vẫn là bản 37 feature cũ ở mục 3.2.
 
-\section{Dữ liệu và simulator (A)}
+\section{Dữ liệu và simulator}
+
+Dataset UNSW-NB15 v2 được làm sạch và chia split không overlap.
 
 \begin{itemize}
-\item Dataset UNSW-NB15 v2 (\texttt{data/\allowbreak{}prepare\_grouped.\allowbreak{}py}) bỏ các dòng trùng tuyệt đối trên 49 cột, từ 2.540.047 còn 2.059.414 dòng. Port được chuẩn hóa (hex đổi sang thập phân, giá trị không hợp lệ thành -1), nhãn \texttt{Backdoors} gộp vào \texttt{Backdoor}.
-\item Split 80/10/10 phân tầng theo nhóm 43 feature, seed 42, để hai flow giống hệt nhau không rơi vào hai split khác nhau. Không có overlap giữa các split và không có nhóm nhãn mâu thuẫn.
+\item \texttt{data/\allowbreak{}prepare\_grouped.\allowbreak{}py} lọc dòng trùng tuyệt đối trên 49 cột, giảm từ 2.540.047 còn 2.059.414 dòng; chuẩn hóa port từ hex sang thập phân, gán -1 cho giá trị không hợp lệ và gộp nhãn \texttt{Backdoors} vào \texttt{Backdoor}.
+\item Nhóm chia split 80/10/10 phân tầng theo nhóm 43 feature với seed 42 để hai flow giống hệt nhau không rơi vào hai split khác nhau; không có overlap giữa các split và không có nhóm nhãn mâu thuẫn.
 \end{itemize}
 
 \begin{table}[htbp]
@@ -26,42 +28,50 @@ Test & 205.942 & 195.977 & 9.965 \\
 \end{tabular}
 \end{table}
 
+Nhóm xây dựng simulator replay event và evaluator chấm điểm.
+
 \begin{itemize}
-\item Simulator (\texttt{simulator/\allowbreak{}}) replay 50 event qua HTTP, tách payload khỏi nhãn, giữ nguyên bytes, ID và timestamp khi retry; 18 ca biên (retry, xung đột, 14 kiểu input sai).
-\item Evaluator (\texttt{evaluation/\allowbreak{}}) chấm với mẫu số đầy đủ, đối chiếu trạng thái cuối từng event, đo drift (PSI) và chạy final test một lần theo protocol đã freeze (\texttt{final\_ml.\allowbreak{}py}, Wilson 95\%, Recall@K theo batch).
+\item \texttt{simulator/\allowbreak{}} replay 50 event qua HTTP, tách payload khỏi nhãn, giữ nguyên bytes, ID, timestamp khi retry, kèm 18 ca biên gồm retry, xung đột và 14 kiểu input sai.
+\item \texttt{evaluation/\allowbreak{}} chấm điểm trên mẫu số đầy đủ, đối chiếu trạng thái cuối từng event, đo drift bằng PSI và chạy final test một lần qua \texttt{final\_ml.\allowbreak{}py} theo protocol đã freeze với Wilson 95\%, Recall@K theo batch.
 \end{itemize}
 
-\section{Mô hình ML (A chỉ định, B triển khai)}
+\section{Mô hình ML}
 
-A đặt tập feature, split (DEC01), target, tiêu chí chọn ngưỡng (DEC04), protocol final và review mọi PR ML; B huấn luyện, chọn ngưỡng theo tiêu chí đó, đóng gói bundle và xuất score.
+Phần đặc tả và phần triển khai do hai người khác nhau đảm nhận: người đặc tả xác định tập feature, split theo DEC01, target, tiêu chí chọn ngưỡng theo DEC04, protocol final và review mọi PR ML; người triển khai huấn luyện, chọn ngưỡng theo đó, đóng gói bundle và xuất score.
+
+\nhanxet{Bundle 43 feature và DEC04 đã có trong repo, nhưng \texttt{main} vẫn serve mặc định bundle 37 feature ngưỡng 0,85.}
 
 \begin{itemize}
-\item Baseline và candidate đều là \texttt{HistGradientBoostingClassifier} của scikit-learn \cite{pedregosa2011sklearn} (\texttt{class\_weight="balanced"}), 43 feature, 3 seed (42/43/44); candidate khác baseline ở 3 siêu tham số (200 vòng, lr 0,05, L2 = 1 so với 100 vòng, lr 0,1).
-\item Preprocessing (\texttt{ml/\allowbreak{}preprocess.\allowbreak{}py}) chỉ fit trên train: số thiếu điền median của train, cột phân loại dùng vocabulary của train kèm token cho giá trị thiếu và chưa thấy.
-\item Ngưỡng chọn trên validation, chia V\_A (chọn) và V\_B (xác nhận) bằng \texttt{sha256(record\_id) mod 2}:
+\item Baseline và candidate đều dùng \texttt{HistGradientBoostingClassifier} của scikit-learn \cite{pedregosa2011sklearn}, \texttt{class\_weight="balanced"}, trên 43 feature, 3 seed 42/43/44; candidate khác baseline ở 3 siêu tham số: 200 vòng, lr 0,05, L2 = 1 so với 100 vòng, lr 0,1.
+\item Preprocessing tại \texttt{ml/\allowbreak{}preprocess.\allowbreak{}py} chỉ fit trên train: giá trị số thiếu điền bằng median train, cột phân loại dùng vocabulary train kèm token cho giá trị thiếu và chưa thấy.
+\item Ngưỡng chọn trên validation, chia thành V\_A để chọn và V\_B để xác nhận theo \texttt{sha256(record\_id) mod 2}:
 \begin{itemize}
-\item t\_R = 0,6173: ngưỡng cao nhất còn giữ recall $\geq$ 99,8\% trên V\_A ở mọi seed.
-\item t\_H = 0,9496: chặn FPR 0,25\% trên V\_A; trên V\_B FPR tối đa 0,274\%, ghi thành caveat khi chốt DEC04.
+\item t\_R = 0,6173: ngưỡng cao nhất giữ recall $\geq$ 99,8\% trên V\_A ở mọi seed.
+\item t\_H = 0,9496: giới hạn FPR 0,25\% trên V\_A; trên V\_B, FPR tối đa 0,274\%, ghi thành caveat khi chốt DEC04.
 \end{itemize}
-\item Bundle (\texttt{ml/\allowbreak{}adapter.\allowbreak{}py}) gồm model, preprocessor, metadata, receipt và manifest SHA-256. Adapter kiểm checksum và schema trước khi load, trả \texttt{VERSION\_MISMATCH} hoặc \texttt{THRESHOLD\_NOT\_CONFIGURED} khi không khớp, từ chối số sai kiểu và giữ đủ độ chính xác của score (PR \#73). Latency adapter (chưa tính HTTP): p50 18,9 ms, p95 39,0 ms, n = 500.
-\item \texttt{main} vẫn serve mặc định bundle 37 feature, ngưỡng 0,85; bundle 43 feature và DEC04 đã có trong repo nhưng chưa được đóng gói làm bundle serve.
-\end{itemize}
-
-\section{Backend, workflow và UI (C)}
-
-\begin{itemize}
-\item Backend FastAPI + SQLite, 7 bảng (events, predictions, alerts, brief\_jobs, brief\_results, analyst\_actions, audit\_logs); endpoint chính \texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}events}, \texttt{GET /\allowbreak{}alerts}, \texttt{POST /\allowbreak{}alerts/\allowbreak{}\{id\}/\allowbreak{}actions}, \texttt{POST /\allowbreak{}briefs/\allowbreak{}results}, \texttt{/\allowbreak{}audit}, \texttt{/\allowbreak{}health}, \texttt{/\allowbreak{}ready}, \texttt{/\allowbreak{}metrics}.
-\item Ingest kiểm Event bằng Pydantic và JSON Schema của A, gọi adapter ML (\texttt{mock} hoặc \texttt{bundle}), áp policy rồi ghi Alert và BriefJob trong cùng transaction; idempotent theo fingerprint của Event.
-\item Hàng đợi brief trong SQLite có lease, số lần thử, hạn chót; kết quả muộn bị đánh dấu stale; queue đầy thì brief báo \texttt{ERR\_QUEUE\_FULL}.
-\item Phân quyền fail-closed, 4 vai trò, token $\geq$ 16 ký tự so khớp hằng thời gian; chưa cấu hình credential thì từ chối mọi request. Audit ghi trong cùng transaction, user lấy từ credential.
-\item UI một trang (React 19, TypeScript, Vite, Tailwind): đăng nhập bằng token (cookie HttpOnly), bảng alert có lọc, chi tiết flow, thao tác và brief.
+\item Bundle nạp qua \texttt{ml/\allowbreak{}adapter.\allowbreak{}py} gồm model, preprocessor, metadata, receipt và manifest SHA-256. Trước khi load, adapter kiểm tra checksum, schema, trả \texttt{VERSION\_MISMATCH} hoặc \texttt{THRESHOLD\_NOT\_CONFIGURED} khi không khớp, từ chối số sai kiểu, giữ đủ độ chính xác score theo PR \#73. Latency adapter chưa tính HTTP đạt p50 18,9 ms, p95 39,0 ms với n = 500.
+\item Nhánh \texttt{main} vẫn serve mặc định bundle 37 feature ngưỡng 0,85; bundle 43 feature và DEC04 đã có trong repo nhưng chưa đóng gói làm bundle serve.
 \end{itemize}
 
-\section{LLM và RAG (D)}
+\section{Backend, workflow và UI}
+
+Backend FastAPI và SQLite xử lý ingest, hàng đợi brief, phân quyền, đi kèm UI một trang.
 
 \begin{itemize}
-\item Pipeline (\texttt{llm/\allowbreak{}worker.\allowbreak{}py}): kiểm input (chặn \texttt{label}, \texttt{attack\_cat}, ground truth), truy xuất BM25 (k = 3), gọi Gemini Flash Lite, kiểm schema, citation và guard, trả BriefResult.
-\item Corpus V1: CISA Incident \& Vulnerability Response Playbooks \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3}, tài liệu Zeek conn.log \cite{zeekconn} (101 trang, 122 chunk).
-\item LLM chỉ sinh summary, checklist, uncertainty, source\_references. Citation phải nằm trong đoạn đã truy xuất, checklist khớp nguyên văn nguồn; guard chặn tự gán priority, bịa IP, khẳng định sự cố. Câu về kết quả ML do code gắn vào.
-\item Chỉ retry với HTTP 429/5xx, timeout 30 s. Prompt v8, guard chặn brief nói ngược trạng thái ML và UI brief nêu ý chính đã vào \texttt{main} (PR \#94); v8 chưa chạy với Gemini thật.
+\item Backend FastAPI và SQLite gồm 7 bảng: events, predictions, alerts, brief\_jobs, brief\_results, analyst\_actions, audit\_logs; endpoint chính: \texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}events}, \texttt{GET /\allowbreak{}alerts}, \texttt{POST /\allowbreak{}alerts/\allowbreak{}\{id\}/\allowbreak{}actions}, \texttt{POST /\allowbreak{}briefs/\allowbreak{}results}, \texttt{/\allowbreak{}audit}, \texttt{/\allowbreak{}health}, \texttt{/\allowbreak{}ready}, \texttt{/\allowbreak{}metrics}.
+\item Luồng ingest kiểm tra Event bằng Pydantic và JSON Schema của contract Event, gọi adapter ML dạng \texttt{mock} hoặc \texttt{bundle}, áp policy rồi ghi Alert và BriefJob cùng transaction, đảm bảo idempotent theo fingerprint Event.
+\item Hàng đợi brief trong SQLite quản lý lease, số lần thử và hạn chót; kết quả muộn đánh dấu stale, khi queue đầy brief báo \texttt{ERR\_QUEUE\_FULL}.
+\item Phân quyền fail-closed với 4 vai trò, dùng token $\geq$ 16 ký tự so khớp hằng thời gian, từ chối mọi request khi chưa cấu hình credential; audit ghi cùng transaction với user từ credential.
+\item UI một trang dùng React 19, TypeScript, Vite, Tailwind, hỗ trợ đăng nhập token qua cookie HttpOnly, bảng alert có lọc, chi tiết flow, thao tác và brief.
+\end{itemize}
+
+\section{LLM và RAG}
+
+Pipeline RAG dùng BM25, Gemini Flash Lite và guard kiểm soát đầu ra.
+
+\begin{itemize}
+\item \texttt{llm/\allowbreak{}worker.\allowbreak{}py} kiểm tra input để chặn \texttt{label}, \texttt{attack\_cat}, ground truth, truy xuất BM25 với k = 3, gọi Gemini Flash Lite, kiểm tra schema, citation, guard rồi trả BriefResult.
+\item Corpus V1 gồm 101 trang, 122 chunk từ CISA Incident \& Vulnerability Response Playbooks \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3} và tài liệu Zeek conn.log \cite{zeekconn}.
+\item LLM chỉ sinh summary, checklist, uncertainty và source\_references. Citation phải nằm trong đoạn truy xuất, checklist khớp nguyên văn nguồn; guard chặn tự gán priority, bịa IP, khẳng định sự cố, còn câu kết quả ML do code gắn vào.
+\item Hệ thống chỉ retry với HTTP 429/5xx, timeout 30 s. Prompt v8, guard chặn brief nói ngược trạng thái ML và UI brief nêu ý chính đã gộp vào \texttt{main} qua PR \#94, nhưng v8 chưa chạy với Gemini thật.
 \end{itemize}

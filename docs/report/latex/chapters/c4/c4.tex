@@ -1,50 +1,52 @@
 \chapter{Evaluation \& Testing}
 
-Trên test giữ kín, mô hình bắt 99,8\% attack nhưng FPR tầng High (0,262-0,276\%) không đạt 0,25\%. Split ngẫu nhiên nên test cùng phân phối với train (PSI tối đa 0,0002). LLM mới có đánh giá sơ bộ do AI hỗ trợ.
+Trên tập test giữ kín, mô hình phát hiện 99,8\% attack nhưng FPR tầng High ở mức 0,262-0,276\%, không đạt 0,25\%. Do split ngẫu nhiên, test cùng phân phối train với PSI tối đa 0,0002. LLM mới có đánh giá sơ bộ do AI hỗ trợ.
 
 \section{ML trên test (final, một lần)}
 
-Protocol \texttt{data/\allowbreak{}protocols/\allowbreak{}final-\allowbreak{}ml-\allowbreak{}tiered.\allowbreak{}v2.\allowbreak{}json} được freeze trước khi B xuất score; B không truy cập nhãn test; mọi hash dataset, score và code được kiểm trước khi chạy. Test: 205.942 event, 9.965 attack, không event nào thiếu score.
+Protocol \texttt{data/\allowbreak{}protocols/\allowbreak{}final-\allowbreak{}ml-\allowbreak{}tiered.\allowbreak{}v2.\allowbreak{}json} được freeze trước khi xuất score; người triển khai ML không truy cập nhãn test, mọi hash dataset, score, code đều được kiểm tra trước khi chạy. Tập test gồm 205.942 event, 9.965 attack, không event nào thiếu score.
 
-Kết quả theo seed (target: Recall@t\_R $\geq$ 99,5\%, Recall@t\_H $\geq$ 90\%, FPR@t\_H $\leq$ 0,25\%; khoảng Wilson 95\% \cite{wilson1927} cho FPR@t\_H):
-
-\begin{itemize}
-\item Seed 42: Recall@t\_R 99,82\%, Recall@t\_H 90,55\% (đạt); FPR@t\_H \textbf{0,262\%} [0,241-0,286], không đạt; FPR@t\_R 1,435\%.
-\item Seed 43: Recall@t\_R 99,80\%, Recall@t\_H 90,41\% (đạt); FPR@t\_H \textbf{0,268\%} [0,246-0,292], không đạt; FPR@t\_R 1,434\%.
-\item Seed 44: Recall@t\_R 99,86\%, Recall@t\_H 90,59\% (đạt); FPR@t\_H \textbf{0,276\%} [0,253-0,300], không đạt; FPR@t\_R 1,427\%.
-\end{itemize}
+\nhanxet{Cả ba seed đều đạt target Recall@t\_R $\geq$ 99,5\% và Recall@t\_H $\geq$ 90\%, nhưng không seed nào đạt FPR@t\_H $\leq$ 0,25\%; khoảng trong ngoặc vuông là khoảng Wilson 95\% \cite{wilson1927}.}
 
 \begin{itemize}
-\item Tầng High ($\sim$9.540 alert) có $\sim$95\% là attack thật; toàn bộ alert ở t\_R ($\sim$12.760) có $\sim$78\%. Mức vượt FPR khớp caveat V\_B (0,274\%); theo protocol, không chọn lại t\_H sau khi xem test.
-\item Quyết định sau test: bỏ tầng High khỏi v1.0, vì không có hành động tự động nào cần tầng FPR thấp, thứ tự score đã đủ để ưu tiên (Recall@50 chạm trần) và \texttt{main} vốn chạy một tầng (\texttt{binary-\allowbreak{}review}). Kết quả t\_H vẫn ghi là không đạt.
-\item Phân tích bổ sung, không phải target đăng ký trước: mọi alert đều qua người xem, nên lỗi hệ tự quyết chỉ còn 14-20 attack lọt dưới t\_R (0,14-0,20\%); đổi lại có $\sim$143 alert lành trên mỗi 10.000 event lành.
+\item Seed 42: Recall@t\_R 99,82\%, Recall@t\_H 90,55\%, đạt; FPR@t\_H \textbf{0,262\%} [0,241-0,286], không đạt; FPR@t\_R 1,435\%.
+\item Seed 43: Recall@t\_R 99,80\%, Recall@t\_H 90,41\%, đạt; FPR@t\_H \textbf{0,268\%} [0,246-0,292], không đạt; FPR@t\_R 1,434\%.
+\item Seed 44: Recall@t\_R 99,86\%, Recall@t\_H 90,59\%, đạt; FPR@t\_H \textbf{0,276\%} [0,253-0,300], không đạt; FPR@t\_R 1,427\%.
 \end{itemize}
 
-Recall@K (batch 10.000 event theo thời gian, K = 50): Recall@50 = 650/9.965 = 6,52\%, đúng bằng mức trần; ở mọi batch có attack, 50 alert đầu đều là attack. Candidate cũng chạm trần, còn thứ tự ngẫu nhiên chỉ đạt 0,52\%. Với K = 50, chỉ số này cho thấy hàng review đã bão hòa nhưng không phân biệt được hai model.
+Do vượt FPR, nhóm giữ đánh giá t\_H không đạt, bỏ tầng High khỏi v1.0 và xét đánh đổi chạy một tầng.
+
+\begin{itemize}
+\item Tầng High gồm $\sim$9.540 alert có $\sim$95\% attack thật, còn toàn bộ $\sim$12.760 alert tại t\_R có $\sim$78\%. Mức vượt FPR khớp caveat V\_B là 0,274\%; theo protocol, nhóm không chọn lại t\_H sau khi xem test.
+\item Sau test, nhóm bỏ tầng High khỏi v1.0 vì không có hành động tự động cần tầng FPR thấp, thứ tự score đã đủ để ưu tiên vì Recall@50 chạm trần và \texttt{main} vốn chạy một tầng \texttt{binary-\allowbreak{}review}; kết quả t\_H vẫn ghi không đạt.
+\item Phân tích bổ sung, không phải target đăng ký trước: do mọi alert qua người xem, lỗi hệ thống tự quyết chỉ còn 14-20 attack, tức 0,14-0,20\%, lọt dưới t\_R; đổi lại có $\sim$143 alert lành mỗi 10.000 event lành.
+\end{itemize}
+
+Với Recall@K tại K = 50 trên batch 10.000 event theo thời gian, Recall@50 = 650/9.965 = 6,52\%, đúng mức trần; ở mọi batch có attack, 50 alert đầu đều là attack. Candidate cũng chạm trần, còn thứ tự ngẫu nhiên chỉ đạt 0,52\%. Ở K = 50, chỉ số này cho thấy hàng review bão hòa nhưng không phân biệt hai model.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\linewidth]{img/recall-at-k-seed42.png}
-\caption{Số attack mỗi batch 10.000 event và K = 50 alert được xem (seed 42, 21 batch theo \texttt{stime}; nguồn \texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.5.0-\allowbreak{}A-\allowbreak{}final-\allowbreak{}ml/})}
+\includegraphics[width=0.74\linewidth]{img/recall-at-k-seed42.png}
+\caption{Số attack mỗi batch 10.000 event và K = 50 alert được xem ở seed 42, 21 batch theo \texttt{stime}, nguồn \texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.5.0-\allowbreak{}A-\allowbreak{}final-\allowbreak{}ml/}}
 \end{figure}
 
 \section{LLM và RAG (sơ bộ, AI hỗ trợ, chưa có người chấm)}
 
-Brief: 12 ca lịch sử, prompt v7, Gemini Flash Lite (\texttt{llm/\allowbreak{}reports/\allowbreak{}v1.\allowbreak{}0.\allowbreak{}0-\allowbreak{}D-\allowbreak{}evaluation-\allowbreak{}baseline-\allowbreak{}v1-\allowbreak{}20261203/\allowbreak{}}, PR \#90).
+Phần brief được đánh giá trên 12 ca lịch sử với prompt v7, Gemini Flash Lite, ghi tại \texttt{llm/\allowbreak{}reports/\allowbreak{}v1.\allowbreak{}0.\allowbreak{}0-\allowbreak{}D-\allowbreak{}evaluation-\allowbreak{}baseline-\allowbreak{}v1-\allowbreak{}20261203/\allowbreak{}}, PR \#90.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\caption{Đánh giá sơ bộ brief LLM (12 ca, prompt v7)}
+\caption{Đánh giá sơ bộ brief LLM trên 12 ca, prompt v7}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.750\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}}
 \toprule
 \textbf{Chỉ số} & \textbf{Kết quả} \\
 \midrule
-L01 - câu khẳng định có bằng chứng & 113/124 (91\%) \\
-L02 - trường bắt buộc đúng & 58/79 (73\%) \\
-L03 - citation hỗ trợ đúng (chặt) & 17/19 \\
+L01 - câu khẳng định có bằng chứng & 113/124, 91\% \\
+L02 - trường bắt buộc đúng & 58/79, 73\% \\
+L03 - citation hỗ trợ đúng, mức chặt & 17/19 \\
 L04 - bước checklist có nguồn và đúng điều kiện & 17/19 \\
 Brief giao được / từ chối đúng & 9/12 / 2/2 \\
 L06 - brief đạt toàn bộ rubric & 0/12 \\
@@ -52,16 +54,18 @@ L06 - brief đạt toàn bộ rubric & 0/12 \\
 \end{tabular}
 \end{table}
 
-Retrieval (Golden Set 13 ca, 6 event, BM25 \cite{robertson2009bm25} k = 3, PR \#89): Hit@3 = MRR@3 = 1,0 nhưng Recall@3 chỉ 0,128 và EventHit 0,667; một truy vấn chung chung cũng đạt Hit@3 = 1,0, nên chưa chứng minh được truy vấn theo event tốt hơn.
+Với retrieval trên Golden Set 13 ca, 6 event dùng BM25 \cite{robertson2009bm25}, k = 3, PR \#89, Hit@3 = MRR@3 = 1,0 nhưng Recall@3 chỉ đạt 0,128 và EventHit là 0,667. Một truy vấn chung chung cũng đạt Hit@3 = 1,0, nên chưa chứng minh được truy vấn theo event tốt hơn.
 
 \section{Toàn hệ thống và xử lý lỗi}
 
+Kiểm thử toàn hệ thống xác nhận luồng alert, ca biên, chịu lỗi và xác thực hoạt động đúng; riêng latency mới đo mẫu nhỏ.
+
 \begin{itemize}
-\item Replay 50 event qua HTTP trên main \texttt{83acdfa}: 50/50 có alert, gửi lặp giữ \texttt{alert\_id}, xung đột trả 409, chèn nhãn trả 422, 50 brief ready (\texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}6.\allowbreak{}0-\allowbreak{}A-\allowbreak{}load-\allowbreak{}smoke/\allowbreak{}}).
-\item 18 ca biên (input sai, retry, xung đột) đều đúng mã lỗi (\texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}6.\allowbreak{}0-\allowbreak{}A-\allowbreak{}fault-\allowbreak{}boundaries/\allowbreak{}}).
-\item Latency alert trên máy dev, mẫu nhỏ: p95 730-1.277 ms, dưới target 2.000 ms; chưa đo ở quy mô thật.
-\item LLM hoặc ML lỗi thì alert giữ nguyên, ML lỗi cho \texttt{Unscored} (\texttt{test\_llm\_\allowbreak{}outage\_\allowbreak{}preserves\_\allowbreak{}alert}, \texttt{test\_failsafe\_\allowbreak{}ml\_\allowbreak{}error\_\allowbreak{}never\_\allowbreak{}normal}).
-\item Thiếu credential bị từ chối, callback giả, muộn hoặc lặp bị chặn, bấm hai lần chỉ ghi một audit (\texttt{tests/\allowbreak{}app/\allowbreak{}}, 122 hàm test).
+\item Replay 50 event qua HTTP trên main \texttt{83acdfa} tạo 50/50 alert, 50 brief ready; gửi lặp giữ \texttt{alert\_id}, xung đột trả 409, chèn nhãn trả 422, tại \texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}6.\allowbreak{}0-\allowbreak{}A-\allowbreak{}load-\allowbreak{}smoke/\allowbreak{}}.
+\item Cả 18 ca biên gồm input sai, retry, xung đột đều trả đúng mã lỗi, tại \texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}6.\allowbreak{}0-\allowbreak{}A-\allowbreak{}fault-\allowbreak{}boundaries/\allowbreak{}}.
+\item Latency alert mẫu nhỏ trên máy dev có p95 730-1.277 ms, dưới target 2.000 ms, nhưng chưa đo ở quy mô thật.
+\item Khi LLM hoặc ML lỗi, alert vẫn giữ nguyên; nếu ML lỗi, hệ thống gán \texttt{Unscored}; hai hành vi này được kiểm bằng \texttt{test\_llm\_\allowbreak{}outage\_\allowbreak{}preserves\_\allowbreak{}alert} và \texttt{test\_failsafe\_\allowbreak{}ml\_\allowbreak{}error\_\allowbreak{}never\_\allowbreak{}normal}.
+\item Yêu cầu thiếu credential bị từ chối; callback giả, muộn hoặc lặp bị chặn; nhấn hai lần chỉ ghi một audit, gồm 122 hàm test tại \texttt{tests/\allowbreak{}app/\allowbreak{}}.
 \end{itemize}
 
-Bộ test: A 243 passed, B 61 passed (PR \#75), C 122 hàm test app + 23 prototype; CI trên main sau khi gộp: 1.321 passed, 30 skipped (test cần artifact không commit được bỏ qua).
+Bộ test ghi nhận 243 passed ở phần dữ liệu và đánh giá, 61 passed ở phần ML tại PR \#75, 122 hàm test app và 23 prototype ở backend. Trên main sau khi gộp, CI đạt 1.321 passed và 30 skipped; các test bị bỏ qua là test cần artifact không commit được.
