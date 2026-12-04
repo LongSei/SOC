@@ -89,7 +89,7 @@ svg.conn { position: absolute; left: 0; top: 0; overflow: visible; pointer-event
 <h1 class="rise" style="--i:1">SOC Copilot</h1>
 <p class="lead rise" style="--i:2; width:1400px">Trợ lý phân loại và giải thích alert an ninh mạng: mô hình ML xếp hạng, LLM viết brief có dẫn nguồn, analyst ra quyết định.</p>
 </div>
-<p class="small soft rise" style="--i:3">Thành viên: [Họ tên] · [Họ tên] · [Họ tên] · [Họ tên]</p>
+<p class="small soft rise" style="--i:3">Thành viên: Phạm Huy Châu Long · Nguyễn Đức Dũng · Nguyễn Đức Hưng · Lò Châu Minh</p>
 <aside>Xin chào thầy cô và các bạn. Nhóm em trình bày SOC Copilot, đề tài số 6: hỗ trợ trung tâm an ninh mạng phát hiện và xử lý xâm nhập. Ý chính: ML chấm điểm từng flow để xếp hạng alert, LLM viết brief có dẫn nguồn, còn quyết định cuối cùng luôn là của analyst. Phần đầu là slide, cuối video là demo sản phẩm chạy thật.</aside>
 </section>
 
@@ -125,7 +125,7 @@ svg.conn { position: absolute; left: 0; top: 0; overflow: visible; pointer-event
 
 <section id="architecture" style="gap:28px">
 <p class="eyebrow">Kiến trúc</p>
-<h2>Năm component, nối qua contract có version</h2>
+<h2>Bốn thành phần, năm contract có version</h2>
 <div style="position:relative; width:1664px; height:580px">
 <svg class="conn" width="1" height="1"><line x1="380.0" y1="125.0" x2="642.0" y2="125.0" stroke="#4A5568" stroke-width="3"/><path d="M642.0 125.0L626.4 134.0L626.4 116.0z" fill="#4A5568"/></svg>
 <svg class="conn" width="1" height="1"><line x1="1022.0" y1="125.0" x2="1284.0" y2="125.0" stroke="#4A5568" stroke-width="3"/><path d="M1284.0 125.0L1268.4 134.0L1268.4 116.0z" fill="#4A5568"/></svg>
@@ -141,15 +141,15 @@ svg.conn { position: absolute; left: 0; top: 0; overflow: visible; pointer-event
 <p class="lbl" style="left:300px; top:278px; width:310px; text-align:right">Prediction</p>
 <p class="lbl" style="left:1060px; top:278px; width:330px">BriefJob / BriefResult</p>
 </div>
-<p class="small soft">Đánh giá và giám sát (evaluator, drift, metrics) đọc dữ liệu ở ngoài luồng chính. Chỉ backend được ghi event, alert, case và audit.</p>
-<aside>Hệ thống gồm năm component. Dữ liệu và simulator phát event qua HTTP. Backend API kiểm input, gọi mô hình ML để lấy score, áp policy, lưu alert và audit. Mô hình ML là một bundle có checksum, chấm điểm qua adapter. Component LLM và RAG nhận BriefJob, truy xuất playbook và trả brief về backend. Dashboard là nơi analyst thao tác. Các component nói chuyện qua contract có version: Event, Prediction, Alert, BriefJob và BriefResult. Vì chỉ backend được ghi dữ liệu, khi ML hay LLM hỏng thì alert vẫn được lưu, chỉ thiếu score hoặc brief.</aside>
+<p class="small soft">Backend và dashboard thuộc phần ứng dụng. Evaluator, drift, metrics đọc dữ liệu ngoài luồng chính; chỉ backend ghi event, alert, case và audit.</p>
+<aside>Hệ thống gồm bốn thành phần. Dữ liệu và simulator phát event qua HTTP. Backend API kiểm input, gọi mô hình ML để lấy score, áp policy, lưu alert và audit. Mô hình ML là một bundle có checksum, chấm điểm qua adapter. Thành phần LLM và RAG nhận BriefJob, truy xuất playbook và trả brief về backend. Dashboard thuộc phần ứng dụng cùng backend, là nơi analyst thao tác. Các thành phần nói chuyện qua contract có version: Event, Prediction, Alert, BriefJob và BriefResult. Vì chỉ backend được ghi dữ liệu, khi ML hay LLM hỏng thì alert vẫn được lưu, chỉ thiếu score hoặc brief.</aside>
 </section>
 
 <section id="decisions" class="alt">
 <p class="eyebrow">Quyết định thiết kế</p>
 <h2>Bốn quyết định định hình hệ thống</h2>
 <div class="grid2">
-<div class="card rise" style="--i:0"><h3>Alert lưu trước, brief là phần phụ</h3><p class="soft">Alert và BriefJob ghi trong một transaction (outbox SQLite). LLM hỏng thì alert vẫn còn.</p></div>
+<div class="card rise" style="--i:0"><h3>Alert lưu trước, brief là phần phụ</h3><p class="soft">Alert và BriefJob ghi trong một transaction qua outbox SQLite. LLM hỏng thì alert vẫn còn.</p></div>
 <div class="card rise" style="--i:1"><h3>Không mặc định Normal</h3><p class="soft">ML lỗi hoặc thiếu score thì alert thành Unscored, vẫn nằm trong mẫu số khi đánh giá.</p></div>
 <div class="card rise" style="--i:2"><h3>Một tầng alert, ngưỡng t_R = 0,617</h3><p class="soft">Ngưỡng cao nhất còn giữ recall ≥ 99,8% trên validation. Alert xếp theo score.</p></div>
 <div class="card rise" style="--i:3"><h3>Chốt trước khi xem test</h3><p class="soft">Ngưỡng và protocol freeze trên validation; dataset, bundle, protocol đều có SHA-256.</p></div>
@@ -196,10 +196,10 @@ svg.conn { position: absolute; left: 0; top: 0; overflow: visible; pointer-event
 <h2>Brief bám nguồn tốt, nhưng chưa đạt chuẩn rubric</h2>
 <div class="row" style="gap:64px; align-items:flex-start">
 <table class="t" style="width:1000px; font-size:30px">
-<tr><th style="width:72%">Chỉ số (12 ca lịch sử, prompt v7)</th><th>Kết quả</th></tr>
-<tr><td>Câu khẳng định có bằng chứng</td><td>113/124 (91%)</td></tr>
-<tr><td>Trường bắt buộc đúng</td><td>58/79 (73%)</td></tr>
-<tr><td>Citation hỗ trợ đúng (chặt)</td><td>17/19</td></tr>
+<tr><th style="width:72%">Chỉ số, 12 ca lịch sử, prompt v7</th><th>Kết quả</th></tr>
+<tr><td>Câu khẳng định có bằng chứng</td><td>113/124, 91%</td></tr>
+<tr><td>Trường bắt buộc đúng</td><td>58/79, 73%</td></tr>
+<tr><td>Citation hỗ trợ đúng, mức chặt</td><td>17/19</td></tr>
 <tr><td>Bước checklist có nguồn và điều kiện</td><td>17/19</td></tr>
 <tr><td>Brief giao được / từ chối đúng</td><td>9/12 · 2/2</td></tr>
 <tr><td>Brief đạt toàn bộ rubric</td><td>0/12</td></tr>
@@ -217,8 +217,8 @@ svg.conn { position: absolute; left: 0; top: 0; overflow: visible; pointer-event
 <h2>Hệ thống chạy ổn định, lỗi được phát hiện và ghi lại</h2>
 <div class="grid3">
 <div class="card rise" style="--i:0"><p class="num">50/50</p><p class="soft">Event replay qua HTTP đều có alert; gửi lặp giữ alert_id</p></div>
-<div class="card rise" style="--i:1"><p class="num">18/18</p><p class="soft">Ca biên (input sai, retry, xung đột) trả đúng mã lỗi</p></div>
-<div class="card rise" style="--i:2"><p class="num">≤ 1,3 s</p><p class="soft">p95 latency alert trên máy dev, mục tiêu 2 s (mẫu nhỏ)</p></div>
+<div class="card rise" style="--i:1"><p class="num">18/18</p><p class="soft">Ca biên gồm input sai, retry, xung đột đều trả đúng mã lỗi</p></div>
+<div class="card rise" style="--i:2"><p class="num">≤ 1,3 s</p><p class="soft">p95 latency alert trên máy dev, mục tiêu 2 s, mẫu nhỏ</p></div>
 <div class="card rise" style="--i:3"><p class="num">1.321</p><p class="soft">Test pass trên CI mỗi commit; mọi file có SHA-256</p></div>
 <div class="card rise" style="--i:4"><p class="num">9</p><p class="soft">Sự cố trong runbook: dấu hiệu, xác minh, phục hồi, rollback</p></div>
 <div class="card rise" style="--i:5"><p class="num">/ready</p><p class="soft">Health, metrics và backup-restore có kiểm integrity</p></div>
@@ -230,10 +230,10 @@ svg.conn { position: absolute; left: 0; top: 0; overflow: visible; pointer-event
 <p class="eyebrow">Hạn chế</p>
 <h2>Những gì nhóm chưa làm được</h2>
 <div class="grid2">
-<div class="card rise" style="--i:0"><h3>Chỉ đo trong phân phối</h3><p class="soft">Split ngẫu nhiên trên UNSW-NB15 (lab 2015); 5/41 cửa sổ đã báo drift. Cờ ood và drift hằng ngày mới là đề xuất.</p></div>
+<div class="card rise" style="--i:0"><h3>Chỉ đo trong phân phối</h3><p class="soft">Split ngẫu nhiên trên UNSW-NB15 lab 2015; 5/41 cửa sổ đã báo drift. Cờ ood và drift hằng ngày mới là đề xuất.</p></div>
 <div class="card rise" style="--i:1"><h3>Quá tải alert</h3><p class="soft">Ngày yên vẫn ~143 alert lành, gấp 3 lần K = 50; tầng High bị bỏ vì FPR không đạt.</p></div>
 <div class="card rise" style="--i:2"><h3>LLM chưa có người chấm</h3><p class="soft">0/12 brief đạt rubric, chưa có user study; prompt v8 chưa chạy với Gemini.</p></div>
-<div class="card rise" style="--i:3"><h3>Serving chưa khớp bản đánh giá</h3><p class="soft">Backend vẫn serve bundle 37 feature (ngưỡng 0,85); parity batch-serving chưa kiểm.</p></div>
+<div class="card rise" style="--i:3"><h3>Serving chưa khớp bản đánh giá</h3><p class="soft">Backend vẫn serve bundle 37 feature ngưỡng 0,85; parity batch-serving chưa kiểm.</p></div>
 </div>
 <aside>Nhóm cũng nói rõ những gì chưa làm được. Một: mới đánh giá trong phân phối, trên dữ liệu lab năm 2015; cờ ngoài phân phối và giám sát drift hằng ngày mới là đề xuất. Hai: ngày không có tấn công vẫn có khoảng 143 alert lành, gấp ba sức xem của một người. Ba: phần LLM chưa có người chấm và chưa có user study. Bốn: backend vẫn đang serve bundle cũ 37 feature, chưa phải bundle 43 feature đã đánh giá.</aside>
 </section>

@@ -20,7 +20,7 @@
 - Không dùng dấu gạch dài (em dash, en dash), chỉ dùng "-".
 - Số liệu phải khớp `docs/report/README.md`; sửa số ở report thì sửa cả slide.
 
-Còn phải điền: số nhóm và họ tên thành viên ở `src/slides/cover.html`.
+Còn phải điền: số nhóm ở `src/slides/cover.html`.
 
 ## Build lại
 

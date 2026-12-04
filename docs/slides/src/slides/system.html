@@ -3,8 +3,8 @@
 <h2>Hệ thống chạy ổn định, lỗi được phát hiện và ghi lại</h2>
 <div class="grid3">
 <div class="card rise" style="--i:0"><p class="num">50/50</p><p class="soft">Event replay qua HTTP đều có alert; gửi lặp giữ alert_id</p></div>
-<div class="card rise" style="--i:1"><p class="num">18/18</p><p class="soft">Ca biên (input sai, retry, xung đột) trả đúng mã lỗi</p></div>
-<div class="card rise" style="--i:2"><p class="num">≤ 1,3 s</p><p class="soft">p95 latency alert trên máy dev, mục tiêu 2 s (mẫu nhỏ)</p></div>
+<div class="card rise" style="--i:1"><p class="num">18/18</p><p class="soft">Ca biên gồm input sai, retry, xung đột đều trả đúng mã lỗi</p></div>
+<div class="card rise" style="--i:2"><p class="num">≤ 1,3 s</p><p class="soft">p95 latency alert trên máy dev, mục tiêu 2 s, mẫu nhỏ</p></div>
 <div class="card rise" style="--i:3"><p class="num">1.321</p><p class="soft">Test pass trên CI mỗi commit; mọi file có SHA-256</p></div>
 <div class="card rise" style="--i:4"><p class="num">9</p><p class="soft">Sự cố trong runbook: dấu hiệu, xác minh, phục hồi, rollback</p></div>
 <div class="card rise" style="--i:5"><p class="num">/ready</p><p class="soft">Health, metrics và backup-restore có kiểm integrity</p></div>
