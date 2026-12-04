@@ -8,14 +8,14 @@
 
 Nhóm số *[điền số nhóm]* thực hiện đề tài **SOC Copilot - trợ lý phân loại và giải thích alert an ninh mạng kết hợp ML + LLM**; mã nguồn lưu tại GitHub `LongSei/SOC`.
 
-| Vai trò | Thành viên, GitHub | Đóng góp chính |
+| Vai trò | Thành viên | Phần việc |
 |---|---|---|
-| Dữ liệu, đánh giá, định hướng ML | *[Họ tên]*, LongSei | Dataset UNSW-NB15 v2 và split; chỉ định yêu cầu, phương pháp ML gồm feature, split, tiêu chí ngưỡng DEC04, protocol final, và review mọi PR ML; simulator, evaluator, drift, smoke/fault và chạy final test; thư mục `data/`, `simulator/`, `evaluation/` |
-| Ứng dụng và vận hành | *[Họ tên]*, xhatsu | Toàn bộ backend API, queue brief, phân quyền, dashboard, triển khai và CI đang chạy trên main; thư mục `app/`, `deployment/` |
-| LLM và RAG | *[Họ tên]*, HungND-flocus | Corpus và retrieval, sinh brief bằng LLM, guard, đánh giá rubric và relevance; thư mục `llm/`, `app/ui/brief` |
-| ML | *[Họ tên]*, minh-lo | Triển khai ML theo chỉ định của LongSei: baseline/candidate, chọn ngưỡng hai tầng trên validation, adapter serving và xuất score test; thư mục `ml/` |
+| Dữ liệu, đánh giá, định hướng ML | Phạm Huy Châu Long | Dataset UNSW-NB15 v2 và split; đặc tả feature và protocol final, cùng thành viên ML chốt DEC01, DEC04; simulator, evaluator, drift, smoke/fault và chạy final test; review và merge PR ML; thư mục `data/`, `simulator/`, `evaluation/` |
+| Ứng dụng và vận hành | Nguyễn Đức Dũng | Backend API, queue brief, phân quyền, dashboard, triển khai và CI; thư mục `app/`, `deployment/` |
+| LLM và RAG | Nguyễn Đức Hưng | Corpus và retrieval, sinh brief bằng LLM, guard, đánh giá rubric và relevance; thư mục `llm/`, `app/ui/brief` |
+| ML | Lò Châu Minh | Audit near-duplicate B-1, đề xuất DEC04; triển khai baseline/candidate theo đặc tả, chọn ngưỡng hai tầng trên validation, adapter serving và xuất score test; thư mục `ml/` |
 
-Bảng trên sắp xếp thành viên theo mức đóng góp, trong đó LongSei nhiều nhất và xhatsu thứ hai. LongSei cũng đảm nhiệm vai trò review chính trên các PR, còn review chéo thực hiện theo cặp giữa LongSei với minh-lo và giữa xhatsu với HungND-flocus; phân công này được ghi trong `shared/ownership.v1.yaml`.
+Review chéo thực hiện theo cặp giữa vai trò dữ liệu, đánh giá với ML và giữa vai trò ứng dụng với LLM; phân công này được ghi trong `shared/ownership.v1.yaml`.
 
 ## 1. Problem & Requirements
 
@@ -112,7 +112,7 @@ Nhóm xây dựng simulator replay event và evaluator chấm điểm.
 
 ### 3.2 Mô hình ML
 
-Phần đặc tả và phần triển khai do hai người khác nhau đảm nhận: người đặc tả xác định tập feature, split theo DEC01, target, tiêu chí chọn ngưỡng theo DEC04, protocol final và review mọi PR ML; người triển khai huấn luyện, chọn ngưỡng theo đó, đóng gói bundle và xuất score.
+Phần đặc tả và phần triển khai do hai người khác nhau đảm nhận: người đặc tả xác định tập feature, split theo DEC01, target, protocol final và review các PR ML; tiêu chí chọn ngưỡng DEC04 do hai người cùng chốt từ đề xuất của người triển khai; người triển khai huấn luyện, chọn ngưỡng theo đó, đóng gói bundle và xuất score.
 
 > Bundle 43 feature và DEC04 đã có trong repo, nhưng `main` vẫn serve mặc định bundle 37 feature ngưỡng 0,85.
 

@@ -37,7 +37,7 @@ Nhóm xây dựng simulator replay event và evaluator chấm điểm.
 
 \section{Mô hình ML}
 
-Phần đặc tả và phần triển khai do hai người khác nhau đảm nhận: người đặc tả xác định tập feature, split theo DEC01, target, tiêu chí chọn ngưỡng theo DEC04, protocol final và review mọi PR ML; người triển khai huấn luyện, chọn ngưỡng theo đó, đóng gói bundle và xuất score.
+Phần đặc tả và phần triển khai do hai người khác nhau đảm nhận: người đặc tả xác định tập feature, split theo DEC01, target, protocol final và review các PR ML; tiêu chí chọn ngưỡng DEC04 do hai người cùng chốt từ đề xuất của người triển khai; người triển khai huấn luyện, chọn ngưỡng theo đó, đóng gói bundle và xuất score.
 
 \nhanxet{Bundle 43 feature và DEC04 đã có trong repo, nhưng \texttt{main} vẫn serve mặc định bundle 37 feature ngưỡng 0,85.}
 

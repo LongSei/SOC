@@ -12,7 +12,7 @@ Nguồn LaTeX của `docs/report/GroupXX_Report.pdf`, theo template báo cáo c�
 | `references.bib` | Tài liệu tham khảo |
 | `img/` | Logo và hình; `img/architecture.tex` là nguồn TikZ của hình kiến trúc |
 
-Còn phải điền: số nhóm, tên giảng viên, họ tên thành viên (`cover.tex`, `chapters/group_info.tex`).
+Còn phải điền: số nhóm, tên giảng viên (`cover.tex`, `chapters/group_info.tex`).
 
 ## Build
 
