@@ -1,55 +1,55 @@
 \chapter{System Architecture \& Design}
 
-SOC Copilot được thiết kế theo kiến trúc bốn thành phần độc lập liên kết qua năm giao ước có phiên bản, giúp các thành viên phát triển song song mà vẫn nhất quán. Trong đó, thành phần ứng dụng trung tâm (backend) là nơi duy nhất ghi nhận sự kiện, cảnh báo, hồ sơ và nhật ký kiểm toán, bảo đảm cảnh báo không bị mất ngay cả khi ML hoặc LLM gặp sự cố.
+SOC Copilot được thiết kế theo kiến trúc bốn thành phần độc lập liên kết qua năm contract có version, giúp các thành viên phát triển song song mà vẫn nhất quán. Trong đó, backend trung tâm là nơi duy nhất ghi nhận event, alert, case và audit, bảo đảm alert không bị mất ngay cả khi ML hoặc LLM gặp sự cố.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.74\linewidth]{img/architecture.png}
-\caption{Kiến trúc tổng thể của SOC Copilot gồm bốn thành phần và năm giao ước}
+\caption{Kiến trúc tổng thể của SOC Copilot gồm bốn thành phần và năm contract}
 \end{figure}
 
-\section{Luồng xử lý và giao ước liên kết}
+\section{Luồng xử lý và contract liên kết}
 
-Khi vận hành, sự kiện từ bộ giả lập được gửi qua HTTP tới cổng tiếp nhận của backend, được kiểm tra hợp lệ rồi chuyển sang bộ chuyển đổi ML để chấm điểm. Backend áp chính sách và lưu đồng thời cảnh báo cùng yêu cầu tạo bản tóm tắt vào cơ sở dữ liệu trong một giao tác. Tiếp theo, worker LLM lấy yêu cầu, truy xuất tài liệu, gọi mô hình ngôn ngữ và trả kết quả về backend để hiển thị cho analyst. Ở nhánh tách biệt ngoài luồng chạy thật, bộ đánh giá ghép nhãn theo mã sự kiện nhằm ngăn đáp án lọt vào suy luận (Bảng~2.1).
+Khi vận hành, event từ simulator được gửi qua HTTP tới API tiếp nhận của backend, được kiểm tra hợp lệ rồi chuyển sang ML adapter để chấm điểm. Backend áp policy và lưu đồng thời alert cùng BriefJob vào cơ sở dữ liệu trong một transaction. Tiếp theo, worker LLM lấy job, thực hiện retrieval tài liệu, gọi mô hình ngôn ngữ và trả BriefResult về backend để hiển thị lên dashboard cho analyst. Ở nhánh tách biệt ngoài runtime, evaluator ghép nhãn theo mã ID nhằm ngăn đáp án lọt vào inference hay LLM (Bảng~2.1).
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\caption{Năm giao ước dữ liệu giữa các thành phần}
+\caption{Năm contract dữ liệu giữa các thành phần}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.525\linewidth}}
 \toprule
-\textbf{Giao ước} & \textbf{Chiều truyền} & \textbf{Nội dung chính} \\
+\textbf{Contract} & \textbf{Chiều truyền} & \textbf{Nội dung chính} \\
 \midrule
-Event v1 & Dữ liệu $\rightarrow$ Backend, ML & 43 đặc trưng mạng, mã lô chạy, mã sự kiện, không nhãn \\
-Prediction v1 & ML $\rightarrow$ Backend & Điểm rủi ro, nhãn dự đoán và phiên bản mô hình \\
-Alert v1 & Backend $\rightarrow$ LLM, UI, Đánh giá & Mức ưu tiên, trạng thái hồ sơ và trạng thái bản tóm tắt \\
-BriefJob v1 & Backend $\rightarrow$ LLM & Cảnh báo, đặc trưng cho phép và thời hạn xử lý \\
-BriefResult v1 & LLM $\rightarrow$ Backend & Tóm tắt, checklist, độ bất định, nguồn dẫn, mã lỗi, phiên bản \\
+Event v1 & Data $\rightarrow$ Backend, ML & 43 feature mạng, mã run, mã event, không nhãn \\
+Prediction v1 & ML $\rightarrow$ Backend & Score, nhãn dự đoán và model version \\
+Alert v1 & Backend $\rightarrow$ LLM, UI, Eval & Priority, trạng thái case và trạng thái brief \\
+BriefJob v1 & Backend $\rightarrow$ LLM & Alert, feature cho phép và deadline xử lý \\
+BriefResult v1 & LLM $\rightarrow$ Backend & Summary, checklist, uncertainty, citation, mã lỗi, version \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Các quyết định thiết kế trọng tâm}
 
-Kiến trúc hệ thống tuân theo năm nguyên tắc thiết kế nhằm ưu tiên tính tin cậy và khả năng tái lập:
+Kiến trúc hệ thống tuân theo năm nguyên tắc thiết kế nhằm ưu tiên độ tin cậy và khả năng tái lập:
 
 \begin{itemize}
-\item \textbf{Lưu cảnh báo trước khi gọi LLM:} Cảnh báo được ghi bền vững vào SQLite ngay khi tiếp nhận. Bản tóm tắt chỉ là phần phụ; nếu hàng đợi đầy hoặc LLM lỗi, cảnh báo vẫn còn và trạng thái tóm tắt báo lỗi.
-\item \textbf{Từ chối mặc định an toàn:} Dữ liệu sai bị từ chối với mã 422, lỗi ML tạo cảnh báo chưa chấm điểm và các sự kiện thiếu điểm vẫn nằm trong mẫu số đánh giá thay vì coi là bình thường.
-\item \textbf{Phân tầng theo ngưỡng khóa trước:} Mọi sự kiện đạt ngưỡng $t_R$ tạo thành cảnh báo xếp theo điểm số. Tầng ưu tiên cao ($t_H$) không đạt chỉ tiêu báo động giả trên tập kiểm thử nên đã bị loại bỏ ở bản v1.0; cả hai ngưỡng đều được chốt trên tập thẩm định trước khi kiểm thử.
-\item \textbf{Kiểm chứng toàn vẹn:} Dataset, gói mô hình và mã nguồn đều gắn mã băm SHA-256; bộ chuyển đổi tự động từ chối nạp nếu phát hiện sai lệch checksum.
-\item \textbf{Phân quyền sở hữu và duyệt chéo:} Mỗi thư mục có một người phụ trách chính và bắt buộc duyệt chéo; công cụ kiểm tra đặc tả chặn phát hành nếu thiếu bằng chứng hoặc người duyệt trùng tác giả.
+\item \textbf{Lưu alert trước khi gọi LLM:} Alert được ghi bền vững vào SQLite ngay khi tiếp nhận. Brief chỉ là phần bổ trợ; nếu queue đầy hoặc LLM lỗi, alert vẫn giữ nguyên và trạng thái brief báo lỗi.
+\item \textbf{Fail-safe mặc định an toàn:} Input sai bị từ chối với mã 422, lỗi ML tạo alert \texttt{Unscored} và các event thiếu score vẫn nằm trong mẫu số đánh giá thay vì coi là Normal.
+\item \textbf{Phân tầng theo ngưỡng khóa trước:} Mọi event đạt ngưỡng $t_R$ tạo thành alert xếp theo score. Tầng High ($t_H$) không đạt chỉ tiêu FPR trên tập test nên đã bị loại bỏ ở bản v1.0; cả hai ngưỡng đều được chốt trên validation trước khi chạy test.
+\item \textbf{Kiểm chứng toàn vẹn:} Dataset, model bundle và mã nguồn đều gắn mã băm SHA-256; adapter tự động từ chối load nếu phát hiện lệch checksum.
+\item \textbf{Phân quyền sở hữu và review chéo:} Mỗi thư mục có một người phụ trách chính và bắt buộc review chéo; công cụ kiểm tra spec chặn phát hành nếu thiếu bằng chứng hoặc người review trùng tác giả.
 \end{itemize}
 
-\section{Xử lý độ bất định và lỗi hệ thống}
+\section{Xử lý uncertainty và lỗi hệ thống}
 
-Đối với các tình huống mô hình không chắc chắn hoặc gặp dữ liệu bất thường, hệ thống áp dụng các cơ chế phòng vệ trực tiếp trong luồng vận hành:
+Đối với các tình huống mô hình không chắc chắn hoặc gặp dữ liệu bất thường, hệ thống áp dụng các cơ chế phòng vệ trực tiếp trong runtime:
 
 \begin{itemize}
-\item Khi bộ chuyển đổi ML lỗi hoặc không nạp được mô hình, hệ thống tạo cảnh báo chưa chấm điểm và bỏ qua bước gọi LLM.
-\item Với các sự kiện vượt ngưỡng $t_R$, analyst có thể xác nhận, đánh dấu báo động giả, chuyển cấp hoặc đóng hồ sơ kèm nhật ký kiểm toán.
-\item Nếu thiếu tài liệu dẫn chứng hoặc LLM lỗi, bản tóm tắt ghi rõ giới hạn ở mục độ bất định hoặc trả mã lỗi mà không làm mất cảnh báo.
-\item Yêu cầu sai lược đồ bị chặn ở cổng vào, còn giá trị phân loại mới chưa thấy trong tập huấn luyện được ánh xạ sang nhãn chưa biết.
+\item Khi ML adapter lỗi hoặc không load được bundle, hệ thống tạo alert \texttt{Unscored} và bỏ qua bước gọi LLM.
+\item Với các event vượt ngưỡng $t_R$, analyst có thể xác nhận, đánh dấu FP, escalate hoặc đóng case kèm audit log.
+\item Nếu thiếu tài liệu dẫn chứng hoặc LLM lỗi, brief ghi rõ giới hạn ở mục uncertainty hoặc trả mã lỗi mà không làm mất alert.
+\item Request sai schema bị chặn ở cổng vào, còn giá trị phân loại mới chưa thấy trong tập train được map sang token unknown.
 \end{itemize}

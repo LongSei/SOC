@@ -1,19 +1,19 @@
 \chapter{Problem \& Requirements}
 
-SOC Copilot hỗ trợ chuyên viên phân tích (analyst) xử lý cảnh báo an ninh mạng hiệu quả hơn mà vẫn giữ quyền quyết định cuối cùng ở con người. Trong quy trình này, mô hình học máy chấm điểm rủi ro cho từng luồng mạng, còn mô hình ngôn ngữ lớn (LLM) tổng hợp bản tóm tắt sự cố có dẫn nguồn tài liệu chuẩn.
+SOC Copilot hỗ trợ analyst xử lý alert an ninh mạng hiệu quả hơn mà vẫn giữ quyền quyết định cuối cùng ở con người. Trong quy trình này, mô hình ML chấm điểm rủi ro cho từng flow mạng, còn mô hình ngôn ngữ lớn (LLM) tổng hợp brief sự cố có dẫn nguồn từ tài liệu chuẩn.
 
 \section{Bài toán và phạm vi hệ thống}
 
-Hệ thống hướng tới mạng quy mô nhỏ (như phòng thí nghiệm hoặc phân đoạn mạng nội bộ) với lưu lượng giả định khoảng 10.000 luồng mỗi ngày và năng lực rà soát của một analyst khoảng 50 cảnh báo một ngày. Để đáp ứng bối cảnh này, hệ thống cần đạt bốn mục tiêu:
+Hệ thống hướng tới mạng quy mô nhỏ (như phòng lab hoặc một phân đoạn mạng nội bộ) với lưu lượng giả định khoảng 10.000 flow mỗi ngày và năng lực rà soát của một analyst khoảng 50 alert một ngày. Để đáp ứng bối cảnh này, hệ thống cần đạt bốn mục tiêu:
 
 \begin{itemize}
-\item Phát hiện gần như toàn bộ các cuộc tấn công xuất hiện trong lưu lượng mạng.
-\item Xếp hạng cảnh báo theo mức ưu tiên để người vận hành xem xét các ca rủi ro cao trước.
-\item Giải thích mỗi cảnh báo bằng bản tóm tắt và danh sách kiểm tra trích dẫn từ tài liệu hướng dẫn.
-\item Xử lý an toàn khi gặp lỗi, tuyệt đối không âm thầm coi sự kiện lỗi là bình thường.
+\item Phát hiện gần như toàn bộ các cuộc attack xuất hiện trong lưu lượng mạng.
+\item Xếp hạng alert theo mức priority để analyst xem xét các ca rủi ro cao trước.
+\item Giải thích mỗi alert bằng brief và checklist trích dẫn từ playbook.
+\item Xử lý an toàn khi gặp lỗi, tuyệt đối không âm thầm coi event lỗi là Normal.
 \end{itemize}
 
-Phạm vi phiên bản hiện tại sử dụng bộ dữ liệu UNSW-NB15 \cite{moustafa2015unsw} cho bài toán phân loại nhị phân (bình thường hoặc độc hại), gồm một mô hình cơ sở và một mô hình ứng viên tự huấn luyện kết hợp truy xuất tài liệu cho LLM. Quá trình phát triển tuân thủ các bất biến bắt buộc: bộ tiền xử lý chỉ học trên tập huấn luyện, ngưỡng chọn trên tập thẩm định, nhãn đáp án không đi vào suy luận hay LLM, cảnh báo được lưu trước khi gọi LLM và sự kiện lỗi không bao giờ trả về bình thường.
+Phạm vi phiên bản hiện tại sử dụng bộ dữ liệu UNSW-NB15 \cite{moustafa2015unsw} cho bài toán phân loại nhị phân Normal/Malicious, gồm một mô hình baseline và một mô hình candidate tự train kết hợp retrieval tài liệu cho LLM. Quá trình phát triển tuân thủ các bất biến bắt buộc: preprocessing chỉ fit trên tập train, ngưỡng chọn trên tập validation, nhãn đáp án không đi vào inference hay LLM, alert được lưu trước khi gọi LLM và event lỗi không bao giờ trả về Normal.
 
 \section{Yêu cầu chức năng và chỉ tiêu kiểm định}
 
@@ -29,16 +29,16 @@ Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến F
 \toprule
 \textbf{FR} & \textbf{Yêu cầu} \\
 \midrule
-01 & Tiếp nhận sự kiện, kiểm tra cấu trúc và ràng buộc trước suy luận \\
-02 & Mô hình học máy tự huấn luyện: nhãn nhị phân, điểm rủi ro, phiên bản \\
-03 & Áp dụng chính sách ngưỡng để tạo cảnh báo kèm mức độ ưu tiên \\
-04 & Giao diện hiển thị cảnh báo, mức ưu tiên, thông số luồng và trạng thái \\
-05 & Kết hợp LLM và truy xuất tài liệu để tạo tóm tắt cùng checklist có căn cứ \\
-06 & Analyst xác nhận, đánh dấu báo động giả, chuyển cấp, đóng case có nhật ký \\
-07 & Xử lý an toàn đầu vào sai, lỗi mô hình, thiếu bằng chứng; không mặc định bình thường \\
-08 & Truy vết mã sự kiện, đầu vào, phiên bản, điểm số, nguồn dẫn và thao tác \\
-09 & Giám sát chất lượng dữ liệu, lưu lượng, độ trễ, tỉ lệ lỗi và trôi dữ liệu \\
-10 & Xác thực, phân quyền theo vai trò, quản lý khóa API và bảo vệ nhật ký \\
+01 & Tiếp nhận event, kiểm tra schema và ràng buộc trước inference \\
+02 & Mô hình ML tự train trả về nhãn Normal/Malicious, score và model version \\
+03 & Áp dụng policy ngưỡng để tạo alert kèm priority \\
+04 & Dashboard hiển thị alert, priority, thông tin flow, score và trạng thái \\
+05 & Kết hợp LLM và retrieval để tạo brief cùng checklist có căn cứ \\
+06 & Analyst xác nhận, đánh dấu FP, escalate, đóng case có audit log \\
+07 & Xử lý an toàn input sai, lỗi ML/LLM, thiếu bằng chứng; không mặc định Normal \\
+08 & Truy vết event ID, input, version, score, nguồn LLM và thao tác \\
+09 & Monitoring chất lượng dữ liệu, volume, latency, tỉ lệ lỗi và drift \\
+10 & Xác thực, phân quyền theo vai trò, quản lý API key và bảo vệ log \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -46,6 +46,6 @@ Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến F
 Bên cạnh các chức năng trên, nhóm thiết lập các chỉ tiêu định lượng làm cơ sở kiểm định:
 
 \begin{itemize}
-\item Độ trễ phân vị thứ 95 (p95) tạo cảnh báo không quá 2.000 ms; tỉ lệ xử lý an toàn đầu vào sai, ghi nhận quyết định và truy vết cảnh báo đều đạt 100\%, và kiểm tra an toàn LLM không phát sinh lỗi nghiêm trọng.
-\item Theo tiêu chí chọn ngưỡng học máy trên tập thẩm định, ngưỡng rà soát $t_R$ giữ độ phủ tối thiểu 99,5\%; ngưỡng cao $t_H$ giữ tỉ lệ báo động giả tối đa 0,25\% với độ phủ tham chiếu từ 90\%; dung lượng xem xét là 50 cảnh báo mỗi lô 10.000 sự kiện.
+\item Latency phân vị thứ 95 (p95) tạo alert không quá 2.000 ms; tỉ lệ fail-safe với input sai, audit quyết định và truy vết alert đều đạt 100\%, và bộ kiểm tra an toàn LLM không phát sinh lỗi nghiêm trọng.
+\item Theo tiêu chí chọn ngưỡng ML trên validation, ngưỡng Review $t_R$ giữ recall tối thiểu 99,5\%; ngưỡng High $t_H$ giữ FPR tối đa 0,25\% với recall tham chiếu từ 90\%; dung lượng xem xét là 50 alert mỗi batch 10.000 event.
 \end{itemize}

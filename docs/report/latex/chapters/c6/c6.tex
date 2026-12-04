@@ -4,11 +4,11 @@ Qua quá trình xây dựng và kiểm thử, nhóm đã xác định rõ ranh g
 
 \section{Định vị vai trò và phạm vi khẳng định}
 
-Mô hình học máy đóng vai trò xếp hạng rủi ro để analyst biết ưu tiên xem cảnh báo nào trước, còn LLM soạn bản nháp tóm tắt có dẫn nguồn để rút ngắn thời gian đọc hiểu. Phạm vi khẳng định cho từng tầng được phân định rõ:
+Mô hình ML đóng vai trò xếp hạng rủi ro để analyst biết ưu tiên xem alert nào trước, còn LLM soạn bản nháp brief có dẫn nguồn để rút ngắn thời gian đọc hiểu. Phạm vi khẳng định cho từng tầng được phân định rõ:
 
 \begin{itemize}
-\item \textbf{Tầng học máy:} Hệ thống khẳng định phát hiện 99,8\% tấn công trên tập kiểm thử giữ kín (lọt 14 đến 20/9.965), ổn định với độ lệch dưới 0,2 điểm phần trăm qua ba hạt giống, bảo đảm 50 cảnh báo đầu ở mọi lô có tấn công đều là tấn công thật và đạt độ trễ p95 là 39 ms. Ngược lại, nhóm không khẳng định FPR tầng cao dưới 0,25\%, không khẳng định mô hình ứng viên tốt hơn cơ sở, không bảo đảm bắt trọn các nhóm cực hiếm như Worms hay Shellcode (chỉ có 9 và 153 mẫu) và chưa chứng minh khả năng chạy ngoài phân phối.
-\item \textbf{Tầng ngôn ngữ và RAG:} Hệ thống khẳng định kiểm soát chặt đầu ra ở đúng bốn trường, chặn hành vi tự gán ưu tiên hay bịa IP, đạt 19/19 trích dẫn khớp nguồn, 17/19 bước kiểm tra đúng điều kiện, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên cảnh báo khi LLM lỗi. Ngược lại, nhóm chưa khẳng định bản tóm tắt giúp analyst nhanh hơn (chưa có thử nghiệm người dùng), tỉ lệ đạt trọn vẹn bộ tiêu chí ở đánh giá sơ bộ còn 0/12, vẫn còn 3/124 câu mâu thuẫn và chưa chứng minh truy xuất bám sát từng sự kiện.
+\item \textbf{Tầng ML:} Hệ thống khẳng định phát hiện 99,8\% attack trên tập test giữ kín (lọt 14 đến 20/9.965), ổn định với độ lệch dưới 0,2 điểm phần trăm qua ba seed, bảo đảm 50 alert đầu ở mọi batch có attack đều là attack thật và đạt latency p95 là 39 ms. Ngược lại, nhóm không khẳng định FPR tầng High dưới 0,25\%, không khẳng định candidate tốt hơn baseline, không bảo đảm bắt trọn các nhóm cực hiếm như Worms hay Shellcode (chỉ có 9 và 153 mẫu) và chưa chứng minh khả năng chạy ngoài phân phối.
+\item \textbf{Tầng LLM và RAG:} Hệ thống khẳng định kiểm soát chặt đầu ra ở đúng bốn trường, chặn hành vi tự gán priority hay bịa IP, đạt 19/19 citation khớp nguồn, 17/19 bước checklist đúng điều kiện, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Ngược lại, nhóm chưa khẳng định brief giúp analyst nhanh hơn (chưa có user study), tỉ lệ đạt trọn vẹn rubric ở đánh giá sơ bộ còn 0/12, vẫn còn 3/124 câu mâu thuẫn và chưa chứng minh retrieval bám sát từng event.
 \end{itemize}
 
 \section{Các hạn chế còn tồn tại}
@@ -16,9 +16,9 @@ Mô hình học máy đóng vai trò xếp hạng rủi ro để analyst biết 
 Phiên bản hiện tại vẫn còn một số điểm nghẽn kỹ thuật và thực nghiệm cần khắc phục:
 
 \begin{itemize}
-\item \textbf{Áp lực cảnh báo và loại bỏ tầng cao:} Vì không đạt ngưỡng báo động giả 0,25\% (phát sinh khoảng 26 đến 28 cảnh báo sai mỗi ngày thay vì tối đa 25), tầng cao đã bị bỏ. Ngay cả ngày không có tấn công, hệ thống vẫn tạo khoảng 143 cảnh báo lành, gần gấp ba năng lực 50 cảnh báo/ngày; khi có tấn công, số cảnh báo tăng gấp 15 đến 25 lần.
-\item \textbf{Giới hạn phân phối và hiệu chỉnh điểm:} Tập kiểm thử chia ngẫu nhiên từ bộ UNSW-NB15 năm 2015 cho bài toán nhị phân với giả định mạng nhỏ, trong đó đã có 5/41 cửa sổ thời gian phát sinh cảnh báo trôi dữ liệu. Điểm số đầu ra chưa được hiệu chỉnh xác suất nên chỉ dùng để xếp hạng tương đối.
-\item \textbf{Độ chính xác của bản tóm tắt LLM:} Trong đánh giá sơ bộ, prompt cũ từng nhầm giao thức ít gặp sang TCP do ví dụ cố định và chưa đưa điểm ML vào tóm tắt; nội dung này đã được điều chỉnh ở prompt v8 để ngăn suy diễn giá trị lạ.
+\item \textbf{Áp lực alert và loại bỏ tầng High:} Vì không đạt ngưỡng FPR 0,25\% (phát sinh khoảng 26 đến 28 alert sai mỗi ngày thay vì tối đa 25), tầng High đã bị bỏ. Ngay cả ngày không có attack, hệ thống vẫn tạo khoảng 143 alert lành, gần gấp ba năng lực 50 alert/ngày; khi có attack, số alert tăng gấp 15 đến 25 lần.
+\item \textbf{Giới hạn phân phối và hiệu chỉnh score:} Tập test chia ngẫu nhiên từ bộ UNSW-NB15 năm 2015 cho bài toán nhị phân với giả định mạng nhỏ, trong đó đã có 5/41 cửa sổ thời gian phát sinh cảnh báo drift. Score đầu ra chưa được hiệu chỉnh xác suất nên chỉ dùng để xếp hạng tương đối.
+\item \textbf{Độ chính xác của brief LLM:} Trong đánh giá sơ bộ, prompt cũ từng nhầm giao thức ít gặp sang TCP do ví dụ cố định và chưa đưa score ML vào brief; nội dung này đã được điều chỉnh ở prompt v8 để ngăn suy diễn giá trị lạ.
 \end{itemize}
 
 \section{Hướng cải thiện tiếp theo}
@@ -26,7 +26,7 @@ Phiên bản hiện tại vẫn còn một số điểm nghẽn kỹ thuật và
 Nhóm đề xuất ba hướng phát triển ưu tiên cho giai đoạn kế tiếp:
 
 \begin{enumerate}
-\item Đánh giá ngoài phân phối bằng cách chia dữ liệu theo thời gian và loại bỏ một nhóm tấn công khỏi tập huấn luyện, đồng thời triển khai cờ ngoài phân phối, giám sát trôi dữ liệu hàng ngày và hiệu chỉnh xác suất điểm số.
-\item Tổ chức chấm điểm độc lập bởi con người cho cả bản tóm tắt lẫn kết quả truy xuất, sau đó chạy thử nghiệm đối chứng A/B trên 6 đến 8 người dùng với 4 kịch bản thực tế.
-\item Thực hiện kiểm thử chịu tải đúng quy mô mục tiêu và đóng gói hệ thống bằng container kèm công cụ giám sát Prometheus.
+\item Đánh giá ngoài phân phối (OOD) bằng cách chia split theo thời gian và bỏ hẳn một loại attack khỏi tập train, đồng thời triển khai cờ OOD, giám sát drift hàng ngày và hiệu chỉnh xác suất score.
+\item Tổ chức chấm điểm độc lập bởi người thật cho cả brief lẫn retrieval, sau đó chạy user study A/B trên 6 đến 8 người dùng với 4 kịch bản thực tế.
+\item Thực hiện load test đúng quy mô mục tiêu và đóng gói hệ thống bằng container kèm công cụ giám sát Prometheus.
 \end{enumerate}
