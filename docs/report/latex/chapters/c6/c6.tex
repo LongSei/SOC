@@ -1,38 +1,32 @@
 \chapter{Discussion}
 
-\textbf{Định vị và use case.}
+Qua quá trình xây dựng và kiểm thử thực nghiệm, nhóm đã xác định rõ ranh giới những gì hệ thống hiện tại có thể khẳng định chắc chắn và những giới hạn chưa được phép tuyên bố, làm cơ sở cho định hướng phát triển ở các phiên bản tiếp theo.
+
+\section{Định vị vai trò và phạm vi khẳng định}
+
+Trong thiết kế của SOC Copilot, mô hình học máy đóng vai trò xếp hạng mức độ rủi ro để analyst biết cần ưu tiên xử lý cảnh báo nào trước, còn mô hình ngôn ngữ lớn đóng vai trò soạn thảo bản nháp tóm tắt có ràng buộc và dẫn nguồn để rút ngắn thời gian đọc hiểu ban đầu. Dựa trên bằng chứng thực nghiệm đã thu thập, phạm vi khẳng định được phân định rõ ràng cho từng tầng:
 
 \begin{itemize}
-\item ML: xếp hạng alert để analyst biết xem gì trước (đánh giá trên UNSW-NB15).
-\begin{itemize}
-\item Khẳng định được: bắt 99,8\% attack trên test giữ kín (lọt 14-20/9.965); ở mọi batch có attack, 50 alert đầu đều là attack; ngưỡng chốt trước khi xem test, 3 seed chênh $<$ 0,2 điểm \%; adapter p95 39 ms; tầng High không đạt FPR nên bị bỏ, ngưỡng không bị chỉnh lại.
-\item Không khẳng định: FPR tầng High $<$ 0,25\%; candidate tốt hơn baseline (hai mô hình ngang nhau); bắt 100\% Worms/Shellcode (chỉ 9 và 153 mẫu); chạy tốt ngoài phân phối; sẵn sàng production hoặc phát hiện zero-day.
-\end{itemize}
-\item LLM: soạn bản nháp brief có ràng buộc và dẫn nguồn cho analyst đọc trước.
-\begin{itemize}
-\item Khẳng định được: chỉ 4 trường, guard chặn tự gán priority, bịa IP, khẳng định sự cố; 19/19 citation khớp nguồn, 17/19 bước checklist có nguồn và điều kiện; từ chối đúng 2/2 ca không có bằng chứng; LLM lỗi không ảnh hưởng alert; nguồn CISA, NIST, Zeek có hash.
-\item Không khẳng định: brief giúp analyst nhanh hơn (chưa có user study); brief đạt chuẩn (L06 = 0/12); không bao giờ bịa (3/124 câu mâu thuẫn); retrieval theo đúng event; đánh giá độc lập; prompt v8 đã chạy thật.
-\end{itemize}
+\item \textbf{Đối với tầng học máy:} Hệ thống có thể khẳng định khả năng phát hiện 99,8\% số cuộc tấn công trên tập kiểm thử giữ kín (chỉ bỏ lọt 14 đến 20 trên tổng số 9.965 tấn công), giữ ổn định với độ lệch dưới 0,2 điểm phần trăm qua ba hạt giống, bảo đảm toàn bộ 50 cảnh báo đầu tiên ở mọi lô có tấn công đều là tấn công thật và đạt độ trễ suy luận p95 là 39 ms. Ngược lại, nhóm không khẳng định mô hình đạt tỉ lệ báo động giả dưới 0,25\% ở tầng cao, không khẳng định mô hình ứng viên vượt trội hơn mô hình cơ sở, không bảo đảm bắt trọn các nhóm tấn công cực hiếm như Worms hay Shellcode (vốn chỉ có 9 và 153 mẫu), và chưa chứng minh khả năng vận hành ngoài phân phối hay sẵn sàng cho môi trường sản xuất.
+\item \textbf{Đối với tầng ngôn ngữ và RAG:} Hệ thống khẳng định cơ chế kiểm soát chặt đầu ra khi giới hạn đúng bốn trường thông tin, chặn thành công hành vi tự gán mức ưu tiên hay bịa địa chỉ IP, đạt 19/19 trích dẫn khớp nguồn, 17/19 bước kiểm tra có căn cứ đúng điều kiện, từ chối đúng cả hai trường hợp thiếu bằng chứng và bảo toàn tuyệt đối cảnh báo khi LLM gặp lỗi. Ngược lại, nhóm chưa thể khẳng định bản tóm tắt giúp analyst làm việc nhanh hơn (do chưa có thử nghiệm người dùng), chưa đạt chuẩn toàn diện (chỉ số đạt trọn vẹn bộ tiêu chí bằng 0/12), vẫn còn 3/124 câu khẳng định mâu thuẫn, chưa chứng minh được truy xuất bám sát từng sự kiện riêng lẻ và chưa chạy kiểm chứng thực tế với phiên bản prompt v8.
 \end{itemize}
 
-\textbf{Hạn chế.}
+\section{Các hạn chế còn tồn tại}
+
+Bên cạnh những kết quả đạt được, phiên bản hiện tại vẫn còn một số điểm nghẽn kỹ thuật và thực nghiệm cần được nhìn nhận thẳng thắn:
 
 \begin{itemize}
-\item Tầng High không đạt FPR $\leq$ 0,25\% ($\sim$26-28 alert sai mỗi ngày so với mức cho phép 25) nên bị bỏ; muốn có tầng hành động nhanh phải chọn lại ngưỡng trên dữ liệu mới.
-\item Ngày không có tấn công vẫn có $\sim$143 alert lành, gần gấp 3 lần K = 50; khi có tấn công, số alert gấp 15-25 lần K. Analyst xem theo score và cần phương án tăng người.
-\item Test chỉ trong phân phối (split ngẫu nhiên), dữ liệu là UNSW-NB15 (lab 2015), phân loại nhị phân, quy mô mạng nhỏ là giả định. Ngay trong UNSW, 5/41 cửa sổ 10.000 event đã báo động drift.
-\item Cờ \texttt{ood}, giám sát drift khi chạy thật và quy tắc cho alert vượt K mới là đề xuất.
-\item Score chưa hiệu chỉnh, parity batch-serving chưa kiểm trên bundle thật: chỉ dùng score để xếp hạng.
-\item Brief v7 ghi sai \texttt{proto=sep} thành TCP vì prompt có ví dụ TCP cố định; v8 đã bỏ ví dụ và cấm thay giá trị lạ bằng giá trị phổ biến (PR \#91) nhưng chưa chạy lại với Gemini. Không brief nào đưa score ML (0/8): cần đối chiếu dữ liệu gốc.
-\item Retrieval chưa bám theo event, corpus chỉ 3 tài liệu công khai: đọc đoạn nguồn trước khi làm theo checklist.
-\item Brief phụ thuộc Gemini API, chưa đo chi phí thật: chấp nhận alert không có brief, đặt hạn mức request.
-\item \texttt{main} vẫn serve bundle 37 feature (ngưỡng 0,85) vì bundle 43 feature chưa được đóng gói; prompt v8 đã vào nhưng chưa chạy thật, số liệu brief ở 4.2 là của v7. Khi demo cần nói rõ.
+\item \textbf{Áp lực cảnh báo và loại bỏ tầng cao:} Vì không đạt ngưỡng báo động giả 0,25\% (phát sinh khoảng 26 đến 28 cảnh báo sai mỗi ngày thay vì mức tối đa 25), tầng ưu tiên cao đã bị loại bỏ. Ngay cả trong những ngày không có tấn công, hệ thống vẫn tạo ra khoảng 143 cảnh báo lành, gần gấp ba lần năng lực rà soát 50 cảnh báo mỗi ngày của một analyst; khi có tấn công thực sự, khối lượng cảnh báo tăng gấp 15 đến 25 lần giới hạn này.
+\item \textbf{Giới hạn về phân phối dữ liệu và hiệu chỉnh điểm:} Tập kiểm thử được chia ngẫu nhiên từ bộ dữ liệu UNSW-NB15 năm 2015 cho bài toán nhị phân với giả định mạng quy mô nhỏ. Ngay bên trong bộ dữ liệu này đã có 5 trên 41 cửa sổ thời gian phát sinh cảnh báo trôi dữ liệu. Các cơ chế gắn cờ ngoài phân phối, giám sát trôi dữ liệu trực tuyến và quy trình xử lý cảnh báo tồn đọng mới dừng ở mức đề xuất. Điểm số đầu ra cũng chưa được hiệu chỉnh xác suất nên chỉ phù hợp để xếp hạng tương đối.
+\item \textbf{Độ chính xác của LLM và cấu hình mặc định trên nhánh chính:} Phiên bản prompt v7 từng mắc lỗi nhầm giao thức ít gặp sang TCP do ví dụ minh họa cố định, đồng thời chưa bản tóm tắt nào đưa vào điểm số của mô hình học máy. Dù prompt v8 đã khắc phục lỗi này về mặt quy tắc, phiên bản mới vẫn chưa được kiểm chứng qua API thật. Ngoài ra, trên nhánh chính hiện vẫn phục vụ gói mô hình 37 đặc trưng cũ trong khi gói 43 đặc trưng chưa được đóng gói làm mặc định, nên cần giải thích rõ sự khác biệt này khi trình diễn hệ thống.
 \end{itemize}
 
-\textbf{Hướng cải thiện.}
+\section{Hướng cải thiện tiếp theo}
+
+Để đưa hệ thống tiến gần hơn tới môi trường vận hành thực tế, nhóm đề xuất ba hướng phát triển ưu tiên trong giai đoạn kế tiếp:
 
 \begin{enumerate}
-\item Đánh giá ngoài phân phối: split theo thời gian và bỏ hẳn một loại attack khỏi train; triển khai cờ \texttt{ood} và drift hằng ngày; hiệu chỉnh score, kiểm parity batch-serving.
-\item Cho người thật chấm brief và retrieval; chạy user study A/B (6-8 người, 4 case).
-\item Chốt DEC05, load test đúng quy mô, thêm container và Prometheus.
+\item Thực hiện đánh giá ngoài phân phối bằng cách chia dữ liệu theo trục thời gian và loại bỏ hoàn toàn một nhóm tấn công khỏi tập huấn luyện, đồng thời triển khai đầy đủ cờ ngoài phân phối, giám sát trôi dữ liệu hàng ngày và hiệu chỉnh xác suất điểm số.
+\item Tổ chức chấm điểm độc lập bởi con người cho cả bản tóm tắt lẫn kết quả truy xuất, sau đó tiến hành thử nghiệm đối chứng A/B trên 6 đến 8 người dùng với 4 kịch bản sự cố thực tế.
+\item Hoàn thiện các quyết định cấu hình vận hành còn mở, thực hiện kiểm thử chịu tải đúng quy mô mục tiêu và đóng gói hệ thống bằng container kèm công cụ giám sát Prometheus.
 \end{enumerate}

@@ -1,57 +1,57 @@
 \chapter{System Architecture \& Design}
 
-Hệ thống gồm 4 thành phần, mỗi người sở hữu một thành phần, nối với nhau bằng 5 contract. Chỉ backend của C ghi event, alert, case và audit. Khi ML hoặc LLM lỗi, alert vẫn được lưu, chỉ thiếu score hoặc brief.
+Để bốn thành viên có thể phát triển song song mà vẫn đảm bảo tính nhất quán khi tích hợp, SOC Copilot được thiết kế theo kiến trúc mô-đun gồm bốn thành phần độc lập, giao tiếp với nhau thông qua năm giao ước dữ liệu có phiên bản rõ ràng. Trong kiến trúc này, phần ứng dụng trung tâm (C) đóng vai trò là nơi duy nhất được quyền ghi nhận trạng thái sự kiện, cảnh báo, hồ sơ xử lý và nhật ký kiểm toán. Nhờ sự tách biệt đó, ngay cả khi mô hình học máy hoặc mô hình ngôn ngữ gặp trục trặc, cảnh báo vẫn được lưu trữ an toàn thay vì bị mất dữ liệu.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\linewidth]{img/architecture.png}
-\caption{Kiến trúc SOC Copilot: 4 thành phần, 5 contract (\texttt{docs/\allowbreak{}architecture.md}, \texttt{contracts/\allowbreak{}v1/\allowbreak{}catalog.yaml})}
+\caption{Kiến trúc tổng thể của SOC Copilot gồm bốn thành phần và năm giao ước dữ liệu}
 \end{figure}
 
-Luồng chính: event đi từ simulator của A vào API của C, được mô hình ML (A chỉ định, B triển khai) chấm điểm, rồi C áp policy và lưu alert cùng BriefJob trong một transaction. Worker của D lấy job, sinh brief và gọi lại C; analyst xem và thao tác trên dashboard. Evaluator của A ghép nhãn theo ID ở ngoài runtime, nên nhãn không bao giờ đi vào inference hay LLM.
+\section{Luồng xử lý dữ liệu và giao ước liên kết}
+
+Khi hệ thống vận hành, một sự kiện mạng từ bộ giả lập của thành phần A được gửi qua giao thức HTTP tới cổng tiếp nhận của thành phần C. Tại đây, dữ liệu được kiểm tra hợp lệ rồi chuyển sang bộ chuyển đổi học máy (do A định nghĩa chuẩn và B triển khai) để chấm điểm rủi ro. Dựa trên điểm số thu được và chính sách phân tầng, thành phần C lưu đồng thời cảnh báo và yêu cầu tạo bản tóm tắt vào cơ sở dữ liệu trong cùng một giao tác. Tiếp đó, tiến trình nền của thành phần D lấy yêu cầu từ hàng đợi, truy xuất tài liệu, gọi mô hình ngôn ngữ và gửi kết quả tóm tắt về cho C hiển thị lên bảng điều khiển của analyst. Ở một nhánh tách biệt ngoài luồng chạy thật, bộ đánh giá của A đối chiếu kết quả theo mã sự kiện với nhãn gốc nhằm đảm bảo thông tin đáp án không bao giờ lọt vào quá trình suy luận. Các giao ước kết nối giữa các bên được tóm tắt trong Bảng~2.1.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\caption{Năm contract giữa các thành phần (\texttt{contracts/v1/})}
+\caption{Năm giao ước dữ liệu giữa các thành phần}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.199\linewidth}>{\raggedright\arraybackslash}p{0.596\linewidth}}
 \toprule
-\textbf{Contract} & \textbf{Producer $\rightarrow$ Consumer} & \textbf{Nội dung chính} \\
+\textbf{Giao ước} & \textbf{Chiều truyền} & \textbf{Nội dung trao đổi chính} \\
 \midrule
-Event v1 & A $\rightarrow$ C, B & 43 feature, \texttt{run\_id}, \texttt{event\_id}, không nhãn \\
-Prediction v1 & B $\rightarrow$ C & score, label dự đoán, model version \\
-Alert v1 & C $\rightarrow$ D, UI, A & priority, case\_status, brief\_status \\
-BriefJob v1 & C $\rightarrow$ D & alert + feature cho phép, deadline \\
-BriefResult v1 & D $\rightarrow$ C & summary, checklist, uncertainty, nguồn, mã lỗi, version \\
+Event v1 & A $\rightarrow$ C, B & 43 đặc trưng mạng, mã lô chạy, mã sự kiện và tuyệt đối không kèm nhãn \\
+Prediction v1 & B $\rightarrow$ C & Điểm rủi ro, nhãn nhị phân dự đoán và phiên bản mô hình \\
+Alert v1 & C $\rightarrow$ D, UI, A & Mức độ ưu tiên, trạng thái xử lý hồ sơ và trạng thái bản tóm tắt \\
+BriefJob v1 & C $\rightarrow$ D & Thông tin cảnh báo, các đặc trưng được phép dùng và thời hạn xử lý \\
+BriefResult v1 & D $\rightarrow$ C & Tóm tắt, danh sách kiểm tra, độ bất định, nguồn dẫn, mã lỗi và phiên bản \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Quyết định thiết kế.}
+\section{Các quyết định thiết kế trọng tâm}
+
+Kiến trúc của SOC Copilot được định hình bởi năm nguyên tắc thiết kế nhằm ưu tiên độ tin cậy và tính tái lập trong môi trường an ninh mạng:
 
 \begin{itemize}
-\item Alert được lưu trước khi gọi LLM (outbox trong SQLite). Brief là phần phụ: khi queue đầy hoặc LLM lỗi, alert vẫn còn và brief báo lỗi.
-\item Không mặc định Normal. Input sai trả 422, ML lỗi cho alert \texttt{Unscored}, event thiếu score vẫn nằm trong mẫu số khi đánh giá.
-\item Một tầng alert: event có score $\geq$ t\_R thành alert và được xếp theo score. DEC04 còn đặt ngưỡng t\_H cho tầng High (FPR $\leq$ 0,25\%); tầng này không đạt target trên test nên bị bỏ khỏi v1.0 (mục 4.1). Cả hai ngưỡng chọn trên validation, freeze trước khi chạm test.
-\item Dataset, bundle, protocol và mọi file trong gói có SHA-256; adapter từ chối bundle lệch checksum.
-\item Mỗi thư mục có một chủ sở hữu và review chéo là bắt buộc. \texttt{scripts/\allowbreak{}validate\_specs.\allowbreak{}py} chặn release khi thiếu bằng chứng hoặc khi người review trùng người viết.
+\item \textbf{Lưu cảnh báo trước khi gọi LLM:} Cảnh báo được ghi nhận bền vững ngay khi tiếp nhận theo mô hình hàng đợi trong SQLite. Bản tóm tắt từ LLM chỉ là thông tin bổ trợ; nếu hàng đợi quá tải hoặc nhà cung cấp API gặp lỗi, cảnh báo vẫn giữ nguyên trên giao diện kèm trạng thái báo lỗi cụ thể.
+\item \textbf{Từ chối mặc định an toàn:} Hệ thống không bao giờ tự động coi các trường hợp lỗi là lưu lượng bình thường. Dữ liệu sai định dạng bị từ chối với mã lỗi 422, lỗi suy luận ML tạo ra cảnh báo ở trạng thái chưa chấm điểm, và các sự kiện thiếu điểm vẫn được tính vào mẫu số khi đánh giá.
+\item \textbf{Phân tầng cảnh báo theo ngưỡng khóa trước:} Mọi sự kiện đạt ngưỡng rà soát $t_R$ trở lên đều tạo thành cảnh báo và được sắp xếp theo điểm số. Dù quyết định DEC04 từng đề xuất thêm ngưỡng $t_H$ cho tầng ưu tiên cao (yêu cầu tỉ lệ báo động giả không quá 0,25\%), tầng này không đạt chỉ tiêu trên tập kiểm thử nên đã được loại bỏ ở phiên bản v1.0. Cả hai ngưỡng đều được chốt trên tập thẩm định trước khi kiểm thử cuối cùng.
+\item \textbf{Kiểm chứng toàn vẹn bằng mã băm:} Toàn bộ dữ liệu, gói mô hình, quy trình đánh giá và mã nguồn đều được gắn mã băm SHA-256; bộ chuyển đổi mô hình sẽ từ chối nạp nếu phát hiện sai lệch checksum.
+\item \textbf{Phân quyền sở hữu và rà soát chéo:} Mỗi thư mục mã nguồn có một thành viên phụ trách chính và bắt buộc phải có người khác kiểm duyệt. Công cụ kiểm tra đặc tả sẽ chặn phát hành nếu thiếu bằng chứng hoặc người duyệt trùng với người viết.
 \end{itemize}
 
-\textbf{Xử lý khi không chắc chắn và ngoài phân phối.} Đã có trong code:
+\section{Xử lý độ bất định và dữ liệu ngoài phân phối}
+
+Đối với các tình huống mô hình không chắc chắn hoặc gặp dữ liệu bất thường, một phần cơ chế phòng vệ đã được tích hợp trực tiếp vào mã nguồn vận hành, phần còn lại được thiết kế dưới dạng đề xuất cho các bản nâng cấp tiếp theo. Các cơ chế đã hoạt động trong phiên bản hiện tại bao gồm:
 
 \begin{itemize}
-\item ML lỗi hoặc không nạp được bundle: alert \texttt{Unscored}, không tạo brief, không bao giờ thành Normal.
-\item Score $\geq$ t\_R: analyst xác nhận, đánh dấu FP, chuyển cấp hoặc đóng; mỗi thao tác ghi audit.
-\item LLM thiếu bằng chứng thì ghi giới hạn trong \texttt{uncertainty} hoặc từ chối; LLM lỗi, timeout, queue đầy thì brief trả mã lỗi, alert giữ nguyên.
-\item Input sai schema trả 422; giá trị phân loại chưa thấy được map sang token unknown nhưng chưa gắn cờ.
+\item Khi bộ chuyển đổi ML gặp lỗi hoặc không thể nạp gói mô hình, hệ thống tạo cảnh báo ở trạng thái chưa chấm điểm và bỏ qua bước gọi LLM thay vì gán nhãn bình thường.
+\item Với các sự kiện vượt ngưỡng $t_R$, analyst có thể xác nhận sự cố, đánh dấu báo động giả, chuyển cấp hoặc đóng hồ sơ; mọi thao tác đều được lưu nhật ký kiểm toán.
+\item Nếu bước truy xuất không tìm thấy tài liệu phù hợp hoặc mô hình ngôn ngữ gặp lỗi, phần tóm tắt sẽ ghi rõ giới hạn ở mục độ bất định hoặc trả về mã lỗi mà không làm ảnh hưởng tới cảnh báo.
+\item Các yêu cầu sai lược đồ bị chặn ngay ở cổng vào, còn các giá trị phân loại mới chưa từng xuất hiện trong tập huấn luyện được ánh xạ sang nhãn chưa biết.
 \end{itemize}
 
-Đề xuất, chưa triển khai:
-
-\begin{itemize}
-\item Cờ \texttt{ood} cho event có giá trị phân loại chưa thấy, số ngoài p0,1-p99,9 của train hoặc thiếu ở cột vốn không thiếu; event có cờ thành alert cần xem dù score thấp (đo tỉ lệ gắn cờ trên validation trước khi bật).
-\item \texttt{evaluation/\allowbreak{}drift.\allowbreak{}py} chạy mỗi ngày trên feature, phân phối score, tỉ lệ alert và tỉ lệ thiếu của 3 cột; khi báo động thì tạm không tin score thấp, hiệu chỉnh lại t\_R trên mẫu có nhãn hoặc rollback bundle.
-\item Alert chưa xem chuyển sang hôm sau theo score, \texttt{Unscored} xem trước; nhãn từ thao tác analyst dùng để đo precision theo tuần.
-\end{itemize}
+Bên cạnh những cơ chế đã triển khai, nhóm cũng thiết kế sẵn ba phương án mở rộng cho bài toán ngoài phân phối (out-of-distribution) chưa bật trong luồng chính: gắn cờ cảnh báo riêng cho các sự kiện có giá trị lạ hoặc nằm ngoài khoảng phân vị 0,1\% đến 99,9\% của tập huấn luyện; chạy công cụ phát hiện trôi dữ liệu hàng ngày trên phân phối đặc trưng và điểm số để kịp thời hiệu chỉnh ngưỡng hoặc quay lại mô hình cũ; và chuyển tiếp các cảnh báo chưa kịp xem sang ngày làm việc kế tiếp kết hợp đo lường độ chính xác hàng tuần từ phản hồi của analyst.

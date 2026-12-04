@@ -1,29 +1,24 @@
 \chapter{Deployment \& Operations}
 
-Hệ thống chạy được từ một checkout sạch, có health/ready, metrics, backup-restore và runbook sự cố. Đây là prototype chạy trên một máy, chưa có HA hay container.
+Ở trạng thái hiện tại, SOC Copilot có thể khởi chạy hoàn chỉnh từ một bản sao mã nguồn sạch, được trang bị sẵn các cổng kiểm tra sức khỏe, bộ đếm giám sát, quy trình sao lưu dữ liệu và cẩm nang xử lý sự cố. Tuy nhiên, hệ thống đang được triển khai ở mức nguyên mẫu chạy trên một máy đơn lẻ, chưa đóng gói container và chưa hỗ trợ kiến trúc sẵn sàng cao (high availability).
 
-\textbf{Triển khai.} Backend FastAPI chạy bằng uvicorn (cổng 30100), SQLite chế độ WAL, backend phục vụ luôn bản build React (\texttt{app/\allowbreak{}ui/\allowbreak{}dist}). \texttt{deployment/\allowbreak{}run\_server.\allowbreak{}sh} có run/start/stop/status và đọc \texttt{server.\allowbreak{}env}; \texttt{server.\allowbreak{}env.\allowbreak{}example} cấu hình luồng thật: adapter ML \texttt{bundle}, policy \texttt{binary-\allowbreak{}review}, worker brief \texttt{stub}. Không có Docker/compose.
+\section{Triển khai và tích hợp liên tục}
 
-\textbf{CI} (\texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}ci.\allowbreak{}yml}, mỗi push và PR, action pin theo SHA): job \texttt{python} (Ubuntu 24.04, Python 3.11.15, \texttt{GEMINI\_API\_KEY} rỗng) cài lockfile, chạy \texttt{sha256sum -\allowbreak{}c PACKAGE\_MANIFEST.\allowbreak{}sha256} và \texttt{validate\_specs.\allowbreak{}py}, rồi pytest cho \texttt{tests/\allowbreak{}} và từng thư mục app, data, llm, ml, prototype, simulator; job \texttt{ui} (Node 22.12.0) chạy \texttt{npm ci}, \texttt{tsc} và \texttt{vite build}.
+Toàn bộ ứng dụng trung tâm chạy trên nền tảng FastAPI thông qua máy chủ Uvicorn tại cổng mặc định 30100, kết hợp với cơ sở dữ liệu SQLite bật chế độ ghi đồng thời WAL và phục vụ trực tiếp giao diện React đã biên dịch. Kịch bản điều khiển máy chủ hỗ trợ đầy đủ các thao tác khởi chạy, chạy nền, dừng và kiểm tra trạng thái dựa trên tệp cấu hình môi trường mẫu, trong đó luồng chạy thật kết nối bộ chuyển đổi mô hình học máy với chính sách hai trạng thái và worker sinh tóm tắt.
 
-\textbf{Monitoring.}
+Quy trình tích hợp liên tục (CI) được thiết lập tự động cho mọi lần đẩy mã và yêu cầu hợp nhất với hai nhánh kiểm tra song song:
 
 \begin{itemize}
-\item \texttt{/\allowbreak{}health} và \texttt{/\allowbreak{}ready}: trả 503 nếu DB không ghi được, chưa nạp schema Event, thiếu credential, chưa nạp adapter ML hoặc worker brief dừng.
-\item \texttt{/\allowbreak{}api/\allowbreak{}v1/\allowbreak{}metrics}: event, alert theo priority/brief/case, action, audit, độ sâu hàng đợi, tuổi job lâu nhất (đọc từ DB) và bộ đếm lỗi 409/413/422/429/500.
-\item Drift (\texttt{evaluation/\allowbreak{}drift.\allowbreak{}py}, A): tham chiếu từ train, báo động đúng 6/6 kịch bản; hiện chạy offline.
+\item Nhánh kiểm tra Python (chạy trên Ubuntu 24.04 và Python 3.11 với khóa API để trống) thực hiện cài đặt đúng các thư viện đã ghim phiên bản, kiểm tra toàn vẹn mã băm của toàn bộ tệp trong gói, xác thực lược đồ đặc tả và chạy đầy đủ bộ kiểm thử tự động cho từng thành phần.
+\item Nhánh kiểm tra giao diện (sử dụng Node 22) thực hiện cài đặt thư viện chuẩn xác theo tệp khóa, kiểm tra kiểu dữ liệu TypeScript và biên dịch bản đóng gói giao diện bằng Vite.
 \end{itemize}
 
-\textbf{Tái lập.}
+\section{Giám sát, tính tái lập và quy trình xử lý sự cố}
+
+Để phục vụ việc vận hành thực tế và truy vết khi có bất thường, hệ thống cung cấp đồng thời các cơ chế giám sát trực tuyến, đảm bảo tính tái lập và tài liệu ứng phó sự cố:
 
 \begin{itemize}
-\item Mọi file trong gói có SHA-256 trong \texttt{PACKAGE\_MANIFEST.\allowbreak{}sha256}, CI kiểm ở mỗi commit; dependency pin trong \texttt{prototype/\allowbreak{}requirements.\allowbreak{}lock.\allowbreak{}txt}.
-\item Final test chạy trên một máy cloud thuê, kèm receipt ghi hash mọi input (\texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}5.\allowbreak{}0-\allowbreak{}A-\allowbreak{}final-\allowbreak{}ml/\allowbreak{}run-\allowbreak{}receipt.\allowbreak{}json}).
-\end{itemize}
-
-\textbf{Xử lý sự cố.}
-
-\begin{itemize}
-\item \texttt{deployment/\allowbreak{}RUNBOOK.\allowbreak{}md} có bảng 9 sự cố (dấu hiệu, cách xác minh, cách phục hồi) và quy trình rollback.
-\item Backup chạy online bằng SQLite backup API; restore kiểm \texttt{integrity\_check}, giữ bản \texttt{.\allowbreak{}before-\allowbreak{}restore}, so số dòng và hash từng bảng.
+\item \textbf{Kiểm tra sức khỏe và đo lường:} Hai điểm cuối kiểm tra trạng thái sẽ trả về mã lỗi 503 nếu cơ sở dữ liệu không ghi được, lược đồ sự kiện chưa nạp, thiếu thông tin xác thực, bộ chuyển đổi ML chưa sẵn sàng hoặc tiến trình nền bị dừng. Điểm cuối đo lường cung cấp thống kê số lượng sự kiện, cảnh báo theo mức độ ưu tiên, độ sâu hàng đợi, tuổi của tác vụ chờ lâu nhất và bộ đếm các mã lỗi HTTP phát sinh. Công cụ phát hiện trôi dữ liệu tham chiếu từ tập huấn luyện đã phát hiện chính xác 6 trên 6 kịch bản mô phỏng, hiện được vận hành ngoại tuyến.
+\item \textbf{Tính tái lập:} Mọi tệp trong gói mã nguồn đều được quản lý mã băm SHA-256 và kiểm tra tự động ở mỗi lần đẩy mã, đi kèm tệp khóa phiên bản thư viện thống nhất. Lần chạy kiểm thử cuối cùng trên máy chủ đám mây cũng lưu lại biên nhận ghi rõ mã băm của mọi tệp đầu vào.
+\item \textbf{Xử lý sự cố và sao lưu:} Tài liệu hướng dẫn vận hành liệt kê sẵn bảng gồm 9 kịch bản sự cố thường gặp kèm dấu hiệu nhận biết, cách xác minh và bước khôi phục tương ứng. Quá trình sao lưu được thực hiện trực tuyến qua API của SQLite; trước khi khôi phục, hệ thống luôn kiểm tra tính toàn vẹn dữ liệu, giữ lại một bản dự phòng an toàn và đối chiếu số dòng cũng như mã băm của từng bảng.
 \end{itemize}

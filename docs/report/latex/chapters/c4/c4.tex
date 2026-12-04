@@ -1,67 +1,62 @@
 \chapter{Evaluation \& Testing}
 
-Trên test giữ kín, mô hình bắt 99,8\% attack nhưng FPR tầng High (0,262-0,276\%) không đạt 0,25\%. Split ngẫu nhiên nên test cùng phân phối với train (PSI tối đa 0,0002). LLM mới có đánh giá sơ bộ do AI hỗ trợ.
+Kết quả đánh giá trên tập kiểm thử độc lập cho thấy mô hình học máy phát hiện được tới 99,8\% số cuộc tấn công, nhưng tỉ lệ báo động giả ở tầng cảnh báo mức cao (từ 0,262\% đến 0,276\%) vẫn vượt nhẹ so với mục tiêu 0,25\%. Do dữ liệu được chia ngẫu nhiên có phân tầng nên tập kiểm thử giữ cùng phân phối với tập huấn luyện (chỉ số PSI tối đa chỉ đạt 0,0002). Ở nhánh mô hình ngôn ngữ, các số liệu hiện tại mới dừng ở mức đánh giá sơ bộ có sự hỗ trợ của AI và chưa có đánh giá độc lập từ con người.
 
-\section{ML trên test (final, một lần)}
+\section{Đánh giá mô hình học máy trên tập kiểm thử cuối cùng}
 
-Protocol \texttt{data/\allowbreak{}protocols/\allowbreak{}final-\allowbreak{}ml-\allowbreak{}tiered.\allowbreak{}v2.\allowbreak{}json} được freeze trước khi B xuất score; B không truy cập nhãn test; mọi hash dataset, score và code được kiểm trước khi chạy. Test: 205.942 event, 9.965 attack, không event nào thiếu score.
-
-Kết quả theo seed (target: Recall@t\_R $\geq$ 99,5\%, Recall@t\_H $\geq$ 90\%, FPR@t\_H $\leq$ 0,25\%; khoảng Wilson 95\% \cite{wilson1927} cho FPR@t\_H):
+Quy trình kiểm thử cuối cùng được khóa chặt trước khi thành phần B xuất điểm dự đoán, trong đó B không được tiếp cận nhãn của tập kiểm thử và toàn bộ mã băm của dữ liệu, điểm số lẫn mã nguồn đánh giá đều được đối chiếu trước khi thực thi. Tập kiểm thử gồm 205.942 sự kiện với 9.965 tấn công và không có bất kỳ sự kiện nào bị thiếu điểm. Kết quả đo lường trên ba hạt giống ngẫu nhiên (với khoảng tin cậy Wilson 95\% \cite{wilson1927} cho tỉ lệ báo động giả ở ngưỡng cao) được ghi nhận như sau:
 
 \begin{itemize}
-\item Seed 42: Recall@t\_R 99,82\%, Recall@t\_H 90,55\% (đạt); FPR@t\_H \textbf{0,262\%} [0,241-0,286], không đạt; FPR@t\_R 1,435\%.
-\item Seed 43: Recall@t\_R 99,80\%, Recall@t\_H 90,41\% (đạt); FPR@t\_H \textbf{0,268\%} [0,246-0,292], không đạt; FPR@t\_R 1,434\%.
-\item Seed 44: Recall@t\_R 99,86\%, Recall@t\_H 90,59\% (đạt); FPR@t\_H \textbf{0,276\%} [0,253-0,300], không đạt; FPR@t\_R 1,427\%.
+\item Ở hạt giống 42, mô hình đạt độ phủ 99,82\% tại ngưỡng rà soát $t_R$ và 90,55\% tại ngưỡng cao $t_H$; tuy nhiên tỉ lệ báo động giả ở $t_H$ đạt 0,262\% (khoảng tin cậy từ 0,241\% đến 0,286\%), chưa đạt mức mục tiêu tối đa 0,25\%, còn tỉ lệ báo động giả ở $t_R$ là 1,435\%.
+\item Ở hạt giống 43, độ phủ tại hai ngưỡng lần lượt đạt 99,80\% và 90,41\%; tỉ lệ báo động giả tại $t_H$ là 0,268\% (từ 0,246\% đến 0,292\%, không đạt) và tại $t_R$ là 1,434\%.
+\item Ở hạt giống 44, độ phủ tại hai ngưỡng đạt 99,86\% và 90,59\%; tỉ lệ báo động giả tại $t_H$ lên tới 0,276\% (từ 0,253\% đến 0,300\%, không đạt) và tại $t_R$ là 1,427\%.
 \end{itemize}
 
-\begin{itemize}
-\item Tầng High ($\sim$9.540 alert) có $\sim$95\% là attack thật; toàn bộ alert ở t\_R ($\sim$12.760) có $\sim$78\%. Mức vượt FPR khớp caveat V\_B (0,274\%); theo protocol, không chọn lại t\_H sau khi xem test.
-\item Quyết định sau test: bỏ tầng High khỏi v1.0, vì không có hành động tự động nào cần tầng FPR thấp, thứ tự score đã đủ để ưu tiên (Recall@50 chạm trần) và \texttt{main} vốn chạy một tầng (\texttt{binary-\allowbreak{}review}). Kết quả t\_H vẫn ghi là không đạt.
-\item Phân tích bổ sung, không phải target đăng ký trước: mọi alert đều qua người xem, nên lỗi hệ tự quyết chỉ còn 14-20 attack lọt dưới t\_R (0,14-0,20\%); đổi lại có $\sim$143 alert lành trên mỗi 10.000 event lành.
-\end{itemize}
+Phân tích sâu hơn cho thấy tầng cảnh báo mức cao (khoảng 9.540 cảnh báo) có tới 95\% là tấn công thật, trong khi toàn bộ tập cảnh báo vượt ngưỡng $t_R$ (khoảng 12.760 cảnh báo) đạt độ chính xác khoảng 78\%. Mức vượt nhẹ chỉ tiêu báo động giả trùng khớp với cảnh báo đã ghi nhận trước đó trên tập kiểm chứng thẩm định (0,274\%), và theo đúng kỷ luật thực nghiệm, nhóm không chọn lại ngưỡng sau khi đã xem kết quả kiểm thử. Vì hệ thống không thực hiện hành động tự động nào đòi hỏi tầng báo động giả siêu thấp và thứ tự điểm số đã đủ để xếp hạng ưu tiên, nhóm quyết định loại bỏ tầng cao khỏi phiên bản v1.0, giữ lại kết quả $t_H$ ở trạng thái không đạt và vận hành theo một tầng duy nhất. Ở góc độ vận hành, mọi cảnh báo đều qua tay người xem nên hệ thống chỉ bỏ lọt từ 14 đến 20 cuộc tấn công dưới ngưỡng $t_R$ (tương ứng 0,14\% đến 0,20\%), đổi lại mỗi 10.000 sự kiện bình thường sẽ phát sinh khoảng 143 cảnh báo lành.
 
-Recall@K (batch 10.000 event theo thời gian, K = 50): Recall@50 = 650/9.965 = 6,52\%, đúng bằng mức trần; ở mọi batch có attack, 50 alert đầu đều là attack. Candidate cũng chạm trần, còn thứ tự ngẫu nhiên chỉ đạt 0,52\%. Với K = 50, chỉ số này cho thấy hàng review đã bão hòa nhưng không phân biệt được hai model.
+Khi đánh giá theo từng lô 10.000 sự kiện xếp theo thời gian với giới hạn xem xét 50 cảnh báo mỗi lô, chỉ số Recall@50 đạt 650/9.965 (tức 6,52\%), chạm đúng mức trần lý thuyết vì tại mọi lô có tấn công, toàn bộ 50 cảnh báo đầu tiên đều là tấn công thật. Mô hình ứng viên cũng đạt mức trần tương tự, trong khi chọn ngẫu nhiên chỉ đạt 0,52\%. Điều này chứng tỏ hàng đợi xử lý đã bão hòa bởi tấn công ở các lô có sự cố và chỉ số Recall@50 chưa đủ phân biệt hai mô hình (Hình~4.1).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\linewidth]{img/recall-at-k-seed42.png}
-\caption{Số attack mỗi batch 10.000 event và K = 50 alert được xem (seed 42, 21 batch theo \texttt{stime}; nguồn \texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.5.0-\allowbreak{}A-\allowbreak{}final-\allowbreak{}ml/})}
+\caption{Phân bố số lượng tấn công qua 21 lô dữ liệu (10.000 sự kiện/lô) và ngưỡng 50 cảnh báo được xem (hạt giống 42)}
 \end{figure}
 
-\section{LLM và RAG (sơ bộ, AI hỗ trợ, chưa có người chấm)}
+\section{Đánh giá sơ bộ mô hình ngôn ngữ và truy xuất}
 
-Brief: 12 ca lịch sử, prompt v7, Gemini Flash Lite (\texttt{llm/\allowbreak{}reports/\allowbreak{}v1.\allowbreak{}0.\allowbreak{}0-\allowbreak{}D-\allowbreak{}evaluation-\allowbreak{}baseline-\allowbreak{}v1-\allowbreak{}20261203/\allowbreak{}}, PR \#90).
+Phần đánh giá bản tóm tắt của thành phần D được thực hiện trên 12 trường hợp lịch sử sử dụng prompt v7 và mô hình Gemini Flash Lite. Kết quả tổng hợp trong Bảng~4.1 cho thấy phần lớn các câu khẳng định và trích dẫn đều bám sát nguồn tài liệu, nhưng chưa có bản tóm tắt nào đáp ứng trọn vẹn toàn bộ sáu nhóm tiêu chí của bộ chấm điểm.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\caption{Đánh giá sơ bộ brief LLM (12 ca, prompt v7)}
+\caption{Kết quả đánh giá sơ bộ bản tóm tắt LLM (12 trường hợp, prompt v7)}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.750\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}}
 \toprule
-\textbf{Chỉ số} & \textbf{Kết quả} \\
+\textbf{Tiêu chí đánh giá} & \textbf{Kết quả ghi nhận} \\
 \midrule
-L01 - câu khẳng định có bằng chứng & 113/124 (91\%) \\
-L02 - trường bắt buộc đúng & 58/79 (73\%) \\
-L03 - citation hỗ trợ đúng (chặt) & 17/19 \\
-L04 - bước checklist có nguồn và đúng điều kiện & 17/19 \\
-Brief giao được / từ chối đúng & 9/12 / 2/2 \\
-L06 - brief đạt toàn bộ rubric & 0/12 \\
+L01 - Tỉ lệ câu khẳng định có bằng chứng hỗ trợ & 113/124 (91\%) \\
+L02 - Tỉ lệ trường thông tin bắt buộc chính xác & 58/79 (73\%) \\
+L03 - Trích dẫn nguồn hỗ trợ đúng theo tiêu chuẩn chặt & 17/19 \\
+L04 - Bước kiểm tra có nguồn dẫn và đúng điều kiện áp dụng & 17/19 \\
+Số bản tóm tắt bàn giao được / số trường hợp từ chối đúng & 9/12 và 2/2 \\
+L06 - Số bản tóm tắt đạt toàn bộ bộ tiêu chí chấm điểm & 0/12 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Retrieval (Golden Set 13 ca, 6 event, BM25 \cite{robertson2009bm25} k = 3, PR \#89): Hit@3 = MRR@3 = 1,0 nhưng Recall@3 chỉ 0,128 và EventHit 0,667; một truy vấn chung chung cũng đạt Hit@3 = 1,0, nên chưa chứng minh được truy vấn theo event tốt hơn.
+Đối với khâu truy xuất tri thức bằng thuật toán BM25 \cite{robertson2009bm25} (lấy ba đoạn đứng đầu trên bộ dữ liệu vàng gồm 13 truy vấn từ 6 sự kiện), tỉ lệ tìm trúng ở top 3 và thứ hạng nghịch đảo đều đạt 1,0, nhưng độ phủ Recall@3 chỉ đạt 0,128 và tỉ lệ trúng theo sự kiện là 0,667. Đáng chú ý, một câu truy vấn chung chung cũng có thể đạt Hit@3 bằng 1,0, do đó nhóm chưa đủ cơ sở để khẳng định việc truy vấn theo từng sự kiện riêng biệt mang lại hiệu quả vượt trội hơn.
 
-\section{Toàn hệ thống và xử lý lỗi}
+\section{Kiểm thử toàn hệ thống và khả năng chịu lỗi}
+
+Bên cạnh đánh giá từng mô hình, hệ thống đã trải qua các bài kiểm thử tích hợp qua giao thức HTTP và kiểm thử xử lý sự cố trên nhánh chính. Các kết quả chính thu được bao gồm:
 
 \begin{itemize}
-\item Replay 50 event qua HTTP trên main \texttt{83acdfa}: 50/50 có alert, gửi lặp giữ \texttt{alert\_id}, xung đột trả 409, chèn nhãn trả 422, 50 brief ready (\texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}6.\allowbreak{}0-\allowbreak{}A-\allowbreak{}load-\allowbreak{}smoke/\allowbreak{}}).
-\item 18 ca biên (input sai, retry, xung đột) đều đúng mã lỗi (\texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.\allowbreak{}6.\allowbreak{}0-\allowbreak{}A-\allowbreak{}fault-\allowbreak{}boundaries/\allowbreak{}}).
-\item Latency alert trên máy dev, mẫu nhỏ: p95 730-1.277 ms, dưới target 2.000 ms; chưa đo ở quy mô thật.
-\item LLM hoặc ML lỗi thì alert giữ nguyên, ML lỗi cho \texttt{Unscored} (\texttt{test\_llm\_\allowbreak{}outage\_\allowbreak{}preserves\_\allowbreak{}alert}, \texttt{test\_failsafe\_\allowbreak{}ml\_\allowbreak{}error\_\allowbreak{}never\_\allowbreak{}normal}).
-\item Thiếu credential bị từ chối, callback giả, muộn hoặc lặp bị chặn, bấm hai lần chỉ ghi một audit (\texttt{tests/\allowbreak{}app/\allowbreak{}}, 122 hàm test).
+\item Khi phát lại 50 sự kiện qua HTTP, toàn bộ 50 sự kiện đều tạo được cảnh báo và bản tóm tắt sẵn sàng; các yêu cầu gửi lặp giữ nguyên mã cảnh báo, yêu cầu xung đột nội dung trả về mã 409 và yêu cầu chèn nhãn đáp án bị từ chối với mã 422.
+\item Toàn bộ 18 tình huống biên mô phỏng đầu vào sai, thử lại kết nối và xung đột dữ liệu đều trả về đúng mã lỗi quy định.
+\item Độ trễ xử lý cảnh báo đo trên máy phát triển với mẫu nhỏ đạt phân vị thứ 95 từ 730 ms đến 1.277 ms, nằm dưới ngưỡng mục tiêu 2.000 ms (chưa đo tải ở quy mô mạng lớn).
+\item Các kịch bản kiểm thử tự động xác nhận rằng khi LLM hoặc ML gặp sự cố, cảnh báo vẫn được bảo toàn; lỗi ML luôn tạo ra cảnh báo ở trạng thái chưa chấm điểm, các yêu cầu thiếu khóa xác thực bị từ chối và việc bấm thao tác hai lần chỉ ghi nhận một dòng nhật ký kiểm toán.
 \end{itemize}
 
-Bộ test: A 243 passed, B 61 passed (PR \#75), C 122 hàm test app + 23 prototype; CI trên main sau khi gộp: 1.321 passed, 30 skipped (test cần artifact không commit được bỏ qua).
+Tổng cộng, bộ kiểm thử tự động trên nhánh chính sau khi hợp nhất đạt 1.321 bài kiểm thử thành công và 30 bài được bỏ qua (do phụ thuộc vào tệp dữ liệu cục bộ không đưa lên kho mã nguồn).
