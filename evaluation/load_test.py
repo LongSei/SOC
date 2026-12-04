@@ -72,7 +72,8 @@ class Server:
         deadline = time.time() + 180
         while time.time() < deadline:
             if self.proc.poll() is not None:
-                raise RuntimeError("server exited; see server.log")
+                self.log.flush()
+                raise RuntimeError("server exited:\n" + (self.workdir / "server.log").read_text()[-4000:])
             try:
                 with urllib.request.urlopen(self.base + "/ready", timeout=2) as r:
                     if r.status == 200:
@@ -80,7 +81,8 @@ class Server:
             except (urllib.error.URLError, OSError):
                 pass
             time.sleep(0.5)
-        raise RuntimeError("server not ready in 180 s")
+        self.log.flush()
+        raise RuntimeError("server not ready in 180 s:\n" + (self.workdir / "server.log").read_text()[-4000:])
 
     def __exit__(self, *exc):
         self.proc.terminate()
