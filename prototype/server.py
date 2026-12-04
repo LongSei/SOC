@@ -29,7 +29,7 @@ from llm.prompt import PROMPT_VERSION
 from llm.reference_api import create_reference_router
 from prototype.runtime import POLICY, ROOT, Runtime, RuntimeErrorCode
 
-FIXTURE=ROOT/'data/fixtures/unsw-v2-development/runtime/replay.jsonl'
+FIXTURE = Path(os.environ.get("PROTOTYPE_REPLAY_FILE") or (ROOT / 'data/fixtures/unsw-v2-development/runtime/replay.jsonl'))
 # Build dashboard C (app/ui, `npm run build`). Có thì phục vụ ở `/`, cùng database với runtime.
 DASHBOARD_DIST=ROOT/'app/ui/dist'
 TERMINAL={'not_flagged','brief_ready','brief_failed','unscored','rejected','callback_failed','interrupted','internal_error'}
@@ -45,8 +45,9 @@ def summary(trace):
 def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
     runtime=Runtime(db_path,base_url,**kwargs)
     # Trang prototype đóng vai A: replay simulator A tới backend C (dashboard C) đã cấu hình.
+    fixture_path = Path(os.environ.get("PROTOTYPE_REPLAY_FILE") or FIXTURE)
     if a_trigger is None and c_url:
-        a_trigger=AReplayTrigger(c_url,FIXTURE,Path(db_path).resolve().parent/'a-replays')
+        a_trigger=AReplayTrigger(c_url,fixture_path,Path(db_path).resolve().parent/'a-replays')
     @asynccontextmanager
     async def lifespan(app):
         yield
@@ -72,7 +73,7 @@ def create_app(db_path,base_url,*,c_url=None,a_trigger=None,**kwargs):
     @app.get('/prototype/samples')
     def samples():
         # Only tracked, label-free development inputs. Never include evaluator targets.
-        return [json.loads(line) for line in FIXTURE.read_text().splitlines()]
+        return [json.loads(line) for line in fixture_path.read_text().splitlines()]
 
     @app.get('/prototype/history')
     def history():
