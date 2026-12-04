@@ -85,7 +85,13 @@ class BundlePredictionAdapter:
         if adapter is None:
             from ml.adapter import PredictionAdapter  # import trễ: mode mock không cần pandas/sklearn
 
-            adapter = PredictionAdapter()
+            threshold_raw = settings.ml_threshold_override
+            threshold_override = float(threshold_raw) if threshold_raw else None
+
+            adapter = PredictionAdapter(
+                bundle_dir=settings.ml_bundle_dir,
+                threshold_override=threshold_override,
+            )
         self._adapter = adapter
         self.model_version = getattr(adapter, "model_version", "unavailable")
         self.preprocessing_version = getattr(adapter, "preprocessing_version", "unavailable")
