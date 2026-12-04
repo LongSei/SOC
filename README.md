@@ -37,3 +37,74 @@ Mỗi version có spec.yaml, docs.md, release.yaml, tasks.yaml và implementatio
 Protocol/features/playbook chung, targets/cỡ mẫu/tải và các xác nhận còn mở được theo dõi trong decision log. Runtime dùng các cấu hình development có version; không tự coi chúng là quyết định chung hoặc cấu hình frozen.
 
 - [Kết quả rà soát và phần còn mở](docs/REVIEW.md)
+
+## Cài đặt
+
+Yêu cầu hệ thống: Python 3.11+, Node.js 22+ (để build giao diện) và Git.
+
+```sh
+# 1. Tạo môi trường ảo và cài dependencies đã pin
+python3 -m venv .venv
+.venv/bin/python -m pip install -r prototype/requirements.lock.txt -r tooling-requirements.txt
+
+# 2. Build giao diện Dashboard (React + Vite)
+npm ci --prefix app/ui
+npm run build --prefix app/ui
+```
+
+*(Tùy chọn: nếu chạy trang `/prototype`, build thêm bằng `app/ui/node_modules/.bin/tsc -p prototype/ui/tsconfig.json && node app/ui/node_modules/vite/bin/vite.js build --config prototype/ui/vite.config.mjs`.)*
+
+## Chạy thử (Demo)
+
+1. Tạo file `.env` cục bộ (hoặc copy từ [deployment/server.env.example](deployment/server.env.example)), không commit secret lên Git:
+
+```env
+SOC_ML_ADAPTER=bundle
+SOC_POLICY_MODE=binary-review
+SOC_BRIEF_WORKER=gemini        # hoặc "stub" nếu chạy offline không cần API key
+SOC_BRIEF_ASYNC=true
+SOC_AUTH_MODE=dev-open         # chỉ dùng cho demo/phát triển cục bộ
+GEMINI_API_KEY=<key_cua_ban>
+GEMINI_MODEL=gemini-3.5-flash-lite
+D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json
+```
+
+2. Khởi chạy Backend + ML + LLM + Dashboard (cổng `30100` hoặc `30123`):
+
+```sh
+.venv/bin/python -m uvicorn app.backend.main:app --host 0.0.0.0 --port 30123
+```
+
+Kiểm tra nhanh trạng thái tại `http://127.0.0.1:30123/ready` và mở Dashboard tại `http://127.0.0.1:30123/`.
+
+3. Gửi dữ liệu giả lập từ Simulator A vào Backend:
+
+```sh
+# Cách A: chạy qua CLI (ví dụ 5 event mẫu)
+.venv/bin/python -m simulator.http_replay \
+  --replay data/fixtures/unsw-v2-development/runtime/replay.jsonl \
+  --url http://127.0.0.1:30123/api/v1/events \
+  --limit 5
+
+# Cách B: bật UI /prototype trên cổng 30124 để bấm "Kích hoạt A"
+.venv/bin/python -m prototype.server --host 0.0.0.0 --port 30124 --c-url http://127.0.0.1:30123 --llm-mode gemini
+```
+
+## Tái lập kết quả và kiểm tra
+
+```sh
+# 1. Kiểm tra toàn vẹn checksum và metadata/ownership
+sha256sum -c PACKAGE_MANIFEST.sha256 --quiet
+.venv/bin/python scripts/test_validate_specs.py
+.venv/bin/python scripts/validate_specs.py
+
+# 2. Chạy bộ test tự động (offline, không gọi Gemini API thật)
+SOC_ML_ADAPTER=mock SOC_POLICY_MODE=mock-score-bands SOC_BRIEF_WORKER=mock \
+  .venv/bin/python -m pytest tests/app tests/prototype tests/data tests/simulator tests/ml -q
+
+# 3. Kiểm tra cấu hình retrieval và tái lập đánh giá (xem chi tiết tại evaluation/README.md)
+.venv/bin/python -m llm.runtime_config
+.venv/bin/python -m evaluation.rerun --help
+.venv/bin/python -m evaluation.final_ml --help
+.venv/bin/python -m evaluation.drift --help
+```
