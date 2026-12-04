@@ -25,20 +25,20 @@ Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến F
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
 \caption{Yêu cầu chức năng từ FR-01 đến FR-10}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.055\linewidth}>{\raggedright\arraybackslash}p{0.731\linewidth}>{\raggedright\arraybackslash}p{0.153\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.86\linewidth}}
 \toprule
-\textbf{FR} & \textbf{Yêu cầu} & \textbf{Phụ trách} \\
+\textbf{FR} & \textbf{Yêu cầu} \\
 \midrule
-01 & Tiếp nhận sự kiện, kiểm tra cấu trúc và ràng buộc trước suy luận & A, C \\
-02 & Mô hình học máy tự huấn luyện: nhãn nhị phân, điểm rủi ro, phiên bản & A, B \\
-03 & Áp dụng chính sách ngưỡng để tạo cảnh báo kèm mức độ ưu tiên & A, B, C \\
-04 & Giao diện hiển thị cảnh báo, mức ưu tiên, thông số luồng và trạng thái & C \\
-05 & Kết hợp LLM và truy xuất tài liệu để tạo tóm tắt cùng checklist có căn cứ & D \\
-06 & Analyst xác nhận, đánh dấu báo động giả, chuyển cấp, đóng case có nhật ký & C \\
-07 & Xử lý an toàn đầu vào sai, lỗi mô hình, thiếu bằng chứng; không mặc định bình thường & A, C, D \\
-08 & Truy vết mã sự kiện, đầu vào, phiên bản, điểm số, nguồn dẫn và thao tác & A, C \\
-09 & Giám sát chất lượng dữ liệu, lưu lượng, độ trễ, tỉ lệ lỗi và trôi dữ liệu & A, C \\
-10 & Xác thực, phân quyền theo vai trò, quản lý khóa API và bảo vệ nhật ký & C \\
+01 & Tiếp nhận sự kiện, kiểm tra cấu trúc và ràng buộc trước suy luận \\
+02 & Mô hình học máy tự huấn luyện: nhãn nhị phân, điểm rủi ro, phiên bản \\
+03 & Áp dụng chính sách ngưỡng để tạo cảnh báo kèm mức độ ưu tiên \\
+04 & Giao diện hiển thị cảnh báo, mức ưu tiên, thông số luồng và trạng thái \\
+05 & Kết hợp LLM và truy xuất tài liệu để tạo tóm tắt cùng checklist có căn cứ \\
+06 & Analyst xác nhận, đánh dấu báo động giả, chuyển cấp, đóng case có nhật ký \\
+07 & Xử lý an toàn đầu vào sai, lỗi mô hình, thiếu bằng chứng; không mặc định bình thường \\
+08 & Truy vết mã sự kiện, đầu vào, phiên bản, điểm số, nguồn dẫn và thao tác \\
+09 & Giám sát chất lượng dữ liệu, lưu lượng, độ trễ, tỉ lệ lỗi và trôi dữ liệu \\
+10 & Xác thực, phân quyền theo vai trò, quản lý khóa API và bảo vệ nhật ký \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -47,5 +47,5 @@ Bên cạnh các chức năng trên, nhóm thiết lập các chỉ tiêu địn
 
 \begin{itemize}
 \item Độ trễ phân vị thứ 95 (p95) tạo cảnh báo không quá 2.000 ms; tỉ lệ xử lý an toàn đầu vào sai, ghi nhận quyết định và truy vết cảnh báo đều đạt 100\%, và kiểm tra an toàn LLM không phát sinh lỗi nghiêm trọng.
-\item Theo quyết định DEC04 trên tập thẩm định, ngưỡng rà soát $t_R$ giữ độ phủ tối thiểu 99,5\%; ngưỡng cao $t_H$ giữ tỉ lệ báo động giả tối đa 0,25\% với độ phủ tham chiếu từ 90\%; dung lượng xem xét là 50 cảnh báo mỗi lô 10.000 sự kiện.
+\item Theo tiêu chí chọn ngưỡng học máy trên tập thẩm định, ngưỡng rà soát $t_R$ giữ độ phủ tối thiểu 99,5\%; ngưỡng cao $t_H$ giữ tỉ lệ báo động giả tối đa 0,25\% với độ phủ tham chiếu từ 90\%; dung lượng xem xét là 50 cảnh báo mỗi lô 10.000 sự kiện.
 \end{itemize}

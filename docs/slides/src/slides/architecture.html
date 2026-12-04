@@ -1,6 +1,6 @@
 <section id="architecture" style="gap:28px">
 <p class="eyebrow">Kiến trúc</p>
-<h2>Năm component, nối qua contract có version</h2>
+<h2>Bốn thành phần, năm contract có version</h2>
 <div style="position:relative; width:1664px; height:580px">
 <x-connector class="link" x1="380" y1="125" x2="642" y2="125" head="end"></x-connector>
 <x-connector class="link" x1="1022" y1="125" x2="1284" y2="125" head="end"></x-connector>
@@ -16,6 +16,6 @@
 <p class="lbl" style="left:300px; top:278px; width:310px; text-align:right">Prediction</p>
 <p class="lbl" style="left:1060px; top:278px; width:330px">BriefJob / BriefResult</p>
 </div>
-<p class="small soft">Đánh giá và giám sát (evaluator, drift, metrics) đọc dữ liệu ở ngoài luồng chính. Chỉ backend được ghi event, alert, case và audit.</p>
-<aside>Hệ thống gồm năm component. Dữ liệu và simulator phát event qua HTTP. Backend API kiểm input, gọi mô hình ML để lấy score, áp policy, lưu alert và audit. Mô hình ML là một bundle có checksum, chấm điểm qua adapter. Component LLM và RAG nhận BriefJob, truy xuất playbook và trả brief về backend. Dashboard là nơi analyst thao tác. Các component nói chuyện qua contract có version: Event, Prediction, Alert, BriefJob và BriefResult. Vì chỉ backend được ghi dữ liệu, khi ML hay LLM hỏng thì alert vẫn được lưu, chỉ thiếu score hoặc brief.</aside>
+<p class="small soft">Backend và dashboard thuộc phần ứng dụng. Evaluator, drift, metrics đọc dữ liệu ngoài luồng chính; chỉ backend ghi event, alert, case và audit.</p>
+<aside>Hệ thống gồm bốn thành phần. Dữ liệu và simulator phát event qua HTTP. Backend API kiểm input, gọi mô hình ML để lấy score, áp policy, lưu alert và audit. Mô hình ML là một bundle có checksum, chấm điểm qua adapter. Thành phần LLM và RAG nhận BriefJob, truy xuất playbook và trả brief về backend. Dashboard thuộc phần ứng dụng cùng backend, là nơi analyst thao tác. Các thành phần nói chuyện qua contract có version: Event, Prediction, Alert, BriefJob và BriefResult. Vì chỉ backend được ghi dữ liệu, khi ML hay LLM hỏng thì alert vẫn được lưu, chỉ thiếu score hoặc brief.</aside>
 </section>

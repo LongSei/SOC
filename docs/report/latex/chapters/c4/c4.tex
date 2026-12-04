@@ -4,7 +4,7 @@ Trên tập kiểm thử giữ kín, mô hình phát hiện được 99,8\% số
 
 \section{Đánh giá mô hình học máy trên tập kiểm thử cuối cùng}
 
-Quy trình kiểm thử cuối cùng được khóa trước khi B xuất điểm; B không tiếp cận nhãn kiểm thử và mọi mã băm dữ liệu, điểm số lẫn mã nguồn đều được đối chiếu trước khi chạy. Tập kiểm thử gồm 205.942 sự kiện (9.965 tấn công), không thiếu điểm ở bất kỳ sự kiện nào. Kết quả trên ba hạt giống (khoảng tin cậy Wilson 95\% \cite{wilson1927} cho tỉ lệ báo động giả ở ngưỡng cao) như sau:
+Quy trình kiểm thử cuối cùng được khóa trước khi xuất điểm dự đoán; thành phần huấn luyện không tiếp cận nhãn kiểm thử và mọi mã băm dữ liệu, điểm số lẫn mã nguồn đều được đối chiếu trước khi chạy. Tập kiểm thử gồm 205.942 sự kiện (9.965 tấn công), không thiếu điểm ở bất kỳ sự kiện nào. Kết quả trên ba hạt giống (khoảng tin cậy Wilson 95\% \cite{wilson1927} cho tỉ lệ báo động giả ở ngưỡng cao) như sau:
 
 \begin{itemize}
 \item Hạt giống 42: độ phủ tại $t_R$ đạt 99,82\%, tại $t_H$ đạt 90,55\%; tỉ lệ báo động giả ở $t_H$ là 0,262\% [0,241-0,286] (không đạt) và ở $t_R$ là 1,435\%.
@@ -24,7 +24,7 @@ Theo từng lô 10.000 sự kiện theo thời gian với giới hạn 50 cảnh
 
 \section{Đánh giá sơ bộ mô hình ngôn ngữ và truy xuất}
 
-Đánh giá bản tóm tắt của D được thực hiện trên 12 ca lịch sử với prompt v7 và Gemini Flash Lite (Bảng~4.1). Phần lớn câu khẳng định và trích dẫn bám sát nguồn, nhưng chưa bản tóm tắt nào đạt trọn vẹn bộ tiêu chí.
+Đánh giá bản tóm tắt của tầng LLM được thực hiện trên 12 ca lịch sử với prompt v7 và Gemini Flash Lite (Bảng~4.1). Phần lớn câu khẳng định và trích dẫn bám sát nguồn, nhưng chưa bản tóm tắt nào đạt trọn vẹn bộ tiêu chí.
 
 \begin{table}[htbp]
 \centering

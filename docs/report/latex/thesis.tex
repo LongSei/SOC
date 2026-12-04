@@ -22,6 +22,13 @@
 \usepackage{makecell}
 \usepackage[sort&compress]{natbib}
 \usetikzlibrary{calc}
+\usepackage[most]{tcolorbox}
+% Khung nổi bật cho ý chính trước danh sách
+\newcommand{\nhanxet}[1]{%
+  \begin{tcolorbox}[enhanced, colback=gray!7, colframe=gray!55, boxrule=0pt, leftrule=2.5pt,
+    arc=0pt, outer arc=0pt, left=6pt, right=6pt, top=3pt, bottom=3pt, before skip=4pt, after skip=4pt]
+  \itshape #1
+  \end{tcolorbox}}
 
 \hypersetup{hidelinks, pdftitle={SOC Copilot - Báo cáo cuối kỳ}, pdfauthor={Nhóm [số nhóm]}}
 
@@ -42,7 +49,7 @@
 \renewcommand{\baselinestretch}{1.1}
 \renewcommand{\cftchappresnum}{Chương }
 \AtBeginDocument{\addtolength\cftchapnumwidth{\widthof{\bfseries Chương }}}
-\setlength{\parskip}{0.3em}
+\setlength{\parskip}{0.15em}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{3em}
 \renewcommand{\topfraction}{0.9}

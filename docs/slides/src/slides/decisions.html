@@ -2,7 +2,7 @@
 <p class="eyebrow">Quyết định thiết kế</p>
 <h2>Bốn quyết định định hình hệ thống</h2>
 <div class="grid2">
-<div class="card rise" style="--i:0"><h3>Alert lưu trước, brief là phần phụ</h3><p class="soft">Alert và BriefJob ghi trong một transaction (outbox SQLite). LLM hỏng thì alert vẫn còn.</p></div>
+<div class="card rise" style="--i:0"><h3>Alert lưu trước, brief là phần phụ</h3><p class="soft">Alert và BriefJob ghi trong một transaction qua outbox SQLite. LLM hỏng thì alert vẫn còn.</p></div>
 <div class="card rise" style="--i:1"><h3>Không mặc định Normal</h3><p class="soft">ML lỗi hoặc thiếu score thì alert thành Unscored, vẫn nằm trong mẫu số khi đánh giá.</p></div>
 <div class="card rise" style="--i:2"><h3>Một tầng alert, ngưỡng t_R = 0,617</h3><p class="soft">Ngưỡng cao nhất còn giữ recall ≥ 99,8% trên validation. Alert xếp theo score.</p></div>
 <div class="card rise" style="--i:3"><h3>Chốt trước khi xem test</h3><p class="soft">Ngưỡng và protocol freeze trên validation; dataset, bundle, protocol đều có SHA-256.</p></div>

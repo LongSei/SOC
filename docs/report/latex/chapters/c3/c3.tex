@@ -2,9 +2,9 @@
 
 Cả bốn thành phần đều đã hoàn thiện mã nguồn, vượt qua kiểm thử đơn vị và hợp nhất vào nhánh chính.
 
-\section{Dữ liệu và bộ giả lập (Thành phần A)}
+\section{Dữ liệu và bộ giả lập}
 
-Thành phần A làm sạch UNSW-NB15 thành phiên bản v2, loại bỏ các dòng trùng lặp hoàn toàn trên 49 cột để thu gọn từ 2.540.047 xuống 2.059.414 dòng, quy đổi cổng mạng thập lục phân sang thập phân và gộp nhất quán các nhãn gần giống nhau. Dữ liệu được chia 80/10/10 phân tầng theo nhóm 43 đặc trưng với hạt giống cố định, đảm bảo các luồng giống nhau không rơi vào hai tập khác nhau và không chồng chéo nhãn (Bảng~3.1).
+Tập dữ liệu UNSW-NB15 được làm sạch thành phiên bản v2 bằng cách loại bỏ các dòng trùng lặp hoàn toàn trên 49 cột để thu gọn từ 2.540.047 xuống 2.059.414 dòng, quy đổi cổng mạng thập lục phân sang thập phân và gộp nhất quán các nhãn gần giống nhau. Dữ liệu được chia 80/10/10 phân tầng theo nhóm 43 đặc trưng với hạt giống cố định, đảm bảo các luồng giống nhau không rơi vào hai tập khác nhau và không chồng chéo nhãn (Bảng~3.1).
 
 \begin{table}[htbp]
 \centering
@@ -23,16 +23,16 @@ Kiểm thử (Test) & 205.942 & 195.977 & 9.965 \\
 \end{tabular}
 \end{table}
 
-Ngoài dữ liệu, thành phần A cung cấp thêm hai công cụ kiểm thử và đánh giá độc lập:
+Bên cạnh bộ dữ liệu, nhóm xây dựng thêm hai công cụ kiểm thử và đánh giá độc lập:
 
 \begin{itemize}
 \item Bộ giả lập HTTP phát lại 50 sự kiện không nhãn, giữ nguyên từng byte, mã định danh và dấu thời gian khi thử lại, bao phủ 18 ca biên về gửi trùng, xung đột và 14 dạng dữ liệu sai.
 \item Bộ đánh giá độc lập tính chỉ số trên mẫu số đầy đủ, đối chiếu trạng thái cuối cùng, đo độ trôi phân phối bằng PSI và chạy kiểm thử cuối cùng một lần với khoảng tin cậy Wilson 95\% cùng Recall@K theo lô.
 \end{itemize}
 
-\section{Mô hình học máy (Thành phần B)}
+\section{Mô hình học máy}
 
-Dựa trên bộ đặc trưng, phương án chia dữ liệu và chỉ tiêu do A quy định, thành phần B huấn luyện mô hình, đóng gói bộ suy luận và xuất điểm số dưới quy trình duyệt chéo:
+Phần đặc tả dữ liệu và phần triển khai mô hình được tách biệt để kiểm chứng chéo: bộ đặc trưng, phương án chia dữ liệu, chỉ tiêu ngưỡng và quy trình kiểm thử được khóa trước khi huấn luyện, đóng gói bộ suy luận và xuất điểm số:
 
 \begin{itemize}
 \item Mô hình cơ sở và ứng viên đều dùng \texttt{HistGradientBoostingClassifier} \cite{pedregosa2011sklearn} cân bằng trọng số trên 43 đặc trưng với ba hạt giống (42, 43, 44). Bản ứng viên tăng lên 200 vòng lặp, tốc độ học 0,05 và điều chuẩn L2 bằng 1.
@@ -41,20 +41,20 @@ Dựa trên bộ đặc trưng, phương án chia dữ liệu và chỉ tiêu do
 \item Bộ chuyển đổi đóng gói mô hình, bộ tiền xử lý, siêu dữ liệu và mã băm SHA-256; từ chối nạp khi lệch checksum hoặc sai kiểu dữ liệu, đạt độ trễ suy luận trung vị 18,9 ms và p95 là 39,0 ms trên 500 mẫu.
 \end{itemize}
 
-\section{Ứng dụng trung tâm và giao diện (Thành phần C)}
+\section{Ứng dụng trung tâm và giao diện}
 
-Thành phần C dùng FastAPI kết hợp SQLite gồm bảy bảng để điều phối toàn bộ nghiệp vụ và lưu trữ trạng thái:
+Ứng dụng backend sử dụng FastAPI kết hợp SQLite gồm bảy bảng để điều phối toàn bộ nghiệp vụ và lưu trữ trạng thái:
 
 \begin{itemize}
-\item Cổng tiếp nhận kiểm tra sự kiện bằng Pydantic và lược đồ JSON của A, gọi ML, áp policy rồi ghi đồng thời cảnh báo và công việc tóm tắt trong một giao tác lũy đẳng.
+\item Cổng tiếp nhận kiểm tra sự kiện bằng Pydantic và lược đồ JSON chuẩn, gọi ML, áp policy rồi ghi đồng thời cảnh báo và công việc tóm tắt trong một giao tác lũy đẳng.
 \item Hàng đợi trong SQLite quản lý thời hạn thuê (lease), số lần thử và hạn chót; kết quả quá hạn bị đánh dấu lỗi thời, còn khi hàng đợi đầy thì cảnh báo vẫn lưu và trạng thái tóm tắt báo đầy.
 \item Cơ chế bảo mật đóng mặc định với bốn vai trò và mã thông báo tối thiểu 16 ký tự so khớp hằng thời gian, từ chối mọi yêu cầu nếu thiếu khóa truy cập và ghi nhận danh tính vào nhật ký kiểm toán.
 \item Giao diện trang đơn xây dựng bằng React, TypeScript và Tailwind CSS hỗ trợ đăng nhập cookie bảo mật, lọc cảnh báo, xem chi tiết luồng mạng, đọc bản tóm tắt và ghi nhận thao tác.
 \end{itemize}
 
-\section{Mô hình ngôn ngữ và truy xuất tri thức (Thành phần D)}
+\section{Mô hình ngôn ngữ và truy xuất tri thức}
 
-Thành phần D sử dụng kho tài liệu gồm cẩm nang CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3} và tài liệu Zeek \cite{zeekconn} (101 trang, 122 đoạn) để soạn thảo bản tóm tắt có kiểm soát:
+Tầng ngôn ngữ sử dụng kho tài liệu gồm cẩm nang CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3} và tài liệu Zeek \cite{zeekconn} (101 trang, 122 đoạn) để soạn thảo bản tóm tắt có kiểm soát:
 
 \begin{itemize}
 \item Đầu vào được lọc bỏ hoàn toàn nhãn đáp án trước khi truy xuất BM25 lấy ba đoạn liên quan nhất và gọi Gemini Flash Lite (thời hạn 30 giây, chỉ thử lại khi gặp lỗi 429 hoặc 5xx).
