@@ -1,6 +1,6 @@
 \chapter{System Architecture \& Design}
 
-Hệ thống gồm bốn thành phần độc lập liên kết qua năm contract có version (Hình~2.1, Bảng~2.1). Trong đó, backend trung tâm là nơi duy nhất được quyền ghi nhận event, alert, case và audit, bảo đảm alert không bị mất ngay cả khi ML hoặc LLM gặp sự cố.
+Hệ thống được thiết kế theo kiến trúc bốn microservice độc lập (Data/Simulator, ML Scoring, Core Backend/UI và LLM/RAG Worker) liên kết qua năm contract có version (Hình~2.1, Bảng~2.1). Các service đều tách biệt trạng thái để sẵn sàng scale horizontal nhằm đảm bảo High Availability (HA), trong đó Core Backend là nơi duy nhất điều phối ghi nhận event, alert, case và audit vào cơ sở dữ liệu dùng chung.
 
 \begin{figure}[htbp]
 \centering
