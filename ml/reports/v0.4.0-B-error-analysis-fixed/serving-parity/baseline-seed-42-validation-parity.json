@@ -1,0 +1,27 @@
+{
+  "report_version": "1.0",
+  "purpose": "batch_vs_per_event_serving_parity",
+  "model_version": "v0.2.0-baseline-seed-42",
+  "feature_count": 43,
+  "validation_rows": 205941,
+  "validation_source_sha256": {
+    "validation_features.csv": "7dc9040e19d482364c3bf52d20b8627adb6f97bec31577a679fc407281946862",
+    "validation_ids.csv": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+    "validation_ground_truth.csv": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a"
+  },
+  "ground_truth_used_for_inference": false,
+  "policy_mode": "binary-review",
+  "threshold": 0.617296224162088,
+  "batch_inference": "PredictionAdapter.predict_proba_df",
+  "per_event_inference": "BundlePredictionAdapter.score_event",
+  "score_tolerance": 1e-12,
+  "successful_events": 205941,
+  "inference_errors": 0,
+  "error_codes": {},
+  "max_absolute_score_difference": 0.0,
+  "mean_absolute_score_difference": 0.0,
+  "score_tolerance_failures": 0,
+  "binary_prediction_mismatches": 0,
+  "first_errors": [],
+  "result": "PASS"
+}

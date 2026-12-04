@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import threading
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 from app.backend.core.config import settings
@@ -85,7 +86,15 @@ class BundlePredictionAdapter:
         if adapter is None:
             from ml.adapter import PredictionAdapter  # import trễ: mode mock không cần pandas/sklearn
 
-            adapter = PredictionAdapter()
+            bundle_dir = Path(settings.ml_bundle_dir)
+            if not bundle_dir.is_absolute():
+                repo_root = Path(__file__).resolve().parents[3]
+                bundle_dir = (repo_root / bundle_dir).resolve()
+
+            adapter = PredictionAdapter(
+                bundle_dir=bundle_dir,
+                threshold_override=settings.ml_threshold_override,
+            )
         self._adapter = adapter
         self.model_version = getattr(adapter, "model_version", "unavailable")
         self.preprocessing_version = getattr(adapter, "preprocessing_version", "unavailable")
@@ -105,6 +114,11 @@ def build_ml_adapter(kind: Optional[str] = None):
     if kind == "mock":
         return MLPredictionAdapter()
     if kind == "bundle":
+        if settings.policy_mode != "binary-review":
+            raise ValueError(
+                "SOC_ML_ADAPTER=bundle requires SOC_POLICY_MODE=binary-review; "
+                "High/Critical policy is not enabled for this bundle."
+            )
         with _bundle_lock:
             if _bundle_adapter is None:
                 _bundle_adapter = BundlePredictionAdapter()

@@ -53,9 +53,24 @@ class Settings:
 
     # Adapter ML: "mock" (mặc định, xác định cho tests) hoặc "bundle" (ml.adapter.PredictionAdapter của B).
     ml_adapter: str = os.getenv("SOC_ML_ADAPTER", "mock").strip().lower()
+
+    # Baseline B v0.4: deterministic default bundle using the smallest frozen seed.
+    ml_bundle_dir: Path = Path(os.getenv(
+        "SOC_ML_BUNDLE_DIR",
+        "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+    ))
+    ml_threshold_override: float = float(os.getenv(
+        "SOC_ML_THRESHOLD_OVERRIDE",
+        "0.617296224162088",
+    ))
     # Policy: "mock-score-bands" (ngưỡng mock bên dưới) hoặc "binary-review"
     # (binary=0 -> Not flagged, binary=1 -> Review Required/Medium; High chưa bật).
-    policy_mode: str = os.getenv("SOC_POLICY_MODE", "mock-score-bands").strip().lower()
+    policy_mode: str = os.getenv(
+        "SOC_POLICY_MODE",
+        "binary-review"
+        if os.getenv("SOC_ML_ADAPTER", "mock").strip().lower() == "bundle"
+        else "mock-score-bands",
+    ).strip().lower()
     # JSON Schema Event của A, kiểm trước khi ghi state/inference. Mặc định: profile development
     # UNSW v2 của A (chưa phải contract đã khóa, DEC02 open). Đặt rỗng chỉ còn kiểm cấu trúc
     # (tests mock); file đã cấu hình mà không đọc được -> ingest bị từ chối 503 (fail closed).
