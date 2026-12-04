@@ -1,4 +1,4 @@
-> Bản Markdown của báo cáo cuối kỳ để cả nhóm xem và sửa qua PR. Bản nộp là `GroupXX_Report.pdf` (A4, tối đa 10 trang), xuất từ bản soạn gốc; sửa nội dung ở đây thì báo A để cập nhật bản PDF. Quy ước: dùng "-", không dùng em dash.
+> Bản Markdown của báo cáo cuối kỳ để cả nhóm xem nhanh. Bản nộp là `GroupXX_Report.pdf` (A4, thân bài tối đa 10 trang), build từ nguồn LaTeX trong `latex/` (xem `latex/README.md`). Sửa nội dung thì sửa ở `latex/` và cập nhật cả file này cho khớp. Quy ước: dùng "-", không dùng em dash.
 
 # SOC Copilot - Báo cáo dự án
 
