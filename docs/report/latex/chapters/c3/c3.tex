@@ -67,11 +67,12 @@ Backend FastAPI và SQLite xử lý ingest, hàng đợi brief, phân quyền, �
 
 \section{LLM và RAG}
 
-Pipeline RAG dùng BM25, Gemini Flash Lite và guard kiểm soát đầu ra.
+Pipeline RAG bổ sung hướng dẫn có nguồn cho analyst; ML phân loại và backend quyết định priority, LLM không thay hai kết quả này.
 
 \begin{itemize}
-\item \texttt{llm/\allowbreak{}worker.\allowbreak{}py} kiểm tra input để chặn \texttt{label}, \texttt{attack\_cat}, ground truth, truy xuất BM25 với k = 3, gọi Gemini Flash Lite, kiểm tra schema, citation, guard rồi trả BriefResult.
-\item Corpus V1 gồm 101 trang, 122 chunk từ CISA Incident \& Vulnerability Response Playbooks \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3} và tài liệu Zeek conn.log \cite{zeekconn}.
-\item LLM chỉ sinh summary, checklist, uncertainty và source\_references. Citation phải nằm trong đoạn truy xuất, checklist khớp nguyên văn nguồn; guard chặn tự gán priority, bịa IP, khẳng định sự cố, còn câu kết quả ML do code gắn vào.
-\item Hệ thống chỉ retry với HTTP 429/5xx, timeout 30 s. Prompt v8, guard chặn brief nói ngược trạng thái ML và UI brief nêu ý chính đã gộp vào \texttt{main} qua PR \#94, nhưng v8 chưa chạy với Gemini thật.
+\item \texttt{llm/\allowbreak{}worker.\allowbreak{}py} kiểm input không nhãn, eligibility và evidence, dựng query từ features, truy xuất BM25 với $K=3$, đưa Event/Prediction, passages và giới hạn vào payload rồi gọi Gemini. Không phải mọi Event/Alert đều đủ điều kiện sinh Brief.
+\item Corpus V1 gồm 3 PDF, 101 trang, 122 chunks từ CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3} và Zeek conn.log snapshot 9.0.1 \cite{zeekconn}, giữ source ID, trang/đoạn ký tự, hash và corpus/index versions. Zeek chỉ là field reference, chưa có mapping UNSW-NB15 được duyệt; thủ tục CISA có giới hạn đối tượng áp dụng.
+\item GeneratedBrief chỉ gồm summary, checklist, uncertainty, source\_references. BriefWorker lắp BriefResult với ID/status/error/versions, thêm câu phân loại/priority và disclaimer bằng code. Citation phải thuộc context; checklist khớp allowlist hướng dẫn có điều kiện, không phải nguyên văn PDF. Factuality và ML-state guards chỉ bắt một số mẫu explicit claim, không phát hiện mọi hallucination; failure trả mã lỗi, backend giữ Alert.
+\item Timeout cấu hình 30 s; retry hữu hạn cho một số HTTP tạm thời, timeout/network trong deadline, không chỉ HTTP 429/5xx. Các run ngày 04/12 đặt retry = 0. Prompt v8 và UI Brief đã tích hợp qua PR \#94; live v8 và candidate experimental được đánh giá riêng tại mục 4.2.
+\item UI Brief/Source Viewer mở kết quả đã xử lý và nguồn tại Nguồn tham chiếu; inline checklist citation vẫn là text, nút Xem Brief không gọi generation. Score ML có ở Alert/Flow Details nhưng chưa pass-through vào BriefResult. Telemetry/Budget interfaces đã có, wiring backend/prototype chưa đầy đủ; harness lưu request/response và usage riêng, estimated cost unknown do thiếu pricing configuration.
 \end{itemize}

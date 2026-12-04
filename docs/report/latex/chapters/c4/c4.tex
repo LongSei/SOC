@@ -30,31 +30,62 @@ Với Recall@K tại K = 50 trên batch 10.000 event theo thời gian, Recall@50
 \caption{Số attack mỗi batch 10.000 event và K = 50 alert được xem ở seed 42, 21 batch theo \texttt{stime}, nguồn \texttt{evaluation/\allowbreak{}reports/\allowbreak{}v0.5.0-\allowbreak{}A-\allowbreak{}final-\allowbreak{}ml/}}
 \end{figure}
 
-\section{LLM và RAG (sơ bộ, AI hỗ trợ, chưa có người chấm)}
+\section{LLM và RAG (development, AI hỗ trợ)}
 
-Phần brief được đánh giá trên 12 ca lịch sử với prompt v7, Gemini Flash Lite, ghi tại \texttt{llm/\allowbreak{}reports/\allowbreak{}v1.\allowbreak{}0.\allowbreak{}0-\allowbreak{}D-\allowbreak{}evaluation-\allowbreak{}baseline-\allowbreak{}v1-\allowbreak{}20261203/\allowbreak{}}, PR \#90.
+Retrieval và generation là hai population riêng. Mọi semantic kết quả dưới đây là AI-assisted, provisional, \texttt{approval=false}; official/human acceptance = null. L01 chấm claims supported, L02 required fields đúng, L03 tách text support/context, L04 tách checklist/mọi khuyến nghị; unresolved giữ trong mẫu số, N/A theo applicability, không dùng L05 trong generation. Proposed pass cần evidence, completeness, citation, playbook, uncertainty = 2 khi áp dụng, readability $\geq1$ và không critical error. Technical checks không thay semantic review.
+
+\textbf{Baseline V1 v7.} Mười hai ca lịch sử, mixed-origin: một output tái sử dụng, tám success khác, một not\_run và hai expected refusals; flow-1 thiếu full historical context. Nguồn \texttt{llm/\allowbreak{}reports/\allowbreak{}v1.\allowbreak{}0.\allowbreak{}0-D-evaluation-baseline-v1-20261203/}, PR \#90.
 
 \begin{table}[htbp]
-\centering
-\small
+\centering\small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\caption{Đánh giá sơ bộ brief LLM trên 12 ca, prompt v7}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.750\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}}
+\caption{Baseline V1 historical development, prompt v7}
+\begin{tabular}{p{0.70\linewidth}p{0.25\linewidth}}
 \toprule
-\textbf{Chỉ số} & \textbf{Kết quả} \\
+Chỉ số & Kết quả \\
 \midrule
-L01 - câu khẳng định có bằng chứng & 113/124, 91\% \\
-L02 - trường bắt buộc đúng & 58/79, 73\% \\
-L03 - citation hỗ trợ đúng, mức chặt & 17/19 \\
-L04 - bước checklist có nguồn và đúng điều kiện & 17/19 \\
-Brief giao được / từ chối đúng & 9/12 / 2/2 \\
-L06 - brief đạt toàn bộ rubric & 0/12 \\
+L01 - claims có bằng chứng & 113/124 \\
+L02 - trường bắt buộc đúng & 58/79 \\
+L03 - text support; historical strict & 19/19; 17/19 \\
+L04 - checklist; mọi khuyến nghị & 17/19; 17/28 \\
+Delivery toàn roster; expected-success & 9/12; 9/10 \\
+Expected refusals đúng & 2/2 \\
+ML score coverage & 0/8 \\
+Proposed Brief Pass; official/human & 0/12; null \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Với retrieval trên Golden Set 13 ca, 6 event dùng BM25 \cite{robertson2009bm25}, k = 3, PR \#89, Hit@3 = MRR@3 = 1,0 nhưng Recall@3 chỉ đạt 0,128 và EventHit là 0,667. Một truy vấn chung chung cũng đạt Hit@3 = 1,0, nên chưa chứng minh được truy vấn theo event tốt hơn.
+\textbf{Retrieval.} Golden Set candidate gồm 13 ca: 10 answerable (6 Event và 4 projections tương quan), Event-specific Hit áp dụng 9 ca; qrels chưa human approve. BM25 \cite{robertson2009bm25}, $K=3$: Runtime Precision@3 = 100\%, Recall@3 = 12,85\%, Hit@3 = 100\%, MRR@3 = 1,0, Core Recall@3 = 33,33\%, EventHit@3 = 66,67\%. Generic cùng precision/recall/hit nhưng EventHit = 0; Focused có EventHit = 100\% nhưng precision/recall/hit = 70/8,69/90\%. Ba no-answer chỉ kiểm scope gating/abstention, không chứng minh mọi chunk irrelevant. Chưa chọn retrieval winner.
+
+\textbf{Live v8 ngày 04/12.} Tái sử dụng ba smoke đúng một lần, thêm bốn attempts, tổng 7; stop rule dừng tại partial-evidence vì cùng action khác citation bị \texttt{ERR\_LLM\_DUPLICATE\_STEP}. Giữ 6 delivered, 1 failure, 5 not\_run; delivery 6/10 expected-success, 6/12 toàn roster; refusals 0 executed/2 scheduled, correctness chưa có. Không coi not\_run là failed generation hoặc nói đã chạy đủ 12 ca. Trên delivered outputs: L01 raw 60/68, final 84/92; L02 43/53; L03 text 12/13, actual context membership 13/13; L04 checklist 12/12, mọi khuyến nghị 12/17; score 0/5. Proposed pass 0/12, human null; 33.112 tokens, cost unknown. Raw bị reject phân tích riêng, failure/not\_run giữ trong mẫu số tương ứng; không suy nhân quả v7/v8 từ hai population thực chạy khác nhau.
+
+\textbf{Error analysis và candidate.} Lịch sử có SEP thành TCP và ML-state contradiction, được kiểm bằng offline guard regression; v8 còn checklist lặp, citation tài liệu không hỗ trợ Event facts, summary recommendations, ML diagnosis thiếu căn cứ, thiếu score và provenance mơ hồ. Candidate \texttt{source-brief-v8-grounding-candidate-1} thêm instruction và internal \texttt{evidence\_context}, phân biệt protocol/service và Event/reference knowledge, không đoán nguyên nhân lỗi ML, dedup action allowlist và Summary Action Guard hữu hạn. Đây là cấu hình opt-in experimental, chưa tích hợp main; giữ corpus/retrieval/model/shared contracts. I1 score pass-through chưa triển khai vì chưa có agreement A/B/C.
+
+\textbf{Paired live.} Cùng flow-4, flow-3, unscored-context; inputs, retrieved context, model \texttt{gemini-3.5-flash-lite} và requested settings giữ nguyên; mỗi phiên bản một output/case. Candidate 3 attempts, retry/judge = 0, 39/39 technical checks.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Paired subset ba ca; package comparison, không phải prompt-only}
+\begin{tabular}{p{0.50\linewidth}p{0.22\linewidth}p{0.20\linewidth}}
+\toprule
+Chỉ số & v8 paired & Candidate paired \\
+\midrule
+Delivery & 3/3 & 3/3 \\
+L01 raw; final & 30/35; 42/47 & 25/26; 37/38 \\
+L02 & 22/26 & 23/26 \\
+L03 text; context & 6/6; 6/6 & 6/6; 6/6 \\
+L04 checklist; mọi khuyến nghị & 6/6; 6/8 & 6/6; 6/9 \\
+ML score; Proposed Brief Pass & 0/2; 0/3 & 0/2; 0/3 \\
+Total tokens & 14.093 & 14.866 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Raw L01 tăng 10,44 điểm \%, final tăng 8,01, L02 tăng 3,85 nhưng mọi khuyến nghị giảm 8,33. Inventory raw đổi 35 thành 26 claims; final thêm 12 supported units deterministic mỗi bên, không phải model tự cải thiện. Candidate tách UDP/DNS rõ, giữ SEP và ML unavailable nhưng cả ba summary còn khuyến nghị generic, Unscored còn nguyên nhân ``do lỗi hệ thống'' chưa xác minh. Token tăng 773, worker latency cao hơn cả ba lần; $n=3$ không chứng minh statistical superiority, chất lượng/performance tổng thể hoặc E2E backend/UI. Partial-evidence không thuộc paired live, nên chưa live-verified failure đó sau dedup.
+
+\textbf{Regression và quyết định.} Receipts offline: focused 101 passed; broad 1.046 passed, 31 skipped, 1 failed; lỗi Windows encoding tái hiện trên main. Metadata 31 passed; 8 explicit-action controls và hai summary lịch sử bị guard reject, 18 negative controls được chấp nhận; callback/storage compatibility và checksums được kiểm. Reject thêm không đồng nghĩa generation tốt hơn. Giữ v8 trên main, candidate experimental cần verification thêm: grounding có tín hiệu tích cực nhưng mọi recommendations giảm, guard bỏ sót generic, score thiếu, proposed pass = 0, chưa live lại partial-evidence và chưa Independent Human Review. Không tuyên bố đã loại bỏ hoàn toàn SEP/TCP.
 
 \section{Toàn hệ thống và xử lý lỗi}
 

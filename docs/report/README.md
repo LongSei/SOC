@@ -12,7 +12,7 @@ Nhóm số *[điền số nhóm]* thực hiện đề tài **SOC Copilot - trợ
 |---|---|---|
 | Dữ liệu, đánh giá, định hướng ML | Phạm Huy Châu Long | Dataset UNSW-NB15 v2 và split; đặc tả feature và protocol final, cùng thành viên ML chốt DEC01, DEC04; simulator, evaluator, drift, smoke/fault và chạy final test; review và merge PR ML; thư mục `data/`, `simulator/`, `evaluation/` |
 | Ứng dụng và vận hành | Nguyễn Đức Dũng | Backend API, queue brief, phân quyền, dashboard, triển khai và CI; thư mục `app/`, `deployment/` |
-| LLM và RAG | Nguyễn Đức Hưng | Corpus và retrieval, sinh brief bằng LLM, guard, đánh giá rubric và relevance; thư mục `llm/`, `app/ui/brief` |
+| LLM và RAG | Nguyễn Đức Hưng | Corpus/provenance, query BM25, prompt/Gemini/BriefWorker, structured output/validator, UI Brief/Source Viewer, telemetry/budget interfaces; evaluation harness, Baseline V1, error analysis, historical regression; candidate experimental, live re-evaluation/comparative analysis và evidence/docs |
 | ML | Lò Châu Minh | Audit near-duplicate B-1, đề xuất DEC04; triển khai baseline/candidate theo đặc tả, chọn ngưỡng hai tầng trên validation, adapter serving và xuất score test; thư mục `ml/` |
 
 Review chéo thực hiện theo cặp giữa vai trò dữ liệu, đánh giá với ML và giữa vai trò ứng dụng với LLM; phân công này được ghi trong `shared/ownership.v1.yaml`.
@@ -136,12 +136,14 @@ Backend FastAPI và SQLite xử lý ingest, hàng đợi brief, phân quyền, �
 
 ### 3.4 LLM và RAG
 
-Pipeline RAG dùng BM25, Gemini Flash Lite và guard kiểm soát đầu ra.
+Pipeline RAG bổ sung hướng dẫn có nguồn cho analyst; ML phân loại và backend quyết định priority, LLM không thay hai kết quả này.
 
-- `llm/worker.py` kiểm tra input để chặn `label`, `attack_cat`, ground truth, truy xuất BM25 với k = 3, gọi Gemini Flash Lite, kiểm tra schema, citation, guard rồi trả BriefResult.
-- Corpus V1 gồm 101 trang, 122 chunk từ CISA Incident & Vulnerability Response Playbooks [3], NIST SP 800-61r3 [4] và tài liệu Zeek conn.log [5].
-- LLM chỉ sinh summary, checklist, uncertainty và source_references. Citation phải nằm trong đoạn truy xuất, checklist khớp nguyên văn nguồn; guard chặn tự gán priority, bịa IP, khẳng định sự cố, còn câu kết quả ML do code gắn vào.
-- Hệ thống chỉ retry với HTTP 429/5xx, timeout 30 s. Prompt v8, guard chặn brief nói ngược trạng thái ML và UI brief nêu ý chính đã gộp vào `main` qua PR #94, nhưng v8 chưa chạy với Gemini thật.
+
+- `llm/\allowbreak{`worker.py} kiểm input không nhãn, eligibility và evidence, dựng query từ features, truy xuất BM25 với $K=3$, đưa Event/Prediction, passages và giới hạn vào payload rồi gọi Gemini. Không phải mọi Event/Alert đều đủ điều kiện sinh Brief.
+- Corpus V1 gồm 3 PDF, 101 trang, 122 chunks từ CISA [3], NIST SP 800-61r3 [4] và Zeek conn.log snapshot 9.0.1 [5], giữ source ID, trang/đoạn ký tự, hash và corpus/index versions. Zeek chỉ là field reference, chưa có mapping UNSW-NB15 được duyệt; thủ tục CISA có giới hạn đối tượng áp dụng.
+- GeneratedBrief chỉ gồm summary, checklist, uncertainty, source_references. BriefWorker lắp BriefResult với ID/status/error/versions, thêm câu phân loại/priority và disclaimer bằng code. Citation phải thuộc context; checklist khớp allowlist hướng dẫn có điều kiện, không phải nguyên văn PDF. Factuality và ML-state guards chỉ bắt một số mẫu explicit claim, không phát hiện mọi hallucination; failure trả mã lỗi, backend giữ Alert.
+- Timeout cấu hình 30 s; retry hữu hạn cho một số HTTP tạm thời, timeout/network trong deadline, không chỉ HTTP 429/5xx. Các run ngày 04/12 đặt retry = 0. Prompt v8 và UI Brief đã tích hợp qua PR \#94; live v8 và candidate experimental được đánh giá riêng tại mục 4.2.
+- UI Brief/Source Viewer mở kết quả đã xử lý và nguồn tại Nguồn tham chiếu; inline checklist citation vẫn là text, nút Xem Brief không gọi generation. Score ML có ở Alert/Flow Details nhưng chưa pass-through vào BriefResult. Telemetry/Budget interfaces đã có, wiring backend/prototype chưa đầy đủ; harness lưu request/response và usage riêng, estimated cost unknown do thiếu pricing configuration.
 
 ## 4. Evaluation & Testing
 
@@ -169,20 +171,48 @@ Với Recall@K tại K = 50 trên batch 10.000 event theo thời gian, Recall@50
 
 *Số attack mỗi batch 10.000 event và K = 50 alert được xem ở seed 42, 21 batch theo `stime`, nguồn `evaluation/reports/v0.5.0-A-final-ml/`*
 
-### 4.2 LLM và RAG (sơ bộ, AI hỗ trợ, chưa có người chấm)
+### 4.2 LLM và RAG (development, AI hỗ trợ)
 
-Phần brief được đánh giá trên 12 ca lịch sử với prompt v7, Gemini Flash Lite, ghi tại `llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/`, PR #90.
+Retrieval và generation là hai population riêng. Mọi semantic kết quả dưới đây là AI-assisted, provisional, `approval=false`; official/human acceptance = null. L01 chấm claims supported, L02 required fields đúng, L03 tách text support/context, L04 tách checklist/mọi khuyến nghị; unresolved giữ trong mẫu số, N/A theo applicability, không dùng L05 trong generation. Proposed pass cần evidence, completeness, citation, playbook, uncertainty = 2 khi áp dụng, readability $≥1$ và không critical error. Technical checks không thay semantic review.
+
+**Baseline V1 v7.** Mười hai ca lịch sử, mixed-origin: một output tái sử dụng, tám success khác, một not_run và hai expected refusals; flow-1 thiếu full historical context. Nguồn `llm/\allowbreak{`reports/v1.0.0-D-evaluation-baseline-v1-20261203/}, PR \#90.
+
 
 | Chỉ số | Kết quả |
-|---|---|
-| L01 - câu khẳng định có bằng chứng | 113/124, 91% |
-| L02 - trường bắt buộc đúng | 58/79, 73% |
-| L03 - citation hỗ trợ đúng, mức chặt | 17/19 |
-| L04 - bước checklist có nguồn và đúng điều kiện | 17/19 |
-| Brief giao được / từ chối đúng | 9/12 / 2/2 |
-| L06 - brief đạt toàn bộ rubric | 0/12 |
+|---|---|---|
+| L01 - claims có bằng chứng | 113/124 |
+| L02 - trường bắt buộc đúng | 58/79 |
+| L03 - text support; historical strict | 19/19; 17/19 |
+| L04 - checklist; mọi khuyến nghị | 17/19; 17/28 |
+| Delivery toàn roster; expected-success | 9/12; 9/10 |
+| Expected refusals đúng | 2/2 |
+| ML score coverage | 0/8 |
+| Proposed Brief Pass; official/human | 0/12; null |
 
-Với retrieval trên Golden Set 13 ca, 6 event dùng BM25 [7], k = 3, PR #89, Hit@3 = MRR@3 = 1,0 nhưng Recall@3 chỉ đạt 0,128 và EventHit là 0,667. Một truy vấn chung chung cũng đạt Hit@3 = 1,0, nên chưa chứng minh được truy vấn theo event tốt hơn.
+
+**Retrieval.** Golden Set candidate gồm 13 ca: 10 answerable (6 Event và 4 projections tương quan), Event-specific Hit áp dụng 9 ca; qrels chưa human approve. BM25 [7], $K=3$: Runtime Precision@3 = 100%, Recall@3 = 12,85%, Hit@3 = 100%, MRR@3 = 1,0, Core Recall@3 = 33,33%, EventHit@3 = 66,67%. Generic cùng precision/recall/hit nhưng EventHit = 0; Focused có EventHit = 100% nhưng precision/recall/hit = 70/8,69/90%. Ba no-answer chỉ kiểm scope gating/abstention, không chứng minh mọi chunk irrelevant. Chưa chọn retrieval winner.
+
+**Live v8 ngày 04/12.** Tái sử dụng ba smoke đúng một lần, thêm bốn attempts, tổng 7; stop rule dừng tại partial-evidence vì cùng action khác citation bị `ERR_LLM_DUPLICATE_STEP`. Giữ 6 delivered, 1 failure, 5 not_run; delivery 6/10 expected-success, 6/12 toàn roster; refusals 0 executed/2 scheduled, correctness chưa có. Không coi not_run là failed generation hoặc nói đã chạy đủ 12 ca. Trên delivered outputs: L01 raw 60/68, final 84/92; L02 43/53; L03 text 12/13, actual context membership 13/13; L04 checklist 12/12, mọi khuyến nghị 12/17; score 0/5. Proposed pass 0/12, human null; 33.112 tokens, cost unknown. Raw bị reject phân tích riêng, failure/not_run giữ trong mẫu số tương ứng; không suy nhân quả v7/v8 từ hai population thực chạy khác nhau.
+
+**Error analysis và candidate.** Lịch sử có SEP thành TCP và ML-state contradiction, được kiểm bằng offline guard regression; v8 còn checklist lặp, citation tài liệu không hỗ trợ Event facts, summary recommendations, ML diagnosis thiếu căn cứ, thiếu score và provenance mơ hồ. Candidate `source-brief-v8-grounding-candidate-1` thêm instruction và internal `evidence_context`, phân biệt protocol/service và Event/reference knowledge, không đoán nguyên nhân lỗi ML, dedup action allowlist và Summary Action Guard hữu hạn. Đây là cấu hình opt-in experimental, chưa tích hợp main; giữ corpus/retrieval/model/shared contracts. I1 score pass-through chưa triển khai vì chưa có agreement A/B/C.
+
+**Paired live.** Cùng flow-4, flow-3, unscored-context; inputs, retrieved context, model `gemini-3.5-flash-lite` và requested settings giữ nguyên; mỗi phiên bản một output/case. Candidate 3 attempts, retry/judge = 0, 39/39 technical checks.
+
+
+| Chỉ số | v8 paired | Candidate paired |
+|---|---|---|
+| Delivery | 3/3 | 3/3 |
+| L01 raw; final | 30/35; 42/47 | 25/26; 37/38 |
+| L02 | 22/26 | 23/26 |
+| L03 text; context | 6/6; 6/6 | 6/6; 6/6 |
+| L04 checklist; mọi khuyến nghị | 6/6; 6/8 | 6/6; 6/9 |
+| ML score; Proposed Brief Pass | 0/2; 0/3 | 0/2; 0/3 |
+| Total tokens | 14.093 | 14.866 |
+
+
+Raw L01 tăng 10,44 điểm %, final tăng 8,01, L02 tăng 3,85 nhưng mọi khuyến nghị giảm 8,33. Inventory raw đổi 35 thành 26 claims; final thêm 12 supported units deterministic mỗi bên, không phải model tự cải thiện. Candidate tách UDP/DNS rõ, giữ SEP và ML unavailable nhưng cả ba summary còn khuyến nghị generic, Unscored còn nguyên nhân ``do lỗi hệ thống'' chưa xác minh. Token tăng 773, worker latency cao hơn cả ba lần; $n=3$ không chứng minh statistical superiority, chất lượng/performance tổng thể hoặc E2E backend/UI. Partial-evidence không thuộc paired live, nên chưa live-verified failure đó sau dedup.
+
+**Regression và quyết định.** Receipts offline: focused 101 passed; broad 1.046 passed, 31 skipped, 1 failed; lỗi Windows encoding tái hiện trên main. Metadata 31 passed; 8 explicit-action controls và hai summary lịch sử bị guard reject, 18 negative controls được chấp nhận; callback/storage compatibility và checksums được kiểm. Reject thêm không đồng nghĩa generation tốt hơn. Giữ v8 trên main, candidate experimental cần verification thêm: grounding có tín hiệu tích cực nhưng mọi recommendations giảm, guard bỏ sót generic, score thiếu, proposed pass = 0, chưa live lại partial-evidence và chưa Independent Human Review. Không tuyên bố đã loại bỏ hoàn toàn SEP/TCP.
 
 ### 4.3 Toàn hệ thống và xử lý lỗi
 
@@ -230,8 +260,8 @@ Hệ thống chạy được từ checkout sạch, kèm health/ready, metrics, b
   - Khẳng định được: phát hiện 99,8% attack trên test giữ kín, sót 14-20/9.965; mọi batch có attack, 50 alert đầu đều là attack; ngưỡng chốt trước khi xem test, 3 seed chênh < 0,2 điểm %; adapter p95 39 ms; loại tầng High do không đạt FPR, không chỉnh ngưỡng.
   - Không khẳng định: FPR tầng High < 0,25%; candidate tốt hơn baseline, vì hai mô hình tương đương; phát hiện 100% Worms/Shellcode, vì chỉ có 9 và 153 mẫu; chạy tốt ngoài phân phối; sẵn sàng production hoặc phát hiện zero-day.
 - LLM: soạn nháp brief có ràng buộc, dẫn nguồn cho analyst tham khảo trước.
-  - Khẳng định được: chỉ 4 trường, guard chặn tự gán priority, bịa IP, khẳng định sự cố; 19/19 citation khớp nguồn, 17/19 bước checklist có nguồn và điều kiện; từ chối đúng 2/2 ca không có bằng chứng; lỗi LLM không ảnh hưởng alert; nguồn CISA, NIST, Zeek có hash.
-  - Không khẳng định: brief giúp analyst xử lý nhanh hơn, vì chưa có user study; brief đạt chuẩn, vì L06 = 0/12; không bao giờ bịa, vì có 3/124 câu mâu thuẫn; retrieval bám đúng event; đánh giá độc lập; prompt v8 đã chạy thực tế.
+  - Khẳng định được: có worker, structured output, source provenance, UI Brief và guards hữu hạn; kết quả v7, live v8 và paired candidate được báo riêng ở mục 4.2. Backend giữ Alert khi Brief lỗi; không dùng technical checks thay semantic quality.
+  - Không khẳng định: candidate tốt hơn tổng thể, Brief đạt official acceptance, không có hallucination hoặc tăng năng suất analyst; chưa có Independent Human Review/User Study. Proposed pass không phải official/human result.
 
 **Hạn chế.** Các giới hạn nằm ở đánh giá, lượng alert, brief và phần chưa triển khai.
 
@@ -240,15 +270,14 @@ Hệ thống chạy được từ checkout sạch, kèm health/ready, metrics, b
 - Đánh giá chỉ trong phân phối, split ngẫu nhiên trên UNSW-NB15 lab 2015 dạng nhị phân, giả định quy mô mạng nhỏ. Ngay trong UNSW, 5/41 cửa sổ 10.000 event đã báo động drift.
 - Cờ `ood`, giám sát drift vận hành và quy tắc xử lý alert vượt K mới là đề xuất.
 - Score chưa hiệu chỉnh và parity batch-serving chưa kiểm trên bundle thật, nên chỉ dùng để xếp hạng.
-- Brief v7 ghi sai `proto=sep` thành TCP do prompt có ví dụ TCP cố định; v8 tại PR #91 bỏ ví dụ, cấm thay giá trị lạ bằng giá trị phổ biến nhưng chưa chạy lại với Gemini. Không brief nào nêu score ML, tức 0/8, nên cần đối chiếu dữ liệu gốc.
-- Retrieval chưa bám event, corpus chỉ gồm 3 tài liệu công khai, nên cần đọc đoạn nguồn trước khi thực hiện checklist.
-- Brief phụ thuộc Gemini API, chưa đo chi phí thực tế, nên chấp nhận alert không có brief và đặt hạn mức request.
-- Nhánh `main` vẫn serve bundle 37 feature ngưỡng 0,85 do bundle 43 feature chưa đóng gói; prompt v8 đã tích hợp nhưng chưa chạy thực tế, nên số liệu brief ở 4.2 là của v7, cần nêu rõ khi demo.
+- Historical SEP/TCP và ML-state có mitigation/offline regression, không chứng minh loại bỏ hoàn toàn. Candidate live chỉ ba ca, generic recommendations và ML diagnosis chưa được kiểm soát đầy đủ; score vẫn thiếu. Giữ v8 main, candidate experimental cần verification thêm.
+- Retrieval coverage thấp, corpus ba tài liệu có usage limits; chưa chọn winner hoặc có RAG vs No-RAG. Chưa đánh giá giá trị với analyst bằng User Study.
+- Gemini cost unknown; telemetry/budget chưa wiring đầy đủ. Live worker chưa thay current E2E Gemini backend/UI; phải xác nhận runtime mode (backend mặc định mock, prototype mặc định stub). Clone sạch có thể thiếu corpus/local artifacts. Bundle ML serving giữ giới hạn như mục 3.2.
 
 **Hướng cải thiện.** Ba ưu tiên gồm mở rộng đánh giá ML, đánh giá người thật và hoàn thiện triển khai.
 
 1. Đánh giá ngoài phân phối bằng split thời gian, bỏ hẳn một loại attack khỏi train; triển khai cờ `ood`, theo dõi drift hằng ngày; hiệu chỉnh score, kiểm parity batch-serving.
-2. Để người thật đánh giá brief, retrieval; chạy user study A/B gồm 6-8 người, 4 case.
+2. Thống nhất score pass-through A/B/C/D, mở rộng candidate verification, cải thiện uncertainty/recommendation grounding; controlled prompt và RAG vs No-RAG, retrieval optimization khi có evidence; Human Review, User Study và performance/reliability.
 3. Chốt DEC05, chạy load test đúng quy mô, bổ sung container và Prometheus.
 
 ## Tài liệu tham khảo
