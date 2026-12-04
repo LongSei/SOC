@@ -22,7 +22,7 @@ Vì hệ thống không thực hiện hành động tự động theo tầng FPR
 
 \section{Đánh giá LLM và kiểm thử toàn hệ thống}
 
-Đánh giá Baseline v7 trên 12 ca lịch sử (Bảng~4.1) cho thấy 91\% câu khẳng định bám nguồn (113/124) và 19/19 citation khớp ngữ cảnh. Ở phép thử live với prompt v8 (7 lượt gọi, 33.112 token), hệ thống bàn giao được 6/10 ca kỳ vọng và gặp 1 lỗi trùng bước khác citation; khi đối chứng cặp trên 3 ca giữa v8 và cấu hình candidate (Bảng~4.1), tỉ lệ câu khẳng định gốc có bằng chứng tăng từ 30/35 lên 25/26 (+10,44 điểm \%) nhưng các khuyến nghị chung lại giảm 8,33 điểm \% và độ trễ cao hơn, nên nhóm vẫn giữ v8 trên nhánh chính. Với retrieval BM25 \cite{robertson2009bm25} (top 3 trên 13 query), Hit@3 và MRR@3 đạt 1,0 nhưng Recall@3 chỉ đạt 12,85\% (EventHit 66,67\%), chưa chứng minh được query theo event vượt trội hơn query chung.
+Đánh giá Baseline v7 trên 12 ca lịch sử (Bảng~4.1) cho thấy 91\% câu khẳng định bám nguồn (113/124) và 19/19 citation khớp ngữ cảnh. Ở phép thử live với prompt v8 (7 lượt gọi, 33.112 token), hệ thống bàn giao được 6/10 ca kỳ vọng và gặp 1 lỗi trùng bước khác citation; khi đối chứng cặp trên 3 ca giữa v8 và cấu hình candidate (Bảng~4.1), tỉ lệ câu khẳng định gốc có bằng chứng tăng từ 30/35 lên 25/26 (+10,44 điểm \%) nhưng các khuyến nghị chung lại giảm 8,33 điểm \% và độ trễ cao hơn, nên nhóm vẫn giữ v8 trên nhánh chính. Với retrieval BM25 \cite{robertson2009bm25} (top 3 trên 13 query), Hit@3 và MRR@3 đạt 1,0.
 
 \begin{table}[htbp]
 \centering
