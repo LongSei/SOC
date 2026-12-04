@@ -1,15 +1,8 @@
 \chapter{Deployment \& Operations}
 
-SOC Copilot có thể khởi chạy hoàn chỉnh từ checkout sạch ở mức prototype đơn máy, trang bị sẵn health/ready, metrics, backup-restore và runbook sự cố.
-
-\section{Triển khai, CI và vận hành}
-
-Ứng dụng backend chạy trên FastAPI qua Uvicorn (cổng 30100) với SQLite bật WAL và phục vụ trực tiếp bản build React; kịch bản điều khiển hỗ trợ run, start, stop và status. Quy trình CI chạy tự động cho mọi lần đẩy mã với hai job song song là job Python (kiểm tra lockfile, SHA-256, validator spec và pytest) và job UI (kiểm tra TypeScript và build bằng Vite).
-
-Hệ thống duy trì giám sát, tái lập và phục hồi thông qua ba cơ chế chính:
+Hệ thống khởi chạy hoàn chỉnh từ checkout sạch ở mức prototype đơn máy (FastAPI + Uvicorn cổng 30100, SQLite WAL, phục vụ trực tiếp bản build React) kèm kịch bản điều khiển run/start/stop/status. Quy trình CI chạy hai job song song cho Python (lockfile, SHA-256, validator spec, pytest) và UI (TypeScript, Vite build).
 
 \begin{itemize}
-\item \textbf{Monitoring:} Endpoint health/ready trả 503 khi DB lỗi, thiếu schema, thiếu credential, ML adapter chưa sẵn sàng hoặc worker dừng; endpoint metrics thống kê event, alert, độ sâu queue và bộ đếm lỗi HTTP. Công cụ phát hiện drift báo động đúng 6/6 kịch bản mô phỏng khi chạy offline.
-\item \textbf{Tính tái lập:} Mọi file trong gói gắn SHA-256 và kiểm tra ở mỗi commit cùng lockfile thư viện; lần chạy final test lưu đầy đủ receipt ghi mã băm đầu vào.
-\item \textbf{Xử lý sự cố và backup:} Runbook liệt kê 9 sự cố thường gặp kèm bước phục hồi; backup chạy online qua SQLite backup API, luôn kiểm tra toàn vẹn dữ liệu, giữ bản dự phòng và đối chiếu số dòng lẫn mã băm khi restore.
+\item \textbf{Monitoring:} Endpoint health/ready trả 503 khi DB lỗi, thiếu schema/credential, ML adapter chưa sẵn sàng hoặc worker dừng; metrics thống kê event, alert, độ sâu queue và lỗi HTTP. Công cụ drift phát hiện đúng 6/6 kịch bản mô phỏng ngoại tuyến.
+\item \textbf{Tái lập và xử lý sự cố:} Mọi file gắn SHA-256 kiểm tra ở mỗi commit; final test lưu đủ receipt đầu vào. Runbook liệt kê 9 sự cố thường gặp kèm bước phục hồi; backup chạy online qua SQLite backup API, kiểm tra toàn vẹn, giữ bản dự phòng và đối chiếu số dòng lẫn mã băm khi restore.
 \end{itemize}

@@ -1,27 +1,18 @@
 \chapter{Problem \& Requirements}
 
-SOC Copilot hỗ trợ analyst xử lý alert an ninh mạng nhanh hơn nhưng vẫn giữ quyền quyết định cuối cùng ở con người. Mô hình ML chấm điểm rủi ro từng flow, còn LLM tổng hợp brief sự cố có dẫn nguồn từ tài liệu chuẩn.
+SOC Copilot hỗ trợ analyst phân loại alert an ninh mạng: mô hình ML chấm điểm rủi ro từng flow, LLM tổng hợp brief có dẫn nguồn, còn quyết định cuối cùng thuộc về con người.
 
-\section{Bài toán và phạm vi}
+\section{Bài toán, phạm vi và yêu cầu}
 
-Hệ thống hướng tới mạng quy mô nhỏ (khoảng 10.000 flow/ngày) với năng lực rà soát của một analyst khoảng 50 alert/ngày, nhằm đạt bốn mục tiêu:
+Mạng mục tiêu quy mô nhỏ ($\sim$10.000 flow/ngày, năng lực xem xét $\sim$50 alert/ngày) đòi hỏi hệ thống phát hiện gần như toàn bộ attack, xếp hạng theo priority, giải thích bằng brief có citation và luôn fail-safe khi gặp lỗi. Phạm vi dùng tập UNSW-NB15 \cite{moustafa2015unsw} cho phân loại nhị phân (baseline và candidate tự train) kết hợp retrieval cho LLM, tuân thủ bất biến: preprocessing fit trên train, chọn ngưỡng trên validation, không đưa nhãn vào inference/LLM và luôn lưu alert trước khi gọi LLM.
 
-\begin{itemize}
-\item Phát hiện gần như toàn bộ attack và xếp hạng alert theo mức priority để xử lý ca rủi ro cao trước.
-\item Giải thích mỗi alert bằng brief và checklist trích dẫn từ playbook, đồng thời xử lý an toàn khi lỗi mà không mặc định là Normal.
-\end{itemize}
-
-Phạm vi sử dụng tập UNSW-NB15 \cite{moustafa2015unsw} cho bài toán nhị phân Normal/Malicious, gồm một baseline và một candidate tự train kết hợp retrieval cho LLM. Quá trình phát triển tuân thủ các bất biến: preprocessing chỉ fit trên train, ngưỡng chọn trên validation, nhãn đáp án không vào inference hay LLM, và alert luôn được lưu trước khi gọi LLM.
-
-\section{Yêu cầu chức năng và chỉ tiêu kiểm định}
-
-Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến FR-10 (Bảng~1.1) cùng các chỉ tiêu định lượng:
+Mười yêu cầu chức năng (FR-01 đến FR-10) được tóm tắt ở Bảng~1.1, kèm hai nhóm chỉ tiêu khóa trước: latency p95 tạo alert $\leq$ 2.000 ms, fail-safe/audit/truy vết đạt 100\%, 0 lỗi an toàn LLM; trên validation, ngưỡng Review $t_R$ giữ recall $\geq$ 99,5\% và ngưỡng High $t_H$ giữ FPR $\leq$ 0,25\% (recall $\geq$ 90\%) với $K = 50$ alert/batch.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.1}
+\renewcommand{\arraystretch}{1.05}
 \caption{Yêu cầu chức năng từ FR-01 đến FR-10}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.86\linewidth}}
 \toprule
@@ -40,8 +31,3 @@ Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến F
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{itemize}
-\item Latency p95 tạo alert $\leq$ 2.000 ms; tỉ lệ fail-safe với input sai, audit quyết định và truy vết alert đạt 100\%; kiểm tra an toàn LLM không phát sinh lỗi nghiêm trọng.
-\item Trên validation, ngưỡng Review $t_R$ giữ recall $\geq$ 99,5\%; ngưỡng High $t_H$ giữ FPR $\leq$ 0,25\% (recall tham chiếu $\geq$ 90\%); dung lượng xem xét là 50 alert mỗi batch 10.000 event.
-\end{itemize}

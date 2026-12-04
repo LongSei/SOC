@@ -1,23 +1,16 @@
 \chapter{Discussion}
 
-Qua quá trình xây dựng và kiểm thử, nhóm phân định rõ phạm vi khẳng định và những hạn chế cần khắc phục cho phiên bản tiếp theo.
-
-\section{Phạm vi khẳng định và hạn chế}
-
-Mô hình ML đảm nhận xếp hạng rủi ro để analyst ưu tiên xử lý, còn LLM soạn bản nháp brief có dẫn nguồn nhằm rút ngắn thời gian đọc hiểu. Phạm vi khẳng định và hạn chế hiện tại gồm:
+\section{Kết quả khẳng định, hạn chế và trade-offs}
 
 \begin{itemize}
-\item \textbf{Tầng ML:} Hệ thống khẳng định phát hiện 99,8\% attack trên test giữ kín (lọt 14-20/9.965), ổn định dưới 0,2 điểm phần trăm qua ba seed, 50 alert đầu ở mọi batch có attack đều là attack thật và latency p95 là 39 ms. Tuy nhiên, tầng High bị bỏ do không đạt FPR $\leq$ 0,25\%, chưa khẳng định candidate hơn baseline, chưa bảo đảm bắt trọn các nhóm cực hiếm (Worms, Shellcode) và hiệu năng ngoài phân phối.
-\item \textbf{Tầng LLM và RAG:} Hệ thống kiểm soát chặt bốn trường đầu ra, chặn tự gán priority hay bịa IP, đạt 19/19 citation khớp nguồn, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Tuy nhiên, chưa có user study chứng minh hiệu quả tăng tốc, L06 ở đánh giá sơ bộ còn 0/12 (3/124 câu mâu thuẫn), retrieval chưa bám sát từng event và prompt cũ từng nhầm giao thức ít gặp sang TCP (đã điều chỉnh ở v8).
-\item \textbf{Áp lực alert và phân phối dữ liệu:} Ngay cả ngày không có attack vẫn phát sinh $\sim$143 alert lành (gần gấp ba mức 50 alert/ngày); khi có attack tăng gấp 15-25 lần. Dữ liệu test chia ngẫu nhiên từ UNSW-NB15 năm 2015 (đã có 5/41 cửa sổ thời gian báo drift) và score chưa hiệu chỉnh xác suất.
+\item \textbf{Tầng ML:} Khẳng định phát hiện 99,8\% attack trên test giữ kín (lọt 14-20/9.965), ổn định dưới 0,2 điểm \% qua ba seed, 50 alert đầu ở mọi batch có attack đều là attack thật và latency p95 là 39 ms. Trade-off chính là bỏ tầng High do FPR 0,262-0,276\% không đạt $\leq$ 0,25\%; chấp nhận $\sim$143 alert lành mỗi ngày bình thường (gấp 3 lần $K=50$, gấp 15-25 lần khi có attack) để giữ recall cao. Chưa khẳng định candidate hơn baseline, nhóm cực hiếm (Worms, Shellcode) hay ngoài phân phối (5/41 cửa sổ UNSW đã báo drift, score chưa hiệu chỉnh).
+\item \textbf{Tầng LLM và RAG:} Khẳng định khóa chặt bốn trường đầu ra, chặn tự gán priority hay bịa IP, 19/19 citation khớp nguồn, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Hạn chế gồm chưa có user study, L06 ở đánh giá sơ bộ còn 0/12 (3/124 câu mâu thuẫn), retrieval chưa bám sát từng event và prompt cũ từng nhầm giao thức ít gặp sang TCP (đã chỉnh ở v8).
 \end{itemize}
 
 \section{Hướng cải thiện tiếp theo}
 
-Nhóm đề xuất ba ưu tiên phát triển cho giai đoạn tới:
-
 \begin{enumerate}
-\item Đánh giá OOD bằng cách chia split theo thời gian, bỏ hẳn một loại attack khỏi train, triển khai cờ OOD, giám sát drift hàng ngày và hiệu chỉnh xác suất score.
-\item Tổ chức chấm điểm độc lập bởi người thật cho brief lẫn retrieval, sau đó chạy user study A/B trên 6-8 người dùng với 4 kịch bản thực tế.
-\item Thực hiện load test đúng quy mô mục tiêu và đóng gói hệ thống bằng container kèm công cụ giám sát Prometheus.
+\item Đánh giá OOD (chia split theo thời gian, bỏ một loại attack khỏi train), triển khai cờ OOD, giám sát drift hàng ngày và hiệu chỉnh xác suất score.
+\item Tổ chức người thật chấm độc lập brief/retrieval và chạy user study A/B trên 6-8 người dùng với 4 kịch bản thực tế.
+\item Thực hiện load test đúng quy mô mục tiêu và đóng gói container kèm Prometheus.
 \end{enumerate}
