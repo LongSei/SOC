@@ -56,17 +56,40 @@ class DeterministicStubGenerator:
 class BriefRunner:
     """Giữ một Retriever/BriefWorker cho cả process (IngestService được tạo lại mỗi request)."""
 
-    def __init__(self, mode: str, env_file: Optional[Path] = None):
+    def __init__(
+        self,
+        mode: str,
+        env_file: Optional[Path] = None,
+        *,
+        max_calls: Optional[int] = None,
+        telemetry_path: Optional[str | Path] = None,
+    ):
         if mode not in ("stub", "gemini"):
             raise ValueError(f"BriefRunner không chạy mode {mode!r}")
         from llm.prompt import PROMPT_VERSION
         from llm.retrieval import Retriever
+        from llm.telemetry import BudgetPolicy, BudgetTracker, JsonlTelemetrySink
         from llm.worker import BriefWorker
 
         self.mode = mode
         self.prompt_version = PROMPT_VERSION
         self.retriever = Retriever()
         self.config_error: Optional[str] = None
+        self._telemetry_err_lock = threading.Lock()
+        self.telemetry_errors: int = 0
+        self.budget_tracker = (
+            BudgetTracker(BudgetPolicy(max_calls=max_calls))
+            if max_calls is not None
+            else None
+        )
+        self.telemetry_sink: Any = None
+        if telemetry_path:
+            try:
+                self.telemetry_sink = JsonlTelemetrySink(telemetry_path)
+            except ValueError:
+                log.error("SOC_LLM_TELEMETRY_PATH phải nằm dưới thư mục artifacts/; tắt telemetry sink")
+                self.telemetry_sink = None
+
         generator: Any = None
         if mode == "stub":
             generator = DeterministicStubGenerator()
@@ -81,7 +104,26 @@ class BriefRunner:
                 self.config_error = "ERR_LLM_CONFIG"
                 log.error("Gemini worker chưa cấu hình (%s); brief sẽ failure ERR_LLM_CONFIG", type(exc).__name__)
         self.generator_version = getattr(generator, "model_version", "unconfigured")
-        self.worker = BriefWorker(self.retriever, generator) if generator is not None else None
+        self.worker = (
+            BriefWorker(
+                self.retriever,
+                generator,
+                budget_tracker=self.budget_tracker,
+                telemetry_sink=self._emit_telemetry if self.telemetry_sink is not None else None,
+            )
+            if generator is not None
+            else None
+        )
+
+    def _emit_telemetry(self, record: Any) -> None:
+        if self.telemetry_sink is None:
+            return
+        try:
+            self.telemetry_sink(record)
+        except Exception:
+            with self._telemetry_err_lock:
+                self.telemetry_errors += 1
+            log.warning("Ghi telemetry D thất bại (tổng lỗi: %d); giữ nguyên kết quả brief", self.telemetry_errors)
 
     def describe(self) -> Dict[str, Any]:
         return {
@@ -92,6 +134,9 @@ class BriefRunner:
             "prompt_version": self.prompt_version,
             "corpus_version": self.retriever.corpus_version,
             "index_version": self.retriever.index_version,
+            "budget": self.budget_tracker.snapshot() if self.budget_tracker is not None else None,
+            "telemetry_enabled": self.telemetry_sink is not None,
+            "telemetry_errors": self.telemetry_errors,
         }
 
     def _failure(self, job: BriefJob, code: str) -> BriefResultInput:
@@ -129,7 +174,11 @@ def get_brief_runner() -> BriefRunner:
     global _runner
     with _runner_lock:
         if _runner is None or _runner.mode != settings.brief_worker:
-            _runner = BriefRunner(settings.brief_worker)
+            _runner = BriefRunner(
+                settings.brief_worker,
+                max_calls=settings.brief_max_calls,
+                telemetry_path=settings.brief_telemetry_path or None,
+            )
         return _runner
 
 

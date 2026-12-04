@@ -163,3 +163,33 @@ def test_real_bundle_binary_review_and_stub_end_to_end(client, worker_mode, over
     health = client.get("/api/v1/status").json()
     assert health["model_version"] == "v0.2.0_f2_optimized"
     assert health["brief_worker"]["mode"] == "stub" and health["brief_worker"]["llm_real"] is False
+
+
+def test_brief_runner_budget_and_telemetry_wiring(client, sample_event, worker_mode, override_settings):
+    """BriefRunner nối BudgetTracker + JsonlTelemetrySink của D; quá cap trả ERR_LLM_BUDGET_EXCEEDED và giữ alert."""
+    telemetry_file = Path("artifacts/test-brief-runner-telemetry.jsonl")
+    if telemetry_file.exists():
+        telemetry_file.unlink()
+    try:
+        worker_mode("stub", brief_max_calls=1, brief_telemetry_path=str(telemetry_file))
+        r1 = client.post("/api/v1/events", json=sample_event)
+        assert r1.status_code == 201
+        b1 = _brief(client, r1.json()["alert_id"])
+        assert b1["status"] == "success"
+
+        ev2 = dict(sample_event, event_id="evt-002")
+        r2 = client.post("/api/v1/events", json=ev2)
+        assert r2.status_code == 201
+        b2 = _brief(client, r2.json()["alert_id"])
+        assert b2["status"] == "failure" and b2["error_code"] == "ERR_LLM_BUDGET_EXCEEDED"
+        assert client.get(f"/api/v1/alerts/{r2.json()['alert_id']}").json()["priority"] == r2.json()["priority"]
+
+        info = get_brief_runner().describe()
+        assert info["telemetry_enabled"] is True and info["telemetry_errors"] == 0
+        assert info["budget"]["calls_used"] == 1 and info["budget"]["rejected_calls"] == 1
+        lines = [json.loads(line) for line in telemetry_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+        assert len(lines) == 2
+        assert lines[0]["status"] == "success" and lines[1]["error_code"] == "ERR_LLM_BUDGET_EXCEEDED"
+    finally:
+        if telemetry_file.exists():
+            telemetry_file.unlink()
