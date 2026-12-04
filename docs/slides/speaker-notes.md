@@ -32,9 +32,19 @@ Kết quả ML trên tập test giữ kín, chạy đúng một lần theo proto
 
 Biểu đồ này là góc nhìn của analyst. Chia test thành các batch 10 nghìn event, mỗi batch tương đương một ngày, và analyst chỉ xem 50 alert đầu theo score. Ở mọi batch có attack, 50 alert đầu đều là attack thật, tức là đạt trần. Nhưng ở batch có tấn công, tổng số alert gấp 15 đến 25 lần sức xem, nên khi bị tấn công lớn vẫn cần thêm người.
 
-## 9. Brief bám nguồn tốt, nhưng chưa đạt chuẩn rubric (`llm`)
+## 9. Đánh giá, cải tiến và giữ giới hạn kết luận (`llm`)
 
-Phần LLM mới có đánh giá sơ bộ, do AI hỗ trợ chấm, chưa có người chấm thật. Trên 12 ca lịch sử với prompt v7: 91% câu khẳng định có bằng chứng, 17 trên 19 citation đúng, và từ chối đúng cả 2 ca không có bằng chứng. Nhưng chưa brief nào đạt toàn bộ rubric. Retrieval có Hit@3 bằng 1 nhưng Recall@3 thấp, nên chưa chứng minh được truy vấn theo event tốt hơn. Lỗi ghi sai giao thức sep thành TCP đã được sửa trong prompt v8 nhưng chưa chạy lại.
+Thưa thầy, nhóm em dùng RAG để bổ sung hướng dẫn truy được nguồn, không giao LLM quyết định phân loại hay priority. Ba PDF gồm 101 trang và 122 chunks; query từ feature, BM25 lấy ba đoạn. Worker kiểm schema, checklist allowlist và các mẫu claim hữu hạn, rồi code gắn kết quả ML. Guard không phát hiện mọi hallucination.
+
+Baseline V1 dùng v7, historical mixed-origin: delivery 9/12 toàn roster, 9/10 expected-success, từ chối đúng 2/2; L01 113/124, L02 58/79, proposed pass 0/12, human null. Citation text support 19/19 khác historical strict 17/19; mọi khuyến nghị chỉ 17/28, score 0/8. Retrieval là population riêng: 13 ca, 10 answerable, 9 áp dụng EventHit, qrels chưa human approve và chưa chọn winner.
+
+Ngày 04/12, v8 tái sử dụng ba smoke đúng một lần và thêm bốn attempts rồi dừng tại duplicate checklist: sáu delivered, một failure, năm not_run; hai refusal chưa chạy. Tổng bảy attempts, 33.112 tokens, cost unknown. Đây không phải đủ 12 live executions.
+
+Em dùng error analysis để triển khai candidate provenance, protocol/service grounding, dedup và guard opt-in trong worktree riêng. Paired đúng ba ca, mỗi phiên bản một output/case: delivery đều 3/3; L01 raw 30/35 thành 25/26, L02 22/26 thành 23/26, nhưng mọi khuyến nghị giảm 6/8 thành 6/9. Score vẫn 0/2 và proposed pass 0/3. Token tăng 773; latency cao hơn trong ba lần quan sát. Inventory claims đổi, nên không chứng minh statistical superiority hay chất lượng tổng thể tốt hơn.
+
+Candidate còn summary recommendations generic và nguyên nhân lỗi ML chưa xác minh; partial-evidence chưa live lại. Historical SEP/TCP và ML-state có offline regression; không kết luận lỗi bị loại bỏ hoàn toàn. Focused tests 101 passed; broad 1.046 passed, 31 skipped, một lỗi Windows encoding cũng tái hiện trên main. Technical checks không thay semantic quality.
+
+Vì vậy em giữ v8 trên main, candidate experimental cần verification thêm. Mọi semantic kết quả là development, AI-assisted, provisional, approval=false; chưa independent Human Review, User Study, RAG vs No-RAG hay current E2E Gemini backend/UI đầy đủ. Nhóm em chưa tuyên bố tăng năng suất Analyst.
 
 ## 10. Hệ thống chạy ổn định, lỗi được phát hiện và ghi lại (`system`)
 
@@ -42,7 +52,7 @@ Về toàn hệ thống: replay 50 event qua HTTP thì cả 50 đều có alert,
 
 ## 11. Những gì nhóm chưa làm được (`limits`)
 
-Nhóm cũng nói rõ những gì chưa làm được. Một: mới đánh giá trong phân phối, trên dữ liệu lab năm 2015; cờ ngoài phân phối và giám sát drift hằng ngày mới là đề xuất. Hai: ngày không có tấn công vẫn có khoảng 143 alert lành, gấp ba sức xem của một người. Ba: phần LLM chưa có người chấm và chưa có user study. Bốn: backend vẫn đang serve bundle cũ 37 feature, chưa phải bundle 43 feature đã đánh giá.
+Nhóm cũng nói rõ những gì chưa làm được. Một: mới đánh giá trong phân phối, trên dữ liệu lab năm 2015; cờ ngoài phân phối và giám sát drift hằng ngày mới là đề xuất. Hai: ngày không có tấn công vẫn có khoảng 143 alert lành, gấp ba sức xem của một người. Ba: v8 đã chạy Gemini ở worker; candidate paired ba ca còn hạn chế nên chưa tích hợp main. Phần LLM chưa có Independent Human Review/User Study hoặc current E2E Gemini backend/UI đầy đủ. Bốn: backend vẫn đang serve bundle cũ 37 feature, chưa phải bundle 43 feature đã đánh giá.
 
 ## 12. Demo sản phẩm chạy thật (`demo`)
 

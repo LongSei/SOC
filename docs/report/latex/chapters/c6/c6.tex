@@ -6,7 +6,7 @@ Qua quá trình xây dựng và kiểm thử, nhóm phân định rõ phạm vi 
 
 \begin{itemize}
 \item \textbf{Tầng ML:} Hệ thống khẳng định phát hiện 99,8\% attack trên test giữ kín (lọt 14-20/9.965), ổn định dưới 0,2 điểm \% qua ba seed, 50 alert đầu ở mọi batch có attack đều là attack thật và latency p95 đạt 39 ms. Trade-off chính là loại bỏ tầng High do FPR 0,262-0,276\% không đạt $\leq$ 0,25\%; do đó hệ thống chấp nhận $\sim$143 alert lành mỗi ngày bình thường (gấp 3 lần $K = 50$, gấp 15-25 lần khi có attack) để giữ recall cao. Nhóm chưa khẳng định mô hình candidate vượt trội hơn baseline, chưa bảo đảm bắt trọn các nhóm cực hiếm (Worms, Shellcode) và chưa chứng minh hiệu năng ngoài phân phối (5/41 cửa sổ UNSW đã báo drift và score chưa hiệu chỉnh).
-\item \textbf{Tầng LLM và RAG:} Hệ thống khẳng định khóa chặt bốn trường đầu ra, chặn tự gán priority hay bịa IP, đạt 19/19 citation khớp nguồn, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Các hạn chế còn lại gồm việc chưa có user study để chứng minh hiệu quả tăng tốc, tỉ lệ đạt chuẩn toàn diện (L06) ở đánh giá sơ bộ còn 0/12 (3/124 câu mâu thuẫn), cơ chế retrieval chưa bám sát từng event và prompt cũ từng nhầm giao thức ít gặp sang TCP (nội dung này đã được điều chỉnh ở prompt v8).
+\item \textbf{Tầng LLM và RAG:} Hệ thống khẳng định khóa chặt bốn trường đầu ra, chặn tự gán priority hay bịa IP, đạt 19/19 citation khớp nguồn ở Baseline v7, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Tuy nhiên, cả v8 và cấu hình candidate đều chưa đạt rubric toàn diện (proposed pass 0/12 và 0/3), vẫn còn khuyến nghị chung chung chưa bám sát ngữ cảnh, thiếu score ML trong brief, chi phí Gemini thực tế chưa đo được và chưa có đánh giá độc lập bởi người thật hay user study.
 \end{itemize}
 
 \section{Hướng cải thiện tiếp theo}
@@ -15,6 +15,6 @@ Nhóm đề xuất ba ưu tiên phát triển cho giai đoạn tới:
 
 \begin{enumerate}
 \item Đánh giá OOD (chia split theo thời gian, bỏ một loại attack khỏi train), triển khai cờ OOD, giám sát drift hàng ngày và hiệu chỉnh xác suất score.
-\item Tổ chức người thật chấm độc lập cho brief lẫn retrieval, sau đó chạy user study A/B trên 6-8 người dùng với 4 kịch bản thực tế.
+\item Thống nhất truyền score ML vào brief, tối ưu retrieval theo ngữ cảnh event (so sánh RAG với No-RAG), tổ chức người thật chấm độc lập và chạy user study A/B trên 6-8 người dùng.
 \item Thực hiện load test đúng quy mô mục tiêu và hoàn thiện cấu hình triển khai kết nối PostgreSQL HA trên môi trường production kèm công cụ giám sát Prometheus.
 \end{enumerate}
