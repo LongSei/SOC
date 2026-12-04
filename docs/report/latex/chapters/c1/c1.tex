@@ -1,29 +1,27 @@
 \chapter{Problem \& Requirements}
 
-SOC Copilot hỗ trợ analyst xử lý alert an ninh mạng hiệu quả hơn mà vẫn giữ quyền quyết định cuối cùng ở con người. Trong quy trình này, mô hình ML chấm điểm rủi ro cho từng flow mạng, còn mô hình ngôn ngữ lớn (LLM) tổng hợp brief sự cố có dẫn nguồn từ tài liệu chuẩn.
+SOC Copilot hỗ trợ analyst xử lý alert an ninh mạng nhanh hơn nhưng vẫn giữ quyền quyết định cuối cùng ở con người. Mô hình ML chấm điểm rủi ro từng flow, còn LLM tổng hợp brief sự cố có dẫn nguồn từ tài liệu chuẩn.
 
-\section{Bài toán và phạm vi hệ thống}
+\section{Bài toán và phạm vi}
 
-Hệ thống hướng tới mạng quy mô nhỏ (như phòng lab hoặc một phân đoạn mạng nội bộ) với lưu lượng giả định khoảng 10.000 flow mỗi ngày và năng lực rà soát của một analyst khoảng 50 alert một ngày. Để đáp ứng bối cảnh này, hệ thống cần đạt bốn mục tiêu:
+Hệ thống hướng tới mạng quy mô nhỏ (khoảng 10.000 flow/ngày) với năng lực rà soát của một analyst khoảng 50 alert/ngày, nhằm đạt bốn mục tiêu:
 
 \begin{itemize}
-\item Phát hiện gần như toàn bộ các cuộc attack xuất hiện trong lưu lượng mạng.
-\item Xếp hạng alert theo mức priority để analyst xem xét các ca rủi ro cao trước.
-\item Giải thích mỗi alert bằng brief và checklist trích dẫn từ playbook.
-\item Xử lý an toàn khi gặp lỗi, tuyệt đối không âm thầm coi event lỗi là Normal.
+\item Phát hiện gần như toàn bộ attack và xếp hạng alert theo mức priority để xử lý ca rủi ro cao trước.
+\item Giải thích mỗi alert bằng brief và checklist trích dẫn từ playbook, đồng thời xử lý an toàn khi lỗi mà không mặc định là Normal.
 \end{itemize}
 
-Phạm vi phiên bản hiện tại sử dụng bộ dữ liệu UNSW-NB15 \cite{moustafa2015unsw} cho bài toán phân loại nhị phân Normal/Malicious, gồm một mô hình baseline và một mô hình candidate tự train kết hợp retrieval tài liệu cho LLM. Quá trình phát triển tuân thủ các bất biến bắt buộc: preprocessing chỉ fit trên tập train, ngưỡng chọn trên tập validation, nhãn đáp án không đi vào inference hay LLM, alert được lưu trước khi gọi LLM và event lỗi không bao giờ trả về Normal.
+Phạm vi sử dụng tập UNSW-NB15 \cite{moustafa2015unsw} cho bài toán nhị phân Normal/Malicious, gồm một baseline và một candidate tự train kết hợp retrieval cho LLM. Quá trình phát triển tuân thủ các bất biến: preprocessing chỉ fit trên train, ngưỡng chọn trên validation, nhãn đáp án không vào inference hay LLM, và alert luôn được lưu trước khi gọi LLM.
 
 \section{Yêu cầu chức năng và chỉ tiêu kiểm định}
 
-Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến FR-10, hoàn thiện từ cột mốc v0.4.0 và tóm tắt trong Bảng~1.1.
+Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến FR-10 (Bảng~1.1) cùng các chỉ tiêu định lượng:
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.1}
 \caption{Yêu cầu chức năng từ FR-01 đến FR-10}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.86\linewidth}}
 \toprule
@@ -33,7 +31,7 @@ Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến F
 02 & Mô hình ML tự train trả về nhãn Normal/Malicious, score và model version \\
 03 & Áp dụng policy ngưỡng để tạo alert kèm priority \\
 04 & Dashboard hiển thị alert, priority, thông tin flow, score và trạng thái \\
-05 & Kết hợp LLM và retrieval để tạo brief cùng checklist có căn cứ \\
+05 & Kết hợp LLM và retrieval tạo brief cùng checklist có căn cứ \\
 06 & Analyst xác nhận, đánh dấu FP, escalate, đóng case có audit log \\
 07 & Xử lý an toàn input sai, lỗi ML/LLM, thiếu bằng chứng; không mặc định Normal \\
 08 & Truy vết event ID, input, version, score, nguồn LLM và thao tác \\
@@ -43,9 +41,7 @@ Hệ thống cụ thể hóa mười yêu cầu chức năng từ FR-01 đến F
 \end{tabular}
 \end{table}
 
-Bên cạnh các chức năng trên, nhóm thiết lập các chỉ tiêu định lượng làm cơ sở kiểm định:
-
 \begin{itemize}
-\item Latency phân vị thứ 95 (p95) tạo alert không quá 2.000 ms; tỉ lệ fail-safe với input sai, audit quyết định và truy vết alert đều đạt 100\%, và bộ kiểm tra an toàn LLM không phát sinh lỗi nghiêm trọng.
-\item Theo tiêu chí chọn ngưỡng ML trên validation, ngưỡng Review $t_R$ giữ recall tối thiểu 99,5\%; ngưỡng High $t_H$ giữ FPR tối đa 0,25\% với recall tham chiếu từ 90\%; dung lượng xem xét là 50 alert mỗi batch 10.000 event.
+\item Latency p95 tạo alert $\leq$ 2.000 ms; tỉ lệ fail-safe với input sai, audit quyết định và truy vết alert đạt 100\%; kiểm tra an toàn LLM không phát sinh lỗi nghiêm trọng.
+\item Trên validation, ngưỡng Review $t_R$ giữ recall $\geq$ 99,5\%; ngưỡng High $t_H$ giữ FPR $\leq$ 0,25\% (recall tham chiếu $\geq$ 90\%); dung lượng xem xét là 50 alert mỗi batch 10.000 event.
 \end{itemize}

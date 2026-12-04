@@ -1,32 +1,23 @@
 \chapter{Discussion}
 
-Qua quá trình xây dựng và kiểm thử, nhóm đã xác định rõ ranh giới những gì hệ thống có thể khẳng định và các hạn chế cần khắc phục ở giai đoạn tiếp theo.
+Qua quá trình xây dựng và kiểm thử, nhóm phân định rõ phạm vi khẳng định và những hạn chế cần khắc phục cho phiên bản tiếp theo.
 
-\section{Định vị vai trò và phạm vi khẳng định}
+\section{Phạm vi khẳng định và hạn chế}
 
-Mô hình ML đóng vai trò xếp hạng rủi ro để analyst biết ưu tiên xem alert nào trước, còn LLM soạn bản nháp brief có dẫn nguồn để rút ngắn thời gian đọc hiểu. Phạm vi khẳng định cho từng tầng được phân định rõ:
-
-\begin{itemize}
-\item \textbf{Tầng ML:} Hệ thống khẳng định phát hiện 99,8\% attack trên tập test giữ kín (lọt 14 đến 20/9.965), ổn định với độ lệch dưới 0,2 điểm phần trăm qua ba seed, bảo đảm 50 alert đầu ở mọi batch có attack đều là attack thật và đạt latency p95 là 39 ms. Ngược lại, nhóm không khẳng định FPR tầng High dưới 0,25\%, không khẳng định candidate tốt hơn baseline, không bảo đảm bắt trọn các nhóm cực hiếm như Worms hay Shellcode (chỉ có 9 và 153 mẫu) và chưa chứng minh khả năng chạy ngoài phân phối.
-\item \textbf{Tầng LLM và RAG:} Hệ thống khẳng định kiểm soát chặt đầu ra ở đúng bốn trường, chặn hành vi tự gán priority hay bịa IP, đạt 19/19 citation khớp nguồn, 17/19 bước checklist đúng điều kiện, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Ngược lại, nhóm chưa khẳng định brief giúp analyst nhanh hơn (chưa có user study), tỉ lệ đạt trọn vẹn rubric ở đánh giá sơ bộ còn 0/12, vẫn còn 3/124 câu mâu thuẫn và chưa chứng minh retrieval bám sát từng event.
-\end{itemize}
-
-\section{Các hạn chế còn tồn tại}
-
-Phiên bản hiện tại vẫn còn một số điểm nghẽn kỹ thuật và thực nghiệm cần khắc phục:
+Mô hình ML đảm nhận xếp hạng rủi ro để analyst ưu tiên xử lý, còn LLM soạn bản nháp brief có dẫn nguồn nhằm rút ngắn thời gian đọc hiểu. Phạm vi khẳng định và hạn chế hiện tại gồm:
 
 \begin{itemize}
-\item \textbf{Áp lực alert và loại bỏ tầng High:} Vì không đạt ngưỡng FPR 0,25\% (phát sinh khoảng 26 đến 28 alert sai mỗi ngày thay vì tối đa 25), tầng High đã bị bỏ. Ngay cả ngày không có attack, hệ thống vẫn tạo khoảng 143 alert lành, gần gấp ba năng lực 50 alert/ngày; khi có attack, số alert tăng gấp 15 đến 25 lần.
-\item \textbf{Giới hạn phân phối và hiệu chỉnh score:} Tập test chia ngẫu nhiên từ bộ UNSW-NB15 năm 2015 cho bài toán nhị phân với giả định mạng nhỏ, trong đó đã có 5/41 cửa sổ thời gian phát sinh cảnh báo drift. Score đầu ra chưa được hiệu chỉnh xác suất nên chỉ dùng để xếp hạng tương đối.
-\item \textbf{Độ chính xác của brief LLM:} Trong đánh giá sơ bộ, prompt cũ từng nhầm giao thức ít gặp sang TCP do ví dụ cố định và chưa đưa score ML vào brief; nội dung này đã được điều chỉnh ở prompt v8 để ngăn suy diễn giá trị lạ.
+\item \textbf{Tầng ML:} Hệ thống khẳng định phát hiện 99,8\% attack trên test giữ kín (lọt 14-20/9.965), ổn định dưới 0,2 điểm phần trăm qua ba seed, 50 alert đầu ở mọi batch có attack đều là attack thật và latency p95 là 39 ms. Tuy nhiên, tầng High bị bỏ do không đạt FPR $\leq$ 0,25\%, chưa khẳng định candidate hơn baseline, chưa bảo đảm bắt trọn các nhóm cực hiếm (Worms, Shellcode) và hiệu năng ngoài phân phối.
+\item \textbf{Tầng LLM và RAG:} Hệ thống kiểm soát chặt bốn trường đầu ra, chặn tự gán priority hay bịa IP, đạt 19/19 citation khớp nguồn, từ chối đúng 2/2 ca thiếu bằng chứng và giữ nguyên alert khi LLM lỗi. Tuy nhiên, chưa có user study chứng minh hiệu quả tăng tốc, L06 ở đánh giá sơ bộ còn 0/12 (3/124 câu mâu thuẫn), retrieval chưa bám sát từng event và prompt cũ từng nhầm giao thức ít gặp sang TCP (đã điều chỉnh ở v8).
+\item \textbf{Áp lực alert và phân phối dữ liệu:} Ngay cả ngày không có attack vẫn phát sinh $\sim$143 alert lành (gần gấp ba mức 50 alert/ngày); khi có attack tăng gấp 15-25 lần. Dữ liệu test chia ngẫu nhiên từ UNSW-NB15 năm 2015 (đã có 5/41 cửa sổ thời gian báo drift) và score chưa hiệu chỉnh xác suất.
 \end{itemize}
 
 \section{Hướng cải thiện tiếp theo}
 
-Nhóm đề xuất ba hướng phát triển ưu tiên cho giai đoạn kế tiếp:
+Nhóm đề xuất ba ưu tiên phát triển cho giai đoạn tới:
 
 \begin{enumerate}
-\item Đánh giá ngoài phân phối (OOD) bằng cách chia split theo thời gian và bỏ hẳn một loại attack khỏi tập train, đồng thời triển khai cờ OOD, giám sát drift hàng ngày và hiệu chỉnh xác suất score.
-\item Tổ chức chấm điểm độc lập bởi người thật cho cả brief lẫn retrieval, sau đó chạy user study A/B trên 6 đến 8 người dùng với 4 kịch bản thực tế.
+\item Đánh giá OOD bằng cách chia split theo thời gian, bỏ hẳn một loại attack khỏi train, triển khai cờ OOD, giám sát drift hàng ngày và hiệu chỉnh xác suất score.
+\item Tổ chức chấm điểm độc lập bởi người thật cho brief lẫn retrieval, sau đó chạy user study A/B trên 6-8 người dùng với 4 kịch bản thực tế.
 \item Thực hiện load test đúng quy mô mục tiêu và đóng gói hệ thống bằng container kèm công cụ giám sát Prometheus.
 \end{enumerate}

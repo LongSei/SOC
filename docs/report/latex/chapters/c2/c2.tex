@@ -1,22 +1,22 @@
 \chapter{System Architecture \& Design}
 
-SOC Copilot được thiết kế theo kiến trúc bốn thành phần độc lập liên kết qua năm contract có version, giúp các thành viên phát triển song song mà vẫn nhất quán. Trong đó, backend trung tâm là nơi duy nhất ghi nhận event, alert, case và audit, bảo đảm alert không bị mất ngay cả khi ML hoặc LLM gặp sự cố.
+SOC Copilot gồm bốn thành phần độc lập liên kết qua năm contract có version. Backend trung tâm là nơi duy nhất ghi nhận event, alert, case và audit, bảo đảm alert không bị mất ngay cả khi ML hoặc LLM gặp sự cố.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.74\linewidth]{img/architecture.png}
+\includegraphics[width=0.72\linewidth]{img/architecture.png}
 \caption{Kiến trúc tổng thể của SOC Copilot gồm bốn thành phần và năm contract}
 \end{figure}
 
 \section{Luồng xử lý và contract liên kết}
 
-Khi vận hành, event từ simulator được gửi qua HTTP tới API tiếp nhận của backend, được kiểm tra hợp lệ rồi chuyển sang ML adapter để chấm điểm. Backend áp policy và lưu đồng thời alert cùng BriefJob vào cơ sở dữ liệu trong một transaction. Tiếp theo, worker LLM lấy job, thực hiện retrieval tài liệu, gọi mô hình ngôn ngữ và trả BriefResult về backend để hiển thị lên dashboard cho analyst. Ở nhánh tách biệt ngoài runtime, evaluator ghép nhãn theo mã ID nhằm ngăn đáp án lọt vào inference hay LLM (Bảng~2.1).
+Event từ simulator gửi qua HTTP tới backend để kiểm tra hợp lệ và gọi ML adapter chấm điểm. Backend áp policy, lưu đồng thời alert và BriefJob trong một transaction. Worker LLM lấy job, retrieval tài liệu, gọi mô hình ngôn ngữ rồi trả BriefResult về backend hiển thị cho analyst. Ở nhánh tách biệt ngoài runtime, evaluator ghép nhãn theo ID nhằm ngăn đáp án lọt vào inference hay LLM (Bảng~2.1).
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.1}
 \caption{Năm contract dữ liệu giữa các thành phần}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.525\linewidth}}
 \toprule
@@ -31,25 +31,14 @@ BriefResult v1 & LLM $\rightarrow$ Backend & Summary, checklist, uncertainty, ci
 \end{tabular}
 \end{table}
 
-\section{Các quyết định thiết kế trọng tâm}
+\section{Quyết định thiết kế và xử lý lỗi}
 
-Kiến trúc hệ thống tuân theo năm nguyên tắc thiết kế nhằm ưu tiên độ tin cậy và khả năng tái lập:
-
-\begin{itemize}
-\item \textbf{Lưu alert trước khi gọi LLM:} Alert được ghi bền vững vào SQLite ngay khi tiếp nhận. Brief chỉ là phần bổ trợ; nếu queue đầy hoặc LLM lỗi, alert vẫn giữ nguyên và trạng thái brief báo lỗi.
-\item \textbf{Fail-safe mặc định an toàn:} Input sai bị từ chối với mã 422, lỗi ML tạo alert \texttt{Unscored} và các event thiếu score vẫn nằm trong mẫu số đánh giá thay vì coi là Normal.
-\item \textbf{Phân tầng theo ngưỡng khóa trước:} Mọi event đạt ngưỡng $t_R$ tạo thành alert xếp theo score. Tầng High ($t_H$) không đạt chỉ tiêu FPR trên tập test nên đã bị loại bỏ ở bản v1.0; cả hai ngưỡng đều được chốt trên validation trước khi chạy test.
-\item \textbf{Kiểm chứng toàn vẹn:} Dataset, model bundle và mã nguồn đều gắn mã băm SHA-256; adapter tự động từ chối load nếu phát hiện lệch checksum.
-\item \textbf{Phân quyền sở hữu và review chéo:} Mỗi thư mục có một người phụ trách chính và bắt buộc review chéo; công cụ kiểm tra spec chặn phát hành nếu thiếu bằng chứng hoặc người review trùng tác giả.
-\end{itemize}
-
-\section{Xử lý uncertainty và lỗi hệ thống}
-
-Đối với các tình huống mô hình không chắc chắn hoặc gặp dữ liệu bất thường, hệ thống áp dụng các cơ chế phòng vệ trực tiếp trong runtime:
+Kiến trúc tuân theo các nguyên tắc nhằm ưu tiên độ tin cậy và khả năng tái lập:
 
 \begin{itemize}
-\item Khi ML adapter lỗi hoặc không load được bundle, hệ thống tạo alert \texttt{Unscored} và bỏ qua bước gọi LLM.
-\item Với các event vượt ngưỡng $t_R$, analyst có thể xác nhận, đánh dấu FP, escalate hoặc đóng case kèm audit log.
-\item Nếu thiếu tài liệu dẫn chứng hoặc LLM lỗi, brief ghi rõ giới hạn ở mục uncertainty hoặc trả mã lỗi mà không làm mất alert.
-\item Request sai schema bị chặn ở cổng vào, còn giá trị phân loại mới chưa thấy trong tập train được map sang token unknown.
+\item \textbf{Lưu alert trước khi gọi LLM:} Alert ghi bền vững vào SQLite ngay khi tiếp nhận; nếu queue đầy hoặc LLM lỗi, alert vẫn giữ nguyên và brief báo mã lỗi.
+\item \textbf{Fail-safe mặc định an toàn:} Input sai trả mã 422, lỗi ML tạo alert \texttt{Unscored} và event thiếu score vẫn nằm trong mẫu số đánh giá thay vì coi là Normal.
+\item \textbf{Phân tầng theo ngưỡng khóa trước:} Event đạt $t_R$ tạo alert xếp theo score; tầng High ($t_H$) không đạt chỉ tiêu FPR trên test nên bị loại ở bản v1.0.
+\item \textbf{Toàn vẹn và review chéo:} Dataset, model bundle và mã nguồn gắn SHA-256 (adapter từ chối load khi lệch checksum); mọi thư mục có người phụ trách và bắt buộc review chéo.
+\item \textbf{Xử lý uncertainty:} Giá trị phân loại chưa thấy được map sang token unknown; nếu thiếu bằng chứng, brief ghi rõ giới hạn ở mục uncertainty thay vì tự bịa.
 \end{itemize}

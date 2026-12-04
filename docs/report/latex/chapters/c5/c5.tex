@@ -1,24 +1,15 @@
 \chapter{Deployment \& Operations}
 
-SOC Copilot có thể khởi chạy hoàn chỉnh từ checkout sạch với các cổng health/ready, metrics, backup-restore và runbook xử lý sự cố, ở mức prototype chạy trên một máy đơn lẻ.
+SOC Copilot có thể khởi chạy hoàn chỉnh từ checkout sạch ở mức prototype đơn máy, trang bị sẵn health/ready, metrics, backup-restore và runbook sự cố.
 
-\section{Triển khai và tích hợp liên tục}
+\section{Triển khai, CI và vận hành}
 
-Ứng dụng backend chạy trên FastAPI qua Uvicorn (cổng 30100) với SQLite bật chế độ WAL và phục vụ trực tiếp bản build React. Kịch bản điều khiển hỗ trợ run, start, stop và status dựa trên cấu hình môi trường kết nối ML adapter thật, policy hai trạng thái và worker brief.
+Ứng dụng backend chạy trên FastAPI qua Uvicorn (cổng 30100) với SQLite bật WAL và phục vụ trực tiếp bản build React; kịch bản điều khiển hỗ trợ run, start, stop và status. Quy trình CI chạy tự động cho mọi lần đẩy mã với hai job song song là job Python (kiểm tra lockfile, SHA-256, validator spec và pytest) và job UI (kiểm tra TypeScript và build bằng Vite).
 
-Quy trình CI chạy tự động ở mỗi lần đẩy mã với hai job song song:
-
-\begin{itemize}
-\item Job Python (Ubuntu 24.04, Python 3.11, API key rỗng) cài đặt thư viện theo lockfile, kiểm tra mã băm SHA-256 của toàn bộ file trong gói, chạy validator đặc tả và toàn bộ pytest.
-\item Job UI (Node 22) cài đặt thư viện chuẩn xác, kiểm tra kiểu dữ liệu TypeScript và build bằng Vite.
-\end{itemize}
-
-\section{Monitoring, tính tái lập và xử lý sự cố}
-
-Hệ thống trang bị đồng thời các cơ chế monitoring trực tuyến, đảm bảo tính tái lập và tài liệu ứng phó sự cố:
+Hệ thống duy trì giám sát, tái lập và phục hồi thông qua ba cơ chế chính:
 
 \begin{itemize}
-\item \textbf{Health check và metrics:} Hai endpoint kiểm tra trả về mã 503 nếu DB không ghi được, schema Event chưa nạp, thiếu credential, ML adapter chưa sẵn sàng hoặc worker dừng. Endpoint metrics thống kê số event, alert, độ sâu queue, tuổi job lâu nhất và bộ đếm lỗi HTTP. Công cụ phát hiện drift từ tập train báo động đúng 6/6 kịch bản mô phỏng khi chạy offline.
-\item \textbf{Tính tái lập:} Mọi file trong gói đều có mã băm SHA-256 được CI kiểm tra tự động cùng lockfile thư viện; lần chạy final test trên máy chủ cloud cũng lưu receipt ghi rõ mã băm các file đầu vào.
-\item \textbf{Xử lý sự cố và backup:} Runbook vận hành liệt kê 9 kịch bản sự cố thường gặp kèm dấu hiệu, cách xác minh và bước phục hồi. Quá trình backup chạy online bằng SQLite backup API; trước khi restore, hệ thống kiểm tra toàn vẹn dữ liệu, giữ bản dự phòng an toàn và đối chiếu số dòng lẫn mã băm từng bảng.
+\item \textbf{Monitoring:} Endpoint health/ready trả 503 khi DB lỗi, thiếu schema, thiếu credential, ML adapter chưa sẵn sàng hoặc worker dừng; endpoint metrics thống kê event, alert, độ sâu queue và bộ đếm lỗi HTTP. Công cụ phát hiện drift báo động đúng 6/6 kịch bản mô phỏng khi chạy offline.
+\item \textbf{Tính tái lập:} Mọi file trong gói gắn SHA-256 và kiểm tra ở mỗi commit cùng lockfile thư viện; lần chạy final test lưu đầy đủ receipt ghi mã băm đầu vào.
+\item \textbf{Xử lý sự cố và backup:} Runbook liệt kê 9 sự cố thường gặp kèm bước phục hồi; backup chạy online qua SQLite backup API, luôn kiểm tra toàn vẹn dữ liệu, giữ bản dự phòng và đối chiếu số dòng lẫn mã băm khi restore.
 \end{itemize}

@@ -2,15 +2,15 @@
 
 Cả bốn thành phần đều đã hoàn thiện mã nguồn, vượt qua unit test và hợp nhất vào nhánh chính.
 
-\section{Dữ liệu và simulator}
+\section{Dữ liệu, simulator và mô hình ML}
 
-Dataset UNSW-NB15 được làm sạch thành phiên bản v2 bằng cách loại bỏ các dòng trùng lặp hoàn toàn trên 49 cột để thu gọn từ 2.540.047 xuống 2.059.414 dòng, quy đổi port dạng hex sang thập phân và gộp nhất quán các nhãn gần giống nhau. Dữ liệu được chia split 80/10/10 phân tầng theo nhóm 43 feature với seed cố định, đảm bảo các flow giống nhau không rơi vào hai split khác nhau và không overlap nhãn (Bảng~3.1).
+Tập UNSW-NB15 được làm sạch thành phiên bản v2 bằng cách lọc trùng lặp trên 49 cột (giảm từ 2.540.047 xuống 2.059.414 dòng), quy đổi port hex sang thập phân và gộp nhất quán các nhãn gần giống nhau. Dữ liệu chia split 80/10/10 phân tầng theo nhóm 43 feature với seed cố định để không overlap giữa các split (Bảng~3.1). Bên cạnh đó, simulator HTTP replay 50 event không nhãn kèm 18 ca biên về retry, xung đột và 14 dạng input sai; còn evaluator độc lập đo PSI drift và chạy final test một lần với khoảng tin cậy Wilson 95\% cùng Recall@K theo batch.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.1}
 \caption{Kích thước các split sau khi làm sạch và phân chia}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.275\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.161\linewidth}}
 \toprule
@@ -23,42 +23,20 @@ Test & 205.942 & 195.977 & 9.965 \\
 \end{tabular}
 \end{table}
 
-Bên cạnh dataset, nhóm xây dựng thêm hai công cụ kiểm thử và đánh giá độc lập:
+Phần triển khai ML áp dụng quy trình kiểm chứng chéo chặt chẽ:
 
 \begin{itemize}
-\item Simulator HTTP replay 50 event không nhãn, giữ nguyên từng byte, ID và timestamp khi retry, bao phủ 18 ca biên về gửi trùng, xung đột và 14 dạng input sai.
-\item Evaluator độc lập tính metric trên mẫu số đầy đủ, đối chiếu trạng thái cuối cùng, đo drift bằng chỉ số PSI và chạy final test một lần với khoảng tin cậy Wilson 95\% cùng Recall@K theo batch.
+\item Baseline và candidate đều dùng \texttt{HistGradientBoostingClassifier} \cite{pedregosa2011sklearn} cân bằng trọng số trên 43 feature qua ba seed (42, 43, 44); bản candidate tăng lên 200 vòng lặp, learning rate 0,05 và điều chuẩn L2 bằng 1.
+\item Preprocessing chỉ fit trên train (số thiếu điền median, cột phân loại dùng vocabulary kèm token cho giá trị thiếu và chưa thấy). Trên validation, ngưỡng $t_R = 0{,}6173$ giữ recall $\geq$ 99,8\%, còn $t_H = 0{,}9496$ giới hạn FPR 0,25\% trên phần chọn và đạt tối đa 0,274\% trên phần xác nhận.
+\item Adapter đóng gói model, preprocessor, metadata và SHA-256; từ chối load khi lệch checksum hoặc sai kiểu, đạt latency trung vị 18,9 ms và p95 là 39,0 ms trên 500 mẫu.
 \end{itemize}
 
-\section{Mô hình ML}
+\section{Backend, giao diện và LLM/RAG}
 
-Phần đặc tả dữ liệu và phần triển khai ML được tách biệt để kiểm chứng chéo: bộ feature, phương án chia split, chỉ tiêu ngưỡng và protocol kiểm thử được khóa trước khi train, đóng gói bundle và xuất score:
-
-\begin{itemize}
-\item Mô hình baseline và candidate đều dùng \texttt{HistGradientBoostingClassifier} \cite{pedregosa2011sklearn} cân bằng trọng số trên 43 feature với ba seed (42, 43, 44). Bản candidate tăng lên 200 vòng lặp, learning rate 0,05 và điều chuẩn L2 bằng 1.
-\item Preprocessing chỉ fit trên tập train: giá trị số thiếu được điền median, cột phân loại dùng vocabulary đã học kèm token riêng cho giá trị thiếu và giá trị chưa thấy.
-\item Tập validation được chia đôi để chọn và xác nhận ngưỡng: $t_R = 0{,}6173$ giữ recall từ 99,8\% trở lên; $t_H = 0{,}9496$ giới hạn FPR 0,25\% trên phần chọn và đạt tối đa 0,274\% trên phần xác nhận.
-\item Adapter đóng gói model, preprocessor, metadata và mã băm SHA-256; từ chối load khi lệch checksum hoặc sai kiểu dữ liệu, đạt latency inference trung vị 18,9 ms và p95 là 39,0 ms trên 500 mẫu.
-\end{itemize}
-
-\section{Backend và giao diện}
-
-Ứng dụng backend sử dụng FastAPI kết hợp SQLite gồm bảy bảng để điều phối toàn bộ nghiệp vụ và lưu trữ trạng thái:
+Backend dùng FastAPI kết hợp SQLite (bảy bảng) điều phối nghiệp vụ và giao diện SPA (React, TypeScript, Tailwind CSS), còn tầng LLM sử dụng corpus gồm playbook CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3} và tài liệu Zeek \cite{zeekconn} (101 trang, 122 chunk):
 
 \begin{itemize}
-\item Cổng tiếp nhận kiểm tra event bằng Pydantic và JSON Schema chuẩn, gọi ML, áp policy rồi ghi đồng thời alert và BriefJob trong một transaction idempotent.
-\item Hàng đợi trong SQLite quản lý lease, số lần retry và deadline; kết quả quá hạn bị đánh dấu stale, còn khi queue đầy thì alert vẫn lưu và trạng thái brief báo đầy.
-\item Cơ chế bảo mật fail-closed với bốn vai trò và token tối thiểu 16 ký tự so khớp hằng thời gian, từ chối mọi request nếu thiếu credential và ghi nhận user vào audit log.
-\item Giao diện SPA xây dựng bằng React, TypeScript và Tailwind CSS hỗ trợ đăng nhập qua cookie HttpOnly, lọc alert, xem chi tiết flow, đọc brief và ghi nhận thao tác.
-\end{itemize}
-
-\section{LLM và RAG}
-
-Tầng ngôn ngữ sử dụng corpus gồm playbook CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3} và tài liệu Zeek \cite{zeekconn} (101 trang, 122 chunk) để soạn thảo brief có kiểm soát:
-
-\begin{itemize}
-\item Input được lọc bỏ hoàn toàn nhãn đáp án trước khi retrieval BM25 lấy ba chunk liên quan nhất và gọi Gemini Flash Lite (timeout 30 giây, chỉ retry khi gặp lỗi 429 hoặc 5xx).
-\item LLM chỉ sinh bốn trường gồm summary, checklist, uncertainty và source\_references; câu kết luận về priority do mã nguồn hệ thống tự gắn.
-\item Lớp guard khóa chặt cấu trúc JSON, yêu cầu citation khớp với các chunk đã retrieval, checklist bám sát nguyên văn nguồn và chặn hành vi tự gán priority, bịa IP hay khẳng định xâm nhập.
-\item Phiên bản prompt v8 cùng guard chống mâu thuẫn trạng thái ML và UI làm nổi bật ý chính đã được tích hợp vào nhánh chính.
+\item Cổng tiếp nhận kiểm tra event bằng Pydantic và JSON Schema, gọi ML, áp policy rồi ghi đồng thời alert và BriefJob trong một transaction idempotent. Hàng đợi SQLite quản lý lease, retry và deadline; kết quả quá hạn bị đánh dấu stale, khi queue đầy thì alert vẫn lưu.
+\item Bảo mật áp dụng fail-closed với bốn vai trò, token $\geq$ 16 ký tự so khớp hằng thời gian, đăng nhập cookie HttpOnly và ghi nhận mọi thao tác vào audit log.
+\item Worker LLM lọc bỏ nhãn đáp án, dùng BM25 lấy ba chunk liên quan nhất và gọi Gemini Flash Lite (timeout 30 giây, chỉ retry lỗi 429/5xx). LLM chỉ sinh bốn trường đầu ra (câu priority do hệ thống tự gắn); lớp guard khóa chặt JSON, citation khớp nguồn, checklist bám nguyên văn và chặn tự gán priority hay bịa IP. Prompt v8 cùng UI làm nổi bật ý chính đã tích hợp vào nhánh chính.
 \end{itemize}

@@ -1,10 +1,10 @@
 \chapter{Evaluation \& Testing}
 
-Trên tập test giữ kín, mô hình phát hiện được 99,8\% số cuộc attack, nhưng FPR tầng High (0,262\% đến 0,276\%) vượt nhẹ mục tiêu 0,25\%. Do chia split ngẫu nhiên có phân tầng, tập test giữ cùng phân phối với tập train (PSI tối đa 0,0002), còn nhánh LLM mới có đánh giá sơ bộ có sự hỗ trợ của AI.
+Trên tập test giữ kín (205.942 event, 9.965 attack, không event nào thiếu score), mô hình phát hiện 99,8\% attack, nhưng FPR tầng High (0,262-0,276\%) vượt nhẹ mục tiêu 0,25\%. Do split ngẫu nhiên, test giữ cùng phân phối với train (PSI tối đa 0,0002), còn nhánh LLM mới có đánh giá sơ bộ có sự hỗ trợ của AI.
 
 \section{Đánh giá ML trên tập test cuối cùng}
 
-Protocol final test được khóa trước khi xuất score; thành phần ML không tiếp cận nhãn test và mọi mã băm dataset, score lẫn mã nguồn đều được đối chiếu trước khi chạy. Tập test gồm 205.942 event (9.965 attack), không thiếu score ở bất kỳ event nào. Kết quả trên ba seed (khoảng tin cậy Wilson 95\% \cite{wilson1927} cho FPR ở ngưỡng High) như sau:
+Protocol final test được khóa trước khi xuất score và đối chiếu toàn bộ mã băm đầu vào. Kết quả ba seed (khoảng tin cậy Wilson 95\% \cite{wilson1927} cho FPR ở $t_H$) gồm:
 
 \begin{itemize}
 \item Seed 42: recall tại $t_R$ đạt 99,82\%, tại $t_H$ đạt 90,55\%; FPR ở $t_H$ là 0,262\% [0,241-0,286] (không đạt) và ở $t_R$ là 1,435\%.
@@ -12,25 +12,23 @@ Protocol final test được khóa trước khi xuất score; thành phần ML k
 \item Seed 44: recall tại $t_R$ đạt 99,86\%, tại $t_H$ đạt 90,59\%; FPR ở $t_H$ là 0,276\% [0,253-0,300] (không đạt) và ở $t_R$ là 1,427\%.
 \end{itemize}
 
-Tầng High (khoảng 9.540 alert) có tới 95\% là attack thật, còn toàn bộ alert vượt $t_R$ (khoảng 12.760) đạt khoảng 78\%. Vì hệ thống không tự động hành động theo tầng FPR thấp và thứ tự score đã đủ để xếp hạng, nhóm loại bỏ tầng High khỏi v1.0, giữ kết quả $t_H$ không đạt thay vì chọn lại ngưỡng sau khi xem tập test. Nhờ mọi alert đều qua người xem, hệ thống chỉ bỏ lọt 14 đến 20 attack dưới $t_R$ (0,14\% đến 0,20\%), đổi lại mỗi 10.000 event bình thường phát sinh khoảng 143 alert lành.
-
-Theo từng batch 10.000 event theo thời gian với giới hạn 50 alert mỗi batch, Recall@50 đạt 650/9.965 (6,52\%), chạm trần vì tại mọi batch có attack, toàn bộ 50 alert đầu đều là attack thật. Mô hình candidate cũng chạm trần, còn chọn ngẫu nhiên chỉ đạt 0,52\%, cho thấy hàng đợi đã bão hòa và metric này không phân biệt hai mô hình (Hình~4.1).
+Vì hệ thống không tự động hành động theo tầng FPR thấp và thứ tự score đã đủ để xếp hạng, nhóm loại bỏ tầng High khỏi v1.0 thay vì chọn lại ngưỡng sau khi xem test. Nhờ mọi alert đều qua người xem, hệ thống chỉ bỏ lọt 14-20 attack dưới $t_R$ (0,14-0,20\%), đổi lại phát sinh $\sim$143 alert lành mỗi 10.000 event bình thường. Theo từng batch 10.000 event (giới hạn 50 alert/batch), Recall@50 đạt 650/9.965 (6,52\%), chạm trần vì ở mọi batch có attack, 50 alert đầu đều là attack thật (chọn ngẫu nhiên chỉ đạt 0,52\%, Hình~4.1).
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\linewidth]{img/recall-at-k-seed42.png}
+\includegraphics[width=0.90\linewidth]{img/recall-at-k-seed42.png}
 \caption{Số lượng attack qua 21 batch (10.000 event/batch) và ngưỡng 50 alert được xem (seed 42)}
 \end{figure}
 
-\section{Đánh giá sơ bộ LLM và retrieval}
+\section{Đánh giá sơ bộ LLM và kiểm thử hệ thống}
 
-Đánh giá brief của tầng LLM được thực hiện trên 12 ca lịch sử với prompt v7 và Gemini Flash Lite (Bảng~4.1). Phần lớn câu khẳng định và citation bám sát nguồn, nhưng chưa brief nào đạt trọn vẹn rubric.
+Đánh giá brief trên 12 ca lịch sử với prompt v7 và Gemini Flash Lite (Bảng~4.1) cho thấy 91\% câu khẳng định bám nguồn nhưng chưa brief nào đạt trọn vẹn rubric. Với retrieval BM25 \cite{robertson2009bm25} (top 3 trên 13 query từ 6 event), Hit@3 và MRR@3 đạt 1,0 nhưng Recall@3 chỉ đạt 0,128 và EventHit là 0,667; một query chung chung cũng đạt Hit@3 bằng 1,0 nên chưa chứng minh được query theo từng event tốt hơn.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.1}
 \caption{Kết quả đánh giá sơ bộ brief LLM (12 ca, prompt v7)}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.750\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}}
 \toprule
@@ -46,17 +44,4 @@ L06 - Số brief đạt toàn bộ rubric & 0/12 \\
 \end{tabular}
 \end{table}
 
-Với retrieval BM25 \cite{robertson2009bm25} (lấy ba chunk đầu trên 13 query từ 6 event), Hit@3 và MRR@3 đạt 1,0, nhưng Recall@3 chỉ đạt 0,128 và EventHit là 0,667; một query chung chung cũng đạt Hit@3 bằng 1,0 nên chưa chứng minh được query theo từng event tốt hơn.
-
-\section{Kiểm thử toàn hệ thống và khả năng chịu lỗi}
-
-Hệ thống đã qua kiểm thử tích hợp HTTP và kiểm thử xử lý sự cố trên nhánh chính:
-
-\begin{itemize}
-\item Replay 50 event qua HTTP đều tạo được alert và brief sẵn sàng; request gửi lặp giữ nguyên \texttt{alert\_id}, xung đột trả mã 409 và chèn nhãn trả mã 422.
-\item Toàn bộ 18 ca biên về input sai, retry kết nối và xung đột đều trả đúng mã lỗi.
-\item Latency xử lý alert trên máy dev với mẫu nhỏ đạt p95 từ 730 ms đến 1.277 ms, dưới target 2.000 ms, tuy nhiên hệ thống chưa được đo tải ở quy mô mạng lớn.
-\item Các bài test tự động xác nhận alert luôn được giữ khi ML/LLM lỗi; lỗi ML tạo alert \texttt{Unscored}, request thiếu credential bị từ chối và bấm thao tác hai lần chỉ ghi một dòng audit log.
-\end{itemize}
-
-Tổng cộng, bộ test trên nhánh chính đạt 1.321 passed và 30 skipped (do phụ thuộc file dữ liệu cục bộ không đưa lên Git).
+Ở mức toàn hệ thống, kịch bản replay 50 event qua HTTP đều tạo được alert và brief sẵn sàng (gửi lặp giữ nguyên \texttt{alert\_id}, xung đột trả 409, chèn nhãn trả 422), 18 ca biên trả đúng mã lỗi, latency p95 trên máy dev đạt 730-1.277 ms (dưới ngưỡng 2.000 ms) và bộ test trên nhánh chính đạt 1.321 passed, 30 skipped.
