@@ -62,7 +62,8 @@ class Server:
                         SOC_AUTH_TOKENS=f"ingest:loadtest:{self.ingest},reader:loadtest-reader:{self.reader}",
                         SOC_ML_ADAPTER="bundle", SOC_POLICY_MODE="binary-review",
                         SOC_BRIEF_WORKER="stub", SOC_BRIEF_ASYNC="true",
-                        GEMINI_API_KEY="", GEMINI_KEY="", **(extra_env or {}))
+                        GEMINI_API_KEY="", GEMINI_KEY="",
+                        D_RETRIEVAL_CONFIG="llm/runtime/legacy-development.v1.json", **(extra_env or {}))
 
     def __enter__(self):
         self.log = (self.workdir / "server.log").open("w")
@@ -266,6 +267,7 @@ def main():
               "probe": {"source_events": len(source), "flagged_by_bundle": len(flagged)},
               "limits": ["Event nhân từ 50 event development, không phải 10.000 flow thật của test",
                          "Brief dùng worker stub (retrieval thật, generator xác định), không gọi Gemini",
+                         "Retrieval dùng profile legacy-development (corpus development.md trong repo) vì corpus PDF build nằm ngoài repo",
                          "Một runner GitHub Actions, server và client cùng máy",
                          "Bundle 37 feature đang serve trên main, không phải bundle 43 feature đã đánh giá"],
               "scenarios": []}
