@@ -1,0 +1,91 @@
+\documentclass[a4paper,12pt]{report}
+\usepackage[utf8]{vietnam}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{adjustbox}
+\usepackage{graphicx}
+\usepackage[font=small]{caption}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[unicode]{hyperref}
+\usepackage[left=2.5cm,right=2cm,top=2cm,bottom=2.5cm]{geometry}
+\usepackage{titlesec}
+\usepackage{scrextend}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{sectsty}
+\usepackage{tocloft,calc}
+\usepackage{makecell}
+\usepackage[sort&compress]{natbib}
+\usetikzlibrary{calc}
+\usepackage[most]{tcolorbox}
+% Khung nổi bật cho ý chính trước danh sách
+\newcommand{\nhanxet}[1]{%
+  \begin{tcolorbox}[enhanced, colback=gray!7, colframe=gray!55, boxrule=0pt, leftrule=2.5pt,
+    arc=0pt, outer arc=0pt, left=6pt, right=6pt, top=3pt, bottom=3pt, before skip=4pt, after skip=4pt]
+  \itshape #1
+  \end{tcolorbox}}
+
+\hypersetup{hidelinks, pdftitle={SOC Copilot - Báo cáo cuối kỳ}, pdfauthor={Nhóm 6}}
+
+\changefontsizes{12pt}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{\par\addvspace{0.8em}}{}{}
+\makeatother
+\bibliographystyle{unsrt}
+
+\sectionfont{\fontsize{14}{16}\selectfont}
+\subsectionfont{\fontsize{13}{15}\selectfont}
+
+\titleformat{\chapter}[hang]
+{\normalfont\Large\bfseries}{\chaptertitlename\ \thechapter.}{0.5em}{}
+\titlespacing*{\chapter}{0cm}{0.45em}{0.35em}
+
+\renewcommand{\baselinestretch}{1.05}
+\renewcommand{\cftchappresnum}{Chương }
+\AtBeginDocument{\addtolength\cftchapnumwidth{\widthof{\bfseries Chương }}}
+\setlength{\parskip}{0.12em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlist{itemsep=0.04em, topsep=0.12em, parsep=0pt}
+\titlespacing*{\section}{0pt}{0.6em}{0.25em}
+
+\title{SOC Copilot - Báo cáo cuối kỳ}
+\author{Nhóm 6}
+
+\begin{document}
+\input{cover}\newpage\cleardoublepage
+
+\pagenumbering{roman}
+\input{chapters/abstract_vi}\newpage\cleardoublepage
+\addcontentsline{toc}{chapter}{Mục lục}
+\tableofcontents\newpage\cleardoublepage
+
+\pagenumbering{arabic}
+\input{chapters/group_info}
+\input{chapters/c1/c1}
+\input{chapters/c2/c2}
+\input{chapters/c3/c3}
+\input{chapters/c4/c4}
+\input{chapters/c5/c5}
+\input{chapters/c6/c6}
+
+\phantomsection
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+{\small
+\setlength{\bibsep}{0.2em}
+\bibliography{references}
+}
+\end{document}

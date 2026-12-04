@@ -1,0 +1,39 @@
+\chapter{System Architecture \& Design}
+
+Hệ thống được thiết kế theo kiến trúc bốn microservice độc lập (Data/Simulator, ML Scoring, Core Backend/UI và LLM/RAG Worker) liên kết qua năm contract có version (Hình~2.1, Bảng~2.1). Các service đều tách biệt trạng thái để sẵn sàng scale horizontal nhằm đảm bảo High Availability (HA), trong đó Core Backend là nơi duy nhất điều phối ghi nhận event, alert, case và audit vào cơ sở dữ liệu dùng chung.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\linewidth]{img/architecture.png}
+\caption{Kiến trúc tổng thể của SOC Copilot gồm bốn thành phần và năm contract}
+\end{figure}
+
+Khi vận hành, event từ simulator gửi qua HTTP tới cổng tiếp nhận của backend để kiểm tra hợp lệ và chấm điểm qua ML adapter. Backend áp policy, lưu đồng thời alert và BriefJob trong một transaction. Tiếp đó, worker LLM lấy job, thực hiện retrieval tài liệu, gọi mô hình ngôn ngữ rồi trả BriefResult về dashboard cho analyst. Ở nhánh tách biệt ngoài runtime, evaluator ghép nhãn theo mã ID nhằm ngăn đáp án lọt vào inference hay LLM.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Năm contract dữ liệu giữa các thành phần}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.525\linewidth}}
+\toprule
+\textbf{Contract} & \textbf{Chiều truyền} & \textbf{Nội dung chính} \\
+\midrule
+Event v1 & Data $\rightarrow$ Backend, ML & 43 feature mạng, mã run, mã event, không nhãn \\
+Prediction v1 & ML $\rightarrow$ Backend & Score, nhãn dự đoán và model version \\
+Alert v1 & Backend $\rightarrow$ LLM, UI, Eval & Priority, trạng thái case và trạng thái brief \\
+BriefJob v1 & Backend $\rightarrow$ LLM & Alert, feature cho phép và deadline xử lý \\
+BriefResult v1 & LLM $\rightarrow$ Backend & Summary, checklist, uncertainty, citation, mã lỗi, version \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Quyết định thiết kế và xử lý lỗi}
+
+\begin{itemize}
+\item \textbf{Lưu alert trước khi gọi LLM:} Alert được ghi bền vững ngay khi tiếp nhận; nếu queue đầy hoặc LLM lỗi, alert vẫn giữ nguyên trên dashboard và brief báo mã lỗi.
+\item \textbf{Fail-safe mặc định an toàn:} Input sai bị từ chối với mã 422, lỗi ML tạo alert \texttt{Unscored} và event thiếu score vẫn nằm trong mẫu số đánh giá thay vì coi là Normal.
+\item \textbf{Ngưỡng khóa trước và toàn vẹn:} Event đạt $t_R$ tạo alert xếp theo score (tầng High $t_H$ bị loại ở v1.0 do không đạt FPR trên test). Toàn bộ dataset, bundle và mã nguồn gắn SHA-256 (adapter từ chối load khi lệch checksum); mỗi thư mục có người phụ trách và review chéo.
+\item \textbf{Xử lý uncertainty:} Các giá trị phân loại mới chưa từng xuất hiện được map sang token unknown; nếu thiếu bằng chứng hoặc gặp lỗi truy xuất, brief ghi rõ giới hạn ở mục uncertainty thay vì tự bịa.
+\end{itemize}

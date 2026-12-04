@@ -1,0 +1,17 @@
+<section id="product" class="alt">
+<p class="eyebrow">Chức năng chính</p>
+<h2>Từ network event đến quyết định của analyst</h2>
+<div class="flow">
+<div class="step rise" style="--i:0"><p class="k">01</p><h3>Event</h3><p>43 feature flow, không kèm nhãn, kiểm schema</p></div>
+<div class="arrow"><x-shape kind="arrow-right"></x-shape></div>
+<div class="step rise" style="--i:1"><p class="k">02</p><h3>ML score</h3><p>HistGradientBoosting tự train trên UNSW-NB15</p></div>
+<div class="arrow"><x-shape kind="arrow-right"></x-shape></div>
+<div class="step rise" style="--i:2"><p class="k">03</p><h3>Alert</h3><p>Policy theo ngưỡng, lưu alert trước khi gọi LLM</p></div>
+<div class="arrow"><x-shape kind="arrow-right"></x-shape></div>
+<div class="step rise" style="--i:3"><p class="k">04</p><h3>LLM brief</h3><p>Gemini + BM25 trên playbook CISA, NIST, Zeek</p></div>
+<div class="arrow"><x-shape kind="arrow-right"></x-shape></div>
+<div class="step rise" style="--i:4"><p class="k">05</p><h3>Analyst</h3><p>Xác nhận, đánh dấu FP, chuyển cấp, đóng case</p></div>
+</div>
+<p class="soft bar" style="width:1500px">Mọi thao tác được ghi audit. ML gợi ý, LLM giải thích, con người quyết định.</p>
+<aside>Sản phẩm đi qua năm bước. Một, event vào với 43 feature flow, không kèm nhãn, và được kiểm schema. Hai, mô hình HistGradientBoosting do nhóm tự train trên UNSW-NB15 chấm điểm. Ba, backend áp policy theo ngưỡng để tạo alert, và lưu alert trước khi gọi LLM. Bốn, Gemini kết hợp BM25 trên playbook của CISA, NIST và Zeek viết brief có dẫn nguồn. Năm, analyst xác nhận, đánh dấu báo nhầm, chuyển cấp hoặc đóng case. Mọi thao tác đều được ghi audit: ML gợi ý, LLM giải thích, con người quyết định.</aside>
+</section>

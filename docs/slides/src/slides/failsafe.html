@@ -1,0 +1,13 @@
+<section id="failsafe" class="dark">
+<p class="eyebrow">Khi AI không chắc chắn hoặc lỗi</p>
+<h2>Mỗi tình huống lỗi có một đường xử lý an toàn</h2>
+<table class="t" style="color:#F5F3EE; font-size:30px">
+<tr><th style="width:38%">Tình huống</th><th>Hệ thống làm gì</th></tr>
+<tr><td>ML lỗi, không nạp được bundle</td><td>Alert Unscored, đưa lên xem trước, không tạo brief</td></tr>
+<tr><td>LLM thiếu bằng chứng</td><td>Từ chối viết, ghi giới hạn vào trường uncertainty</td></tr>
+<tr><td>LLM lỗi, timeout, queue đầy</td><td>Brief trả mã lỗi; alert, score, priority giữ nguyên</td></tr>
+<tr><td>Input sai schema hoặc chèn nhãn</td><td>Trả 422, event không vào hệ thống</td></tr>
+<tr><td>Giá trị phân loại chưa thấy</td><td>Map sang token unknown; cờ ood là đề xuất</td></tr>
+</table>
+<aside>Đây là cách hệ thống xử lý khi AI không chắc chắn hoặc hỏng. ML lỗi thì alert thành Unscored và được xem trước. LLM không đủ bằng chứng thì từ chối, ghi rõ vào trường uncertainty. LLM lỗi, timeout hay hàng đợi đầy thì brief báo mã lỗi, còn alert giữ nguyên. Input sai schema hoặc chèn nhãn bị chặn với mã 422. Riêng giá trị phân loại lạ hiện chỉ map sang token unknown; cờ ngoài phân phối mới là đề xuất. Phần demo cuối video sẽ cho thấy các tình huống này chạy thật.</aside>
+</section>
