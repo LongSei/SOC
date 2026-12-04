@@ -28,7 +28,7 @@ Phần triển khai ML áp dụng quy trình kiểm chứng chéo chặt chẽ:
 \begin{itemize}
 \item Mô hình baseline và candidate đều dùng \texttt{HistGradientBoostingClassifier} \cite{pedregosa2011sklearn} cân bằng trọng số trên 43 feature qua ba seed (42, 43, 44); bản candidate tăng lên 200 vòng lặp, learning rate 0,05 và điều chuẩn L2 bằng 1.
 \item Preprocessing chỉ fit trên train (giá trị số thiếu điền median, cột phân loại dùng vocabulary kèm token cho giá trị thiếu và chưa thấy). Trên validation, $t_R = 0{,}6173$ giữ recall $\geq$ 99,8\%, còn $t_H = 0{,}9496$ giới hạn FPR 0,25\% trên phần chọn và tối đa 0,274\% trên phần xác nhận.
-\item Adapter đóng gói model, preprocessor, metadata và SHA-256; từ chối load khi lệch checksum hoặc sai kiểu dữ liệu, đạt latency trung vị 18,9 ms và p95 39,0 ms (n = 500).
+\item Adapter đóng gói model, preprocessor, metadata và SHA-256; hỗ trợ cấu hình đường dẫn bundle và ngưỡng qua biến môi trường, từ chối load khi lệch checksum hoặc sai kiểu dữ liệu, đạt latency trung vị 18,9 ms và p95 39,0 ms (n = 500).
 \end{itemize}
 
 \section{Backend, giao diện và LLM/RAG}
