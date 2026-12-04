@@ -8,7 +8,7 @@ Hệ thống được thiết kế theo kiến trúc bốn microservice độc l
 \caption{Kiến trúc tổng thể của SOC Copilot gồm bốn thành phần và năm contract}
 \end{figure}
 
-Khi vận hành, event từ simulator gửi qua HTTP tới cổng tiếp nhận của backend để kiểm tra hợp lệ và chấm điểm qua ML adapter. Backend áp policy, lưu đồng thời alert và BriefJob trong một transaction. Tiếp đó, worker LLM lấy job, retrieval tài liệu, gọi mô hình ngôn ngữ rồi trả BriefResult về dashboard cho analyst. Ở nhánh tách biệt ngoài runtime, evaluator ghép nhãn theo mã ID nhằm ngăn đáp án lọt vào inference hay LLM.
+Khi vận hành, event từ simulator gửi qua HTTP tới cổng tiếp nhận của backend để kiểm tra hợp lệ và chấm điểm qua ML adapter. Backend áp policy, lưu đồng thời alert và BriefJob trong một transaction. Tiếp đó, worker LLM lấy job, thực hiện retrieval tài liệu, gọi mô hình ngôn ngữ rồi trả BriefResult về dashboard cho analyst. Ở nhánh tách biệt ngoài runtime, evaluator ghép nhãn theo mã ID nhằm ngăn đáp án lọt vào inference hay LLM.
 
 \begin{table}[htbp]
 \centering
@@ -32,8 +32,8 @@ BriefResult v1 & LLM $\rightarrow$ Backend & Summary, checklist, uncertainty, ci
 \section{Quyết định thiết kế và xử lý lỗi}
 
 \begin{itemize}
-\item \textbf{Lưu alert trước khi gọi LLM:} Alert ghi bền vững vào SQLite ngay khi tiếp nhận; nếu queue đầy hoặc LLM lỗi, alert vẫn giữ nguyên trên dashboard và brief báo mã lỗi.
+\item \textbf{Lưu alert trước khi gọi LLM:} Alert được ghi bền vững ngay khi tiếp nhận; nếu queue đầy hoặc LLM lỗi, alert vẫn giữ nguyên trên dashboard và brief báo mã lỗi.
 \item \textbf{Fail-safe mặc định an toàn:} Input sai bị từ chối với mã 422, lỗi ML tạo alert \texttt{Unscored} và event thiếu score vẫn nằm trong mẫu số đánh giá thay vì coi là Normal.
 \item \textbf{Ngưỡng khóa trước và toàn vẹn:} Event đạt $t_R$ tạo alert xếp theo score (tầng High $t_H$ bị loại ở v1.0 do không đạt FPR trên test). Toàn bộ dataset, bundle và mã nguồn gắn SHA-256 (adapter từ chối load khi lệch checksum); mỗi thư mục có người phụ trách và review chéo.
-\item \textbf{Xử lý uncertainty:} Giá trị phân loại chưa thấy được map sang token unknown; nếu thiếu bằng chứng hoặc gặp lỗi truy xuất, brief ghi rõ giới hạn ở mục uncertainty thay vì tự bịa.
+\item \textbf{Xử lý uncertainty:} Các giá trị phân loại mới chưa từng xuất hiện được map sang token unknown; nếu thiếu bằng chứng hoặc gặp lỗi truy xuất, brief ghi rõ giới hạn ở mục uncertainty thay vì tự bịa.
 \end{itemize}

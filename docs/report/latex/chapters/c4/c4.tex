@@ -7,9 +7,9 @@ Trên tập test giữ kín (205.942 event, 9.965 attack, không event nào thi�
 Kết quả ba seed theo protocol đã khóa (khoảng tin cậy Wilson 95\% \cite{wilson1927} cho FPR ở $t_H$) gồm:
 
 \begin{itemize}
-\item Seed 42: Recall@$t_R$ 99,82\%, Recall@$t_H$ 90,55\%; FPR@$t_H$ 0,262\% [0,241-0,286] (không đạt), FPR@$t_R$ 1,435\%.
-\item Seed 43: Recall@$t_R$ 99,80\%, Recall@$t_H$ 90,41\%; FPR@$t_H$ 0,268\% [0,246-0,292] (không đạt), FPR@$t_R$ 1,434\%.
-\item Seed 44: Recall@$t_R$ 99,86\%, Recall@$t_H$ 90,59\%; FPR@$t_H$ 0,276\% [0,253-0,300] (không đạt), FPR@$t_R$ 1,427\%.
+\item Seed 42 đạt Recall@$t_R$ 99,82\% và Recall@$t_H$ 90,55\%; tuy nhiên FPR@$t_H$ ở mức 0,262\% [0,241-0,286] chưa đạt mục tiêu, còn FPR@$t_R$ là 1,435\%.
+\item Seed 43 đạt Recall@$t_R$ 99,80\% và Recall@$t_H$ 90,41\%; FPR@$t_H$ ở mức 0,268\% [0,246-0,292] chưa đạt mục tiêu, còn FPR@$t_R$ là 1,434\%.
+\item Seed 44 đạt Recall@$t_R$ 99,86\% và Recall@$t_H$ 90,59\%; FPR@$t_H$ ở mức 0,276\% [0,253-0,300] chưa đạt mục tiêu, còn FPR@$t_R$ là 1,427\%.
 \end{itemize}
 
 Vì hệ thống không thực hiện hành động tự động theo tầng FPR thấp và thứ tự score đã đủ xếp hạng, nhóm loại bỏ tầng High khỏi v1.0 thay vì chọn lại ngưỡng sau khi xem test. Nhờ mọi alert đều qua người xem, hệ thống chỉ bỏ lọt 14-20 attack dưới $t_R$ (0,14-0,20\%), đổi lại phát sinh $\sim$143 alert lành mỗi 10.000 event bình thường. Theo batch 10.000 event ($K = 50$), Recall@50 đạt 650/9.965 (6,52\%), chạm trần vì ở mọi batch có attack, 50 alert đầu đều là attack thật (chọn ngẫu nhiên đạt 0,52\%, Hình~4.1).
@@ -44,4 +44,4 @@ L06 - Số brief đạt toàn bộ rubric & 0/12 \\
 \end{tabular}
 \end{table}
 
-Ở mức toàn hệ thống: replay 50 event qua HTTP tạo đủ 50 alert và brief sẵn sàng (gửi lặp giữ nguyên \texttt{alert\_id}, xung đột trả 409, chèn nhãn trả 422); 18 ca biên trả đúng mã lỗi; latency p95 trên máy dev đạt 730-1.277 ms ($<$ 2.000 ms); các bài test xác nhận alert luôn được giữ khi ML/LLM lỗi; và bộ test trên nhánh chính đạt 1.321 passed, 30 skipped.
+Ở mức kiểm thử toàn hệ thống, kịch bản replay 50 event qua HTTP tạo đủ 50 alert và brief sẵn sàng (gửi lặp giữ nguyên \texttt{alert\_id}, xung đột trả mã 409, chèn nhãn trả mã 422), đồng thời 18 ca biên đều trả đúng mã lỗi. Latency p95 đo trên máy dev đạt 730-1.277 ms (dưới ngưỡng 2.000 ms), các bài test xác nhận alert luôn được giữ nguyên khi ML hoặc LLM gặp lỗi, và toàn bộ bộ test trên nhánh chính đạt 1.321 passed, 30 skipped.

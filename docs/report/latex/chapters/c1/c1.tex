@@ -6,7 +6,7 @@ SOC Copilot hỗ trợ analyst phân loại và xử lý alert an ninh mạng nh
 
 Hệ thống hướng tới mạng quy mô nhỏ (như phòng lab hoặc một phân đoạn mạng nội bộ) với lưu lượng giả định khoảng 10.000 flow mỗi ngày và năng lực rà soát của một analyst khoảng 50 alert một ngày. Để đáp ứng bối cảnh đó, hệ thống cần phát hiện gần như toàn bộ attack, xếp hạng alert theo priority, giải thích mỗi alert bằng brief kèm checklist có citation và luôn fail-safe khi gặp lỗi.
 
-Phạm vi sử dụng tập UNSW-NB15 \cite{moustafa2015unsw} cho bài toán nhị phân Normal/Malicious, gồm một baseline và một candidate tự train kết hợp retrieval cho LLM. Quá trình phát triển tuân thủ bốn bất biến: preprocessing chỉ fit trên train, ngưỡng chọn trên validation, nhãn đáp án không đi vào inference hay LLM, và alert luôn được lưu trước khi gọi LLM.
+Phạm vi nghiên cứu sử dụng tập UNSW-NB15 \cite{moustafa2015unsw} cho bài toán nhị phân Normal/Malicious, gồm một baseline và một candidate tự train kết hợp retrieval cho LLM. Quá trình phát triển tuân thủ bốn bất biến: preprocessing chỉ fit trên train, ngưỡng chọn trên validation, nhãn đáp án không đi vào inference hay LLM, và alert luôn được lưu trước khi gọi LLM.
 
 \section{Yêu cầu chức năng và chỉ tiêu kiểm định}
 

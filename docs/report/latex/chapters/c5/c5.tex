@@ -6,7 +6,7 @@ SOC Copilot có thể khởi chạy hoàn chỉnh từ checkout sạch với b�
 
 Các thành phần (Ingest/Backend FastAPI qua Uvicorn cổng 30100, ML Scoring, LLM Worker và SPA React) được tách thành bốn service độc lập, cho phép scale horizontal nhiều replica để đảm bảo High Availability (HA) và chịu lỗi từng phần. Ở tầng dữ liệu, kết nối cơ sở dữ liệu được cấu hình qua biến môi trường để trỏ tới PostgreSQL tách riêng ở môi trường production (hiện dùng tạm SQLite WAL cho môi trường dev/demo). Quy trình CI chạy tự động cho mọi lần đẩy mã với hai job song song là job Python (lockfile, SHA-256, validator spec, pytest) và job UI (TypeScript, Vite build).
 
-Hệ thống duy trì khả năng giám sát, tái lập và phục hồi thông qua ba cơ chế:
+Hệ thống duy trì khả năng giám sát, tái lập và phục hồi thông qua hai nhóm cơ chế chính:
 
 \begin{itemize}
 \item \textbf{Monitoring:} Endpoint health/ready trả mã 503 khi DB không ghi được, thiếu schema/credential, ML adapter chưa sẵn sàng hoặc worker dừng; endpoint metrics thống kê event, alert, độ sâu queue, tuổi job lâu nhất và bộ đếm lỗi HTTP. Công cụ phát hiện drift phát hiện đúng 6/6 kịch bản mô phỏng khi chạy offline.

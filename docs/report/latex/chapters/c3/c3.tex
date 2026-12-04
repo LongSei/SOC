@@ -35,6 +35,6 @@ Phần triển khai ML áp dụng quy trình kiểm chứng chéo chặt chẽ:
 
 \begin{itemize}
 \item Backend FastAPI kiểm tra event bằng Pydantic và JSON Schema, gọi ML, áp policy rồi ghi đồng thời alert và BriefJob trong một transaction idempotent. Tầng lưu trữ (7 bảng) cấu hình qua biến môi trường \texttt{DATABASE\_URL} để kết nối tới PostgreSQL tách riêng ở môi trường production (môi trường phát triển hiện dùng tạm SQLite WAL). Hàng đợi quản lý lease, retry và deadline; kết quả quá hạn bị đánh dấu stale, khi queue đầy thì alert vẫn lưu.
-\item Bảo mật áp dụng fail-closed gồm bốn vai trò, token $\geq$ 16 ký tự so khớp hằng thời gian, đăng nhập cookie HttpOnly trên SPA (React/TypeScript/Tailwind) và ghi audit log mọi thao tác của analyst.
+\item Cơ chế bảo mật áp dụng nguyên tắc fail-closed với bốn vai trò tách biệt, sử dụng token tối thiểu 16 ký tự được so khớp hằng thời gian, hỗ trợ đăng nhập qua cookie HttpOnly trên SPA (React/TypeScript/Tailwind) và ghi audit log cho mọi thao tác của analyst.
 \item Worker LLM lọc bỏ nhãn đáp án, dùng BM25 lấy ba chunk liên quan nhất từ corpus 101 trang / 122 chunk (CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3}, Zeek \cite{zeekconn}) và gọi Gemini Flash Lite (timeout 30 s, retry lỗi 429/5xx). Guard khóa JSON bốn trường (câu priority do hệ thống tự gắn), bắt buộc citation khớp chunk, checklist bám nguyên văn và chặn tự gán priority hay bịa IP; prompt v8 cùng UI làm nổi bật ý chính đã vào nhánh chính.
 \end{itemize}
