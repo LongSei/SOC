@@ -2,35 +2,35 @@
 
 ## 1. SOC Copilot (`cover`)
 
-Xin chào thầy cô và các bạn. Nhóm em trình bày SOC Copilot, đề tài số 6: hỗ trợ trung tâm an ninh mạng phát hiện và xử lý xâm nhập. Ý chính: ML chấm điểm từng flow để xếp hạng alert, LLM viết brief có dẫn nguồn, còn quyết định cuối cùng luôn là của analyst. Phần đầu là slide, cuối video là demo sản phẩm chạy thật.
+Xin chào thầy cô và các bạn. Nhóm 6 trình bày đề tài 6, SOC Copilot: trợ lý phân loại và giải thích alert an ninh mạng. Mô hình ML xếp hạng alert, LLM viết brief có dẫn nguồn, còn analyst là người ra quyết định. Nhóm gồm Phạm Huy Châu Long, Nguyễn Đức Dũng, Nguyễn Đức Hưng và Lò Châu Minh. Phần đầu là slide, cuối video là demo sản phẩm chạy thật.
 
 ## 2. Một analyst, ~10.000 flow mỗi ngày, chỉ xem kịp ~50 alert (`problem`)
 
-Bối cảnh: một mạng nhỏ, cỡ một phòng lab hoặc một phân đoạn mạng, khoảng 10 nghìn flow mỗi ngày, một analyst xem được khoảng 50 alert mỗi ngày. Từ đó ra bốn yêu cầu: bắt gần như mọi attack, xếp hạng alert để biết xem gì trước, giải thích từng alert bằng brief có nguồn, và khi hệ thống lỗi thì không được âm thầm coi event là bình thường. Dữ liệu là UNSW-NB15, phân loại nhị phân Normal và Malicious.
+Bối cảnh: một mạng nhỏ khoảng 10.000 flow mỗi ngày, trong khi một analyst chỉ xem kịp khoảng 50 alert. Từ đó ra bốn yêu cầu. Một, bắt gần như mọi attack: lọt attack nguy hiểm hơn báo nhầm, nên nhóm ưu tiên recall. Hai, xếp alert theo mức ưu tiên: không đọc hết được, nên phải biết xem gì trước. Ba, giải thích từng alert bằng brief và checklist lấy từ playbook, có dẫn nguồn. Bốn, không im lặng khi lỗi: event lỗi không bao giờ bị coi là bình thường.
 
 ## 3. Từ network event đến quyết định của analyst (`product`)
 
-Luồng sản phẩm có năm bước. Event đi vào với 43 feature và không có nhãn. Mô hình ML do nhóm tự train chấm điểm. Backend áp policy theo ngưỡng để tạo alert, và lưu alert trước rồi mới gọi LLM. LLM truy xuất playbook công khai của CISA, NIST và tài liệu Zeek để viết brief và checklist có dẫn nguồn. Cuối cùng analyst xác nhận, đánh dấu báo nhầm, chuyển cấp hoặc đóng case, mọi thao tác đều có audit.
+Sản phẩm đi qua năm bước. Một, event vào với 43 feature flow, không kèm nhãn, và được kiểm schema. Hai, mô hình HistGradientBoosting do nhóm tự train trên UNSW-NB15 chấm điểm. Ba, backend áp policy theo ngưỡng để tạo alert, và lưu alert trước khi gọi LLM. Bốn, Gemini kết hợp BM25 trên playbook của CISA, NIST và Zeek viết brief có dẫn nguồn. Năm, analyst xác nhận, đánh dấu báo nhầm, chuyển cấp hoặc đóng case. Mọi thao tác đều được ghi audit: ML gợi ý, LLM giải thích, con người quyết định.
 
 ## 4. Bốn thành phần, năm contract có version (`architecture`)
 
-Hệ thống gồm bốn thành phần. Dữ liệu và simulator phát event qua HTTP. Backend API kiểm input, gọi mô hình ML để lấy score, áp policy, lưu alert và audit. Mô hình ML là một bundle có checksum, chấm điểm qua adapter. Thành phần LLM và RAG nhận BriefJob, truy xuất playbook và trả brief về backend. Dashboard thuộc phần ứng dụng cùng backend, là nơi analyst thao tác. Các thành phần nói chuyện qua contract có version: Event, Prediction, Alert, BriefJob và BriefResult. Vì chỉ backend được ghi dữ liệu, khi ML hay LLM hỏng thì alert vẫn được lưu, chỉ thiếu score hoặc brief.
+Hệ thống gồm bốn thành phần, nói chuyện qua năm contract có version. Dữ liệu và simulator lấy từ UNSW-NB15 đã chia split, replay event qua HTTP vào backend bằng contract Event. Backend API kiểm input, áp policy, lưu alert và audit. Backend gọi mô hình ML, một bundle có checksum chấm score qua adapter, và nhận lại Prediction. Alert được gửi lên dashboard, nơi analyst xem, xác nhận, chuyển cấp và đóng case. Backend gửi BriefJob cho phần LLM và RAG, dùng BM25 trên playbook, Gemini và guard, rồi nhận BriefResult. Backend và dashboard thuộc phần ứng dụng; evaluator, drift và metrics chỉ đọc dữ liệu ngoài luồng chính, chỉ backend được ghi event, alert, case và audit.
 
 ## 5. Bốn quyết định định hình hệ thống (`decisions`)
 
-Bốn quyết định quan trọng. Một: alert được lưu trước, brief chỉ là phần phụ, nên LLM hỏng không làm mất alert. Hai: không bao giờ mặc định Normal; ML lỗi thì alert thành Unscored. Ba: sản phẩm dùng một tầng alert với ngưỡng t_R chọn trên validation để giữ recall ít nhất 99,8%, alert xếp theo score. Bốn: mọi ngưỡng và protocol được chốt trước khi chạm vào test, và mọi file đều có hash để tái lập.
+Từ kiến trúc đó, nhóm chốt bốn quyết định. Một, alert lưu trước, brief là phần phụ: alert và BriefJob ghi trong một transaction qua outbox SQLite, nên LLM hỏng thì alert vẫn còn. Hai, không mặc định Normal: ML lỗi hoặc thiếu score thì alert thành Unscored, và vẫn nằm trong mẫu số khi đánh giá. Ba, một tầng alert với ngưỡng t_R bằng 0,617, ngưỡng cao nhất còn giữ recall ít nhất 99,8% trên validation, alert xếp theo score. Bốn, chốt trước khi xem test: ngưỡng và protocol freeze trên validation, dataset, bundle và protocol đều có SHA-256. Tiếp theo, Lò Châu Minh trình bày cách hệ thống xử lý lỗi và kết quả ML.
 
 ## 6. Mỗi tình huống lỗi có một đường xử lý an toàn (`failsafe`)
 
 Đây là cách hệ thống xử lý khi AI không chắc chắn hoặc hỏng. ML lỗi thì alert thành Unscored và được xem trước. LLM không đủ bằng chứng thì từ chối, ghi rõ vào trường uncertainty. LLM lỗi, timeout hay hàng đợi đầy thì brief báo mã lỗi, còn alert giữ nguyên. Input sai schema hoặc chèn nhãn bị chặn với mã 422. Riêng giá trị phân loại lạ hiện chỉ map sang token unknown; cờ ngoài phân phối mới là đề xuất. Phần demo cuối video sẽ cho thấy các tình huống này chạy thật.
 
-## 7. Bắt 99,8% attack, nhưng tầng High trượt mục tiêu FPR (`ml`)
+## 7. Bắt 99,8% attack, 50 alert đầu đều là attack thật (`ml`)
 
-Kết quả ML trên tập test giữ kín, chạy đúng một lần theo protocol đã chốt. Recall tại ngưỡng t_R đạt 99,8%, chỉ lọt 14 đến 20 trên gần 10 nghìn attack. Ở mọi batch có attack, 50 alert đầu tiên đều là attack thật. Nhưng tầng High không đạt mục tiêu FPR 0,25%, ra 0,26 đến 0,28%, nên nhóm bỏ tầng này chứ không chỉnh lại ngưỡng sau khi xem test. Cái giá phải trả là khoảng 143 alert lành trên 10 nghìn event lành.
+Đây là kết quả ML trên tập test giữ kín, chạy đúng một lần. Thẻ thứ nhất: tại ngưỡng t_R, mô hình bắt 99,8% attack, chỉ lọt 14 đến 20 trên 9.965 attack, vượt mục tiêu 99,5%. Thẻ thứ hai: với seed 42, ở mọi batch có attack, 50 alert đầu đều là attack, tức chạm trần. Thẻ thứ ba: chấm điểm với p95 39 mili giây; bundle có SHA-256 và adapter từ chối nạp khi lệch checksum. Dòng dưới cùng: test có 205.942 event, ba seed lệch nhau dưới 0,2 điểm phần trăm, và ngưỡng đã khóa trên validation trước khi chạm vào test.
 
 ## 8. Analyst xem 50 alert đầu là gặp attack thật (`recall`)
 
-Biểu đồ này là góc nhìn của analyst. Chia test thành các batch 10 nghìn event, mỗi batch tương đương một ngày, và analyst chỉ xem 50 alert đầu theo score. Ở mọi batch có attack, 50 alert đầu đều là attack thật, tức là đạt trần. Nhưng ở batch có tấn công, tổng số alert gấp 15 đến 25 lần sức xem, nên khi bị tấn công lớn vẫn cần thêm người.
+Biểu đồ này là góc nhìn của analyst, seed 42. Test chia theo thời gian thành 21 batch, mỗi batch 10.000 event, và analyst xem 50 alert đầu theo score. Cột xám là số attack thật trong batch, phần xanh là 50 alert được xem. 13 trên 21 batch có attack, và ở cả 13 batch, 50 alert được xem đều là attack thật. Vì mỗi batch chỉ xem được 50, trần của Recall@50 là 13 nhân 50, tức 650 trên 9.965 attack, bằng 6,52%, và hệ thống chạm đúng trần đó.
 
 ## 9. Đánh giá, cải tiến và giữ giới hạn kết luận (`llm`)
 
@@ -52,7 +52,7 @@ Về toàn hệ thống: replay 50 event qua HTTP thì cả 50 đều có alert,
 
 ## 11. Những gì nhóm chưa làm được (`limits`)
 
-Nhóm cũng nói rõ những gì chưa làm được. Một: mới đánh giá trong phân phối, trên dữ liệu lab năm 2015; cờ ngoài phân phối và giám sát drift hằng ngày mới là đề xuất. Hai: ngày không có tấn công vẫn có khoảng 143 alert lành, gấp ba sức xem của một người. Ba: v8 đã chạy Gemini ở worker; candidate paired ba ca còn hạn chế nên chưa tích hợp main. Phần LLM chưa có Independent Human Review/User Study hoặc current E2E Gemini backend/UI đầy đủ. Bốn: backend vẫn đang serve bundle cũ 37 feature, chưa phải bundle 43 feature đã đánh giá.
+Nhóm cũng nói rõ những gì chưa làm được. Một: mới đánh giá trong phân phối, trên dữ liệu lab năm 2015; cờ ngoài phân phối và giám sát drift hằng ngày mới là đề xuất. Hai: ngày bị tấn công có 730 đến 1.257 alert, gấp 15 đến 25 lần sức xem của một người, vì alert lành dồn vào đúng những ngày đó. Ba: v8 đã chạy Gemini ở worker; candidate paired ba ca còn hạn chế nên chưa tích hợp main. Phần LLM chưa có Independent Human Review/User Study hoặc current E2E Gemini backend/UI đầy đủ. Bốn: backend vẫn đang serve bundle cũ 37 feature, chưa phải bundle 43 feature đã đánh giá.
 
 ## 12. Demo sản phẩm chạy thật (`demo`)
 

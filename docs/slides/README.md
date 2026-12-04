@@ -10,6 +10,17 @@
 | `src/` | **Source để sửa** |
 | `build.py` | Ghép source thành 3 file trên |
 
+## Phân công trình bày
+
+Mỗi người nói một đoạn liền theo thứ tự slide:
+
+| Thứ tự | Slide | Người trình bày |
+| --- | --- | --- |
+| 1 | 1-5: bìa, bài toán và yêu cầu, chức năng chính, kiến trúc, quyết định thiết kế | Phạm Huy Châu Long |
+| 2 | 6-8: fail-safe, kết quả ML, xếp hạng | Lò Châu Minh |
+| 3 | 9: LLM | Nguyễn Đức Hưng |
+| 4 | 10-12: hệ thống, hạn chế, chuyển sang demo (kết thúc) | Nguyễn Đức Dũng |
+
 ## Sửa slide
 
 - Mỗi slide là một file `src/slides/<id>.html`, chứa đúng một `<section>`. Lời thoại nằm trong `<aside>` của slide đó.
@@ -19,8 +30,6 @@
 - Sơ đồ kiến trúc (`architecture.html`) dùng `<x-connector x1 y1 x2 y2 head="end|both">` theo toạ độ trong khung `1664×580`; `build.py` đổi thành đường SVG.
 - Không dùng dấu gạch dài (em dash, en dash), chỉ dùng "-".
 - Số liệu phải khớp `docs/report/README.md`; sửa số ở report thì sửa cả slide.
-
-Còn phải điền: số nhóm ở `src/slides/cover.html`.
 
 ## Build lại
 

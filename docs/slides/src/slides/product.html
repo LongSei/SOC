@@ -13,5 +13,5 @@
 <div class="step rise" style="--i:4"><p class="k">05</p><h3>Analyst</h3><p>Xác nhận, đánh dấu FP, chuyển cấp, đóng case</p></div>
 </div>
 <p class="soft bar" style="width:1500px">Mọi thao tác được ghi audit. ML gợi ý, LLM giải thích, con người quyết định.</p>
-<aside>Luồng sản phẩm có năm bước. Event đi vào với 43 feature và không có nhãn. Mô hình ML do nhóm tự train chấm điểm. Backend áp policy theo ngưỡng để tạo alert, và lưu alert trước rồi mới gọi LLM. LLM truy xuất playbook công khai của CISA, NIST và tài liệu Zeek để viết brief và checklist có dẫn nguồn. Cuối cùng analyst xác nhận, đánh dấu báo nhầm, chuyển cấp hoặc đóng case, mọi thao tác đều có audit.</aside>
+<aside>Sản phẩm đi qua năm bước. Một, event vào với 43 feature flow, không kèm nhãn, và được kiểm schema. Hai, mô hình HistGradientBoosting do nhóm tự train trên UNSW-NB15 chấm điểm. Ba, backend áp policy theo ngưỡng để tạo alert, và lưu alert trước khi gọi LLM. Bốn, Gemini kết hợp BM25 trên playbook của CISA, NIST và Zeek viết brief có dẫn nguồn. Năm, analyst xác nhận, đánh dấu báo nhầm, chuyển cấp hoặc đóng case. Mọi thao tác đều được ghi audit: ML gợi ý, LLM giải thích, con người quyết định.</aside>
 </section>

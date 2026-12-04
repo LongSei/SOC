@@ -3,5 +3,5 @@
 <h2>Analyst xem 50 alert đầu là gặp attack thật</h2>
 <div class="fig" style="align-self:flex-start"><img src="../report/figures/recall-at-k-seed42.png" alt="Biểu đồ theo 21 batch (seed 42): số alert mỗi batch so với K = 50; ở batch có attack, cả 50 alert đầu đều là attack" style="width:1034px; height:500px; object-fit:contain"></div>
 <p class="small soft">Nguồn: evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json · seed 42, 21 batch theo thời gian</p>
-<aside>Biểu đồ này là góc nhìn của analyst. Chia test thành các batch 10 nghìn event, mỗi batch tương đương một ngày, và analyst chỉ xem 50 alert đầu theo score. Ở mọi batch có attack, 50 alert đầu đều là attack thật, tức là đạt trần. Nhưng ở batch có tấn công, tổng số alert gấp 15 đến 25 lần sức xem, nên khi bị tấn công lớn vẫn cần thêm người.</aside>
+<aside>Biểu đồ này là góc nhìn của analyst, seed 42. Test chia theo thời gian thành 21 batch, mỗi batch 10.000 event, và analyst xem 50 alert đầu theo score. Cột xám là số attack thật trong batch, phần xanh là 50 alert được xem. 13 trên 21 batch có attack, và ở cả 13 batch, 50 alert được xem đều là attack thật. Vì mỗi batch chỉ xem được 50, trần của Recall@50 là 13 nhân 50, tức 650 trên 9.965 attack, bằng 6,52%, và hệ thống chạm đúng trần đó.</aside>
 </section>
