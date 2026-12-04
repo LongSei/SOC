@@ -215,29 +215,60 @@
   "case_csv": "case-transitions.csv",
   "case_rows": 356,
   "source_checksum_verification": {
-    "method": "CRLF-to-LF normalization only; no field/value transformation",
+    "method": "Compare current repository checkout files byte-for-byte with canonical v2, then verify parsed records and load_split output.",
     "dataset_version": "2.0.0",
     "canonical_split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+    "historical_run_input_sha256": {
+      "validation_ids": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+      "validation_ground_truth": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a"
+    },
+    "historical_run_raw_bytes_recovered": false,
     "files": {
       "validation_ids": {
-        "source_raw_sha256": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+        "historical_run_input_sha256_recorded": "2b61649ac6b224f884f6f59a89d3c6080d383b1bccfeca6683bbb64fe73941c3",
+        "repository_checkout_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+        "repository_checkout_size_bytes": 8166127,
+        "repository_checkout_line_endings": "LF",
         "canonical_raw_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
-        "source_lf_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
-        "canonical_lf_sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
-        "lf_normalized_content_equal": true
+        "canonical_size_bytes": 8166127,
+        "repository_checkout_byte_identical_to_canonical": true,
+        "normalized_content_identical": true,
+        "historical_run_input_raw_bytes_directly_verified": false
       },
       "validation_ground_truth": {
-        "source_raw_sha256": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+        "historical_run_input_sha256_recorded": "ccb66c5060511a4820a5429d14e4472afc49ad77e6084b245ef830c4a378278a",
+        "repository_checkout_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+        "repository_checkout_size_bytes": 5339054,
+        "repository_checkout_line_endings": "LF",
         "canonical_raw_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
-        "source_lf_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
-        "canonical_lf_sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
-        "lf_normalized_content_equal": true
+        "canonical_size_bytes": 5339054,
+        "repository_checkout_byte_identical_to_canonical": true,
+        "normalized_content_identical": true,
+        "historical_run_input_raw_bytes_directly_verified": false
       }
     },
     "validation_rows": 205941,
     "record_ids_unique": true,
     "record_id_order_matches_canonical": true,
     "ground_truth_record_id_label_attack_cat_matches_canonical": true,
-    "conclusion": "The run used Windows CRLF serialization of canonical v2 validation artifacts. Raw-byte hashes differ only because of line endings; LF-normalized content, row order, IDs, labels and attack_cat values match exactly."
+    "load_split_verified": true,
+    "load_split_row_count": 205941,
+    "load_split_record_id_order_matches_canonical": true,
+    "load_split_labels_match_canonical_ground_truth": true,
+    "conclusion": "The current repository checkout copies are byte-identical to the canonical UNSW v2 Validation files. All 205,941 record IDs, their order, labels and attack_cat values match; data.load_dataset.load_split also returns the same IDs and labels. Historical run-time input hashes are retained separately. The original run-time raw bytes are not present in this checkout, so this verification does not claim that the historical raw-hash difference was caused only by CRLF."
+  },
+  "case_provenance": {
+    "status": "verified_existing_merged_file",
+    "repository_path": "ml/reports/v0.4.0-B-error-analysis-fixed/paired-comparison/case-transitions.csv",
+    "original_artifact_sha256": "b14013b8868720c0bc5916b8d9e2003c8a4eadf590f2a3c47250f32854bd5b4a",
+    "original_artifact_size_bytes": 59171,
+    "original_artifact_line_endings": "CRLF",
+    "merged_checkout_sha256": "7c04bd3fff8edcad2e85908c8a6717f09e14c948bedfb9c0c96fe77556aa4e2c",
+    "merged_checkout_size_bytes": 58814,
+    "merged_checkout_line_endings": "LF",
+    "line_ending_normalization": "CRLF -> LF only",
+    "normalized_content_identical": true,
+    "parsed_rows_identical": true,
+    "case_rows": 356
   }
 }
