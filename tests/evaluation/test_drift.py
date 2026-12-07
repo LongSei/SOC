@@ -73,6 +73,12 @@ class MissingnessMonitorTests(unittest.TestCase):
         self.assertFalse(set(self.observed) & set(psi))
         self.assertEqual(drift.summarize(psi)["status"], "ok")
 
+    def test_sparse_observed_values_are_skipped_and_reported(self):
+        window = with_missing(10000, 5, 0.98, shift=3)   # ~200 giá trị mỗi cột, dưới MIN_OBSERVED
+        self.assertFalse(set(self.observed) & set(self.ref.psi(window, observed_only=self.observed)))
+        psi = self.ref.psi(window, observed_only=self.observed, min_observed=100)
+        self.assertEqual(drift.summarize({k: psi[k] for k in self.observed})["status"], "alarm")
+
     def test_missingness_step(self):
         a = {"is_ftp_login": 0.0, "ct_ftp_cmd": 0.0}
         self.assertEqual(drift.missingness_step(None, a), {"shift": False, "max_abs_change": None, "columns": []})
@@ -98,6 +104,7 @@ class MissingnessMonitorTests(unittest.TestCase):
             self.assertEqual(w["status_counts"]["alarm"], 4)   # monitor cũ: mọi cửa sổ báo động
             self.assertEqual(w["monitor_v2"]["missingness_shift_windows"], [2])
             self.assertEqual(w["monitor_v2"]["feature_drift_status_counts"]["alarm"], 0)
+            self.assertEqual(w["monitor_v2"]["windows_with_observed_psi_skipped"], [2, 3])
             self.assertTrue(r["scenarios"]["all_passed"])
             self.assertTrue(r["scenarios"]["all_passed_monitor_v2"])
             saved = json.loads((root / "out" / "drift-report.json").read_text(encoding="utf-8"))

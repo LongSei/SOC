@@ -32,6 +32,9 @@ MISSINGNESS_FEATURES = ("ct_flw_http_mthd", "is_ftp_login", "ct_ftp_cmd")
 # (tuyệt đối) so với cửa sổ liền trước. Train trộn mọi giai đoạn ghi (~50% thiếu) nên so với train
 # luôn lệch; so với cửa sổ trước mới bắt được lúc nguồn đổi chế độ ghi.
 MISSING_STEP = 0.20
+# PSI 10 bin trên n giá trị có sai lệch mẫu cỡ (bins-1)/n; dưới ngưỡng này PSI theo giá trị quan sát được
+# quá nhiễu (cửa sổ thiếu 98% chỉ còn ~2% giá trị) nên bỏ qua cột đó và ghi tên cột bị bỏ vào report.
+MIN_OBSERVED = 500
 
 
 def _open(source: Path, name: str):
@@ -81,14 +84,14 @@ class Reference:
         arr = np.asarray(counts, dtype=float)
         return arr / arr.sum() if arr.sum() else arr
 
-    def psi(self, frame: pd.DataFrame, observed_only=()) -> dict:
-        """PSI theo cột. Cột trong observed_only bỏ bin NaN; cột không có giá trị quan sát nào bị bỏ qua."""
+    def psi(self, frame: pd.DataFrame, observed_only=(), min_observed: int = MIN_OBSERVED) -> dict:
+        """PSI theo cột. Cột trong observed_only bỏ bin NaN; cột có ít hơn min_observed giá trị quan sát bị bỏ qua."""
         out = {}
         for col in self.bins:
             if col in observed_only:
-                a = self.distribution(frame[col], col, observed_only=True)
-                if not a.sum():
+                if int(frame[col].notna().sum()) < max(min_observed, 1):
                     continue
+                a = self.distribution(frame[col], col, observed_only=True)
                 e = self.expected_observed[col]
             else:
                 a, e = self.distribution(frame[col], col), self.expected[col]
@@ -182,6 +185,7 @@ def run(source: Path, output: Path, window: int = 10_000) -> dict:
                         "missing_share": nan_share,
                         "monitor_v2": {"feature_drift": {k: conditional[k] for k in ("max_psi", "max_feature", "status")},
                                        "feature_drift_alarm_features": conditional["alarm_features"],
+                                       "observed_psi_skipped": [c for c in observed if int(part[c].notna().sum()) < MIN_OBSERVED],
                                        "missingness_step": step}})
     statuses = [w["status"] for w in windows]
     rest_statuses = [w["excluding_missingness"]["status"] for w in windows]
@@ -196,6 +200,8 @@ def run(source: Path, output: Path, window: int = 10_000) -> dict:
         "monitor_v2": {
             "rule": "PSI trên giá trị quan sát được cho cột missingness; tỷ lệ thiếu theo dõi riêng so với cửa sổ liền trước",
             "missing_step_abs": MISSING_STEP,
+            "min_observed_for_psi": MIN_OBSERVED,
+            "windows_with_observed_psi_skipped": [i for i, w in enumerate(windows) if w["monitor_v2"]["observed_psi_skipped"]],
             "feature_drift_status_counts": {k: v2_statuses.count(k) for k in ("ok", "warn", "alarm")},
             "missingness_shift_windows": [i for i, w in enumerate(windows) if w["monitor_v2"]["missingness_step"]["shift"]],
         },
@@ -247,7 +253,9 @@ def markdown(r: dict) -> str:
         lines += ["", "### Monitor v2: tách drift feature và thay đổi missingness", "",
                   f"- Drift feature (PSI trên giá trị quan sát được cho 3 cột thiếu): ok {c['ok']}, warn {c['warn']}, alarm {c['alarm']}.",
                   f"- Thay đổi missingness >= {m['missing_step_abs']:.0%} so với cửa sổ trước: cửa sổ {m['missingness_shift_windows'] or 'không có'}. "
-                  "Đây là tín hiệu chất lượng dữ liệu riêng, không bị bỏ đi.", "",
+                  "Đây là tín hiệu chất lượng dữ liệu riêng, không bị bỏ đi.",
+                  f"- Cửa sổ có cột thiếu dưới {m['min_observed_for_psi']} giá trị quan sát (không tính PSI cho cột đó, không được coi là ổn định): "
+                  f"{m['windows_with_observed_psi_skipped'] or 'không có'}.", "",
                   "| Cửa sổ | Max PSI v2 | Feature | Trạng thái v2 | Missingness đổi | Cột |", "|---:|---:|---|---|---|---|"]
         for i, x in enumerate(w["windows"]):
             f, st = x["monitor_v2"]["feature_drift"], x["monitor_v2"]["missingness_step"]

@@ -255,4 +255,5 @@ python -m evaluation.ranking_metrics --dataset-root /path/to/dataset --split val
 `evaluation/drift.py` giữ nguyên các trường cũ và thêm `monitor_v2`: với
 `ct_flw_http_mthd`, `is_ftp_login`, `ct_ftp_cmd`, PSI tính trên giá trị quan sát
 được; tỷ lệ thiếu được báo riêng khi đổi từ 20 điểm % trở lên so với cửa sổ liền
-trước. Report v0.6 không bị ghi đè; chạy lại phải ra thư mục mới.
+trước. Cột có dưới 500 giá trị quan sát trong cửa sổ không tính PSI và được ghi
+tên trong report. Report v0.6 không bị ghi đè; chạy lại phải ra thư mục mới.
