@@ -1,0 +1,33 @@
+{
+  "protocol_version": "soc-ranking-metrics-v1",
+  "status": "proposed",
+  "proposed_by": "A",
+  "reviewers_required": ["B"],
+  "peer_approval": null,
+  "discussion": "https://github.com/LongSei/SOC/discussions/110",
+  "why": "Recall@50 (P01) saturated on UNSW test: 650/9,965 = 13 attack batches x 50, top-50 clean in every attack batch, baseline and comparator tie (evaluation/reports/v0.5.0-A-final-ml/). It cannot rank new models (#105, #108, #109).",
+  "relation_to_frozen_protocols": "Adds report metrics only. Does not change data/protocols/final-ml-tiered.v2.json, its thresholds, K, batch rule, targets or the single final test run. P01 Recall@K/Precision@K stays the OUTCOME metric.",
+  "tool": "evaluation/ranking_metrics.py",
+  "batch_rule": "same as final-ml-tiered.v2: chronological batches of 10,000 events by (stime, record_id), last incomplete batch kept",
+  "metrics": {
+    "fp_per_batch_at_t_R": "false alerts with score >= t_R per batch; report total, median, p90 (nearest rank), max over all batches, and separately over batches without attack",
+    "fp_per_batch_at_t_H": "same at t_H (High tier workload, #109)",
+    "ap_full_batch": "average precision of the full-batch ranking (score desc, record_id asc); denominator = all attacks in the batch, missing scores ranked nowhere; macro mean and min over batches with at least one attack",
+    "excess_90": "events viewed in score order until ceil(0.9 x batch attacks) attacks are found, minus that number (= interleaved false alerts). Reported for the full-batch ranking and for the t_R-gated alert list; batches where the gated list cannot reach 90% are counted, never dropped",
+    "excess_last_detected_t_R": "false alerts ranked above the last attack the gate flagged",
+    "recall_per_attack_category": "recall at t_R and t_H per attack_cat with Wilson 95%, rare categories flagged (moved into the main table)"
+  },
+  "comparison_rule": {
+    "selection_split": "validation (V_B of the grouping prereg). New models are compared and selected on validation only.",
+    "test_use": "the bundle already evaluated on test may get these metrics as post-hoc description (tool flag --allow-test-post-hoc). A new model is evaluated on test once, under a new frozen protocol, after selection on validation.",
+    "threshold_free_metrics_for_models_without_locked_threshold": ["ap_full_batch", "excess_90 (full batch)"],
+    "pairing": "per batch with attack, same seed; wins/ties/losses described, no significance claim (chronological batches are correlated)",
+    "primary_for_model_choice": "to be agreed with B before any new model is scored; proposal: fp_per_batch_at_t_R at the validation-locked t_R, tie-break excess_90"
+  },
+  "targets": "none; report-only until B and A agree in docs/decisions.yaml",
+  "baseline_to_compute": {
+    "validation": "baseline and candidate seeds 42/43/44 from ml/reports/v0.4.0-B-error-analysis-fixed/validation/scores/ (needs validation_metadata.csv from the A dataset package for stime)",
+    "test_post_hoc": "baseline and candidate scores in ml/reports/v0.5.0-B-final-test-scores/ with t_R/t_H from final-ml-tiered.v2 (needs the A evaluator package with test_ground_truth.csv)",
+    "status": "not run"
+  }
+}

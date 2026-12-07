@@ -27,6 +27,11 @@ WARN, ALARM = 0.10, 0.25   # ngưỡng PSI thông dụng; khai báo trước khi
 BINS = 10
 # Ba cột thiếu theo từng file nguồn UNSW (~50% NaN ở train); báo riêng để không che drift khác.
 MISSINGNESS_FEATURES = ("ct_flw_http_mthd", "is_ftp_login", "ct_ftp_cmd")
+# Monitor v2 (#108, khai báo trước khi chạy lại): với 3 cột trên, PSI chỉ tính trên giá trị quan sát
+# được; riêng tỷ lệ thiếu được theo dõi như tín hiệu chất lượng dữ liệu, báo khi đổi >= MISSING_STEP
+# (tuyệt đối) so với cửa sổ liền trước. Train trộn mọi giai đoạn ghi (~50% thiếu) nên so với train
+# luôn lệch; so với cửa sổ trước mới bắt được lúc nguồn đổi chế độ ghi.
+MISSING_STEP = 0.20
 
 
 def _open(source: Path, name: str):
@@ -55,8 +60,10 @@ class Reference:
                 edges = np.unique(np.quantile(v, np.linspace(0, 1, BINS + 1)[1:-1])) if len(v) else np.array([])
                 self.bins[col] = ("num", edges)
         self.expected = {c: self.distribution(train[c], c) for c in train.columns}
+        self.expected_observed = {c: self.distribution(train[c], c, observed_only=True)
+                                  for c in MISSINGNESS_FEATURES if c in train.columns}
 
-    def distribution(self, s: pd.Series, col: str) -> np.ndarray:
+    def distribution(self, s: pd.Series, col: str, observed_only: bool = False) -> np.ndarray:
         kind, spec = self.bins[col]
         if kind == "cat":
             vals = s.astype("string")
@@ -69,16 +76,34 @@ class Reference:
             nan = int(v.isna().sum())
             idx = np.searchsorted(spec, v.dropna().to_numpy(), side="right")
             counts = np.bincount(idx, minlength=len(spec) + 1).tolist() + [nan]
+        if observed_only:
+            counts = counts[:-1]   # bỏ bin NaN, chuẩn hóa trên giá trị quan sát được
         arr = np.asarray(counts, dtype=float)
         return arr / arr.sum() if arr.sum() else arr
 
-    def psi(self, frame: pd.DataFrame) -> dict:
+    def psi(self, frame: pd.DataFrame, observed_only=()) -> dict:
+        """PSI theo cột. Cột trong observed_only bỏ bin NaN; cột không có giá trị quan sát nào bị bỏ qua."""
         out = {}
         for col in self.bins:
-            e = np.clip(self.expected[col], EPS, None)
-            a = np.clip(self.distribution(frame[col], col), EPS, None)
+            if col in observed_only:
+                a = self.distribution(frame[col], col, observed_only=True)
+                if not a.sum():
+                    continue
+                e = self.expected_observed[col]
+            else:
+                a, e = self.distribution(frame[col], col), self.expected[col]
+            e, a = np.clip(e, EPS, None), np.clip(a, EPS, None)
             out[col] = float(np.sum((a - e) * np.log(a / e)))
         return out
+
+
+def missingness_step(previous: dict | None, current: dict) -> dict:
+    """So tỷ lệ thiếu của cửa sổ với cửa sổ liền trước; cửa sổ đầu không có mốc so."""
+    if previous is None:
+        return {"shift": False, "max_abs_change": None, "columns": []}
+    delta = {c: abs(current[c] - previous[c]) for c in current}
+    return {"shift": max(delta.values()) >= MISSING_STEP, "max_abs_change": round(max(delta.values()), 4),
+            "columns": [c for c, d in delta.items() if d >= MISSING_STEP]}
 
 
 def level(value: float) -> str:
@@ -136,7 +161,8 @@ def run(source: Path, output: Path, window: int = 10_000) -> dict:
     pooled = pd.concat([val.assign(_stime=meta["validation"]["stime"].to_numpy()),
                         test.assign(_stime=meta["test"]["stime"].to_numpy())], ignore_index=True)
     pooled = pooled.sort_values("_stime", kind="stable").reset_index(drop=True)
-    windows = []
+    windows, previous_nan = [], None
+    observed = [c for c in MISSINGNESS_FEATURES if c in train.columns]
     for start in range(0, len(pooled), window):
         part = pooled.iloc[start:start + window]
         if len(part) < window // 2:
@@ -145,14 +171,21 @@ def run(source: Path, output: Path, window: int = 10_000) -> dict:
         s = summarize(psi)
         rest = summarize({k: v for k, v in psi.items() if k not in MISSINGNESS_FEATURES})
         nan_share = {c: round(float(part[c].isna().mean()), 4) for c in MISSINGNESS_FEATURES}
+        conditional = summarize(ref.psi(part.drop(columns="_stime"), observed_only=observed))
+        step = missingness_step(previous_nan, nan_share)
+        previous_nan = nan_share
         windows.append({"start_index": start, "rows": len(part),
                         "stime_min": int(part["_stime"].min()), "stime_max": int(part["_stime"].max()),
                         **{k: s[k] for k in ("max_psi", "max_feature", "status")},
                         "alarm_features": s["alarm_features"],
                         "excluding_missingness": {k: rest[k] for k in ("max_psi", "max_feature", "status")},
-                        "missing_share": nan_share})
+                        "missing_share": nan_share,
+                        "monitor_v2": {"feature_drift": {k: conditional[k] for k in ("max_psi", "max_feature", "status")},
+                                       "feature_drift_alarm_features": conditional["alarm_features"],
+                                       "missingness_step": step}})
     statuses = [w["status"] for w in windows]
     rest_statuses = [w["excluding_missingness"]["status"] for w in windows]
+    v2_statuses = [w["monitor_v2"]["feature_drift"]["status"] for w in windows]
     report["window"] = {
         "window_rows": window, "count": len(windows),
         "status_counts": {k: statuses.count(k) for k in ("ok", "warn", "alarm")},
@@ -160,15 +193,25 @@ def run(source: Path, output: Path, window: int = 10_000) -> dict:
         "missingness_features": list(MISSINGNESS_FEATURES),
         "train_missing_share": {c: round(float(train[c].isna().mean()), 4) for c in MISSINGNESS_FEATURES},
         "dropped_tail_rows": len(pooled) % window if len(pooled) % window < window // 2 else 0,
+        "monitor_v2": {
+            "rule": "PSI trên giá trị quan sát được cho cột missingness; tỷ lệ thiếu theo dõi riêng so với cửa sổ liền trước",
+            "missing_step_abs": MISSING_STEP,
+            "feature_drift_status_counts": {k: v2_statuses.count(k) for k in ("ok", "warn", "alarm")},
+            "missingness_shift_windows": [i for i, w in enumerate(windows) if w["monitor_v2"]["missingness_step"]["shift"]],
+        },
         "windows": windows,
     }
     rows = []
     for name, (frame, expected) in scenarios(test).items():
         s = summarize(ref.psi(frame))
+        v2 = summarize(ref.psi(frame, observed_only=observed))
         rows.append({"scenario": name, "expected": expected, "observed": s["status"],
                      "max_feature": s["max_feature"], "max_psi": round(s["max_psi"], 6),
-                     "passed": (s["status"] == "alarm") == (expected == "alarm")})
-    report["scenarios"] = {"all_passed": all(r["passed"] for r in rows), "cases": rows}
+                     "passed": (s["status"] == "alarm") == (expected == "alarm"),
+                     "observed_monitor_v2": v2["status"],
+                     "passed_monitor_v2": (v2["status"] == "alarm") == (expected == "alarm")})
+    report["scenarios"] = {"all_passed": all(r["passed"] for r in rows),
+                           "all_passed_monitor_v2": all(r["passed_monitor_v2"] for r in rows), "cases": rows}
     output.mkdir(parents=True)
     (output / "drift-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                                               encoding="utf-8", newline="\n")
@@ -198,11 +241,25 @@ def markdown(r: dict) -> str:
         e = x["excluding_missingness"]
         lines.append(f"| {i} | {x['stime_min']}–{x['stime_max']} | {x['max_psi']:.4f} | {x['max_feature']} | {x['status']} | "
                      f"{e['max_psi']:.4f} | {e['max_feature']} | {e['status']} | {x['missing_share']['is_ftp_login']:.0%} |")
+    if "monitor_v2" in w:
+        m = w["monitor_v2"]
+        c = m["feature_drift_status_counts"]
+        lines += ["", "### Monitor v2: tách drift feature và thay đổi missingness", "",
+                  f"- Drift feature (PSI trên giá trị quan sát được cho 3 cột thiếu): ok {c['ok']}, warn {c['warn']}, alarm {c['alarm']}.",
+                  f"- Thay đổi missingness >= {m['missing_step_abs']:.0%} so với cửa sổ trước: cửa sổ {m['missingness_shift_windows'] or 'không có'}. "
+                  "Đây là tín hiệu chất lượng dữ liệu riêng, không bị bỏ đi.", "",
+                  "| Cửa sổ | Max PSI v2 | Feature | Trạng thái v2 | Missingness đổi | Cột |", "|---:|---:|---|---|---|---|"]
+        for i, x in enumerate(w["windows"]):
+            f, st = x["monitor_v2"]["feature_drift"], x["monitor_v2"]["missingness_step"]
+            lines.append(f"| {i} | {f['max_psi']:.4f} | {f['max_feature']} | {f['status']} | "
+                         f"{'có' if st['shift'] else ''} | {', '.join(st['columns'])} |")
     lines += ["", "## 3. Kịch bản kiểm alarm (dữ liệu sửa có chủ đích, không gán nhãn detection)", "",
-              f"Tất cả đạt: **{r['scenarios']['all_passed']}**", "",
-              "| Kịch bản | Kỳ vọng | Quan sát | Feature | Max PSI | Đạt |", "|---|---|---|---|---:|---|"]
+              f"Tất cả đạt: **{r['scenarios']['all_passed']}**"
+              + (f"; monitor v2: **{r['scenarios']['all_passed_monitor_v2']}**" if "all_passed_monitor_v2" in r["scenarios"] else ""), "",
+              "| Kịch bản | Kỳ vọng | Quan sát | Feature | Max PSI | Đạt | Quan sát v2 | Đạt v2 |", "|---|---|---|---|---:|---|---|---|"]
     for c in r["scenarios"]["cases"]:
-        lines.append(f"| {c['scenario']} | {c['expected']} | {c['observed']} | {c['max_feature']} | {c['max_psi']:.4f} | {c['passed']} |")
+        lines.append(f"| {c['scenario']} | {c['expected']} | {c['observed']} | {c['max_feature']} | {c['max_psi']:.4f} | {c['passed']} | "
+                     f"{c.get('observed_monitor_v2', 'n/a')} | {c.get('passed_monitor_v2', 'n/a')} |")
     lines += ["", "Giới hạn: PSI theo từng feature, không đo drift đa biến hay concept drift (cần nhãn). "
               "Ngưỡng alarm cho production phải hiệu chỉnh lại trên shadow traffic thật.", ""]
     return "\n".join(lines)
@@ -217,7 +274,9 @@ def main(argv=None):
     r = run(a.source, a.output_dir, a.window)
     print(json.dumps({"split": {k: v["status"] for k, v in r["split"].items()},
                       "windows": r["window"]["status_counts"], "scenarios_all_passed": r["scenarios"]["all_passed"]}))
-    return 0 if r["scenarios"]["all_passed"] else 2
+    print(json.dumps({"monitor_v2": {k: r["window"]["monitor_v2"][k]
+                                     for k in ("feature_drift_status_counts", "missingness_shift_windows")}}))
+    return 0 if r["scenarios"]["all_passed"] and r["scenarios"]["all_passed_monitor_v2"] else 2
 
 
 if __name__ == "__main__":

@@ -236,3 +236,23 @@ Chỉ cần Python 3.10+ standard library cho hai recipe này; không cần cài
 ML/backend hoặc key. Từ thư mục khác, đặt `PYTHONPATH` tới checkout chứa evaluator,
 truyền đường dẫn tuyệt đối cho recipe/root/output. Người review vẫn cần tự rerun
 và ký nhận: chạy bởi tác giả/agent trong venv sạch không thay independent review.
+
+## Chỉ số xếp hạng bổ sung và monitor drift v2 (#110, #108)
+
+`evaluation/ranking_metrics.py` bổ sung các chỉ số còn phân biệt được model khi
+Recall@50 đã chạm trần: FP mỗi batch tại t_R/t_H, AP của thứ tự xếp toàn batch,
+số FP xen giữa trước khi bắt được 90% attack của batch, recall theo loại tấn công.
+Định nghĩa khai báo trước trong `data/protocols/ranking-metrics.v1.proposed.json`
+(chờ B review). Chọn model trên validation; chạy trên test chỉ là mô tả post-hoc
+cho bundle đã đánh giá và phải bật `--allow-test-post-hoc`.
+
+```sh
+python -m evaluation.ranking_metrics --dataset-root /path/to/dataset --split validation \
+  --scores 42=.../seed-42.csv 43=.../seed-43.csv 44=.../seed-44.csv \
+  --t-r <t_R> --t-h <t_H> --output-dir artifacts/evaluation/ranking-validation-new
+```
+
+`evaluation/drift.py` giữ nguyên các trường cũ và thêm `monitor_v2`: với
+`ct_flw_http_mthd`, `is_ftp_login`, `ct_ftp_cmd`, PSI tính trên giá trị quan sát
+được; tỷ lệ thiếu được báo riêng khi đổi từ 20 điểm % trở lên so với cửa sổ liền
+trước. Report v0.6 không bị ghi đè; chạy lại phải ra thư mục mới.
