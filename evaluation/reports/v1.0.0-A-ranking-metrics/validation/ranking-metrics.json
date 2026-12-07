@@ -1,0 +1,2795 @@
+{
+  "protocol_version": "soc-ranking-metrics-v1",
+  "run_at_utc": "2026-12-07T17:37:17.233312+00:00",
+  "tool_sha256": "5cb395782b6536af03911de69c021df0ab5b86c916e3d61b999bb78c3d9a9419",
+  "split": "validation",
+  "post_hoc": false,
+  "dataset_hashes": {
+    "ids": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+    "ground_truth": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee",
+    "metadata": "8d1fe7f27543af660924a38fa5429e1fbefda70473111bd93618f19683b95f89"
+  },
+  "protocol_hash_check": null,
+  "inputs": {
+    "scores_seed_42": {
+      "name": "seed-42.csv",
+      "sha256": "f324ebccfdce8c62a2c76fc9bd8db34d8a6a1b842b8f5057da4258da5246f5f2"
+    },
+    "comparator_scores_seed_42": {
+      "name": "seed-42.csv",
+      "sha256": "ceba4c8d1781f48498ce195b9f37f41f5d039ca42f00bb30e40d92eb67049eb1"
+    },
+    "scores_seed_43": {
+      "name": "seed-43.csv",
+      "sha256": "d35a66c4f7e6e4b789cce8809dfc0d790f07790e05b7ed8cc94a34029d4536d5"
+    },
+    "comparator_scores_seed_43": {
+      "name": "seed-43.csv",
+      "sha256": "6abe401ba0b931ac091e92659687c81d306b64ac4fba6044dc54cba00bc2ec5d"
+    },
+    "scores_seed_44": {
+      "name": "seed-44.csv",
+      "sha256": "93e73ee2352280ebd4d9a16bfe4d064d99a2d6037abdb9ea2fcff55672c0a0b9"
+    },
+    "comparator_scores_seed_44": {
+      "name": "seed-44.csv",
+      "sha256": "b06b834cde1d2cb58c2ecd88aadf331b60b31c919d6745f8ef1ee3eba4941b1d"
+    }
+  },
+  "thresholds": {
+    "t_R": 0.617296224162088,
+    "t_H": 0.9496288076093665
+  },
+  "recall_target_for_depth": 0.9,
+  "batches": {
+    "size": 10000,
+    "count": 21,
+    "sizes": [
+      10000,
+      5941
+    ]
+  },
+  "per_seed": {
+    "42": {
+      "pooled": {
+        "batches": 21,
+        "batches_with_attack": 13,
+        "attacks": 9964,
+        "undetermined": 0,
+        "ap_full_batch": {
+          "macro_mean_over_batches_with_attack": 0.9869617257462479,
+          "min": 0.9797553616566257
+        },
+        "excess_90_full_batch": {
+          "batches": 13,
+          "total": 439,
+          "mean": 33.76923076923077,
+          "median": 31,
+          "p90": 54,
+          "max": 60
+        },
+        "fp_t_R_per_batch": {
+          "batches": 21,
+          "total": 2709,
+          "mean": 129.0,
+          "median": 161,
+          "p90": 244,
+          "max": 259
+        },
+        "fp_t_R_per_batch_without_attack": {
+          "batches": 8,
+          "total": 0,
+          "mean": 0.0,
+          "median": 0.0,
+          "p90": 0,
+          "max": 0
+        },
+        "excess_90_t_R": {
+          "batches": 13,
+          "total": 439,
+          "mean": 33.76923076923077,
+          "median": 31,
+          "p90": 54,
+          "max": 60
+        },
+        "batches_unreachable_90_t_R": 0,
+        "excess_last_detected_t_R": {
+          "batches": 13,
+          "total": 2551,
+          "mean": 196.23076923076923,
+          "median": 207,
+          "p90": 238,
+          "max": 251
+        },
+        "fp_t_H_per_batch": {
+          "batches": 21,
+          "total": 494,
+          "mean": 23.523809523809526,
+          "median": 27,
+          "p90": 52,
+          "max": 53
+        }
+      },
+      "per_batch": [
+        {
+          "batch": 0,
+          "n": 10000,
+          "attacks": 780,
+          "prevalence": 0.078,
+          "undetermined": 0,
+          "ap_full_batch": 0.984540558335841,
+          "depth_90_full_batch": 733,
+          "excess_90_full_batch": 31,
+          "alerts_t_R": 978,
+          "tp_t_R": 780,
+          "fp_t_R": 198,
+          "depth_90_t_R": 733,
+          "excess_90_t_R": 31,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 962,
+          "excess_last_detected_t_R": 182,
+          "alerts_t_H": 730,
+          "tp_t_H": 700,
+          "fp_t_H": 30
+        },
+        {
+          "batch": 1,
+          "n": 10000,
+          "attacks": 608,
+          "prevalence": 0.0608,
+          "undetermined": 0,
+          "ap_full_batch": 0.9915948137266218,
+          "depth_90_full_batch": 568,
+          "excess_90_full_batch": 20,
+          "alerts_t_R": 755,
+          "tp_t_R": 608,
+          "fp_t_R": 147,
+          "depth_90_t_R": 568,
+          "excess_90_t_R": 20,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 750,
+          "excess_last_detected_t_R": 142,
+          "alerts_t_H": 597,
+          "tp_t_H": 570,
+          "fp_t_H": 27
+        },
+        {
+          "batch": 2,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 3,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 4,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 5,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 6,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 7,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 8,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 9,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 10,
+          "n": 10000,
+          "attacks": 613,
+          "prevalence": 0.0613,
+          "undetermined": 0,
+          "ap_full_batch": 0.987533728051854,
+          "depth_90_full_batch": 569,
+          "excess_90_full_batch": 17,
+          "alerts_t_R": 773,
+          "tp_t_R": 612,
+          "fp_t_R": 161,
+          "depth_90_t_R": 569,
+          "excess_90_t_R": 17,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 751,
+          "excess_last_detected_t_R": 139,
+          "alerts_t_H": 596,
+          "tp_t_H": 570,
+          "fp_t_H": 26
+        },
+        {
+          "batch": 11,
+          "n": 10000,
+          "attacks": 796,
+          "prevalence": 0.0796,
+          "undetermined": 0,
+          "ap_full_batch": 0.9857040656013002,
+          "depth_90_full_batch": 753,
+          "excess_90_full_batch": 36,
+          "alerts_t_R": 1054,
+          "tp_t_R": 795,
+          "fp_t_R": 259,
+          "depth_90_t_R": 753,
+          "excess_90_t_R": 36,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1023,
+          "excess_last_detected_t_R": 228,
+          "alerts_t_H": 781,
+          "tp_t_H": 728,
+          "fp_t_H": 53
+        },
+        {
+          "batch": 12,
+          "n": 10000,
+          "attacks": 878,
+          "prevalence": 0.0878,
+          "undetermined": 0,
+          "ap_full_batch": 0.9859259759437953,
+          "depth_90_full_batch": 845,
+          "excess_90_full_batch": 54,
+          "alerts_t_R": 1087,
+          "tp_t_R": 875,
+          "fp_t_R": 212,
+          "depth_90_t_R": 845,
+          "excess_90_t_R": 54,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1081,
+          "excess_last_detected_t_R": 206,
+          "alerts_t_H": 790,
+          "tp_t_H": 766,
+          "fp_t_H": 24
+        },
+        {
+          "batch": 13,
+          "n": 10000,
+          "attacks": 775,
+          "prevalence": 0.0775,
+          "undetermined": 0,
+          "ap_full_batch": 0.9806210816469427,
+          "depth_90_full_batch": 746,
+          "excess_90_full_batch": 48,
+          "alerts_t_R": 1018,
+          "tp_t_R": 774,
+          "fp_t_R": 244,
+          "depth_90_t_R": 746,
+          "excess_90_t_R": 48,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1012,
+          "excess_last_detected_t_R": 238,
+          "alerts_t_H": 749,
+          "tp_t_H": 699,
+          "fp_t_H": 50
+        },
+        {
+          "batch": 14,
+          "n": 10000,
+          "attacks": 1043,
+          "prevalence": 0.1043,
+          "undetermined": 0,
+          "ap_full_batch": 0.9933045226207229,
+          "depth_90_full_batch": 946,
+          "excess_90_full_batch": 7,
+          "alerts_t_R": 1259,
+          "tp_t_R": 1042,
+          "fp_t_R": 217,
+          "depth_90_t_R": 946,
+          "excess_90_t_R": 7,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1250,
+          "excess_last_detected_t_R": 208,
+          "alerts_t_H": 996,
+          "tp_t_H": 967,
+          "fp_t_H": 29
+        },
+        {
+          "batch": 15,
+          "n": 10000,
+          "attacks": 638,
+          "prevalence": 0.0638,
+          "undetermined": 0,
+          "ap_full_batch": 0.9797553616566257,
+          "depth_90_full_batch": 635,
+          "excess_90_full_batch": 60,
+          "alerts_t_R": 862,
+          "tp_t_R": 637,
+          "fp_t_R": 225,
+          "depth_90_t_R": 635,
+          "excess_90_t_R": 60,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 850,
+          "excess_last_detected_t_R": 213,
+          "alerts_t_H": 622,
+          "tp_t_H": 570,
+          "fp_t_H": 52
+        },
+        {
+          "batch": 16,
+          "n": 10000,
+          "attacks": 896,
+          "prevalence": 0.0896,
+          "undetermined": 0,
+          "ap_full_batch": 0.988763656155614,
+          "depth_90_full_batch": 843,
+          "excess_90_full_batch": 36,
+          "alerts_t_R": 1120,
+          "tp_t_R": 894,
+          "fp_t_R": 226,
+          "depth_90_t_R": 843,
+          "excess_90_t_R": 36,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1111,
+          "excess_last_detected_t_R": 217,
+          "alerts_t_H": 877,
+          "tp_t_H": 825,
+          "fp_t_H": 52
+        },
+        {
+          "batch": 17,
+          "n": 10000,
+          "attacks": 858,
+          "prevalence": 0.0858,
+          "undetermined": 0,
+          "ap_full_batch": 0.9912094365549293,
+          "depth_90_full_batch": 795,
+          "excess_90_full_batch": 22,
+          "alerts_t_R": 1075,
+          "tp_t_R": 858,
+          "fp_t_R": 217,
+          "depth_90_t_R": 795,
+          "excess_90_t_R": 22,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1065,
+          "excess_last_detected_t_R": 207,
+          "alerts_t_H": 826,
+          "tp_t_H": 792,
+          "fp_t_H": 34
+        },
+        {
+          "batch": 18,
+          "n": 10000,
+          "attacks": 754,
+          "prevalence": 0.0754,
+          "undetermined": 0,
+          "ap_full_batch": 0.9902408386935051,
+          "depth_90_full_batch": 706,
+          "excess_90_full_batch": 27,
+          "alerts_t_R": 972,
+          "tp_t_R": 753,
+          "fp_t_R": 219,
+          "depth_90_t_R": 706,
+          "excess_90_t_R": 27,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 951,
+          "excess_last_detected_t_R": 198,
+          "alerts_t_H": 751,
+          "tp_t_H": 706,
+          "fp_t_H": 45
+        },
+        {
+          "batch": 19,
+          "n": 10000,
+          "attacks": 858,
+          "prevalence": 0.0858,
+          "undetermined": 0,
+          "ap_full_batch": 0.9855835694059001,
+          "depth_90_full_batch": 824,
+          "excess_90_full_batch": 51,
+          "alerts_t_R": 1114,
+          "tp_t_R": 858,
+          "fp_t_R": 256,
+          "depth_90_t_R": 824,
+          "excess_90_t_R": 51,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1109,
+          "excess_last_detected_t_R": 251,
+          "alerts_t_H": 803,
+          "tp_t_H": 768,
+          "fp_t_H": 35
+        },
+        {
+          "batch": 20,
+          "n": 5941,
+          "attacks": 467,
+          "prevalence": 0.07860629523649218,
+          "undetermined": 0,
+          "ap_full_batch": 0.985724826307569,
+          "depth_90_full_batch": 451,
+          "excess_90_full_batch": 30,
+          "alerts_t_R": 594,
+          "tp_t_R": 466,
+          "fp_t_R": 128,
+          "depth_90_t_R": 451,
+          "excess_90_t_R": 30,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 588,
+          "excess_last_detected_t_R": 122,
+          "alerts_t_H": 467,
+          "tp_t_H": 430,
+          "fp_t_H": 37
+        }
+      ],
+      "at_t_R": {
+        "TP": 9952,
+        "FP": 2709,
+        "recall": 0.9987956643918106,
+        "fpr": 0.013823050664108544,
+        "alerts": 12661
+      },
+      "at_t_H": {
+        "TP": 9091,
+        "FP": 494,
+        "recall": 0.9123845845042152,
+        "fpr": 0.0025207039601585902,
+        "alerts": 9585
+      },
+      "per_attack_category": {
+        "Analysis": {
+          "support": 223,
+          "missing": 0,
+          "recall_at_t_R": 0.9865470852017937,
+          "recall_at_t_R_wilson_95": [
+            0.9612008178987123,
+            0.995414437214449
+          ],
+          "recall_at_t_H": 0.8340807174887892,
+          "recall_at_t_H_wilson_95": [
+            0.7796832721797459,
+            0.877163147229752
+          ],
+          "rare": true
+        },
+        "Backdoor": {
+          "support": 204,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.981517360191317,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.981517360191317,
+            1.0
+          ],
+          "rare": true
+        },
+        "DoS": {
+          "support": 611,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ],
+          "recall_at_t_H": 0.9918166939443536,
+          "recall_at_t_H_wilson_95": [
+            0.9809880983574473,
+            0.9964996610931875
+          ],
+          "rare": false
+        },
+        "Exploits": {
+          "support": 2790,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.9986250261951816,
+            0.9999999999999999
+          ],
+          "recall_at_t_H": 0.9896057347670251,
+          "recall_at_t_H_wilson_95": [
+            0.9851120056077545,
+            0.9927530738063086
+          ],
+          "rare": false
+        },
+        "Fuzzers": {
+          "support": 2133,
+          "missing": 0,
+          "recall_at_t_R": 0.9967182372245663,
+          "recall_at_t_R_wilson_95": [
+            0.9932411410303377,
+            0.99840940527152
+          ],
+          "recall_at_t_H": 0.6254102203469292,
+          "recall_at_t_H_wilson_95": [
+            0.6046614006971247,
+            0.6457081331733301
+          ],
+          "rare": true
+        },
+        "Generic": {
+          "support": 2514,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ],
+          "rare": false
+        },
+        "Reconnaissance": {
+          "support": 1343,
+          "missing": 0,
+          "recall_at_t_R": 0.9985107967237528,
+          "recall_at_t_R_wilson_95": [
+            0.9945863785205813,
+            0.9995915117059637
+          ],
+          "recall_at_t_H": 0.9977661950856291,
+          "recall_at_t_H_wilson_95": [
+            0.9934529141391326,
+            0.9992400203141092
+          ],
+          "rare": false
+        },
+        "Shellcode": {
+          "support": 122,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.969473821610987,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.969473821610987,
+            1.0
+          ],
+          "rare": true
+        },
+        "Worms": {
+          "support": 24,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ],
+          "rare": true
+        }
+      },
+      "score_file_counts": {
+        "rows": 205941,
+        "exact_duplicates": 0,
+        "orphans": 0,
+        "missing": 0
+      },
+      "comparator": {
+        "pooled": {
+          "batches": 21,
+          "batches_with_attack": 13,
+          "attacks": 9964,
+          "undetermined": 0,
+          "ap_full_batch": {
+            "macro_mean_over_batches_with_attack": 0.9871030716228919,
+            "min": 0.9796710942456442
+          },
+          "excess_90_full_batch": {
+            "batches": 13,
+            "total": 427,
+            "mean": 32.84615384615385,
+            "median": 31,
+            "p90": 47,
+            "max": 60
+          }
+        },
+        "score_file_counts": {
+          "rows": 205941,
+          "exact_duplicates": 0,
+          "orphans": 0,
+          "missing": 0
+        },
+        "per_batch": [
+          {
+            "batch": 0,
+            "n": 10000,
+            "attacks": 780,
+            "prevalence": 0.078,
+            "undetermined": 0,
+            "ap_full_batch": 0.9850037793213642,
+            "depth_90_full_batch": 738,
+            "excess_90_full_batch": 36
+          },
+          {
+            "batch": 1,
+            "n": 10000,
+            "attacks": 608,
+            "prevalence": 0.0608,
+            "undetermined": 0,
+            "ap_full_batch": 0.9919620465962976,
+            "depth_90_full_batch": 566,
+            "excess_90_full_batch": 18
+          },
+          {
+            "batch": 2,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 3,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 4,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 5,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 6,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 7,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 8,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 9,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 10,
+            "n": 10000,
+            "attacks": 613,
+            "prevalence": 0.0613,
+            "undetermined": 0,
+            "ap_full_batch": 0.9879240972180096,
+            "depth_90_full_batch": 566,
+            "excess_90_full_batch": 14
+          },
+          {
+            "batch": 11,
+            "n": 10000,
+            "attacks": 796,
+            "prevalence": 0.0796,
+            "undetermined": 0,
+            "ap_full_batch": 0.9858315025863786,
+            "depth_90_full_batch": 757,
+            "excess_90_full_batch": 40
+          },
+          {
+            "batch": 12,
+            "n": 10000,
+            "attacks": 878,
+            "prevalence": 0.0878,
+            "undetermined": 0,
+            "ap_full_batch": 0.9856209700082661,
+            "depth_90_full_batch": 836,
+            "excess_90_full_batch": 45
+          },
+          {
+            "batch": 13,
+            "n": 10000,
+            "attacks": 775,
+            "prevalence": 0.0775,
+            "undetermined": 0,
+            "ap_full_batch": 0.981019034708381,
+            "depth_90_full_batch": 744,
+            "excess_90_full_batch": 46
+          },
+          {
+            "batch": 14,
+            "n": 10000,
+            "attacks": 1043,
+            "prevalence": 0.1043,
+            "undetermined": 0,
+            "ap_full_batch": 0.9931863860049583,
+            "depth_90_full_batch": 947,
+            "excess_90_full_batch": 8
+          },
+          {
+            "batch": 15,
+            "n": 10000,
+            "attacks": 638,
+            "prevalence": 0.0638,
+            "undetermined": 0,
+            "ap_full_batch": 0.9796710942456442,
+            "depth_90_full_batch": 635,
+            "excess_90_full_batch": 60
+          },
+          {
+            "batch": 16,
+            "n": 10000,
+            "attacks": 896,
+            "prevalence": 0.0896,
+            "undetermined": 0,
+            "ap_full_batch": 0.9888986559573096,
+            "depth_90_full_batch": 838,
+            "excess_90_full_batch": 31
+          },
+          {
+            "batch": 17,
+            "n": 10000,
+            "attacks": 858,
+            "prevalence": 0.0858,
+            "undetermined": 0,
+            "ap_full_batch": 0.9908210689009479,
+            "depth_90_full_batch": 799,
+            "excess_90_full_batch": 26
+          },
+          {
+            "batch": 18,
+            "n": 10000,
+            "attacks": 754,
+            "prevalence": 0.0754,
+            "undetermined": 0,
+            "ap_full_batch": 0.9903418824313345,
+            "depth_90_full_batch": 705,
+            "excess_90_full_batch": 26
+          },
+          {
+            "batch": 19,
+            "n": 10000,
+            "attacks": 858,
+            "prevalence": 0.0858,
+            "undetermined": 0,
+            "ap_full_batch": 0.985858789697554,
+            "depth_90_full_batch": 820,
+            "excess_90_full_batch": 47
+          },
+          {
+            "batch": 20,
+            "n": 5941,
+            "attacks": 467,
+            "prevalence": 0.07860629523649218,
+            "undetermined": 0,
+            "ap_full_batch": 0.9862006234211497,
+            "depth_90_full_batch": 451,
+            "excess_90_full_batch": 30
+          }
+        ]
+      },
+      "comparison": {
+        "ap_full_batch": {
+          "baseline_wins": 4,
+          "ties": 0,
+          "baseline_losses": 9
+        },
+        "excess_90_full_batch": {
+          "baseline_wins": 4,
+          "ties": 2,
+          "baseline_losses": 7
+        }
+      }
+    },
+    "43": {
+      "pooled": {
+        "batches": 21,
+        "batches_with_attack": 13,
+        "attacks": 9964,
+        "undetermined": 0,
+        "ap_full_batch": {
+          "macro_mean_over_batches_with_attack": 0.9869133103727467,
+          "min": 0.9791788882443074
+        },
+        "excess_90_full_batch": {
+          "batches": 13,
+          "total": 434,
+          "mean": 33.38461538461539,
+          "median": 28,
+          "p90": 54,
+          "max": 56
+        },
+        "fp_t_R_per_batch": {
+          "batches": 21,
+          "total": 2700,
+          "mean": 128.57142857142858,
+          "median": 163,
+          "p90": 248,
+          "max": 262
+        },
+        "fp_t_R_per_batch_without_attack": {
+          "batches": 8,
+          "total": 0,
+          "mean": 0.0,
+          "median": 0.0,
+          "p90": 0,
+          "max": 0
+        },
+        "excess_90_t_R": {
+          "batches": 13,
+          "total": 434,
+          "mean": 33.38461538461539,
+          "median": 28,
+          "p90": 54,
+          "max": 56
+        },
+        "batches_unreachable_90_t_R": 0,
+        "excess_last_detected_t_R": {
+          "batches": 13,
+          "total": 2537,
+          "mean": 195.15384615384616,
+          "median": 208,
+          "p90": 246,
+          "max": 254
+        },
+        "fp_t_H_per_batch": {
+          "batches": 21,
+          "total": 504,
+          "mean": 24.0,
+          "median": 30,
+          "p90": 51,
+          "max": 54
+        }
+      },
+      "per_batch": [
+        {
+          "batch": 0,
+          "n": 10000,
+          "attacks": 780,
+          "prevalence": 0.078,
+          "undetermined": 0,
+          "ap_full_batch": 0.9853220055270101,
+          "depth_90_full_batch": 733,
+          "excess_90_full_batch": 31,
+          "alerts_t_R": 982,
+          "tp_t_R": 780,
+          "fp_t_R": 202,
+          "depth_90_t_R": 733,
+          "excess_90_t_R": 31,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 959,
+          "excess_last_detected_t_R": 179,
+          "alerts_t_H": 731,
+          "tp_t_H": 701,
+          "fp_t_H": 30
+        },
+        {
+          "batch": 1,
+          "n": 10000,
+          "attacks": 608,
+          "prevalence": 0.0608,
+          "undetermined": 0,
+          "ap_full_batch": 0.991557751092677,
+          "depth_90_full_batch": 569,
+          "excess_90_full_batch": 21,
+          "alerts_t_R": 741,
+          "tp_t_R": 607,
+          "fp_t_R": 134,
+          "depth_90_t_R": 569,
+          "excess_90_t_R": 21,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 711,
+          "excess_last_detected_t_R": 104,
+          "alerts_t_H": 601,
+          "tp_t_H": 569,
+          "fp_t_H": 32
+        },
+        {
+          "batch": 2,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 3,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 4,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 5,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 6,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 7,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 8,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 9,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 10,
+          "n": 10000,
+          "attacks": 613,
+          "prevalence": 0.0613,
+          "undetermined": 0,
+          "ap_full_batch": 0.987374756199565,
+          "depth_90_full_batch": 570,
+          "excess_90_full_batch": 18,
+          "alerts_t_R": 775,
+          "tp_t_R": 612,
+          "fp_t_R": 163,
+          "depth_90_t_R": 570,
+          "excess_90_t_R": 18,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 756,
+          "excess_last_detected_t_R": 144,
+          "alerts_t_H": 593,
+          "tp_t_H": 565,
+          "fp_t_H": 28
+        },
+        {
+          "batch": 11,
+          "n": 10000,
+          "attacks": 796,
+          "prevalence": 0.0796,
+          "undetermined": 0,
+          "ap_full_batch": 0.9850741714412242,
+          "depth_90_full_batch": 759,
+          "excess_90_full_batch": 42,
+          "alerts_t_R": 1050,
+          "tp_t_R": 796,
+          "fp_t_R": 254,
+          "depth_90_t_R": 759,
+          "excess_90_t_R": 42,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1050,
+          "excess_last_detected_t_R": 254,
+          "alerts_t_H": 777,
+          "tp_t_H": 726,
+          "fp_t_H": 51
+        },
+        {
+          "batch": 12,
+          "n": 10000,
+          "attacks": 878,
+          "prevalence": 0.0878,
+          "undetermined": 0,
+          "ap_full_batch": 0.9856440407438354,
+          "depth_90_full_batch": 842,
+          "excess_90_full_batch": 51,
+          "alerts_t_R": 1088,
+          "tp_t_R": 878,
+          "fp_t_R": 210,
+          "depth_90_t_R": 842,
+          "excess_90_t_R": 51,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1085,
+          "excess_last_detected_t_R": 207,
+          "alerts_t_H": 792,
+          "tp_t_H": 764,
+          "fp_t_H": 28
+        },
+        {
+          "batch": 13,
+          "n": 10000,
+          "attacks": 775,
+          "prevalence": 0.0775,
+          "undetermined": 0,
+          "ap_full_batch": 0.9807975305655389,
+          "depth_90_full_batch": 745,
+          "excess_90_full_batch": 47,
+          "alerts_t_R": 1021,
+          "tp_t_R": 773,
+          "fp_t_R": 248,
+          "depth_90_t_R": 745,
+          "excess_90_t_R": 47,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1011,
+          "excess_last_detected_t_R": 238,
+          "alerts_t_H": 756,
+          "tp_t_H": 702,
+          "fp_t_H": 54
+        },
+        {
+          "batch": 14,
+          "n": 10000,
+          "attacks": 1043,
+          "prevalence": 0.1043,
+          "undetermined": 0,
+          "ap_full_batch": 0.9932336125356387,
+          "depth_90_full_batch": 949,
+          "excess_90_full_batch": 10,
+          "alerts_t_R": 1259,
+          "tp_t_R": 1040,
+          "fp_t_R": 219,
+          "depth_90_t_R": 949,
+          "excess_90_t_R": 10,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1258,
+          "excess_last_detected_t_R": 218,
+          "alerts_t_H": 993,
+          "tp_t_H": 961,
+          "fp_t_H": 32
+        },
+        {
+          "batch": 15,
+          "n": 10000,
+          "attacks": 638,
+          "prevalence": 0.0638,
+          "undetermined": 0,
+          "ap_full_batch": 0.9791788882443074,
+          "depth_90_full_batch": 631,
+          "excess_90_full_batch": 56,
+          "alerts_t_R": 864,
+          "tp_t_R": 637,
+          "fp_t_R": 227,
+          "depth_90_t_R": 631,
+          "excess_90_t_R": 56,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 846,
+          "excess_last_detected_t_R": 209,
+          "alerts_t_H": 619,
+          "tp_t_H": 566,
+          "fp_t_H": 53
+        },
+        {
+          "batch": 16,
+          "n": 10000,
+          "attacks": 896,
+          "prevalence": 0.0896,
+          "undetermined": 0,
+          "ap_full_batch": 0.98886416037893,
+          "depth_90_full_batch": 830,
+          "excess_90_full_batch": 23,
+          "alerts_t_R": 1120,
+          "tp_t_R": 893,
+          "fp_t_R": 227,
+          "depth_90_t_R": 830,
+          "excess_90_t_R": 23,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1116,
+          "excess_last_detected_t_R": 223,
+          "alerts_t_H": 870,
+          "tp_t_H": 824,
+          "fp_t_H": 46
+        },
+        {
+          "batch": 17,
+          "n": 10000,
+          "attacks": 858,
+          "prevalence": 0.0858,
+          "undetermined": 0,
+          "ap_full_batch": 0.9906098646428256,
+          "depth_90_full_batch": 800,
+          "excess_90_full_batch": 27,
+          "alerts_t_R": 1070,
+          "tp_t_R": 858,
+          "fp_t_R": 212,
+          "depth_90_t_R": 800,
+          "excess_90_t_R": 27,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1053,
+          "excess_last_detected_t_R": 195,
+          "alerts_t_H": 821,
+          "tp_t_H": 789,
+          "fp_t_H": 32
+        },
+        {
+          "batch": 18,
+          "n": 10000,
+          "attacks": 754,
+          "prevalence": 0.0754,
+          "undetermined": 0,
+          "ap_full_batch": 0.9902124885336334,
+          "depth_90_full_batch": 705,
+          "excess_90_full_batch": 26,
+          "alerts_t_R": 969,
+          "tp_t_R": 753,
+          "fp_t_R": 216,
+          "depth_90_t_R": 705,
+          "excess_90_t_R": 26,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 961,
+          "excess_last_detected_t_R": 208,
+          "alerts_t_H": 759,
+          "tp_t_H": 708,
+          "fp_t_H": 51
+        },
+        {
+          "batch": 19,
+          "n": 10000,
+          "attacks": 858,
+          "prevalence": 0.0858,
+          "undetermined": 0,
+          "ap_full_batch": 0.9853546992501876,
+          "depth_90_full_batch": 827,
+          "excess_90_full_batch": 54,
+          "alerts_t_R": 1118,
+          "tp_t_R": 856,
+          "fp_t_R": 262,
+          "depth_90_t_R": 827,
+          "excess_90_t_R": 54,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1102,
+          "excess_last_detected_t_R": 246,
+          "alerts_t_H": 802,
+          "tp_t_H": 769,
+          "fp_t_H": 33
+        },
+        {
+          "batch": 20,
+          "n": 5941,
+          "attacks": 467,
+          "prevalence": 0.07860629523649218,
+          "undetermined": 0,
+          "ap_full_batch": 0.9866490656903336,
+          "depth_90_full_batch": 449,
+          "excess_90_full_batch": 28,
+          "alerts_t_R": 592,
+          "tp_t_R": 466,
+          "fp_t_R": 126,
+          "depth_90_t_R": 449,
+          "excess_90_t_R": 28,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 578,
+          "excess_last_detected_t_R": 112,
+          "alerts_t_H": 464,
+          "tp_t_H": 430,
+          "fp_t_H": 34
+        }
+      ],
+      "at_t_R": {
+        "TP": 9949,
+        "FP": 2700,
+        "recall": 0.9984945804897631,
+        "fpr": 0.013777126907749378,
+        "alerts": 12649
+      },
+      "at_t_H": {
+        "TP": 9074,
+        "FP": 504,
+        "recall": 0.9106784423926134,
+        "fpr": 0.0025717303561132174,
+        "alerts": 9578
+      },
+      "per_attack_category": {
+        "Analysis": {
+          "support": 223,
+          "missing": 0,
+          "recall_at_t_R": 0.968609865470852,
+          "recall_at_t_R_wilson_95": [
+            0.9366353037967319,
+            0.9847130294689397
+          ],
+          "recall_at_t_H": 0.8295964125560538,
+          "recall_at_t_H_wilson_95": [
+            0.7747692613092488,
+            0.8732604276383765
+          ],
+          "rare": true
+        },
+        "Backdoor": {
+          "support": 204,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.981517360191317,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.981517360191317,
+            1.0
+          ],
+          "rare": true
+        },
+        "DoS": {
+          "support": 611,
+          "missing": 0,
+          "recall_at_t_R": 0.9983633387888707,
+          "recall_at_t_R_wilson_95": [
+            0.9907882131074833,
+            0.9997110306619622
+          ],
+          "recall_at_t_H": 0.9918166939443536,
+          "recall_at_t_H_wilson_95": [
+            0.9809880983574473,
+            0.9964996610931875
+          ],
+          "rare": false
+        },
+        "Exploits": {
+          "support": 2790,
+          "missing": 0,
+          "recall_at_t_R": 0.9996415770609319,
+          "recall_at_t_R_wilson_95": [
+            0.9979724392132924,
+            0.9999367267480576
+          ],
+          "recall_at_t_H": 0.9867383512544803,
+          "recall_at_t_H_wilson_95": [
+            0.9817748584371134,
+            0.9903633391062964
+          ],
+          "rare": false
+        },
+        "Fuzzers": {
+          "support": 2133,
+          "missing": 0,
+          "recall_at_t_R": 0.9976558837318331,
+          "recall_at_t_R_wilson_95": [
+            0.9945241371877852,
+            0.9989983308626368
+          ],
+          "recall_at_t_H": 0.6230661040787623,
+          "recall_at_t_H_wilson_95": [
+            0.6022960502079444,
+            0.6433936792911001
+          ],
+          "rare": true
+        },
+        "Generic": {
+          "support": 2514,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ],
+          "recall_at_t_H": 0.9992044550517104,
+          "recall_at_t_H_wilson_95": [
+            0.9971038365813708,
+            0.9997818057638915
+          ],
+          "rare": false
+        },
+        "Reconnaissance": {
+          "support": 1343,
+          "missing": 0,
+          "recall_at_t_R": 0.9992553983618764,
+          "recall_at_t_R_wilson_95": [
+            0.9957942985671546,
+            0.9998685474326936
+          ],
+          "recall_at_t_H": 0.9970215934475056,
+          "recall_at_t_H_wilson_95": [
+            0.9923668137635815,
+            0.9988411649163571
+          ],
+          "rare": false
+        },
+        "Shellcode": {
+          "support": 122,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.969473821610987,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.969473821610987,
+            1.0
+          ],
+          "rare": true
+        },
+        "Worms": {
+          "support": 24,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ],
+          "rare": true
+        }
+      },
+      "score_file_counts": {
+        "rows": 205941,
+        "exact_duplicates": 0,
+        "orphans": 0,
+        "missing": 0
+      },
+      "comparator": {
+        "pooled": {
+          "batches": 21,
+          "batches_with_attack": 13,
+          "attacks": 9964,
+          "undetermined": 0,
+          "ap_full_batch": {
+            "macro_mean_over_batches_with_attack": 0.9869521376810707,
+            "min": 0.9798892848143328
+          },
+          "excess_90_full_batch": {
+            "batches": 13,
+            "total": 430,
+            "mean": 33.07692307692308,
+            "median": 29,
+            "p90": 55,
+            "max": 57
+          }
+        },
+        "score_file_counts": {
+          "rows": 205941,
+          "exact_duplicates": 0,
+          "orphans": 0,
+          "missing": 0
+        },
+        "per_batch": [
+          {
+            "batch": 0,
+            "n": 10000,
+            "attacks": 780,
+            "prevalence": 0.078,
+            "undetermined": 0,
+            "ap_full_batch": 0.9856407686482093,
+            "depth_90_full_batch": 734,
+            "excess_90_full_batch": 32
+          },
+          {
+            "batch": 1,
+            "n": 10000,
+            "attacks": 608,
+            "prevalence": 0.0608,
+            "undetermined": 0,
+            "ap_full_batch": 0.9913648158639423,
+            "depth_90_full_batch": 567,
+            "excess_90_full_batch": 19
+          },
+          {
+            "batch": 2,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 3,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 4,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 5,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 6,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 7,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 8,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 9,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 10,
+            "n": 10000,
+            "attacks": 613,
+            "prevalence": 0.0613,
+            "undetermined": 0,
+            "ap_full_batch": 0.9879871209370973,
+            "depth_90_full_batch": 568,
+            "excess_90_full_batch": 16
+          },
+          {
+            "batch": 11,
+            "n": 10000,
+            "attacks": 796,
+            "prevalence": 0.0796,
+            "undetermined": 0,
+            "ap_full_batch": 0.9852263590169738,
+            "depth_90_full_batch": 760,
+            "excess_90_full_batch": 43
+          },
+          {
+            "batch": 12,
+            "n": 10000,
+            "attacks": 878,
+            "prevalence": 0.0878,
+            "undetermined": 0,
+            "ap_full_batch": 0.985321024446184,
+            "depth_90_full_batch": 844,
+            "excess_90_full_batch": 53
+          },
+          {
+            "batch": 13,
+            "n": 10000,
+            "attacks": 775,
+            "prevalence": 0.0775,
+            "undetermined": 0,
+            "ap_full_batch": 0.9807568051080547,
+            "depth_90_full_batch": 743,
+            "excess_90_full_batch": 45
+          },
+          {
+            "batch": 14,
+            "n": 10000,
+            "attacks": 1043,
+            "prevalence": 0.1043,
+            "undetermined": 0,
+            "ap_full_batch": 0.9931860409657581,
+            "depth_90_full_batch": 947,
+            "excess_90_full_batch": 8
+          },
+          {
+            "batch": 15,
+            "n": 10000,
+            "attacks": 638,
+            "prevalence": 0.0638,
+            "undetermined": 0,
+            "ap_full_batch": 0.9798892848143328,
+            "depth_90_full_batch": 630,
+            "excess_90_full_batch": 55
+          },
+          {
+            "batch": 16,
+            "n": 10000,
+            "attacks": 896,
+            "prevalence": 0.0896,
+            "undetermined": 0,
+            "ap_full_batch": 0.9891241767770912,
+            "depth_90_full_batch": 828,
+            "excess_90_full_batch": 21
+          },
+          {
+            "batch": 17,
+            "n": 10000,
+            "attacks": 858,
+            "prevalence": 0.0858,
+            "undetermined": 0,
+            "ap_full_batch": 0.9908088169856829,
+            "depth_90_full_batch": 799,
+            "excess_90_full_batch": 26
+          },
+          {
+            "batch": 18,
+            "n": 10000,
+            "attacks": 754,
+            "prevalence": 0.0754,
+            "undetermined": 0,
+            "ap_full_batch": 0.9903116100880464,
+            "depth_90_full_batch": 705,
+            "excess_90_full_batch": 26
+          },
+          {
+            "batch": 19,
+            "n": 10000,
+            "attacks": 858,
+            "prevalence": 0.0858,
+            "undetermined": 0,
+            "ap_full_batch": 0.9846105006107893,
+            "depth_90_full_batch": 830,
+            "excess_90_full_batch": 57
+          },
+          {
+            "batch": 20,
+            "n": 5941,
+            "attacks": 467,
+            "prevalence": 0.07860629523649218,
+            "undetermined": 0,
+            "ap_full_batch": 0.9861504655917589,
+            "depth_90_full_batch": 450,
+            "excess_90_full_batch": 29
+          }
+        ]
+      },
+      "comparison": {
+        "ap_full_batch": {
+          "baseline_wins": 6,
+          "ties": 0,
+          "baseline_losses": 7
+        },
+        "excess_90_full_batch": {
+          "baseline_wins": 5,
+          "ties": 1,
+          "baseline_losses": 7
+        }
+      }
+    },
+    "44": {
+      "pooled": {
+        "batches": 21,
+        "batches_with_attack": 13,
+        "attacks": 9964,
+        "undetermined": 0,
+        "ap_full_batch": {
+          "macro_mean_over_batches_with_attack": 0.986763022946447,
+          "min": 0.9804664294670645
+        },
+        "excess_90_full_batch": {
+          "batches": 13,
+          "total": 447,
+          "mean": 34.38461538461539,
+          "median": 31,
+          "p90": 56,
+          "max": 57
+        },
+        "fp_t_R_per_batch": {
+          "batches": 21,
+          "total": 2689,
+          "mean": 128.04761904761904,
+          "median": 159,
+          "p90": 242,
+          "max": 263
+        },
+        "fp_t_R_per_batch_without_attack": {
+          "batches": 8,
+          "total": 0,
+          "mean": 0.0,
+          "median": 0.0,
+          "p90": 0,
+          "max": 0
+        },
+        "excess_90_t_R": {
+          "batches": 13,
+          "total": 447,
+          "mean": 34.38461538461539,
+          "median": 31,
+          "p90": 56,
+          "max": 57
+        },
+        "batches_unreachable_90_t_R": 0,
+        "excess_last_detected_t_R": {
+          "batches": 13,
+          "total": 2594,
+          "mean": 199.53846153846155,
+          "median": 210,
+          "p90": 255,
+          "max": 263
+        },
+        "fp_t_H_per_batch": {
+          "batches": 21,
+          "total": 500,
+          "mean": 23.80952380952381,
+          "median": 31,
+          "p90": 50,
+          "max": 52
+        }
+      },
+      "per_batch": [
+        {
+          "batch": 0,
+          "n": 10000,
+          "attacks": 780,
+          "prevalence": 0.078,
+          "undetermined": 0,
+          "ap_full_batch": 0.9838443659365287,
+          "depth_90_full_batch": 739,
+          "excess_90_full_batch": 37,
+          "alerts_t_R": 977,
+          "tp_t_R": 780,
+          "fp_t_R": 197,
+          "depth_90_t_R": 739,
+          "excess_90_t_R": 37,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 966,
+          "excess_last_detected_t_R": 186,
+          "alerts_t_H": 731,
+          "tp_t_H": 698,
+          "fp_t_H": 33
+        },
+        {
+          "batch": 1,
+          "n": 10000,
+          "attacks": 608,
+          "prevalence": 0.0608,
+          "undetermined": 0,
+          "ap_full_batch": 0.9920774840661807,
+          "depth_90_full_batch": 566,
+          "excess_90_full_batch": 18,
+          "alerts_t_R": 748,
+          "tp_t_R": 608,
+          "fp_t_R": 140,
+          "depth_90_t_R": 566,
+          "excess_90_t_R": 18,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 726,
+          "excess_last_detected_t_R": 118,
+          "alerts_t_H": 608,
+          "tp_t_H": 577,
+          "fp_t_H": 31
+        },
+        {
+          "batch": 2,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 3,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 4,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 5,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 6,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 7,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 8,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 9,
+          "n": 10000,
+          "attacks": 0,
+          "prevalence": 0.0,
+          "undetermined": 0,
+          "ap_full_batch": null,
+          "depth_90_full_batch": null,
+          "excess_90_full_batch": null,
+          "alerts_t_R": 0,
+          "tp_t_R": 0,
+          "fp_t_R": 0,
+          "depth_90_t_R": null,
+          "excess_90_t_R": null,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 0,
+          "excess_last_detected_t_R": 0,
+          "alerts_t_H": 0,
+          "tp_t_H": 0,
+          "fp_t_H": 0
+        },
+        {
+          "batch": 10,
+          "n": 10000,
+          "attacks": 613,
+          "prevalence": 0.0613,
+          "undetermined": 0,
+          "ap_full_batch": 0.9874459005787358,
+          "depth_90_full_batch": 566,
+          "excess_90_full_batch": 14,
+          "alerts_t_R": 771,
+          "tp_t_R": 612,
+          "fp_t_R": 159,
+          "depth_90_t_R": 566,
+          "excess_90_t_R": 14,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 754,
+          "excess_last_detected_t_R": 142,
+          "alerts_t_H": 592,
+          "tp_t_H": 565,
+          "fp_t_H": 27
+        },
+        {
+          "batch": 11,
+          "n": 10000,
+          "attacks": 796,
+          "prevalence": 0.0796,
+          "undetermined": 0,
+          "ap_full_batch": 0.9847425419199094,
+          "depth_90_full_batch": 761,
+          "excess_90_full_batch": 44,
+          "alerts_t_R": 1051,
+          "tp_t_R": 796,
+          "fp_t_R": 255,
+          "depth_90_t_R": 761,
+          "excess_90_t_R": 44,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1051,
+          "excess_last_detected_t_R": 255,
+          "alerts_t_H": 773,
+          "tp_t_H": 722,
+          "fp_t_H": 51
+        },
+        {
+          "batch": 12,
+          "n": 10000,
+          "attacks": 878,
+          "prevalence": 0.0878,
+          "undetermined": 0,
+          "ap_full_batch": 0.9849329542982715,
+          "depth_90_full_batch": 848,
+          "excess_90_full_batch": 57,
+          "alerts_t_R": 1088,
+          "tp_t_R": 876,
+          "fp_t_R": 212,
+          "depth_90_t_R": 848,
+          "excess_90_t_R": 57,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1086,
+          "excess_last_detected_t_R": 210,
+          "alerts_t_H": 788,
+          "tp_t_H": 765,
+          "fp_t_H": 23
+        },
+        {
+          "batch": 13,
+          "n": 10000,
+          "attacks": 775,
+          "prevalence": 0.0775,
+          "undetermined": 0,
+          "ap_full_batch": 0.981029049267877,
+          "depth_90_full_batch": 747,
+          "excess_90_full_batch": 49,
+          "alerts_t_R": 1016,
+          "tp_t_R": 774,
+          "fp_t_R": 242,
+          "depth_90_t_R": 747,
+          "excess_90_t_R": 49,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1011,
+          "excess_last_detected_t_R": 237,
+          "alerts_t_H": 746,
+          "tp_t_H": 697,
+          "fp_t_H": 49
+        },
+        {
+          "batch": 14,
+          "n": 10000,
+          "attacks": 1043,
+          "prevalence": 0.1043,
+          "undetermined": 0,
+          "ap_full_batch": 0.9931222694504813,
+          "depth_90_full_batch": 948,
+          "excess_90_full_batch": 9,
+          "alerts_t_R": 1256,
+          "tp_t_R": 1041,
+          "fp_t_R": 215,
+          "depth_90_t_R": 948,
+          "excess_90_t_R": 9,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1255,
+          "excess_last_detected_t_R": 214,
+          "alerts_t_H": 994,
+          "tp_t_H": 963,
+          "fp_t_H": 31
+        },
+        {
+          "batch": 15,
+          "n": 10000,
+          "attacks": 638,
+          "prevalence": 0.0638,
+          "undetermined": 0,
+          "ap_full_batch": 0.9804664294670645,
+          "depth_90_full_batch": 631,
+          "excess_90_full_batch": 56,
+          "alerts_t_R": 859,
+          "tp_t_R": 638,
+          "fp_t_R": 221,
+          "depth_90_t_R": 631,
+          "excess_90_t_R": 56,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 857,
+          "excess_last_detected_t_R": 219,
+          "alerts_t_H": 618,
+          "tp_t_H": 568,
+          "fp_t_H": 50
+        },
+        {
+          "batch": 16,
+          "n": 10000,
+          "attacks": 896,
+          "prevalence": 0.0896,
+          "undetermined": 0,
+          "ap_full_batch": 0.9893011711059384,
+          "depth_90_full_batch": 828,
+          "excess_90_full_batch": 21,
+          "alerts_t_R": 1121,
+          "tp_t_R": 895,
+          "fp_t_R": 226,
+          "depth_90_t_R": 828,
+          "excess_90_t_R": 21,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1112,
+          "excess_last_detected_t_R": 217,
+          "alerts_t_H": 877,
+          "tp_t_H": 827,
+          "fp_t_H": 50
+        },
+        {
+          "batch": 17,
+          "n": 10000,
+          "attacks": 858,
+          "prevalence": 0.0858,
+          "undetermined": 0,
+          "ap_full_batch": 0.9905579750411706,
+          "depth_90_full_batch": 798,
+          "excess_90_full_batch": 25,
+          "alerts_t_R": 1072,
+          "tp_t_R": 858,
+          "fp_t_R": 214,
+          "depth_90_t_R": 798,
+          "excess_90_t_R": 25,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1059,
+          "excess_last_detected_t_R": 201,
+          "alerts_t_H": 817,
+          "tp_t_H": 785,
+          "fp_t_H": 32
+        },
+        {
+          "batch": 18,
+          "n": 10000,
+          "attacks": 754,
+          "prevalence": 0.0754,
+          "undetermined": 0,
+          "ap_full_batch": 0.9898468374898529,
+          "depth_90_full_batch": 710,
+          "excess_90_full_batch": 31,
+          "alerts_t_R": 968,
+          "tp_t_R": 753,
+          "fp_t_R": 215,
+          "depth_90_t_R": 710,
+          "excess_90_t_R": 31,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 957,
+          "excess_last_detected_t_R": 204,
+          "alerts_t_H": 758,
+          "tp_t_H": 706,
+          "fp_t_H": 52
+        },
+        {
+          "batch": 19,
+          "n": 10000,
+          "attacks": 858,
+          "prevalence": 0.0858,
+          "undetermined": 0,
+          "ap_full_batch": 0.9848379887141302,
+          "depth_90_full_batch": 828,
+          "excess_90_full_batch": 55,
+          "alerts_t_R": 1120,
+          "tp_t_R": 857,
+          "fp_t_R": 263,
+          "depth_90_t_R": 828,
+          "excess_90_t_R": 55,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 1120,
+          "excess_last_detected_t_R": 263,
+          "alerts_t_H": 802,
+          "tp_t_H": 763,
+          "fp_t_H": 39
+        },
+        {
+          "batch": 20,
+          "n": 5941,
+          "attacks": 467,
+          "prevalence": 0.07860629523649218,
+          "undetermined": 0,
+          "ap_full_batch": 0.9857143309676712,
+          "depth_90_full_batch": 452,
+          "excess_90_full_batch": 31,
+          "alerts_t_R": 596,
+          "tp_t_R": 466,
+          "fp_t_R": 130,
+          "depth_90_t_R": 452,
+          "excess_90_t_R": 31,
+          "unreachable_90_t_R": false,
+          "depth_last_detected_t_R": 594,
+          "excess_last_detected_t_R": 128,
+          "alerts_t_H": 459,
+          "tp_t_H": 427,
+          "fp_t_H": 32
+        }
+      ],
+      "at_t_R": {
+        "TP": 9954,
+        "FP": 2689,
+        "recall": 0.9989963869931754,
+        "fpr": 0.013720997872199289,
+        "alerts": 12643
+      },
+      "at_t_H": {
+        "TP": 9063,
+        "FP": 500,
+        "recall": 0.9095744680851063,
+        "fpr": 0.0025513197977313665,
+        "alerts": 9563
+      },
+      "per_attack_category": {
+        "Analysis": {
+          "support": 223,
+          "missing": 0,
+          "recall_at_t_R": 0.9820627802690582,
+          "recall_at_t_R_wilson_95": [
+            0.9547955128523253,
+            0.9930030117989634
+          ],
+          "recall_at_t_H": 0.820627802690583,
+          "recall_at_t_H_wilson_95": [
+            0.764976497708548,
+            0.8654197303153326
+          ],
+          "rare": true
+        },
+        "Backdoor": {
+          "support": 204,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.981517360191317,
+            1.0
+          ],
+          "recall_at_t_H": 0.9950980392156863,
+          "recall_at_t_H_wilson_95": [
+            0.9727604821479482,
+            0.9991341588258068
+          ],
+          "rare": true
+        },
+        "DoS": {
+          "support": 611,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.9937521148491478,
+            1.0
+          ],
+          "recall_at_t_H": 0.9950900163666121,
+          "recall_at_t_H_wilson_95": [
+            0.985664714637036,
+            0.9983287869730041
+          ],
+          "rare": false
+        },
+        "Exploits": {
+          "support": 2790,
+          "missing": 0,
+          "recall_at_t_R": 0.9996415770609319,
+          "recall_at_t_R_wilson_95": [
+            0.9979724392132924,
+            0.9999367267480576
+          ],
+          "recall_at_t_H": 0.9867383512544803,
+          "recall_at_t_H_wilson_95": [
+            0.9817748584371134,
+            0.9903633391062964
+          ],
+          "rare": false
+        },
+        "Fuzzers": {
+          "support": 2133,
+          "missing": 0,
+          "recall_at_t_R": 0.9976558837318331,
+          "recall_at_t_R_wilson_95": [
+            0.9945241371877852,
+            0.9989983308626368
+          ],
+          "recall_at_t_H": 0.6179090482887951,
+          "recall_at_t_H_wilson_95": [
+            0.5970940743601557,
+            0.6383000855217861
+          ],
+          "rare": true
+        },
+        "Generic": {
+          "support": 2514,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.9984743047235018,
+            1.0
+          ],
+          "recall_at_t_H": 0.9996022275258553,
+          "recall_at_t_H_wilson_95": [
+            0.9977501935945666,
+            0.9999297799398154
+          ],
+          "rare": false
+        },
+        "Reconnaissance": {
+          "support": 1343,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.9971478017731515,
+            0.9999999999999999
+          ],
+          "recall_at_t_H": 0.9970215934475056,
+          "recall_at_t_H_wilson_95": [
+            0.9923668137635815,
+            0.9988411649163571
+          ],
+          "rare": false
+        },
+        "Shellcode": {
+          "support": 122,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.969473821610987,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.969473821610987,
+            1.0
+          ],
+          "rare": true
+        },
+        "Worms": {
+          "support": 24,
+          "missing": 0,
+          "recall_at_t_R": 1.0,
+          "recall_at_t_R_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ],
+          "recall_at_t_H": 1.0,
+          "recall_at_t_H_wilson_95": [
+            0.8620237953250198,
+            1.0
+          ],
+          "rare": true
+        }
+      },
+      "score_file_counts": {
+        "rows": 205941,
+        "exact_duplicates": 0,
+        "orphans": 0,
+        "missing": 0
+      },
+      "comparator": {
+        "pooled": {
+          "batches": 21,
+          "batches_with_attack": 13,
+          "attacks": 9964,
+          "undetermined": 0,
+          "ap_full_batch": {
+            "macro_mean_over_batches_with_attack": 0.9869632601349423,
+            "min": 0.9802468369505183
+          },
+          "excess_90_full_batch": {
+            "batches": 13,
+            "total": 421,
+            "mean": 32.38461538461539,
+            "median": 31,
+            "p90": 49,
+            "max": 56
+          }
+        },
+        "score_file_counts": {
+          "rows": 205941,
+          "exact_duplicates": 0,
+          "orphans": 0,
+          "missing": 0
+        },
+        "per_batch": [
+          {
+            "batch": 0,
+            "n": 10000,
+            "attacks": 780,
+            "prevalence": 0.078,
+            "undetermined": 0,
+            "ap_full_batch": 0.985619604799232,
+            "depth_90_full_batch": 738,
+            "excess_90_full_batch": 36
+          },
+          {
+            "batch": 1,
+            "n": 10000,
+            "attacks": 608,
+            "prevalence": 0.0608,
+            "undetermined": 0,
+            "ap_full_batch": 0.9922324999712578,
+            "depth_90_full_batch": 567,
+            "excess_90_full_batch": 19
+          },
+          {
+            "batch": 2,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 3,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 4,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 5,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 6,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 7,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 8,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 9,
+            "n": 10000,
+            "attacks": 0,
+            "prevalence": 0.0,
+            "undetermined": 0,
+            "ap_full_batch": null,
+            "depth_90_full_batch": null,
+            "excess_90_full_batch": null
+          },
+          {
+            "batch": 10,
+            "n": 10000,
+            "attacks": 613,
+            "prevalence": 0.0613,
+            "undetermined": 0,
+            "ap_full_batch": 0.9876072977072209,
+            "depth_90_full_batch": 568,
+            "excess_90_full_batch": 16
+          },
+          {
+            "batch": 11,
+            "n": 10000,
+            "attacks": 796,
+            "prevalence": 0.0796,
+            "undetermined": 0,
+            "ap_full_batch": 0.984927006707649,
+            "depth_90_full_batch": 757,
+            "excess_90_full_batch": 40
+          },
+          {
+            "batch": 12,
+            "n": 10000,
+            "attacks": 878,
+            "prevalence": 0.0878,
+            "undetermined": 0,
+            "ap_full_batch": 0.9854713837801233,
+            "depth_90_full_batch": 840,
+            "excess_90_full_batch": 49
+          },
+          {
+            "batch": 13,
+            "n": 10000,
+            "attacks": 775,
+            "prevalence": 0.0775,
+            "undetermined": 0,
+            "ap_full_batch": 0.9804480681217278,
+            "depth_90_full_batch": 745,
+            "excess_90_full_batch": 47
+          },
+          {
+            "batch": 14,
+            "n": 10000,
+            "attacks": 1043,
+            "prevalence": 0.1043,
+            "undetermined": 0,
+            "ap_full_batch": 0.9931812411439095,
+            "depth_90_full_batch": 947,
+            "excess_90_full_batch": 8
+          },
+          {
+            "batch": 15,
+            "n": 10000,
+            "attacks": 638,
+            "prevalence": 0.0638,
+            "undetermined": 0,
+            "ap_full_batch": 0.9802468369505183,
+            "depth_90_full_batch": 631,
+            "excess_90_full_batch": 56
+          },
+          {
+            "batch": 16,
+            "n": 10000,
+            "attacks": 896,
+            "prevalence": 0.0896,
+            "undetermined": 0,
+            "ap_full_batch": 0.9889922208390286,
+            "depth_90_full_batch": 832,
+            "excess_90_full_batch": 25
+          },
+          {
+            "batch": 17,
+            "n": 10000,
+            "attacks": 858,
+            "prevalence": 0.0858,
+            "undetermined": 0,
+            "ap_full_batch": 0.9906823088962449,
+            "depth_90_full_batch": 799,
+            "excess_90_full_batch": 26
+          },
+          {
+            "batch": 18,
+            "n": 10000,
+            "attacks": 754,
+            "prevalence": 0.0754,
+            "undetermined": 0,
+            "ap_full_batch": 0.990179045641777,
+            "depth_90_full_batch": 704,
+            "excess_90_full_batch": 25
+          },
+          {
+            "batch": 19,
+            "n": 10000,
+            "attacks": 858,
+            "prevalence": 0.0858,
+            "undetermined": 0,
+            "ap_full_batch": 0.985636912341619,
+            "depth_90_full_batch": 816,
+            "excess_90_full_batch": 43
+          },
+          {
+            "batch": 20,
+            "n": 5941,
+            "attacks": 467,
+            "prevalence": 0.07860629523649218,
+            "undetermined": 0,
+            "ap_full_batch": 0.9852979548539417,
+            "depth_90_full_batch": 452,
+            "excess_90_full_batch": 31
+          }
+        ]
+      },
+      "comparison": {
+        "ap_full_batch": {
+          "baseline_wins": 4,
+          "ties": 0,
+          "baseline_losses": 9
+        },
+        "excess_90_full_batch": {
+          "baseline_wins": 4,
+          "ties": 2,
+          "baseline_losses": 7
+        }
+      }
+    }
+  },
+  "notes": [
+    "Batch theo (stime, record_id) như P01; stime chỉ dùng để chia batch, không phải feature.",
+    "Thiếu score: không bao giờ là alert, attack thiếu score vẫn trong mẫu số AP và độ sâu.",
+    "AP lấy trung bình macro trên các batch có attack; độ sâu/FP báo phân bố theo batch, không thay Recall@K của P01.",
+    "Độ sâu 90%: số event phải xem theo thứ tự score đến khi đủ ceil(0,9 × attack của batch); phần vượt là số FP xen giữa. Batch không đạt 90% tại t_R được đếm riêng, không bị loại khỏi báo cáo.",
+    "So với đối chứng chỉ dùng chỉ số không cần ngưỡng (xếp toàn batch); batch liền thời gian tương quan nên chỉ mô tả.",
+    "Trên test: phân tích post-hoc của bundle đã đánh giá một lần; không chọn lại ngưỡng, model hay K từ kết quả này."
+  ]
+}

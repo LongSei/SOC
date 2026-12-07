@@ -1,0 +1,9 @@
+NUSW-NB15_features.csv match
+UNSW-NB15_1.csv match
+UNSW-NB15_2.csv match
+UNSW-NB15_3.csv match
+UNSW-NB15_4.csv match
+UNSW-NB15_LIST_EVENTS.csv match
+UNSW_NB15_testing-set.csv match
+UNSW_NB15_training-set.csv match
+all_raw_match True
