@@ -1,0 +1,1098 @@
+{
+  "schema": "soc-e2e-scenarios-v1",
+  "commit": "b7bc4fbe2433597b9c250132876c0f1489121ee5",
+  "started_at_utc": "2026-12-08T03:15:50+00:00",
+  "ci_run": "https://github.com/LongSei/SOC/actions/runs/47977266662",
+  "playwright": "1.55.0",
+  "python": "3.11.15",
+  "replay": "data/fixtures/unsw-v2-development/runtime/replay.jsonl",
+  "replay_events": 50,
+  "selected": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
+  ],
+  "scenarios": [
+    {
+      "id": "s1",
+      "title": "Analyst xử lý một alert từ đầu đến cuối (brief stub)",
+      "started_at_utc": "2026-12-08T03:15:50+00:00",
+      "finished_at_utc": "2026-12-08T03:16:04+00:00",
+      "error": null,
+      "invariants_passed": 12,
+      "invariants_total": 12,
+      "checks": [
+        {
+          "name": "simulator chạy xong, không event lỗi",
+          "ok": true,
+          "detail": {
+            "event_count": 50,
+            "http_accepted": 50,
+            "alert_returned": 5,
+            "ack_only": 45,
+            "failed": 0
+          }
+        },
+        {
+          "name": "có ít nhất một alert để xử lý",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "mọi alert binary-review là Medium có score",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "có alert đã có brief ready",
+          "ok": true,
+          "detail": {
+            "alt-cbf21f31049c": "ready",
+            "alt-5e87a00b3ac0": "ready",
+            "alt-2392977fafe9": "ready",
+            "alt-ac4fed79387a": "ready",
+            "alt-4c88253e5bf4": "ready"
+          }
+        },
+        {
+          "name": "dashboard hiện đủ số alert như API",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "brief hiển thị đúng alert/event",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "UI ghi rõ brief là MOCK / STUB, chưa gọi LLM thật",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "case_status = acknowledged sau 'Xác nhận'",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "case_status = escalated sau 'Chuyển cấp'",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "case_status = closed sau 'Đóng'",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "action không đổi score/priority",
+          "ok": true,
+          "detail": {
+            "truoc": [
+              0.9999558631090705,
+              "Medium"
+            ],
+            "sau": [
+              0.9999558631090705,
+              "Medium"
+            ]
+          }
+        },
+        {
+          "name": "audit có 3 action, đều của analyst-a, đúng thứ tự trạng thái",
+          "ok": true,
+          "detail": [
+            [
+              "analyst-a",
+              {
+                "action_id": "act-673792334a67",
+                "action_type": "close",
+                "reason": "E2E: đóng hồ sơ sau khi chuyển cấp",
+                "from_status": "escalated",
+                "to_status": "closed"
+              }
+            ],
+            [
+              "analyst-a",
+              {
+                "action_id": "act-4a2875b1d74d",
+                "action_type": "escalate",
+                "reason": "E2E: cần đội điều tra xem thêm",
+                "from_status": "acknowledged",
+                "to_status": "escalated"
+              }
+            ],
+            [
+              "analyst-a",
+              {
+                "action_id": "act-b86a35faef23",
+                "action_type": "acknowledge",
+                "reason": "E2E: tiếp nhận, đã xem brief và flow",
+                "from_status": "open",
+                "to_status": "acknowledged"
+              }
+            ]
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "name": "/ready của server main",
+          "value": {
+            "ready_status": 200,
+            "ready": {
+              "ready": true,
+              "checks": {
+                "database_writable": true,
+                "event_schema_loaded": true,
+                "credentials_configured": true,
+                "ml_adapter_loaded": true,
+                "brief_workers_running": true
+              }
+            }
+          }
+        },
+        {
+          "name": "simulator: alert_returned / ack_only (Not flagged)",
+          "value": [
+            5,
+            45
+          ]
+        },
+        {
+          "name": "trạng thái brief sau khi chờ",
+          "value": {
+            "ready": 5
+          }
+        },
+        {
+          "name": "brief: model/prompt/corpus",
+          "value": {
+            "status": "success",
+            "model_version": "c-deterministic-stub-v1",
+            "prompt_version": "source-brief-v8",
+            "corpus_version": "dev-sha256:bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419",
+            "error_code": null
+          }
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-08T03:15:50+00:00",
+          "step": "Khởi động server 'main' (profile main, lần 1)"
+        },
+        {
+          "at": "2026-12-08T03:15:52+00:00",
+          "step": "Simulator A gửi replay replay.jsonl qua HTTP (simulator)"
+        },
+        {
+          "at": "2026-12-08T03:15:55+00:00",
+          "step": "Analyst A đăng nhập dashboard"
+        },
+        {
+          "at": "2026-12-08T03:15:57+00:00",
+          "step": "Mở chi tiết flow của alt-cbf21f31049c"
+        },
+        {
+          "at": "2026-12-08T03:15:58+00:00",
+          "step": "Mở Incident Brief"
+        },
+        {
+          "at": "2026-12-08T03:16:00+00:00",
+          "step": "Analyst A bấm 'Xác nhận'"
+        },
+        {
+          "at": "2026-12-08T03:16:00+00:00",
+          "step": "Analyst A bấm 'Chuyển cấp'"
+        },
+        {
+          "at": "2026-12-08T03:16:01+00:00",
+          "step": "Analyst A bấm 'Đóng'"
+        },
+        {
+          "at": "2026-12-08T03:16:04+00:00",
+          "step": "Dừng server 'main' (PID do công cụ này tạo)"
+        }
+      ],
+      "browser_dialogs": [],
+      "console": [
+        {
+          "actor": "analyst-a",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        }
+      ],
+      "files": [
+        "01-dashboard.png",
+        "02-flow-detail.png",
+        "03-brief.png",
+        "04-brief-truy-vet.png",
+        "05-sau-khi-dong.png",
+        "api-log.jsonl",
+        "server-main.log",
+        "server-profiles.json",
+        "simulator.stdout.txt",
+        "simulator/attempts.jsonl",
+        "simulator/run_report.json",
+        "state-after.json",
+        "state/soc.db",
+        "state/soc.db-shm",
+        "state/soc.db-wal",
+        "trace-analyst-a.zip",
+        "video-analyst-a.webm"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "LLM lỗi: alert vẫn được giữ và vẫn xử lý được",
+      "started_at_utc": "2026-12-08T03:16:04+00:00",
+      "finished_at_utc": "2026-12-08T03:16:13+00:00",
+      "error": null,
+      "invariants_passed": 6,
+      "invariants_total": 6,
+      "checks": [
+        {
+          "name": "mọi event được nhận dù LLM không chạy",
+          "ok": true,
+          "detail": [
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            201,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            201,
+            200,
+            200,
+            201,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            201,
+            200,
+            200,
+            200,
+            201,
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        {
+          "name": "có alert được lưu",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "mọi brief kết thúc ở failed (không treo pending)",
+          "ok": true,
+          "detail": {
+            "alt-b960319bed03": "failed",
+            "alt-d85cccc51265": "failed",
+            "alt-010ca260b75c": "failed",
+            "alt-03043c550a9f": "failed",
+            "alt-134cc7debd16": "failed"
+          }
+        },
+        {
+          "name": "alert vẫn còn, giữ priority/score, case open",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "BriefResult failure có mã lỗi ERR_LLM_CONFIG",
+          "ok": true,
+          "detail": {
+            "status": 200,
+            "brief_status": "failure",
+            "error_code": "ERR_LLM_CONFIG"
+          }
+        },
+        {
+          "name": "vẫn tiếp nhận được alert khi brief lỗi",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "observations": [
+        {
+          "name": "/ready của server llm-loi",
+          "value": {
+            "ready_status": 200,
+            "ready": {
+              "ready": true,
+              "checks": {
+                "database_writable": true,
+                "event_schema_loaded": true,
+                "credentials_configured": true,
+                "ml_adapter_loaded": true,
+                "brief_workers_running": true
+              }
+            }
+          }
+        },
+        {
+          "name": "UI có nút mở brief lỗi để xem mã lỗi không",
+          "value": "không: hàng chỉ ghi 'Failed', analyst không xem được mã lỗi trên UI"
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-08T03:16:04+00:00",
+          "step": "Khởi động server 'llm-loi' (profile llm-fail, lần 1)"
+        },
+        {
+          "at": "2026-12-08T03:16:06+00:00",
+          "step": "Gửi 50 event qua API ingest; worker brief là Gemini nhưng không có key"
+        },
+        {
+          "at": "2026-12-08T03:16:12+00:00",
+          "step": "Dừng server 'llm-loi' (PID do công cụ này tạo)"
+        }
+      ],
+      "browser_dialogs": [],
+      "console": [
+        {
+          "actor": "analyst-a",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        }
+      ],
+      "files": [
+        "01-brief-failed.png",
+        "02-sau-tiep-nhan.png",
+        "api-log.jsonl",
+        "server-llm-loi.log",
+        "server-profiles.json",
+        "state-after.json",
+        "state/soc.db",
+        "state/soc.db-shm",
+        "state/soc.db-wal",
+        "trace-analyst-a.zip",
+        "video-analyst-a.webm"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Event lỗi và ML không chạy: không bao giờ thành Normal",
+      "started_at_utc": "2026-12-08T03:16:13+00:00",
+      "finished_at_utc": "2026-12-08T03:16:23+00:00",
+      "error": null,
+      "invariants_passed": 7,
+      "invariants_total": 7,
+      "checks": [
+        {
+          "name": "event thiếu feature sttl: bị từ chối 422, không lưu state",
+          "ok": true,
+          "detail": {
+            "case": "thiếu feature sttl",
+            "status": 422,
+            "error_code": "INVALID_EVENT",
+            "trace_status": 404,
+            "rejected_by": "schema A (INVALID_EVENT)"
+          }
+        },
+        {
+          "name": "event có trường label (lộ đáp án): bị từ chối 422, không lưu state",
+          "ok": true,
+          "detail": {
+            "case": "có trường label (lộ đáp án)",
+            "status": 422,
+            "error_code": null,
+            "trace_status": 404,
+            "rejected_by": "contract Pydantic của C"
+          }
+        },
+        {
+          "name": "event sbytes sai kiểu: bị từ chối 422, không lưu state",
+          "ok": true,
+          "detail": {
+            "case": "sbytes sai kiểu",
+            "status": 422,
+            "error_code": "INVALID_EVENT",
+            "trace_status": 404,
+            "rejected_by": "schema A (INVALID_EVENT)"
+          }
+        },
+        {
+          "name": "ML không chạy: mọi event thành alert Unscored (201), không có Not flagged",
+          "ok": true,
+          "detail": [
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ],
+            [
+              201,
+              "Unscored",
+              "Unscored"
+            ]
+          ]
+        },
+        {
+          "name": "alert Unscored không có brief job (không có kết luận để tóm tắt)",
+          "ok": true,
+          "detail": [
+            "not_requested",
+            "not_requested",
+            "not_requested",
+            "not_requested",
+            "not_requested",
+            "not_requested",
+            "not_requested",
+            "not_requested",
+            "not_requested",
+            "not_requested"
+          ]
+        },
+        {
+          "name": "UI hiện score của Unscored là N/A, không phải số",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "lọc Unscored trên UI ra đúng số alert Unscored",
+          "ok": true,
+          "detail": 10
+        }
+      ],
+      "observations": [
+        {
+          "name": "/ready của server main",
+          "value": {
+            "ready_status": 200,
+            "ready": {
+              "ready": true,
+              "checks": {
+                "database_writable": true,
+                "event_schema_loaded": true,
+                "credentials_configured": true,
+                "ml_adapter_loaded": true,
+                "brief_workers_running": true
+              }
+            }
+          }
+        },
+        {
+          "name": "/ready của server ml-hong",
+          "value": {
+            "ready_status": 503,
+            "ready": {
+              "ready": false,
+              "checks": {
+                "database_writable": true,
+                "event_schema_loaded": true,
+                "credentials_configured": true,
+                "ml_adapter_loaded": false,
+                "brief_workers_running": true
+              }
+            }
+          }
+        },
+        {
+          "name": "thứ tự priority trên dashboard (mặc định)",
+          "value": "Medium x3, Unscored x10"
+        },
+        {
+          "name": "thứ tự sort của API/DB",
+          "value": "Critical > High > Medium > Low > Unscored (db.py): Unscored nằm cuối"
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-08T03:16:13+00:00",
+          "step": "Khởi động server 'main' (profile main, lần 1)"
+        },
+        {
+          "at": "2026-12-08T03:16:14+00:00",
+          "step": "Gửi 40 event đầu khi ML chạy bình thường"
+        },
+        {
+          "at": "2026-12-08T03:16:17+00:00",
+          "step": "Dừng server 'main' (PID do công cụ này tạo)"
+        },
+        {
+          "at": "2026-12-08T03:16:18+00:00",
+          "step": "Khởi động server 'ml-hong' (profile ml-down, lần 1)"
+        },
+        {
+          "at": "2026-12-08T03:16:19+00:00",
+          "step": "Cùng DB, khởi động lại với bundle ML không tồn tại; gửi event 41-50"
+        },
+        {
+          "at": "2026-12-08T03:16:23+00:00",
+          "step": "Dừng server 'ml-hong' (PID do công cụ này tạo)"
+        }
+      ],
+      "browser_dialogs": [],
+      "console": [
+        {
+          "actor": "analyst-a",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        }
+      ],
+      "files": [
+        "01-medium-va-unscored.png",
+        "02-loc-unscored.png",
+        "api-log.jsonl",
+        "server-main.log",
+        "server-ml-hong.log",
+        "server-profiles.json",
+        "state-after.json",
+        "state/soc.db",
+        "state/soc.db-shm",
+        "state/soc.db-wal",
+        "trace-analyst-a.zip",
+        "video-analyst-a.webm"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Phân quyền: reader, ingest, không token, token sai",
+      "started_at_utc": "2026-12-08T03:16:23+00:00",
+      "finished_at_utc": "2026-12-08T03:16:32+00:00",
+      "error": null,
+      "invariants_passed": 14,
+      "invariants_total": 14,
+      "checks": [
+        {
+          "name": "có alert để thử quyền",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "không token đọc alert: 401",
+          "ok": true,
+          "detail": 401
+        },
+        {
+          "name": "token sai đọc alert: 401",
+          "ok": true,
+          "detail": 401
+        },
+        {
+          "name": "reader đọc alert: 200",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "name": "reader đọc audit: 200",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "name": "reader làm action: 403",
+          "ok": true,
+          "detail": 403
+        },
+        {
+          "name": "ingest đọc alert: 403",
+          "ok": true,
+          "detail": 403
+        },
+        {
+          "name": "ingest làm action: 403",
+          "ok": true,
+          "detail": 403
+        },
+        {
+          "name": "ingest tạo phiên dashboard: 403",
+          "ok": true,
+          "detail": 403
+        },
+        {
+          "name": "analyst gửi event (không có quyền ingest): 403",
+          "ok": true,
+          "detail": 403
+        },
+        {
+          "name": "sau các lần bị chặn: alert vẫn open, không có action trong audit",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "UI không mở hộp thoại action cho reader",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "alert vẫn open sau thao tác của reader",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "UI từ chối token sai và token ingest",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "observations": [
+        {
+          "name": "/ready của server main",
+          "value": {
+            "ready_status": 200,
+            "ready": {
+              "ready": true,
+              "checks": {
+                "database_writable": true,
+                "event_schema_loaded": true,
+                "credentials_configured": true,
+                "ml_adapter_loaded": true,
+                "brief_workers_running": true
+              }
+            }
+          }
+        },
+        {
+          "name": "thông báo trình duyệt khi reader bấm action",
+          "value": [
+            "Tài khoản reader không thực hiện action được."
+          ]
+        },
+        {
+          "name": "nút 'Gửi Test Event' bị khóa khi backend chạy luồng thật",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-08T03:16:23+00:00",
+          "step": "Khởi động server 'main' (profile main, lần 1)"
+        },
+        {
+          "at": "2026-12-08T03:16:29+00:00",
+          "step": "Reader bấm 'Xác nhận' trên UI"
+        },
+        {
+          "at": "2026-12-08T03:16:30+00:00",
+          "step": "Thử đăng nhập bằng token sai và token ingest (không ghi trace cho bước gõ token)"
+        },
+        {
+          "at": "2026-12-08T03:16:32+00:00",
+          "step": "Dừng server 'main' (PID do công cụ này tạo)"
+        }
+      ],
+      "browser_dialogs": [
+        {
+          "actor": "reader",
+          "type": "alert",
+          "message": "Tài khoản reader không thực hiện action được."
+        }
+      ],
+      "console": [
+        {
+          "actor": "reader",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        },
+        {
+          "actor": "dang-nhap",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        },
+        {
+          "actor": "dang-nhap",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        },
+        {
+          "actor": "dang-nhap",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+        }
+      ],
+      "files": [
+        "01-reader-dashboard.png",
+        "02-token-sai.png",
+        "03-token-ingest.png",
+        "api-log.jsonl",
+        "server-main.log",
+        "server-profiles.json",
+        "state-after.json",
+        "state/soc.db",
+        "state/soc.db-shm",
+        "state/soc.db-wal",
+        "trace-reader.zip",
+        "video-dang-nhap.webm",
+        "video-reader.webm"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Hai analyst cùng thao tác, thao tác sai trạng thái, bấm hai lần",
+      "started_at_utc": "2026-12-08T03:16:32+00:00",
+      "finished_at_utc": "2026-12-08T03:16:52+00:00",
+      "error": null,
+      "invariants_passed": 6,
+      "invariants_total": 6,
+      "checks": [
+        {
+          "name": "có ít nhất 3 alert",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "chỉ một action được ghi cho X, của analyst-a",
+          "ok": true,
+          "detail": [
+            [
+              "analyst-a",
+              {
+                "action_id": "act-600a7a2e0e98",
+                "action_type": "acknowledge",
+                "reason": "E2E: A tiếp nhận trước",
+                "from_status": "open",
+                "to_status": "acknowledged"
+              }
+            ]
+          ]
+        },
+        {
+          "name": "B thấy trạng thái A vừa ghi sau khi làm mới",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "A đóng Y: 200",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "name": "Y vẫn closed, audit chỉ có action đóng",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "bấm hai lần: 200 rồi 409, audit một action",
+          "ok": true,
+          "detail": {
+            "lan1": 200,
+            "lan2": 409,
+            "detail": {
+              "detail": "INVALID_TRANSITION:acknowledged->acknowledge"
+            }
+          }
+        }
+      ],
+      "observations": [
+        {
+          "name": "/ready của server main",
+          "value": {
+            "ready_status": 200,
+            "ready": {
+              "ready": true,
+              "checks": {
+                "database_writable": true,
+                "event_schema_loaded": true,
+                "credentials_configured": true,
+                "ml_adapter_loaded": true,
+                "brief_workers_running": true
+              }
+            }
+          }
+        },
+        {
+          "name": "B gửi sau A (backend 409): hộp thoại còn mở",
+          "value": true
+        },
+        {
+          "name": "B gửi sau A: lỗi trong console, không có thông báo trên UI",
+          "value": [
+            "Failed to load resource: the server responded with a status of 409 (Conflict)",
+            "Failed to record action"
+          ]
+        },
+        {
+          "name": "UI vẫn cho mở action 'Xác nhận' trên alert đã closed",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-08T03:16:32+00:00",
+          "step": "Khởi động server 'main' (profile main, lần 1)"
+        },
+        {
+          "at": "2026-12-08T03:16:40+00:00",
+          "step": "Cả A và B mở hộp thoại 'Xác nhận' cho alt-7b2d267c73ff"
+        },
+        {
+          "at": "2026-12-08T03:16:46+00:00",
+          "step": "A đóng alt-621aa0bcee7a qua API; B (chưa làm mới) bấm 'Xác nhận' trên alt-621aa0bcee7a"
+        },
+        {
+          "at": "2026-12-08T03:16:50+00:00",
+          "step": "Gửi 'acknowledge' hai lần liên tiếp cho alt-6387a4189d80 qua API"
+        },
+        {
+          "at": "2026-12-08T03:16:52+00:00",
+          "step": "Dừng server 'main' (PID do công cụ này tạo)"
+        }
+      ],
+      "browser_dialogs": [],
+      "console": [
+        {
+          "actor": "analyst-a",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        },
+        {
+          "actor": "analyst-b",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        },
+        {
+          "actor": "analyst-b",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+        },
+        {
+          "actor": "analyst-b",
+          "type": "pageerror",
+          "text": "Failed to record action"
+        },
+        {
+          "actor": "analyst-b",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+        },
+        {
+          "actor": "analyst-b",
+          "type": "pageerror",
+          "text": "Failed to record action"
+        }
+      ],
+      "files": [
+        "01-b-mo-hop-thoai.png",
+        "02-b-sau-khi-gui.png",
+        "03-b-thao-tac-alert-da-dong.png",
+        "api-log.jsonl",
+        "server-main.log",
+        "server-profiles.json",
+        "state-after.json",
+        "state/soc.db",
+        "state/soc.db-shm",
+        "state/soc.db-wal",
+        "trace-analyst-a.zip",
+        "trace-analyst-b.zip",
+        "video-analyst-a.webm",
+        "video-analyst-b.webm"
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Server sập rồi khởi động lại: dữ liệu còn nguyên, gửi lại không nhân đôi",
+      "started_at_utc": "2026-12-08T03:16:52+00:00",
+      "finished_at_utc": "2026-12-08T03:17:06+00:00",
+      "error": null,
+      "invariants_passed": 8,
+      "invariants_total": 8,
+      "checks": [
+        {
+          "name": "simulator lần 1 chạy xong, không lỗi",
+          "ok": true,
+          "detail": {
+            "http_accepted": 50,
+            "alert_returned": 5,
+            "ack_only": 45,
+            "failed": 0
+          }
+        },
+        {
+          "name": "có alert",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "sau kill -9 và khởi động lại: alert giữ nguyên (ID, priority, score, case, brief)",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "audit trước khi sập vẫn còn đủ",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "gửi lại cả replay: không lỗi",
+          "ok": true,
+          "detail": {
+            "http_accepted": 50,
+            "alert_returned": 5,
+            "ack_only": 45,
+            "failed": 0
+          }
+        },
+        {
+          "name": "gửi lại không tạo alert mới",
+          "ok": true,
+          "detail": {
+            "truoc": 5,
+            "sau": 5
+          }
+        },
+        {
+          "name": "cùng (run_id, event_id) nhưng payload khác: 409 EVENT_PAYLOAD_CONFLICT",
+          "ok": true,
+          "detail": 409
+        },
+        {
+          "name": "UI sau khởi động lại vẫn thấy trạng thái đã tiếp nhận",
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "observations": [
+        {
+          "name": "/ready của server main",
+          "value": {
+            "ready_status": 200,
+            "ready": {
+              "ready": true,
+              "checks": {
+                "database_writable": true,
+                "event_schema_loaded": true,
+                "credentials_configured": true,
+                "ml_adapter_loaded": true,
+                "brief_workers_running": true
+              }
+            }
+          }
+        },
+        {
+          "name": "không kiểm trong kịch bản này",
+          "value": "worker chết giữa lúc đang lease brief job (C đã có app/backend/reports/v0.3.0-C-durable-queue/e2e_restart.sh)"
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-08T03:16:52+00:00",
+          "step": "Khởi động server 'main' (profile main, lần 1)"
+        },
+        {
+          "at": "2026-12-08T03:16:54+00:00",
+          "step": "Simulator A gửi replay replay.jsonl qua HTTP (simulator-lan-1)"
+        },
+        {
+          "at": "2026-12-08T03:17:00+00:00",
+          "step": "Kill -9 server 'main' (PID do công cụ này tạo)"
+        },
+        {
+          "at": "2026-12-08T03:17:00+00:00",
+          "step": "Khởi động server 'main' (profile main, lần 2)"
+        },
+        {
+          "at": "2026-12-08T03:17:01+00:00",
+          "step": "Simulator A gửi replay replay.jsonl qua HTTP (simulator-lan-2)"
+        },
+        {
+          "at": "2026-12-08T03:17:06+00:00",
+          "step": "Dừng server 'main' (PID do công cụ này tạo)"
+        }
+      ],
+      "browser_dialogs": [],
+      "console": [
+        {
+          "actor": "analyst-a",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        }
+      ],
+      "files": [
+        "01-sau-khoi-dong-lai.png",
+        "api-log.jsonl",
+        "server-main.log",
+        "server-profiles.json",
+        "simulator-lan-1.stdout.txt",
+        "simulator-lan-1/attempts.jsonl",
+        "simulator-lan-1/run_report.json",
+        "simulator-lan-2.stdout.txt",
+        "simulator-lan-2/attempts.jsonl",
+        "simulator-lan-2/run_report.json",
+        "state-after.json",
+        "state-truoc-khi-sap.json",
+        "state/soc.db",
+        "state/soc.db-shm",
+        "state/soc.db-wal",
+        "trace-analyst-a.zip",
+        "video-analyst-a.webm"
+      ]
+    }
+  ],
+  "finished_at_utc": "2026-12-08T03:17:06+00:00",
+  "all_invariants_passed": true
+}
