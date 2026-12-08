@@ -553,8 +553,9 @@ def s1(h: Harness, llm: str = "stub") -> None:
     row.get_by_role("button", name="Xem Brief").click()
     dialog = page.get_by_role("dialog", name="Incident Brief", exact=True)
     _expect()(dialog).to_be_visible()
-    dialog.locator("details summary").click()
     sc.shot(page, "brief")
+    dialog.locator("details summary").click()
+    sc.shot(page, "brief-truy-vet")
     text = dialog.inner_text()
     sc.check("brief hiển thị đúng alert/event", aid in text and target["event_id"] in text)
     if llm == "gemini":
