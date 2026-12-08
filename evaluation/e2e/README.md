@@ -48,6 +48,8 @@ và cần secret `GEMINI_API_KEY` do người có quyền tự thêm (`gh secret
 - Kiểm thử e2e tự động, **không thay user task với người thử thật** (`docs/evaluation.md`) và không
   chứng minh năng suất SOC.
 - Replay là fixture development 50 event lấy từ train split, không phải benchmark.
+- Brief (stub và Gemini) dùng retrieval profile `llm/runtime/legacy-development.v1.json` với corpus
+  development trong repo, vì corpus PDF đã review nằm ở `artifacts/` không được commit.
 - Token sinh ngẫu nhiên mỗi lần chạy, chỉ hợp lệ với server tạm; log do công cụ ghi đã che token.
   Trace Playwright có thể chứa cookie phiên của token tạm này.
 - Không kiểm worker chết giữa lúc đang lease brief job; C đã có

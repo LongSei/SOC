@@ -42,6 +42,9 @@ VIEW = {"width": 1440, "height": 900}
 USERS = {"analyst-a": "analyst", "analyst-b": "analyst", "reader-1": "reader", "sim-ingest": "ingest"}
 TERMINAL_BRIEF = ("ready", "failed")
 MISSING_BUNDLE = ROOT / "artifacts" / "e2e-bundle-khong-ton-tai"
+# Corpus đã review (public-pdfs-reviewed) nằm trong artifacts/ không có trong repo; dùng profile
+# development như hướng dẫn demo ở README gốc. Ghi rõ trong summary.
+RETRIEVAL_PROFILE = "llm/runtime/legacy-development.v1.json"
 
 TITLES = {
     "s1": "Analyst xử lý một alert từ đầu đến cuối (brief stub)",
@@ -190,6 +193,7 @@ def profile_env(profile: str, tokens: Dict[str, str], db_path: Path, port: int,
         SOC_AUTH_MODE="keys", SOC_AUTH_TOKENS=token_spec(tokens), SOC_PORT=str(port),
         DATABASE_URL=f"sqlite:///{db_path}", SOC_ML_ADAPTER="bundle", SOC_POLICY_MODE="binary-review",
         SOC_BRIEF_WORKER="stub", SOC_BRIEF_ASYNC="true", GEMINI_API_KEY="", GEMINI_KEY="",
+        D_RETRIEVAL_CONFIG=RETRIEVAL_PROFILE,
     )
     if profile == "llm-fail":
         env["SOC_BRIEF_WORKER"] = "gemini"  # không có key -> BriefResult failure ERR_LLM_CONFIG
@@ -213,6 +217,7 @@ def public_env(env: Dict[str, str]) -> Dict[str, str]:
     shown["GEMINI_API_KEY"] = "đã đặt" if env.get("GEMINI_API_KEY") else "trống"
     if env.get("GEMINI_MODEL"):
         shown["GEMINI_MODEL"] = env["GEMINI_MODEL"]
+    shown["D_RETRIEVAL_CONFIG"] = env.get("D_RETRIEVAL_CONFIG", "")
     shown["DATABASE_URL"] = "sqlite:///<thư mục kịch bản>/state/" + Path(env["DATABASE_URL"]).name
     return dict(sorted(shown.items()))
 
@@ -843,6 +848,7 @@ def summary_markdown(run: Dict[str, Any]) -> str:
         f"- Playwright {run['playwright']}, Python {run['python']}; replay `{run['replay']}` ({run['replay_events']} event).",
         "- Server dùng ML bundle thật của B (`binary-review`), brief stub xác định trừ khi ghi khác. "
         "Token sinh ngẫu nhiên mỗi lần chạy và được che trong log.",
+        f"- Retrieval profile `{RETRIEVAL_PROFILE}` (corpus development trong repo, không phải corpus PDF đã review).",
         "",
         "| Kịch bản | Nội dung | Invariant đạt | Lỗi chạy | Video |",
         "|---|---|---:|---|---|",
