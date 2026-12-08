@@ -1,0 +1,3 @@
+# Chỉ cho kịch bản e2e có ghi hình (evaluation/e2e). Trình duyệt cài bằng:
+#   python -m playwright install --with-deps chromium
+playwright==1.55.0
