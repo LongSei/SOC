@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "test_features.csv": "match",
+    "test_ground_truth.csv": "match",
+    "test_ids.csv": "match",
+    "test_metadata.csv": "match",
+    "train_features.csv": "match",
+    "train_ground_truth.csv": "match",
+    "train_ids.csv": "match",
+    "train_metadata.csv": "match",
+    "validation_features.csv": "match",
+    "validation_ground_truth.csv": "match",
+    "validation_ids.csv": "match",
+    "validation_metadata.csv": "match"
+  },
+  "protocol": {
+    "test_ids_sha256": "match",
+    "test_ground_truth_sha256": "match",
+    "test_metadata_sha256": "match",
+    "B_validation_ids.csv": "match",
+    "B_validation_ground_truth.csv": "match"
+  },
+  "all_match": true
+}

@@ -1,0 +1,45 @@
+start_utc 2026-12-07T17:31:09Z
+commit ec43ff0e4302f83dc87ab419aec98fa1843f1840
+Python 3.11.18
+NUSW-NB15_features.csv match
+UNSW-NB15_1.csv match
+UNSW-NB15_2.csv match
+UNSW-NB15_3.csv match
+UNSW-NB15_4.csv match
+UNSW-NB15_LIST_EVENTS.csv match
+UNSW_NB15_testing-set.csv match
+UNSW_NB15_training-set.csv match
+all_raw_match True
+prepare_start 2026-12-07T17:32:19Z
+prepare_end 2026-12-07T17:35:10Z
+verify_exit 0
+{
+  "artifacts": {
+    "test_features.csv": "match",
+    "test_ground_truth.csv": "match",
+    "test_ids.csv": "match",
+    "test_metadata.csv": "match",
+    "train_features.csv": "match",
+    "train_ground_truth.csv": "match",
+    "train_ids.csv": "match",
+    "train_metadata.csv": "match",
+    "validation_features.csv": "match",
+    "validation_ground_truth.csv": "match",
+    "validation_ids.csv": "match",
+    "validation_metadata.csv": "match"
+  },
+  "protocol": {
+    "test_ids_sha256": "match",
+    "test_ground_truth_sha256": "match",
+    "test_metadata_sha256": "match",
+    "B_validation_ids.csv": "match",
+    "B_validation_ground_truth.csv": "match"
+  },
+  "all_match": true
+}
+{"split": {"validation": "ok", "test": "ok"}, "windows": {"ok": 1, "warn": 0, "alarm": 40}, "scenarios_all_passed": true}
+{"monitor_v2": {"feature_drift_status_counts": {"ok": 3, "warn": 13, "alarm": 25}, "missingness_shift_windows": [20, 21]}}
+drift_exit 0
+{"42": {"batches_with_attack": 13, "batches_unreachable_90_t_R": 0}, "43": {"batches_with_attack": 13, "batches_unreachable_90_t_R": 0}, "44": {"batches_with_attack": 13, "batches_unreachable_90_t_R": 0}}
+{"42": {"batches_with_attack": 13, "batches_unreachable_90_t_R": 0}, "43": {"batches_with_attack": 13, "batches_unreachable_90_t_R": 0}, "44": {"batches_with_attack": 13, "batches_unreachable_90_t_R": 0}}
+finish_utc 2026-12-07T17:37:30Z

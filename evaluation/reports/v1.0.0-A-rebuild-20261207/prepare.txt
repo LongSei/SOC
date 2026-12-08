@@ -1,0 +1,42 @@
+Read UNSW-NB15_1.csv: 700,001 rows
+Read UNSW-NB15_2.csv: 700,001 rows
+Read UNSW-NB15_3.csv: 700,001 rows
+Read UNSW-NB15_4.csv: 440,044 rows
+Raw exact dedup: 2,540,047 -> 2,059,414; removed 480,633
+Cleaned ports/categories; retained numeric missing; 43 model features
+Assigning disjoint feature groups, seed 42...
+Checking exact feature groups across splits...
+Wrote train: 1,647,531 rows
+Wrote validation: 205,941 rows
+Wrote test: 205,942 rows
+{
+  "splits": {
+    "train": 1647531,
+    "validation": 205941,
+    "test": 205942
+  },
+  "overlap": {
+    "comparison": "all_43_parsed_features; equal nulls; exact pandas grouping",
+    "unique_feature_groups": 2032395,
+    "pairs": {
+      "train__validation": {
+        "shared_feature_groups": 0,
+        "train_rows": 0,
+        "validation_rows": 0
+      },
+      "train__test": {
+        "shared_feature_groups": 0,
+        "train_rows": 0,
+        "test_rows": 0
+      },
+      "validation__test": {
+        "shared_feature_groups": 0,
+        "validation_rows": 0,
+        "test_rows": 0
+      }
+    },
+    "groups_with_conflicting_binary_labels": 0,
+    "split_changed_to_remove_overlap": true,
+    "benchmark_ready": true
+  }
+}
