@@ -74,8 +74,11 @@ def token_spec(tokens: Dict[str, str]) -> str:
 class Masker:
     """Thay mọi token bằng nhãn ``<token:user>`` trước khi ghi ra file."""
 
-    def __init__(self, tokens: Dict[str, str]):
-        self.pairs = sorted(((t, f"<token:{u}>") for u, t in tokens.items()), key=lambda p: -len(p[0]))
+    def __init__(self, tokens: Dict[str, str], paths: Optional[Dict[str, str]] = None):
+        pairs = [(t, f"<token:{u}>") for u, t in tokens.items()]
+        # Đường dẫn máy chạy (repo, home) cũng được thay để log không lộ chi tiết máy.
+        pairs += [(k, v) for k, v in (paths or {}).items() if k and k != "/"]
+        self.pairs = sorted(pairs, key=lambda p: -len(p[0]))
 
     def __call__(self, text: str) -> str:
         for token, label in self.pairs:
@@ -420,7 +423,7 @@ class Harness:
             srv.save_log()
         self.api_log.close()
         (self.sc.dir / "server-profiles.json").write_text(
-            json.dumps(self.profiles, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            self.sc.masker(json.dumps(self.profiles, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
 
     def save_state(self, srv: Server, name: str = "state-after") -> List[Dict[str, Any]]:
         alerts = self.alerts(srv)
@@ -619,8 +622,8 @@ def s3(h: Harness) -> None:
     sc = h.sc
     events = load_events()
     srv = h.server("main", "main")
-    sc.step("Gửi 10 event đầu khi ML chạy bình thường")
-    h.ingest(srv, events[:10])
+    sc.step("Gửi 40 event đầu khi ML chạy bình thường")
+    h.ingest(srv, events[:40])
     base = dict(events[20])
     invalid_cases = []
     missing = json.loads(json.dumps(base))
@@ -638,12 +641,16 @@ def s3(h: Harness) -> None:
         trace_status, _ = h.api(srv, "GET", f"/api/v1/runs/{event['run_id']}/events/{event['event_id']}", "reader-1",
                                 label="tra event lỗi")
         invalid_cases.append({"case": name, "status": status, "error_code": code, "trace_status": trace_status})
-        sc.check(f"event {name}: 422 INVALID_EVENT, không lưu state", status == 422 and code == "INVALID_EVENT"
+        layer = "schema A (INVALID_EVENT)" if code == "INVALID_EVENT" else (
+            "contract Pydantic của C" if status == 422 and isinstance(reply, dict) and isinstance(reply.get("detail"), list)
+            else "không rõ")
+        invalid_cases[-1]["rejected_by"] = layer
+        sc.check(f"event {name}: bị từ chối 422, không lưu state", status == 422 and layer != "không rõ"
                  and trace_status == 404, invalid_cases[-1])
     srv.stop()
     srv2 = h.server("ml-hong", "ml-down", require_ready=False)
-    sc.step("Cùng DB, khởi động lại với bundle ML không tồn tại; gửi event 11-20")
-    results = h.ingest(srv2, events[10:20])
+    sc.step("Cùng DB, khởi động lại với bundle ML không tồn tại; gửi event 41-50")
+    results = h.ingest(srv2, events[40:50])
     sc.check("ML không chạy: mọi event thành alert Unscored (201), không có Not flagged",
              all(is_alert_like(s, r) and r.get("priority") == "Unscored" and r.get("score") is None
                  and r.get("outcome") == "Unscored" for s, r in results),
@@ -909,7 +916,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     _expect().set_options(timeout=20_000)
     tokens = make_tokens()
-    masker = Masker(tokens)
+    masker = Masker(tokens, {str(ROOT): "<repo>", str(Path.home()): "<home>"})
     run: Dict[str, Any] = {
         "schema": RUN_SCHEMA, "commit": git_commit(), "started_at_utc": utc_now(),
         "ci_run": (f"{os.environ.get('GITHUB_SERVER_URL')}/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/"

@@ -25,6 +25,8 @@ class HelperTests(unittest.TestCase):
         self.assertNotIn("b" * 24, masked)
         self.assertIn("<token:analyst-a>", masked)
         self.assertIn("<token:sim-ingest>", masked)
+        paths = e2e.Masker({}, {"/repo/root": "<repo>", "/": "<khong-thay>"})
+        self.assertEqual(paths("lỗi tại /repo/root/app/x.py"), "lỗi tại <repo>/app/x.py")
 
     def test_run_lengths_keeps_order(self):
         self.assertEqual(e2e.run_lengths(["Medium", "Medium", "Unscored", "Medium"]),

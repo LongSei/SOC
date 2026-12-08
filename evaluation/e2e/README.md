@@ -14,7 +14,7 @@ trong artifact `e2e-scenarios-<run id>` của run, không commit vào repo (vide
 | s1 | Simulator gửi 50 event, analyst mở flow, đọc brief, tiếp nhận, chuyển cấp, đóng | alert có brief; UI ghi rõ brief stub; action không đổi score/priority; audit đủ 3 action đúng người |
 | s1g | Như s1, brief do Gemini thật sinh (chỉ chạy khi bật, có trần số lần gọi) | brief có `model_version` gemini-*, UI ghi nguồn Gemini |
 | s2 | Worker brief Gemini không có key | mọi brief `failed` với `ERR_LLM_CONFIG`, alert giữ nguyên và vẫn tiếp nhận được |
-| s3 | Event sai schema, có `label`, sai kiểu; sau đó ML bundle hỏng | event lỗi 422 và không lưu; ML hỏng thì mọi event thành alert `Unscored`, không có Not flagged; UI hiện score N/A |
+| s3 | Event sai schema, có `label`, sai kiểu; sau đó ML bundle hỏng | event lỗi bị từ chối 422 (schema A hoặc contract C) và không lưu; ML hỏng thì mọi event thành alert `Unscored`, không có Not flagged; UI hiện score N/A |
 | s4 | Không token, token sai, reader, ingest, analyst gửi event | 401/403 đúng theo vai trò ở backend; state không đổi; UI chặn reader và token không phải reader/analyst |
 | s5 | Hai analyst cùng tiếp nhận một alert; thao tác trên alert đã đóng; bấm hai lần | chỉ một action được ghi; alert đã đóng không đổi; lần hai trả 409 |
 | s6 | Kill -9 server rồi khởi động lại, gửi lại toàn bộ replay, gửi event trùng ID khác payload | alert, case, brief, audit còn nguyên; gửi lại không tạo alert mới; 409 khi khác payload |
