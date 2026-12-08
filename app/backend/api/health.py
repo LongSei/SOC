@@ -17,7 +17,7 @@ from app.backend.services.policy_engine import POLICY_MODES
 
 
 def _bundle_model_version() -> Any:
-    """??c model_version t? bundle ?ang ???c c?u h?nh, kh?ng c? ??nh ml/bundle."""
+    """Read model_version from the configured bundle metadata."""
     try:
         bundle_dir = Path(settings.ml_bundle_dir or "ml/bundle").expanduser()
         if not bundle_dir.is_absolute():
