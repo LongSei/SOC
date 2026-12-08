@@ -1,0 +1,34 @@
+{
+  "protocol_version": "soc-missingness-encoding-check-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-08",
+  "related": [
+    "https://github.com/LongSei/SOC/discussions/108",
+    "evaluation/reports/v1.0.0-A-drift-v2/README.md"
+  ],
+  "question": "20/25 alarm của drift monitor v2 là ct_flw_http_mthd ở cửa sổ 21-40 (PSI 8,8485 giống hệt), cột thiếu 88-94% ở đó. Có phải nguồn ở giai đoạn ghi đó viết giá trị 0 thành ô trống?",
+  "tool": "evaluation/missingness_encoding.py",
+  "inputs": "8 file raw Kaggle (checksum theo data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv) và dataset v2 build lại (hash khớp split_manifest)",
+  "columns": ["ct_flw_http_mthd", "is_ftp_login", "ct_ftp_cmd"],
+  "measures": [
+    "Theo từng file raw và từng ngày ghi (stime UTC): số dòng, số ô trống, số 0, số dương cho mỗi cột (trước dedup, đúng chuỗi nguồn).",
+    "Cùng các số trên chỉ trong flow service=http (ct_flw_http_mthd) và service in {ftp, ftp-data} (2 cột ftp).",
+    "Phân phối giá trị dương của mỗi cột theo ngày; PSI giữa hai ngày ghi chỉ trên giá trị dương (eps 1e-4).",
+    "Với 41 cửa sổ drift (validation+test theo stime, 10.000 event): tỷ lệ dòng từ mỗi file/ngày và tỷ lệ trống/0 của ct_flw_http_mthd."
+  ],
+  "decision_rule": {
+    "hypothesis_supported_if_all": [
+      "Có một ngày ghi P2 mà ct_flw_http_mthd có tỷ lệ 0 < 1% và tỷ lệ trống >= 80%",
+      "Ngày ghi còn lại P1 có tỷ lệ 0 >= 50% và tỷ lệ trống < 50%",
+      "PSI giữa P1 và P2 trên giá trị dương < 0,10"
+    ],
+    "otherwise": "không kết luận là lỗi mã hóa; báo số liệu và giữ nguyên monitor v2"
+  },
+  "if_supported_next_step_declared_now": {
+    "monitor_v3_candidate": "Với 3 cột trên: PSI chỉ trên giá trị dương (value > 0, tối thiểu 500 giá trị dương mỗi cửa sổ); tỷ lệ 'trống hoặc 0' theo dõi bằng bước nhảy so với cửa sổ liền trước như missingness_step của v2.",
+    "evaluation_cohort": "cửa sổ 10.000 event theo stime của TRAIN split (chưa dùng đánh giá drift); 41 cửa sổ validation+test chỉ báo cáo phụ vì đã xem",
+    "thresholds": "PSI warn 0,10 / alarm 0,25 như v0.6, không đổi",
+    "preprocessing": "không tự đổi preprocessing của B; nếu cần coi trống là 0 thì đề xuất cho B qua discussion #108"
+  }
+}
