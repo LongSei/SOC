@@ -198,6 +198,9 @@ _FIELD_LABELS = (
 
 def _count(features: dict, key: str) -> int | None:
     value = features.get(key)
+    # Schema Event khai báo số đếm là ``number``: nhận float nguyên (534.0) và viết dạng int.
+    if type(value) is float and value.is_integer():
+        value = int(value)
     # bool là subclass của int; loại để True không thành "1 gói tin".
     return value if type(value) is int and value >= 0 else None
 
@@ -331,7 +334,12 @@ def select_steps(state: str, passages: Iterable[Any]) -> list[_Candidate]:
 
 # --- Tự kiểm: cùng đường kiểm tra với worker ---------------------------------------------
 def _check_like_worker(job, brief: GeneratedBrief, passages: list[Any]) -> None:
-    """Lặp lại các kiểm tra citation của worker rồi gọi ``validate_quality`` nguyên bản."""
+    """Lặp lại đúng thứ tự kiểm tra của worker rồi gọi ``validate_quality`` nguyên bản.
+
+    Bản sao của đoạn kiểm citation/trường rỗng trong ``BriefWorker.process``; khi tích hợp nên tách thành một
+    hàm dùng chung trong ``llm.quality`` (đổi cả worker và inventory handoff D), chưa làm ở module độc lập này.
+    Parity được giữ bằng test chạy output fallback qua ``BriefWorker`` thật.
+    """
     sources = set(brief.source_references)
     if not sources <= {p.source_id for p in passages}:
         raise GenerationError("ERR_LLM_CITATION")
@@ -342,6 +350,8 @@ def _check_like_worker(job, brief: GeneratedBrief, passages: list[Any]) -> None:
         for item in brief.checklist
     ):
         raise GenerationError("ERR_LLM_CITATION")
+    if not brief.summary.strip() or not brief.uncertainty.strip():
+        raise GenerationError("ERR_LLM_OUTPUT_SCHEMA")
     validate_quality(job, brief, passages)
 
 
@@ -354,12 +364,13 @@ _SUMMARY_TAIL = "Đây chỉ là mô tả quan sát, chưa đủ để kết lu�
 
 
 def build_fallback_brief(job, passages: Iterable[Any], *, original_error_code: str,
-                         disclaimer: str = "") -> FallbackDecision:
+                         disclaimer: str) -> FallbackDecision:
     """Dựng Brief dự phòng hoặc từ chối.
 
     ``job``: BriefJob. ``passages``: kết quả retrieval của chính job đó.
     ``original_error_code``: mã lỗi của lần sinh LLM thất bại (phải nằm trong allowlist).
     ``disclaimer``: câu giới hạn corpus mà worker vẫn gắn vào uncertainty (``retriever.disclaimer``).
+    Bắt buộc truyền (không có mặc định) để khi tích hợp không thể quên câu giới hạn corpus.
     Không có tham số nào nhận raw output của LLM.
     """
     if not is_fallback_eligible(original_error_code):
