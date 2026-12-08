@@ -509,6 +509,15 @@ def s1(h: Harness, llm: str = "stub") -> None:
     sc.observe("trạng thái brief sau khi chờ", {s: list(states.values()).count(s) for s in set(states.values())})
     ready = [a for a in h.alerts(srv) if a["brief_status"] == "ready"]
     if not sc.check("có alert đã có brief ready", bool(ready), states):
+        codes = {}
+        for a in h.alerts(srv):
+            _, b = h.api(srv, "GET", f"/api/v1/alerts/{a['alert_id']}/brief", "reader-1", label="đọc brief lỗi")
+            codes[(b or {}).get("error_code")] = codes.get((b or {}).get("error_code"), 0) + 1
+        sc.observe("không có brief ready; mã lỗi brief", codes)
+        page = h.browser_as("analyst-a", "analyst-a")
+        ui_refresh(page)
+        sc.shot(page, "dashboard-brief-loi")
+        h.save_state(srv)
         return
     target = ready[0]
     aid = target["alert_id"]
