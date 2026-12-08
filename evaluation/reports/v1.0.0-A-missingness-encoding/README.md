@@ -31,6 +31,9 @@ dataset v2 build lại 12/12 CSV khớp `split_manifest`, xem `rebuild-hash-chec
 
 ## Đề xuất (cho B, discussion #108)
 
-Dữ liệu ủng hộ việc coi ô trống của 3 cột này ở ngày 18/02 là "0 / không áp dụng" thay vì thiếu ngẫu nhiên (median fill
-hiện tại đưa giá trị khác 0 vào). Đây là quyết định preprocessing của B; A không tự đổi. Monitor drift cần reference
-theo giai đoạn ghi hoặc coi 3 cột là tín hiệu chất lượng dữ liệu, vì phần giá trị dương cũng lệch thật.
+Dữ liệu ủng hộ việc coi ô trống của 3 cột này ở ngày 18/02 là "0 / không áp dụng" thay vì thiếu ngẫu nhiên. Bundle hiện
+tại (`ml/bundle/preprocessor.joblib`) điền median train cho cột số và median của cả 3 cột đang là 0, nên input model đã
+trùng với cách hiểu này; không có lỗi trong bundle hiện tại. Đề xuất cho B chỉ là ghi rõ luật "trống = 0" cho 3 cột
+thay vì phụ thuộc vào việc median tình cờ bằng 0, và xem có nên kẹp `is_ftp_login` về 0/1 không. Đây là quyết định
+preprocessing của B; A không tự đổi. Monitor drift cần reference theo giai đoạn ghi hoặc coi 3 cột là tín hiệu chất
+lượng dữ liệu, vì phần giá trị dương cũng lệch thật.
