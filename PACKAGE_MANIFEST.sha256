@@ -216,6 +216,9 @@ d1fc7caa3e1542210fc2c26c191d9c9f10715f9186eb087ec3f755221e134144  evaluation/rep
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-missingness-encoding/rebuild-hash-check.json
 1f4fc483961bc7ea2d58c403af26c3b4c9792b01649b4f3f79543175e0a68e99  evaluation/reports/v1.0.0-A-missingness-encoding/run-log.txt
 b95bc20fef71f3ce620b2bfb0bb09da8b5fe9d6d5cad32524acadc10a0d26b68  evaluation/reports/v1.0.0-A-missingness-encoding/summary.md
+7ff0a8697b81bc14f33a2c449b8ad05ab6892f0ab18da4ae4b0c5b4dad9d8656  evaluation/reports/v1.0.0-A-online-monitor/README.md
+ed94d93f220600a788b4d1ea22b3a1b9cfc39de8c9663549c259293c1ef15af2  evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/online-report.json
+f33299f5ac114921965f32fb95f33f81192dc14359f8c4a61afb373ca1baa77a  evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/summary.md
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-online-monitor/reference/rebuild-hash-check.json
 38b2bd20dd5914ed1fa42dacfb596909ab28e1764d432c936c405da7aa1be5e4  evaluation/reports/v1.0.0-A-online-monitor/reference/run-log.txt
 5098ed77a2d3eec3da6919aa613d415600c33920d9480ce3405eca1da677938e  evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json
@@ -285,6 +288,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+57c8ec4253363921709a23dc4c600fb9179e30ba7c9f640b42a6726bcf6821ed  handoffs/v1.0.0/v1.0.0-A-online-monitor-shadow-20261208.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
@@ -823,6 +827,6 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 61e09a9ee11ef29d0a4d977afb071d73f1cee9e564bcf493c2cdb6d1eff0259c  versions/v1.0.0/implementation/B.md
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
-192ecc77e8018e8abfd4874d66cc7780de9cf94c4d60f79f16dc7db4d5031d86  versions/v1.0.0/implementation/tasks.yaml
+7d8458ac70c15fa693c38b9eb5d24e1ba5788c6650bff30de8100c8d01d11f47  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
