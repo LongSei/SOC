@@ -226,7 +226,7 @@ def run(source: Path, output: Path, window: int = 10_000) -> dict:
 
 
 def markdown(r: dict) -> str:
-    lines = ["# Drift reference và kiểm chứng alarm — v0.6-A", "",
+    lines = ["# Drift reference và kiểm chứng alarm (evaluation/drift.py)", "",
              f"- Nguồn: `{r['source_name']}`; không đọc nhãn. PSI warn ≥ {r['thresholds']['warn_psi']}, alarm ≥ {r['thresholds']['alarm_psi']} (khai báo trước).",
              f"- Số dòng: train {r['rows']['train']:,}, validation {r['rows']['validation']:,}, test {r['rows']['test']:,}.", "",
              "## 1. Train → validation/test (sanity của reference)", "",

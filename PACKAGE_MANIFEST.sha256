@@ -150,7 +150,7 @@ bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e  evaluation/bri
 6d7c35158fd9d91d5aba4ce323d5ba8eb639d07b2408f1aec298569e5fe944e5  evaluation/cohort_plans.py
 fc137d1184e24312b55aec8873588c7e0f5ed813765be9a078a0e619a0f6e02d  evaluation/cohorts.py
 d8ace40323d500e28a17d6a7d35f1bd790fff477856acd88b8220fefcaf511c0  evaluation/compare.py
-b1c5706a458f7a327eda324e5337ab2b6093ffaa6874e233539c6807893629cf  evaluation/drift.py
+1c40ba4f57af645c465c5c4b69fb11b03de244ed99985e491c524f104a3b9728  evaluation/drift.py
 3076e83548ea2fd42bc2cc424a2d3fdda4b0cceee1d947d391d137dff0109a57  evaluation/evaluate.py
 fe697569a87357d5ca25c868964d69a2abebf3ce526df6315abd17bbe475ad3d  evaluation/final_ml.py
 d0d7cd4c8666aef0dbd160810725701073c4d97d62e773726f9ebe0b1413de07  evaluation/fixtures/unsw-v2-development/ground_truth.csv
@@ -199,12 +199,12 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 2696cc70df15f1a8c8681fb2067fd2c069d8f234855f3b2b1ba47881223a431e  evaluation/reports/v0.6.0-A-load-smoke/first/attempts.jsonl
 1dab8590b5d1079f40c16cac1a89518c874607329e7af23468a8d43fe0be40a4  evaluation/reports/v0.6.0-A-load-smoke/first/run_report.json
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
-3050acf853c131f98b6d05fb323bb57e99e3361364b04eb85bd0fe1fc34b6ed2  evaluation/reports/v1.0.0-A-drift-v2/README.md
+11432ca4e281c4d417e01db4556e751c5be52c1f00080d0d30dadd50ae0e753e  evaluation/reports/v1.0.0-A-drift-v2/README.md
 76af7366dc44c01bdf938098a5061dd9a364a540ffd52863c61711f8e218e40a  evaluation/reports/v1.0.0-A-drift-v2/drift-report.json
 db074fdf8132b86ac72891a53d6384d2492d486b0ed4cfefa3340092f45a7a78  evaluation/reports/v1.0.0-A-drift-v2/summary.md
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
-f1791e2ba9286637ac6d0bd318da969ba28c58c9469e0d1802fde932b9c23fb0  evaluation/reports/v1.0.0-A-ranking-metrics/README.md
+ee676d56ec2a7a38e6192ca761e6c021f98c40810b2b740319703169a9844776  evaluation/reports/v1.0.0-A-ranking-metrics/README.md
 c06c111b6b96d4bc52a6d6d6c03e283b3ce01adaa3e0f992f7e5981425ab3bf7  evaluation/reports/v1.0.0-A-ranking-metrics/test-post-hoc/ranking-metrics.json
 e9e73a9ed96a15ced7a414a6016f0e1c956df7ffaf605010bedc200d2ea1856d  evaluation/reports/v1.0.0-A-ranking-metrics/test-post-hoc/summary.md
 ac9d4084d28a4e42bc8b3a21e673305e2274791df2708d0e38233d44820d74bb  evaluation/reports/v1.0.0-A-ranking-metrics/validation/ranking-metrics.json
@@ -280,7 +280,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
-738a3de7b5bb7a83345cd312333d52aed7d5d3a68e343d389cbcc2217c249620  handoffs/v1.0.0/v1.0.0-A-ranking-metrics-drift-v2-20261208.md
+c47b38f30863d576d13ffeca5d1369f63bffa8bf5477f38a0fc99928fede0dba  handoffs/v1.0.0/v1.0.0-A-ranking-metrics-drift-v2-20261208.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
