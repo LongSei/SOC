@@ -32,11 +32,16 @@ from ml.attack_category import (  # noqa: E402
 from ml.features import transform_for_model  # noqa: E402
 from ml.schema import validate_feature_columns  # noqa: E402
 
+# Six data files are pinned twice: raw SHA-256 to the Tier-1 receipt and
+# LF-normalized SHA-256 to the canonical dataset manifest. The rerun manifest
+# itself is metadata and is verified structurally, not against the historical
+# Tier-1 receipt's raw manifest digest.
 REQUIRED_INPUTS = (
-    "split_manifest.json", "train_features.csv", "train_ids.csv",
-    "train_ground_truth.csv", "validation_features.csv", "validation_ids.csv",
-    "validation_ground_truth.csv",
+    "train_features.csv", "train_ids.csv", "train_ground_truth.csv",
+    "validation_features.csv", "validation_ids.csv", "validation_ground_truth.csv",
 )
+CANONICAL_SPLIT_MANIFEST_PATH = ROOT / "data/reports/unsw-nb15-dataset-v2/split_manifest.json"
+CANONICAL_SPLIT_MANIFEST_SHA256 = "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3"
 DEFAULT_STAGE1 = ROOT / "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42"
 DEFAULT_OUTPUT = ROOT / "runs/ml-attack-category"
 DEFAULT_TIER1_THRESHOLD = 0.617296224162088
@@ -98,10 +103,37 @@ def read_ground_truth(dataset_root: Path, split: str, ids: pd.DataFrame, labels:
     return truth
 
 
+def normalized_sha256_file(path: Path) -> str:
+    # SHA-256 after normalizing CRLF/CR to LF, using bounded memory.
+    digest = hashlib.sha256()
+    pending_cr = False
+    with Path(path).open("rb") as stream:
+        while True:
+            chunk = stream.read(8 * 1024 * 1024)
+            if not chunk:
+                break
+            if pending_cr:
+                if chunk.startswith(b"\n"):
+                    chunk = chunk[1:]
+                digest.update(b"\n")
+                pending_cr = False
+            if chunk.endswith(b"\r"):
+                chunk = chunk[:-1]
+                pending_cr = True
+            chunk = chunk.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+            digest.update(chunk)
+        if pending_cr:
+            digest.update(b"\n")
+    return digest.hexdigest()
+
+
 def verify_training_data(dataset_root: Path, stage1_bundle: Path) -> tuple[dict[str, str], dict[str, Any]]:
-    missing = [name for name in REQUIRED_INPUTS if not (dataset_root / name).is_file()]
+    dataset_root = Path(dataset_root)
+    manifest_path = dataset_root / "split_manifest.json"
+    missing = [name for name in (*REQUIRED_INPUTS, "split_manifest.json") if not (dataset_root / name).is_file()]
     if missing:
         raise FileNotFoundError("Missing dataset inputs: " + ", ".join(missing))
+
     receipt_path = stage1_bundle / "training_receipt.json"
     if not receipt_path.is_file():
         raise FileNotFoundError("Frozen tier-1 training_receipt.json is required")
@@ -109,14 +141,86 @@ def verify_training_data(dataset_root: Path, stage1_bundle: Path) -> tuple[dict[
     expected = receipt.get("dataset_provenance", {}).get("input_file_sha256", {})
     if not expected:
         raise ValueError("Tier-1 receipt has no input_file_sha256 provenance")
+
+    # First pin the six CSVs byte-for-byte to the files consumed by Tier-1.
     actual = {name: sha256_file(dataset_root / name) for name in REQUIRED_INPUTS}
+    missing_receipt_hashes = [name for name in REQUIRED_INPUTS if not expected.get(name)]
+    if missing_receipt_hashes:
+        raise ValueError("Tier-1 receipt is missing CSV hashes: " + ", ".join(missing_receipt_hashes))
     mismatches = [name for name in REQUIRED_INPUTS if expected.get(name) != actual[name]]
     if mismatches:
         raise ValueError(
-            "Dataset differs from the frozen tier-1 training inputs: " + ", ".join(mismatches)
+            "Dataset CSVs differ from frozen Tier-1 inputs: " + ", ".join(mismatches)
         )
-    split_manifest = json.loads((dataset_root / "split_manifest.json").read_text(encoding="utf-8-sig"))
-    return actual, split_manifest
+
+    # Then pin normalized CSV contents and the canonical manifest.
+    canonical_path = Path(CANONICAL_SPLIT_MANIFEST_PATH)
+    if not canonical_path.is_file():
+        raise FileNotFoundError("Canonical repository split_manifest.json is missing")
+    canonical_manifest_sha = sha256_file(canonical_path)
+    if canonical_manifest_sha != CANONICAL_SPLIT_MANIFEST_SHA256:
+        raise ValueError(
+            "Repository canonical split_manifest.json SHA-256 mismatch: "
+            f"{canonical_manifest_sha} != {CANONICAL_SPLIT_MANIFEST_SHA256}"
+        )
+
+    local_manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    canonical_manifest = json.loads(canonical_path.read_text(encoding="utf-8-sig"))
+    for key in ("dataset_version", "feature_columns"):
+        if local_manifest.get(key) != canonical_manifest.get(key):
+            raise ValueError(f"Rerun/canonical manifest mismatch for {key}")
+
+    # Validate only Train and Validation split metadata. Test data/labels/scores
+    # are not opened or used by this experiment.
+    local_splits = local_manifest.get("splits", {})
+    canonical_splits = canonical_manifest.get("splits", {})
+    for split_name in ("train", "validation"):
+        if split_name not in local_splits or split_name not in canonical_splits:
+            raise ValueError(f"Missing {split_name} split metadata in rerun/canonical manifest")
+        for field in ("rows", "label_counts", "attack_category_counts", "id_order_sha256"):
+            if local_splits[split_name].get(field) != canonical_splits[split_name].get(field):
+                raise ValueError(f"Rerun/canonical manifest mismatch for {split_name}.{field}")
+
+    normalized_hashes = {
+        name: normalized_sha256_file(dataset_root / name) for name in REQUIRED_INPUTS
+    }
+    artifacts = canonical_manifest.get("artifacts", {})
+    canonical_mismatches = []
+    for name in REQUIRED_INPUTS:
+        expected_canonical = artifacts.get(name, {}).get("sha256")
+        if not expected_canonical or normalized_hashes[name] != expected_canonical:
+            canonical_mismatches.append(name)
+    if canonical_mismatches:
+        raise ValueError(
+            "LF-normalized CSVs differ from canonical dataset artifacts: "
+            + ", ".join(canonical_mismatches)
+        )
+
+    manifest_provenance = {
+        "dataset_root_manifest_path": str(manifest_path),
+        "dataset_root_manifest_sha256_raw": sha256_file(manifest_path),
+        "dataset_root_manifest_sha256_lf_normalized": normalized_sha256_file(manifest_path),
+        "tier1_receipt_manifest_sha256_historical": expected.get("split_manifest.json"),
+        "canonical_manifest_path": canonical_path.as_posix(),
+        "canonical_manifest_sha256": canonical_manifest_sha,
+        "canonical_csv_lf_normalized_sha256": normalized_hashes,
+        "tier1_csv_raw_sha256": actual,
+        "train_validation_manifest_fields_verified": [
+            "dataset_version", "feature_columns",
+            "splits.train.rows", "splits.train.label_counts",
+            "splits.train.attack_category_counts", "splits.train.id_order_sha256",
+            "splits.validation.rows", "splits.validation.label_counts",
+            "splits.validation.attack_category_counts", "splits.validation.id_order_sha256",
+        ],
+        "manifest_note": (
+            "Rerun manifest raw/normalized hashes differ from historical Tier-1/canonical "
+            "manifest metadata. Six CSV raw hashes match the Tier-1 receipt, six LF-normalized "
+            "CSV hashes match canonical artifacts, and Train/Validation split metadata matches. "
+            "No Test split files, labels, or scores were read."
+        ),
+    }
+    canonical_manifest["_tier2_manifest_provenance"] = manifest_provenance
+    return actual, canonical_manifest
 
 
 def _binary_counts(labels: np.ndarray, flags: np.ndarray) -> dict[str, Any]:
@@ -376,6 +480,7 @@ def run_experiment(
             "dataset_name": "UNSW-NB15", "dataset_version": split_manifest["dataset_version"],
             "train_samples": int(len(X_train)), "train_attack_samples": int(len(X_attack)),
             "validation_samples": int(len(X_val)), "input_file_sha256": input_hashes,
+            "split_manifest_provenance": split_manifest.get("_tier2_manifest_provenance"),
             "train_category_counts": metadata["training_category_counts"],
         },
         "tier1_dependency": stage1_dependency,

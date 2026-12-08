@@ -206,6 +206,46 @@ def test_run_experiment_trains_only_attack_rows_and_never_loads_test(tmp_path, m
         "attack_cat": val_categories,
     }).to_csv(dataset_root / "validation_ground_truth.csv", index=False)
 
+    def synthetic_split_metadata(labels, categories, ids):
+        label_counts = {str(int(value)): int((labels == value).sum()) for value in sorted(set(labels.tolist()))}
+        category_counts = {
+            str(value): int((categories == value).sum())
+            for value in sorted(set(categories.tolist()))
+        }
+        id_digest = hashlib.sha256("\n".join(ids["record_id"].astype(str)).encode("utf-8")).hexdigest()
+        return {
+            "rows": int(len(labels)),
+            "label_counts": label_counts,
+            "attack_category_counts": category_counts,
+            "id_order_sha256": id_digest,
+        }
+
+    six_csvs = [name for name in input_names if name != "split_manifest.json"]
+    canonical_payload = {
+        "dataset_version": "2.0.0",
+        "feature_columns": feature_columns,
+        "splits": {
+            "train": synthetic_split_metadata(train_y, train_categories, train_ids),
+            "validation": synthetic_split_metadata(val_y, val_categories, val_ids),
+        },
+        "artifacts": {
+            name: {"sha256": trainer.normalized_sha256_file(dataset_root / name)}
+            for name in six_csvs
+        },
+    }
+    (dataset_root / "split_manifest.json").write_text(
+        json.dumps(canonical_payload), encoding="utf-8"
+    )
+    canonical_manifest_path = tmp_path / "canonical_split_manifest.json"
+    canonical_manifest_path.write_text(
+        json.dumps(canonical_payload), encoding="utf-8"
+    )
+    monkeypatch.setattr(trainer, "CANONICAL_SPLIT_MANIFEST_PATH", canonical_manifest_path)
+    monkeypatch.setattr(
+        trainer, "CANONICAL_SPLIT_MANIFEST_SHA256",
+        hashlib.sha256(canonical_manifest_path.read_bytes()).hexdigest(),
+    )
+
     stage1_dir = tmp_path / "stage1"
     stage1_dir.mkdir()
     (stage1_dir / "manifest.json").write_text("{\"frozen\":true}\n", encoding="utf-8")
