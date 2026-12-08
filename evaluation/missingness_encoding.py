@@ -134,13 +134,13 @@ def window_stats(dataset_root: Path) -> Dict[str, Any]:
         part = pooled.iloc[index * WINDOW:(index + 1) * WINDOW]
         kind = classify(part["ct_flw_http_mthd"])
         everything = pd.Series(True, index=part.index)
-        windows.append({"window": index + 1,
+        windows.append({"window": index,
                         "by_file": {k: int(v) for k, v in part["source_file"].value_counts().sort_index().items()},
                         "by_day": {k: int(v) for k, v in part["_day"].value_counts().sort_index().items()},
                         "ct_flw_http_mthd": counts(kind, everything)})
     return {"window_rows": WINDOW, "count": len(windows), "windows": windows,
             "note": "Cùng cách chia như evaluation/drift.py (validation+test nối, sort stime stable, bỏ phần dư); "
-                    "đánh số từ 1 như trong report drift."}
+                    "đánh số từ 0 như bảng và JSON của report drift."}
 
 
 def decide(raw: Dict[str, Any]) -> Dict[str, Any]:
