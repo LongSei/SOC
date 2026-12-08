@@ -140,3 +140,24 @@ class ParityShadowEvaluatorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SummaryTests(unittest.TestCase):
+    def test_summary_renders_both_cohorts_and_comparison(self):
+        ref = om.FrozenReference.build(train_frame())
+        frame = train_frame(500, seed=5)
+        shifted = frame.copy()
+        shifted["sbytes"] *= 20
+        kpis = om.operational_kpis(0, [], [], {}, {})
+        cohort = lambda f, run: {"run_id": run, "sent": 500, "accepted": 500, "kpis": kpis,
+                                 "drift_windows": om.drift_windows(f, ref), "parity": {"passed": True},
+                                 "shadow": {"status": "candidate_unavailable"}}
+        report = {"commit": "abc", "production": {"model_version": "p", "threshold": 0.85},
+                  "candidate": {"status": "candidate_unavailable"},
+                  "cohorts": {"demo": {**cohort(frame, "d"), "evaluation": {"production_served": {"tp": 1}}},
+                              "shifted": cohort(shifted, "s")},
+                  "acceptance": {"x": True}}
+        text = om.summary_markdown(report)
+        self.assertIn("## Cohort `shifted`", text)
+        self.assertIn("demo so với shifted", text)
+        self.assertNotIn("\u2014", text)

@@ -224,6 +224,7 @@ def drift_windows(frame: pd.DataFrame, ref: FrozenReference, window: int = WINDO
             "missing_rate": missing,
             "missingness_shift": [c for c, d in step.items() if d >= MISSING_STEP],
             "data_quality_columns": dq,
+            "psi": {k: round(v, 6) for k, v in sorted(psi.items())},
         })
         previous_missing = missing
     return out
@@ -363,6 +364,14 @@ def summary_markdown(report: Dict[str, Any]) -> str:
             lines += ["", "Evaluator (nhãn, mô tả):", ""]
             for model, m in c["evaluation"].items():
                 lines.append(f"- {model}: {m}")
+        lines.append("")
+    if {"demo", "shifted"} <= set(report["cohorts"]):
+        lines += ["## PSI các cột bị nhân: demo so với shifted (mô tả, không phải luật)", "",
+                  "| Cửa sổ | " + " | ".join(SHIFT_COLUMNS) + " |", "|---:|" + "---|" * len(SHIFT_COLUMNS)]
+        pairs = zip(report["cohorts"]["demo"]["drift_windows"], report["cohorts"]["shifted"]["drift_windows"])
+        for d, s in pairs:
+            cells = [f"{d['psi'].get(c, '-')} / {s['psi'].get(c, '-')}" for c in SHIFT_COLUMNS]
+            lines.append(f"| {d['window']} | " + " | ".join(cells) + " |")
         lines.append("")
     lines += ["## Acceptance khai báo trước", ""]
     lines += [f"- {k}: {v}" for k, v in report["acceptance"].items()]
