@@ -25,11 +25,17 @@ Kiểm tra sau khi chạy:
 | `GET /ready` | công khai | 200/503 + boolean: DB ghi được, schema A nạp được, có credential, ML adapter nạp được, worker nền chạy |
 | `GET /api/v1/status` | reader | cấu hình đang chạy: ML/policy version, auth mode (số credential, không token), worker, giới hạn |
 | `GET /api/v1/metrics` | reader | số bền từ DB + bộ đếm trong process (reset khi restart) |
+| `GET /metrics` | reader | cùng số liệu ở định dạng Prometheus text 0.0.4, tiền tố `soc_`; scrape bằng Bearer token reader |
+| `GET /api/v1/runs/{run_id}/events?limit=&cursor=` | reader | event của run theo thứ tự nhận (limit 1-500, mặc định 100; `next_cursor` null khi hết): trạng thái, prediction, alert/brief và feature đã lưu, không có nhãn; run lạ trả danh sách rỗng |
 
 ```sh
 curl -s http://127.0.0.1:30100/ready
 curl -s -H "Authorization: Bearer $READER_TOKEN" http://127.0.0.1:30100/api/v1/metrics
+curl -s -H "Authorization: Bearer $READER_TOKEN" http://127.0.0.1:30100/metrics
 ```
+
+Prometheus: đặt `authorization: {type: Bearer, credentials_file: <file chứa token reader>}` trong
+`scrape_configs`, không ghi token trực tiếp vào file cấu hình được commit.
 
 `$READER_TOKEN` đặt trong shell của người vận hành, không ghi vào file lệnh hay log.
 

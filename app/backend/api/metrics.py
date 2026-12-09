@@ -1,23 +1,40 @@
-"""Số liệu vận hành (issue #40/#44): GET /api/v1/metrics, cần quyền reader.
+"""Số liệu vận hành (issue #40/#44): GET /api/v1/metrics và GET /metrics, cần quyền reader.
 
 - ``durable``: đọc từ SQLite (bền qua restart): event/alert/prediction/brief/action/audit và
   hàng đợi (độ sâu, tuổi job lâu nhất, lỗi kết thúc).
 - ``process``: bộ đếm trong process từ lúc khởi động (``since_ms``), reset khi restart: mã HTTP
   ingest (409/422/503/413/429), 413 body, 500.
 Không có latency p95 ở đây: đo tải theo DEC05 (chưa chốt) bằng công cụ tải riêng.
+
+``GET /metrics`` trả cùng số liệu ở định dạng Prometheus text exposition 0.0.4 (viết tay, không
+thêm dependency). Prometheus scrape bằng ``Authorization: Bearer <token reader>``. Label chỉ chứa
+giá trị enum/mã lỗi/version do server đặt; không có feature, token hay user_id.
 """
 from __future__ import annotations
 
-from typing import Any, Dict
+import json
+import math
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Tuple
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 
 from app.backend.core import counters
+from app.backend.core.config import settings
 from app.backend.core.database import db_transaction
 from app.backend.core.security import require_reader
+from app.backend.models.contracts import ActionType, BriefStatus, CaseStatus, PriorityLevel
 from app.backend.repositories.db import SOCRepository
+from app.backend.services.policy_engine import POLICY_MODES
 
 router = APIRouter(prefix="/api/v1", tags=["metrics"])
+prometheus_router = APIRouter(tags=["metrics"])
+
+PROMETHEUS_CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
+PREDICTION_STATUSES = ("success", "error")
+BRIEF_JOB_STATUSES = ("queued", "leased", "done", "failed", "expired")
+INGEST_COUNTER_PREFIX = "ingest_http_"
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _group(conn, sql: str) -> Dict[str, int]:
@@ -45,9 +62,155 @@ def durable_metrics(db_path: str | None = None) -> Dict[str, Any]:
     return data
 
 
-@router.get("/metrics", dependencies=[Depends(require_reader)])
-def metrics() -> Dict[str, Any]:
+def metrics_snapshot() -> Dict[str, Any]:
     return {
         "durable": durable_metrics(),
         "process": {"since_ms": counters.STARTED_AT_MS, "counters": counters.snapshot()},
     }
+
+
+@router.get("/metrics", dependencies=[Depends(require_reader)])
+def metrics() -> Dict[str, Any]:
+    return metrics_snapshot()
+
+
+# ------------------------------------------------------------------ Prometheus exposition
+Sample = Tuple[Dict[str, str], Any]
+
+
+def _escape_label(value: Any) -> str:
+    return str(value).replace("\\", "\\\\").replace("\n", "\\n").replace('"', '\\"')
+
+
+def _escape_help(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("\n", "\\n")
+
+
+def _format_value(value: Any) -> str:
+    if isinstance(value, bool):
+        return "1" if value else "0"
+    if isinstance(value, int):
+        return str(value)
+    number = float(value)
+    if math.isnan(number):
+        return "NaN"
+    if math.isinf(number):
+        return "+Inf" if number > 0 else "-Inf"
+    return repr(number)
+
+
+def _with_known(observed: Dict[str, int], known: Iterable[str]) -> Dict[str, int]:
+    """Giá trị enum đã biết mà chưa có dòng nào -> 0 (series không biến mất); giữ giá trị lạ từ DB."""
+    return {**{key: 0 for key in known}, **observed}
+
+
+def _labelled(label: str, values: Dict[str, int]) -> List[Sample]:
+    return [({label: key}, count) for key, count in sorted(values.items())]
+
+
+def _number_label(value: Any) -> str:
+    if value is None or isinstance(value, bool):
+        return "not_configured"
+    try:
+        return repr(float(value))
+    except (TypeError, ValueError):
+        return "not_configured"
+
+
+def model_info() -> Dict[str, str]:
+    """Model/ngưỡng đang cấu hình, không tải model (scrape không được nạp bundle).
+
+    mock: ``SOC_MODEL_VERSION`` và ngưỡng binary của mock (``SOC_THRESHOLD_MEDIUM``). bundle: bundle đã
+    nạp trong process nếu có; chưa nạp thì đọc ``metadata.json`` của ``SOC_ML_BUNDLE_DIR`` và
+    ``SOC_ML_THRESHOLD_OVERRIDE`` theo cùng thứ tự ưu tiên của adapter B.
+    """
+    policy_version = settings.policy_version or POLICY_MODES.get(settings.policy_mode, "unknown")
+    info = {"ml_adapter": settings.ml_adapter, "policy_version": policy_version}
+    if settings.ml_adapter == "mock":
+        return {**info, "model_version": settings.model_version,
+                "threshold": _number_label(settings.threshold_medium)}
+    from app.backend.services import ml_adapter as ml
+
+    loaded = ml._bundle_adapter
+    if loaded is not None:
+        return {**info, "model_version": str(loaded.model_version),
+                "threshold": _number_label(getattr(loaded._adapter, "threshold", None))}
+    bundle_dir = Path(settings.ml_bundle_dir)
+    if not bundle_dir.is_absolute():
+        bundle_dir = REPO_ROOT / bundle_dir
+    try:
+        metadata = json.loads((bundle_dir / "metadata.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        metadata = {}
+    if not isinstance(metadata, dict):
+        metadata = {}
+    threshold = settings.ml_threshold_override or metadata.get("threshold")
+    return {**info, "model_version": str(metadata.get("model_version") or "unavailable"),
+            "threshold": _number_label(threshold)}
+
+
+def _families(snapshot: Dict[str, Any], info: Dict[str, str]) -> List[Tuple[str, str, str, List[Sample]]]:
+    durable = snapshot["durable"]
+    queue = durable["brief_queue"]
+    process_counters = snapshot["process"]["counters"]
+    ingest = {name[len(INGEST_COUNTER_PREFIX):]: count for name, count in process_counters.items()
+              if name.startswith(INGEST_COUNTER_PREFIX)}
+    other = {name: count for name, count in process_counters.items() if not name.startswith(INGEST_COUNTER_PREFIX)}
+    return [
+        ("soc_events_total", "counter", "Event đã nhận và lưu (bền, từ DB).",
+         [({}, durable["events_total"])]),
+        ("soc_predictions_total", "counter", "Prediction đã lưu theo status (success = có điểm, error = Unscored).",
+         _labelled("status", _with_known(durable["predictions_by_status"], PREDICTION_STATUSES))),
+        ("soc_prediction_errors_total", "counter", "Prediction lỗi (status khác success) theo error_code.",
+         _labelled("error_code", durable["ml_errors_by_code"])),
+        ("soc_alerts_total", "counter", "Alert đã tạo theo priority (Unscored là lỗi ML/thiếu điểm, không phải Normal).",
+         _labelled("priority", _with_known(durable["alerts_by_priority"], [p.value for p in PriorityLevel]))),
+        ("soc_alerts_by_brief_status", "gauge", "Alert hiện tại theo brief_status.",
+         _labelled("brief_status", _with_known(durable["alerts_by_brief_status"], [b.value for b in BriefStatus]))),
+        ("soc_alerts_by_case_status", "gauge", "Alert hiện tại theo case_status.",
+         _labelled("case_status", _with_known(durable["alerts_by_case_status"], [c.value for c in CaseStatus]))),
+        ("soc_analyst_actions_total", "counter", "Action của analyst theo loại.",
+         _labelled("action_type", _with_known(durable["analyst_actions_by_type"], [a.value for a in ActionType]))),
+        ("soc_audit_logs_total", "counter", "Bản ghi audit theo event_type.",
+         _labelled("event_type", durable["audit_by_event_type"])),
+        ("soc_brief_jobs", "gauge", "Brief job trong hàng đợi bền theo status.",
+         _labelled("status", _with_known(queue["jobs_by_status"], BRIEF_JOB_STATUSES))),
+        ("soc_brief_queue_depth", "gauge", "Brief job đang chờ hoặc đang lease (queued + leased).",
+         [({}, queue["depth"])]),
+        ("soc_brief_queue_oldest_active_age_seconds", "gauge",
+         "Tuổi job queued/leased lâu nhất (giây); không có sample khi hàng đợi rỗng.",
+         [({}, queue["oldest_active_age_s"])]),
+        ("soc_brief_jobs_terminal_by_error", "gauge", "Brief job failed/expired theo last_error.",
+         _labelled("last_error", queue["terminal_errors"])),
+        ("soc_brief_jobs_retried", "gauge", "Brief job đã chạy hơn một lần (attempts > 1).",
+         [({}, queue["jobs_retried"])]),
+        ("soc_process_start_time_seconds", "gauge", "Thời điểm process khởi động; bộ đếm process reset từ đây.",
+         [({}, snapshot["process"]["since_ms"] / 1000)]),
+        ("soc_ingest_results_total", "counter",
+         "Kết quả ingest theo mã HTTP từ lúc process khởi động (bộ đếm ingest_http_<code>).",
+         _labelled("code", ingest)),
+        ("soc_process_counter_total", "counter",
+         "Bộ đếm khác trong process từ lúc khởi động (http_500, http_413_body_too_large, ...).",
+         _labelled("counter", other)),
+        ("soc_model_info", "gauge", "Model và ngưỡng đang cấu hình (giá trị luôn 1).",
+         [(info, 1)]),
+    ]
+
+
+def render_prometheus(snapshot: Dict[str, Any], info: Dict[str, str]) -> str:
+    lines: List[str] = []
+    for name, kind, help_text, samples in _families(snapshot, info):
+        lines.append(f"# HELP {name} {_escape_help(help_text)}")
+        lines.append(f"# TYPE {name} {kind}")
+        for labels, value in samples:
+            if value is None:
+                continue
+            rendered = ",".join(f'{key}="{_escape_label(val)}"' for key, val in labels.items())
+            lines.append(f"{name}{{{rendered}}} {_format_value(value)}" if rendered
+                         else f"{name} {_format_value(value)}")
+    return "\n".join(lines) + "\n"
+
+
+@prometheus_router.get("/metrics", dependencies=[Depends(require_reader)])
+def prometheus_metrics() -> Response:
+    return Response(render_prometheus(metrics_snapshot(), model_info()), media_type=PROMETHEUS_CONTENT_TYPE)
