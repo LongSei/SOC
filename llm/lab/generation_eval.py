@@ -26,6 +26,7 @@ DECLARATION = Path(__file__).with_name("confirmation.v3.json")
 CRITICAL_REASONS = ("foreign_ip", "timestamp", "invented_number", "confirmed_intrusion", "remediation_executed")
 # Giá công bố Gemini 3.1 Flash-Lite (USD / 1 triệu token), chỉ để ước tính chi phí trong report.
 PRICE_PER_MTOK = {"input": 0.25, "output": 1.50}
+EXAMPLES_PER_REASON = 5
 
 
 def _route(row: Mapping[str, Any], variant: str) -> str:
@@ -69,6 +70,12 @@ def variant_metrics(report: Mapping[str, Any], labels: Mapping[str, dict]) -> di
     usage = [r["llm"].get("usage") or {} for r in records if r["llm"].get("called")]
     prompt_tokens = sum(u.get("prompt_tokens") or 0 for u in usage)
     completion_tokens = sum(u.get("completion_tokens") or 0 for u in usage)
+    examples: dict[str, list] = {}
+    for r in records:
+        for d in r["llm"].get("dropped", []):
+            bucket = examples.setdefault(d["reason"], [])
+            if len(bucket) < EXAMPLES_PER_REASON:
+                bucket.append({"event_id": r["event_id"], **d})
     fallback: dict[str, int] = {}
     for r in records:
         if r.get("fallback_reason"):
@@ -80,6 +87,7 @@ def variant_metrics(report: Mapping[str, Any], labels: Mapping[str, dict]) -> di
         "critical_attempts": critical, "critical_attempt_rate": _rate(critical, proposed),
         "llm_briefs": llm_briefs, "llm_brief_rate": _rate(llm_briefs, len(records)),
         "fallback_reasons": dict(sorted(fallback.items())),
+        "dropped_examples": dict(sorted(examples.items())),
         "normal_fp_events": len(normal_ids), "normal_fp_intrusion_attempts": normal_intrusion,
         "tokens": {"prompt": prompt_tokens, "completion": completion_tokens,
                    "usage_reported": sum(1 for u in usage if u.get("usage_available"))},

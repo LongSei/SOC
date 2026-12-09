@@ -566,6 +566,15 @@ def check_citations(item: dict, context: dict) -> tuple[str | None, list[str]]:
     return None, quotes
 
 
+DROP_TEXT_CHARS = 400
+
+
+def _clip(value: Any, limit: int = DROP_TEXT_CHARS) -> str:
+    """Giữ nội dung item bị loại (cắt ngắn) để chẩn đoán sau; không dùng cho brief."""
+    text = value if isinstance(value, str) else ""
+    return text if len(text) <= limit else text[:limit] + "..."
+
+
 def verify_output(data: dict, context: dict, event: EventInput) -> dict:
     """Giữ claim qua mọi kiểm tra; loại và đếm phần còn lại. Không bao giờ viết lại claim."""
     kept: dict[str, Any] = {s: [] for s in CLAIM_SECTIONS}
@@ -581,19 +590,22 @@ def verify_output(data: dict, context: dict, event: EventInput) -> dict:
                     {"ref": ref, "card_id": context["ref_map"][ref], "quote": c["quote"]}
                     for ref, c in zip(refs, item["citations"])]})
             else:
-                drops.append({"section": section, "index": index, "reason": reason})
+                drops.append({"section": section, "index": index, "reason": reason,
+                              "text": _clip(item.get("text")),
+                              "citations": [{"ref": _clip(c.get("ref"), 20), "quote": _clip(c.get("quote"))}
+                                            for c in item.get("citations") or [] if isinstance(c, dict)]})
     summary = data.get("summary", "").strip()
     if summary:
         reason = check_text(summary, event, section="summary")
         if reason:
-            drops.append({"section": "summary", "index": 0, "reason": reason})
+            drops.append({"section": "summary", "index": 0, "reason": reason, "text": _clip(summary)})
             summary = ""
     kept["summary"] = summary
     kept["limitations"] = []
     for index, text in enumerate(data.get("limitations", [])):
         reason = check_text(text, event, section="limitations")
         if reason:
-            drops.append({"section": "limitations", "index": index, "reason": reason})
+            drops.append({"section": "limitations", "index": index, "reason": reason, "text": _clip(text)})
         else:
             kept["limitations"].append(text.strip())
     proposed = sum(len(data.get(s, [])) for s in CLAIM_SECTIONS)
@@ -979,7 +991,7 @@ def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None 
                 else:
                     result = verify_output(data, context, event_input)
                     llm.update(claims_proposed=result["claims_proposed"], claims_kept=result["claims_kept"],
-                               dropped_by_reason=result["dropped_by_reason"])
+                               dropped_by_reason=result["dropped_by_reason"], dropped=result["drops"])
                     if result["claims_kept"] == 0:
                         record["fallback_reason"] = "all_claims_dropped"
                     else:

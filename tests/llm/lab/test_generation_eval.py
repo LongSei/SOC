@@ -77,6 +77,8 @@ def test_score_metrics_and_rule(tmp_path):
     r9 = {"calls_made": 2, "mode": "live", "events": [
         _record("n1", 4, 4, {}), _record("a1", 6, 2, {"invented_number": 2, "quote_not_substring": 2},
                                         source="deterministic", fallback="all_claims_dropped")]}
+    r9["events"][1]["llm"]["dropped"] = [{"section": "evidence", "index": 0, "reason": "invented_number",
+                                          "text": "dur 9.9", "citations": []}]
     paths = {}
     for v, rep in (("R0", r0), ("R9", r9)):
         paths[v] = tmp_path / f"{v}.json"
@@ -86,6 +88,7 @@ def test_score_metrics_and_rule(tmp_path):
     assert m0["claim_kept_rate"] == 0.8 and m0["critical_attempts"] == 1 and m0["normal_fp_intrusion_attempts"] == 1
     assert m9["claim_kept_rate"] == 0.6 and m9["critical_attempt_rate"] == 0.2 and m9["llm_brief_rate"] == 0.5
     assert m9["fallback_reasons"] == {"all_claims_dropped": 1}
+    assert m0["dropped_examples"] == {} and m9["dropped_examples"]["invented_number"][0]["event_id"] == "a1"
     assert m0["estimated_cost_usd"] == round(2000 / 1e6 * 0.25 + 400 / 1e6 * 1.5, 4)
     v = out["verdict_R9_vs_R0"]
     assert v["acceptable"] is False and v["checks"]["claim_kept_rate"] is False

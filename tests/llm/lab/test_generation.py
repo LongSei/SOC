@@ -539,6 +539,16 @@ def test_cli_fake_llm_reports_drop_reasons(monkeypatch, tmp_path):
     assert report["calls_made"] == 1 and report["totals"]["claims_kept"] == 3
     assert report["totals"]["dropped_by_reason"]["foreign_ip"] == 1
     assert "`foreign_ip` | 1 |" in (out / "summary.md").read_text(encoding="utf-8")
+    dropped = [d for r in report["events"] for d in r["llm"].get("dropped", [])]
+    assert len(dropped) == sum(report["totals"]["dropped_by_reason"].values())
+    ip = [d for d in dropped if d["reason"] == "foreign_ip"]
+    assert len(ip) == 1 and ip[0]["text"] and isinstance(ip[0].get("citations", []), list)
+
+
+def test_drop_text_is_clipped():
+    assert gen._clip("a" * 10) == "a" * 10
+    assert gen._clip("a" * (gen.DROP_TEXT_CHARS + 5)) == "a" * gen.DROP_TEXT_CHARS + "..."
+    assert gen._clip(None) == "" and gen._clip(3) == ""
 
 
 def test_cli_live_respects_max_calls(monkeypatch, tmp_path):
