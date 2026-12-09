@@ -1,0 +1,71 @@
+{
+  "protocol_id": "rag-lab-retrieval-v1",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-09",
+  "purpose": "So sánh kỹ thuật retrieval từ paper trên KB lab trước khi đề xuất áp vào runtime của D. Kiểm tra kỹ thuật dựa trên luật, không phải chấm của người.",
+  "fixture": {
+    "path": "data/fixtures/unsw-v2-demo-val",
+    "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+    "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77",
+    "note": "Validation v2, 1.000 event; đã dùng để chọn model và ngưỡng (V_A) nên số đo chỉ mô tả, không phải benchmark."
+  },
+  "events": {
+    "scoring": "ml.adapter.PredictionAdapter(bundle_dir='ml/bundle'), ngưỡng production trong metadata bundle, không override",
+    "keep": "Chỉ event được flag (status success và score >= threshold), vì brief chỉ tồn tại cho alert",
+    "scoring_errors": "Đếm và báo; không coi là Normal và không đưa vào retrieval"
+  },
+  "label_isolation": "Nhãn chỉ đọc trong llm/lab/evaluate.py từ evaluator/ground_truth.csv sau khi chạy xong retrieval của mọi variant. profiler/queries/retrievers chỉ nhận features (key cấm làm dừng) và profile.",
+  "split": {
+    "rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out",
+    "use": "dev chỉ để chọn ngưỡng abstention; verdict tính trên held_out"
+  },
+  "variants": [
+    {"id": "V0", "extends": null, "technique": "baseline runtime (query_for_features + BM25 phẳng k=3)"},
+    {"id": "V1", "extends": "V0", "technique": "observation query kiểu HyDE dạng template + BM25 phẳng k=3"},
+    {"id": "V2", "extends": "V1", "technique": "slot queries + BM25, 2 card mỗi slot"},
+    {"id": "V2d", "extends": "V2", "technique": "direct feature-card injection ở slot explain"},
+    {"id": "V3", "extends": "V2d", "technique": "dense bge-small-en-v1.5 + RRF k=60"},
+    {"id": "V4", "extends": "V3", "technique": "cross-encoder rerank ms-marco-MiniLM-L-6-v2 + MMR lambda 0.7"},
+    {"id": "V5", "extends": "V4", "technique": "abstention kiểu CRAG trên slot technique"},
+    {"id": "V6", "extends": "V5", "technique": "mở rộng đồ thị observation->technique, technique<->mitigation"},
+    {"id": "V7", "extends": "V6", "technique": "gợi ý nhóm từ model Tier-2", "status": "not_run trừ khi loader bundle Tier-2 chạy được"}
+  ],
+  "metrics": {
+    "technique_hit": "Trên attack event được flag có category với category_map khác rỗng: slot technique (sau abstention) chứa card gắn technique đã map (so cả sub-technique Txxxx.yyy với Txxxx) hoặc card gắn chính category đó. Event lỗi hoặc abstain tính là trượt.",
+    "per_category_technique_hit": "Như trên theo từng category, kèm mẫu số",
+    "generic_excluded": "Số attack event được flag có category map rỗng hoặc không có trong category_map (vd Generic); không vào mẫu số technique_hit, báo riêng",
+    "false_technique_rate": "Trên event Normal được flag (false positive): tỷ lệ slot technique khác rỗng và không abstain",
+    "slot_coverage": "Tỷ lệ event được flag có cả 3 slot khác rỗng",
+    "sensitivity": "Trung bình Jaccard tập card phẳng giữa mỗi attack event được flag và event đối tác cùng split khác category (đối tác = ứng viên có sha256(event_id|partner_id) nhỏ nhất). Thấp hơn = đặc thù event hơn. Hai tập rỗng tính Jaccard 1.",
+    "latency_ms": "p50/p95 trên mỗi event của profile + retrieve (không gồm dựng index, nạp model, embedding card)",
+    "errors": "Số event lỗi theo variant; vẫn giữ trong mẫu số"
+  },
+  "abstention_threshold_rule": {
+    "variants": ["V5", "V6"],
+    "score": "abstain_score = điểm cross-encoder cao nhất trong pool của slot technique (V5 chạy chưa gate)",
+    "candidates": "Giá trị duy nhất của abstain_score trên event dev được flag, cộng với lựa chọn không abstention",
+    "constraint": "technique_hit dev của V5 sau gate >= technique_hit dev của V4 trừ 2 điểm phần trăm",
+    "tolerance_points": 2.0,
+    "objective": "Tối đa tỷ lệ abstain trên event Normal được flag ở dev",
+    "tie_break": "Ngưỡng thấp nhất",
+    "apply": "Một ngưỡng duy nhất, giữ nguyên cho V5 và V6, áp lên held_out không chỉnh"
+  },
+  "adoption_rule": {
+    "compare": "Variant so với variant nó extends, trên held_out",
+    "technique_hit_gain_points": 5.0,
+    "sensitivity_drop": 0.10,
+    "max_false_technique_worsening_points": 5.0,
+    "max_p95_latency_ms": 500,
+    "latency_environment": "CI ubuntu-24.04 CPU",
+    "rule": "Đề xuất áp dụng nếu (technique_hit tăng >= 5 điểm HOẶC sensitivity giảm >= 0.10) VÀ false_technique_rate không tăng quá 5 điểm VÀ p95 latency <= 500 ms. Ngược lại không đề xuất.",
+    "verdict_yes": "đề xuất áp dụng",
+    "verdict_no": "không đề xuất",
+    "verdict_not_run": "chưa chạy"
+  },
+  "limits": [
+    "Corpus lab khác corpus runtime: thiếu playbook CISA vì cisa.gov chặn tải tự động; trường Zeek lấy từ HTML.",
+    "Fixture validation đã dùng chọn model và ngưỡng ML.",
+    "Kiểm tra kỹ thuật dựa trên luật (category_map khai báo trước), không phải đánh giá của người hay chất lượng brief.",
+    "Latency đo trên runner CI dùng chung, có nhiễu."
+  ]
+}
