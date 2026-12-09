@@ -1,0 +1,146 @@
+# Gate nâng model (v1.0.0-A, protocol data/protocols/model-promotion.v1.json).
+# Mỗi PR sửa registry ml/registry/models.v1.json: kiểm schema, chạy nhánh shadow (online_pipeline) với candidate,
+# chạy gate R1-R5 và kiểm chuyển stage R6. Không gọi LLM, không cần secret, không sửa registry hay deploy.
+name: model-promotion
+
+on:
+  pull_request:
+    paths:
+      - "ml/registry/**"
+      - "evaluation/promotion_gate.py"
+      - "data/protocols/model-promotion.v1.json"
+      - ".github/workflows/model-promotion.yml"
+  push:
+    paths:
+      - "ml/registry/**"
+      - "evaluation/promotion_gate.py"
+      - "data/protocols/model-promotion.v1.json"
+      - ".github/workflows/model-promotion.yml"
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: "model_version (stage shadow) cần xét; để trống thì lấy model shadow đầu tiên"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-promotion-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ml/registry/models.v1.json
+  # Commit của #116 khôi phục đúng byte bundle baseline seed-42; chỉ dùng khi bản trong checkout không load được.
+  SEED42_PIN: 40b792cbfaf5f83291f07bd16deea8378ceac714
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ""
+      PYTHONDONTWRITEBYTECODE: "1"
+      OUT: artifacts/promotion/run-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11.15"
+          cache: pip
+          cache-dependency-path: |
+            prototype/requirements.lock.txt
+            llm/requirements-corpus.txt
+      - name: Install dependencies
+        run: python -m pip install -r prototype/requirements.lock.txt -r llm/requirements-corpus.txt
+      - name: Validate registry
+        run: python -m evaluation.promotion_gate validate --registry "$REGISTRY"
+      - name: Choose candidate and registry for the gate
+        id: pick
+        env:
+          INPUT_CANDIDATE: ${{ github.event.inputs.candidate }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          mkdir -p "$OUT"
+          if [ -n "$BASE_REF" ] && git show "origin/$BASE_REF:$REGISTRY" > "$OUT/base-registry.json" 2>/dev/null; then
+            echo "has_base=true" >> "$GITHUB_OUTPUT"
+          else
+            rm -f "$OUT/base-registry.json"; echo "has_base=false" >> "$GITHUB_OUTPUT"
+          fi
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from pathlib import Path
+          from evaluation.promotion_gate import load_json, production_entry
+          out = Path(os.environ["OUT"])
+          head = load_json(Path(os.environ["REGISTRY"]))
+          base_path = out / "base-registry.json"
+          base = load_json(base_path) if base_path.is_file() else None
+          gate_registry = os.environ["REGISTRY"]
+          wanted = os.environ.get("INPUT_CANDIDATE") or ""
+          if base and production_entry(base) and production_entry(head) and \
+                  production_entry(base)["model_version"] != production_entry(head)["model_version"]:
+              wanted = production_entry(head)["model_version"]
+              gate_registry = str(base_path)
+          reg = load_json(Path(gate_registry))
+          if not wanted:
+              shadows = [m for m in reg["models"] if m["stage"] == "shadow"]
+              wanted = shadows[0]["model_version"] if shadows else ""
+          entry = next((m for m in reg["models"] if m["model_version"] == wanted), None) or {}
+          print(f"candidate={wanted}")
+          print(f"gate_registry={gate_registry}")
+          print(f"bundle={entry.get('bundle_dir') or ''}")
+          print(f"threshold={entry.get('threshold') if entry.get('threshold') is not None else ''}")
+          PY
+      - name: Locate candidate bundle
+        id: bundle
+        if: steps.pick.outputs.bundle != ''
+        env:
+          DIR: ${{ steps.pick.outputs.bundle }}
+          T: ${{ steps.pick.outputs.threshold }}
+          CANDIDATE: ${{ steps.pick.outputs.candidate }}
+        run: |
+          check() { python -c "import sys; from ml.adapter import PredictionAdapter as A; A(bundle_dir=sys.argv[1], threshold_override=float(sys.argv[2]))" "$1" "$T" >/dev/null 2>&1; }
+          if check "$DIR"; then
+            echo "dir=$DIR" >> "$GITHUB_OUTPUT"; echo "source=$DIR (checkout)" >> "$GITHUB_OUTPUT"
+          elif [ "$CANDIDATE" = "v0.2.0-baseline-seed-42" ] && git fetch --quiet --depth=1 origin "$SEED42_PIN"; then
+            mkdir -p "$RUNNER_TEMP/candidate"
+            git archive "$SEED42_PIN" "$DIR" | tar -x -C "$RUNNER_TEMP/candidate"
+            echo "dir=$RUNNER_TEMP/candidate/$DIR" >> "$GITHUB_OUTPUT"
+            echo "source=$DIR @ $SEED42_PIN (#116)" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=$DIR" >> "$GITHUB_OUTPUT"; echo "source=$DIR (checkout, không load được)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Shadow run (online monitor) with candidate
+        if: steps.pick.outputs.bundle != ''
+        run: |
+          python -m evaluation.online_pipeline --output-dir "$OUT/shadow" \
+            --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json \
+            --candidate-bundle "${{ steps.bundle.outputs.dir }}" \
+            --candidate-threshold "${{ steps.pick.outputs.threshold }}" \
+            --candidate-source "${{ steps.bundle.outputs.source }}" || echo "online_pipeline exit $? (gate R4 sẽ ghi lý do)"
+      - name: Promotion gate R1-R5
+        if: steps.pick.outputs.bundle != ''
+        run: |
+          python -m evaluation.promotion_gate gate --registry "${{ steps.pick.outputs.gate_registry }}" \
+            --candidate "${{ steps.pick.outputs.candidate }}" --shadow-report "$OUT/shadow/online-report.json" \
+            --candidate-bundle "${{ steps.bundle.outputs.dir }}" \
+            --output "$OUT/promotion-decision.json" --summary "$OUT/promotion-summary.md"
+      - name: Stage transition R6
+        if: steps.pick.outputs.has_base == 'true'
+        run: |
+          python -m evaluation.promotion_gate transition --base "$OUT/base-registry.json" --head "$REGISTRY" \
+            --decision "$OUT/promotion-decision.json" | tee "$OUT/transition.json"
+      - name: Summary
+        if: always()
+        run: |
+          cat "$OUT/promotion-summary.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          cat "$OUT/shadow/summary.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: model-promotion-${{ github.run_id }}
+          path: ${{ env.OUT }}
+          retention-days: 30
+          if-no-files-found: warn
