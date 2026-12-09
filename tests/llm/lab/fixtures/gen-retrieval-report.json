@@ -1,0 +1,64 @@
+{
+  "note": "Retrieval report tổng hợp chỉ cho tests generation; không phải output retriever thật.",
+  "events": [
+    {
+      "event_id": "evt-medium",
+      "features": {"dur": 1.1e-05, "proto": "tcp", "service": "-", "state": "INT", "spkts": 2, "dpkts": 0, "sbytes": 114, "dbytes": 0, "sttl": 254, "dttl": 0, "ct_srv_src": 25},
+      "prediction": {"status": "success", "binary_prediction": 1, "score": 0.97},
+      "priority": "Medium",
+      "profile": {"observations": [
+        {"name": "no_response", "evidence": {"dbytes": 0, "dpkts": 0}, "percentile_band": "<=p10"},
+        {"name": "incomplete_handshake", "evidence": {"state": "INT", "dpkts": 0}, "percentile_band": null},
+        {"name": "repeated_service_connections", "evidence": {"ct_srv_src": 25}, "percentile_band": ">p90"}
+      ]},
+      "retrieval": {
+        "slots": {
+          "explain": [{"card_id": "feature:dbytes", "score": 0.9}, {"card_id": "zeek:conn#history", "score": 0.7}],
+          "technique": [{"card_id": "technique:T1046", "score": 0.8}, {"card_id": "technique:T1595", "score": 0.5}],
+          "response": ["playbook:nist-ir-2025#p33-1", "mitigation:M1031"]
+        },
+        "abstained": false
+      }
+    },
+    {
+      "event_id": "evt-low",
+      "features": {"proto": "udp", "service": "dns", "spkts": 2, "dpkts": 2, "sbytes": 146, "dbytes": 178},
+      "prediction": {"status": "success", "binary_prediction": 1, "score": 0.41},
+      "priority": "Low",
+      "profile": {"observations": [{"name": "dns_activity", "evidence": {"service": "dns"}, "percentile_band": null}]},
+      "retrieval": {"slots": {"explain": ["feature:dbytes"], "technique": [], "response": ["mitigation:M1031"]}, "abstained": false}
+    },
+    {
+      "event_id": "evt-unscored",
+      "features": {"proto": "tcp", "spkts": 4},
+      "prediction": {"status": "error", "error_code": "ERR_ML_INFERENCE"},
+      "priority": "Unscored",
+      "profile": {"observations": []},
+      "retrieval": {"slots": {"explain": ["feature:dbytes"], "technique": [], "response": []}, "abstained": false}
+    },
+    {
+      "event_id": "evt-abstained",
+      "features": {"proto": "tcp", "state": "FIN", "spkts": 10, "dpkts": 8, "sbytes": 900, "dbytes": 4000},
+      "prediction": {"status": "success", "binary_prediction": 1, "score": 0.88},
+      "priority": "High",
+      "profile": {"observations": [{"name": "large_download", "evidence": {"dbytes": 4000}, "percentile_band": ">p90"}]},
+      "retrieval": {"slots": {"explain": [], "technique": [], "response": []}, "abstained": true}
+    },
+    {
+      "event_id": "evt-notflagged",
+      "features": {"proto": "tcp", "state": "FIN", "spkts": 6, "dpkts": 4, "sbytes": 520, "dbytes": 300, "label": 0, "attack_cat": "Normal"},
+      "prediction": {"status": "success", "binary_prediction": 0, "score": 0.02},
+      "priority": "Not flagged",
+      "profile": {"observations": []},
+      "retrieval": {"slots": {"explain": ["feature:dbytes"], "technique": ["technique:T1046"], "response": ["mitigation:M1031"]}, "abstained": false}
+    },
+    {
+      "event_id": "evt-missing-cards",
+      "features": {"proto": "tcp", "spkts": 3, "dpkts": 0, "dbytes": 0},
+      "prediction": {"status": "success", "binary_prediction": 1, "score": 0.93},
+      "priority": "Critical",
+      "profile": {"observations": [{"name": "no_response", "evidence": {"dbytes": 0, "dpkts": 0}, "percentile_band": "<=p10"}]},
+      "retrieval": {"slots": {"explain": ["feature:does-not-exist"], "technique": [], "response": []}, "abstained": false}
+    }
+  ]
+}
