@@ -59,6 +59,16 @@ acbfb2e9d95c7d37ec43c7b2b86966849059e7a298eb53c39304f996102a0e79  data/fixtures/
 322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409  data/fixtures/unsw-v2-development/runtime/event.schema.json
 8c57cb2cc57e938801ad2d63e2a1bd9762361d08833bb540dba27cae999e5d28  data/fixtures/unsw-v2-development/runtime/manifest.json
 d1b5b8cf74915234014838bf18321cbfb8247df1ee96767ca013dffdb1f8db67  data/fixtures/unsw-v2-development/runtime/replay.jsonl
+0d075b8eed4c3afd2967eec01e47c7537623f23592d9c2bd8e823d271d73e6ec  data/fixtures/unsw-v2-monitor/README.md
+5453e198a47286b93e3c22592f7a73f044328e53a49f3400b29e468edb5be19d  data/fixtures/unsw-v2-monitor/control/evaluator/ground_truth.csv
+322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409  data/fixtures/unsw-v2-monitor/control/runtime/event.schema.json
+ae6b5ae81de054457c807a8bf9c59f511dd33b5bbfee335cfe8c1a674b85bdae  data/fixtures/unsw-v2-monitor/control/runtime/manifest.json
+436f3440ddf41769f8bd2ffe066f2158dc00b43079458c06ea9075495a73f6c9  data/fixtures/unsw-v2-monitor/control/runtime/replay.jsonl
+d7e20dcdb50cb2178286617e6cc60be59d6c6d667c80179787be52bc5da17b26  data/fixtures/unsw-v2-monitor/selection.json
+08cc0181746b96009c937f81fcdef1d9c4c935ae65828d7e4a45a6fd120260e7  data/fixtures/unsw-v2-monitor/shift/evaluator/ground_truth.csv
+322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409  data/fixtures/unsw-v2-monitor/shift/runtime/event.schema.json
+a3a70f61d7e73c64d5a59ddf2529fd93d5f3536b2290359a5f513274ef3e65a3  data/fixtures/unsw-v2-monitor/shift/runtime/manifest.json
+6123bb56847313e3a5c5368bf7697f226b3a5869e036fefad9e67d5db6ad4afb  data/fixtures/unsw-v2-monitor/shift/runtime/replay.jsonl
 7194ea41f1cdf1d83254ed664941684cda6392b2d1bf437e90618933bcbd0e64  data/fixtures/v0.1.0-a-boundaries/README.md
 210a418103e5607e81165a591491e81cef8bb708d272c66bcff3ca91bd390dcb  data/fixtures/v0.1.0-a-boundaries/cases.json
 d3a3c5eb406a8d433eddc8e471d35edb213174eaf5e5122bfb6329c8a5493ce3  data/fixtures/v0.1.0-a-boundaries/manifest.json
@@ -218,6 +228,10 @@ d1fc7caa3e1542210fc2c26c191d9c9f10715f9186eb087ec3f755221e134144  evaluation/rep
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-missingness-encoding/rebuild-hash-check.json
 1f4fc483961bc7ea2d58c403af26c3b4c9792b01649b4f3f79543175e0a68e99  evaluation/reports/v1.0.0-A-missingness-encoding/run-log.txt
 b95bc20fef71f3ce620b2bfb0bb09da8b5fe9d6d5cad32524acadc10a0d26b68  evaluation/reports/v1.0.0-A-missingness-encoding/summary.md
+7670e2a02184b7070c5270567300cc62679c5624557e594a7bf3afb76c2ad418  evaluation/reports/v1.0.0-A-monitor-v2/README.md
+d11db483ba295a398eeb035bb184c4966787a320aefeea56ec11f53ec127e815  evaluation/reports/v1.0.0-A-monitor-v2/cohort-build-log.txt
+e48689994f997f98215112404f075bf0f1a102d13f97790d7957fbc78a3574de  evaluation/reports/v1.0.0-A-monitor-v2/missing-by-period.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-monitor-v2/rebuild-hash-check.json
 7ff0a8697b81bc14f33a2c449b8ad05ab6892f0ab18da4ae4b0c5b4dad9d8656  evaluation/reports/v1.0.0-A-online-monitor/README.md
 ed94d93f220600a788b4d1ea22b3a1b9cfc39de8c9663549c259293c1ef15af2  evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/online-report.json
 f33299f5ac114921965f32fb95f33f81192dc14359f8c4a61afb373ca1baa77a  evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/summary.md
@@ -290,6 +304,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+003ce4769df31fe26892c7e1d30aec2a81899e9339b610ecf17d7f0ac3a60cdc  handoffs/v1.0.0/v1.0.0-A-monitor-v2-20261209.md
 57c8ec4253363921709a23dc4c600fb9179e30ba7c9f640b42a6726bcf6821ed  handoffs/v1.0.0/v1.0.0-A-online-monitor-shadow-20261208.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
