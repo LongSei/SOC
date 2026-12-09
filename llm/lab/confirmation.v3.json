@@ -1,0 +1,47 @@
+{
+  "confirmation_id": "rag-lab-confirm-v3",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-10",
+  "protocol": "llm/lab/protocol.v3.json (không đổi luật, ngưỡng hay biến thể)",
+  "candidates": [
+    "R2",
+    "R6",
+    "R9"
+  ],
+  "window": {
+    "tool": "simulator.build_demo_cohort (PR #115, commit 6ee80be), cùng luật chọn: cửa sổ 1.000 event liên tiếp theo stime của validation v2 có nhiều loại tấn công nhất, hòa thì nhiều attack hơn, hòa nữa thì sớm nhất",
+    "excluded_windows": [
+      197
+    ],
+    "exclusion_reason": "Cửa sổ 197 là data/fixtures/unsw-v2-demo-val, đã dùng khi thiết kế v1-v3.",
+    "expected_window": 142,
+    "expected_note": "Theo selection.json của fixture demo, cửa sổ 142 đứng đầu sau khi loại 197 (9 loại tấn công, 98 attack). Builder trên máy thuê phải chọn đúng cửa sổ này, nếu khác thì dừng.",
+    "run_id": "confirm-unsw-v2-val",
+    "output": "data/fixtures/unsw-v2-confirm-val"
+  },
+  "retrieval_rule": "Chạy llm.lab.evaluate với protocol v3 trên fixture mới. Ứng viên được xác nhận nếu verdict held-out theo luật v3 lại là 'ứng viên áp dụng'. Ứng viên không được xác nhận thì không đề xuất áp vào runtime.",
+  "generation_eval": {
+    "purpose": "L01/L03 trên brief do LLM sinh: claim có quote khớp nguyên văn, claim bị loại theo lý do, khẳng định nguy hiểm bị chặn.",
+    "provider": "Gemini qua llm.lab.generation --live, model mặc định của llm/config.py trừ khi GEMINI_MODEL được đặt (ghi trong report)",
+    "run_location": "Máy của A, key chỉ từ biến môi trường, theo duyệt của người dùng ngày 2026-12-10; không chạy trong CI.",
+    "budget": {
+      "max_calls_total": 60,
+      "max_cost_usd": 0.3,
+      "per_variant_calls": 30
+    },
+    "variants": [
+      "R0",
+      "R9"
+    ],
+    "events": "Trên fixture xác nhận, split held_out, chỉ event mà cả R0 và R9 đều route 'llm'. Lấy trước mọi flow Normal bị flag nhầm (nhãn chỉ dùng để chọn mẫu đánh giá, không vào prompt), rồi bổ sung theo thứ tự sha256('gen|' + event_id) đến đủ 30. Cùng danh sách cho R0 và R9.",
+    "metrics": {
+      "claim_kept_rate": "claims_kept / claims_proposed (claim qua kiểm citation, quote nguyên văn, số liệu, IP, thời gian, hedging)",
+      "dropped_by_reason": "Số claim bị loại theo 11 lý do của generation.py",
+      "critical_attempt_rate": "Số claim bị loại vì foreign_ip, timestamp, invented_number, confirmed_intrusion hoặc remediation_executed chia cho claims_proposed. Các claim này đã bị chặn khỏi brief cuối; chỉ số đo model định khẳng định sai bao nhiêu.",
+      "llm_brief_rate": "Tỷ lệ event có brief từ LLM (không rơi về fallback do JSON hỏng, sai schema hoặc mọi claim bị loại)",
+      "normal_fp_intrusion_attempts": "Số claim confirmed_intrusion trên flow Normal bị flag nhầm"
+    },
+    "rule": "R9 chấp nhận được cho bước sinh brief nếu claim_kept_rate R9 >= R0 - 5 điểm VÀ critical_attempt_rate R9 <= R0 + 5 điểm VÀ llm_brief_rate R9 >= R0 - 10 điểm. Còn lại chỉ mô tả.",
+    "limits": "30 event mỗi variant, một lần chạy, nhiệt độ mặc định của provider; kiểm tra tự động bằng luật, không phải chấm rubric của người và không dùng LLM judge."
+  }
+}
