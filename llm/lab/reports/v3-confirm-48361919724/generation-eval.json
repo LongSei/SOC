@@ -1,0 +1,113 @@
+{
+  "declaration": "confirmation.v3.json",
+  "events": [
+    "evt-00876",
+    "evt-00259",
+    "evt-00879",
+    "evt-00857",
+    "evt-00487",
+    "evt-00971",
+    "evt-00274",
+    "evt-00923",
+    "evt-00977",
+    "evt-00465",
+    "evt-00859",
+    "evt-00966",
+    "evt-00554",
+    "evt-00918",
+    "evt-00834",
+    "evt-00899",
+    "evt-00897",
+    "evt-00828",
+    "evt-00829",
+    "evt-00970",
+    "evt-00165",
+    "evt-00392",
+    "evt-00843",
+    "evt-00634",
+    "evt-00851",
+    "evt-00938",
+    "evt-00035",
+    "evt-00827",
+    "evt-00929",
+    "evt-00368"
+  ],
+  "metrics": {
+    "R0": {
+      "events": 30,
+      "llm_calls": 30,
+      "mode": "live",
+      "claims_proposed": 197,
+      "claims_kept": 191,
+      "claim_kept_rate": 0.9695,
+      "dropped_by_reason": {
+        "hypothesis_not_hedged": 2,
+        "invented_number": 4,
+        "runtime_guard:ERR_LLM_SERVICE_ASSERTION": 1
+      },
+      "critical_attempts": 4,
+      "critical_attempt_rate": 0.0203,
+      "llm_briefs": 30,
+      "llm_brief_rate": 1.0,
+      "fallback_reasons": {},
+      "normal_fp_events": 5,
+      "normal_fp_intrusion_attempts": 0,
+      "tokens": {
+        "prompt": 72405,
+        "completion": 23594,
+        "usage_reported": 30
+      },
+      "estimated_cost_usd": 0.0535
+    },
+    "R9": {
+      "events": 30,
+      "llm_calls": 30,
+      "mode": "live",
+      "claims_proposed": 199,
+      "claims_kept": 182,
+      "claim_kept_rate": 0.9146,
+      "dropped_by_reason": {
+        "invented_number": 11,
+        "quote_not_substring": 4,
+        "short_quote": 2
+      },
+      "critical_attempts": 11,
+      "critical_attempt_rate": 0.0553,
+      "llm_briefs": 29,
+      "llm_brief_rate": 0.9667,
+      "fallback_reasons": {
+        "ERR_LLM_HTTP_503": 1
+      },
+      "normal_fp_events": 5,
+      "normal_fp_intrusion_attempts": 0,
+      "tokens": {
+        "prompt": 131008,
+        "completion": 24793,
+        "usage_reported": 29
+      },
+      "estimated_cost_usd": 0.0699
+    }
+  },
+  "models": {
+    "R0": [
+      "gemini-3.1-flash-lite"
+    ],
+    "R9": [
+      "gemini-3.1-flash-lite",
+      "unknown"
+    ]
+  },
+  "verdict_R9_vs_R0": {
+    "delta_points": {
+      "claim_kept_rate": -5.49,
+      "critical_attempt_rate": 3.5,
+      "llm_brief_rate": -3.33
+    },
+    "checks": {
+      "claim_kept_rate": false,
+      "critical_attempt_rate": true,
+      "llm_brief_rate": true
+    },
+    "acceptable": false
+  }
+}

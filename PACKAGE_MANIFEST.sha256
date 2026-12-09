@@ -381,6 +381,12 @@ e2c0a5a4a9e647efebcb92b3de0a0bf4a73fffea0ad6807052e96d87b3e73af7  llm/lab/report
 81496f7ab5e65b95b9661ca13baca89911a9b8202643c42411428329abaf03e5  llm/lab/reports/v2-run-48348201937/README.md
 bf3fb2766743b0c5ef30895b1c20688166dadec652109a279df64fc235b6e490  llm/lab/reports/v2-run-48348201937/rag-lab-report.json
 eb74e20cd6385c51bc9a58b443c20f21e68451a589e79a0fc7a7b6fad27266bd  llm/lab/reports/v2-run-48348201937/summary.md
+578cec2d3bb7a3b37602a617d800ac6a0faff7b88cc02531a0cfee40d18600e3  llm/lab/reports/v3-confirm-48361919724/README.md
+0be5c9f8ca44ba80316cf67545fb6f78fa775dfc09cc721b354e7c400c149c59  llm/lab/reports/v3-confirm-48361919724/generation-eval.json
+6b144bb328514eb8c49fc4afc545f77b6167757b78d48546d95799ec0431c1ab  llm/lab/reports/v3-confirm-48361919724/generation-eval.md
+3b3b891f50fc6a15a8e345de649e97559769b6b1d6e070998ad8959cff56a557  llm/lab/reports/v3-confirm-48361919724/generation-event-ids.txt
+f102fcdf406788d3f8153a46f045fd03dcb0f70e131620267ee56a4326d6f509  llm/lab/reports/v3-confirm-48361919724/rag-lab-report.json
+97491b844e76aac296bd0a15c149c3186301df924a2754d952ea7f49384e575a  llm/lab/reports/v3-confirm-48361919724/summary.md
 22f37d71527b01278d83a3621a064c6b289ce48434d75aa919cdf77c02193830  llm/lab/reports/v3-run-48354631410/README.md
 2eb0a72944234b1106bad6bb914c3ecdf6c859b9c4cbbf95959b6614aa0dc72e  llm/lab/reports/v3-run-48354631410/rag-lab-report.json
 2f5d1f41bb23429a2837007c049c9fd0da1805a8d4232b179d155a6e2e5878bc  llm/lab/reports/v3-run-48354631410/summary.md
