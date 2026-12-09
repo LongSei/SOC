@@ -49,7 +49,8 @@ def fake_bundle():
         mitigation("course-of-action--nip", "M1031", "Network Intrusion Prevention"),
         mitigation("course-of-action--old", "M1999", "Revoked Mitigation", revoked=True),
         {"type": "x-mitre-detection-strategy", "id": "x-mitre-detection-strategy--1", "name": "Scan detection",
-         "x_mitre_analytic_refs": ["x-mitre-analytic--1", "x-mitre-analytic--2"],
+         "x_mitre_analytic_refs": ["x-mitre-analytic--1", "x-mitre-analytic--2", "x-mitre-analytic--3",
+                                   "x-mitre-analytic--4"],
          "external_references": [{"source_name": "mitre-attack", "external_id": "DET0001"}]},
         {"type": "x-mitre-analytic", "id": "x-mitre-analytic--1", "x_mitre_platforms": ["Linux"],
          "description": "Look for rapid connections to many ports.(Citation: Y)",
@@ -58,7 +59,26 @@ def fake_bundle():
         {"type": "x-mitre-analytic", "id": "x-mitre-analytic--2", "x_mitre_deprecated": True,
          "description": "DEPRECATED ANALYTIC", "external_references": [{"source_name": "mitre-attack",
                                                                          "external_id": "AN0002"}]},
+        {"type": "x-mitre-analytic", "id": "x-mitre-analytic--3", "x_mitre_platforms": ["Windows"],
+         "description": "HOST ONLY process and registry analytic.",
+         "x_mitre_log_source_references": [
+             {"name": "WinEventLog:Sysmon", "channel": "EventCode=1", "x_mitre_data_component_ref": "dc--process"},
+             {"name": "WinEventLog:Sysmon", "channel": "EventCode=3", "x_mitre_data_component_ref": "dc--netconn"}],
+         "external_references": [{"source_name": "mitre-attack", "external_id": "AN0003"}]},
+        {"type": "x-mitre-analytic", "id": "x-mitre-analytic--4", "x_mitre_platforms": ["Linux"],
+         "description": "Mixed analytic: shell spawn then outbound flow.",
+         "x_mitre_log_source_references": [
+             {"name": "auditd:SYSCALL", "channel": "execve", "x_mitre_data_component_ref": "dc--process"},
+             {"name": "zeek:conn", "channel": "conn.log", "x_mitre_data_component_ref": "dc--flow"}],
+         "external_references": [{"source_name": "mitre-attack", "external_id": "AN0004"}]},
+        {"type": "x-mitre-data-component", "id": "dc--process", "name": "Process Creation"},
+        {"type": "x-mitre-data-component", "id": "dc--netconn", "name": "Network Connection Creation"},
+        {"type": "x-mitre-data-component", "id": "dc--flow", "name": "Network Traffic Flow"},
+        {"type": "x-mitre-detection-strategy", "id": "x-mitre-detection-strategy--2", "name": "Host-only DoS",
+         "x_mitre_analytic_refs": ["x-mitre-analytic--3"],
+         "external_references": [{"source_name": "mitre-attack", "external_id": "DET0002"}]},
         rel("relationship--1", "detects", "x-mitre-detection-strategy--1", "attack-pattern--scan"),
+        rel("relationship--5", "detects", "x-mitre-detection-strategy--2", "attack-pattern--dos"),
         rel("relationship--2", "mitigates", "course-of-action--nip", "attack-pattern--scan",
             "Block scans at the boundary.(Citation: Z)"),
         rel("relationship--3", "mitigates", "course-of-action--old", "attack-pattern--scan", "old"),
@@ -207,7 +227,7 @@ def test_revoked_and_deprecated_objects_skipped():
     assert "mitigation:M1999" not in cards
     assert "technique:T1999" not in cards
     assert "DEPRECATED ANALYTIC" not in text
-    assert "Analytic AN0001 [Linux]: Look for rapid connections to many ports. Log sources: NSM:Flow." in text
+    assert "Analytic AN0001 [Linux]: Look for rapid connections to many ports. Network log sources: NSM:Flow." in text
     edges = result["graph"]["edges"]
     assert {"src": "technique:T1046", "dst": "mitigation:M1031", "rel": "mitigated_by"} in edges
     assert not any(e["dst"] == "mitigation:M1999" for e in edges)
@@ -223,6 +243,39 @@ def test_citation_stripping_and_markdown_cleanup():
     assert "See Active Scanning and nmap." in text
     assert "https://attack.mitre.org/techniques/T1595" not in text
     assert "Block scans at the boundary." in cards["mitigation:M1031"]["text"]
+
+
+@pytest.mark.parametrize("name,component,expected", [
+    ("NSM:Flow", None, True),
+    ("NSM:Connections", "Network Traffic Flow", True),
+    ("Network Traffic", "Network Traffic Content", True),
+    ("zeek:conn", None, True),
+    ("Firewall logs", None, True),
+    ("router:syslog", "Network Traffic Flow", True),
+    ("WinEventLog:Sysmon", "Network Connection Creation", False),
+    ("WinEventLog:Sysmon", "Process Creation", False),
+    ("auditd:SYSCALL", "Network Traffic Flow", False),
+    ("macos:unifiedlog", "Network Traffic Content", False),
+    ("WinEventLog:Security", "Windows Registry Key Modification", False),
+    ("", "Network Traffic Flow", False),
+])
+def test_network_log_source_rule(name, component, expected):
+    assert kb.is_network_log_source(name, component) is expected
+
+
+def test_technique_cards_keep_only_network_analytics():
+    cards = cards_by_id(make_kb())
+    text = cards["technique:T1046"]["text"]
+    assert "HOST ONLY" not in text and "AN0003" not in text
+    assert "Analytic AN0004 [Linux]: Mixed analytic: shell spawn then outbound flow. Network log sources: zeek:conn." in text
+    assert "auditd:SYSCALL" not in text and "WinEventLog" not in text
+    assert kb.NO_NETWORK_ANALYTIC not in text
+    # T1498 chỉ có strategy host-only, T1499 không có strategy: đều ghi câu thay thế, không để trống
+    for tid in ("T1498", "T1499"):
+        dos = cards[f"technique:{tid}"]["text"]
+        assert dos.endswith(kb.NO_NETWORK_ANALYTIC)
+        assert "DET0002" not in dos
+    assert kb.NO_NETWORK_ANALYTIC == "No network-log analytic in ATT&CK 20.1 for this technique."
 
 
 @pytest.mark.parametrize("bad", ["T1234", "T1999"])

@@ -505,29 +505,63 @@ def attack_cards(bundle: dict, technique_ids, technique_categories: dict, techni
     return cards, edges
 
 
+# Luật lọc detection (khai báo trước): technique card chỉ giữ analytic có ít nhất một log source MẠNG; analytic chỉ
+# dựa trên telemetry host (process, registry, file, syscall, unified log...) bị bỏ. Một log source reference là mạng khi:
+# 1) tên log source nằm trong NETWORK_LOG_SOURCES (cảm biến/bản ghi lưu lượng mạng), hoặc tên chứa một từ trong
+#    NETWORK_LOG_SOURCE_PATTERNS (Zeek, Suricata, Snort, firewall, IDS/IPS, NetFlow, pcap, VPC flow, NSM); hoặc
+# 2) data component của nó thuộc NETWORK_DATA_COMPONENTS và tên log source KHÔNG bắt đầu bằng tiền tố agent host trong
+#    HOST_LOG_SOURCE_PREFIXES (ví dụ "WinEventLog:Sysmon" + Network Connection Creation vẫn là telemetry host nên bị bỏ).
+# Trong analytic được giữ, chỉ liệt kê log source mạng. Data component (mô hình detection cũ) chỉ giữ khi thuộc
+# NETWORK_DATA_COMPONENTS. Technique không còn analytic mạng nào thì ghi NO_NETWORK_ANALYTIC.
+NETWORK_LOG_SOURCES = frozenset({
+    "ALB:HTTPLogs", "AWS:VPCFlowLogs", "NSM:Connections", "NSM:Flow", "NetFlow:Flow", "Network Traffic",
+    "VPCFlowLogs:All",
+})
+NETWORK_LOG_SOURCE_PATTERNS = re.compile(r"zeek|suricata|snort|firewall|\bids\b|\bips\b|netflow|pcap|vpcflow|^nsm:",
+                                         re.I)
+NETWORK_DATA_COMPONENTS = frozenset({"Network Connection Creation", "Network Traffic Content", "Network Traffic Flow"})
+HOST_LOG_SOURCE_PREFIXES = ("WinEventLog:", "auditd:", "macos:", "linux:", "ebpf:", "fs:", "journald:", "esxi:",
+                            "esxcli:", "containerd:", "docker:", "kubernetes:")
+NO_NETWORK_ANALYTIC = "No network-log analytic in ATT&CK 20.1 for this technique."
+
+
+def is_network_log_source(name: str, data_component: str | None) -> bool:
+    if not name:
+        return False
+    if name in NETWORK_LOG_SOURCES or NETWORK_LOG_SOURCE_PATTERNS.search(name):
+        return True
+    return data_component in NETWORK_DATA_COMPONENTS and not name.startswith(HOST_LOG_SOURCE_PREFIXES)
+
+
 def _detection_blocks(sources: list[dict], objects: dict) -> list[str]:
     blocks = []
     for source in sorted(sources, key=lambda o: (_external(o)[0] or "", o["id"])):
         ext_id, _ = _external(source)
         if source.get("type") == "x-mitre-detection-strategy":
-            lines = [f"Detection strategy {ext_id}: {clean_attack_text(source.get('name', ''))}."]
+            lines = []
             analytics = [objects[ref] for ref in source.get("x_mitre_analytic_refs", [])
                          if ref in objects and _active(objects[ref])]
             for analytic in sorted(analytics, key=lambda o: (_external(o)[0] or "", o["id"])):
+                network_logs = sorted({
+                    ref["name"] for ref in analytic.get("x_mitre_log_source_references", [])
+                    if is_network_log_source(ref.get("name", ""),
+                                             objects.get(ref.get("x_mitre_data_component_ref"), {}).get("name"))})
+                if not network_logs:
+                    continue
                 an_id, _ = _external(analytic)
                 platforms = ", ".join(sorted(analytic.get("x_mitre_platforms", [])))
-                logs = sorted({ref.get("name") for ref in analytic.get("x_mitre_log_source_references", [])
-                               if ref.get("name")})
                 line = f"Analytic {an_id}" + (f" [{platforms}]" if platforms else "") + ": "
                 line += clean_attack_text(analytic.get("description", ""))
-                if logs:
-                    line += " Log sources: " + ", ".join(logs) + "."
+                line += " Network log sources: " + ", ".join(network_logs) + "."
                 lines.append(line)
-            blocks.append(" ".join(lines))
+            if lines:
+                blocks.append(" ".join([f"Detection strategy {ext_id}: {clean_attack_text(source.get('name', ''))}."]
+                                       + lines))
         elif source.get("type") == "x-mitre-data-component":  # mô hình detection cũ: data component detects technique
-            blocks.append(f"Data component {ext_id or ''} {source.get('name', '')}: "
-                          + clean_attack_text(source.get("description", "")))
-    return blocks
+            if source.get("name") in NETWORK_DATA_COMPONENTS:
+                blocks.append(f"Data component {ext_id or ''} {source.get('name', '')}: "
+                              + clean_attack_text(source.get("description", "")))
+    return blocks or [NO_NETWORK_ANALYTIC]
 
 
 # ---------------------------------------------------------------------------------------------------------------
