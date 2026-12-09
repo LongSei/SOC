@@ -24,9 +24,10 @@ python -m ml.train_attack_category `
 ```
 
 Outputs are written to a fresh timestamped directory under `runs/ml-attack-category/`. Existing
-outputs are never overwritten. The program verifies all seven input file SHA-256 values against
-the frozen Tier-1 `training_receipt.json` before training. It does not open or read the final Test
-split.
+outputs are never overwritten. Before training, the program verifies the six input CSV SHA-256
+values against the frozen Tier-1 `training_receipt.json`, their LF-normalized hashes against the
+canonical split manifest, and the Train/Validation manifest fields structurally. It does not open
+or read the final Test split.
 
 ## Evaluation design
 
@@ -50,9 +51,13 @@ labelled as model predictions, not ground truth.
 
 `AttackCategoryAdapter` requires the existing Tier-1 adapter and verifies the Tier-1 model,
 manifest and preprocessor hashes. Its `predict()` method returns `not_run` for anything other
-than `tier1_binary_prediction == 1`. Without an approved `min_score`, it returns the top-1
-prediction with `status=predicted` but sets `query_eligible=false` / `query_status=abstained`;
-this keeps prediction provenance clear while preventing unreviewed labels from reaching RAG.
+than `tier1_binary_prediction == 1`. The category query threshold is read only from the bundle
+(`category_query_threshold` in `metadata.json`, which must match `manifest.json`); callers cannot
+pass their own. While it is `null`, `predict()` returns the top-1 prediction with
+`status=predicted` but sets `query_eligible=false` / `query_status=abstained`; this keeps
+prediction provenance clear while preventing unreviewed labels from reaching RAG. The adapter
+refuses a bundle whose manifest lacks SHA-256 entries for `model.joblib` and `metadata.json`, and
+verifies every listed artifact before parsing metadata or loading the model.
 
 ## Required follow-up with C and D
 
