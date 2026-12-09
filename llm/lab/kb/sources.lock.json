@@ -1,0 +1,42 @@
+{
+  "description": "Nguồn tải về của RAG lab KB, ghim URL + sha256. File gốc chỉ nằm trong --cache-dir (không commit). Builder từ chối nếu sha256 lệch hoặc bị chuyển hướng sang host khác.",
+  "lock_version": 1,
+  "sources": [
+    {
+      "document_id": "nist-ir-2025",
+      "filename": "nist.pdf",
+      "license_note": "NIST SP 800-61r3 (Nelson A, Rekhi S, Souppaya M, Scarfone K, April 2025, https://doi.org/10.6028/NIST.SP.800-61r3). US government work: the PDF notice (physical page 3) states it is not subject to copyright in the United States; attribution is requested. Not an endorsement by NIST. CSF priorities in the document are recommendations for CSF elements, not alert priority.",
+      "publisher": "National Institute of Standards and Technology",
+      "retrieved_at": "2026-12-09",
+      "revision": "Final, April 2025",
+      "sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+      "size_bytes": 1040566,
+      "title": "NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf"
+    },
+    {
+      "document_id": "mitre-attack-enterprise-20-1",
+      "filename": "enterprise-attack-20.1.json",
+      "license_note": "MITRE ATT&CK Enterprise v20.1 STIX 2.1 data. Terms of Use (attack.mitre.org/resources/legal-and-branding/terms-of-use/, checked 2026-12-09): The MITRE Corporation (MITRE) hereby grants you a non-exclusive, royalty-free license to use ATT&CK for research, development, and commercial purposes. Any copy you make for such purposes is authorized provided that you reproduce MITRE's copyright designation and this license in any such copy. \"© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.\" Bundle marking: Copyright 2015-2026, The MITRE Corporation. MITRE ATT&CK and ATT&CK are registered trademarks of The MITRE Corporation. Citation markers are removed and only a subset of techniques is extracted.",
+      "publisher": "The MITRE Corporation",
+      "retrieved_at": "2026-12-09",
+      "revision": "ATT&CK v20.1 (enterprise-attack-20.1.json)",
+      "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+      "size_bytes": 55277605,
+      "title": "MITRE ATT&CK Enterprise STIX 2.1 bundle, version 20.1",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json"
+    },
+    {
+      "document_id": "zeek-conn-info-9-0-2",
+      "filename": "zeek-9.0.2-conn-main.zeek.html",
+      "license_note": "Zeek documentation is licensed under CC BY 4.0 (zeek.org FAQ and zeek-docs LICENSE, checked 2026-12-09; https://creativecommons.org/licenses/by/4.0/); external content reused in the docs may carry other licenses. Page footer: Copyright by the Zeek Project. Attribution: Zeek Project, base/protocols/conn/main.zeek (Conn::Info), Book of Zeek 9.0.2. Field text is extracted and reformatted; no endorsement by the Zeek Project. Zeek field semantics are not an established mapping to UNSW-NB15 columns.",
+      "publisher": "Zeek Project",
+      "retrieved_at": "2026-12-09",
+      "revision": "Book of Zeek 9.0.2 (versioned path /en/v9.0.2/)",
+      "sha256": "0ddd36eb453b1f5e872be8e2cfbee37e97e6da1093a085879e5b2674ad5f28aa",
+      "size_bytes": 256858,
+      "title": "Zeek 9.0.2 documentation: base/protocols/conn/main.zeek (Conn::Info, the conn.log record)",
+      "url": "https://docs.zeek.org/en/v9.0.2/scripts/base/protocols/conn/main.zeek.html"
+    }
+  ]
+}

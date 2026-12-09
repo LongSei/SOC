@@ -1,0 +1,31 @@
+{
+  "attack_version": "enterprise-attack-20.1",
+  "description": "Cạnh khai báo trước observation (nhãn profiler trong llm/lab/README.md) -> ATT&CK technique, quan hệ 'suggests'. Gợi ý để tra cứu, không phải kết luận tấn công; confidence 'weak' nghĩa là quan sát này phổ biến ở lưu lượng bình thường hoặc chỉ khớp một phần.",
+  "edges": [
+    {"confidence": "moderate", "observation": "single_packet_probe", "rationale": "One or two packets with no reply payload is the typical shape of a port or host probe.", "technique": "T1046"},
+    {"confidence": "moderate", "observation": "single_packet_probe", "rationale": "Short probes without reply data are how active scanning looks at flow level.", "technique": "T1595"},
+    {"confidence": "moderate", "observation": "no_response", "rationale": "Probes to closed or filtered ports receive no reply packets or bytes.", "technique": "T1046"},
+    {"confidence": "weak", "observation": "no_response", "rationale": "Unanswered flows also occur with failed or blocked benign connections.", "technique": "T1595"},
+    {"confidence": "moderate", "observation": "fanout_same_source", "rationale": "Many recent connections from one source, or from one source to one port, is a scanning pattern.", "technique": "T1046"},
+    {"confidence": "moderate", "observation": "fanout_same_source", "rationale": "Repeated connections from one source to the same port across hosts match scanning of address blocks.", "technique": "T1595.001"},
+    {"confidence": "weak", "observation": "incomplete_handshake", "rationale": "Half-open or reset connections appear in scans, but also in normal failed connections.", "technique": "T1046"},
+    {"confidence": "moderate", "observation": "high_rate_source", "rationale": "A source sending at a rate above the train p90 is consistent with a flood.", "technique": "T1498"},
+    {"confidence": "weak", "observation": "high_rate_source", "rationale": "High send rate toward one service can also exhaust that endpoint.", "technique": "T1499"},
+    {"confidence": "moderate", "observation": "repeated_service_connections", "rationale": "Many recent connections from one source to the same service matches service exhaustion attempts.", "technique": "T1499"},
+    {"confidence": "weak", "observation": "repeated_service_connections", "rationale": "Repeated connections can contribute to network-level flooding.", "technique": "T1498"},
+    {"confidence": "weak", "observation": "repeated_dst_connections", "rationale": "Many recent connections to one destination is consistent with a target under load, but also with busy servers.", "technique": "T1499"},
+    {"confidence": "weak", "observation": "same_ip_port", "rationale": "Equal source and destination address and port is the shape of a land-style packet aimed at a host.", "technique": "T1499"},
+    {"confidence": "weak", "observation": "http_activity", "rationale": "Web exploitation happens over HTTP, but most HTTP traffic is benign.", "technique": "T1190"},
+    {"confidence": "weak", "observation": "http_large_body", "rationale": "Unusually large HTTP responses can follow exploitation of a web application; they are also common for downloads.", "technique": "T1190"},
+    {"confidence": "weak", "observation": "ftp_activity", "rationale": "FTP services are a known target for remote service exploitation; FTP use alone is not suspicious.", "technique": "T1210"},
+    {"confidence": "weak", "observation": "large_upload", "rationale": "A large one-directional upload is consistent with copying tools to another host, among many benign causes.", "technique": "T1570"}
+  ],
+  "unmapped": {
+    "dns_activity": "DNS service alone does not point to one technique in the declared set.",
+    "large_download": "Large downloads are common and do not point to one technique in the declared set.",
+    "missing_ftp_http_fields": "Missing FTP/HTTP columns describe data coverage, not behaviour.",
+    "packet_loss": "Loss or retransmission is common under congestion; no reliable technique.",
+    "short_flow": "Short duration alone is common in benign traffic.",
+    "ttl_anomaly": "Unusual TTL values may reflect routing or OS differences; no reliable technique."
+  }
+}
