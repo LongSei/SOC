@@ -100,3 +100,38 @@ khác, không qua `IngestService`) không ghi `EVENT_INGESTED`, nên T01 trên D
 - [ ] Công khai chỉ `/health`, `/ready`, `/` và `/api/v1/session` (đăng nhập). Mọi API khác cần token.
 - [ ] `deployment/server.env` chmod 600, không commit; log không chứa token (kiểm `grep` theo token
       trước khi chia sẻ log).
+
+## 7. Chạy bằng Docker
+
+Image gồm backend FastAPI + dashboard `app/ui` đã build (stage Node 22.12.0) trên
+`python:3.11.15-slim-bookworm`, chỉ cài từ `prototype/requirements.lock.txt` và
+`llm/requirements-corpus.txt`, chạy bằng user `soc` (uid 10001, không phải root).
+
+```sh
+# Build trực tiếp (từ root repo)
+docker build -f deployment/Dockerfile -t soc-copilot-backend:local .
+
+# Hoặc dùng compose: token lấy từ deployment/server.env (mục 1), không ghi vào compose
+docker compose -f deployment/docker-compose.yml --env-file deployment/server.env up -d --build
+docker compose -f deployment/docker-compose.yml ps        # cột STATUS: healthy khi /ready 200
+curl -s http://127.0.0.1:30100/ready
+```
+
+- **Env**: compose đặt cấu hình CI-safe `SOC_ML_ADAPTER=bundle`, `SOC_POLICY_MODE=binary-review`,
+  `SOC_BRIEF_WORKER=stub`, `SOC_BRIEF_ASYNC=true`,
+  `D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json`. Chỉ `SOC_AUTH_TOKENS`,
+  `SOC_CORS_ORIGINS` (và `SOC_PUBLISH_PORT`, mặc định 30100) lấy từ env file/shell. Thiếu token thì
+  API 401 và `/ready` 503 (fail closed).
+- **Volume**: SQLite ở `/data/soc_app.db` trên named volume `soc-data`, giữ qua restart/rebuild.
+  Backup/restore: `docker compose ... stop`, rồi chạy `deployment/db.sh` trên bản sao file DB lấy
+  ra từ volume (ví dụ `docker cp`). Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
+- **Health**: `HEALTHCHECK` gọi `/ready` mỗi 15 s; `docker inspect -f '{{.State.Health.Status}}'`.
+  Cổng trong container cố định 30100; compose chỉ publish trên `127.0.0.1`.
+- **Smoke test**: `SMOKE_INGEST_TOKEN=... SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py seed`
+  (token lấy từ shell, cần role ingest và reader). CI chạy cùng script trong
+  `.github/workflows/container.yml` với token dev-only, thêm bước restart kiểm dữ liệu còn trên volume.
+- **Giới hạn**: worker brief là `stub` (retrieval thật + generator xác định), không gọi LLM; image
+  không chứa `.env`, `server.env` hay key LLM (`.dockerignore` loại bỏ). Muốn chạy `gemini` phải tự
+  truyền key lúc chạy và chịu chi phí/quota; chưa có cấu hình đó trong compose. Một process uvicorn
+  (hàng đợi brief là thread trong process, SQLite không chia sẻ được giữa nhiều replica). Image
+  không được push lên registry; build/run Docker chỉ được kiểm trong CI.
