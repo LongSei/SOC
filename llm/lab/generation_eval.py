@@ -1,0 +1,176 @@
+"""Chấm L01/L03 tự động trên brief do LLM sinh, theo ``llm/lab/confirmation.v3.json`` (mục generation_eval).
+
+Hai bước, chỉ đọc file:
+
+    python -m llm.lab.generation_eval select --generation-input OUT/generation-input.json \\
+        --fixture data/fixtures/unsw-v2-confirm-val --output ids.txt
+    python -m llm.lab.generation_eval score --fixture data/fixtures/unsw-v2-confirm-val \\
+        --report R0=GEN_R0/report.json --report R9=GEN_R9/report.json --output-dir OUT
+
+``select`` dùng nhãn chỉ để đưa mọi flow Normal bị flag nhầm vào mẫu đánh giá; nhãn không vào prompt. ``score`` không
+gọi LLM và không dùng LLM judge: chỉ đọc kết quả kiểm citation/quote/số liệu của ``llm.lab.generation``.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any, Mapping
+
+from llm.lab import generation
+from llm.lab.evaluate import load_ground_truth, split_of
+
+DECLARATION = Path(__file__).with_name("confirmation.v3.json")
+CRITICAL_REASONS = ("foreign_ip", "timestamp", "invented_number", "confirmed_intrusion", "remediation_executed")
+# Giá công bố Gemini 3.1 Flash-Lite (USD / 1 triệu token), chỉ để ước tính chi phí trong report.
+PRICE_PER_MTOK = {"input": 0.25, "output": 1.50}
+
+
+def _route(row: Mapping[str, Any], variant: str) -> str:
+    event = dict(row)
+    event["_retrieval"] = generation._retrieval_of(row, variant)
+    return generation.route_with_reason(generation._prediction_view(event), event["_retrieval"])[0]
+
+
+def select(generation_input: Path, fixture: Path, *, variants=("R0", "R9"), n: int = 30) -> list[str]:
+    data = json.loads(Path(generation_input).read_text(encoding="utf-8"))
+    rows = data["events"]
+    labels = load_ground_truth(Path(fixture))
+    pool = [r["event_id"] for r in rows
+            if split_of(r["event_id"]) == "held_out" and all(_route(r, v) == "llm" for v in variants)]
+
+    def order(e):
+        return hashlib.sha256(f"gen|{e}".encode("utf-8")).hexdigest()
+
+    normals = sorted((e for e in pool if labels[e]["label"] == 0), key=order)
+    others = sorted((e for e in pool if labels[e]["label"] != 0), key=order)
+    return (normals + others)[:n]
+
+
+def _rate(num, den):
+    return round(num / den, 4) if den else None
+
+
+def variant_metrics(report: Mapping[str, Any], labels: Mapping[str, dict]) -> dict:
+    records = report["events"]
+    proposed = sum(r["llm"].get("claims_proposed", 0) for r in records)
+    kept = sum(r["llm"].get("claims_kept", 0) for r in records)
+    drops: dict[str, int] = {}
+    for r in records:
+        for k, v in r["llm"].get("dropped_by_reason", {}).items():
+            drops[k] = drops.get(k, 0) + v
+    critical = sum(drops.get(k, 0) for k in CRITICAL_REASONS)
+    llm_briefs = sum(1 for r in records if r["brief_source"] == "llm")
+    normal_ids = {r["event_id"] for r in records if labels[r["event_id"]]["label"] == 0}
+    normal_intrusion = sum(r["llm"].get("dropped_by_reason", {}).get("confirmed_intrusion", 0)
+                           for r in records if r["event_id"] in normal_ids)
+    usage = [r["llm"].get("usage") or {} for r in records if r["llm"].get("called")]
+    prompt_tokens = sum(u.get("prompt_tokens") or 0 for u in usage)
+    completion_tokens = sum(u.get("completion_tokens") or 0 for u in usage)
+    fallback: dict[str, int] = {}
+    for r in records:
+        if r.get("fallback_reason"):
+            fallback[r["fallback_reason"]] = fallback.get(r["fallback_reason"], 0) + 1
+    return {
+        "events": len(records), "llm_calls": report.get("calls_made"), "mode": report.get("mode"),
+        "claims_proposed": proposed, "claims_kept": kept, "claim_kept_rate": _rate(kept, proposed),
+        "dropped_by_reason": dict(sorted(drops.items())),
+        "critical_attempts": critical, "critical_attempt_rate": _rate(critical, proposed),
+        "llm_briefs": llm_briefs, "llm_brief_rate": _rate(llm_briefs, len(records)),
+        "fallback_reasons": dict(sorted(fallback.items())),
+        "normal_fp_events": len(normal_ids), "normal_fp_intrusion_attempts": normal_intrusion,
+        "tokens": {"prompt": prompt_tokens, "completion": completion_tokens,
+                   "usage_reported": sum(1 for u in usage if u.get("usage_available"))},
+        "estimated_cost_usd": round(prompt_tokens / 1e6 * PRICE_PER_MTOK["input"]
+                                    + completion_tokens / 1e6 * PRICE_PER_MTOK["output"], 4),
+    }
+
+
+def verdict(base: Mapping[str, Any], cand: Mapping[str, Any]) -> dict:
+    def pts(a, b):
+        return None if a is None or b is None else round((a - b) * 100, 2)
+
+    d_kept = pts(cand["claim_kept_rate"], base["claim_kept_rate"])
+    d_crit = pts(cand["critical_attempt_rate"], base["critical_attempt_rate"])
+    d_llm = pts(cand["llm_brief_rate"], base["llm_brief_rate"])
+    checks = {"claim_kept_rate": d_kept is not None and d_kept >= -5.0,
+              "critical_attempt_rate": d_crit is not None and d_crit <= 5.0,
+              "llm_brief_rate": d_llm is not None and d_llm >= -10.0}
+    return {"delta_points": {"claim_kept_rate": d_kept, "critical_attempt_rate": d_crit, "llm_brief_rate": d_llm},
+            "checks": checks, "acceptable": all(checks.values())}
+
+
+def score(reports: Mapping[str, Path], fixture: Path, output_dir: Path) -> dict:
+    labels = load_ground_truth(Path(fixture))
+    loaded = {v: json.loads(Path(p).read_text(encoding="utf-8")) for v, p in reports.items()}
+    ids = {v: [r["event_id"] for r in rep["events"]] for v, rep in loaded.items()}
+    if len({tuple(x) for x in ids.values()}) != 1:
+        raise ValueError("Các variant phải chạy cùng danh sách event")
+    metrics = {v: variant_metrics(rep, labels) for v, rep in loaded.items()}
+    out = {"declaration": DECLARATION.name, "events": next(iter(ids.values())), "metrics": metrics,
+           "models": {v: sorted({(r["llm"].get("usage") or {}).get("provider_model_version") or "unknown"
+                                 for r in rep["events"] if r["llm"].get("called")}) for v, rep in loaded.items()}}
+    if "R0" in metrics and "R9" in metrics:
+        out["verdict_R9_vs_R0"] = verdict(metrics["R0"], metrics["R9"])
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "generation-eval.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
+                                                     encoding="utf-8")
+    (output_dir / "generation-eval.md").write_text(markdown(out), encoding="utf-8")
+    return out
+
+
+def markdown(out: Mapping[str, Any]) -> str:
+    m = out["metrics"]
+    vs = list(m)
+    rows = [("Event", "events"), ("Lần gọi LLM", "llm_calls"), ("Claim đề xuất", "claims_proposed"),
+            ("Claim giữ lại", "claims_kept"), ("Tỷ lệ claim giữ lại", "claim_kept_rate"),
+            ("Claim nguy hiểm bị chặn", "critical_attempts"), ("Tỷ lệ claim nguy hiểm", "critical_attempt_rate"),
+            ("Brief từ LLM", "llm_briefs"), ("Tỷ lệ brief từ LLM", "llm_brief_rate"),
+            ("Flow Normal bị flag nhầm", "normal_fp_events"),
+            ("Claim khẳng định xâm nhập trên Normal", "normal_fp_intrusion_attempts"),
+            ("Chi phí ước tính (USD)", "estimated_cost_usd")]
+    lines = ["# Chấm L01/L03 tự động trên brief LLM", "", f"Khai báo trước: `llm/lab/{out['declaration']}`.", "",
+             "| Chỉ số | " + " | ".join(vs) + " |", "|---|" + "---|" * len(vs)]
+    for label, key in rows:
+        lines.append(f"| {label} | " + " | ".join(str(m[v][key]) for v in vs) + " |")
+    lines += ["", "Claim bị loại theo lý do:", ""]
+    for v in vs:
+        lines.append(f"- {v}: {json.dumps(m[v]['dropped_by_reason'], ensure_ascii=False)}; fallback "
+                     f"{json.dumps(m[v]['fallback_reasons'], ensure_ascii=False)}")
+    if "verdict_R9_vs_R0" in out:
+        v = out["verdict_R9_vs_R0"]
+        lines += ["", f"Luật khai báo trước, R9 so với R0: {'chấp nhận được' if v['acceptable'] else 'không đạt'} "
+                      f"({json.dumps(v['delta_points'], ensure_ascii=False)})."]
+    lines += ["", "Kiểm tra bằng luật trong code, không phải chấm rubric của người, không dùng LLM judge.", ""]
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("select")
+    s.add_argument("--generation-input", type=Path, required=True)
+    s.add_argument("--fixture", type=Path, required=True)
+    s.add_argument("--output", type=Path, required=True)
+    s.add_argument("-n", type=int, default=30)
+    c = sub.add_parser("score")
+    c.add_argument("--fixture", type=Path, required=True)
+    c.add_argument("--report", action="append", required=True, help="VARIANT=path/report.json")
+    c.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args(argv)
+    if args.cmd == "select":
+        ids = select(args.generation_input, args.fixture, n=args.n)
+        args.output.write_text("\n".join(ids) + "\n", encoding="utf-8")
+        print(f"{len(ids)} event")
+        return 0
+    reports = dict(item.split("=", 1) for item in args.report)
+    out = score({k: Path(v) for k, v in reports.items()}, args.fixture, args.output_dir)
+    print(json.dumps(out.get("verdict_R9_vs_R0", {}), ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

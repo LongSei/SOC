@@ -1127,6 +1127,17 @@ def load_events(path: Path, variant: str | None = None) -> list[dict]:
     return events
 
 
+def select_events(events: list[dict], event_ids: list[str]) -> list[dict]:
+    """Giữ đúng các event trong ``event_ids`` theo thứ tự đó; từ chối id trùng hoặc không có."""
+    if len(event_ids) != len(set(event_ids)):
+        raise ValueError("--event-ids có id trùng")
+    by_id = {e["event_id"]: e for e in events}
+    missing = [e for e in event_ids if e not in by_id]
+    if missing:
+        raise ValueError(f"{len(missing)} event_id trong --event-ids không có trong retrieval report")
+    return [by_id[e] for e in event_ids]
+
+
 def _write_outputs(report: dict, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     with (out / "prompts.jsonl").open("w", encoding="utf-8") as fh:
@@ -1153,6 +1164,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--live", action="store_true", help="Gọi Gemini thật (cần ngân sách được duyệt)")
     parser.add_argument("--fake-llm", action="store_true", help="Chạy nhánh LLM với FakeProvider, không network")
     parser.add_argument("--max-calls", type=int, help="Số event tối đa được gọi provider; bắt buộc với --live")
+    parser.add_argument("--event-ids", type=Path,
+                        help="File mỗi dòng một event_id: chỉ chạy các event này, theo thứ tự trong file")
     args = parser.parse_args(argv)
     if args.live and args.fake_llm:
         parser.error("--live và --fake-llm loại trừ nhau.")
@@ -1166,6 +1179,11 @@ def main(argv: list[str] | None = None) -> int:
         events = load_events(args.retrieval_report, args.variant)
     except ValueError as exc:
         parser.error(str(exc))
+    if args.event_ids is not None:
+        try:
+            events = select_events(events, args.event_ids.read_text(encoding="utf-8").split())
+        except ValueError as exc:
+            parser.error(str(exc))
     kb = json.loads(args.kb.read_text(encoding="utf-8"))
     provider, mode = None, "offline"
     if args.live:

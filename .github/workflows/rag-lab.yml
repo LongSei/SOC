@@ -63,6 +63,20 @@ jobs:
           fi
       - name: Run evaluation
         run: python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$FIXTURE" --output-dir "$OUT" --protocol llm/lab/protocol.v3.json
+      - name: Confirmation run (llm/lab/confirmation.v3.json, fresh validation window)
+        run: |
+          C=data/fixtures/unsw-v2-confirm-val
+          if [ ! -f "$C/runtime/replay.jsonl" ]; then
+            echo "::error::Thiếu fixture xác nhận $C"
+            exit 1
+          fi
+          python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$C" --output-dir "$OUT/confirm" --protocol llm/lab/protocol.v3.json
+          for v in R0 R9; do
+            python -m llm.lab.generation --retrieval-report "$OUT/confirm/generation-input.json" --kb "$OUT/kb.json" \
+              --variant "$v" --output-dir "$OUT/confirm/generation-$v"
+          done
+          python -m llm.lab.generation_eval select --generation-input "$OUT/confirm/generation-input.json" \
+            --fixture "$C" --output "$OUT/confirm/generation-event-ids.txt"
       - name: Offline generation (deterministic, no LLM)
         run: |
           for v in R0 R1 R8 R9; do
@@ -73,6 +87,10 @@ jobs:
         if: always()
         run: |
           cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+          if [ -f "$OUT/confirm/summary.md" ]; then
+            echo "## Xác nhận trên cửa sổ validation mới" >> "$GITHUB_STEP_SUMMARY"
+            cat "$OUT/confirm/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
           for v in R0 R1 R8 R9; do
             if [ -f "$OUT/generation-$v/summary.md" ]; then
               echo "### Generation offline $v" >> "$GITHUB_STEP_SUMMARY"
