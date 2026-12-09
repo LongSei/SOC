@@ -208,6 +208,11 @@ d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/rep
 8984d3d64400331ac1812642c2ffb41736861157f9ff7af3e9f9f620a4a674a6  evaluation/reports/v1.0.0-A-rerun-development/pilot-forms.json
 e357cd249eec13fbacf314ef83808e042141c33ac8ab95e7759d4c399605694d  evaluation/reports/v1.0.0-A-rerun-development/pilot-rerun-receipt.json
 edce7d4fe401dc9d3a975ff842d5fc70cfc47b76ddbebc3bc7b47d193947ff3c  evaluation/reports/v1.0.0-A-rerun-development/verification.json
+a404990163c1f681ce57e009cefcf367236d12f4f9de04359500bf0eced5045e  evaluation/reports/v1.0.0-A-temporal-shift/README.md
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-temporal-shift/rebuild-hash-check.json
+302e566fd90c24acb5d5fd5ca45206f67c8fdd9bb0fb09df387103605b13a677  evaluation/reports/v1.0.0-A-temporal-shift/run-log.txt
+217f1a42a429127522010a66cb6f5527fd1f4871b5024b4efbe4f53e1972d485  evaluation/reports/v1.0.0-A-temporal-shift/summary.md
+d3011acb607807608b1d881fb3aa4f276877110675792da32d87d07ac192d015  evaluation/reports/v1.0.0-A-temporal-shift/temporal-shift.json
 ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3  evaluation/rerun.py
 5a87b4dcff4d81e71e4c6209d05b71d9d0f9454327cb2fc0950a30eccf4a6757  evaluation/temporal_shift.py
 df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949  evaluation/terminal.py
@@ -267,6 +272,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
+e4bf45bd309af42bd121b5fdbe4eef49d1959c37b081afdb66da0313015842ef  handoffs/v1.0.0/v1.0.0-A-temporal-shift-20261209.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 cc2831c5ef3e62610c81aeee0f1e297776a39b95859aa59cc5622513235cf966  handoffs/v1.0.0/v1.0.0-D-blind-relevance-20261203.md
