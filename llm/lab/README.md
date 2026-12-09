@@ -40,7 +40,7 @@ profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng m
 
 ### Profiler (`llm/lab/profiler.py`)
 
-`profile(features: dict, quantiles: dict) -> {"observations": [{"name", "evidence": {feature: value}, "percentile_band"}], "deviating_features": [{"feature", "value", "band"}]}`
+`profile(features: dict, quantiles: dict) -> {"observations": [{"name", "evidence": {feature: value}, "percentile_band": {feature: band}}], "deviating_features": [{"feature", "value", "band"}]}`
 
 `band` thuộc {`missing`, `<=p10`, `p10-p50`, `p50-p90`, `>p90`, `>max_edge`} theo bins train. Nhãn quan sát tất định
 (ngưỡng bằng bins train hoặc giá trị tuyệt đối có lý do):
@@ -74,3 +74,18 @@ profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng m
 
 Nhận context đã ghép theo slot, dựng prompt, kiểm output: mỗi claim có `card_id` và `quote` nguyên văn phải là chuỗi
 con (sau chuẩn hóa khoảng trắng) của text card đó; claim không qua bị loại. Số liệu, priority, score do code điền.
+
+Brief tất định trong `generation.py` chỉ để so sánh trong lab. Fallback chính thức của D là PR #117 (Deterministic
+Fallback Brief); lab không thay thế nó.
+
+## Chạy
+
+```sh
+python -m llm.lab.kb.build --cache-dir CACHE --output OUT/kb.json
+python -m llm.lab.evaluate --kb OUT/kb.json --fixture data/fixtures/unsw-v2-demo-val --output-dir OUT
+python -m llm.lab.generation --retrieval-report OUT/generation-input.json --kb OUT/kb.json --variant V6 --output-dir OUT/gen-V6
+```
+
+Workflow CI `rag-lab` chạy đủ ba bước (generation chỉ offline, không LLM). Không chạy thí nghiệm trên máy cá nhân.
+Protocol khai báo trước: `llm/lab/protocol.v1.json`. Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
+để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.

@@ -81,8 +81,12 @@ def load_ground_truth(fixture: Path) -> dict[str, dict]:
     return out
 
 
+GENERATION_PRIORITY = "Medium"  # app/backend/services/policy_engine.py, mode binary-review
+
+
 def score_events(events: list[dict], adapter) -> tuple[list[tuple[str, dict]], dict]:
-    flagged, errors, scores = [], Counter(), []
+    """Chấm bằng model production. ``counts["score_by_event"]`` giữ score của event được flag (cho generation)."""
+    flagged, errors, scores, score_by_event = [], Counter(), [], {}
     for event in events:
         features = event.get("features")
         check_features(features)
@@ -93,8 +97,9 @@ def score_events(events: list[dict], adapter) -> tuple[list[tuple[str, dict]], d
         scores.append(float(result["score"]))
         if float(result["score"]) >= float(adapter.threshold):
             flagged.append((event["event_id"], dict(features)))
+            score_by_event[event["event_id"]] = float(result["score"])
     counts = {"events": len(events), "scored": len(scores), "scoring_errors": sum(errors.values()),
-              "scoring_error_codes": dict(errors), "flagged": len(flagged)}
+              "scoring_error_codes": dict(errors), "flagged": len(flagged), "score_by_event": score_by_event}
     return flagged, counts
 
 
@@ -227,14 +232,17 @@ def verdict(child: Mapping[str, Any] | None, parent: Mapping[str, Any] | None, r
     cf, pf = rate(child, "false_technique_rate"), rate(parent, "false_technique_rate")
     d_ftr = None if cf is None or pf is None else round((cf - pf) * 100, 2)
     p95 = child["latency_ms"]["p95"]
+    # Nhánh cho kỹ thuật từ chối (CRAG): giảm gắn kỹ thuật sai mà không mất hit đáng kể.
+    safer = (d_ftr is not None and d_ftr <= -rule.get("false_technique_drop_points", float("inf"))
+             and d_hit is not None and d_hit >= -rule.get("max_technique_hit_loss_points", 0.0))
     gain = (d_hit is not None and d_hit >= rule["technique_hit_gain_points"]) or \
-           (d_sens is not None and d_sens >= rule["sensitivity_drop"] - 1e-12)
+           (d_sens is not None and d_sens >= rule["sensitivity_drop"] - 1e-12) or safer
     ftr_ok = d_ftr is None or d_ftr <= rule["max_false_technique_worsening_points"]
     latency_ok = p95 is not None and p95 <= rule["max_p95_latency_ms"]
     adopt = bool(gain and ftr_ok and latency_ok)
     return {"verdict": rule["verdict_yes"] if adopt else rule["verdict_no"], "delta_technique_hit_points": d_hit,
             "delta_sensitivity_drop": d_sens, "delta_false_technique_points": d_ftr, "p95_latency_ms": p95,
-            "gain": bool(gain), "false_technique_ok": bool(ftr_ok), "latency_ok": bool(latency_ok)}
+            "gain": bool(gain), "safer_abstention": bool(safer), "false_technique_ok": bool(ftr_ok), "latency_ok": bool(latency_ok)}
 
 
 # --- ghi báo cáo ------------------------------------------------------------------------------
@@ -359,6 +367,7 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
     # Pha 1: replay không nhãn, chấm score, giữ alert.
     events = load_replay(fixture)
     flagged, counts = score_events(events, adapter)
+    score_by_event = counts.pop("score_by_event")
 
     # Pha 2: retrieval cho mọi variant chạy được.
     embedder, reranker = _make_dense(internal, configs, embedder, reranker, statuses)
@@ -456,6 +465,20 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
                                          "latency_ms": r.get("latency_ms"),
                                          "observations": [o["name"] for o in profiles[event_id]["observations"]]},
                                         ensure_ascii=False) + "\n")
+    # Đầu vào cho llm.lab.generation: không nhãn. Priority theo policy binary-review của sản phẩm
+    # (flag -> Medium), giống cấu hình chạy online.
+    generation_input = []
+    for event_id, features in flagged:
+        generation_input.append({
+            "event_id": event_id, "features": features,
+            "prediction": {"status": "success", "binary_prediction": 1, "score": score_by_event[event_id]},
+            "priority": GENERATION_PRIORITY, "profile": profiles[event_id],
+            "variants": {vid: {"slots": results[vid][event_id]["slots"],
+                               "abstained": results[vid][event_id].get("abstained", False)}
+                         for vid in variant_ids if vid in results}})
+    (output_dir / "generation-input.json").write_text(
+        json.dumps({"policy": "binary-review-v1-dev", "events": generation_input}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
     write_summary(report, output_dir / "summary.md")
     return report
 

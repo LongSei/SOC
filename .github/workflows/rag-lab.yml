@@ -62,9 +62,22 @@ jobs:
           fi
       - name: Run evaluation
         run: python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$FIXTURE" --output-dir "$OUT"
+      - name: Offline generation (deterministic, no LLM)
+        run: |
+          for v in V0 V2d V4 V6; do
+            python -m llm.lab.generation --retrieval-report "$OUT/generation-input.json" --kb "$OUT/kb.json" \
+              --variant "$v" --output-dir "$OUT/generation-$v"
+          done
       - name: Summary
         if: always()
-        run: cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+          for v in V0 V2d V4 V6; do
+            if [ -f "$OUT/generation-$v/summary.md" ]; then
+              echo "### Generation offline $v" >> "$GITHUB_STEP_SUMMARY"
+              cat "$OUT/generation-$v/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

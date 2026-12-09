@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A Event development fixture for UNSW dataset v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "event_id",
+    "schema_version",
+    "replay_timestamp",
+    "features"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "replay_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sport",
+        "dsport",
+        "proto",
+        "state",
+        "dur",
+        "sbytes",
+        "dbytes",
+        "sttl",
+        "dttl",
+        "sloss",
+        "dloss",
+        "service",
+        "sload",
+        "dload",
+        "spkts",
+        "dpkts",
+        "swin",
+        "dwin",
+        "stcpb",
+        "dtcpb",
+        "smeansz",
+        "dmeansz",
+        "trans_depth",
+        "res_bdy_len",
+        "sjit",
+        "djit",
+        "sintpkt",
+        "dintpkt",
+        "tcprtt",
+        "synack",
+        "ackdat",
+        "is_sm_ips_ports",
+        "ct_state_ttl",
+        "ct_flw_http_mthd",
+        "is_ftp_login",
+        "ct_ftp_cmd",
+        "ct_srv_src",
+        "ct_srv_dst",
+        "ct_dst_ltm",
+        "ct_src_ltm",
+        "ct_src_dport_ltm",
+        "ct_dst_sport_ltm",
+        "ct_dst_src_ltm"
+      ],
+      "properties": {
+        "sport": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 65535
+        },
+        "dsport": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 65535
+        },
+        "proto": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "dur": {
+          "type": "number"
+        },
+        "sbytes": {
+          "type": "number"
+        },
+        "dbytes": {
+          "type": "number"
+        },
+        "sttl": {
+          "type": "number"
+        },
+        "dttl": {
+          "type": "number"
+        },
+        "sloss": {
+          "type": "number"
+        },
+        "dloss": {
+          "type": "number"
+        },
+        "service": {
+          "type": "string"
+        },
+        "sload": {
+          "type": "number"
+        },
+        "dload": {
+          "type": "number"
+        },
+        "spkts": {
+          "type": "number"
+        },
+        "dpkts": {
+          "type": "number"
+        },
+        "swin": {
+          "type": "number"
+        },
+        "dwin": {
+          "type": "number"
+        },
+        "stcpb": {
+          "type": "number"
+        },
+        "dtcpb": {
+          "type": "number"
+        },
+        "smeansz": {
+          "type": "number"
+        },
+        "dmeansz": {
+          "type": "number"
+        },
+        "trans_depth": {
+          "type": "number"
+        },
+        "res_bdy_len": {
+          "type": "number"
+        },
+        "sjit": {
+          "type": "number"
+        },
+        "djit": {
+          "type": "number"
+        },
+        "sintpkt": {
+          "type": "number"
+        },
+        "dintpkt": {
+          "type": "number"
+        },
+        "tcprtt": {
+          "type": "number"
+        },
+        "synack": {
+          "type": "number"
+        },
+        "ackdat": {
+          "type": "number"
+        },
+        "is_sm_ips_ports": {
+          "type": "number"
+        },
+        "ct_state_ttl": {
+          "type": "number"
+        },
+        "ct_flw_http_mthd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "is_ftp_login": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ct_ftp_cmd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ct_srv_src": {
+          "type": "number"
+        },
+        "ct_srv_dst": {
+          "type": "number"
+        },
+        "ct_dst_ltm": {
+          "type": "number"
+        },
+        "ct_src_ltm": {
+          "type": "number"
+        },
+        "ct_src_dport_ltm": {
+          "type": "number"
+        },
+        "ct_dst_sport_ltm": {
+          "type": "number"
+        },
+        "ct_dst_src_ltm": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

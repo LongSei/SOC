@@ -105,6 +105,11 @@ def metrics(hit=0.5, sens=0.5, ftr=0.2, p95=100.0):
     (metrics(hit=0.60, p95=500.0), "đề xuất áp dụng"),
     (metrics(hit=0.60, p95=500.1), "không đề xuất"),
     (metrics(hit=0.60, p95=None), "không đề xuất"),
+    # Nhánh từ chối: false technique giảm >= 10 điểm, hit giảm <= 2 điểm.
+    (metrics(ftr=0.10), "đề xuất áp dụng"),
+    (metrics(ftr=0.101), "không đề xuất"),
+    (metrics(hit=0.48, ftr=0.10), "đề xuất áp dụng"),
+    (metrics(hit=0.479, ftr=0.10), "không đề xuất"),
 ])
 def test_adoption_rule(child, expected):
     assert evaluate.verdict(child, metrics(), RULE)["verdict"] == expected
@@ -238,6 +243,17 @@ def test_end_to_end_isolates_labels(tmp_path, kb, fake_embedder, fake_reranker, 
     assert "Giới hạn" in summary and "| V6 |" in summary and "cisa.gov" in summary
     assert "\u2014" not in summary
     assert str(tmp_path) not in json.dumps(saved)
+
+    # Đầu vào cho generation: không nhãn, đọc được bằng llm.lab.generation, chạy offline không network.
+    from llm.lab import generation
+    raw = (out / "generation-input.json").read_text(encoding="utf-8")
+    for key in ('"label"', '"attack_cat"', '"record_id"', '"ground_truth"'):
+        assert key not in raw
+    gen_events = generation.load_events(out / "generation-input.json", variant="V6")
+    assert len(gen_events) == counts["flagged"]
+    assert all(e["priority"] == "Medium" and e["_retrieval"] is not None for e in gen_events)
+    gen_report = generation.run(gen_events, kb)
+    assert gen_report["totals"]["events"] == counts["flagged"]
 
 
 def test_end_to_end_is_deterministic(tmp_path, kb, fake_embedder, fake_reranker):
