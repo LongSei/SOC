@@ -1,0 +1,76 @@
+# RAG lab (thử nghiệm, chưa áp vào runtime)
+
+Nhánh thử nghiệm các kỹ thuật RAG từ paper trước khi đề xuất áp vào runtime của D. Không file nào trong
+`llm/lab/` được import từ `llm/worker.py`, `llm/retrieval.py`, `llm/runtime_config.py` hay app C. Runtime
+profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng mới đề xuất PR riêng cho D áp vào.
+
+## Ràng buộc chung
+
+- Không đưa `label`, `attack_cat`, record_id hay ground truth vào bất kỳ bước suy luận nào (profiler, query,
+  retrieval, generation). Nhãn chỉ được đọc trong `llm/lab/evaluate.py` từ `evaluator/ground_truth.csv`.
+- Train-only: mốc phân vị lấy từ `llm/lab/kb/train-quantiles.json` (bins dựng từ train của A, PR #121).
+- Bộ thử: `data/fixtures/unsw-v2-demo-val` (validation, 1.000 event, 263 attack đủ 9 nhóm). Không dùng test.
+- Không gọi LLM trả phí trong CI. Bước sinh brief thật chỉ chạy khi có ngân sách được duyệt.
+- Nguồn tải về được ghim sha256; không commit PDF/STIX gốc. KB dựng trong CI từ nguồn ghim.
+
+## Giao diện dùng chung
+
+### KB (`llm/lab/kb/build.py` -> `kb.json`)
+
+```json
+{
+  "kb_version": "rag-lab-kb-v1",
+  "sources": [{"document_id": "...", "title": "...", "url": "...", "sha256": "...", "license_note": "..."}],
+  "cards": [{
+    "card_id": "feature:sbytes | technique:T1046 | mitigation:M1031 | playbook:nist-ir-2025#p33-1 | zeek:conn#history | category:DoS",
+    "kind": "feature | technique | mitigation | playbook | zeek_field | category",
+    "title": "...",
+    "text": "...",
+    "tags": {"features": [], "observations": [], "techniques": [], "categories": [], "phases": []},
+    "source": {"document_id": "...", "section": "...", "page": null, "url": "..."}
+  }],
+  "graph": {"edges": [{"src": "observation:no_response", "dst": "technique:T1046", "rel": "suggests"}]},
+  "category_map": {"Reconnaissance": ["T1595", "T1046"], "Generic": []}
+}
+```
+
+- `phases` thuộc {`detection_analysis`, `containment`, `eradication_recovery`, `post_incident`, `preparation`}.
+- `observations` dùng đúng tên nhãn của profiler (bảng dưới).
+- `category_map` là bảng khai báo trước UNSW -> ATT&CK; chỉ evaluator và variant "gợi ý nhóm từ model" dùng.
+
+### Profiler (`llm/lab/profiler.py`)
+
+`profile(features: dict, quantiles: dict) -> {"observations": [{"name", "evidence": {feature: value}, "percentile_band"}], "deviating_features": [{"feature", "value", "band"}]}`
+
+`band` thuộc {`missing`, `<=p10`, `p10-p50`, `p50-p90`, `>p90`, `>max_edge`} theo bins train. Nhãn quan sát tất định
+(ngưỡng bằng bins train hoặc giá trị tuyệt đối có lý do):
+
+| Nhãn | Luật (khai báo trước) |
+|---|---|
+| `no_response` | `dbytes == 0` và `dpkts == 0` |
+| `short_flow` | `dur` <= p10 train |
+| `single_packet_probe` | `spkts <= 2` và `dbytes == 0` |
+| `large_upload` | `sbytes` > p90 và `sbytes >= 10 * max(dbytes, 1)` |
+| `large_download` | `dbytes` > p90 và `dbytes >= 10 * max(sbytes, 1)` |
+| `high_rate_source` | `sload` > p90 |
+| `repeated_service_connections` | `ct_srv_src` > p90 |
+| `fanout_same_source` | `ct_src_ltm` > p90 hoặc `ct_src_dport_ltm` > p90 |
+| `repeated_dst_connections` | `ct_dst_ltm` > p90 hoặc `ct_dst_src_ltm` > p90 |
+| `ttl_anomaly` | `sttl` hoặc `dttl` nằm ngoài top giá trị phổ biến (band `>max_edge` hoặc `<=p10`) |
+| `incomplete_handshake` | `state` thuộc {`INT`, `REQ`, `RST`, `CON` với `dpkts == 0`} |
+| `http_activity` | `service == "http"` hoặc `trans_depth > 0` hoặc `ct_flw_http_mthd > 0` |
+| `http_large_body` | `res_bdy_len` > p90 |
+| `ftp_activity` | `service` thuộc {`ftp`, `ftp-data`} hoặc `ct_ftp_cmd > 0` hoặc `is_ftp_login == 1` |
+| `dns_activity` | `service == "dns"` |
+| `same_ip_port` | `is_sm_ips_ports == 1` |
+| `packet_loss` | `sloss` hoặc `dloss` > p90 |
+| `missing_ftp_http_fields` | cả ba cột FTP/HTTP đều thiếu |
+
+### Retriever (`llm/lab/retrievers.py`)
+
+`retrieve(event_features, profile, kb, variant_config) -> {"slots": {"explain": [...], "technique": [...], "response": [...]}, "abstained": bool, "flat": [card_id...], "timings_ms": {...}}`
+
+### Generation (`llm/lab/generation.py`)
+
+Nhận context đã ghép theo slot, dựng prompt, kiểm output: mỗi claim có `card_id` và `quote` nguyên văn phải là chuỗi
+con (sau chuẩn hóa khoảng trắng) của text card đó; claim không qua bị loại. Số liệu, priority, score do code điền.
