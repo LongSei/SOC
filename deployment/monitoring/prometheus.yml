@@ -1,0 +1,24 @@
+# Prometheus cho SOC Copilot (profile compose `monitoring`, xem deployment/RUNBOOK.md mục 8).
+# Token reader KHÔNG nằm trong file này: Prometheus đọc từ credentials_file, file đó được mount
+# read-only từ đường dẫn trong biến SOC_PROMETHEUS_READER_TOKEN_FILE (không commit).
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: soc-backend
+    scrape_interval: 15s
+    scheme: http
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/reader_token
+    static_configs:
+      - targets:
+          - backend:30100
+        labels:
+          service: soc-copilot-backend

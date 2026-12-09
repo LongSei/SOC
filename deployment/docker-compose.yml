@@ -3,6 +3,7 @@
 #   docker compose -f deployment/docker-compose.yml --env-file deployment/server.env up -d --build
 # SOC_AUTH_TOKENS là secret: chỉ đặt trong deployment/server.env (Git ignore, chmod 600) hoặc
 # biến môi trường của shell, KHÔNG ghi vào file này. Thiếu token -> API 401, /ready 503.
+# Prometheus + Grafana nằm trong profile `monitoring` (tắt mặc định), xem RUNBOOK mục 8.
 name: soc-copilot
 
 services:
@@ -39,5 +40,85 @@ services:
       - soc-data:/data
     restart: unless-stopped
 
+  # ---- Giám sát (chỉ chạy khi bật profile `monitoring`, xem RUNBOOK mục 8) ----
+  #   docker compose -f deployment/docker-compose.yml --env-file deployment/server.env \
+  #     --profile monitoring up -d --build
+  # `docker compose up` không có profile chỉ chạy backend như trước.
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "127.0.0.1:${SOC_PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - type: bind
+        source: ./monitoring/prometheus.yml
+        target: /etc/prometheus/prometheus.yml
+        read_only: true
+      - type: bind
+        source: ./monitoring/alerts.yml
+        target: /etc/prometheus/alerts.yml
+        read_only: true
+      # File chứa token role reader (một dòng, không commit). Mặc định nằm trong thư mục Git ignore
+      # deployment/monitoring/secrets/; thiếu file thì container không tạo được (fail closed).
+      # Prometheus chạy uid 65534 nên file phải đọc được bởi uid đó (RUNBOOK mục 8).
+      - type: bind
+        source: ${SOC_PROMETHEUS_READER_TOKEN_FILE:-./monitoring/secrets/reader_token}
+        target: /etc/prometheus/reader_token
+        read_only: true
+      - prometheus-data:/prometheus
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:12.4.17@sha256:dd99fc996790aa7d70afa503d81df867f5be799277f5b63386a3e94b6f17181b
+    # Không có mật khẩu mặc định: thiếu GRAFANA_ADMIN_PASSWORD (hoặc để "admin") thì Grafana dừng
+    # ngay. Kiểm ở entrypoint thay vì ${VAR:?} để `docker compose up` không profile không đòi biến này.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        if [ -z "$${GF_SECURITY_ADMIN_PASSWORD}" ] || [ "$${GF_SECURITY_ADMIN_PASSWORD}" = admin ]; then
+        echo "Thiếu GRAFANA_ADMIN_PASSWORD (không chấp nhận rỗng hoặc admin)" >&2; exit 64; fi;
+        exec /run.sh
+    ports:
+      - "127.0.0.1:${SOC_GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # Lấy từ --env-file/shell, chỉ áp dụng lần đầu khởi tạo volume grafana-data.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - type: bind
+        source: ./monitoring/grafana/provisioning/datasources
+        target: /etc/grafana/provisioning/datasources
+        read_only: true
+      - type: bind
+        source: ./monitoring/grafana/provisioning/dashboards
+        target: /etc/grafana/provisioning/dashboards
+        read_only: true
+      - type: bind
+        source: ./monitoring/grafana/dashboards
+        target: /etc/grafana/dashboards
+        read_only: true
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 volumes:
   soc-data:
+  prometheus-data:
+  grafana-data:

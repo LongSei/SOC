@@ -1,0 +1,65 @@
+# Luật cảnh báo Prometheus cho backend SOC Copilot. Chỉ dùng metric có trong
+# app/backend/api/metrics.py (tiền tố soc_) và `up`. Không có Alertmanager: cảnh báo chỉ xem trên
+# giao diện Prometheus (/alerts) hoặc API /api/v1/alerts. Ngưỡng là giá trị development thận
+# trọng, chưa chốt theo DEC05.
+groups:
+  - name: soc-copilot
+    rules:
+      - alert: SocBackendDown
+        expr: up{job="soc-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus không scrape được backend SOC Copilot"
+          description: >-
+            Target {{ $labels.instance }} không trả /metrics hợp lệ trong 2 phút (up == 0).
+            Nguyên nhân thường gặp: backend dừng hoặc chưa ready, token reader trong file
+            credentials sai hoặc đã bị thu hồi (401). Kiểm tra /ready, log container và file token.
+
+      - alert: SocPredictionErrorsIncreasing
+        expr: increase(soc_predictions_total{status="error"}[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Có prediction lỗi mới (alert Unscored)"
+          description: >-
+            Khoảng {{ $value | printf "%.0f" }} prediction lỗi trong 15 phút qua. Alert vẫn được
+            ghi với priority Unscored, không bao giờ thành Normal. Xem soc_prediction_errors_total
+            theo error_code và /ready (ml_adapter_loaded).
+
+      - alert: SocBriefFailuresIncreasing
+        expr: sum(delta(soc_brief_jobs{status=~"failed|expired"}[15m])) >= 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Brief job lỗi kết thúc tăng"
+          description: >-
+            Khoảng {{ $value | printf "%.0f" }} brief job mới chuyển sang failed/expired trong 15
+            phút qua. Alert vẫn hiện, chỉ thiếu brief. Xem soc_brief_jobs_terminal_by_error theo
+            last_error (ví dụ ERR_QUEUE_FULL, lỗi LLM/quota/timeout).
+
+      - alert: SocBriefQueueBacklog
+        expr: soc_brief_queue_depth > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hàng đợi brief tồn đọng"
+          description: >-
+            {{ $value | printf "%.0f" }} brief job queued/leased liên tục trong 5 phút (ngưỡng
+            500, bằng một nửa SOC_BRIEF_QUEUE_MAX development). Khi hàng đợi đầy, alert mới vẫn
+            được ghi nhưng brief failed với ERR_QUEUE_FULL.
+
+      - alert: SocBriefQueueStale
+        expr: soc_brief_queue_oldest_active_age_seconds > 900
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Brief job chờ quá lâu"
+          description: >-
+            Job queued/leased lâu nhất đã chờ {{ $value | printf "%.0f" }} giây (ngưỡng 900 giây).
+            Worker brief có thể bị kẹt hoặc LLM chậm/hết quota. Kiểm tra /ready (worker nền) và log.
