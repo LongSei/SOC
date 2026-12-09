@@ -362,6 +362,10 @@ d5c07141dd407acd520618d1e267eff0ee68f640c0e999f02b90cf1bed7bf83a  llm/lab/kb/sou
 04660141a5575825fa6a694ac45e708f0881f548644e8bd155821e62fad65d98  llm/lab/prompts/brief-lab-v1.txt
 365d6981e6d67ee9a9b03539c4c95a95094681a47c89e0025cc1d2852cc3b3e1  llm/lab/protocol.v1.json
 440d47730abffc699c13d54b6c2560a124cf6a8175abf5254d53b1aa33af089f  llm/lab/queries.py
+09bd9c85117c3e032000b8973a98b829c961ea5a0ea37bba65954fb6b199abd4  llm/lab/reports/v1-run-48305074025/README.md
+e2c0a5a4a9e647efebcb92b3de0a0bf4a73fffea0ad6807052e96d87b3e73af7  llm/lab/reports/v1-run-48305074025/generation-offline-V6.md
+06c105ab74e731b4388bc784d0d1c9342acb026bb513bb3bdfb8cad275cc74c1  llm/lab/reports/v1-run-48305074025/rag-lab-report.json
+928848e574be5c4d1744a51b0343bb6ece41ba8fc9ce69bbeb63dbb179d8935e  llm/lab/reports/v1-run-48305074025/summary.md
 fe17997ed774c7529cbfb168e39c5cebb02f274b37424dba6c5b92808545158a  llm/lab/requirements-lab.txt
 e0a4625019745719adb9b25c71de877ed581e2210f6316fecd183544ba067377  llm/lab/retrievers.py
 f21a5187f0d1a082be00432aa4b21094f6db9bbeeffe9bfdb062412573d0bc09  llm/lab/variants.py
