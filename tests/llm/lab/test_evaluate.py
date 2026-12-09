@@ -293,3 +293,184 @@ def test_dense_unavailable_marks_variant_error(tmp_path, kb, monkeypatch):
     assert report["variants"]["V2"]["status"] == "ok"
     assert report["variants"]["V3"]["status"] == "error"
     assert report["verdicts"]["V3"]["verdict"] == RULE["verdict_not_run"]
+
+
+# --- protocol v2 --------------------------------------------------------------------------------------------------
+PROTOCOL_V2_PATH = evaluate.DEFAULT_PROTOCOL.with_name("protocol.v2.json")
+PROTOCOL_V2 = json.loads(PROTOCOL_V2_PATH.read_text(encoding="utf-8"))
+RULE_V2 = PROTOCOL_V2["adoption_rule"]
+
+
+def test_protocol_v2_declared_and_v1_untouched():
+    assert PROTOCOL_V2["status"] == "declared_before_run"
+    assert PROTOCOL_V2["variant_order"] == ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"]
+    assert [v["id"] for v in PROTOCOL_V2["variants"]] == PROTOCOL_V2["variant_order"]
+    from llm.lab import variants
+    for v in PROTOCOL_V2["variants"]:
+        assert variants.VARIANTS[v["id"]]["extends"] == v["extends"]
+    assert RULE_V2["version"] == 2 and RULE_V2["baseline"] == "R0"
+    assert RULE_V2["specific_hit_gain_points"] == 5.0 and RULE_V2["max_p95_latency_ms"] == 500
+    assert PROTOCOL_V2["abstention_threshold_rule"]["per_variant"] is True
+    assert PROTOCOL_V2["abstention_threshold_rule"]["metric"] == "specific_hit"
+    assert PROTOCOL_V2["fixture"] == PROTOCOL["fixture"] and PROTOCOL_V2["split"]["rule"] == PROTOCOL["split"]["rule"]
+    # v1 vẫn là luật cũ (không bị sửa sau khi xem kết quả).
+    assert PROTOCOL["protocol_id"] == "rag-lab-retrieval-v1" and "version" not in RULE
+    assert "\u2014" not in PROTOCOL_V2_PATH.read_text(encoding="utf-8")
+
+
+def test_implied_categories(kb):
+    index = retrievers.LabIndex(kb)
+    assert evaluate.implied_categories(index.by_id["category:DoS"], index) == {"DoS"}
+    assert evaluate.implied_categories(index.by_id["technique:T1595.001"], index) == {"Reconnaissance"}
+    assert evaluate.implied_categories(index.by_id["technique:T1498"], index) == {"DoS"}
+    assert evaluate.implied_categories(index.by_id["technique:T1048"], index) == set()
+    assert evaluate.slot_categories(["technique:T1046", "technique:T1190", "missing"], index) == \
+        {"Reconnaissance", "Exploits"}
+
+
+@pytest.mark.parametrize("implied,category,expected", [
+    ({"DoS"}, "DoS", 1.0), ({"DoS", "Exploits"}, "DoS", 0.5), ({"Exploits"}, "DoS", 0.0), (set(), "DoS", 0.0),
+])
+def test_specific_credit(implied, category, expected):
+    assert evaluate.specific_credit(implied, category) == expected
+
+
+def test_specific_hit_penalises_broad_answers(kb):
+    index = retrievers.LabIndex(kb)
+    labels = {"a1": {"label": 1, "attack_cat": "DoS"}, "a2": {"label": 1, "attack_cat": "Reconnaissance"},
+              "g1": {"label": 1, "attack_cat": "Generic"}}
+    narrow = {"a1": _result(["technique:T1498"], 1.0), "a2": _result(["technique:T1046"], 1.0),
+              "g1": _result(["technique:T1046"], 1.0)}
+    broad = {e: _result(["technique:T1498", "technique:T1046"], 1.0) for e in labels}
+    m_narrow = evaluate.compute_metrics(narrow, list(labels), labels, index)
+    m_broad = evaluate.compute_metrics(broad, list(labels), labels, index)
+    assert m_narrow["technique_hit"]["rate"] == m_broad["technique_hit"]["rate"] == 1.0
+    assert m_narrow["specific_hit"]["rate"] == 1.0 and m_broad["specific_hit"]["rate"] == 0.5
+    assert m_broad["specific_hit"]["n"] == 2  # Generic không có mapping, không vào mẫu số
+    assert m_broad["per_category_specific_hit"]["DoS"] == {"credit": 0.5, "n": 1, "rate": 0.5}
+    abstained = {**narrow, "a1": {**narrow["a1"], "abstained": True}}
+    assert evaluate.compute_metrics(abstained, list(labels), labels, index)["specific_hit"]["rate"] == 0.5
+
+
+def test_reference_ceilings(kb):
+    index = retrievers.LabIndex(kb)
+    labels = {"d1": {"label": 1, "attack_cat": "DoS"}, "d2": {"label": 1, "attack_cat": "DoS"},
+              "r1": {"label": 1, "attack_cat": "Reconnaissance"}, "n1": {"label": 0, "attack_cat": "Normal"}}
+    same = {"observations": [{"name": "short_flow"}], "deviating_features": []}
+    other = {"observations": [{"name": "no_response"}], "deviating_features": []}
+    # d1 và r1 cùng profile, d2 khác: trần profile = (1 + 1) / 3 với d1/r1 chỉ đúng được một.
+    profiles = {"d1": same, "r1": same, "d2": other, "n1": same}
+    out = evaluate.reference_ceilings(list(labels), labels, index, profiles)
+    assert out["n"] == 3 and out["profile_groups"] == 2
+    assert out["constant"] == pytest.approx(2 / 3, abs=1e-4)
+    assert out["profile_oracle"] == pytest.approx(2 / 3, abs=1e-4)
+    profiles["r1"] = {"observations": [{"name": "fanout_same_source"}], "deviating_features": []}
+    assert evaluate.reference_ceilings(list(labels), labels, index, profiles)["profile_oracle"] == 1.0
+    assert evaluate.reference_ceilings([], labels, index, profiles)["constant"] is None
+
+
+def test_feature_conflicts(kb):
+    index = retrievers.LabIndex(kb)
+    labels = {"d1": {"label": 1, "attack_cat": "DoS"}, "r1": {"label": 1, "attack_cat": "Reconnaissance"},
+              "d2": {"label": 1, "attack_cat": "DoS"}, "d3": {"label": 1, "attack_cat": "DoS"},
+              "n1": {"label": 0, "attack_cat": ""}}
+    items = [("d1", {"a": 1}), ("r1", {"a": 1}), ("d2", {"a": 2}), ("d3", {"a": 2}), ("n1", {"a": 3})]
+    out = evaluate.feature_conflicts(items, labels, index)
+    assert out["eligible_attacks"] == 4 and out["identical_vector_other_category"] == 2
+    assert out["by_category"] == {"DoS": 1, "Reconnaissance": 1}
+    items.append(("n2", {"a": 2}))
+    labels["n2"] = {"label": 0, "attack_cat": ""}
+    assert evaluate.feature_conflicts(items, labels, index)["identical_vector_other_category"] == 4
+
+
+def metrics_v2(spec=0.5, ftr=0.2, p95=100.0):
+    return {"specific_hit": {"rate": spec}, "false_technique_rate": {"rate": ftr}, "latency_ms": {"p95": p95}}
+
+
+@pytest.mark.parametrize("child,parent,base,expected", [
+    (metrics_v2(spec=0.55), metrics_v2(), metrics_v2(), "ứng viên áp dụng"),
+    (metrics_v2(spec=0.549), metrics_v2(), metrics_v2(), "không đề xuất"),
+    # Hơn variant gốc nhưng thấp hơn R0 quá 2 điểm.
+    (metrics_v2(spec=0.55), metrics_v2(spec=0.40), metrics_v2(spec=0.571), "không đề xuất"),
+    (metrics_v2(spec=0.55), metrics_v2(spec=0.40), metrics_v2(spec=0.57), "ứng viên áp dụng"),
+    (metrics_v2(spec=0.60, ftr=0.25), metrics_v2(), metrics_v2(), "ứng viên áp dụng"),
+    (metrics_v2(spec=0.60, ftr=0.251), metrics_v2(), metrics_v2(), "không đề xuất"),
+    (metrics_v2(spec=0.60, p95=500.1), metrics_v2(), metrics_v2(), "không đề xuất"),
+    (metrics_v2(spec=0.60, p95=None), metrics_v2(), metrics_v2(), "không đề xuất"),
+    (metrics_v2(spec=0.48, ftr=0.10), metrics_v2(), metrics_v2(), "ứng viên áp dụng"),
+    (metrics_v2(spec=0.479, ftr=0.10), metrics_v2(), metrics_v2(), "không đề xuất"),
+    (metrics_v2(spec=0.50, ftr=0.101), metrics_v2(), metrics_v2(), "không đề xuất"),
+])
+def test_adoption_rule_v2(child, parent, base, expected):
+    assert evaluate.verdict_v2(child, parent, base, RULE_V2)["verdict"] == expected
+
+
+def test_adoption_rule_v2_reference_and_not_run():
+    out = evaluate.verdict_v2(metrics_v2(spec=0.6), metrics_v2(), metrics_v2(), RULE_V2,
+                              {"constant": 0.3, "profile_oracle": 0.8})
+    assert out["beats_constant_answer"] is True and out["share_of_profile_oracle"] == 0.75
+    assert evaluate.verdict_v2(metrics_v2(), metrics_v2(), None, RULE_V2)["verdict"] == RULE_V2["verdict_not_run"]
+
+
+def test_choose_threshold_uses_declared_metric(kb):
+    index = retrievers.LabIndex(kb)
+    labels = {"a1": {"label": 1, "attack_cat": "DoS"}, "n1": {"label": 0, "attack_cat": "Normal"}}
+    ungated = {"a1": _result(["technique:T1498", "technique:T1046"], 3.0), "n1": _result(["technique:T1046"], 1.0)}
+    out = evaluate.choose_threshold(ungated, list(labels), labels, index, PROTOCOL_V2["abstention_threshold_rule"])
+    assert out["metric"] == "specific_hit" and out["dev_base_technique_hit"] == 0.5
+    assert out["chosen"]["threshold"] == 3.0
+
+
+def test_end_to_end_v2(tmp_path, kb, fake_embedder):
+    from tests.llm.lab.conftest import FakePairReranker
+    fixture = tmp_path / "fixture"
+    scores = make_fixture(fixture)
+    out = tmp_path / "out"
+    order = PROTOCOL_V2["variant_order"]
+    report = evaluate.run(kb, fixture, out, order, adapter=FakeAdapter(scores), embedder=fake_embedder,
+                          reranker=FakePairReranker(), protocol_path=PROTOCOL_V2_PATH)
+    assert report["report_version"] == "rag-lab-report-v2"
+    assert set(report["abstention"]["per_variant"]) == {"R5", "R7"}
+    for vid in order:
+        entry = report["variants"][vid]
+        assert entry["status"] == "ok", vid
+        for split in evaluate.SPLITS:
+            m = entry["metrics"][split]
+            assert m["errors"]["count"] == 0 and m["specific_hit"]["n"] == m["technique_hit"]["n"]
+            assert 0.0 <= m["specific_hit"]["rate"] <= m["technique_hit"]["rate"]
+    for vid in ("R5", "R7"):
+        assert report["variants"][vid]["config"]["abstain_threshold"] == \
+            report["abstention"]["per_variant"][vid]["chosen"]["threshold"]
+    assert set(report["verdicts"]) == set(order[1:])
+    for vid, v in report["verdicts"].items():
+        assert v["verdict"] in {RULE_V2["verdict_yes"], RULE_V2["verdict_no"]}, vid
+        assert "delta_specific_hit_vs_baseline_points" in v and "beats_constant_answer" in v
+    assert report["verdicts"]["R5"]["extends"] == "R4"
+    ref = report["reference"]
+    for split in evaluate.SPLITS:
+        c = ref[split]["ceilings"]
+        assert c["constant"] <= c["profile_oracle"] <= 1.0
+        for vid in ("R1", "R2", "R3", "R4", "R5"):
+            assert report["variants"][vid]["metrics"][split]["specific_hit"]["rate"] <= c["profile_oracle"] + 1e-9
+    assert ref["all_flagged_feature_conflicts"]["eligible_attacks"] == \
+        sum(report["variants"]["R0"]["metrics"][s]["technique_hit"]["n"] for s in evaluate.SPLITS)
+    summary = (out / "summary.md").read_text(encoding="utf-8")
+    assert "Mốc tham chiếu" in summary and "| R7 |" in summary and "specific_hit" in summary
+    assert "\u2014" not in summary and str(tmp_path) not in summary
+
+
+def test_cli_default_variants_follow_protocol(tmp_path, kb, monkeypatch):
+    seen = {}
+
+    def fake_run(kb_arg, fixture, output_dir, variant_ids, **kwargs):
+        seen["ids"] = variant_ids
+        return {"variants": {}}
+
+    monkeypatch.setattr(evaluate, "run", fake_run)
+    kb_path = tmp_path / "kb.json"
+    kb_path.write_text(json.dumps(kb), encoding="utf-8")
+    args = ["--kb", str(kb_path), "--fixture", str(tmp_path), "--output-dir", str(tmp_path / "o")]
+    evaluate.main(args + ["--protocol", str(PROTOCOL_V2_PATH)])
+    assert seen["ids"] == PROTOCOL_V2["variant_order"]
+    evaluate.main(args)
+    assert seen["ids"] == list(evaluate.variant_defs.DEFAULT_ORDER)

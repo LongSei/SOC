@@ -45,6 +45,25 @@ class FakeReranker:
         return [float(len(q & set(_tokens(d)))) for d in documents]
 
 
+class FakePairReranker(FakeReranker):
+    """Như FakeReranker, thêm ``score_pairs`` và đếm số lần gọi model."""
+
+    def __init__(self):
+        self.score_calls = 0
+        self.pair_calls = 0
+        self.pairs_seen = []
+
+    def score(self, query, documents):
+        self.score_calls += 1
+        return super().score(query, documents)
+
+    def score_pairs(self, pairs):
+        self.pair_calls += 1
+        pairs = list(pairs)
+        self.pairs_seen.append(pairs)
+        return [float(len(set(_tokens(q)) & set(_tokens(d)))) for q, d in pairs]
+
+
 @pytest.fixture
 def kb():
     return json.loads(KB_MINI.read_text(encoding="utf-8"))
@@ -58,3 +77,8 @@ def fake_embedder():
 @pytest.fixture
 def fake_reranker():
     return FakeReranker()
+
+
+@pytest.fixture
+def fake_pair_reranker():
+    return FakePairReranker()

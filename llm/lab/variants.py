@@ -69,7 +69,66 @@ VARIANTS = {
     },
 }
 
+# --- Protocol v2 (llm/lab/protocol.v2.json): mỗi kỹ thuật thêm MỘT MÌNH vào nền theo ô R1 (add-one), so với cả
+# variant gốc và R0. Không đổi cấu hình V0-V7 để kết quả v1 tái lập được.
+_R_BASE = {"query": "slots", "mode": "slots", "per_slot": 2, "pool": 20, "direct_injection": True}
+_FAST_RERANK = {"rerank": True, "rerank_pool": 10, "rerank_words": 80, "rerank_batch": True,
+                "mmr": True, "mmr_lambda": 0.7}
+
+VARIANTS.update({
+    "R0": {
+        "id": "R0", "extends": None, "protocol": "v2", "technique": "baseline runtime",
+        "query": "runtime", "mode": "flat", "k": 3,
+        "paper": "BM25 (Robertson & Zaragoza 2009), đúng tokenizer/tham số runtime llm/retrieval.py",
+        "note": "Giống V0.",
+    },
+    "R1": {
+        "id": "R1", "extends": "R0", "protocol": "v2", "technique": "nền theo ô (slot queries + feature card)",
+        **_R_BASE,
+        "paper": "Query decomposition (Press et al., Findings EMNLP 2023) + eX-NIDS (Houssel et al. 2025)",
+        "note": "Giống V2d: ba truy vấn theo ô, ô explain lấy thẳng card feature lệch nhiều nhất.",
+    },
+    "R2": {
+        "id": "R2", "extends": "R1", "protocol": "v2", "technique": "HyDE trong ô technique",
+        **_R_BASE, "technique_query": "hyde",
+        "paper": "Gao et al., ACL 2023 (HyDE), dạng template, chỉ áp cho ô technique",
+        "note": "Sửa V1: câu mô tả quan sát kiểu tài liệu giả định chỉ dùng cho truy vấn ô technique, vẫn lọc kind.",
+    },
+    "R3": {
+        "id": "R3", "extends": "R1", "protocol": "v2", "technique": "dense + RRF",
+        **_R_BASE, "dense": True, "rrf_k": 60,
+        "paper": "Cormack, Clarke & Buettcher, SIGIR 2009 (RRF, k=60); BGE small (Xiao et al. 2023)",
+        "note": "BM25 và dense BAAI/bge-small-en-v1.5 hợp nhất bằng RRF.",
+    },
+    "R4": {
+        "id": "R4", "extends": "R1", "protocol": "v2", "technique": "cross-encoder rerank nhanh + MMR",
+        **_R_BASE, **_FAST_RERANK,
+        "paper": "Nogueira & Cho 2019 (cross-encoder rerank); Carbonell & Goldstein, SIGIR 1998 (MMR)",
+        "note": "Rerank top-10 mỗi ô trên đoạn rút gọn (tiêu đề + 80 từ đầu), mọi ô trong một lần gọi.",
+    },
+    "R5": {
+        "id": "R5", "extends": "R4", "protocol": "v2", "technique": "abstention (CRAG)",
+        **_R_BASE, **_FAST_RERANK, "abstain": True, "abstain_threshold": None,
+        "paper": "Yan et al. 2024, Corrective Retrieval Augmented Generation (CRAG)",
+        "note": "Bỏ ô technique khi điểm rerank cao nhất < ngưỡng chọn trên dev cho chính variant này.",
+    },
+    "R6": {
+        "id": "R6", "extends": "R1", "protocol": "v2", "technique": "graph expansion",
+        **_R_BASE, "graph": True, "graph_max": 2,
+        "paper": "Mở rộng theo đồ thị tri thức kiểu GraphRAG (Edge et al. 2024) trên quan hệ ATT&CK",
+        "note": "Thêm technique gợi ý từ observation và mitigation nối với technique.",
+    },
+    "R7": {
+        "id": "R7", "extends": "R1", "protocol": "v2", "technique": "full stack (R2+R3+R4+R5+R6)",
+        **_R_BASE, **_FAST_RERANK, "technique_query": "hyde", "dense": True, "rrf_k": 60,
+        "abstain": True, "abstain_threshold": None, "graph": True, "graph_max": 2,
+        "paper": "Kết hợp mọi kỹ thuật trên, khai báo trước khi chạy",
+        "note": "Ngưỡng abstention chọn riêng trên dev cho R7.",
+    },
+})
+
 DEFAULT_ORDER = ("V0", "V1", "V2", "V2d", "V3", "V4", "V5", "V6", "V7")
+V2_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7")
 NEEDS_DENSE = frozenset(v for v, c in VARIANTS.items() if c.get("dense"))
 NEEDS_RERANK = frozenset(v for v, c in VARIANTS.items() if c.get("rerank"))
 

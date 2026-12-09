@@ -135,7 +135,11 @@ def observation_query(profile: Mapping[str, Any]) -> str:
     return " ".join(sentences)
 
 
-def slot_queries(profile: Mapping[str, Any]) -> dict[str, str]:
+def slot_queries(profile: Mapping[str, Any], technique_query: str = "terms") -> dict[str, str]:
+    """``technique_query="hyde"`` (protocol v2, R2/R7): ô technique dùng câu mô tả quan sát kiểu tài liệu giả định
+    (``OBSERVATION_PHRASES``) trước từ vựng kỹ thuật; hai ô còn lại giữ nguyên."""
+    if technique_query not in ("terms", "hyde"):
+        raise ValueError("technique_query không hỗ trợ: " + str(technique_query))
     names = _names(profile)
     deviating = _deviating(profile)
     explain = ["Explain network flow features and log fields:"]
@@ -143,6 +147,8 @@ def slot_queries(profile: Mapping[str, Any]) -> dict[str, str]:
     for o in profile.get("observations", []):
         explain.extend(f"{f} {FEATURE_PHRASES.get(f, '')}".strip() for f in o.get("evidence", {}))
     technique = ["Adversary technique for network traffic:"]
+    if technique_query == "hyde":
+        technique.extend(OBSERVATION_PHRASES[n] for n in names if OBSERVATION_PHRASES.get(n))
     technique.extend(OBSERVATION_TECHNIQUE_TERMS[n] for n in names if OBSERVATION_TECHNIQUE_TERMS.get(n))
     response = ["Incident response detection analysis containment eradication recovery for"]
     response.extend(OBSERVATION_TECHNIQUE_TERMS[n] for n in names if OBSERVATION_TECHNIQUE_TERMS.get(n))

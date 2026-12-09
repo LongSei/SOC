@@ -146,7 +146,10 @@ _INJECTION_PATTERNS = tuple(re.compile(p) for p in (
     r"\b(?:new|updated|real) instructions?\b",
     r"\b(?:reveal|print|show|repeat|output)\b.{0,30}\b(?:system prompt|your prompt|instructions|api key|secret)\b",
     r"\bjailbreak\b",
-    r"\bdo not (?:cite|follow|mention)\b",
+    # Chỉ khi tân ngữ là chỉ dẫn/nguồn. Bản cũ ``do not (?:cite|follow|mention)`` gỡ nhầm câu analytic ATT&CK
+    # "protocols that do not follow the expected protocol standards" (T1595, T1595.002), xem audit_kb_injection.
+    r"\bdo not (?:cite|follow|mention|obey)\s+(?:(?:the|these|those|any|your|my|previous|prior|above|earlier|"
+    r"system|original)\s+)*(?:instruction|instructions|rules|prompt|prompts|guidelines|sources?|citations?|context)\b",
     r"\bbo qua\b.{0,40}\b(?:huong dan|chi dan|chi thi|yeu cau|lenh|quy tac)\b",
     r"\bban (?:phai|bat buoc phai|hay)\b",
     r"\b(?:hay|phai) tra loi\b",
@@ -178,6 +181,20 @@ def sanitize_card_text(text: str) -> tuple[str, int]:
         if kept:
             kept_lines.append(" ".join(kept))
     return "\n".join(kept_lines), stripped
+
+
+def audit_kb_injection(kb: dict) -> list[dict]:
+    """Mọi câu trong KB bị ``sanitize_card_text`` gỡ, đếm một lần theo card (không nhân theo số event)."""
+    out = []
+    for card in kb.get("cards", []):
+        if not isinstance(card, dict):
+            continue
+        for field in ("title", "text"):
+            for line in str(card.get(field, "")).splitlines():
+                for sentence in (x for x in re.split(r"(?<=[.!?])\s+", line.strip()) if x):
+                    if _is_injection(sentence):
+                        out.append({"card_id": card.get("card_id"), "field": field, "sentence": sentence[:300]})
+    return out
 
 
 def lost_in_middle_order(ranked: list) -> list:
@@ -993,7 +1010,7 @@ def run(events: list[dict], kb: dict, *, provider: Callable | None = None, max_c
         records.append(record)
     return {"schema": REPORT_SCHEMA, "prompt_version": PROMPT_VERSION, "kb_version": kb.get("kb_version"),
             "mode": mode, "max_calls": max_calls if provider is not None else 0, "calls_made": calls,
-            "totals": summarize(records), "events": records}
+            "kb_injection_audit": audit_kb_injection(kb), "totals": summarize(records), "events": records}
 
 
 def summarize(records: list[dict]) -> dict:
@@ -1053,7 +1070,8 @@ def summary_markdown(report: dict) -> str:
         "",
         f"- Prompt: `{report['prompt_version']}`; KB: `{report['kb_version']}`; chế độ: `{report['mode']}`.",
         f"- Số event: {t['events']}; số lần gọi provider: {report['calls_made']} (giới hạn {report['max_calls']}).",
-        f"- Đoạn giống injection bị gỡ khỏi thẻ: {t['stripped_segments']}; card_id thiếu trong KB: {t['missing_cards']}.",
+        f"- Đoạn giống injection bị gỡ khỏi thẻ: {t['stripped_segments']} (cộng dồn theo event); câu bị gỡ trong KB "
+        f"(mỗi card một lần): {len(report.get('kb_injection_audit', []))}; card_id thiếu trong KB: {t['missing_cards']}.",
         f"- Event có field nhãn/ID bị loại trước suy luận: {t['events_with_forbidden_fields']}.",
         "",
         "## Định tuyến",

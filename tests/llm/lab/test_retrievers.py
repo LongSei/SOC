@@ -221,3 +221,81 @@ def test_variant_chain_is_complete():
         assert variants.VARIANTS[vid]["extends"] in ids
         assert variants.VARIANTS[vid]["paper"]
     assert variants.load_tier2_category_hint() is None
+
+
+# --- protocol v2 --------------------------------------------------------------------------------------------------
+def test_v1_variant_configs_unchanged_by_v2():
+    for vid in variants.DEFAULT_ORDER:
+        cfg = variants.VARIANTS[vid]
+        assert not {"rerank_pool", "rerank_words", "rerank_batch", "technique_query", "protocol"} & set(cfg), vid
+
+
+def test_v2_variants_are_add_one_over_slot_base():
+    assert list(variants.V2_ORDER) == ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"]
+    assert variants.VARIANTS["R1"]["extends"] == "R0"
+    for vid in ("R2", "R3", "R4", "R6", "R7"):
+        assert variants.VARIANTS[vid]["extends"] == "R1", vid
+    assert variants.VARIANTS["R5"]["extends"] == "R4"
+    for vid in variants.V2_ORDER:
+        assert variants.VARIANTS[vid]["protocol"] == "v2" and variants.VARIANTS[vid]["paper"]
+    r1 = variants.get("R1")
+    v2d = variants.get("V2d")
+    assert {k: v for k, v in r1.items() if k in v2d and k not in {"id", "extends", "technique", "paper", "note"}} == \
+        {k: v for k, v in v2d.items() if k not in {"id", "extends", "technique", "paper", "note"}}
+
+
+def test_hyde_only_changes_technique_query():
+    plain = slot_queries(PROFILE)
+    hyde = slot_queries(PROFILE, "hyde")
+    assert hyde["explain"] == plain["explain"] and hyde["response"] == plain["response"]
+    assert "no bytes and no packets back" in hyde["technique"]
+    assert "no bytes and no packets back" not in plain["technique"]
+    with pytest.raises(ValueError):
+        slot_queries(PROFILE, "llm")
+
+
+def test_short_texts_truncate_words(kb):
+    index = LabIndex(kb)
+    short = index.short_texts(3)
+    for card, text in zip(index.cards, short):
+        title, _, body = text.partition("\n")
+        assert title == card["title"] and len(body.split()) <= 3
+    assert index.short_texts(3) is short
+
+
+def test_fast_rerank_batches_all_slots_in_one_call(kb, fake_pair_reranker):
+    index = LabIndex(kb, reranker=fake_pair_reranker)
+    out = retrieve(FEATURES, PROFILE, index, variants.get("R4"))
+    assert fake_pair_reranker.pair_calls == 1 and fake_pair_reranker.score_calls == 0
+    pairs = fake_pair_reranker.pairs_seen[0]
+    queries = {q for q, _ in pairs}
+    # explain đủ 2 card nhờ injection nên chỉ technique và response cần rerank, mỗi ô tối đa 10 ứng viên.
+    assert queries == {out["queries"]["technique"], out["queries"]["response"]}
+    assert all(sum(1 for q, _ in pairs if q == query) <= 10 for query in queries)
+    short = set(index.short_texts(80))
+    assert all(doc in short for _, doc in pairs)
+    assert out["slot_top_scores"]["technique"] is not None and "rerank" in out["timings_ms"]
+
+
+def test_batched_rerank_matches_per_slot_rerank(kb, fake_pair_reranker):
+    index = LabIndex(kb, reranker=fake_pair_reranker)
+    cfg = variants.get("R4")
+    per_slot = {**cfg, "rerank_batch": False}
+    a, b = retrieve(FEATURES, PROFILE, index, cfg), retrieve(FEATURES, PROFILE, index, per_slot)
+    assert a["slots"] == b["slots"] and a["slot_top_scores"] == b["slot_top_scores"]
+    assert fake_pair_reranker.score_calls == 2
+
+
+def test_batched_rerank_falls_back_without_score_pairs(kb, fake_reranker):
+    out = retrieve(FEATURES, PROFILE, LabIndex(kb, reranker=fake_reranker), variants.get("R4"))
+    assert all(out["slots"][s] for s in retrievers.SLOTS)
+
+
+def test_r7_full_stack_runs_and_gates(kb, fake_embedder, fake_pair_reranker):
+    index = LabIndex(kb, embedder=fake_embedder, reranker=fake_pair_reranker)
+    ungated = retrieve(FEATURES, PROFILE, index, variants.get("R7"))
+    assert ungated["abstained"] is False and ungated["abstain_score"] is not None
+    gated = retrieve(FEATURES, PROFILE, index, {**variants.get("R7"), "abstain_threshold": ungated["abstain_score"] + 1})
+    assert gated["abstained"] is True and gated["slots"]["technique"] == []
+    assert strip({**apply_abstention(ungated, ungated["abstain_score"] + 1), "timings_ms": None}) == \
+        strip({**gated, "timings_ms": None})

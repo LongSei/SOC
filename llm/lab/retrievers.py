@@ -9,6 +9,8 @@ Thành phần (bật/tắt theo variant config, xem ``llm/lab/variants.py``):
 - RRF (Cormack, Clarke & Buettcher, SIGIR 2009): ``score = sum 1 / (k + rank)``, k=60, rank bắt đầu từ 1.
 - Cross-encoder rerank (tùy chọn): ``Reranker`` cắm được; bản thật fastembed ``TextCrossEncoder``
   ``Xenova/ms-marco-MiniLM-L-6-v2`` (Nogueira & Cho 2019).
+- Rerank nhanh (protocol v2, ``rerank_pool``/``rerank_words``/``rerank_batch``): chỉ rerank top-N ứng viên mỗi slot
+  trên đoạn rút gọn (tiêu đề + N từ đầu), mọi slot gộp vào một lần gọi ``score_pairs`` nếu reranker có.
 - MMR (Carbonell & Goldstein, SIGIR 1998), lambda 0.7, tương đồng cosine embedding hoặc Jaccard token.
 - Abstention kiểu CRAG (Yan et al. 2024): slot technique bị bỏ khi điểm cao nhất (rerank nếu có, nếu không là
   điểm fused) nhỏ hơn ngưỡng chọn trên dev.
@@ -61,6 +63,10 @@ class Embedder(Protocol):
 class Reranker(Protocol):
     def score(self, query: str, documents: Sequence[str]) -> list[float]: ...
 
+    # Tùy chọn (protocol v2, ``rerank_batch``): chấm nhiều cặp (query, document) trong một lần gọi model.
+    # Reranker không có hàm này thì gọi ``score`` theo từng query.
+    # def score_pairs(self, pairs: Sequence[tuple[str, str]]) -> list[float]: ...
+
 
 def _normalize(matrix: np.ndarray) -> np.ndarray:
     matrix = np.asarray(matrix, dtype=np.float32)
@@ -89,6 +95,9 @@ class FastEmbedReranker:
 
     def score(self, query, documents):
         return [float(x) for x in self.model.rerank(query, list(documents))]
+
+    def score_pairs(self, pairs):
+        return [float(x) for x in self.model.rerank_pairs(list(pairs))]
 
 
 def validate_kb(kb: Mapping[str, Any]) -> None:
@@ -143,6 +152,7 @@ class LabIndex:
                         and self.by_id[b]["kind"] == "mitigation":
                     self.mitigations[a].add(b)
         self._embeddings: np.ndarray | None = None
+        self._short: dict[int, list[str]] = {}
         self.build_ms = {"bm25_graph": round((time.perf_counter() - started) * 1000, 3)}
 
     def embeddings(self) -> np.ndarray:
@@ -188,6 +198,13 @@ class LabIndex:
         hits = [(self.ids[i], float(sims[i])) for i in range(self.n) if self._allowed(i, kinds, exclude)]
         hits.sort(key=lambda item: (-item[1], item[0]))
         return hits if k is None else hits[:k]
+
+    def short_texts(self, words: int) -> list[str]:
+        """Đoạn rút gọn cho rerank nhanh: tiêu đề + ``words`` từ đầu của text (dựng một lần, ngoài latency)."""
+        if words not in self._short:
+            self._short[words] = [(c["title"] + "\n" + " ".join(c["text"].split()[:words])).strip()
+                                  for c in self.cards]
+        return self._short[words]
 
     def similarity(self, a: str, b: str) -> float:
         i, j = self.pos[a], self.pos[b]
@@ -238,8 +255,8 @@ def _ms(started: float) -> float:
     return (time.perf_counter() - started) * 1000
 
 
-def _slot_pipeline(index: LabIndex, query: str, kinds: frozenset, need: int, cfg: Mapping[str, Any],
-                   exclude: set, timings: dict) -> tuple[list[str], float | None]:
+def _slot_candidates(index: LabIndex, query: str, kinds: frozenset, cfg: Mapping[str, Any], exclude: set,
+                     timings: dict) -> list[tuple[str, float]]:
     pool = int(cfg.get("pool", 20))
     t = time.perf_counter()
     bm25 = index.bm25_rank(query, kinds, pool, exclude)
@@ -252,13 +269,43 @@ def _slot_pipeline(index: LabIndex, query: str, kinds: frozenset, need: int, cfg
         t = time.perf_counter()
         ranked = rrf([[c for c, _ in bm25], [c for c, _ in dense]], k=int(cfg.get("rrf_k", RRF_K)))[:pool]
         timings["fusion"] += _ms(t)
-    if cfg.get("rerank") and ranked:
-        if index.reranker is None:
-            raise RuntimeError("Variant rerank cần reranker")
-        t = time.perf_counter()
-        scores = index.reranker.score(query, [index.texts[index.pos[c]] for c, _ in ranked])
-        ranked = sorted(zip([c for c, _ in ranked], [float(s) for s in scores]), key=lambda item: (-item[1], item[0]))
-        timings["rerank"] += _ms(t)
+    if cfg.get("rerank") and cfg.get("rerank_pool"):
+        ranked = ranked[:int(cfg["rerank_pool"])]
+    return ranked
+
+
+def _rerank_texts(index: LabIndex, cfg: Mapping[str, Any]) -> list[str]:
+    return index.short_texts(int(cfg["rerank_words"])) if cfg.get("rerank_words") else index.texts
+
+
+def _rerank_many(index: LabIndex, jobs: Mapping[str, tuple[str, list[tuple[str, float]]]], cfg: Mapping[str, Any],
+                 timings: dict) -> dict[str, list[tuple[str, float]]]:
+    """Rerank mọi ô; ``rerank_batch`` gộp mọi cặp vào một lần gọi ``score_pairs`` nếu reranker có."""
+    if index.reranker is None:
+        raise RuntimeError("Variant rerank cần reranker")
+    texts = _rerank_texts(index, cfg)
+    t = time.perf_counter()
+    scored: dict[str, list[float]] = {}
+    jobs = {slot: job for slot, job in jobs.items() if job[1]}
+    if cfg.get("rerank_batch") and hasattr(index.reranker, "score_pairs") and jobs:
+        pairs, owners = [], []
+        for slot, (query, ranked) in jobs.items():
+            for card_id, _ in ranked:
+                pairs.append((query, texts[index.pos[card_id]]))
+                owners.append(slot)
+        flat = index.reranker.score_pairs(pairs)
+        for slot, value in zip(owners, flat):
+            scored.setdefault(slot, []).append(float(value))
+    else:
+        for slot, (query, ranked) in jobs.items():
+            scored[slot] = [float(v) for v in index.reranker.score(query, [texts[index.pos[c]] for c, _ in ranked])]
+    timings["rerank"] += _ms(t)
+    return {slot: sorted(zip([c for c, _ in ranked], scored[slot]), key=lambda item: (-item[1], item[0]))
+            for slot, (_, ranked) in jobs.items()}
+
+
+def _slot_finish(index: LabIndex, ranked: list[tuple[str, float]], need: int, cfg: Mapping[str, Any],
+                 timings: dict) -> tuple[list[str], float | None]:
     top = ranked[0][1] if ranked else None
     if cfg.get("mmr"):
         t = time.perf_counter()
@@ -267,6 +314,14 @@ def _slot_pipeline(index: LabIndex, query: str, kinds: frozenset, need: int, cfg
     else:
         chosen = [c for c, _ in ranked[:need]]
     return chosen, top
+
+
+def _slot_pipeline(index: LabIndex, query: str, kinds: frozenset, need: int, cfg: Mapping[str, Any],
+                   exclude: set, timings: dict) -> tuple[list[str], float | None]:
+    ranked = _slot_candidates(index, query, kinds, cfg, exclude, timings)
+    if cfg.get("rerank") and ranked:
+        ranked = _rerank_many(index, {"_": (query, ranked)}, cfg, timings)["_"]
+    return _slot_finish(index, ranked, need, cfg, timings)
 
 
 def _flat(slots: Mapping[str, list[str]]) -> list[str]:
@@ -317,7 +372,7 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
     elif kind == "observation":
         queries = {"flat": observation_query(profile)}
     elif kind == "slots":
-        queries = slot_queries(profile)
+        queries = slot_queries(profile, cfg.get("technique_query", "terms"))
     else:
         raise ValueError("query không hỗ trợ: " + str(kind))
     timings["query"] += _ms(t)
@@ -332,6 +387,7 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
             slots[KIND_SLOT[index.by_id[card_id]["kind"]]].append(card_id)
     elif cfg["mode"] == "slots":
         per_slot = int(cfg.get("per_slot", 2))
+        injected: dict[str, list[str]] = {}
         for slot in SLOTS:
             chosen: list[str] = []
             if slot == "explain" and cfg.get("direct_injection"):
@@ -339,11 +395,28 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
                     card_id = "feature:" + item["feature"]
                     if card_id in index.by_id and card_id not in chosen and len(chosen) < per_slot:
                         chosen.append(card_id)
-            need = per_slot - len(chosen)
-            extra, top = _slot_pipeline(index, queries[slot], SLOT_KINDS[slot], need, cfg, set(chosen), timings) \
-                if need > 0 else ([], None)
-            slots[slot] = chosen + extra
-            tops[slot] = top
+            injected[slot] = chosen
+        if cfg.get("rerank_batch"):
+            # Protocol v2: lấy ứng viên mọi ô, rerank một lần, rồi chọn theo ô.
+            candidates = {slot: _slot_candidates(index, queries[slot], SLOT_KINDS[slot], cfg, set(injected[slot]),
+                                                 timings)
+                          for slot in SLOTS if per_slot - len(injected[slot]) > 0}
+            if cfg.get("rerank"):
+                reranked = _rerank_many(index, {s: (queries[s], r) for s, r in candidates.items()}, cfg, timings)
+                candidates = {s: reranked.get(s, r) for s, r in candidates.items()}
+            for slot in SLOTS:
+                need = per_slot - len(injected[slot])
+                extra, top = _slot_finish(index, candidates[slot], need, cfg, timings) if need > 0 else ([], None)
+                slots[slot] = injected[slot] + extra
+                tops[slot] = top
+        else:
+            for slot in SLOTS:
+                chosen = injected[slot]
+                need = per_slot - len(chosen)
+                extra, top = _slot_pipeline(index, queries[slot], SLOT_KINDS[slot], need, cfg, set(chosen),
+                                            timings) if need > 0 else ([], None)
+                slots[slot] = chosen + extra
+                tops[slot] = top
     else:
         raise ValueError("mode không hỗ trợ: " + str(cfg["mode"]))
 
