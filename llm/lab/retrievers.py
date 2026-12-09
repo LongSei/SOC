@@ -324,6 +324,29 @@ def _slot_pipeline(index: LabIndex, query: str, kinds: frozenset, need: int, cfg
     return _slot_finish(index, ranked, need, cfg, timings)
 
 
+def card_technique_ids(card: Mapping[str, Any]) -> set[str]:
+    ids = set(card.get("tags", {}).get("techniques", []) or [])
+    if card["card_id"].startswith("technique:"):
+        ids.add(card["card_id"].split(":", 1)[1])
+    return ids
+
+
+def supported_technique_ids(profile: Mapping[str, Any], index: "LabIndex") -> set[str]:
+    """Technique có căn cứ cho event: đích của cạnh observation -suggests-> technique khai báo trong KB, từ các
+    observation có thật của event (protocol v3)."""
+    return {dst.split(":", 1)[1] for o in profile.get("observations", []) for dst in index.suggests.get(o["name"], [])}
+
+
+def is_supported_card(card_id: str, supported: set[str], index: "LabIndex") -> bool:
+    """Chỉ card kind technique: đúng id được gợi ý, hoặc là technique cha của sub-technique được gợi ý.
+    Card category khẳng định lớp dataset, không phải bằng chứng của event, nên không bao giờ có căn cứ."""
+    card = index.by_id.get(card_id)
+    if card is None or card["kind"] != "technique":
+        return False
+    tid = card_id.split(":", 1)[1]
+    return any(s == tid or s.startswith(tid + ".") for s in supported)
+
+
 def _flat(slots: Mapping[str, list[str]]) -> list[str]:
     out = []
     for slot in SLOTS:
@@ -420,6 +443,16 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
     else:
         raise ValueError("mode không hỗ trợ: " + str(cfg["mode"]))
 
+    grounding_removed: list[str] = []
+    if cfg.get("grounding_filter"):
+        # Protocol v3 (R8/R9): chỉ giữ card technique có căn cứ từ observation của event.
+        t = time.perf_counter()
+        supported = supported_technique_ids(profile, index)
+        kept = [c for c in slots["technique"] if is_supported_card(c, supported, index)]
+        grounding_removed = [c for c in slots["technique"] if c not in kept]
+        slots["technique"] = kept
+        timings["grounding"] += _ms(t)
+
     graph_added = {"technique": [], "response": []}
     if cfg.get("graph"):
         t = time.perf_counter()
@@ -446,6 +479,9 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
         "slot_top_scores": tops,
         "graph_added": graph_added,
     }
+    if cfg.get("grounding_filter"):
+        result["grounding_removed"] = grounding_removed
+        result["abstained"] = not slots["technique"]
     if cfg.get("abstain"):
         result = apply_abstention(result, cfg.get("abstain_threshold"))
     timings["total"] = _ms(started)

@@ -127,7 +127,26 @@ VARIANTS.update({
     },
 })
 
+# --- Protocol v3 (llm/lab/protocol.v3.json): cùng R0-R7, đo theo L01-L05 (căn cứ, độ phủ, bước xử lý) không dùng
+# category; thêm bộ lọc căn cứ.
+VARIANTS.update({
+    "R8": {
+        "id": "R8", "extends": "R1", "protocol": "v3", "technique": "lọc căn cứ ô technique",
+        **_R_BASE, "grounding_filter": True,
+        "paper": "Kiểm căn cứ trước khi sinh kiểu CRAG (Yan et al. 2024) và attribution (ALCE, Gao et al. 2023), dùng "
+                 "cạnh observation->technique khai báo trước thay cho bộ đánh giá học máy",
+        "note": "Bỏ card technique không nối được với observation có thật của event; card category luôn bị bỏ.",
+    },
+    "R9": {
+        "id": "R9", "extends": "R6", "protocol": "v3", "technique": "graph expansion + lọc căn cứ",
+        **_R_BASE, "graph": True, "graph_max": 2, "grounding_filter": True,
+        "paper": "R6 + R8",
+        "note": "Lọc card retrieval không căn cứ rồi bổ sung technique được gợi ý qua đồ thị.",
+    },
+})
+
 DEFAULT_ORDER = ("V0", "V1", "V2", "V2d", "V3", "V4", "V5", "V6", "V7")
+V3_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9")
 V2_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7")
 NEEDS_DENSE = frozenset(v for v, c in VARIANTS.items() if c.get("dense"))
 NEEDS_RERANK = frozenset(v for v, c in VARIANTS.items() if c.get("rerank"))

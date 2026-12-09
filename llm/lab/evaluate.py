@@ -292,6 +292,106 @@ def compute_metrics(results: Mapping[str, dict], ids: list[str], labels: Mapping
     }
 
 
+# --- protocol v3: căn cứ, độ phủ, bước xử lý (không dùng category) ---------------------------------------------
+FEATURE_FACTS = 3
+RESPONSE_PHASE = "detection_analysis"
+
+
+def _observation_neighbors(index: retrievers.LabIndex) -> dict[str, set[str]]:
+    """observation -> card giải thích nó: card gắn tag observation, card feature evidence_for, card technique suggests."""
+    if getattr(index, "_obs_neighbors", None) is None:
+        out: dict[str, set[str]] = {}
+        for card in index.cards:
+            for name in card.get("tags", {}).get("observations", []) or []:
+                out.setdefault(name, set()).add(card["card_id"])
+        for edge in index.kb.get("graph", {}).get("edges", []):
+            src, dst, rel = edge.get("src", ""), edge.get("dst", ""), edge.get("rel", "")
+            if rel == "evidence_for" and dst.startswith("observation:") and src in index.by_id:
+                out.setdefault(dst.split(":", 1)[1], set()).add(src)
+            if rel == "suggests" and src.startswith("observation:") and dst in index.by_id:
+                out.setdefault(src.split(":", 1)[1], set()).add(dst)
+        index._obs_neighbors = out
+    return index._obs_neighbors
+
+
+def grounding_event(result: Mapping[str, Any], prof: Mapping[str, Any], index: retrievers.LabIndex) -> dict:
+    """Số đếm theo event cho protocol v3; chỉ dùng kết quả retrieval, profile và KB."""
+    context = set(result.get("flat") or [c for s in retrievers.SLOTS for c in result["slots"][s]])
+    facts = [d["feature"] for d in prof.get("deviating_features", []) if "feature:" + d["feature"] in index.by_id]
+    facts = facts[:FEATURE_FACTS]
+    neighbors = _observation_neighbors(index)
+    observations = [o["name"] for o in prof.get("observations", [])]
+    supported = retrievers.supported_technique_ids(prof, index)
+    technique = [c for c in result["slots"]["technique"] if c in index.by_id]
+    unsupported = [c for c in technique if not retrievers.is_supported_card(c, supported, index)]
+    response = [index.by_id[c] for c in result["slots"]["response"] if c in index.by_id]
+    return {
+        "feature_facts": len(facts),
+        "feature_covered": sum(1 for f in facts if "feature:" + f in context),
+        "observations": len(observations),
+        "observations_covered": sum(1 for o in observations if neighbors.get(o, set()) & context),
+        "technique_cards": len(technique),
+        "unsupported_cards": len(unsupported),
+        "technique_eligible": bool(supported),
+        "supported_present": any(retrievers.is_supported_card(c, supported, index) for c in technique),
+        "response_detection_analysis": any(c["kind"] == "playbook" and RESPONSE_PHASE in c.get("tags", {}).get("phases", [])
+                                           for c in response),
+        "error": "error" in result,
+    }
+
+
+def compute_grounding(results: Mapping[str, dict], ids: list[str], profiles: Mapping[str, Mapping[str, Any]],
+                      index: retrievers.LabIndex) -> dict:
+    rows = [grounding_event(results[e], profiles[e], index) for e in ids]
+
+    def ratio(num_key, den_key):
+        num, den = sum(r[num_key] for r in rows), sum(r[den_key] for r in rows)
+        return {"count": num, "n": den, "rate": _rate(num, den)}
+
+    eligible = [r for r in rows if r["technique_eligible"]]
+    with_unsupported = sum(1 for r in rows if r["unsupported_cards"])
+    resp = sum(1 for r in rows if r["response_detection_analysis"])
+    return {
+        "feature_coverage": ratio("feature_covered", "feature_facts"),
+        "observation_coverage": ratio("observations_covered", "observations"),
+        "unsupported_technique_rate": ratio("unsupported_cards", "technique_cards"),
+        "events_with_unsupported_technique": {"count": with_unsupported, "n": len(rows),
+                                              "rate": _rate(with_unsupported, len(rows))},
+        "supported_technique_recall": {"count": sum(1 for r in eligible if r["supported_present"]),
+                                       "n": len(eligible),
+                                       "rate": _rate(sum(1 for r in eligible if r["supported_present"]), len(eligible))},
+        "response_detection_analysis": {"count": resp, "n": len(rows), "rate": _rate(resp, len(rows))},
+        "technique_empty": sum(1 for r in rows if r["technique_cards"] == 0),
+        "errors": sum(1 for r in rows if r["error"]),
+    }
+
+
+def choose_threshold_grounding(ungated: Mapping[str, dict], dev_ids: list[str],
+                               profiles: Mapping[str, Mapping[str, Any]], index: retrievers.LabIndex,
+                               rule: Mapping[str, Any]) -> dict:
+    """Luật abstention v3, không dùng nhãn: tối thiểu unsupported_technique_rate trên dev với điều kiện
+    supported_technique_recall dev không giảm quá tolerance; hòa giữ ngưỡng thấp nhất."""
+    tolerance = float(rule.get("tolerance_points", 2.0)) / 100
+    base = compute_grounding(ungated, dev_ids, profiles, index)
+    base_recall = base["supported_technique_recall"]["rate"]
+    base_unsup = base["unsupported_technique_rate"]["rate"]
+    scores = sorted({r["abstain_score"] for e, r in ungated.items() if e in dev_ids and r.get("abstain_score") is not None})
+    best = {"threshold": None, "unsupported": base_unsup, "recall": base_recall}
+    table = []
+    for t in scores:
+        gated = {e: retrievers.apply_abstention(ungated[e], t) for e in dev_ids}
+        g = compute_grounding(gated, dev_ids, profiles, index)
+        unsup, recall = g["unsupported_technique_rate"]["rate"], g["supported_technique_recall"]["rate"]
+        ok = base_recall is None or (recall is not None and recall >= base_recall - tolerance - 1e-12)
+        table.append({"threshold": t, "unsupported_technique_rate": unsup, "supported_technique_recall": recall, "ok": ok})
+        current = 1.0 if best["unsupported"] is None else best["unsupported"]
+        value = 0.0 if unsup is None else unsup  # mọi ô technique rỗng: không còn card không căn cứ
+        if ok and value < current - 1e-12:
+            best = {"threshold": t, "unsupported": unsup, "recall": recall}
+    return {"chosen": best, "metric": "supported_technique_recall", "dev_base": {"unsupported": base_unsup,
+            "recall": base_recall}, "candidates": len(scores), "table": table}
+
+
 def choose_threshold(ungated: Mapping[str, dict], dev_ids: list[str], labels: Mapping[str, dict],
                      index: retrievers.LabIndex, rule: Mapping[str, Any]) -> dict:
     """Luật abstention_threshold_rule của protocol trên kết quả chưa gate của variant abstention.
@@ -381,6 +481,37 @@ def verdict_v2(child: Mapping[str, Any] | None, parent: Mapping[str, Any] | None
     return out
 
 
+def verdict_v3(child: Mapping[str, Any] | None, parent: Mapping[str, Any] | None,
+               baseline: Mapping[str, Any] | None, rule: Mapping[str, Any]) -> dict:
+    """Luật adoption_rule protocol v3 trên ``grounding`` (held-out) + false_technique_rate (nhãn, chỉ làm chặn)."""
+    if not child or not parent or not baseline:
+        return {"verdict": rule["verdict_not_run"], "reason": "variant, variant gốc hoặc R0 chưa chạy"}
+
+    def rate(m, key):
+        return m["grounding"][key]["rate"] if key != "false_technique_rate" else m[key]["rate"]
+
+    def pts(a, b, key):
+        x, y = rate(a, key), rate(b, key)
+        return None if x is None or y is None else round((x - y) * 100, 2)
+
+    keys = ("unsupported_technique_rate", "supported_technique_recall", "feature_coverage", "observation_coverage",
+            "response_detection_analysis", "false_technique_rate")
+    d = {k: pts(child, parent, k) for k in keys}
+    d_base = {k: pts(child, baseline, k) for k in ("unsupported_technique_rate", "supported_technique_recall")}
+    g, w = rule["gain_points"], rule["max_worsening_points"]
+    lower_better = {"unsupported_technique_rate", "false_technique_rate"}
+    gains = [k for k in keys[:5] if d[k] is not None and ((d[k] <= -g) if k in lower_better else (d[k] >= g))]
+    worse = [k for k in keys if d[k] is not None and ((d[k] > w) if k in lower_better else (d[k] < -w))]
+    worse_base = [k for k, v in d_base.items() if v is not None and
+                  ((v > w) if k in lower_better else (v < -w))]
+    p95 = child["latency_ms"]["p95"]
+    latency_ok = p95 is not None and p95 <= rule["max_p95_latency_ms"]
+    adopt = bool(gains and not worse and not worse_base and latency_ok)
+    return {"verdict": rule["verdict_yes"] if adopt else rule["verdict_no"],
+            "delta_points": d, "delta_vs_baseline_points": d_base, "gains": gains, "worse_vs_parent": worse,
+            "worse_vs_baseline": worse_base, "p95_latency_ms": p95, "latency_ok": bool(latency_ok)}
+
+
 # --- ghi báo cáo ------------------------------------------------------------------------------
 def _fmt(value, pct=False):
     if value is None:
@@ -412,7 +543,56 @@ def _reference_lines(reference: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def write_summary_v3(report: dict, path: Path) -> None:
+    c = report["counts"]
+    lines = [f"# RAG lab: so sánh variant retrieval ({report['protocol']['protocol_id']})", "",
+             f"- Commit: `{report['git_commit']}`; KB `{report['kb']['kb_version']}` ({report['kb']['cards']} card, "
+             f"sha256 `{report['kb']['sha256'][:12]}`); model `{report['model']['model_version']}` ngưỡng "
+             f"{report['model']['threshold']}.",
+             f"- Event: {c['events']}, chấm được {c['scored']}, lỗi chấm {c['scoring_errors']}, được flag {c['flagged']} "
+             f"(dev {c['flagged_by_split']['dev']}, held-out {c['flagged_by_split']['held_out']}).",
+             _threshold_line(report["abstention"]),
+             "- Chỉ số căn cứ/độ phủ/bước xử lý không dùng nhãn; chỉ false_technique_rate (flow Normal bị flag nhầm) "
+             "dùng nhãn và chỉ làm điều kiện chặn.", "",
+             "## Kết quả held-out theo variant", "",
+             "| Variant | Kỹ thuật | Card technique không căn cứ | Event có card không căn cứ | Có technique có căn cứ "
+             "| Phủ feature lệch | Phủ quan sát | Playbook phát hiện/phân tích | Technique trên Normal flag nhầm "
+             "| p50/p95 ms |", "|---|---|---|---|---|---|---|---|---|---|"]
+
+    def cell(item):
+        return f"{_fmt(item['rate'], True)} ({item['count']}/{item['n']})"
+
+    for vid, v in report["variants"].items():
+        if v["status"] != "ok":
+            lines.append(f"| {vid} | {v['technique']} | {v['status']}: {v.get('reason', '')} | | | | | | | |")
+            continue
+        h = v["metrics"]["held_out"]
+        g = h["grounding"]
+        lines.append(f"| {vid} | {v['technique']} | {cell(g['unsupported_technique_rate'])} "
+                     f"| {cell(g['events_with_unsupported_technique'])} | {cell(g['supported_technique_recall'])} "
+                     f"| {cell(g['feature_coverage'])} | {cell(g['observation_coverage'])} "
+                     f"| {cell(g['response_detection_analysis'])} "
+                     f"| {h['false_technique_rate']['count']}/{h['false_technique_rate']['n']} "
+                     f"| {_fmt(h['latency_ms']['p50'])}/{_fmt(h['latency_ms']['p95'])} |")
+    lines += ["", "## Verdict theo kỹ thuật (luật khai báo trước, held-out)", "",
+              "| Variant | So với | Cải thiện | Xấu đi so với gốc | Xấu đi so với R0 | p95 ms | Kết luận |",
+              "|---|---|---|---|---|---|---|"]
+    for vid, v in report["verdicts"].items():
+        lines.append(f"| {vid} | {v['extends']} | {', '.join(v.get('gains', [])) or '-'} "
+                     f"| {', '.join(v.get('worse_vs_parent', [])) or '-'} | {', '.join(v.get('worse_vs_baseline', [])) or '-'} "
+                     f"| {_fmt(v.get('p95_latency_ms'))} | {v['verdict']} |")
+    allc = report["reference"]["all_flagged_feature_conflicts"]
+    lines += ["", f"Bối cảnh: {allc['identical_vector_other_category']}/{allc['eligible_attacks']} attack được flag có "
+                  "vector feature giống hệt event thuộc nhóm khác, nên brief không được khẳng định một nhóm/kỹ thuật "
+                  "duy nhất cho các flow này.", "", "## Giới hạn", ""]
+    lines += [f"- {item}" for item in report["protocol"]["limits"]] + [""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def write_summary(report: dict, path: Path) -> None:
+    if report["protocol"].get("adoption_rule", {}).get("version") == 3:
+        write_summary_v3(report, path)
+        return
     lines = [f"# RAG lab: so sánh variant retrieval ({report['protocol']['protocol_id']})", ""]
     c = report["counts"]
     lines += [f"- Commit: `{report['git_commit']}`; KB `{report['kb']['kb_version']}` ({report['kb']['cards']} card, "
@@ -573,7 +753,15 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
 
     abstention = {"chosen": {"threshold": None}, "note": "Không có variant abstention được chạy"}
     thresholds: dict[str, float | None] = {}
-    if per_variant:
+    if per_variant and rule.get("mode") == "grounding":
+        abstention = {"per_variant": {}}
+        for vid in internal:
+            if configs[vid].get("abstain"):
+                chosen = choose_threshold_grounding(results[vid], ids_by_split["dev"], profiles, index, rule)
+                abstention["per_variant"][vid] = chosen
+                thresholds[vid] = chosen["chosen"]["threshold"]
+                gate(vid, thresholds[vid])
+    elif per_variant:
         abstention = {"per_variant": {}}
         for vid in internal:
             if configs[vid].get("abstain"):
@@ -605,7 +793,9 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
             entry["status"] = "ok"
             if cfg.get("abstain"):
                 entry["config"]["abstain_threshold"] = thresholds.get(vid)
-            entry["metrics"] = {s: compute_metrics(results[vid], ids_by_split[s], labels, index) for s in SPLITS}
+            entry["metrics"] = {s: {**compute_metrics(results[vid], ids_by_split[s], labels, index),
+                                    "grounding": compute_grounding(results[vid], ids_by_split[s], profiles, index)}
+                                for s in SPLITS}
         report_variants[vid] = entry
 
     adoption = protocol["adoption_rule"]
@@ -617,7 +807,10 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
             continue
         child_m = report_variants[vid].get("metrics", {}).get("held_out")
         parent_m = report_variants.get(parent, {}).get("metrics", {}).get("held_out")
-        if adoption.get("version") == 2:
+        if adoption.get("version") == 3:
+            base_m = report_variants.get(baseline_id, {}).get("metrics", {}).get("held_out")
+            result = verdict_v3(child_m, parent_m, base_m, adoption)
+        elif adoption.get("version") == 2:
             base_m = report_variants.get(baseline_id, {}).get("metrics", {}).get("held_out")
             result = verdict_v2(child_m, parent_m, base_m, adoption, reference["held_out"]["ceilings"])
         else:
@@ -625,7 +818,7 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
         verdicts[vid] = {"extends": parent, "technique": configs[vid]["technique"], **result}
 
     report = {
-        "report_version": "rag-lab-report-v2" if adoption.get("version") == 2 else "rag-lab-report-v1",
+        "report_version": f"rag-lab-report-v{adoption.get('version', 1)}",
         "git_commit": _git_commit(),
         "protocol": {**protocol, "sha256": sha256_file(Path(protocol_path))},
         "kb": {"kb_version": kb.get("kb_version"), "sha256": kb_sha256 or "in-memory",

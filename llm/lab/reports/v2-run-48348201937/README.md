@@ -19,3 +19,6 @@ Không kỹ thuật nào đạt luật v2 ("không đề xuất" cho R1-R7). Ch�
 ## Giới hạn
 - Held-out đã được xem ở dạng tổng hợp khi thiết kế v2, nên kể cả nếu có verdict đạt cũng chỉ là ứng viên (mục `confirmation` của protocol).
 - Fixture validation đã dùng chọn model và ngưỡng ML; 6 flow Normal được flag ở held-out.
+
+## Ghi chú sau (protocol v3)
+Phép đo theo category UNSW trong lần chạy này không khớp mục tiêu của D trong spec v1.0.0 (L01-L06: khẳng định có căn cứ, đủ thông tin, trích dẫn đúng, bước đúng điều kiện). RAG không có nhiệm vụ phân biệt nhóm tấn công. Số liệu ở trên giữ nguyên; đánh giá theo mục tiêu đúng ở `llm/lab/protocol.v3.json`.

@@ -474,3 +474,140 @@ def test_cli_default_variants_follow_protocol(tmp_path, kb, monkeypatch):
     assert seen["ids"] == PROTOCOL_V2["variant_order"]
     evaluate.main(args)
     assert seen["ids"] == list(evaluate.variant_defs.DEFAULT_ORDER)
+
+
+# --- protocol v3 --------------------------------------------------------------------------------------------------
+PROTOCOL_V3_PATH = evaluate.DEFAULT_PROTOCOL.with_name("protocol.v3.json")
+PROTOCOL_V3 = json.loads(PROTOCOL_V3_PATH.read_text(encoding="utf-8"))
+RULE_V3 = PROTOCOL_V3["adoption_rule"]
+PROF_SCAN = {"observations": [{"name": "no_response"}],
+             "deviating_features": [{"feature": "dbytes", "band": "<=p10"}, {"feature": "nofeature", "band": ">p90"},
+                                    {"feature": "dur", "band": "<=p10"}, {"feature": "sbytes", "band": ">p90"},
+                                    {"feature": "sload", "band": ">p90"}]}
+PROF_NONE = {"observations": [{"name": "ttl_anomaly"}], "deviating_features": []}
+
+
+def _res(explain, technique, response, abstained=False):
+    slots = {"explain": explain, "technique": technique, "response": response}
+    return {"slots": slots, "flat": [c for s in slots.values() for c in s], "abstained": abstained,
+            "abstain_score": None, "graph_added": {}, "latency_ms": 1.0}
+
+
+def test_protocol_v3_declared_and_older_untouched():
+    from llm.lab import variants
+    assert PROTOCOL_V3["status"] == "declared_before_run" and RULE_V3["version"] == 3
+    assert PROTOCOL_V3["variant_order"] == list(variants.V3_ORDER)
+    assert [v["id"] for v in PROTOCOL_V3["variants"]] == PROTOCOL_V3["variant_order"]
+    for v in PROTOCOL_V3["variants"]:
+        assert variants.VARIANTS[v["id"]]["extends"] == v["extends"]
+    assert RULE_V3["gain_points"] == 10.0 and RULE_V3["max_worsening_points"] == 5.0
+    assert RULE_V3["max_p95_latency_ms"] == 500 and RULE_V3["baseline"] == "R0"
+    assert PROTOCOL_V3["abstention_threshold_rule"]["mode"] == "grounding"
+    assert PROTOCOL_V2["protocol_id"] == "rag-lab-retrieval-v2" and RULE_V2["version"] == 2
+    assert "\u2014" not in PROTOCOL_V3_PATH.read_text(encoding="utf-8")
+
+
+def test_grounding_event_counts(kb):
+    index = retrievers.LabIndex(kb)
+    row = evaluate.grounding_event(
+        _res(["feature:dbytes"], ["technique:T1046", "technique:T1498", "category:DoS"], ["playbook:synthetic-ir#p1"]),
+        PROF_SCAN, index)
+    # Feature lệch có card: dbytes, dur, sbytes (nofeature bỏ qua, chỉ lấy 3 đầu) -> chỉ dbytes được phủ.
+    assert row["feature_facts"] == 3 and row["feature_covered"] == 1
+    assert row["observations"] == 1 and row["observations_covered"] == 1  # T1046 suggests no_response
+    assert row["technique_cards"] == 3 and row["unsupported_cards"] == 2
+    assert row["technique_eligible"] and row["supported_present"]
+    assert row["response_detection_analysis"] is True
+    row = evaluate.grounding_event(_res([], [], ["playbook:synthetic-ir#p2"]), PROF_NONE, index)
+    assert row["technique_eligible"] is False and row["observations_covered"] == 0
+    assert row["response_detection_analysis"] is False and row["feature_facts"] == 0
+
+
+def test_compute_grounding_rates(kb):
+    index = retrievers.LabIndex(kb)
+    results = {"a": _res(["feature:dbytes"], ["technique:T1046"], ["playbook:synthetic-ir#p1"]),
+               "b": _res([], ["technique:T1498"], ["playbook:synthetic-ir#p2"]),
+               "c": _res([], [], [], abstained=True)}
+    profiles = {"a": PROF_SCAN, "b": PROF_SCAN, "c": PROF_NONE}
+    g = evaluate.compute_grounding(results, list(results), profiles, index)
+    assert g["unsupported_technique_rate"] == {"count": 1, "n": 2, "rate": 0.5}
+    assert g["events_with_unsupported_technique"]["count"] == 1
+    assert g["supported_technique_recall"] == {"count": 1, "n": 2, "rate": 0.5}
+    assert g["response_detection_analysis"]["count"] == 1 and g["technique_empty"] == 1
+    assert g["feature_coverage"]["n"] == 6 and g["feature_coverage"]["count"] == 1
+
+
+def test_choose_threshold_grounding_label_free(kb):
+    index = retrievers.LabIndex(kb)
+
+    def r(technique, score):
+        return {**_res(["feature:dbytes"], technique, ["playbook:synthetic-ir#p1"]), "abstain_score": score}
+
+    # a, b có căn cứ (T1046); c, d không. Ngưỡng 3.0 bỏ c, d mà giữ a, b.
+    ungated = {"a": r(["technique:T1046"], 5.0), "b": r(["technique:T1046"], 3.0),
+               "c": r(["technique:T1498"], 2.0), "d": r(["category:DoS"], 1.0)}
+    profiles = {e: PROF_SCAN for e in ungated}
+    out = evaluate.choose_threshold_grounding(ungated, list(ungated), profiles, index,
+                                              PROTOCOL_V3["abstention_threshold_rule"])
+    assert out["dev_base"] == {"unsupported": 0.5, "recall": 0.5}
+    assert out["chosen"]["threshold"] == 3.0 and out["chosen"]["unsupported"] == 0.0
+    assert [row["ok"] for row in out["table"]] == [True, True, True, False]
+
+
+def g3(unsup=0.5, recall=0.5, fcov=0.5, ocov=0.5, resp=0.5, ftr=0.5, p95=100.0):
+    return {"grounding": {"unsupported_technique_rate": {"rate": unsup}, "supported_technique_recall": {"rate": recall},
+                          "feature_coverage": {"rate": fcov}, "observation_coverage": {"rate": ocov},
+                          "response_detection_analysis": {"rate": resp}},
+            "false_technique_rate": {"rate": ftr}, "latency_ms": {"p95": p95}}
+
+
+@pytest.mark.parametrize("child,expected", [
+    (g3(unsup=0.40), "ứng viên áp dụng"),
+    (g3(unsup=0.401), "không đề xuất"),
+    (g3(fcov=0.60), "ứng viên áp dụng"),
+    (g3(resp=0.60), "ứng viên áp dụng"),
+    (g3(unsup=0.40, recall=0.45), "ứng viên áp dụng"),
+    (g3(unsup=0.40, recall=0.449), "không đề xuất"),
+    (g3(unsup=0.40, ocov=0.449), "không đề xuất"),
+    (g3(unsup=0.40, ftr=0.551), "không đề xuất"),
+    (g3(unsup=0.40, ftr=0.0), "ứng viên áp dụng"),
+    (g3(unsup=0.40, p95=500.1), "không đề xuất"),
+    (g3(ftr=0.30), "không đề xuất"),  # giảm false technique một mình không phải cải thiện của v3
+])
+def test_adoption_rule_v3(child, expected):
+    assert evaluate.verdict_v3(child, g3(), g3(), RULE_V3)["verdict"] == expected
+
+
+def test_adoption_rule_v3_baseline_guard():
+    out = evaluate.verdict_v3(g3(unsup=0.40), g3(), g3(unsup=0.349), RULE_V3)
+    assert out["verdict"] == "không đề xuất" and out["worse_vs_baseline"] == ["unsupported_technique_rate"]
+    assert evaluate.verdict_v3(g3(), None, g3(), RULE_V3)["verdict"] == RULE_V3["verdict_not_run"]
+
+
+def test_end_to_end_v3(tmp_path, kb, fake_embedder):
+    from tests.llm.lab.conftest import FakePairReranker
+    fixture = tmp_path / "fixture"
+    scores = make_fixture(fixture)
+    out = tmp_path / "out"
+    order = PROTOCOL_V3["variant_order"]
+    report = evaluate.run(kb, fixture, out, order, adapter=FakeAdapter(scores), embedder=fake_embedder,
+                          reranker=FakePairReranker(), protocol_path=PROTOCOL_V3_PATH)
+    assert report["report_version"] == "rag-lab-report-v3"
+    assert set(report["abstention"]["per_variant"]) == {"R5", "R7"}
+    for vid in order:
+        entry = report["variants"][vid]
+        assert entry["status"] == "ok", vid
+        for split in evaluate.SPLITS:
+            g = entry["metrics"][split]["grounding"]
+            assert g["errors"] == 0 and g["response_detection_analysis"]["n"] == entry["metrics"][split]["n_flagged"]
+    for vid in ("R8", "R9"):
+        for split in evaluate.SPLITS:
+            assert report["variants"][vid]["metrics"][split]["grounding"]["unsupported_technique_rate"]["count"] == 0
+    assert set(report["verdicts"]) == set(order[1:])
+    assert all(v["verdict"] in {RULE_V3["verdict_yes"], RULE_V3["verdict_no"]} for v in report["verdicts"].values())
+    summary = (out / "summary.md").read_text(encoding="utf-8")
+    assert "Card technique không căn cứ" in summary and "| R9 |" in summary and "Giới hạn" in summary
+    assert "\u2014" not in summary and str(tmp_path) not in summary
+    from llm.lab import generation
+    events = generation.load_events(out / "generation-input.json", variant="R8")
+    assert generation.run(events, kb)["totals"]["events"] == report["counts"]["flagged"]

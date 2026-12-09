@@ -15,3 +15,6 @@ Không kỹ thuật nào đạt luật v1 ("không đề xuất" cho V1-V6; V7 c
 - **Chưa giải được:** Exploits và Backdoor gần như 0 ở mọi biến thể. T1219 và T1571 không có analytic mạng trong ATT&CK 20.1. Generic không có ánh xạ (27 event bị loại khỏi mẫu số).
 - **Bộ gỡ prompt injection có thể gỡ quá tay:** gỡ 526 đoạn khỏi thẻ ở V0 và 222 ở V6. Cần kiểm xem có gỡ nhầm hướng dẫn hợp lệ không.
 - **Sinh brief offline:** V6 đưa 52/277 event sang brief tất định vì retrieval từ chối, 225 event đủ điều kiện gọi LLM. Chưa gọi LLM thật.
+
+## Ghi chú sau (protocol v3)
+Phép đo theo category UNSW trong lần chạy này không khớp mục tiêu của D trong spec v1.0.0 (L01-L06: khẳng định có căn cứ, đủ thông tin, trích dẫn đúng, bước đúng điều kiện). RAG không có nhiệm vụ phân biệt nhóm tấn công. Số liệu ở trên giữ nguyên; đánh giá theo mục tiêu đúng ở `llm/lab/protocol.v3.json`.

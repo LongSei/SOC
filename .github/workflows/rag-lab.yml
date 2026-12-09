@@ -1,5 +1,5 @@
 # RAG lab (thử nghiệm của D, chưa áp vào runtime): dựng KB từ nguồn ghim, chạy so sánh variant retrieval
-# trên fixture validation theo llm/lab/protocol.v2.json (v1 đã chạy, kết quả trong llm/lab/reports/). Không gọi LLM,
+# trên fixture validation theo llm/lab/protocol.v3.json (v1, v2 đã chạy, kết quả trong llm/lab/reports/). Không gọi LLM,
 # không cần secret. Report nằm trong artifact.
 name: rag-lab
 
@@ -62,10 +62,10 @@ jobs:
             exit 1
           fi
       - name: Run evaluation
-        run: python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$FIXTURE" --output-dir "$OUT" --protocol llm/lab/protocol.v2.json
+        run: python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$FIXTURE" --output-dir "$OUT" --protocol llm/lab/protocol.v3.json
       - name: Offline generation (deterministic, no LLM)
         run: |
-          for v in R0 R1 R4 R7; do
+          for v in R0 R1 R8 R9; do
             python -m llm.lab.generation --retrieval-report "$OUT/generation-input.json" --kb "$OUT/kb.json" \
               --variant "$v" --output-dir "$OUT/generation-$v"
           done
@@ -73,7 +73,7 @@ jobs:
         if: always()
         run: |
           cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
-          for v in R0 R1 R4 R7; do
+          for v in R0 R1 R8 R9; do
             if [ -f "$OUT/generation-$v/summary.md" ]; then
               echo "### Generation offline $v" >> "$GITHUB_STEP_SUMMARY"
               cat "$OUT/generation-$v/summary.md" >> "$GITHUB_STEP_SUMMARY"

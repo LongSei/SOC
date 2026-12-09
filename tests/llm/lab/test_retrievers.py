@@ -299,3 +299,53 @@ def test_r7_full_stack_runs_and_gates(kb, fake_embedder, fake_pair_reranker):
     assert gated["abstained"] is True and gated["slots"]["technique"] == []
     assert strip({**apply_abstention(ungated, ungated["abstain_score"] + 1), "timings_ms": None}) == \
         strip({**gated, "timings_ms": None})
+
+
+# --- protocol v3: lọc căn cứ -------------------------------------------------------------------------------------
+def test_supported_technique_ids_and_card_rule(kb):
+    index = LabIndex(kb)
+    supported = retrievers.supported_technique_ids(PROFILE, index)  # no_response -> T1046
+    assert supported == {"T1046"}
+    assert retrievers.is_supported_card("technique:T1046", supported, index)
+    assert not retrievers.is_supported_card("technique:T1498", supported, index)
+    assert not retrievers.is_supported_card("category:DoS", {"T1498"}, index)
+    # Technique cha của sub-technique được gợi ý có căn cứ; sub-technique của technique được gợi ý thì không.
+    assert retrievers.is_supported_card("technique:T1046", {"T1046.001"}, index)
+    assert not retrievers.is_supported_card("technique:T1595.001", {"T1595"}, index)
+    assert not retrievers.is_supported_card("missing", {"T1046"}, index)
+
+
+def test_grounding_filter_keeps_only_supported(kb):
+    index = LabIndex(kb)
+    plain = retrieve(FEATURES, PROFILE, index, variants.get("R1"))
+    out = retrieve(FEATURES, PROFILE, index, variants.get("R8"))
+    supported = retrievers.supported_technique_ids(PROFILE, index)
+    assert all(retrievers.is_supported_card(c, supported, index) for c in out["slots"]["technique"])
+    assert set(out["slots"]["technique"]) | set(out["grounding_removed"]) == set(plain["slots"]["technique"])
+    assert out["slots"]["explain"] == plain["slots"]["explain"] and out["slots"]["response"] == plain["slots"]["response"]
+    assert out["abstained"] == (not out["slots"]["technique"])
+    assert "grounding" in out["timings_ms"]
+
+
+def test_grounding_filter_abstains_without_supported_observation(kb):
+    profile = {"observations": [{"name": "ttl_anomaly", "evidence": {"sttl": 254}, "percentile_band": {}}],
+               "deviating_features": [{"feature": "sttl", "value": 254, "band": ">max_edge"}]}
+    out = retrieve(FEATURES, profile, LabIndex(kb), variants.get("R8"))
+    assert out["slots"]["technique"] == [] and out["abstained"] is True
+
+
+def test_r9_filters_then_fills_from_graph(kb):
+    profile = {**PROFILE, "observations": PROFILE["observations"] + [
+        {"name": "high_rate_source", "evidence": {"sload": 1e7}, "percentile_band": {}}]}
+    index = LabIndex(kb)
+    out = retrieve(FEATURES, profile, index, variants.get("R9"))
+    supported = retrievers.supported_technique_ids(profile, index)
+    assert supported == {"T1046", "T1498"}
+    assert set(out["slots"]["technique"]) == {"technique:T1046", "technique:T1498"}
+    assert all(retrievers.is_supported_card(c, supported, index) for c in out["slots"]["technique"])
+    assert {"mitigation:M1031", "mitigation:M1037"} <= set(out["slots"]["response"])
+
+
+def test_v3_variant_ids():
+    assert list(variants.V3_ORDER) == [*variants.V2_ORDER, "R8", "R9"]
+    assert variants.VARIANTS["R8"]["extends"] == "R1" and variants.VARIANTS["R9"]["extends"] == "R6"

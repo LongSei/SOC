@@ -83,8 +83,8 @@ Fallback Brief); lab không thay thế nó.
 ```sh
 python -m llm.lab.kb.build --cache-dir CACHE --output OUT/kb.json
 python -m llm.lab.evaluate --kb OUT/kb.json --fixture data/fixtures/unsw-v2-demo-val --output-dir OUT \
-    --protocol llm/lab/protocol.v2.json
-python -m llm.lab.generation --retrieval-report OUT/generation-input.json --kb OUT/kb.json --variant R7 --output-dir OUT/gen-R7
+    --protocol llm/lab/protocol.v3.json
+python -m llm.lab.generation --retrieval-report OUT/generation-input.json --kb OUT/kb.json --variant R9 --output-dir OUT/gen-R9
 ```
 
 Workflow CI `rag-lab` chạy đủ ba bước (generation chỉ offline, không LLM). Không chạy thí nghiệm trên máy cá nhân.
@@ -95,7 +95,11 @@ Protocol khai báo trước:
 - `llm/lab/protocol.v2.json` (R0-R7): mỗi kỹ thuật thêm một mình vào nền theo ô R1, so với variant gốc và R0; chỉ số
   chính `specific_hit` (ô technique ngụ ý nhiều category thì bị chia điểm); có mốc câu trả lời cố định, trần theo
   profile và số attack trùng hệt vector feature với nhóm khác; rerank nhanh (top-10, đoạn rút gọn, một lần gọi).
-  Workflow CI chạy v2. Verdict v2 chỉ là ứng viên vì held-out đã được xem khi thiết kế; xem mục `confirmation`.
+  Đã chạy một lần, không kỹ thuật nào đạt; kết quả ở `llm/lab/reports/v2-run-48348201937/`.
+- `llm/lab/protocol.v3.json` (R0-R9): đo theo mục tiêu L01-L06 của D, không dùng category: card technique có căn cứ
+  (nối được với observation có thật qua bảng khai báo), có technique có căn cứ khi bằng chứng cho phép, độ phủ feature
+  lệch và quan sát, playbook giai đoạn phát hiện/phân tích. Thêm R8/R9 lọc căn cứ. Workflow CI chạy v3. L01/L03 trên
+  brief do LLM sinh chờ duyệt ngân sách Gemini.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.
