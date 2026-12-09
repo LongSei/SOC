@@ -200,6 +200,7 @@ b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/rep
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
+6c22b090dd83d66f45e29f38129c0c897d9b2406d0d76de28b490f0af7a319d9  evaluation/reports/v1.0.0-A-release-readiness/README.md
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
 2c576b45561842b2237a78ba35e842ec5bc19c87890500df2c9f6bff8e7869c9  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-comparison.json
