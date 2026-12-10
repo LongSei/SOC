@@ -1,0 +1,9 @@
+{
+  "excluded_windows": [
+    7,
+    142,
+    197
+  ],
+  "chosen_window": 178,
+  "declaration": "llm/lab/confirmation.v5.json"
+}

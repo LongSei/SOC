@@ -1,0 +1,18 @@
+{
+  "purpose": "demo_and_online_evaluation_fixture_not_benchmark",
+  "dataset_version": "2.0.0",
+  "source_split": "validation",
+  "source_dataset_manifest_sha256": "bf01929e29186d3ed9b415217dda99bf719653eb83e71d37a6cf7716c3e3eec1",
+  "source_validation_features_sha256": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+  "sample_method": "contiguous_stime_window:max_distinct_attack_categories_then_max_attacks_then_earliest",
+  "window": 1000,
+  "event_count": 1000,
+  "run_id": "confirm3-unsw-v2-val",
+  "schema_file": "event.schema.json",
+  "schema_status": "A_development_fixture_not_shared_contract_freeze",
+  "schema_sha256": "322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409",
+  "replay_sha256": "b5be71e2e92b43dd776a0da7f54e6c2d2e666f986f34f88a970e71461388c29e",
+  "ground_truth_sha256": "3d2e0628c7312f0e5c5096e2beee16e366639a33f0fe8f7c6f4299417d0a0920",
+  "validation_reuse_note": "Validation đã dùng chọn model và ngưỡng (V_A); số đo trên bộ này chỉ mô tả, không phải benchmark.",
+  "clock_note": "Virtual replay clock (1 event/second) keeps original stime order; not original traffic time"
+}
