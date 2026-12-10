@@ -132,6 +132,19 @@ không đổi ô "Đang tạo" thành nút, nên commit này được giữ (kh�
     với `jobs=s12` chỉ chạy job này).
   - Merge #172 (banner) trước khi quay vì CI của #172 xanh; bất biến banner được kiểm thật, không bỏ qua.
 
+## S12L: bản local với brief LLM thật (commit `61013ae`, chạy local một lần, không phải CI)
+
+- `evaluation/e2e/s12_local.py`: 1.200 event validation (demo-val 300 đầu, monitor-shift 900 đầu), 10 event/giây,
+  TTL -1 hop ở event 836-1199; brief do worker thật qua OpenRouter (`google/gemini-3.5-flash-lite`, prompt
+  `source-brief-v8`); không Grafana/Prometheus, không lỗi giả lập (cơ chế sẵn có không áp cho `OpenRouterGenerator`).
+- 13/14 bất biến đạt: 86 alert, 85 brief ready, 1 failed (`ERR_LLM_CITATION`), mọi BriefResult `openrouter:...`,
+  không mất alert, mọi event có kết quả, model DEC04, audit đóng case, ttl_drift và banner đúng đoạn lệch.
+  86 lời gọi LLM, 267.797 token, chi phí ước tính 0,148 USD theo giá công bố (chưa đối chiếu hóa đơn).
+- **Phát hiện (vùng D, `app/ui/brief/briefStatus.ts`)**: huy hiệu nguồn sinh chỉ nhận `model_version` bắt đầu bằng
+  `gemini-`, nên brief `openrouter:...` hiện "Chưa xác định nguồn sinh brief".
+- Giới hạn: nguồn event trộn đợt P2 (demo-val) với đợt P1 (shift 0-999) nên kênh `capture_trace` báo ở cả hai cửa
+  sổ (do kịch bản, xem #177); không phải đánh giá chất lượng brief.
+
 ## Kết quả CI S12 (đợt 3, commit `5a1dc0d`, run 48550711039)
 
 - 18/19 bất biến đạt, clip 5:26. Đạt: không mất alert khi LLM lỗi (390/390, 45 brief failed vẫn giữ
