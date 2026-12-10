@@ -57,3 +57,21 @@ export interface SystemHealth {
   brief_worker?: { mode?: string; generator?: string; llm_real?: boolean } | string;
   limits?: { max_body_bytes: number; max_batch_events: number; ingest_rate_per_s: number; brief_queue_max: number };
 }
+
+export interface ReadinessStatus {
+  ready: boolean;
+  checks: Record<string, boolean>;
+}
+
+export interface MetricsSnapshot {
+  durable?: {
+    events_total?: number;
+    alerts_total?: number;
+    alerts_by_priority?: Record<string, number>;
+    brief_queue?: {
+      depth?: number;
+      oldest_active_age_s?: number | null;
+      terminal_errors?: Record<string, number>;
+    };
+  };
+}

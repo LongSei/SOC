@@ -28,13 +28,15 @@ import {
   fetchAlertsPage,
   fetchAlertCounts,
   fetchHealth,
+  fetchReady,
+  fetchMetrics,
   fetchAlertBrief,
   submitAnalystAction,
   sendSimulatedEvent,
 } from "./api";
 import type { AlertCounts, SessionInfo } from "./api";
 import { ALERT_PAGE_SIZE, loadAlertWindow } from "./alerts/paging";
-import type { Alert, BriefResult, SystemHealth } from "./types";
+import type { Alert, BriefResult, MetricsSnapshot, ReadinessStatus, SystemHealth } from "./types";
 
 export function App() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -45,6 +47,8 @@ export function App() {
   const wantedRef = useRef(ALERT_PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [health, setHealth] = useState<SystemHealth | null>(null);
+  const [ready, setReady] = useState<ReadinessStatus | null>(null);
+  const [metrics, setMetrics] = useState<MetricsSnapshot | null>(null);
   const [selectedFlowAlert, setSelectedFlowAlert] = useState<Alert | null>(null);
 
   // Action Dialog State
@@ -87,13 +91,15 @@ export function App() {
 
   const loadData = async () => {
     try {
-      const [page, counts, healthData] = await Promise.all([
+      const [page, counts, healthData, readyData, metricsData] = await Promise.all([
         loadAlertWindow(
           (offset, limit) => fetchAlertsPage({ offset, limit }),
           wantedRef.current
         ),
         fetchAlertCounts().catch(() => null),
         fetchHealth().catch(() => null),
+        fetchReady().catch(() => null),
+        fetchMetrics().catch(() => null),
       ]);
       const alertsData = page.items;
       setAlerts(alertsData);
@@ -101,6 +107,8 @@ export function App() {
       setAlertTotal(page.total);
       setAlertCounts(counts);
       if (healthData) setHealth(healthData);
+      if (readyData) setReady(readyData);
+      if (metricsData) setMetrics(metricsData);
       notifyBriefFailures(alertsData).catch((err) => console.error("Error checking brief failures:", err));
     } catch (err) {
       if (err instanceof AuthRequiredError) {
@@ -230,6 +238,7 @@ export function App() {
       </div>
       <Header
         health={health}
+        ready={ready}
         onRefresh={loadData}
         onSimulate={handleSimulate}
         isSimulating={isSimulating}
@@ -239,6 +248,8 @@ export function App() {
         <StatCards
           counts={alertCounts}
           alerts={alerts}
+          ready={ready}
+          metrics={metrics}
           policyVersion={health?.policy_mode ?? health?.policy_version}
         />
         <AlertTable

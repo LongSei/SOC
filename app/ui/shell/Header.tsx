@@ -1,19 +1,25 @@
 import React from "react";
 import { ShieldAlert, RefreshCw, Send, CheckCircle2, AlertTriangle } from "lucide-react";
-import type { SystemHealth } from "../types";
+import type { ReadinessStatus, SystemHealth } from "../types";
 
 interface HeaderProps {
   health: SystemHealth | null;
+  ready?: ReadinessStatus | null;
   onRefresh: () => void;
   onSimulate: () => void;
   isSimulating: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ health, onRefresh, onSimulate, isSimulating }) => {
+export const Header: React.FC<HeaderProps> = ({ health, ready, onRefresh, onSimulate, isSimulating }) => {
   // Luồng thật: backend kiểm schema Event của A -> event giả (features tự đặt) sẽ bị 422 và không
   // được phép đưa vào model thật. Gửi event thật bằng simulator A (trang prototype).
   const realFlow = !!health?.event_schema_validation;
   const worker = typeof health?.brief_worker === "object" ? health.brief_worker : null;
+  const failedChecks = ready && !ready.ready
+    ? Object.entries(ready.checks || {})
+        .filter(([, ok]) => !ok)
+        .map(([name]) => name)
+    : [];
   return (
     <header className="border-b border-line bg-surface px-5 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow-subtle">
       <div className="flex items-center gap-3">
@@ -24,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({ health, onRefresh, onSimulate, i
           <div className="flex items-center gap-2">
             <h1 className="text-base font-bold text-ink tracking-tight">SOC Copilot</h1>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-ctl bg-structure text-structure-ink border border-line uppercase font-semibold">
-              Component C • v0.1.0
+              {health?.version || "v1.0.0"}
             </span>
           </div>
           <p className="text-[11.5px] text-muted font-normal">Intelligent Network Intrusion Detection & Incident Triage — UNSW-NB15</p>
@@ -32,7 +38,15 @@ export const Header: React.FC<HeaderProps> = ({ health, onRefresh, onSimulate, i
       </div>
 
       <div className="flex items-center gap-2.5">
-        {health ? (
+        {ready && !ready.ready ? (
+          <div
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-ctl bg-bad-bg border border-bad-bd text-bad text-xs font-mono"
+            title={failedChecks.join(", ")}
+          >
+            <AlertTriangle className="w-3.5 h-3.5 text-bad" />
+            <span>Degraded ({failedChecks.length > 0 ? failedChecks.join(", ") : "not ready"})</span>
+          </div>
+        ) : health ? (
           <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-ctl bg-good-bg border border-good-bd text-good text-xs font-mono">
             <CheckCircle2 className="w-3.5 h-3.5 text-good" />
             <span>Backend: Healthy ({health.policy_version})</span>

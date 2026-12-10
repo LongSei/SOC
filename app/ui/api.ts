@@ -1,4 +1,4 @@
-import type { Alert, BriefResult, CaseStatus, PriorityLevel, SystemHealth } from "./types";
+import type { Alert, BriefResult, CaseStatus, MetricsSnapshot, PriorityLevel, ReadinessStatus, SystemHealth } from "./types";
 
 const BASE_URL = "";
 
@@ -47,6 +47,17 @@ export async function logout(): Promise<void> {
 export async function fetchHealth(): Promise<SystemHealth> {
   const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/status`));
   if (!res.ok) throw new Error("Health check failed");
+  return res.json();
+}
+
+export async function fetchReady(): Promise<ReadinessStatus> {
+  const res = await fetch(`${BASE_URL}/ready`);
+  return res.json();
+}
+
+export async function fetchMetrics(): Promise<MetricsSnapshot> {
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/metrics`));
+  if (!res.ok) throw new Error("Metrics fetch failed");
   return res.json();
 }
 
