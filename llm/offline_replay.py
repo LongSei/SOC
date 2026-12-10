@@ -22,8 +22,10 @@ def replay(packet_path):
             row.update(replay_status="not_replayed", reason="no_successful_candidate")
         else:
             job = validate_job(record["input"])
-            prefix = summary_context(job) + " "
-            if not old["summary"].startswith(prefix) or not old["uncertainty"].startswith(DISCLAIMER):
+            # Brief đã lưu trước khi đổi câu core Medium vẫn dùng câu cũ (legacy).
+            prefix = next((p for p in (summary_context(job) + " ", summary_context(job, legacy=True) + " ")
+                           if old["summary"].startswith(p)), "")
+            if not prefix or not old["uncertainty"].startswith(DISCLAIMER):
                 raise ValueError("Không xác minh được core prefix; không tự cắt candidate")
             candidate = {key: old[key] for key in ("summary", "uncertainty", "checklist", "source_references")}
             candidate["summary"] = candidate["summary"][len(prefix):]

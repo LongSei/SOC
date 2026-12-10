@@ -1,0 +1,76 @@
+{
+  "protocol_version": "soc-ttl-perturbation-v1",
+  "status": "declared_before_run",
+  "owner": "B (ml/); A thực hiện thay theo quyết định vòng review 4 (K3), B review",
+  "declared_at": "2026-12-10",
+  "question": "Bundle DEC04 seed 42 (43 feature, t_R = 0.617296224162088) mong manh đến đâu khi giá trị TTL lúc suy luận khác testbed UNSW-NB15 (TTL giả mạo, NAT, đổi số hop)? So với biến thể no_ttl (bỏ sttl, dttl, ct_state_ttl) train lại cùng recipe.",
+  "motivation": [
+    "Ablation #156 (data/protocols/ml-ablation-shortcut.v1.json): bỏ nhóm TTL khi train lại gần như không đổi AP/FPR trên V_B (TTL dư thừa khi train lại). Câu hỏi đó khác câu hỏi ở đây: model ĐÃ train với TTL phản ứng thế nào khi TTL lúc suy luận bị đổi.",
+    "Fixture user study (#150, data/evaluation/v1.0.0-A-user-study/evaluator/selection-run.v1.json): thay bộ TTL bằng 31/29/0 làm cả 262 TP và 15 FP của bundle production 37 feature rơi score xuống <= 2,3e-5.",
+    "Phân tích FP (#138): mọi FP của bundle seed 42 trên V_B tại t_R mang sttl thuộc {62, 254} hoặc dttl = 252."
+  ],
+  "tool": "ml/experiments/ttl_perturbation.py",
+  "inputs": {
+    "dataset": "dataset v2 dựng lại từ raw UNSW-NB15 trên máy thuê bằng python -m data.prepare_grouped; 12/12 artifact phải khớp hash trong data/reports/unsw-nb15-dataset-v2/split_manifest.json, nếu không thì dừng.",
+    "splits_used": ["train", "validation"],
+    "test_split": "Không mở test_* (features, ids, metadata, ground truth). Không dùng để chọn, so sánh hay báo cáo.",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: sha256(record_id) mod 2, chẵn V_A, lẻ V_B. V_A chỉ dùng chọn ngưỡng cho no_ttl. Mọi nhiễu chỉ chấm trên V_B.",
+    "period_rule": "Như temporal-shift.v1 (#126): ngày UTC của stime trong validation_metadata.csv, trước 2015-02-01 là P1, từ 2015-02-01 là P2; stime trống hoặc không đọc được là unknown, loại khỏi phần theo đợt và ghi số lượng."
+  },
+  "models": {
+    "DEC04": {
+      "bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 (model_version v0.2.0-baseline-seed-42, 43 feature), load bằng ml.adapter.PredictionAdapter có kiểm hash. Không train lại, không sửa trọng số.",
+      "crlf_restore": "Trên main, metadata.json và training_receipt.json của bundle lệch byte do chuẩn hóa LF (#116 sửa). Tool chỉ khôi phục CRLF trên bản sao khi sha256 sau khôi phục khớp đúng manifest.json của bundle; nếu không khớp thì dừng, không dùng bundle khác.",
+      "threshold": "t_R = 0.617296224162088 (DEC04, docs/decisions.yaml, status locked). Chế độ binary-review, t_H tắt."
+    },
+    "no_ttl": {
+      "recipe": "Như cấu hình no_ttl của #156: 40 feature (43 feature của bundle trừ sttl, dttl, ct_state_ttl); ml.preprocess.Preprocessor hiện tại fit chỉ trên train với cùng forbidden_columns của bundle; siêu tham số clone từ model của bundle (sklearn.base.clone), chỉ đặt random_state.",
+      "seeds_trained": [42, 43, 44],
+      "seeds_note": "Ba seed chỉ để áp đúng luật chọn t_R của DEC04 (ngưỡng chung qua 3 seed). Mọi nhiễu chấm trên model seed 42. Đây là biến thể so sánh, không phải model production mới, không xuất bundle.",
+      "threshold": "Luật DEC04 (ml/experiments/threshold_sweep_b2.py, max_recall_threshold): mỗi seed lấy ngưỡng lớn nhất giữ recall >= 0.998 trên V_A; t_R chung = nhỏ nhất qua 3 seed. Kiểm tái lập: so với t_R no_ttl của #156 (0.7210418988995893); lệch thì ghi lại, vẫn dùng giá trị tính trong lần chạy này.",
+      "invariance_note": "no_ttl không dùng sttl, dttl, ct_state_ttl nên mọi nhiễu ở đây không đổi input của nó theo cấu trúc. Tool vẫn chấm lại trên frame đã nhiễu và ghi chênh score lớn nhất (kỳ vọng 0) để kiểm."
+    }
+  },
+  "perturbations": {
+    "applied_to": "Mọi dòng V_B (attack và benign) cùng lúc; các cột khác giữ nguyên. Không đọc nhãn khi tạo nhiễu.",
+    "baseline": "Không nhiễu (đối chứng).",
+    "benign_swap_fixed": {
+      "values": {"sttl": 31, "dttl": 29, "ct_state_ttl": 0},
+      "reason": "Bộ giá trị Normal điển hình của testbed UNSW-NB15 đã dùng ở fixture user study #150 (31/29/0 là giá trị phổ biến của event Not flagged); trên fixture demo 1.000 event, 866/866 dòng sttl = 31 là Normal (research-20261210, nhánh v1.0/d-rag-lab). Cố định trước khi chạy, không chọn theo V_B."
+    },
+    "benign_swap_train_mode": {
+      "values": "Bộ (sttl, dttl, ct_state_ttl) xuất hiện nhiều nhất trong các dòng label = 0 của TRAIN (tính trong lần chạy, không nhìn V_B).",
+      "rule": "Nếu trùng 31/29/0 thì chỉ ghi là trùng và không chấm lại. Nhánh phụ, không dùng cho luật kết luận."
+    },
+    "hop_shift_both": {
+      "shifts": [-10, -5, -2, -1, 1, 2, 5, 10],
+      "rule": "sttl := clip(sttl + k, 0, 255) và dttl := clip(dttl + k, 0, 255) cùng lúc; ô trống giữ trống.",
+      "ct_state_ttl": "Giữ nguyên. UNSW-NB15 mô tả ct_state_ttl là số theo state và khoảng giá trị sttl/dttl nhưng không công bố luật tính xác định, nên không tính lại ở nhánh chính. Nhánh phụ hop_shift_both_lookup bên dưới.",
+      "role": "Nhánh chính cho luật kết luận."
+    },
+    "hop_shift_sttl_only": {"shifts": [-10, -5, -2, -1, 1, 2, 5, 10], "rule": "Chỉ sttl dịch k (kẹp 0-255), dttl và ct_state_ttl giữ nguyên. Nhánh phụ."},
+    "hop_shift_dttl_only": {"shifts": [-10, -5, -2, -1, 1, 2, 5, 10], "rule": "Chỉ dttl dịch k (kẹp 0-255), sttl và ct_state_ttl giữ nguyên. Nhánh phụ."},
+    "hop_shift_both_lookup": {
+      "shifts": [-10, -5, -2, -1, 1, 2, 5, 10],
+      "rule": "Như hop_shift_both, rồi ct_state_ttl := giá trị duy nhất của khóa (state, sttl mới, dttl mới) trong TRAIN nếu khóa có trong train và mọi dòng train của khóa có cùng một ct_state_ttl; nếu không thì giữ nguyên. Ghi số dòng được tính lại và độ thuần của bảng (tỷ lệ dòng train thuộc khóa có một giá trị duy nhất). Nhánh phụ, không dùng cho luật kết luận."
+    }
+  },
+  "measures": [
+    "Mỗi model x nhiễu, trên V_B gộp, V_B ∩ P1, V_B ∩ P2: TP/FP/FN/TN, recall, FPR, precision, số alert tại ngưỡng của model; khoảng Wilson 95% cho recall và FPR; average precision (không phụ thuộc ngưỡng).",
+    "Recall tại ngưỡng theo họ tấn công (attack_cat) trên V_B: support, số phát hiện, recall, Wilson 95%.",
+    "Chênh recall và FPR so với baseline cùng model (điểm phần trăm).",
+    "Kiểm tái lập: DEC04 không nhiễu trên V_B so với #156/#138 (TP 5009, FN 8, FP 1350); t_R no_ttl so với #156.",
+    "Mô tả train: 10 giá trị sttl và dttl phổ biến nhất trong benign train; bộ TTL phổ biến nhất của benign train; độ thuần bảng ct_state_ttl."
+  ],
+  "decision_rule_declared_now": {
+    "drop": "drop_M(k) = recall@t_R(V_B, baseline) - recall@t_R(V_B, hop_shift_both k) của model M, tính bằng điểm phần trăm.",
+    "trigger": "Nếu tồn tại k trong {-5, -2, -1, +1, +2, +5} sao cho drop_DEC04(k) > 10 điểm và drop_no_ttl(k) < 2 điểm thì ghi: \"mở lại quyết định giữ TTL trước v1.0.0\".",
+    "otherwise": "Ghi: \"không kích hoạt luật mở lại\" kèm drop lớn nhất của mỗi model trên {±1, ±2, ±5}.",
+    "descriptive_only": "Cũng báo số shift trong {±1, ±2, ±5} thỏa điều kiện (đọc chặt: mọi shift). ±10, benign swap và các nhánh phụ chỉ mô tả, không đổi kết luận.",
+    "scope": "Kết luận là đề xuất cho B; không đổi model, feature list, ngưỡng hay policy. Không train lại model production."
+  },
+  "label_separation": "label/attack_cat chỉ dùng trong hàm chấm và làm y khi train no_ttl; không là feature (Preprocessor loại srcip, dstip, stime, ltime, label, attack_cat). Nhiễu chỉ phụ thuộc giá trị feature.",
+  "no_tuning": "Không đổi siêu tham số, ngưỡng DEC04 hay bộ nhiễu sau khi xem kết quả. Không thêm nhiễu mới vào lần chạy này.",
+  "compute": "Máy thuê Vast CPU, trần 0,40 USD, label soc-b-ttl-perturb, hủy ngay khi xong. Không train trên máy cá nhân.",
+  "outputs": "ml/reports/v1.0.0-B-ttl-perturbation/: ttl-perturbation.json, summary.md, README.md, rebuild-hash-check.json, run-log.txt. Không commit model hay điểm từng dòng; bản thô lưu ngoài repo."
+}
