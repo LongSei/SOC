@@ -1,0 +1,167 @@
+{
+  "protocol_id": "rag-lab-retrieval-v6",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-10",
+  "extends": "rag-lab-retrieval-v4 (giữ nguyên file v1-v4, kết quả và luật của chúng). Số v5 đã dùng cho protocol khác (luật profiler v2, R12-R14, PR #143); v6 không phụ thuộc v5 và chạy trên profiler v1 như v4.",
+  "purpose": "Thử đúng một can thiệp lên R10 (ô bằng chứng tất định, protocol v4): luôn giữ 1 chỗ trong ô explain cho feature lệch nhất theo thang không phụ thuộc đơn vị, sau khi khử trùng lặp với feature đồng nghĩa đã có trong ô. Không dùng TreeSHAP hay điểm của model. Mục tiêu vẫn là L01-L06 (claim có căn cứ, citation đúng thẻ), không chấm theo category tấn công.",
+  "why_v6": "Protocol v4 (llm/lab/reports/v4-run-48480883927/): R10 đạt luật ở cửa sổ 142 nhưng trượt ở 197 vì feature_coverage giảm từ 66,7% xuống 47,1%. Toàn bộ phần giảm đến từ dload: ở 118/136 event held-out của 197, dload (đứng đầu theo _deviation_strength cũ, điểm log phụ thuộc thang) bị đẩy khỏi ô explain vì trung bình 6,45 quan sát/event lấp kín 6 chỗ ở bước bằng chứng. dload=0 cùng nghĩa với dbytes=0 đã có trong ô (bằng chứng của no_response). Ba reviewer chấp nhận đề xuất R15 = R10 + 1 chỗ dành riêng cho feature lệch nhất theo thang không phụ thuộc đơn vị, có khử đồng nghĩa; reviewer yêu cầu tách TreeSHAP ra để mỗi lần chỉ một can thiệp.",
+  "design_disclosure": "Cửa sổ 197 (data/fixtures/unsw-v2-demo-val) và 142 (data/fixtures/unsw-v2-confirm-val) đã dùng để chẩn đoán lỗi và thiết kế v4 và v6, gồm các số đếm nêu ở why_v6. Kết quả v6 trên hai cửa sổ này chỉ là kết quả dev. Khi khai báo file này, R15 chưa từng chạy trên fixture nào; bảng đồng nghĩa và cách xếp hạng được chọn theo ngữ nghĩa feature UNSW-NB15 và định nghĩa tail_rarity đã khai báo ở v4, không chỉnh theo kết quả chạy.",
+  "fixtures": {
+    "dev": [
+      {
+        "window": 197,
+        "path": "data/fixtures/unsw-v2-demo-val",
+        "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+        "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77"
+      },
+      {
+        "window": 142,
+        "path": "data/fixtures/unsw-v2-confirm-val",
+        "replay_sha256": "0773e7adfe3fd8a255c6b346e7de728d657a550ddfaa3be55ab6af6bf173abf9",
+        "ground_truth_sha256": "f92f49dd6b7e2aac687cf6ef0ab97e1678b180eb411c912007ede426edc418bb"
+      }
+    ],
+    "confirmation": {
+      "window": 7,
+      "path": "data/fixtures/unsw-v2-confirm2-val",
+      "replay_sha256": "87edff44fdca1eb75496bbfedeee4fac6f5dcd3fe2ae61cde4800974d7ebbff4",
+      "source": "PR #142 (branch v1.0/d-lab-window3), chưa có trên branch này",
+      "status": "KHÔNG chạy trong task này",
+      "rule": "Nếu R15 'đạt luật trên dev' (held-out của CẢ 197 và 142) thì R15 là ứng viên retrieval DUY NHẤT của v6 được đưa vào xác nhận trên cửa sổ 7, chạy lại đúng protocol này (không đổi variant, bảng đồng nghĩa, công thức, ngưỡng) trong một PR riêng. Nếu R15 không đạt trên dev thì không đưa R15 vào cửa sổ 7. R10 và R9 chỉ là mốc so sánh, không phải ứng viên của v6. Chỉ khi R15 đạt luật trên cửa sổ 7 mới được đề xuất áp vào runtime (PR riêng, D quyết định)."
+    }
+  },
+  "events": {
+    "scoring": "ml.adapter.PredictionAdapter(bundle_dir='ml/bundle'), ngưỡng production trong metadata bundle, không override",
+    "keep": "Chỉ event được flag (status success và score >= threshold), vì brief chỉ tồn tại cho alert",
+    "scoring_errors": "Đếm và báo; không coi là Normal và không đưa vào retrieval"
+  },
+  "label_isolation": "evidence_card_recall, feature_coverage (v3 và theo nhóm đồng nghĩa), số từ context, latency và chỉ số căn cứ tính từ kết quả retrieval, profile và KB, không đọc nhãn. Nhãn chỉ dùng cho false_technique_rate và các mốc mô tả kế thừa; không chỉ số dùng nhãn nào vào luật v6.",
+  "split": {
+    "rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out",
+    "use": "Verdict tính trên held_out của từng fixture như v4 để so được với kết quả v4. Số dev được báo kèm, không dùng chọn gì vì R15 không có tham số chọn trên dữ liệu."
+  },
+  "variant_order": [
+    "R9",
+    "R10",
+    "R15"
+  ],
+  "variants": [
+    {
+      "id": "R9",
+      "extends": "R6",
+      "technique": "graph expansion + lọc căn cứ (v3, không đổi); mốc so sánh của luật v6"
+    },
+    {
+      "id": "R10",
+      "extends": "R9",
+      "technique": "R9 + ô bằng chứng tất định (v4, không đổi); chỉ báo để đối chiếu, không có verdict v6"
+    },
+    {
+      "id": "R15",
+      "extends": "R10",
+      "technique": "R10 + 1 chỗ dành cho feature lệch nhất theo vị trí phân vị train (không phụ thuộc đơn vị), khử trùng lặp feature đồng nghĩa"
+    }
+  ],
+  "evidence_slot": {
+    "applies_to": [
+      "R10",
+      "R15"
+    ],
+    "explain_max": 6,
+    "skip_observations": [
+      "missing_ftp_http_fields"
+    ],
+    "r10": "Giữ nguyên protocol v4 (step_1_evidence, step_2_fill theo thứ tự profiler, step_3_retrieval).",
+    "r15_reserved": 1,
+    "r15_steps": [
+      "B1 (bằng chứng, như R10 nhưng trần explain_max - 1 = 5): duyệt quan sát đã kích hoạt theo thứ tự profiler, bỏ skip_observations; mỗi quan sát lấy thẻ feature:<x> đầu tiên theo thứ tự evidence mà KB có và chưa có trong ô; mọi thẻ evidence đã có thì quan sát đó không thêm thẻ. Dừng khi ô có 5 thẻ.",
+      "B2 (chỗ dành riêng): trong deviating_features của profile, xếp theo deviation_position giảm dần (hòa theo tên feature), lấy feature đầu tiên thỏa: KB có thẻ feature:<x>, thẻ chưa có trong ô, và x không đồng nghĩa (theo same_meaning) với feature nào đã có thẻ trong ô. Thêm đúng 1 thẻ.",
+      "B3 (trả chỗ): nếu B2 không có feature nào thỏa, chỗ dành riêng được trả lại cho bằng chứng: tiếp tục B1 từ quan sát kế tiếp chưa xét đến khi đủ explain_max = 6 (giống hệt R10 ở trường hợp này).",
+      "B4 (lấp chỗ trống, như R10): còn chỗ thì lấy thẻ feature lệch theo thứ tự deviating_features của profiler (giống R10 step_2_fill, không xếp lại, không khử đồng nghĩa), bỏ thẻ đã có, đến khi đủ explain_max.",
+      "B5 (truy hồi, như R10): nếu ô explain còn ít hơn per_slot = 2 thẻ thì BM25 bổ sung như R9. Ô technique và response giữ nguyên R9/R10."
+    ],
+    "why_reserve_after_evidence": "Chỗ dành riêng chọn sau B1 để luôn thêm thông tin mới: nếu feature lệch nhất đã có thẻ nhờ bằng chứng (ví dụ sload của high_rate_source) hoặc có feature đồng nghĩa cùng chiều trong ô (ví dụ dload=0 khi đã có dbytes=0), chỗ đó chuyển cho feature lệch kế tiếp chưa được đại diện.",
+    "single_intervention": "Chỉ B2/B3 khác R10. B4 giữ thứ tự profiler cũ của R10 để không thêm can thiệp thứ hai (đổi thứ tự lấp chỗ là phần của R11, đã thử ở v4)."
+  },
+  "deviation_position": {
+    "applies_to": [
+      "R15"
+    ],
+    "definition": "Với feature lệch có band '>p90' hoặc '>max_edge': t = mốc trên cùng của bins train, d = v - t. Với band '<=p10': t = mốc đầu, d = t - v. m = mốc p50 (bins đủ 9 mốc: mốc thứ 5; ít hơn: edges[(n-1)//2] như profiler). Độ trải s = |t - m| nếu khác 0, ngược lại max(|t|, 1). deviation_position = d / s: khoảng vượt ra ngoài mốc đuôi p10/p90 của train, đo bằng đơn vị khoảng cách từ p50 đến mốc đuôi đó của chính feature.",
+    "implementation": "Xếp theo tail_rarity của protocol v4 (profiler.tail_rarity, profile(..., with_tail_rarity=True)) giảm dần, hòa theo tên feature. tail_rarity = ln(10) + ln(5) * max(d, 0) / s là hàm đồng biến của deviation_position nên thứ tự giống hệt; không thêm công thức mới.",
+    "scale_free": "Nhân mọi giá trị và mốc train của một feature với cùng hằng số dương thì d / s không đổi. Không dùng _deviation_strength (khoảng cách log so với mốc, phụ thuộc thang: dload=0 được 9,3 điểm, sload=5,1e8 chỉ 5,4).",
+    "examples_from_train_bins": "dload=0: d/s khoảng 0,017; dbytes=0: khoảng 0,061; sttl=254: khoảng 7,2; sload=5,1e8: khoảng 278."
+  },
+  "same_meaning": {
+    "applies_to": "R15 (B2) và chỉ số phụ feature_coverage_same_meaning",
+    "rule": "Hai feature x, y (x khác y) đồng nghĩa khi (a) cùng một nhóm trong groups VÀ (b) cùng chiều lệch theo profile của event: cả hai cùng band '<=p10', hoặc cả hai cùng thuộc {'>p90', '>max_edge'}. Band lấy từ profile: band của feature trong deviating_features, nếu không có thì percentile_band của quan sát chứa feature đó trong evidence. Feature không có band trong profile, hoặc band không lệch (p10-p50, p50-p90, missing), thì không đồng nghĩa với feature nào.",
+    "groups": {
+      "dst_volume": [
+        "dbytes",
+        "dpkts",
+        "dload"
+      ],
+      "src_volume": [
+        "sbytes",
+        "spkts",
+        "sload"
+      ]
+    },
+    "reasons": {
+      "dst_volume": "dbytes (byte), dpkts (gói) và dload (bit/giây = byte * 8 / dur) cùng đo lượng dữ liệu đích gửi về, khác đơn vị đếm. dbytes=0 kéo theo dload=0 theo định nghĩa; cùng chiều lệch nghĩa là cùng một sự việc 'đích trả lời rất ít/rất nhiều'.",
+      "src_volume": "sbytes, spkts, sload là đại lượng tương ứng theo chiều nguồn gửi đi; lý do như dst_volume.",
+      "why_same_direction": "Cùng nhóm nhưng ngược chiều (ví dụ dbytes > p90 với dload <= p10 do flow rất dài) mô tả hai điều khác nhau nên không gộp.",
+      "excluded": {
+        "smeansz, dmeansz": "Kích thước gói trung bình (byte/gói) là đại lượng khác (hình dạng gói), có thể cao khi số gói thấp; không cùng nghĩa với lượng dữ liệu.",
+        "tcprtt, synack, ackdat": "tcprtt là tổng synack + ackdat; thành phần đo trễ của hai phía khác nhau (synack phía máy chủ, ackdat phía khách), nên không coi là đồng nghĩa.",
+        "sttl/dttl, sjit/djit, sintpkt/dintpkt, sloss/dloss": "Cùng đại lượng nhưng khác chiều nguồn/đích, mô tả hai host khác nhau.",
+        "ct_*": "Các bộ đếm kết nối đếm trên khóa khác nhau (nguồn, đích, cặp cổng), không cùng nghĩa."
+      }
+    }
+  },
+  "metrics": {
+    "evidence_card_recall": "Như v4: với mỗi event, E = hợp các feature trong evidence của mọi quan sát đã kích hoạt, trừ skip_observations, mà KB có thẻ feature:<x>; tỷ lệ cặp (event, x thuộc E) có thẻ trong context (mọi ô, sau lọc và mở rộng). Feature evidence không có thẻ đếm riêng (evidence_no_card).",
+    "feature_coverage": "Định nghĩa v3 giữ nguyên để so công bằng với R9/R10 ở v4: với tối đa 3 feature lệch đầu tiên theo thứ tự deviating_features của profiler (_deviation_strength) mà KB có thẻ, tỷ lệ feature có thẻ trong context. Đây là chỉ số dùng trong luật.",
+    "feature_coverage_same_meaning": "Chỉ số phụ, không vào verdict: cùng 3 feature như feature_coverage v3, nhưng feature x được tính là phủ nếu thẻ x hoặc thẻ của một feature đồng nghĩa với x (theo same_meaning) có trong context.",
+    "feature_coverage_tail": "Mô tả, như v4: 3 feature lệch đầu theo tail_rarity giảm dần.",
+    "reserved_slot": "Mô tả cho R15: số event mà B2 thêm được thẻ, số event trả chỗ (B3), và đếm feature được chọn ở chỗ dành riêng.",
+    "unsupported_technique_cards": "Số card technique không căn cứ trên mọi event (định nghĩa L01 của v3).",
+    "context_words": "Như v4: tổng số token tách theo khoảng trắng của title + xuống dòng + text của mọi thẻ khác nhau trong context mỗi event; báo trung bình và p95.",
+    "latency_ms": "Như v3/v4: p50/p95 mỗi event của profile + retrieve, chạy lạnh; gồm cả tính tail_rarity.",
+    "descriptive": "observation_coverage, supported_technique_recall, response_detection_analysis, false_technique_rate, evidence_card_recall theo quan sát, thẻ explain trung bình: báo đủ, không vào luật v6."
+  },
+  "abstention_threshold_rule": {
+    "variants": [],
+    "per_variant": true,
+    "mode": "grounding",
+    "note": "Không variant nào của v6 dùng abstention; giữ khóa để code chạy cùng đường v3/v4."
+  },
+  "adoption_rule": {
+    "version": 6,
+    "candidate": "R15",
+    "baseline": "R9",
+    "reference": "R10",
+    "compare": "R15 trên held_out của từng fixture dev; điều kiện tương đối so với R9 cùng fixture, cùng split",
+    "min_evidence_card_recall": 0.65,
+    "max_feature_coverage_drop_points": 2.0,
+    "max_unsupported_technique_cards": 0,
+    "max_p95_latency_ms": 1.0,
+    "latency_environment": "CI ubuntu-24.04 CPU",
+    "max_context_words_increase": 350,
+    "rule": "R15 đạt luật trên một fixture nếu trên held_out: evidence_card_recall >= 65% VÀ feature_coverage (định nghĩa v3) >= feature_coverage của R9 - 2 điểm VÀ số card technique không căn cứ = 0 VÀ p95 latency <= 1 ms VÀ context_words trung bình <= context_words trung bình của R9 + 350 từ.",
+    "dev_decision": "R15 chỉ được ghi 'đạt luật trên dev' khi đạt luật trên held_out của CẢ cửa sổ 197 VÀ cửa sổ 142. Khi đó R15 là ứng viên retrieval duy nhất vào xác nhận cửa sổ 7 (xem fixtures.confirmation); đạt dev chưa phải đề xuất áp dụng.",
+    "verdict_yes": "đạt luật",
+    "verdict_no": "không đạt",
+    "verdict_not_run": "chưa chạy"
+  },
+  "generation": "Generation offline tất định (không LLM) cho R9, R10, R15 chỉ kiểm đường ống. Không gọi Gemini hay API trả phí trong v6.",
+  "limits": [
+    "Cửa sổ 197 và 142 đã dùng để thiết kế; kết quả trên đó là dev. Xác nhận cần cửa sổ 7 (data/fixtures/unsw-v2-confirm2-val, PR #142), không chạy trong task này.",
+    "R15 giữ 1 chỗ nên ở event có từ 6 quan sát trở lên bước bằng chứng chỉ còn 5 chỗ; evidence_card_recall của R15 có thể thấp hơn R10 (65,0% ở held-out 197), sát ngưỡng 65%, trừ khi chỗ dành riêng rơi vào feature evidence của quan sát bị cắt.",
+    "feature_coverage v3 xếp theo _deviation_strength cũ, nên không ghi nhận việc thay dload bằng dbytes đồng nghĩa; feature_coverage_same_meaning chỉ là chỉ số phụ, không đổi verdict.",
+    "evidence_card_recall đo thẻ có mặt trong context, không đo model có cite đúng thẻ hay không.",
+    "deviation_position chỉ dựa trên 9 mốc decile train; với bins bị gộp (sttl, dttl, trans_depth, ...) độ trải là ước lượng thô.",
+    "Held-out nhỏ (khoảng 136 và 73 event được flag), một lần chạy, không có khoảng tin cậy.",
+    "Latency đo trên runner CI dùng chung, có nhiễu."
+  ]
+}

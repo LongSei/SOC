@@ -1,6 +1,7 @@
 # RAG lab (thử nghiệm của D, chưa áp vào runtime): dựng KB từ nguồn ghim, chạy so sánh variant retrieval
 # trên fixture validation theo llm/lab/protocol.v3.json (v1, v2 đã chạy, kết quả trong llm/lab/reports/), rồi protocol v4
-# (R9/R10/R11, ô bằng chứng) trên hai cửa sổ dev và cửa sổ xác nhận nếu đã có. Không gọi LLM, không cần secret.
+# (R9/R10/R11, ô bằng chứng) trên hai cửa sổ dev và cửa sổ xác nhận nếu đã có, và protocol v6 (R9/R10/R15) chỉ trên
+# hai cửa sổ dev 197 và 142. Không gọi LLM, không cần secret.
 # Report nằm trong artifact.
 name: rag-lab
 
@@ -62,6 +63,18 @@ jobs:
             echo "::error::Thiếu fixture $FIXTURE trên nhánh này"
             exit 1
           fi
+      - name: Protocol v6 (llm/lab/protocol.v6.json, R9/R10/R15; dev windows 197 and 142 only, window 7 not run here)
+        run: |
+          python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$FIXTURE" --output-dir "$OUT/v6" \
+            --protocol llm/lab/protocol.v6.json
+          python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture data/fixtures/unsw-v2-confirm-val \
+            --output-dir "$OUT/v6-dev142" --protocol llm/lab/protocol.v6.json
+          for d in v6 v6-dev142; do
+            for v in R9 R10 R15; do
+              python -m llm.lab.generation --retrieval-report "$OUT/$d/generation-input.json" --kb "$OUT/kb.json" \
+                --variant "$v" --output-dir "$OUT/$d/generation-$v"
+            done
+          done
       - name: Run evaluation
         run: python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$FIXTURE" --output-dir "$OUT" --protocol llm/lab/protocol.v3.json
       - name: Confirmation run (llm/lab/confirmation.v3.json, fresh validation window)
@@ -113,6 +126,12 @@ jobs:
             echo "## Xác nhận trên cửa sổ validation mới" >> "$GITHUB_STEP_SUMMARY"
             cat "$OUT/confirm/summary.md" >> "$GITHUB_STEP_SUMMARY"
           fi
+          for d in v6 v6-dev142; do
+            if [ -f "$OUT/$d/summary.md" ]; then
+              echo "## Protocol v6: $d" >> "$GITHUB_STEP_SUMMARY"
+              cat "$OUT/$d/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
           for d in v4 v4-confirm v4-confirm2; do
             if [ -f "$OUT/$d/summary.md" ]; then
               echo "## Protocol v4: $d" >> "$GITHUB_STEP_SUMMARY"

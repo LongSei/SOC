@@ -78,6 +78,11 @@ R10/R11 (protocol v4) dùng ô bằng chứng tất định cho ô explain (`evi
 feature lệch theo `tail_rarity` và bỏ feature cùng nhóm nghĩa (`SAME_MEANING_GROUPS`) hoặc cùng evidence của quan sát đã
 có thẻ. R0-R9 không đổi (test golden so với code trước v4).
 
+R15 (protocol v6) như R10 nhưng bước bằng chứng dừng ở 5 thẻ và giữ 1 chỗ cho feature lệch nhất theo `tail_rarity` (vị trí
+so với phân vị train, không phụ thuộc đơn vị) chưa có thẻ và không đồng nghĩa cùng chiều (`V6_SAME_MEANING_GROUPS`:
+{dbytes, dpkts, dload}, {sbytes, spkts, sload}) với thẻ đã có; không có ứng viên thì trả chỗ cho bằng chứng; lấp chỗ trống
+như R10. Kết quả có thêm `reserved_slot` ({"picked", "released"}). R0-R11 không đổi (test golden so với code trước v6).
+
 ### Generation (`llm/lab/generation.py`)
 
 Nhận context đã ghép theo slot, dựng prompt, kiểm output: mỗi claim có `card_id` và `quote` nguyên văn phải là chuỗi
@@ -118,6 +123,12 @@ Protocol khai báo trước:
   `data/fixtures/unsw-v2-confirm2-val`. Workflow CI chạy v4 vào `$OUT/v4`, `$OUT/v4-confirm` (và `$OUT/v4-confirm2` nếu
   fixture đã có). Lần chạy dev CI 48480883927: R10 đạt luật ở 142 nhưng trượt ở 197 (feature_coverage), R11 trượt cả hai;
   kết quả ở `llm/lab/reports/v4-run-48480883927/`.
+- `llm/lab/protocol.v6.json` (R9, R10, R15): một can thiệp lên R10 (chỗ dành cho feature lệch nhất, khử đồng nghĩa). Luật
+  trên held-out của cả cửa sổ 197 và 142: evidence_card_recall >= 65%, feature_coverage (v3) không thấp hơn R9 quá 2 điểm,
+  0 card technique không căn cứ, p95 <= 1 ms, số từ context <= R9 + 350; chỉ số phụ feature_coverage theo nhóm đồng
+  nghĩa. Workflow CI chạy v6 vào `$OUT/v6` (197) và `$OUT/v6-dev142` (142); không chạy trên cửa sổ 7 trong PR này. Lần
+  chạy dev CI 48484994158: R15 không đạt ở cả hai cửa sổ (evidence_card_recall 60,4% và 61,2%; feature_coverage v3 thấp hơn
+  R9 19,9 điểm ở 197), nên không vào xác nhận cửa sổ 7; kết quả ở `llm/lab/reports/v6-run-48484994158/`.
 - `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
   Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
   `llm/lab/reports/diag-gen-r9-20261210/`.
