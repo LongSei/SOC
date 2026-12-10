@@ -211,7 +211,7 @@ class ReplayProvider:
 
 
 def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_path: Path, event_ids: list[str],
-            variant: str, guards=("v1", "v2"), reports_dir: Path | None = None) -> dict:
+            variant: str, guards=("v1", "v2", "v3"), reports_dir: Path | None = None) -> dict:
     report = json.loads(Path(report_path).read_text(encoding="utf-8"))
     briefs = {b["event_id"]: b["brief"] for b in map(json.loads, Path(briefs_path).read_text(encoding="utf-8").splitlines())}
     events = generation.select_events(generation.load_events(Path(retrieval_report), variant), event_ids)
@@ -244,7 +244,10 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
             replayed["calls_made"] = report.get("calls_made")
             (Path(reports_dir) / f"report-{guard}.json").write_text(
                 json.dumps(replayed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        results[guard] = {"claims_proposed": replayed["totals"]["claims_proposed"],
+        miscite = feature_miscite(replayed["events"])
+        results[guard] = {"feature_card_claims": miscite["claims"], "feature_miscited": miscite["miscited"],
+                          "feature_miscite_rate": _rate(miscite["miscited"], miscite["claims"]),
+                          "claims_proposed": replayed["totals"]["claims_proposed"],
                           "claims_kept": replayed["totals"]["claims_kept"],
                           "claim_kept_rate": _rate(replayed["totals"]["claims_kept"], replayed["totals"]["claims_proposed"]),
                           "dropped_by_reason": replayed["totals"]["dropped_by_reason"],
@@ -256,34 +259,70 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
     for r in report["events"]:
         for k, v in r["llm"].get("dropped_by_reason", {}).items():
             orig_drops[k] = orig_drops.get(k, 0) + v
-    sanity = results["v1"]["claims_kept"] == orig_kept and results["v1"]["dropped_by_reason"] == dict(sorted(orig_drops.items()))
+    original_guard = report.get("guard", "v1")
+    sanity = (results[original_guard]["claims_kept"] == orig_kept
+              and results[original_guard]["dropped_by_reason"] == dict(sorted(orig_drops.items())))
     items = []
     for eid, by_guard in per_event.items():
-        for d in original[eid]["llm"].get("dropped", []):
-            match = [x for x in by_guard.get("v2", []) if x["section"] == d["section"] and x["index"] == d["index"]]
-            items.append({"event_id": eid, "section": d["section"], "index": d["index"], "v1_reason": d["reason"],
-                          "v2_reason": match[0]["reason"] if match else None, "text": d["text"]})
-    return {"declaration": "generation-guard.v2.json", "variant": variant, "events": len(events),
-            "sanity_v1_reproduces_original": sanity, "original": {"claims_kept": orig_kept,
+        keys = {(d["section"], d["index"]) for g in guards for d in by_guard.get(g, [])}
+        for section, index in sorted(keys):
+            row = {"event_id": eid, "section": section, "index": index}
+            text = None
+            for g in guards:
+                hit = [x for x in by_guard.get(g, []) if x["section"] == section and x["index"] == index]
+                row[f"{g}_reason"] = hit[0]["reason"] if hit else None
+                if hit:
+                    text = text or hit[0].get("text")
+                    if hit[0].get("detail"):
+                        row["detail"] = hit[0]["detail"]
+            row["text"] = text or ""
+            items.append(row)
+    return {"declaration": "generation-guard.v3.json", "variant": variant, "events": len(events),
+            "original_guard": original_guard, "guards": list(guards), "sanity_reproduces_original": sanity, "original": {"claims_kept": orig_kept,
                                                                   "dropped_by_reason": dict(sorted(orig_drops.items()))},
             "results": results, "items": items}
 
 
 def rescore_markdown(out: Mapping[str, Any]) -> str:
-    r1, r2 = out["results"]["v1"], out["results"]["v2"]
-    lines = ["# Chấm lại offline bằng guard v2 (phát lại, không gọi API)", "",
-             f"Khai báo trước: `llm/lab/{out['declaration']}`. Variant {out['variant']}, {out['events']} event.", "",
-             f"Kiểm tra phát lại: v1 tái tạo đúng kết quả gốc = **{out['sanity_v1_reproduces_original']}**.", "",
-             "| Guard | Claim đề xuất | Claim giữ lại | Tỷ lệ giữ lại | Loại theo lý do |", "|---|---|---|---|---|"]
-    for name, r in (("v1", r1), ("v2", r2)):
-        lines.append(f"| {name} | {r['claims_proposed']} | {r['claims_kept']} | {r['claim_kept_rate']} | "
+    guards = out["guards"]
+    lines = ["# Chấm lại offline theo nhiều phiên bản guard (phát lại, không gọi API)", "",
+             f"Khai báo: `llm/lab/{out['declaration']}`. Variant {out['variant']}, {out['events']} event; guard gốc "
+             f"{out['original_guard']}.", "",
+             f"Kiểm tra phát lại: guard gốc tái tạo đúng kết quả = **{out['sanity_reproduces_original']}**.", "",
+             "| Guard | Claim đề xuất | Claim giữ lại | Tỷ lệ giữ lại | Cite sai thẻ feature (trong claim giữ lại) | Loại theo lý do |",
+             "|---|---|---|---|---|---|"]
+    for g in guards:
+        r = out["results"][g]
+        lines.append(f"| {g} | {r['claims_proposed']} | {r['claims_kept']} | {r['claim_kept_rate']} | "
+                     f"{r['feature_miscited']}/{r['feature_card_claims']} | "
                      f"{json.dumps(r['dropped_by_reason'], ensure_ascii=False)} |")
-    lines += ["", "| Event | Mục | Lý do v1 | Kết quả v2 | Nội dung |", "|---|---|---|---|---|"]
+    lines += ["", "| Event | Mục | " + " | ".join(f"Lý do {g}" for g in guards) + " | Ghi chú | Nội dung |",
+              "|---|---|" + "---|" * len(guards) + "---|---|"]
     for it in out["items"]:
         text = it["text"].replace("|", "/")
-        lines.append(f"| {it['event_id']} | {it['section']} | {it['v1_reason']} | {it['v2_reason'] or 'giữ lại'} | {text} |")
+        cells = " | ".join(it.get(f"{g}_reason") or "giữ lại" for g in guards)
+        lines.append(f"| {it['event_id']} | {it['section']} | {cells} | {it.get('detail') or ''} | {text} |")
     lines.append("")
     return "\n".join(lines)
+
+
+def feature_miscite(records) -> dict:
+    """Claim giữ lại nhắc feature X nhưng cite thẻ feature khác (cùng điều kiện với C1 của guard v3)."""
+    claims = miscited = 0
+    for r in records:
+        if r.get("brief_source") != "llm":
+            continue
+        names = (r.get("_feature_names") or ())
+        brief = r.get("brief") or {}
+        for section in generation.CLAIM_SECTIONS:
+            for item in brief.get(section, []) or []:
+                ids = [c.get("card_id") for c in item.get("citations", [])]
+                if not any(isinstance(i, str) and i.startswith("feature:") for i in ids):
+                    continue
+                claims += 1
+                if generation.feature_card_mismatch(item["text"], ids, names or generation.UNSW_FEATURES):
+                    miscited += 1
+    return {"claims": claims, "miscited": miscited}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -319,9 +358,9 @@ def main(argv: list[str] | None = None) -> int:
         (args.output_dir / "rescore.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
                                                       encoding="utf-8")
         (args.output_dir / "rescore.md").write_text(rescore_markdown(out), encoding="utf-8")
-        print(json.dumps({"sanity": out["sanity_v1_reproduces_original"],
+        print(json.dumps({"sanity": out["sanity_reproduces_original"],
                           **{g: out["results"][g]["claim_kept_rate"] for g in out["results"]}}))
-        return 0 if out["sanity_v1_reproduces_original"] else 2
+        return 0 if out["sanity_reproduces_original"] else 2
     if args.cmd == "select":
         exclude = set(args.exclude.read_text(encoding="utf-8").split()) if args.exclude else set()
         ids = select(args.generation_input, args.fixture, n=args.n, split=args.split, exclude=exclude)

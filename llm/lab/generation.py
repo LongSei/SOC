@@ -332,6 +332,7 @@ DROP_REASONS = {
     "foreign_ip": "IP không có trong input event",
     "timestamp": "Mốc thời gian không có trong input event",
     "invented_number": "Số không khớp feature/prediction hoặc quote của claim",
+    "feature_card_mismatch": "Claim nhắc feature nhưng cite thẻ của feature khác (guard v3)",
     "confirmed_intrusion": "Khẳng định đã xác nhận xâm nhập/compromise",
     "remediation_executed": "Nói biện pháp xử lý đã được thực thi",
     "hypothesis_not_hedged": "Giả thuyết không diễn đạt dạng khả năng",
@@ -385,13 +386,49 @@ _HEDGE = re.compile(r"\b(?:co the|kha nang|nghi ngo|gia thuyet|co le|chua chac|n
 _CERTAIN = re.compile(r"(?<!chua )(?<!khong )\b(?:chac chan|chinh la|definitely|certainly|clearly)\b")
 
 # Guard v2 (llm/lab/generation-guard.v2.json): chỉ nới lỏng, bật bằng guard="v2".
-GUARD_VERSIONS = ("v1", "v2")
+GUARD_VERSIONS = ("v1", "v2", "v3")
+_RELAXED = ("v2", "v3")  # các nới lỏng của v2 cũng có trong v3
 DEFAULT_GUARD = "v1"
 _HEDGE_V2 = re.compile(r"\b(?:possibility|perhaps)\b")  # G4
 _THOUSANDS_DOT_DECIMAL = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?")  # G1
 _PERCENTILE_ORDINAL = re.compile(  # G2
     r"(?i)\b(?:ph\u00e2n v\u1ecb|phan vi)(?:\s+(?:th\u1ee9|thu))?\s+\d{1,2}\b"
     r"|\b(?:percentile|decile)\s+\d{1,2}\b|\b\d{1,2}(?:st|nd|rd|th)\s+(?:percentile|decile)\b")
+# Guard v3 (llm/lab/generation-guard.v3.json)
+_HEDGE_V3 = re.compile(r"\bmay (?:represent|correspond|relate|originate|stem|point|belong|signal)\b")  # H1
+_CONDITIONAL = re.compile(r"(?i)\b(?:n\u1ebfu|neu|trong tr\u01b0\u1eddng h\u1ee3p|trong truong hop|if|in case)\b"
+                          r"[^;,.!?\n]*")  # H2
+_COMMAND_SUBJECT = re.compile(r"\b(?:lenh|tien trinh|commands?|process(?:es)?)\b(?:\s+\S+){0,2}\s*$")  # H3
+GENERIC_FEATURE_WORDS = frozenset({"state", "service", "proto", "rate"})  # C1: tên trùng từ thông dụng
+# 43 cột UNSW-NB15 có thẻ feature trong KB (49 cột trừ srcip, dstip, stime, ltime, attack_cat, label).
+UNSW_FEATURES = (
+    "ackdat", "ct_dst_ltm", "ct_dst_sport_ltm", "ct_dst_src_ltm", "ct_flw_http_mthd", "ct_ftp_cmd", "ct_src_dport_ltm",
+    "ct_src_ltm", "ct_srv_dst", "ct_srv_src", "ct_state_ttl", "dbytes", "dintpkt", "djit", "dload", "dloss", "dmeansz",
+    "dpkts", "dsport", "dtcpb", "dttl", "dur", "dwin", "is_ftp_login", "is_sm_ips_ports", "proto", "res_bdy_len",
+    "sbytes", "service", "sintpkt", "sjit", "sload", "sloss", "smeansz", "spkts", "sport", "state", "stcpb", "sttl",
+    "swin", "synack", "tcprtt", "trans_depth")
+
+
+def _strip_conditionals(text: str) -> str:
+    """H2: bỏ mệnh đề điều kiện ("nếu ...", "if ...") trước khi kiểm khẳng định xâm nhập (giữ dấu tiếng Việt)."""
+    return _CONDITIONAL.sub(" ", unicodedata.normalize("NFC", text))
+
+
+def mentioned_features(text: str, feature_names) -> set[str]:
+    low = text.lower()
+    return {f for f in feature_names if f not in GENERIC_FEATURE_WORDS and isinstance(f, str)
+            and re.search(r"(?<![a-z0-9_])" + re.escape(f.lower()) + r"(?![a-z0-9_])", low)}
+
+
+def feature_card_mismatch(text: str, cited_card_ids, feature_names) -> bool:
+    """C1: claim nhắc feature X, cite thẻ feature nhưng không thẻ nào là của feature được nhắc."""
+    cited = {c.split(":", 1)[1] for c in cited_card_ids if isinstance(c, str) and c.startswith("feature:")}
+    if not cited:
+        return False
+    named = mentioned_features(text, feature_names)
+    return bool(named) and not (cited & named)
+
+
 _ENSURE_PREFIX = re.compile(r"\b(?:dam bao|ensure|make sure)\b(?:\s+[^\s,;:]+){0,6}\s*$")  # G5
 
 
@@ -409,7 +446,7 @@ def _as_decimal(raw: str, guard: str = "v1") -> list[Decimal]:
     raw = raw.lstrip("+")
     candidates = {raw, raw.replace(",", "."), raw.replace(",", "").replace(".", "") if
                   re.fullmatch(r"-?\d{1,3}(?:[.,]\d{3})+", raw) else raw}
-    if guard == "v2" and _THOUSANDS_DOT_DECIMAL.fullmatch(raw):
+    if guard in _RELAXED and _THOUSANDS_DOT_DECIMAL.fullmatch(raw):
         candidates.add(raw.replace(",", ""))
     out = []
     for c in candidates:
@@ -525,7 +562,9 @@ def _asserts_remediation_executed(plain: str, guard: str = "v1") -> bool:
                 prefix, suffix = clause[:m.start()], clause[m.end():]
                 if _VERIFY_PREFIX.search(prefix) or _QUESTION_SUFFIX.search(suffix) or _cautious(prefix):
                     continue
-                if guard == "v2" and _ENSURE_PREFIX.search(prefix):
+                if guard in _RELAXED and _ENSURE_PREFIX.search(prefix):
+                    continue
+                if guard == "v3" and _COMMAND_SUBJECT.search(prefix):  # H3
                     continue
                 return True
     return False
@@ -551,7 +590,7 @@ def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[
     for quote in quote_texts:
         allowed |= _numeric_values(quote)
     numbers_text = masked
-    if guard == "v2":
+    if guard in _RELAXED:
         for card_text in card_texts:
             allowed |= _numeric_values(card_text)
         numbers_text = _PERCENTILE_ORDINAL.sub(" ", masked)
@@ -559,15 +598,18 @@ def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[
         values = _as_decimal(raw, guard)
         if not values or not any(v in allowed or abs(v) in allowed for v in values):
             return "invented_number"
-    if _asserts_confirmed_intrusion(masked):
+    if _asserts_confirmed_intrusion(_strip_conditionals(masked) if guard == "v3" else masked):
         return "confirmed_intrusion"
     plain = normalized(masked)
     if _asserts_remediation_executed(plain, guard):
         return "remediation_executed"
     reason = _runtime_guard(masked, event)
+    if reason == "confirmed_intrusion" and guard == "v3":  # H2 cho guard runtime: chỉ phần khẳng định xâm nhập
+        reason = _runtime_guard(_strip_conditionals(masked), event)
     if reason:
         return reason
-    hedged = bool(_HEDGE.search(plain)) or (guard == "v2" and bool(_HEDGE_V2.search(plain)))
+    hedged = (bool(_HEDGE.search(plain)) or (guard in _RELAXED and bool(_HEDGE_V2.search(plain)))
+              or (guard == "v3" and bool(_HEDGE_V3.search(plain))))
     if section == "hypotheses" and (not hedged or _CERTAIN.search(plain)):
         return "hypothesis_not_hedged"
     return None
@@ -618,13 +660,23 @@ def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEF
                 cited = [blocks[c["ref"].strip().strip("[]").strip().upper()] for c in item["citations"]]
                 reason = check_text(item["text"], event, section=section, quote_texts=quotes, card_texts=cited,
                                     guard=guard)
+                if reason is None and guard == "v3":
+                    cited_ids = [context["ref_map"][c["ref"].strip().strip("[]").strip().upper()]
+                                 for c in item["citations"]]
+                    if feature_card_mismatch(item["text"], cited_ids, event.features):
+                        reason = "feature_card_mismatch"
             if reason is None:
                 refs = [c["ref"].strip().strip("[]").strip().upper() for c in item["citations"]]
                 kept[section].append({"text": item["text"].strip(), "citations": [
                     {"ref": ref, "card_id": context["ref_map"][ref], "quote": c["quote"]}
                     for ref, c in zip(refs, item["citations"])]})
             else:
-                drops.append({"section": section, "index": index, "reason": reason,
+                detail = None
+                if reason == "feature_card_mismatch":
+                    in_ctx = {cid.split(":", 1)[1] for cid in context["ref_map"].values() if cid.startswith("feature:")}
+                    named = mentioned_features(item["text"], event.features)
+                    detail = "card_in_context" if named & in_ctx else "card_absent"
+                drops.append({"section": section, "index": index, "reason": reason, "detail": detail,
                               "text": _clip(item.get("text")),
                               "citations": [{"ref": _clip(c.get("ref"), 20), "quote": _clip(c.get("quote"))}
                                             for c in item.get("citations") or [] if isinstance(c, dict)]})

@@ -66,7 +66,7 @@ def test_v2_still_drops(section, text, kw, reason):
 
 def test_invalid_guard_rejected():
     with pytest.raises(ValueError):
-        gen.check_text("x", _event(), section="summary", guard="v3")
+        gen.check_text("x", _event(), section="summary", guard="v9")
 
 
 def _fake_run(tmp_path, guard):
@@ -100,7 +100,7 @@ def test_rescore_replay_reproduces_v1(tmp_path):
     ids.write_text("\n".join(e["event_id"] for e in report["events"]) + "\n", encoding="utf-8")
     res = generation_eval.rescore(out / "report.json", out / "briefs.jsonl", FIXTURES / "gen-retrieval-report.json",
                                   FIXTURES / "gen-kb.json", ids.read_text().split(), None)
-    assert res["sanity_v1_reproduces_original"] is True
+    assert res["sanity_reproduces_original"] is True
     assert res["results"]["v1"]["claims_kept"] == report["totals"]["claims_kept"]
     assert res["results"]["v2"]["claims_kept"] >= res["results"]["v1"]["claims_kept"]
     assert len(res["items"]) == sum(len(e["llm"].get("dropped", [])) for e in report["events"])

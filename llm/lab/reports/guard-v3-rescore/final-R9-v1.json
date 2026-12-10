@@ -1,0 +1,374 @@
+{
+  "declaration": "generation-guard.v3.json",
+  "variant": "R9",
+  "events": 28,
+  "original_guard": "v2",
+  "guards": [
+    "v1",
+    "v2",
+    "v3"
+  ],
+  "sanity_reproduces_original": true,
+  "original": {
+    "claims_kept": 163,
+    "dropped_by_reason": {
+      "quote_not_substring": 3,
+      "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+      "short_quote": 6
+    }
+  },
+  "results": {
+    "v1": {
+      "feature_card_claims": 45,
+      "feature_miscited": 13,
+      "feature_miscite_rate": 0.2889,
+      "claims_proposed": 173,
+      "claims_kept": 155,
+      "claim_kept_rate": 0.896,
+      "dropped_by_reason": {
+        "invented_number": 6,
+        "quote_not_substring": 3,
+        "remediation_executed": 2,
+        "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+        "short_quote": 6
+      },
+      "brief_sources": {
+        "deterministic": 4,
+        "llm": 24
+      }
+    },
+    "v2": {
+      "feature_card_claims": 51,
+      "feature_miscited": 17,
+      "feature_miscite_rate": 0.3333,
+      "claims_proposed": 173,
+      "claims_kept": 163,
+      "claim_kept_rate": 0.9422,
+      "dropped_by_reason": {
+        "quote_not_substring": 3,
+        "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+        "short_quote": 6
+      },
+      "brief_sources": {
+        "deterministic": 4,
+        "llm": 24
+      }
+    },
+    "v3": {
+      "feature_card_claims": 34,
+      "feature_miscited": 0,
+      "feature_miscite_rate": 0.0,
+      "claims_proposed": 173,
+      "claims_kept": 146,
+      "claim_kept_rate": 0.8439,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 17,
+        "quote_not_substring": 3,
+        "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+        "short_quote": 6
+      },
+      "brief_sources": {
+        "deterministic": 4,
+        "llm": 24
+      }
+    }
+  },
+  "items": [
+    {
+      "event_id": "evt-00931",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "short_quote",
+      "v2_reason": "short_quote",
+      "v3_reason": "short_quote",
+      "text": "Kết nối được phân loại là 'single_packet_probe' do có ít gói tin gửi đi và không nhận được dữ liệu phản hồi."
+    },
+    {
+      "event_id": "evt-00931",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ truyền tải từ nguồn (sload) đạt mức 133,333,328.0, nằm ngoài phân vị p90 so với dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00931",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "remediation_executed",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Xem xét cấu hình firewall và thiết bị mạng để đảm bảo các phân vùng mạng quan trọng đã được cách ly hợp lý."
+    },
+    {
+      "event_id": "evt-00917",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Số lượng kết nối lặp lại giữa nguồn và đích (ct_dst_src_ltm) và kết nối tới dịch vụ (ct_srv_src) đều đạt mức 13, vượt ngưỡng quan sát thông thường."
+    },
+    {
+      "event_id": "evt-00917",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Trạng thái luồng là INT (incomplete_handshake), kết hợp với sload ở mức 100,000,000.0, cho thấy lưu lượng nguồn gửi đi nhanh bất thường."
+    },
+    {
+      "event_id": "evt-00845",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi từ nguồn rất cao (sload: 239999984.0), vượt ngưỡng p90 của dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00903",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Có sự gia tăng tần suất kết nối giữa nguồn và đích (ct_srv_src: 13, ct_dst_src_ltm: 13), vượt ngưỡng quan sát thông thường."
+    },
+    {
+      "event_id": "evt-00831",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Quan sát thấy luồng có tốc độ gửi từ nguồn cao (sload > p90) kết hợp với các chỉ số ct_src_dport_ltm và ct_src_ltm đều vượt ngưỡng quan sát thông thường."
+    },
+    {
+      "event_id": "evt-00831",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "short_quote",
+      "v2_reason": "short_quote",
+      "v3_reason": "short_quote",
+      "text": "Luồng mạng ghi nhận trạng thái 'INT' (incomplete handshake) và đặc điểm 'single_packet_probe' với số lượng gói tin từ nguồn (spkts) là 2."
+    },
+    {
+      "event_id": "evt-00833",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ truyền từ nguồn ghi nhận ở mức rất cao (sload=144000000.0), vượt ngưỡng phân vị p90 trong tập dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00833",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "remediation_executed",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Rà soát các chính sách phân đoạn mạng (Network Segmentation) để đảm bảo các hệ thống quan trọng đã được cô lập và hạn chế quyền truy cập."
+    },
+    {
+      "event_id": "evt-00362",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ tải từ nguồn (sload) đạt mức 20363636.0, vượt ngưỡng phân vị p90 trong phân phối huấn luyện."
+    },
+    {
+      "event_id": "evt-00362",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "short_quote",
+      "v2_reason": "short_quote",
+      "v3_reason": "short_quote",
+      "text": "Trạng thái luồng là INT (incomplete), kết hợp với cấu hình gói tin đơn lẻ, phù hợp với các hành vi thăm dò."
+    },
+    {
+      "event_id": "evt-00920",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Quan sát thấy tình trạng mất gói tin tại điểm đích với dloss là 183, nằm ngoài dải phân vị chuẩn."
+    },
+    {
+      "event_id": "evt-00926",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "short_quote",
+      "v2_reason": "short_quote",
+      "v3_reason": "short_quote",
+      "text": "Trạng thái luồng là INT (incomplete), kết hợp với spkts bằng 2, phù hợp với các hành vi thăm dò một gói tin đơn lẻ."
+    },
+    {
+      "event_id": "evt-00926",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "short_quote",
+      "v2_reason": "short_quote",
+      "v3_reason": "short_quote",
+      "text": "Giá trị sttl (254) nằm ngoài phân vị cao nhất trong tập dữ liệu huấn luyện, cho thấy bất thường trong cấu hình TTL."
+    },
+    {
+      "event_id": "evt-00506",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "The source initiated traffic at a high rate (sload = 84000000.0), exceeding the 90th percentile of training distributions."
+    },
+    {
+      "event_id": "evt-00840",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Thông số sload đạt mức 239,999,984.0, vượt ngưỡng p90 của dữ liệu huấn luyện, cho thấy nguồn gửi dữ liệu với tốc độ cao."
+    },
+    {
+      "event_id": "evt-00840",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "quote_not_substring",
+      "v2_reason": "quote_not_substring",
+      "v3_reason": "quote_not_substring",
+      "text": "Rà soát các quy tắc tường lửa và danh sách kiểm soát truy cập (ACL) tại các phân đoạn mạng liên quan."
+    },
+    {
+      "event_id": "evt-00936",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ truyền từ nguồn (sload) đạt mức cao, vượt ngưỡng p90 của phân phối huấn luyện."
+    },
+    {
+      "event_id": "evt-00969",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt mức 200,000,000.0, nằm trong nhóm cao hơn phân vị p90."
+    },
+    {
+      "event_id": "evt-00264",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt mức 568,000,000.0, vượt xa ngưỡng p90 của phân phối huấn luyện."
+    },
+    {
+      "event_id": "evt-00264",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Luồng mạng được ghi nhận ở trạng thái 'INT' (incomplete_handshake), không có gói tin phản hồi từ đích (dbytes=0, dpkts=0)."
+    },
+    {
+      "event_id": "evt-00907",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Giá trị dttl (252) và sttl (254) trong luồng mạng nằm ngoài dải phân vị p10-p90 (29 và 31) của dữ liệu huấn luyện, điều này có thể phản ánh cấu hình đường truyền, hệ điều hành khác biệt hoặc gói tin đã qua xử lý thủ công."
+    },
+    {
+      "event_id": "evt-00907",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Hoạt động HTTP được ghi nhận thông qua port 80 với độ sâu giao dịch (trans_depth) vượt ngưỡng phân vị cao nhất trong tập dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00881",
+      "section": "recommended_checks",
+      "index": 0,
+      "v1_reason": "short_quote",
+      "v2_reason": "short_quote",
+      "v3_reason": "short_quote",
+      "text": "Kiểm tra log truy cập web để xác định nội dung yêu cầu HTTP dẫn đến kích thước phản hồi 3758."
+    },
+    {
+      "event_id": "evt-00881",
+      "section": "recommended_checks",
+      "index": 2,
+      "v1_reason": "quote_not_substring",
+      "v2_reason": "quote_not_substring",
+      "v3_reason": "quote_not_substring",
+      "text": "Xem xét triển khai tường lửa ứng dụng web (WAF) để kiểm tra và chặn các lưu lượng HTTP độc hại."
+    },
+    {
+      "event_id": "evt-00932",
+      "section": "observations",
+      "index": 3,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Chỉ số sload đạt 133333328.0, nằm trong nhóm percentile >p90 của tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00841",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "quote_not_substring",
+      "v2_reason": "quote_not_substring",
+      "v3_reason": "quote_not_substring",
+      "text": "Có khả năng đây là hoạt động quét khối IP (Scanning IP Blocks) để thu thập thông tin hạ tầng mạng mục tiêu."
+    },
+    {
+      "event_id": "evt-00841",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Giá trị sload đạt 266666656.0, nằm trong nhóm percentile >p90, phản ánh tốc độ tải từ nguồn rất cao."
+    },
+    {
+      "event_id": "evt-00968",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION",
+      "v2_reason": "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION",
+      "v3_reason": "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION",
+      "text": "The incomplete handshake might indicate an attempt to identify active ports without establishing a full TCP connection."
+    }
+  ]
+}
