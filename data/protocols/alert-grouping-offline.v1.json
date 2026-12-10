@@ -1,0 +1,51 @@
+{
+  "protocol_version": "soc-alert-grouping-offline-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-10",
+  "audience": "Số liệu để nhóm quyết định có nên thêm khối context host vào Event sau v1.0.0 (đề xuất lớp 3). Không đổi contract, model hay app trong PR này.",
+  "question": "Nếu gom alert DEC04 tại t_R theo host (srcip, dstip, cặp) và cửa sổ thời gian, số mục analyst phải xem giảm bao nhiêu, nhóm thuần đến đâu, và FP tập trung ở bao nhiêu host benign?",
+  "tool": "evaluation/alert_grouping.py",
+  "precondition_checked_before_declaring": {
+    "raw_has_hosts": "Bốn file UNSW-NB15_1..4.csv có srcip (cột 1), dstip (cột 3), stime (cột 29) theo NUSW-NB15_features.csv; UNSW_NB15_training-set.csv và testing-set.csv không có các cột này.",
+    "row_link": "validation_ids.csv có source_file và source_row (số thứ tự dòng 1-based trong file raw không header, như data/prepare_split.py). Kiểm trước: 4 raw khớp sha256 file_manifest; id_order_sha256 khớp split_manifest; 205941/205941 dòng nối được; label raw trùng ground truth 205941/205941; attack_cat trùng sau chuẩn hóa Backdoors -> Backdoor.",
+    "verdict": "Nối được từng dòng; không ghép xấp xỉ."
+  },
+  "inputs": {
+    "scores_ids_ground_truth": "Như data/protocols/base-rate-precision.v1.json (cùng file, cùng sha256).",
+    "raw_csv": "Bốn file raw, kiểm sha256 theo data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv; đọc srcip, dstip, stime; bỏ khoảng trắng đầu cuối."
+  },
+  "subset": "validation_all (V_A + V_B, 205941 dòng). Không chọn ngưỡng hay tham số nào ở đây. Không mở test.",
+  "alert_set": "Dòng có score >= t_R = 0.617296224162088.",
+  "label_use": "Bước gom chỉ dùng srcip, dstip, stime. Nhãn chỉ dùng sau khi gom, trong evaluator, để đo độ thuần và TP mất. Có test chứng minh gán nhóm không đổi khi hoán vị nhãn.",
+  "grouping": {
+    "keys": {"src": "srcip", "dst": "dstip", "pair": "cặp có thứ tự (srcip, dstip)"},
+    "windows_minutes": [1, 5, 15],
+    "window_rule": "Cửa sổ cố định theo epoch: floor(stime / (60*w)). Thêm 'none': không cửa sổ, một nhóm cho mỗi khóa trên toàn validation.",
+    "stime_missing": "Dòng stime không đọc được thành nhóm riêng từng dòng khi có cửa sổ; báo số dòng."
+  },
+  "metrics_per_grouping": [
+    "số alert, số nhóm, alert/nhóm: trung bình, median, p90, max; số nhóm 1 alert",
+    "độ thuần: số nhóm toàn attack, toàn FP, lẫn; số alert trong mỗi loại nhóm",
+    "mẫu số: tổng alert, TP, FP, số attack và benign của tập"
+  ],
+  "fp_by_host": {
+    "keys": ["src", "dst", "pair"],
+    "ranking": "Xếp khóa theo số FP giảm dần (hòa: TP tăng dần, rồi token). Dùng nhãn: mô phỏng danh sách loại trừ do analyst lập từ FP đã xác minh.",
+    "curve_k": [1, 2, 3, 5, 10, 20, "all"],
+    "report": "Phần FP được top-k phủ (tích lũy), k nhỏ nhất phủ 50/80/90/95/99% FP, số TP mất nếu bỏ mọi alert có khóa trong top-k, recall còn lại trên tổng attack của tập, số khóa có cả FP và TP.",
+    "holdout_descriptive": ["Chọn top-k trên FP của V_A, đo FP bỏ được và TP mất trên V_B.", "Chọn top-k trên FP của P1, đo trên P2 (dịch theo đợt)."]
+  },
+  "anonymization": "Không ghi IP trong output. Mỗi /24 thành nhãn S-1, S-2, ... theo thứ tự chuỗi; riêng 175.45.176.0/24 (dải tấn công công bố trong tài liệu dataset) ghi là S-atk. Host trong /24 thành .hN theo thứ tự chuỗi.",
+  "outputs": "evaluation/reports/v1.0.0-A-base-rate-grouping/: alert-grouping.json, alert-grouping.csv, fp-host-curve.csv, summary.md. Không commit dữ liệu từng dòng.",
+  "reporting_rules": [
+    "Báo đủ mẫu số và mọi kiểu gom đã khai báo, kể cả kiểu kém.",
+    "Không gán đạt/không đạt; số liệu dùng cho đề xuất lớp 3 (handoffs/v1.0.0/v1.0.0-A-alert-grouping-proposal.md)."
+  ],
+  "limitations_declared": [
+    "Testbed chỉ có vài IP tấn công trong 175.45.176.0/24, nên tỷ lệ gom phía attack lạc quan giả.",
+    "IP chỉ dùng offline trong evaluator; không vào feature, preprocessing hay suy luận. Event v1 không có IP nên sản phẩm chưa gom được.",
+    "Validation là mẫu khoảng 10% flow sau dedup, chia theo nhóm feature, không liên tục theo thời gian; nhóm theo cửa sổ thưa hơn luồng thật.",
+    "Danh sách loại trừ chọn và đo trên cùng dữ liệu là lạc quan; holdout V_A -> V_B vẫn cùng host, cùng thời gian."
+  ]
+}
