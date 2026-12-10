@@ -117,6 +117,10 @@ class Settings:
     # process). 0 = tắt. Mặc định 0: simulator A chạy 200 event/s; bật khi đã chốt DEC05.
     ingest_rate_per_s: int = int(os.getenv("SOC_INGEST_RATE_PER_S", "0"))
 
+    # File trạng thái monitor theo lô (monitor-status.v1, producer A). Rỗng = chưa cấu hình: /metrics chỉ có
+    # soc_monitor_status_available 0. Chỉ đọc; backend không chạy monitor.
+    monitor_status_path: str = os.getenv("SOC_MONITOR_STATUS_PATH", "").strip()
+
 
 _TRUE = ("1", "true", "yes", "on")
 _FALSE = ("0", "false", "no", "off")

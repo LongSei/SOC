@@ -1,7 +1,7 @@
 {
   "uid": "soc-operations",
   "title": "SOC Copilot - Vận hành",
-  "description": "Quyết định vận hành: tải alert theo priority, fallback brief và lý do, chờ brief, phản hồi analyst. Số liệu từ GET /metrics, không phải đánh giá model. Không hiển thị score; Not flagged không phải an toàn.",
+  "description": "Quyết định vận hành: tải alert theo priority, fallback brief và lý do, chờ brief, phản hồi analyst. Số liệu từ GET /metrics, không phải đánh giá model. Không hiển thị score; Not flagged không phải an toàn. Hàng Sức khỏe model đọc file trạng thái monitor drift theo lô (monitor-status.v1), không có shadow model.",
   "tags": [
     "soc-copilot",
     "operations"
@@ -88,7 +88,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "**Cách đọc (số liệu vận hành từ GET /metrics, không phải đánh giá model)**\n\n- Dashboard không hiển thị score. Score không phải xác suất hay mức thiệt hại; `Ngưỡng t_R` trong bảng model là ngưỡng backend đang dùng (từ `soc_model_info`, hiện đủ chữ số); chỉ là ngưỡng đã khóa khi đang chạy model production theo registry với policy binary-review, còn bundle cũ là ngưỡng development.\n- **Not flagged** = model không gắn cờ nên không tạo alert. Không chứng minh lưu lượng an toàn; chỉ là mẫu số tải.\n- **Unscored** = lỗi ML hoặc thiếu điểm, không có kết luận. Không phải mức nguy hiểm thấp.\n- **Fallback brief** = brief kết thúc mà không có brief: BriefResult status failure (theo `error_code`) hoặc job failed/expired ở hàng đợi (theo `last_error`). Alert vẫn hiện đủ cho analyst, chỉ thiếu Incident Brief. Brief `ready` chưa chắc do LLM thật (worker `stub` cũng ra `ready`); xem `/ready` để biết mode worker.\n- Mọi tỉ lệ đi kèm số đếm của tử và mẫu số trong cùng cửa sổ `$window`. Mẫu số bằng 0 thì tỉ lệ để trống, không hiện 0%.\n- Brief ready/failed đếm theo brief job từ counter `soc_brief_results_total{status,error_code}` cộng `delta` của `soc_brief_jobs{status=~\"failed|expired\"}`; tỉ lệ tính từ đúng các số đếm hiển thị.\n- **Chưa có metric** (xem PR, không vẽ): độ trễ brief end-to-end, nguồn brief (LLM/stub), drift và FPR theo đợt ghi của monitor online (hiện chỉ có report CI).\n"
+        "content": "**Cách đọc (số liệu vận hành từ GET /metrics, không phải đánh giá model)**\n\n- Dashboard không hiển thị score. Score không phải xác suất hay mức thiệt hại; `Ngưỡng t_R` trong bảng model là ngưỡng backend đang dùng (từ `soc_model_info`, hiện đủ chữ số); chỉ là ngưỡng đã khóa khi đang chạy model production theo registry với policy binary-review, còn bundle cũ là ngưỡng development.\n- **Not flagged** = model không gắn cờ nên không tạo alert. Không chứng minh lưu lượng an toàn; chỉ là mẫu số tải.\n- **Unscored** = lỗi ML hoặc thiếu điểm, không có kết luận. Không phải mức nguy hiểm thấp.\n- **Fallback brief** = brief kết thúc mà không có brief: BriefResult status failure (theo `error_code`) hoặc job failed/expired ở hàng đợi (theo `last_error`). Alert vẫn hiện đủ cho analyst, chỉ thiếu Incident Brief. Brief `ready` chưa chắc do LLM thật (worker `stub` cũng ra `ready`); xem `/ready` để biết mode worker.\n- Mọi tỉ lệ đi kèm số đếm của tử và mẫu số trong cùng cửa sổ `$window`. Mẫu số bằng 0 thì tỉ lệ để trống, không hiện 0%.\n- Brief ready/failed đếm theo brief job từ counter `soc_brief_results_total{status,error_code}` cộng `delta` của `soc_brief_jobs{status=~\"failed|expired\"}`; tỉ lệ tính từ đúng các số đếm hiển thị.\n- **Sức khỏe model** (hàng cuối) đọc file trạng thái của lần chạy monitor drift theo lô gần nhất, không phải giám sát liên tục; luôn xem tuổi lần chạy. Kênh không báo không chứng minh detector ổn. Không có shadow model trên dashboard.\n- **Chưa có metric** (xem PR, không vẽ): độ trễ brief end-to-end, nguồn brief (LLM/stub), FPR theo đợt ghi (cần nhãn, chỉ có report CI).\n"
       }
     },
     {
@@ -909,6 +909,575 @@
         "textMode": "value_and_name",
         "justifyMode": "auto",
         "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 50,
+      "type": "row",
+      "title": "Sức khỏe model (monitor drift theo lô)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 51,
+      "type": "stat",
+      "title": "Detector suy giảm (kênh ttl_drift)",
+      "description": "Từ file trạng thái monitor-status.v1 của lần chạy monitor theo lô gần nhất. Chỉ là trạng thái của model đang chạy khi \"khớp model đang chạy\" (panel lần chạy gần nhất) = khớp; khác model thì không dùng để kết luận (SocMonitorModelMismatch). 1 = kênh ttl_drift báo ở cửa sổ cuối: TTL lệch so với lúc train, detector có thể bỏ sót mà score vẫn trông bình thường. Làm theo runbook chế độ suy giảm (evaluation/reports/v1.0.0-A-monitor-ttl-drift/RUNBOOK-degraded-mode.md). 0 = kênh không báo; KHÔNG chứng minh TTL đáng tin (kênh không bắt giả mạo TTL ở vài flow). Trống = không có file trạng thái hoặc kênh ttl_drift không có; xem panel lần chạy gần nhất.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "soc-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "A",
+          "expr": "soc_monitor_degraded",
+          "legendFormat": "__auto",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Không có dữ liệu monitor",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Kênh TTL không báo",
+                  "color": "text",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Detector suy giảm: rủi ro bỏ sót tăng",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "id": 52,
+      "type": "stat",
+      "title": "Alarm theo kênh (cửa sổ cuối)",
+      "description": "Alarm của cửa sổ 250 event cuối trong lần chạy gần nhất. drift: PSI lớn nhất trên event not_flagged (ngưỡng v3). capture_trace: lệch tỷ lệ thiếu của ba cột FTP/HTTP (lỗi ghi dữ liệu, không phải tấn công). ttl_drift: phân phối TTL lệch (protocol ttl-drift.v1). Kênh không có file ngưỡng thì không hiện. Không dùng nhãn; alarm không nói có tấn công hay không.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "soc-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 44,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "A",
+          "expr": "soc_monitor_channel_alarm",
+          "legendFormat": "{{channel}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Không có dữ liệu monitor",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Không alarm",
+                  "color": "text",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Alarm",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "id": 53,
+      "type": "stat",
+      "title": "Lần chạy monitor gần nhất",
+      "description": "Tuổi lần chạy monitor theo lô gần nhất (now - run_finished_at). Đỏ khi quá 26 giờ, khớp SocMonitorStale (lịch hằng ngày + 2 giờ). Số cửa sổ đã chấm trong lần chạy đó. File trạng thái: 0 = chưa cấu hình SOC_MONITOR_STATUS_PATH, file thiếu, hỏng hoặc sai schema; khi đó các panel khác của hàng này trống. Khớp model đang chạy: so model_version (và sha256 manifest bundle khi file có) của file với model backend đang phục vụ; khác model (hoặc file không ghi model_version) thì các panel của hàng này không nói gì về model đang chạy (SocMonitorModelMismatch). File trạng thái 0 báo SocMonitorUnavailable.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "soc-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 44,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "A",
+          "expr": "time() - soc_monitor_last_run_timestamp_seconds",
+          "legendFormat": "tuổi lần chạy",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "B",
+          "expr": "soc_monitor_windows_total",
+          "legendFormat": "cửa sổ đã chấm",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "C",
+          "expr": "soc_monitor_status_available",
+          "legendFormat": "file trạng thái",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "D",
+          "expr": "soc_monitor_model_matches_serving",
+          "legendFormat": "khớp model đang chạy",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Không có",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 93600
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "thiếu/hỏng",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "đọc được",
+                        "color": "green",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "khác model",
+                        "color": "orange",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "khớp",
+                        "color": "green",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "id": 54,
+      "type": "timeseries",
+      "title": "PSI theo lô so với ngưỡng khóa",
+      "description": "Thống kê PSI của cửa sổ cuối mỗi lần chạy: drift psi_max (v3, ngưỡng 2,35) và ttl_drift psi_sttl/psi_dttl (ngưỡng 0,5/1,75). Nét đứt là ngưỡng đã khóa theo protocol; không chỉnh trên dashboard. Giá trị đổi một lần mỗi lần chạy theo lô.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "soc-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "A",
+          "expr": "soc_monitor_channel_statistic{stat=~\"psi_.*\"}",
+          "legendFormat": "{{channel}} {{stat}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "B",
+          "expr": "soc_monitor_channel_threshold{stat=~\"psi_.*\"}",
+          "legendFormat": "ngưỡng {{channel}} {{stat}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 55,
+      "type": "timeseries",
+      "title": "Tỷ lệ TTL ngoài support và lệch tỷ lệ thiếu so với ngưỡng",
+      "description": "Thống kê dạng tỷ lệ 0-1 của cửa sổ cuối (không phải phần trăm, không phải score): ttl_drift oos_triple/oos_state_triple (ngưỡng 0,02, alarm khi cao), flagged_in_support (ngưỡng 0,75, alarm khi thấp, trống khi dưới 10 event flagged), capture_trace missing_rate_delta_max (ngưỡng 0,15). Nét đứt là ngưỡng đã khóa.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "soc-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "A",
+          "expr": "soc_monitor_channel_statistic{stat!~\"psi_.*\"}",
+          "legendFormat": "{{channel}} {{stat}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "B",
+          "expr": "soc_monitor_channel_threshold{stat!~\"psi_.*\"}",
+          "legendFormat": "ngưỡng {{channel}} {{stat}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "max": 1,
+          "decimals": 3,
+          "custom": {
+            "lineWidth": 2,
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     }
   ]

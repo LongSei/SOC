@@ -14,13 +14,18 @@ Không đổi trạng thái job, schema DB hay contract BriefResult.
 ``GET /metrics`` trả cùng số liệu ở định dạng Prometheus text exposition 0.0.4 (viết tay, không
 thêm dependency). Prometheus scrape bằng ``Authorization: Bearer <token reader>``. Label chỉ chứa
 giá trị enum/mã lỗi/version do server đặt; không có feature, token hay user_id.
+
+Họ ``soc_monitor_*`` đọc từ file trạng thái monitor theo lô (``SOC_MONITOR_STATUS_PATH``, schema
+monitor-status.v1 của A), xem ``app/backend/services/monitor_status.py``. File thiếu/hỏng chỉ làm
+``soc_monitor_status_available`` = 0, không làm hỏng scrape.
+``soc_monitor_model_matches_serving`` cho biết file đó có thuộc model đang phục vụ hay không.
 """
 from __future__ import annotations
 
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, Response
 
@@ -30,6 +35,7 @@ from app.backend.core.database import db_transaction
 from app.backend.core.security import require_reader
 from app.backend.models.contracts import ActionType, BriefStatus, CaseStatus, PriorityLevel
 from app.backend.repositories.db import SOCRepository
+from app.backend.services import monitor_status
 from app.backend.services.policy_engine import POLICY_MODES
 
 router = APIRouter(prefix="/api/v1", tags=["metrics"])
@@ -267,9 +273,18 @@ def _families(snapshot: Dict[str, Any], info: Dict[str, str]) -> List[Tuple[str,
     ]
 
 
-def render_prometheus(snapshot: Dict[str, Any], info: Dict[str, str]) -> str:
+def render_prometheus(snapshot: Dict[str, Any], info: Dict[str, str],
+                      monitor: Optional[Dict[str, Any]] = None,
+                      serving: Optional[Dict[str, Optional[str]]] = None) -> str:
+    """``monitor``: trạng thái monitor-status.v1 đã kiểm (None = không có, chỉ xuất available 0).
+
+    ``serving``: model đang phục vụ để so với model trong file monitor; None thì lấy từ ``info`` (sha manifest
+    bundle tính từ ``SOC_ML_BUNDLE_DIR`` khi adapter là bundle).
+    """
+    if serving is None:
+        serving = monitor_status.serving_model(info)
     lines: List[str] = []
-    for name, kind, help_text, samples in _families(snapshot, info):
+    for name, kind, help_text, samples in _families(snapshot, info) + monitor_status.families(monitor, serving):
         lines.append(f"# HELP {name} {_escape_help(help_text)}")
         lines.append(f"# TYPE {name} {kind}")
         for labels, value in samples:
@@ -283,4 +298,5 @@ def render_prometheus(snapshot: Dict[str, Any], info: Dict[str, str]) -> str:
 
 @prometheus_router.get("/metrics", dependencies=[Depends(require_reader)])
 def prometheus_metrics() -> Response:
-    return Response(render_prometheus(metrics_snapshot(), model_info()), media_type=PROMETHEUS_CONTENT_TYPE)
+    return Response(render_prometheus(metrics_snapshot(), model_info(), monitor_status.current()),
+                    media_type=PROMETHEUS_CONTENT_TYPE)
