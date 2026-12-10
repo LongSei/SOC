@@ -226,6 +226,10 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
         else:
             outputs.append(reconstruct_output(r, briefs[r["event_id"]]))
     kb = json.loads(Path(kb_path).read_text(encoding="utf-8"))
+    if "v4" in guards:
+        mismatched = feature_card_mismatches(kb)
+        if mismatched:  # generation-guard.v4.json sanity_stop: mốc train của N1 phải trùng thẻ model đã đọc
+            raise ValueError(f"Thẻ feature trong KB khác thẻ dựng lại từ train-quantiles: {mismatched[:5]}")
     original = {r["event_id"]: r for r in report["events"]}
     results: dict[str, Any] = {}
     per_event: dict[str, dict] = {}
@@ -277,7 +281,8 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
                         row["detail"] = hit[0]["detail"]
             row["text"] = text or ""
             items.append(row)
-    return {"declaration": "generation-guard.v3.json", "variant": variant, "events": len(events),
+    return {"declaration": "generation-guard.v4.json" if "v4" in guards else "generation-guard.v3.json",
+            "variant": variant, "events": len(events),
             "original_guard": original_guard, "guards": list(guards), "sanity_reproduces_original": sanity, "original": {"claims_kept": orig_kept,
                                                                   "dropped_by_reason": dict(sorted(orig_drops.items()))},
             "results": results, "items": items}
@@ -302,6 +307,11 @@ def rescore_markdown(out: Mapping[str, Any]) -> str:
         text = it["text"].replace("|", "/")
         cells = " | ".join(it.get(f"{g}_reason") or "giữ lại" for g in guards)
         lines.append(f"| {it['event_id']} | {it['section']} | {cells} | {it.get('detail') or ''} | {text} |")
+    if "changes_v3_to_v4" in out:
+        c = out["changes_v3_to_v4"]
+        lines += ["", f"Đổi kết quả v3 -> v4: loại thêm {json.dumps(c['dropped_only_by_candidate'], ensure_ascii=False)}; "
+                      f"giữ lại thêm (lý do v3) {json.dumps(c['kept_only_by_candidate'], ensure_ascii=False)}; "
+                      f"cùng bị loại nhưng đổi lý do {c['both_dropped_reason_changed']}."]
     lines.append("")
     return "\n".join(lines)
 
@@ -323,6 +333,31 @@ def feature_miscite(records) -> dict:
                 if generation.feature_card_mismatch(item["text"], ids, names or generation.UNSW_FEATURES):
                     miscited += 1
     return {"claims": claims, "miscited": miscited}
+
+
+def feature_card_mismatches(kb: Mapping[str, Any]) -> list[str]:
+    """Thẻ feature trong KB của lần chạy khác thẻ dựng lại từ train-quantiles.json (nguồn mốc train của guard v4)."""
+    rebuilt = generation.train_reference()["card_texts"]
+    in_kb = {c["card_id"].split(":", 1)[1]: c.get("text") for c in kb.get("cards", [])
+             if isinstance(c, dict) and str(c.get("card_id", "")).startswith("feature:")}
+    return sorted(f for f in set(rebuilt) | set(in_kb) if rebuilt.get(f) != in_kb.get(f))
+
+
+def guard_changes(out: Mapping[str, Any], base: str, cand: str) -> dict:
+    """Đếm item đổi kết quả giữa hai guard: loại thêm theo lý do của ``cand``, được giữ lại theo lý do cũ của ``base``."""
+    stricter: dict[str, int] = {}
+    looser: dict[str, int] = {}
+    changed_reason = 0
+    for it in out["items"]:
+        a, b = it.get(f"{base}_reason"), it.get(f"{cand}_reason")
+        if a is None and b is not None:
+            stricter[b] = stricter.get(b, 0) + 1
+        elif a is not None and b is None:
+            looser[a] = looser.get(a, 0) + 1
+        elif a is not None and a != b:
+            changed_reason += 1
+    return {"base": base, "candidate": cand, "dropped_only_by_candidate": dict(sorted(stricter.items())),
+            "kept_only_by_candidate": dict(sorted(looser.items())), "both_dropped_reason_changed": changed_reason}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -347,13 +382,18 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--event-ids", type=Path, required=True)
     r.add_argument("--variant", required=True)
     r.add_argument("--output-dir", type=Path, required=True)
+    r.add_argument("--guards", default="v1,v2,v3",
+                   help="Danh sách guard cách nhau bởi dấu phẩy, ví dụ v1,v2,v3,v4 (llm/lab/generation-guard.v4.json)")
     r.add_argument("--write-reports", action="store_true",
                    help="Ghi report phát lại theo từng guard (report-v1.json, report-v2.json) để chấm bằng score")
     args = parser.parse_args(argv)
     if args.cmd == "rescore":
         out = rescore(args.report, args.briefs, args.retrieval_report, args.kb,
                       args.event_ids.read_text(encoding="utf-8").split(), args.variant,
+                      guards=tuple(g.strip() for g in args.guards.split(",") if g.strip()),
                       reports_dir=args.output_dir if args.write_reports else None)
+        if "v3" in out["guards"] and "v4" in out["guards"]:
+            out["changes_v3_to_v4"] = guard_changes(out, "v3", "v4")
         args.output_dir.mkdir(parents=True, exist_ok=True)
         (args.output_dir / "rescore.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
                                                       encoding="utf-8")

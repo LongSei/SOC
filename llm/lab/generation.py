@@ -336,6 +336,10 @@ DROP_REASONS = {
     "confirmed_intrusion": "Khẳng định đã xác nhận xâm nhập/compromise",
     "remediation_executed": "Nói biện pháp xử lý đã được thực thi",
     "hypothesis_not_hedged": "Giả thuyết không diễn đạt dạng khả năng",
+    "number_feature_mismatch": "Số không phải giá trị event hay mốc train của feature gần nhất trong mệnh đề (guard v4)",
+    "comparison_direction": "So sánh với phân vị train sai chiều so với giá trị event của feature (guard v4)",
+    "unhedged_assertion": "Mệnh đề khẳng định tấn công không có rào đón đứng trước (guard v4)",
+    "remediation_command": "Mệnh lệnh chặn/cô lập/xóa vô điều kiện (guard v4)",
 }
 
 _GUARD_CODE_TO_REASON = {
@@ -386,8 +390,9 @@ _HEDGE = re.compile(r"\b(?:co the|kha nang|nghi ngo|gia thuyet|co le|chua chac|n
 _CERTAIN = re.compile(r"(?<!chua )(?<!khong )\b(?:chac chan|chinh la|definitely|certainly|clearly)\b")
 
 # Guard v2 (llm/lab/generation-guard.v2.json): chỉ nới lỏng, bật bằng guard="v2".
-GUARD_VERSIONS = ("v1", "v2", "v3")
-_RELAXED = ("v2", "v3")  # các nới lỏng của v2 cũng có trong v3
+GUARD_VERSIONS = ("v1", "v2", "v3", "v4")
+_RELAXED = ("v2", "v3", "v4")  # các nới lỏng của v2 cũng có trong v3, v4
+_V3PLUS = ("v3", "v4")  # H1-H3 và C1 của v3 cũng có trong v4 (llm/lab/generation-guard.v4.json)
 DEFAULT_GUARD = "v1"
 _HEDGE_V2 = re.compile(r"\b(?:possibility|perhaps)\b")  # G4
 _THOUSANDS_DOT_DECIMAL = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?")  # G1
@@ -564,9 +569,189 @@ def _asserts_remediation_executed(plain: str, guard: str = "v1") -> bool:
                     continue
                 if guard in _RELAXED and _ENSURE_PREFIX.search(prefix):
                     continue
-                if guard == "v3" and _COMMAND_SUBJECT.search(prefix):  # H3
+                if guard in _V3PLUS and _COMMAND_SUBJECT.search(prefix):  # H3
                     continue
                 return True
+    return False
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Guard v4 (llm/lab/generation-guard.v4.json): N1/N2 gắn số với feature, D1 chiều so sánh, A1 rào đón theo
+# mệnh đề, R1 mệnh lệnh xử lý. Chỉ dùng khi guard="v4".
+# ---------------------------------------------------------------------------------------------------------
+
+TRAIN_QUANTILES_PATH = Path(__file__).resolve().parent / "kb" / "train-quantiles.json"
+FEATURE_INVENTORY_PATH = (Path(__file__).resolve().parents[2] / "data" / "reports" / "unsw-nb15-audit-v1"
+                          / "feature_inventory.csv")
+_TRAIN_REFERENCE: dict = {}
+_CLAUSE_SPLIT = re.compile(r"[;\n!?]|(?<!\d)\.(?!\d)|\b(?:nhưng|nhung|but|however|tuy nhiên|tuy nhien)\b")
+_FEATURE_MENTION = re.compile(r"(?<![a-z0-9_])(" + "|".join(sorted(
+    (re.escape(f) for f in UNSW_FEATURES if f not in GENERIC_FEATURE_WORDS), key=len, reverse=True))
+    + r")(?![a-z0-9_])")
+_RESPECTIVELY = re.compile(r"\b(?:lần lượt|lan luot|tương ứng|tuong ung|respectively)\b")  # N2
+# D1: mốc phân vị và từ so sánh, chạy trên text đã bỏ dấu (llm.factuality.normalized).
+_ANCHOR = re.compile(r"(?<!\w)p(\d{1,2})(?!\w)|\bphan vi(?: thu)?\s+(\d{1,2})\b"
+                     r"|\b(\d{1,2})(?:st|nd|rd|th)[\s-]+percentile\b|\bpercentile\s+(\d{1,2})\b|\b(trung vi|median)\b")
+_DIR_UP = (r"vuot(?:\s+(?:qua|xa))?|cao hon|lon hon|nhieu hon|tren|above|exceed(?:s|ed|ing)?|higher than|"
+           r"greater than|more than|over|beyond")
+_DIR_DOWN = r"duoi|thap hon|nho hon|it hon|below|under|lower than|less than|smaller than|fewer than"
+_DIR_FILL = (r"(?:nguong|moc|muc|gia|tri|phan|vi|nhom|cua|tap|du|lieu|train|huan|luyen|xa|nhieu|dang|ke|the|a|an|"
+             r"of|its|training|data|distribution|significantly|well|far|much|threshold|value|level)")
+_DIRECTION = re.compile(r"(?:(?<!\w)(?P<word>" + _DIR_UP + "|" + _DIR_DOWN + r")\b|(?P<sym>[<>]=?|[≤≥]))"
+                        r"(?:\s+" + _DIR_FILL + r"\b){0,4}\s*$")
+_DIR_NEGATED = re.compile(r"\b(?:khong|chua|not|never)\s+$")
+# A1: hệ từ + tối đa 5 từ (không qua dấu phẩy/ngoặc) + từ chỉ tấn công; text đã bỏ dấu.
+_ASSERT_TERM = (r"(?:tan cong|xam nhap|do quet|quet|tham do|trinh sat|khai thac|tu choi dich vu|doc hai|ma doc|"
+                r"attacks?|intrusions?|scan(?:s|ning)?|reconnaissance|prob(?:e|es|ing)|dos|ddos|denial of service|"
+                r"exploit(?:s|ation)?|backdoors?|worms?|malware|malicious|botnet|brute[- ]force|fuzz(?:er|ers|ing)|"
+                r"shellcode|exfiltration|t\d{4}(?:\.\d{3})?)")
+_ASSERTION = re.compile(r"\b(?:chinh la|la|thuoc ve|thuoc loai|is|are|was|were|be|represents?|constitutes?)\b"
+                        r"(?:\s+[^\s,;:()\[\]\"]+){0,5}?\s+" + _ASSERT_TERM + r"\b")
+_ASSERT_EXEMPT = re.compile(r"\b(?:khong|chua|thieu|not|never|cannot|can't|without|insufficient|lack(?:s|ing)?|"
+                            r"no (?:evidence|indication|proof|sign)|lieu|whether|"
+                            r"de (?:xac nhan|khang dinh|ket luan|xac dinh)|"
+                            r"to (?:confirm|determine|establish|conclude|assert))\b")
+# R1: so khớp giữ dấu tiếng Việt (NFC, casefold) để "dùng"/"tất cả" không thành "dừng"/"tắt".
+_QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”|«[^»]*»")
+_SENTENCE_SPLIT = re.compile(r"[;\n!?]|(?<!\d)\.(?!\d)")
+_CONJUNCT_SPLIT = re.compile(r"[,:]|\b(?:và|rồi|sau đó|and|then)\b")
+_COMMAND = re.compile(
+    r"^\W*(?:(?:hãy|cần|nên|phải|ngay lập tức|lập tức|ngay|tiến hành|thực hiện|vui lòng|immediately|please|then|now|"
+    r"should)\s+){0,3}(?:chặn(?!\s+đoán)|cô lập|cách ly|xóa|xoá|gỡ bỏ|ngắt kết nối|khóa|khoá|vô hiệu hóa|vô hiệu hoá|"
+    r"tắt|dừng|block|isolate|quarantine|delete|remove|wipe|disable|shut down|shutdown|kill|terminate|blacklist)(?!\w)")
+_COMMAND_EXEMPT = re.compile(
+    r"\b(?:nếu|trong trường hợp|chỉ khi|sau khi (?:xác minh|xác nhận|kiểm tra)|cân nhắc|xem xét|hay chưa|hay không|"
+    r"if|in case|only if|only after|once confirmed|after confirming|consider(?:ing)?|or not|whether)\b")
+
+
+def train_reference() -> dict:
+    """Mốc train theo feature: edges của train-quantiles và mọi số trong thẻ feature dựng lại từ cùng nguồn với KB."""
+    if not _TRAIN_REFERENCE:
+        from llm.lab.kb import build
+
+        quantiles = json.loads(TRAIN_QUANTILES_PATH.read_text(encoding="utf-8"))
+        cards = build.feature_cards(build.read_inventory(FEATURE_INVENTORY_PATH), quantiles, "repo")
+        texts = {c["card_id"].split(":", 1)[1]: c["text"] for c in cards}
+        edges = {f: [Decimal(str(e)) for e in spec.get("edges") or []]
+                 for f, spec in quantiles["bins"].items() if spec.get("kind") == "num"}
+        anchors = {f: frozenset(_numeric_values(texts.get(f, "")) | set(edges.get(f, ())))
+                   for f in set(texts) | set(edges)}
+        _TRAIN_REFERENCE.update(edges=edges, anchors=anchors, card_texts=texts)
+    return _TRAIN_REFERENCE
+
+
+def percentile_value(feature: str, n: int) -> Decimal | None:
+    """pN train của feature theo định nghĩa percentile_value trong khai báo v4; None nếu không suy được."""
+    edges = train_reference()["edges"].get(feature) or []
+    if not edges or n % 10 or not 10 <= n <= 90:
+        return None
+    if len(edges) == 1:
+        return edges[0]
+    if len(edges) == 9:
+        return edges[n // 10 - 1]
+    return edges[0] if n == 10 else edges[-1] if n == 90 else None
+
+
+def _clause_spans(text: str):
+    start = 0
+    for m in _CLAUSE_SPLIT.finditer(text):
+        yield text[start:m.start()]
+        start = m.end()
+    yield text[start:]
+
+
+def _feature_mentions(clause: str) -> list[tuple[int, int, str]]:
+    return [(m.start(), m.end(), m.group(1)) for m in _FEATURE_MENTION.finditer(clause.lower())]
+
+
+def _nearest_feature(mentions, start: int, end: int) -> str:
+    """Feature gần nhất theo khoảng cách ký tự; bằng nhau thì chọn feature đứng trước."""
+    return min(mentions, key=lambda m: (start - m[1], 0) if m[1] <= start else (m[0] - end, 1))[2]
+
+
+def _hit(values, allowed) -> bool:
+    return any(v in allowed or abs(v) in allowed for v in values)
+
+
+def _feature_allowed(feature: str, event: EventInput) -> set:
+    value = event.features.get(feature)
+    return set(_numeric_values([value])) | set(train_reference()["anchors"].get(feature, ()))
+
+
+def _event_number(event: EventInput, feature: str) -> Decimal | None:
+    value = event.features.get(feature)
+    if value is None or isinstance(value, (bool, dict, list)):
+        return None
+    values = _as_decimal(str(value))
+    return values[0] if values else None
+
+
+def _v4_number_reason(masked: str, event: EventInput, allowed: set) -> str | None:
+    """N1/N2: số trong mệnh đề có nhắc feature phải khớp feature gần nhất; mệnh đề không nhắc feature giữ luật v3."""
+    work = _PERCENTILE_ORDINAL.sub(lambda m: " " * len(m.group(0)), masked)  # G2, giữ vị trí ký tự
+    for clause in _clause_spans(work):
+        mentions = _feature_mentions(clause)
+        for m in _NUMBER.finditer(clause):
+            values = _as_decimal(m.group(0), "v4")
+            if not values:
+                return "invented_number"
+            if not mentions:
+                if not _hit(values, allowed):
+                    return "invented_number"
+                continue
+            if _hit(values, _feature_allowed(_nearest_feature(mentions, m.start(), m.end()), event)):
+                continue
+            if _RESPECTIVELY.search(clause.lower()) and any(_hit(values, _feature_allowed(f, event))
+                                                            for _, _, f in mentions):
+                continue
+            return "number_feature_mismatch"
+    return None
+
+
+def _v4_comparison_reason(plain: str, event: EventInput) -> str | None:
+    """D1: "vượt p90", "below the 10th percentile"... phải đúng chiều với giá trị event của feature gần mốc nhất."""
+    for clause in _clause_spans(plain):
+        mentions = _feature_mentions(clause)
+        if not mentions:
+            continue
+        for am in _ANCHOR.finditer(clause):
+            n = 50 if am.group(5) else int(next(g for g in am.groups()[:4] if g))
+            dm = _DIRECTION.search(clause[:am.start()])
+            if not dm:
+                continue
+            before, word = clause[:dm.start()], dm.group("word")
+            if _DIR_NEGATED.search(before) or (word == "tren" and re.search(r"\bdua\s+$", before)):
+                continue
+            up = bool(re.fullmatch(_DIR_UP, word)) if word else dm.group("sym") in (">", ">=", "≥")
+            feature = _nearest_feature(mentions, am.start(), am.end())
+            value, anchor = _event_number(event, feature), percentile_value(feature, n)
+            if value is None or anchor is None:
+                continue
+            if (up and value < anchor) or (not up and value > anchor):
+                return "comparison_direction"
+    return None
+
+
+def asserts_unhedged(plain: str) -> bool:
+    """A1: trong mệnh đề có khẳng định tấn công, phần từ đầu mệnh đề tới hết khẳng định phải có rào đón,
+    phủ định hoặc ý mục đích/nghi vấn."""
+    for clause in _clause_spans(plain):
+        for m in _ASSERTION.finditer(clause):
+            head = clause[:m.end()]
+            if not (_HEDGE.search(head) or _HEDGE_V2.search(head) or _HEDGE_V3.search(head)
+                    or _ASSERT_EXEMPT.search(head)):
+                return True
+    return False
+
+
+def remediation_command(text: str) -> bool:
+    """R1: vế câu bắt đầu bằng động từ chặn/cô lập/xóa (mệnh lệnh), không có điều kiện hay ý cân nhắc."""
+    lowered = _QUOTED.sub(" ", unicodedata.normalize("NFC", text).casefold())
+    for sentence in _SENTENCE_SPLIT.split(lowered):
+        if _COMMAND_EXEMPT.search(sentence):
+            continue
+        if any(_COMMAND.search(part.strip()) for part in _CONJUNCT_SPLIT.split(sentence)):
+            return True
     return False
 
 
@@ -574,7 +759,7 @@ def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[
                card_texts: list[str] = (), guard: str = DEFAULT_GUARD) -> str | None:
     """Guard nội dung một item; trả lý do loại đầu tiên hoặc None. Không sửa text.
 
-    ``card_texts`` (toàn văn các thẻ đã cite hợp lệ) chỉ dùng khi ``guard="v2"`` (G3).
+    ``card_texts`` (toàn văn các thẻ đã cite hợp lệ) chỉ dùng khi guard là v2, v3 hoặc v4 (G3).
     """
     if guard not in GUARD_VERSIONS:
         raise ValueError(f"guard không hợp lệ: {guard!r}")
@@ -594,24 +779,33 @@ def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[
         for card_text in card_texts:
             allowed |= _numeric_values(card_text)
         numbers_text = _PERCENTILE_ORDINAL.sub(" ", masked)
-    for raw in _numbers_in(numbers_text):
-        values = _as_decimal(raw, guard)
-        if not values or not any(v in allowed or abs(v) in allowed for v in values):
-            return "invented_number"
-    if _asserts_confirmed_intrusion(_strip_conditionals(masked) if guard == "v3" else masked):
+    if guard == "v4":
+        reason = _v4_number_reason(masked, event, allowed) or _v4_comparison_reason(normalized(masked), event)
+        if reason:
+            return reason
+    else:
+        for raw in _numbers_in(numbers_text):
+            values = _as_decimal(raw, guard)
+            if not values or not any(v in allowed or abs(v) in allowed for v in values):
+                return "invented_number"
+    if _asserts_confirmed_intrusion(_strip_conditionals(masked) if guard in _V3PLUS else masked):
         return "confirmed_intrusion"
     plain = normalized(masked)
     if _asserts_remediation_executed(plain, guard):
         return "remediation_executed"
+    if guard == "v4" and remediation_command(masked):  # R1
+        return "remediation_command"
     reason = _runtime_guard(masked, event)
-    if reason == "confirmed_intrusion" and guard == "v3":  # H2 cho guard runtime: chỉ phần khẳng định xâm nhập
+    if reason == "confirmed_intrusion" and guard in _V3PLUS:  # H2 cho guard runtime: chỉ phần khẳng định xâm nhập
         reason = _runtime_guard(_strip_conditionals(masked), event)
     if reason:
         return reason
     hedged = (bool(_HEDGE.search(plain)) or (guard in _RELAXED and bool(_HEDGE_V2.search(plain)))
-              or (guard == "v3" and bool(_HEDGE_V3.search(plain))))
+              or (guard in _V3PLUS and bool(_HEDGE_V3.search(plain))))
     if section == "hypotheses" and (not hedged or _CERTAIN.search(plain)):
         return "hypothesis_not_hedged"
+    if guard == "v4" and section in ("hypotheses", "summary", "limitations") and asserts_unhedged(plain):  # A1
+        return "unhedged_assertion"
     return None
 
 
@@ -660,7 +854,7 @@ def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEF
                 cited = [blocks[c["ref"].strip().strip("[]").strip().upper()] for c in item["citations"]]
                 reason = check_text(item["text"], event, section=section, quote_texts=quotes, card_texts=cited,
                                     guard=guard)
-                if reason is None and guard == "v3":
+                if reason is None and guard in _V3PLUS:
                     cited_ids = [context["ref_map"][c["ref"].strip().strip("[]").strip().upper()]
                                  for c in item["citations"]]
                     if feature_card_mismatch(item["text"], cited_ids, event.features):

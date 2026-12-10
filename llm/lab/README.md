@@ -107,6 +107,9 @@ Protocol khai báo trước:
 - `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
   Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
   `llm/lab/reports/diag-gen-r9-20261210/`.
+- `llm/lab/generation-guard.v4.json` (`--guard v4`, tùy chọn): gắn số với feature, kiểm chiều so sánh với phân vị
+  train, rào đón theo mệnh đề, bắt mệnh lệnh chặn/cô lập. Chấm lại 8 lần chạy ở `llm/lab/reports/guard-v4-rescore/`:
+  12/18 item loại thêm là bắt nhầm, không đề xuất làm mặc định.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.
