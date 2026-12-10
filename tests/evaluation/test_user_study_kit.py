@@ -213,6 +213,22 @@ def test_answer_keys_are_deterministic_and_separate():
 
 
 @needs_kit
+def test_mcq_correct_option_is_not_a_length_cue():
+    cases = json.loads((KIT / "participant/cases.json").read_text(encoding="utf-8"))["cases"]
+    keys = json.loads((KIT / "evaluator/answer-keys.json").read_text(encoding="utf-8"))["cases"]
+    positions = []
+    for case in cases:
+        for q in case["questions"]:
+            if "options" not in q:
+                continue
+            key = keys[case["case_id"]]["M"][q["qid"]]["correct_option"]
+            lengths = {o: len(t) for o, t in q["options"].items()}
+            assert lengths[key] <= 1.05 * max(v for o, v in lengths.items() if o != key), (case["case_id"], q["qid"])
+            positions.append(key)
+    assert len(set(positions)) >= 3  # đáp án không dồn vào một vị trí
+
+
+@needs_kit
 def test_user_tasks_matches_existing_cohort_schema():
     plan = json.loads((KIT / "user_tasks.json").read_text(encoding="utf-8"))
     assert kit.check_user_tasks(plan, ROOT) is True

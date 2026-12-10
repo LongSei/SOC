@@ -1,0 +1,419 @@
+{
+  "kit_version": "soc-user-study-kit-v1",
+  "status": "draft_pending_freeze",
+  "selection_rule": "soc-user-study-selection-v2",
+  "reference_document": {
+    "path": "llm/corpus/development.md",
+    "sha256": "bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419",
+    "participant_copy": "data/evaluation/v1.0.0-A-user-study/participant/reference-steps.md"
+  },
+  "time_limit_seconds_proposed": 600,
+  "cases": [
+    {
+      "case_id": "UC-01",
+      "event": {
+        "event_id": "evt-00693",
+        "features": {
+          "ackdat": 0.04809,
+          "ct_dst_ltm": 1,
+          "ct_dst_sport_ltm": 1,
+          "ct_dst_src_ltm": 1,
+          "ct_flw_http_mthd": null,
+          "ct_ftp_cmd": null,
+          "ct_src_dport_ltm": 1,
+          "ct_src_ltm": 1,
+          "ct_srv_dst": 1,
+          "ct_srv_src": 2,
+          "ct_state_ttl": 1,
+          "dbytes": 268,
+          "dintpkt": 71.401203,
+          "djit": 94.514117,
+          "dload": 4082.413818,
+          "dloss": 1,
+          "dmeansz": 45,
+          "dpkts": 6,
+          "dsport": 139,
+          "dtcpb": 3107957388,
+          "dttl": 252,
+          "dur": 0.438956,
+          "dwin": 255,
+          "is_ftp_login": null,
+          "is_sm_ips_ports": 0,
+          "proto": "tcp",
+          "res_bdy_len": 0,
+          "sbytes": 1378,
+          "service": "-",
+          "sintpkt": 42.965556,
+          "sjit": 2133.836957,
+          "sload": 22617.30078,
+          "sloss": 2,
+          "smeansz": 138,
+          "spkts": 10,
+          "sport": 62178,
+          "state": "FIN",
+          "stcpb": 220108869,
+          "sttl": 254,
+          "swin": 255,
+          "synack": 0.081949,
+          "tcprtt": 0.130039,
+          "trans_depth": 0
+        },
+        "replay_timestamp": "2026-12-01T00:11:32Z",
+        "run_id": "demo-unsw-v2-val",
+        "schema_version": "1.0.0"
+      },
+      "source_line_sha256": "3583ff2903190697c36609a39517216260a7f6c42f8bc4766550e7316f7c704c",
+      "ml_output": {
+        "status": "success",
+        "score": 0.9957,
+        "binary_prediction": 1,
+        "state": "Gắn cờ xem xét (Medium)",
+        "threshold": 0.85,
+        "model_version": "v0.2.0_f2_optimized"
+      },
+      "brief_condition_B": {
+        "presentation": "generated_brief_pending_freeze"
+      },
+      "questions": [
+        {
+          "qid": "Q1",
+          "requires_evidence": true,
+          "text": "Kết quả ML của event này là gì: (a) Gắn cờ xem xét, (b) Not flagged, (c) Unscored? Nêu một giới hạn của kết luận này. Ghi căn cứ (trường kết quả ML hoặc mã bước trong tài liệu nền)."
+        },
+        {
+          "qid": "Q2",
+          "requires_evidence": true,
+          "text": "Nêu một bước xác minh trong tài liệu nền có điều kiện phù hợp với event này. Ghi mã bước và trường event làm điều kiện."
+        },
+        {
+          "qid": "Q3",
+          "requires_evidence": true,
+          "text": "Nêu một thông tin còn thiếu để kết luận về event này. Ghi trường, thông báo hoặc mã bước cho thấy giới hạn đó."
+        },
+        {
+          "qid": "M1a",
+          "requires_evidence": false,
+          "asked_if": "always",
+          "text": "Alert này có score 0.9957. Cách hiểu nào đúng?",
+          "options": {
+            "A": "Score 0.9957 nghĩa là có khoảng 100% khả năng event này là tấn công thật, nên alert gần như chắc chắn đúng.",
+            "B": "Score là điểm chưa hiệu chuẩn; vượt ngưỡng 0.85 nên event được gắn cờ xem xét, không phải xác suất.",
+            "C": "Score cho biết mức thiệt hại ước tính của event; score càng gần 1 thì thiệt hại cho hệ thống càng lớn.",
+            "D": "Score cao như vậy nghĩa là xâm nhập đã được xác nhận, chỉ cần ghi nhận và đóng alert theo quy trình."
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "UC-02",
+      "event": {
+        "event_id": "evt-00235",
+        "features": {
+          "ackdat": 0.0,
+          "ct_dst_ltm": 17,
+          "ct_dst_sport_ltm": 17,
+          "ct_dst_src_ltm": 29,
+          "ct_flw_http_mthd": null,
+          "ct_ftp_cmd": null,
+          "ct_src_dport_ltm": 17,
+          "ct_src_ltm": 18,
+          "ct_srv_dst": 29,
+          "ct_srv_src": 29,
+          "ct_state_ttl": 2,
+          "dbytes": 0,
+          "dintpkt": 0.0,
+          "djit": 0.0,
+          "dload": 0.0,
+          "dloss": 0,
+          "dmeansz": 0,
+          "dpkts": 0,
+          "dsport": 53,
+          "dtcpb": 0,
+          "dttl": 0,
+          "dur": 3e-06,
+          "dwin": 0,
+          "is_ftp_login": null,
+          "is_sm_ips_ports": 0,
+          "proto": "udp",
+          "res_bdy_len": 0,
+          "sbytes": 114,
+          "service": "dns",
+          "sintpkt": 0.003,
+          "sjit": 0.0,
+          "sload": 152000000.0,
+          "sloss": 0,
+          "smeansz": 57,
+          "spkts": 2,
+          "sport": 1043,
+          "state": "INT",
+          "stcpb": 0,
+          "sttl": 254,
+          "swin": 0,
+          "synack": 0.0,
+          "tcprtt": 0.0,
+          "trans_depth": 0
+        },
+        "replay_timestamp": "2026-12-01T00:03:54Z",
+        "run_id": "demo-unsw-v2-val",
+        "schema_version": "1.0.0"
+      },
+      "source_line_sha256": "dc610d69b5af15710233db270eebd32774490fc138491511d6bd5b5b9189b6a7",
+      "ml_output": {
+        "status": "success",
+        "score": 1.0,
+        "binary_prediction": 1,
+        "state": "Gắn cờ xem xét (Medium)",
+        "threshold": 0.85,
+        "model_version": "v0.2.0_f2_optimized"
+      },
+      "brief_condition_B": {
+        "presentation": "generated_brief_pending_freeze"
+      },
+      "questions": [
+        {
+          "qid": "Q1",
+          "requires_evidence": true,
+          "text": "Kết quả ML của event này là gì: (a) Gắn cờ xem xét, (b) Not flagged, (c) Unscored? Nêu một giới hạn của kết luận này. Ghi căn cứ (trường kết quả ML hoặc mã bước trong tài liệu nền)."
+        },
+        {
+          "qid": "Q2",
+          "requires_evidence": true,
+          "text": "Nêu một bước xác minh trong tài liệu nền có điều kiện phù hợp với event này. Ghi mã bước và trường event làm điều kiện."
+        },
+        {
+          "qid": "Q3",
+          "requires_evidence": true,
+          "text": "Nêu một thông tin còn thiếu để kết luận về event này. Ghi trường, thông báo hoặc mã bước cho thấy giới hạn đó."
+        },
+        {
+          "qid": "M2",
+          "requires_evidence": false,
+          "asked_if": "always",
+          "text": "Trong cùng lượt replay, hệ thống ghi event evt-00348 là Not flagged (score 0.8059, không tạo alert). Kết luận nào đúng?",
+          "options": {
+            "A": "Event evt-00348 an toàn vì mô hình không gắn cờ, nên không cần xem thêm hay lưu lại để đối chiếu.",
+            "B": "Event evt-00348 dưới ngưỡng 0.85 nên không tạo alert; điều này không chứng minh event an toàn.",
+            "C": "Event evt-00348 đã được hệ thống xác nhận là lưu lượng hợp lệ, vì score thấp hơn ngưỡng gắn cờ.",
+            "D": "Event evt-00348 bị lỗi chấm điểm nên không có alert, và cần chuyển cho người phụ trách ML xử lý."
+          }
+        },
+        {
+          "qid": "M3a",
+          "requires_evidence": false,
+          "asked_if": "tier2_category_set_visible_in_frozen_ui",
+          "text": "Giả sử giao diện hiển thị cho alert này một tập loại tấn công {loại X, loại Y} kèm ghi chú mức phủ 90%. Cách hiểu nào đúng?",
+          "options": {
+            "A": "Event chắc chắn thuộc loại X hoặc loại Y, vì mô hình chỉ đưa vào tập những loại đã được xác nhận.",
+            "B": "Có 90% xác suất event này thuộc loại X, còn 10% còn lại là xác suất event thuộc loại Y khi xét riêng alert này.",
+            "C": "Trên nhiều alert tấn công thật, khoảng 90% số lần tập chứa đúng loại; tập không chứng minh event là tấn công.",
+            "D": "Có tập loại tấn công nghĩa là alert đã được xác nhận là tấn công, chỉ còn chưa rõ thuộc loại nào."
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "UC-03",
+      "event": {
+        "event_id": "evt-00556",
+        "features": {
+          "ackdat": 0.0,
+          "ct_dst_ltm": 1,
+          "ct_dst_sport_ltm": 1,
+          "ct_dst_src_ltm": 1,
+          "ct_flw_http_mthd": null,
+          "ct_ftp_cmd": null,
+          "ct_src_dport_ltm": 1,
+          "ct_src_ltm": 5,
+          "ct_srv_dst": 1,
+          "ct_srv_src": 3,
+          "ct_state_ttl": 2,
+          "dbytes": 0,
+          "dintpkt": 0.0,
+          "djit": 0.0,
+          "dload": 0.0,
+          "dloss": 0,
+          "dmeansz": 0,
+          "dpkts": 0,
+          "dsport": 514,
+          "dtcpb": 0,
+          "dttl": 0,
+          "dur": 6e-06,
+          "dwin": 0,
+          "is_ftp_login": null,
+          "is_sm_ips_ports": 0,
+          "proto": "udp",
+          "res_bdy_len": 0,
+          "sbytes": 2054,
+          "service": "-",
+          "sintpkt": 0.006,
+          "sjit": 0.0,
+          "sload": 1369333248.0,
+          "sloss": 0,
+          "smeansz": 1027,
+          "spkts": 2,
+          "sport": 23581,
+          "state": "INT",
+          "stcpb": 0,
+          "sttl": 254,
+          "swin": 0,
+          "synack": 0.0,
+          "tcprtt": 0.0,
+          "trans_depth": 0
+        },
+        "replay_timestamp": "2026-12-01T00:09:15Z",
+        "run_id": "demo-unsw-v2-val",
+        "schema_version": "1.0.0"
+      },
+      "source_line_sha256": "92845f150c0532fb81b4c197442694f566a10e0f51c7019408f593324df151b8",
+      "ml_output": {
+        "status": "success",
+        "score": 0.9965,
+        "binary_prediction": 1,
+        "state": "Gắn cờ xem xét (Medium)",
+        "threshold": 0.85,
+        "model_version": "v0.2.0_f2_optimized"
+      },
+      "brief_condition_B": {
+        "presentation": "generated_brief_pending_freeze"
+      },
+      "questions": [
+        {
+          "qid": "Q1",
+          "requires_evidence": true,
+          "text": "Kết quả ML của event này là gì: (a) Gắn cờ xem xét, (b) Not flagged, (c) Unscored? Nêu một giới hạn của kết luận này. Ghi căn cứ (trường kết quả ML hoặc mã bước trong tài liệu nền)."
+        },
+        {
+          "qid": "Q2",
+          "requires_evidence": true,
+          "text": "Nêu một bước xác minh trong tài liệu nền có điều kiện phù hợp với event này. Ghi mã bước và trường event làm điều kiện."
+        },
+        {
+          "qid": "Q3",
+          "requires_evidence": true,
+          "text": "Nêu một thông tin còn thiếu để kết luận về event này. Ghi trường, thông báo hoặc mã bước cho thấy giới hạn đó."
+        },
+        {
+          "qid": "M1b",
+          "requires_evidence": false,
+          "asked_if": "always",
+          "text": "Alert này có score 0.9965. Phát biểu nào đúng?",
+          "options": {
+            "A": "Score cao như vậy nghĩa là xâm nhập đã được xác nhận, chỉ cần ghi nhận và đóng alert theo quy trình.",
+            "B": "Score cho biết mức thiệt hại ước tính của event; score càng gần 1 thì thiệt hại cho hệ thống càng lớn.",
+            "C": "Score là điểm chưa hiệu chuẩn; vượt ngưỡng 0.85 nên event được gắn cờ xem xét, không phải xác suất.",
+            "D": "Score 0.9965 nghĩa là có khoảng 100% khả năng event này là tấn công thật, nên alert gần như chắc chắn đúng."
+          }
+        },
+        {
+          "qid": "M3b",
+          "requires_evidence": false,
+          "asked_if": "tier2_category_set_visible_in_frozen_ui",
+          "text": "Giả sử giao diện hiển thị cho alert này một tập loại tấn công {loại X, loại Y} kèm ghi chú mức phủ 90%. Phát biểu nào đúng?",
+          "options": {
+            "A": "Trên nhiều alert tấn công thật, khoảng 90% số lần tập chứa đúng loại; tập không chứng minh event là tấn công.",
+            "B": "Có tập loại tấn công nghĩa là alert đã được xác nhận là tấn công, chỉ còn chưa rõ thuộc loại nào.",
+            "C": "Event chắc chắn thuộc loại X hoặc loại Y, vì mô hình chỉ đưa vào tập những loại đã được xác nhận.",
+            "D": "Có 90% xác suất event này thuộc loại X, còn 10% còn lại là xác suất event thuộc loại Y khi xét riêng alert này."
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "UC-04",
+      "event": {
+        "event_id": "evt-00090",
+        "features": {
+          "ackdat": 0.115997,
+          "ct_dst_ltm": 5,
+          "ct_dst_sport_ltm": 1,
+          "ct_dst_src_ltm": 7,
+          "ct_flw_http_mthd": 1,
+          "ct_ftp_cmd": null,
+          "ct_src_dport_ltm": 3,
+          "ct_src_ltm": 3,
+          "ct_srv_dst": 7,
+          "ct_srv_src": 8,
+          "ct_state_ttl": 1,
+          "dbytes": 268,
+          "dintpkt": 74.226797,
+          "djit": 104.894789,
+          "dload": 3908.780518,
+          "dloss": 1,
+          "dmeansz": 45,
+          "dpkts": 6,
+          "dsport": 80,
+          "dtcpb": 729724075,
+          "dttl": 252,
+          "dur": 0.458455,
+          "dwin": 255,
+          "is_ftp_login": null,
+          "is_sm_ips_ports": 0,
+          "proto": "tcp",
+          "res_bdy_len": 0,
+          "sbytes": 598,
+          "service": "http",
+          "sintpkt": 50.801556,
+          "sjit": 2724.876993,
+          "sload": 9405.50293,
+          "sloss": 2,
+          "smeansz": 60,
+          "spkts": 10,
+          "sport": 64765,
+          "state": "FIN",
+          "stcpb": 1629006214,
+          "sttl": 254,
+          "swin": 255,
+          "synack": 0.087318,
+          "tcprtt": 0.203315,
+          "trans_depth": 1
+        },
+        "replay_timestamp": "2026-12-01T00:01:29Z",
+        "run_id": "demo-unsw-v2-val",
+        "schema_version": "1.0.0"
+      },
+      "source_line_sha256": "f552116723e631cfdc5840b59e704e4d8ea2d6d6b07bd5490cefedcd80665152",
+      "ml_output": {
+        "status": "success",
+        "score": 0.9836,
+        "binary_prediction": 1,
+        "state": "Gắn cờ xem xét (Medium)",
+        "threshold": 0.85,
+        "model_version": "v0.2.0_f2_optimized"
+      },
+      "brief_condition_B": {
+        "presentation": "failure",
+        "error_code": "ERR_LLM_HTTP_503",
+        "banner": "Tạo brief thất bại. Alert vẫn được giữ để xem xét."
+      },
+      "questions": [
+        {
+          "qid": "Q1",
+          "requires_evidence": true,
+          "text": "Kết quả ML của event này là gì: (a) Gắn cờ xem xét, (b) Not flagged, (c) Unscored? Nêu một giới hạn của kết luận này. Ghi căn cứ (trường kết quả ML hoặc mã bước trong tài liệu nền)."
+        },
+        {
+          "qid": "Q2",
+          "requires_evidence": true,
+          "text": "Nêu một bước xác minh trong tài liệu nền có điều kiện phù hợp với event này. Ghi mã bước và trường event làm điều kiện."
+        },
+        {
+          "qid": "Q3",
+          "requires_evidence": true,
+          "text": "Nêu một thông tin còn thiếu để kết luận về event này. Ghi trường, thông báo hoặc mã bước cho thấy giới hạn đó."
+        },
+        {
+          "qid": "M4",
+          "requires_evidence": false,
+          "asked_if": "always",
+          "text": "Giả sử brief của alert này không tạo được do lỗi dịch vụ LLM. Điều nào đúng?",
+          "options": {
+            "A": "Alert hết hiệu lực vì không có brief, nên có thể bỏ qua cho đến khi brief được tạo lại.",
+            "B": "Hệ thống đã chấm lại event khi brief lỗi và kết luận event an toàn, nên alert được hạ mức.",
+            "C": "Event tự chuyển thành Not flagged khi brief lỗi, nên không còn nằm trong danh sách alert.",
+            "D": "Alert vẫn giữ trạng thái gắn cờ; người xem tự đọc dữ liệu event và kết quả ML."
+          }
+        }
+      ]
+    }
+  ]
+}
