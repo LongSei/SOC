@@ -3,18 +3,33 @@ import { AlertRow } from "./AlertRow";
 import { Filter, Search } from "lucide-react";
 import type { Alert } from "../types";
 import { isBinaryReview, REVIEW_REQUIRED_LABEL, SCORE_HINT } from "./policyDisplay";
+import { truncationLabel } from "./paging";
 
 interface AlertTableProps {
   alerts: Alert[];
   policyVersion?: string;
+  // Tổng số alert theo backend (X-Total-Count); null nếu chưa biết.
+  total: number | null;
+  onLoadMore: () => void;
+  isLoadingMore: boolean;
   onViewFlow: (alert: Alert) => void;
   onViewBrief: (alert: Alert) => void;
   onAction: (alert: Alert, action: "acknowledge" | "escalate" | "false_positive" | "close") => void;
 }
 
-export const AlertTable: React.FC<AlertTableProps> = ({ alerts, policyVersion, onViewFlow, onViewBrief, onAction }) => {
+export const AlertTable: React.FC<AlertTableProps> = ({
+  alerts,
+  policyVersion,
+  total,
+  onLoadMore,
+  isLoadingMore,
+  onViewFlow,
+  onViewBrief,
+  onAction,
+}) => {
   // binary-review: chỉ có gắn cờ cần xem xét (Medium) và Unscored; High/Critical/Low chưa bật.
   const binaryReview = isBinaryReview(policyVersion) || alerts.some((a) => isBinaryReview(a.policy_version));
+  const truncated = truncationLabel(alerts.length, total);
   const [searchTerm, setSearchTerm] = useState("");
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -87,8 +102,15 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, policyVersion, o
             </div>
           </div>
 
-          <div className="text-xs text-muted">
-            Hiển thị <span className="font-mono font-semibold text-ink">{filtered.length}</span> / {alerts.length} cảnh báo
+          <div className="text-xs text-muted text-right">
+            <div>
+              Hiển thị <span className="font-mono font-semibold text-ink">{filtered.length}</span> / {alerts.length} cảnh báo đã tải
+            </div>
+            {truncated && (
+              <div data-testid="alert-truncation" className="text-warn font-semibold">
+                {truncated} (bộ lọc chỉ áp dụng trên alert đã tải)
+              </div>
+            )}
           </div>
         </div>
 
@@ -127,6 +149,20 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, policyVersion, o
             </tbody>
           </table>
         </div>
+
+        {truncated && (
+          <div className="p-3 border-t border-line flex items-center justify-between text-xs text-muted">
+            <span>{truncated}</span>
+            <button
+              type="button"
+              onClick={onLoadMore}
+              disabled={isLoadingMore}
+              className="h-8 px-3 rounded-ctl border border-line bg-surface text-ink font-semibold hover:border-accent disabled:opacity-50"
+            >
+              {isLoadingMore ? "Đang tải..." : "Tải thêm"}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

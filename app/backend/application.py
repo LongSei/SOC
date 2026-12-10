@@ -129,6 +129,7 @@ def create_app(*, reference_retriever=None) -> FastAPI:
             allow_credentials=False,
             allow_methods=["GET", "POST", "DELETE"],
             allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+            expose_headers=["X-Total-Count"],
         )
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     # Ngoài cùng: giới hạn body (413) + header an toàn cho mọi response.

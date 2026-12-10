@@ -25,17 +25,25 @@ import {
   fetchSession,
   login,
   logout,
-  fetchAlerts,
+  fetchAlertsPage,
+  fetchAlertCounts,
   fetchHealth,
   fetchAlertBrief,
   submitAnalystAction,
   sendSimulatedEvent,
 } from "./api";
-import type { SessionInfo } from "./api";
+import type { AlertCounts, SessionInfo } from "./api";
+import { ALERT_PAGE_SIZE, loadAlertWindow } from "./alerts/paging";
 import type { Alert, BriefResult, SystemHealth } from "./types";
 
 export function App() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  // Tổng số alert theo backend (X-Total-Count) và số đếm cho thẻ; null khi chưa có.
+  const [alertTotal, setAlertTotal] = useState<number | null>(null);
+  const [alertCounts, setAlertCounts] = useState<AlertCounts | null>(null);
+  // Số alert muốn tải (tăng theo "Tải thêm"); ref để vòng poll 5 s đọc giá trị mới nhất.
+  const wantedRef = useRef(ALERT_PAGE_SIZE);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [selectedFlowAlert, setSelectedFlowAlert] = useState<Alert | null>(null);
 
@@ -79,12 +87,19 @@ export function App() {
 
   const loadData = async () => {
     try {
-      const [alertsData, healthData] = await Promise.all([
-        fetchAlerts({ limit: 200 }),
+      const [page, counts, healthData] = await Promise.all([
+        loadAlertWindow(
+          (offset, limit) => fetchAlertsPage({ offset, limit }),
+          wantedRef.current
+        ),
+        fetchAlertCounts().catch(() => null),
         fetchHealth().catch(() => null),
       ]);
+      const alertsData = page.items;
       setAlerts(alertsData);
       alertsRef.current = alertsData;
+      setAlertTotal(page.total);
+      setAlertCounts(counts);
       if (healthData) setHealth(healthData);
       notifyBriefFailures(alertsData).catch((err) => console.error("Error checking brief failures:", err));
     } catch (err) {
@@ -116,9 +131,22 @@ export function App() {
     setSession(await login(token));
   };
 
+  const handleLoadMore = async () => {
+    wantedRef.current += ALERT_PAGE_SIZE;
+    setIsLoadingMore(true);
+    try {
+      await loadData();
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
   const handleLogout = async () => {
     await logout();
     setAlerts([]);
+    setAlertTotal(null);
+    setAlertCounts(null);
+    wantedRef.current = ALERT_PAGE_SIZE;
     setSession(null);
   };
 
@@ -208,10 +236,17 @@ export function App() {
       />
 
       <Layout>
-        <StatCards alerts={alerts} policyVersion={health?.policy_mode ?? health?.policy_version} />
+        <StatCards
+          counts={alertCounts}
+          alerts={alerts}
+          policyVersion={health?.policy_mode ?? health?.policy_version}
+        />
         <AlertTable
           alerts={alerts}
           policyVersion={health?.policy_mode ?? health?.policy_version}
+          total={alertTotal}
+          onLoadMore={handleLoadMore}
+          isLoadingMore={isLoadingMore}
           onViewFlow={(alert) => setSelectedFlowAlert(alert)}
           onViewBrief={handleOpenBrief}
           onAction={(alert, type) => {

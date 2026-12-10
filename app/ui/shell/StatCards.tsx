@@ -1,21 +1,27 @@
 import React from "react";
 import { AlertTriangle, Database, Activity, ShieldCheck } from "lucide-react";
 import type { Alert } from "../types";
+import type { AlertCounts } from "../api";
 import { isBinaryReview, REVIEW_REQUIRED_LABEL } from "../alerts/policyDisplay";
 
 interface StatCardsProps {
+  // Số đếm từ GET /api/v1/alerts/count; null khi chưa tải được (hiện "-", không đoán từ trang đang xem).
+  counts: AlertCounts | null;
+  // Alert đã tải chỉ dùng để nhận diện policy binary-review, không dùng để đếm.
   alerts: Alert[];
   policyVersion?: string;
 }
 
-export const StatCards: React.FC<StatCardsProps> = ({ alerts, policyVersion }) => {
-  const total = alerts.length;
+export const StatCards: React.FC<StatCardsProps> = ({ counts, alerts, policyVersion }) => {
+  const total = counts ? counts.total : "-";
   // binary-review không có bậc High/Critical: thẻ đếm alert gắn cờ cần xem xét thay vì luôn bằng 0.
   const binaryReview = isBinaryReview(policyVersion) || alerts.some((a) => isBinaryReview(a.policy_version));
-  const criticalHigh = alerts.filter((a) =>
-    binaryReview ? a.priority === "Medium" : a.priority === "Critical" || a.priority === "High"
-  ).length;
-  const readyBriefs = alerts.filter((a) => a.brief_status === "ready").length;
+  const criticalHigh = counts
+    ? binaryReview
+      ? counts.by_priority["Medium"] ?? 0
+      : (counts.by_priority["Critical"] ?? 0) + (counts.by_priority["High"] ?? 0)
+    : "-";
+  const readyBriefs = counts ? counts.by_brief_status["ready"] ?? 0 : "-";
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
