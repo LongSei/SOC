@@ -1,0 +1,277 @@
+"""Chạy nhánh giám sát và shadow trên sản phẩm thật (protocol online-monitor.v1).
+
+    python -m evaluation.online_pipeline --output-dir OUT \
+        --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json \
+        [--candidate-bundle DIR --candidate-threshold 0.617296224162088]
+
+Dựng server (uvicorn, SQLite tạm, worker stub, bundle mặc định), gửi cohort demo và cohort dịch phân phối
+qua simulator, giả lập vài hành động analyst trên cohort demo, rồi đo từ bên ngoài bằng API reader.
+Token sinh ngẫu nhiên mỗi lần, không ghi ra report. Dành cho CI; không chạy thí nghiệm trên máy cá nhân.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import secrets
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from evaluation import online_monitor as om
+
+ROOT = Path(__file__).resolve().parents[1]
+DEMO = ROOT / "data/fixtures/unsw-v2-demo-val"
+RETRIEVAL_PROFILE = "llm/runtime/legacy-development.v1.json"
+DEMO_RUN, SHIFT_RUN = "demo-unsw-v2-val", "demo-unsw-v2-val-shifted"
+ACK_COUNT, FP_COUNT = 30, 5
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class Api:
+    def __init__(self, base: str, tokens: Dict[str, str]):
+        self.base, self.tokens = base, tokens
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def call(self, method: str, path: str, *, as_user: str = "reader-1", body: Any = None):
+        headers = {"Accept": "application/json", "Authorization": f"Bearer {self.tokens[as_user]}"}
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode()
+            headers["Content-Type"] = "application/json"
+        request = urllib.request.Request(self.base + path, data=data, headers=headers, method=method)
+        try:
+            with self.opener.open(request, timeout=30) as reply:
+                return reply.status, json.loads(reply.read() or b"null")
+        except urllib.error.HTTPError as error:
+            payload = error.read()
+            error.close()
+            try:
+                return error.code, json.loads(payload or b"null")
+            except ValueError:
+                return error.code, None
+
+    def alerts(self, run_id: str) -> List[Dict[str, Any]]:
+        out, offset = [], 0
+        while True:
+            status, page = self.call("GET", f"/api/v1/alerts?limit=500&offset={offset}")
+            if status != 200:
+                raise RuntimeError(f"GET /alerts {status}")
+            out += [a for a in page if a["run_id"] == run_id]
+            if len(page) < 500:
+                return out
+            offset += 500
+
+    def trace(self, run_id: str, event_id: str) -> Optional[Dict[str, Any]]:
+        status, body = self.call("GET", f"/api/v1/runs/{urllib.parse.quote(run_id)}/events/{urllib.parse.quote(event_id)}")
+        return body if status == 200 else None
+
+
+def server_env(tokens: Dict[str, str], db_path: Path, port: int) -> Dict[str, str]:
+    roles = {"analyst-a": "analyst", "reader-1": "reader", "sim-ingest": "ingest"}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("SOC_", "GEMINI_", "D_", "DATABASE_"))}
+    env.update(PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", SOC_AUTH_MODE="keys",
+               SOC_AUTH_TOKENS=",".join(f"{roles[u]}:{u}:{t}" for u, t in tokens.items()),
+               SOC_PORT=str(port), DATABASE_URL=f"sqlite:///{db_path}", SOC_ML_ADAPTER="bundle",
+               SOC_POLICY_MODE="binary-review", SOC_BRIEF_WORKER="stub", SOC_BRIEF_ASYNC="true",
+               GEMINI_API_KEY="", GEMINI_KEY="", D_RETRIEVAL_CONFIG=RETRIEVAL_PROFILE)
+    return env
+
+
+def wait_ready(base: str, proc: subprocess.Popen, timeout: float = 120) -> None:
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError(f"server exited {proc.returncode}")
+        try:
+            with opener.open(base + "/ready", timeout=5) as reply:
+                if reply.status == 200:
+                    return
+        except (urllib.error.URLError, OSError):
+            pass
+        time.sleep(1)
+    raise RuntimeError("server not ready")
+
+
+def wait_settled(api: Api, events: List[Dict[str, Any]], timeout: float = 300) -> List[Optional[Dict[str, Any]]]:
+    deadline = time.monotonic() + timeout
+    while True:
+        traces = [api.trace(e["run_id"], e["event_id"]) for e in events]
+        busy = [t for t in traces if t is None or t.get("state") in ("processing", "brief_pending")]
+        if not busy or time.monotonic() > deadline:
+            return traces
+        time.sleep(3)
+
+
+def synthetic_analyst(api: Api, run_id: str) -> Dict[str, Any]:
+    alerts = [a for a in api.alerts(run_id) if a["priority"] != "Unscored"][:ACK_COUNT]
+    log = []
+    for a in alerts:
+        status, _ = api.call("POST", f"/api/v1/alerts/{a['alert_id']}/actions", as_user="analyst-a",
+                             body={"action": "acknowledge", "reason": "synthetic-analyst online-monitor.v1"})
+        log.append(status)
+    for a in alerts[-FP_COUNT:]:
+        status, _ = api.call("POST", f"/api/v1/alerts/{a['alert_id']}/actions", as_user="analyst-a",
+                             body={"action": "false_positive", "reason": "synthetic-analyst online-monitor.v1"})
+        log.append(status)
+    return {"acknowledged": len(alerts), "false_positive": min(FP_COUNT, len(alerts)),
+            "http_statuses": {str(s): log.count(s) for s in sorted(set(log))},
+            "note": "Hành động giả lập để có số cho KPI; không phải đánh giá của analyst thật."}
+
+
+def action_history(api: Api, alerts: List[Dict[str, Any]]):
+    first, types = {}, {}
+    for a in alerts:
+        if a["case_status"] == "open":
+            continue
+        status, logs = api.call("GET", f"/api/v1/audit?entity_id={urllib.parse.quote(a['alert_id'])}&limit=500")
+        actions = [x for x in (logs or []) if x.get("event_type") == "ANALYST_ACTION"] if status == 200 else []
+        first[a["alert_id"]] = min((x["created_at_ms"] for x in actions), default=None)
+        types[a["alert_id"]] = [x["details"].get("action_type") for x in actions]
+    return first, types
+
+
+def load_adapter(bundle: Path, threshold: Optional[float]):
+    from ml.adapter import PredictionAdapter
+    return PredictionAdapter(bundle_dir=bundle, threshold_override=threshold)
+
+
+def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path],
+        candidate_threshold: Optional[float], rate: float, commit: str, candidate_source: str = "") -> int:
+    from simulator.events import load_replay
+    from simulator.http_replay import simulate
+
+    output_dir = Path(output_dir)
+    if output_dir.exists():
+        raise FileExistsError("Choose a new output directory")
+    ref_doc = json.loads(Path(reference_path).read_text())
+    ref = om.FrozenReference(ref_doc)
+    production = load_adapter(ROOT / "ml/bundle", None)
+    candidate_info: Dict[str, Any] = {"status": "not_configured"}
+    candidate = None
+    if candidate_bundle is not None:
+        try:
+            candidate = load_adapter(Path(candidate_bundle), candidate_threshold)
+            candidate_info = {"status": "loaded", "model_version": candidate.model_version,
+                              "threshold": candidate.threshold, "threshold_source": candidate.threshold_source}
+        except (ValueError, OSError) as exc:
+            candidate_info = {"status": "candidate_unavailable", "reason": str(exc)[:200]}
+
+    tokens = {u: secrets.token_urlsafe(24) for u in ("analyst-a", "reader-1", "sim-ingest")}
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        shift_root = tmp / "shifted"
+        om.shift_cohort(DEMO / "runtime/replay.jsonl", shift_root, SHIFT_RUN)
+        port = free_port()
+        base = f"http://127.0.0.1:{port}"
+        log_path = tmp / "server.log"
+        with log_path.open("w") as log:
+            proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.backend.main:app", "--host", "127.0.0.1",
+                                     "--port", str(port)], cwd=ROOT, env=server_env(tokens, tmp / "soc.db", port),
+                                    stdout=log, stderr=subprocess.STDOUT)
+        try:
+            wait_ready(base, proc)
+            api = Api(base, tokens)
+            cohorts: Dict[str, Any] = {}
+            sims = {}
+            for name, replay in (("demo", DEMO / "runtime/replay.jsonl"), ("shifted", shift_root / "runtime/replay.jsonl")):
+                sims[name] = simulate(replay, base + "/api/v1/events", tmp / f"sim-{name}", rate=rate,
+                                      api_key=tokens["sim-ingest"])
+            analyst = None
+            for name, replay in (("demo", DEMO / "runtime/replay.jsonl"), ("shifted", shift_root / "runtime/replay.jsonl")):
+                events, _, _ = load_replay(replay)
+                accepted = om.accepted_events(events, sims[name])
+                traces = wait_settled(api, accepted)
+                if name == "demo":
+                    analyst = synthetic_analyst(api, events[0]["run_id"])
+                alerts = api.alerts(events[0]["run_id"])
+                first, types = action_history(api, alerts)
+                served = [(t or {}).get("prediction") for t in traces]
+                rescored = om.score_events(production.predict, accepted)
+                cand = om.score_events(candidate.predict, accepted) if candidate is not None else None
+                frame = om.feature_frame(accepted, ref.columns)
+                cohorts[name] = {
+                    "run_id": events[0]["run_id"], "sent": len(events), "accepted": len(accepted),
+                    "simulator": {k: sims[name][k] for k in ("http_accepted", "failed", "not_sent", "unknown",
+                                                              "rate_actual_logical_per_second")},
+                    "kpis": om.operational_kpis(len(accepted), traces, alerts, first, types),
+                    "drift_windows": om.drift_windows(frame, ref),
+                    "parity": om.parity(served, rescored),
+                    "shadow": om.shadow(served, cand) if cand is not None else candidate_info,
+                }
+                if name == "demo":
+                    labels = om.read_ground_truth(DEMO / "evaluator/ground_truth.csv")
+                    keys = [(e["run_id"], e["event_id"]) for e in accepted]
+                    evaluation = {"production_served": om.confusion(labels, {
+                        k: (int(s["binary_prediction"]) if s and s.get("status") == "success" else None)
+                        for k, s in zip(keys, served)})}
+                    if cand is not None:
+                        evaluation["candidate_shadow"] = om.confusion(labels, {
+                            k: (int(c["binary_prediction"]) if c.get("status") == "success" else None)
+                            for k, c in zip(keys, cand)})
+                    cohorts[name]["evaluation"] = evaluation
+            status, metrics = api.call("GET", "/api/v1/metrics")
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        server_log = log_path.read_text(errors="replace")
+    for token in tokens.values():
+        server_log = server_log.replace(token, "<token>")
+    server_log = server_log.replace(str(ROOT), "<repo>").replace(str(Path.home()), "<home>")
+
+    shifted = cohorts["shifted"]["drift_windows"]
+    acceptance = {
+        "shifted_all_windows_alarm_on_scaled_columns": bool(shifted) and all(
+            w["status"] == "alarm" and set(om.SHIFT_COLUMNS) <= set(w["alarm_features"]) for w in shifted),
+        "parity_passed_all_cohorts": all(c["parity"]["passed"] for c in cohorts.values()),
+        "no_prediction_error_reported_as_not_flagged": all(
+            c["kpis"]["prediction_error_but_not_flagged"] == 0 for c in cohorts.values()),
+    }
+    report = {"protocol": "soc-online-monitor-v1", "protocol_sha256": om.sha256(om.PROTOCOL), "commit": commit,
+              "reference_sha256": om.sha256(reference_path),
+              "production": {"bundle": "ml/bundle", "model_version": production.model_version,
+                             "threshold": production.threshold},
+              "candidate": {"source": candidate_source, **candidate_info},
+              "synthetic_analyst": analyst, "cohorts": cohorts,
+              "metrics_endpoint": metrics if status == 200 else {"status": status},
+              "acceptance": acceptance}
+    output_dir.mkdir(parents=True)
+    (output_dir / "online-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    (output_dir / "summary.md").write_text(om.summary_markdown(report), encoding="utf-8")
+    (output_dir / "server.log").write_text(server_log[-200_000:])
+    print(json.dumps(acceptance, indent=2))
+    return 0 if all(acceptance.values()) else 1
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--output-dir", type=Path, required=True)
+    p.add_argument("--reference", type=Path, required=True)
+    p.add_argument("--candidate-bundle", type=Path)
+    p.add_argument("--candidate-threshold", type=float)
+    p.add_argument("--candidate-source", default="", help="Nguồn bundle ứng viên (đường dẫn repo hoặc commit ghim)")
+    p.add_argument("--rate", type=float, default=100.0)
+    p.add_argument("--commit", default=os.environ.get("GITHUB_SHA", "local"))
+    a = p.parse_args(argv)
+    return run(a.output_dir, a.reference, a.candidate_bundle, a.candidate_threshold, a.rate, a.commit,
+               a.candidate_source)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

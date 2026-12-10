@@ -1,0 +1,43 @@
+{
+  "protocol_version": "soc-online-monitor-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-08",
+  "purpose": "Nhánh giám sát và nhánh shadow chạy bên cạnh sản phẩm, chỉ đọc; không đổi alert, priority, brief hay model đang chạy.",
+  "tools": ["evaluation/online_monitor.py", "evaluation/online_pipeline.py"],
+  "inputs": {
+    "stream": "Event đã gửi (file replay) ghép với kết quả gửi của simulator (run_report.json, khớp payload_sha256) và prediction đã lưu qua GET /api/v1/runs/{run_id}/events/{event_id}. Event trace không trả feature thô nên feature lấy từ payload đã gửi và được sản phẩm nhận (HTTP 2xx).",
+    "reference": "evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json, dựng từ train_features.csv của dataset v2 (hash khớp split_manifest), bins giống evaluation/drift.py: numeric 10 quantile, categorical top-15 + other, bin riêng cho thiếu.",
+    "cohorts": {
+      "demo": "data/fixtures/unsw-v2-demo-val (1.000 event liên tiếp từ validation)",
+      "shifted": "Bản dịch phân phối xác định của demo: sbytes, dbytes, sload, dload nhân 20; run_id riêng; cùng schema. Chỉ dùng kiểm monitor, không chấm detection (record bị biến đổi không giữ nhãn)."
+    }
+  },
+  "monitor_rules_no_labels": {
+    "window_events": 250,
+    "psi": {"warn": 0.10, "alarm": 0.25, "eps": 1e-4},
+    "missingness_features": ["ct_flw_http_mthd", "is_ftp_login", "ct_ftp_cmd"],
+    "missingness_rule": "Như drift v2: PSI chỉ trên giá trị quan sát được, bỏ qua nếu dưới 100 giá trị quan sát trong cửa sổ (cửa sổ online 250 thay vì 10.000); tỷ lệ thiếu báo khi đổi >= 0,20 so với cửa sổ liền trước.",
+    "data_quality_rule": "Cột khác: báo khi tỷ lệ thiếu trong cửa sổ vượt tỷ lệ thiếu của train >= 0,20.",
+    "operational_kpis": ["tỷ lệ Unscored trên event được nhận", "tỷ lệ gắn cờ", "tỷ lệ brief lỗi = failed/(ready+failed)", "brief còn pending khi đo", "thời gian tới hành động đầu tiên của analyst (median, p90)", "tỷ lệ alert bị analyst đánh dấu false_positive trên alert đã xử lý"]
+  },
+  "parity_rule": "Chấm lại payload đã nhận bằng chính bundle đang chạy (ml/bundle) ngoài sản phẩm; đạt nếu |score lưu - score chấm lại| <= 1e-9 và binary trùng cho mọi event có prediction success.",
+  "shadow": {
+    "production": "ml/bundle (ngưỡng trong metadata bundle)",
+    "candidate": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42, ngưỡng t_R = 0.617296224162088 (chọn trên validation theo DEC04). Bundle chỉ load được khi metadata.json đúng byte như manifest bundle (#116); nếu không load được thì report ghi candidate_unavailable kèm lý do, không thay bằng model khác.",
+    "rule": "Candidate chỉ ghi điểm ngoài sản phẩm: không tạo alert, không gửi lại sản phẩm, không tự thay model đang chạy.",
+    "measures": ["số event mỗi model gắn cờ", "bảng đồng thuận 2x2 với binary đã phục vụ", "tương quan hạng Spearman giữa score"]
+  },
+  "synthetic_analyst": "Để có số cho KPI thao tác: acknowledge 30 alert đầu theo thứ tự API của cohort demo, rồi đánh dấu false_positive 5 alert cuối trong số đó. Hành động giả lập, không phải đánh giá của analyst thật; report ghi rõ.",
+  "evaluator_with_labels": {
+    "separation": "Chỉ hàm evaluator đọc evaluator/ground_truth.csv; monitor và shadow không nhận nhãn.",
+    "measures": "TP/FP/FN/TN, precision, recall của binary đã phục vụ và của candidate trên cohort demo. Event Unscored hoặc không được nhận tính là không phát hiện, không bỏ khỏi mẫu số.",
+    "caveat": "Cohort demo từ validation đã dùng chọn model/ngưỡng: số này chỉ mô tả, không phải benchmark."
+  },
+  "acceptance_declared_now": [
+    "Cohort shifted: mọi cửa sổ có status alarm và cả 4 cột bị nhân đều nằm trong alarm_features.",
+    "Parity đạt trên cả hai cohort.",
+    "Không event nào có prediction error mà vẫn ra Not flagged (ML lỗi phải ra Unscored).",
+    "Nhãn không xuất hiện trong input của monitor/shadow (kiểm bằng test)."
+  ]
+}
