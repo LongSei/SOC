@@ -107,6 +107,9 @@ Protocol khai báo trước:
 - `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
   Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
   `llm/lab/reports/diag-gen-r9-20261210/`.
+- `llm/lab/claim-audit.v1.json`: audit claim có che, 2 người chấm, đo false negative/false positive của guard
+  (`python -m llm.lab.claim_audit sample|score`, không LLM judge). Hướng dẫn người chấm và chạy khô (nhãn mô phỏng) ở
+  `llm/lab/reports/claim-audit-kit/`. Chấm thật làm sau khi R10, prompt v4, guard v4 vào nhánh này.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.

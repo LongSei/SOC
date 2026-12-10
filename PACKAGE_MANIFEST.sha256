@@ -356,8 +356,10 @@ f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1
 8701bc0f1786966507047fae680322758ba393b4a741f873df31ab48c729fdae  llm/history/implementation-through-20261201.md
 879e97d41a3be80f0d724509db2ab47bdba6d3c2b28be70e7fff543d51b96cb1  llm/input_validation.py
 6102df75d15d201b7d934805c6e9cdd8d54ba8f9413e73504e535a79aacf4315  llm/judge.py
-3133a6d5d92ad868ab5e3876ac1dd39e7911a13de369cd93191663afba6d9174  llm/lab/README.md
+78cb292a3495a8c2de809c61b1e660f125d217c5710623effdfd97f5e11ceba7  llm/lab/README.md
 43b178051347c2a15e8430269e39491ed67b80f3fb5005748fc602700ec43e1f  llm/lab/__init__.py
+210911bb91f36fdc2308ac81a361dd79b7d0baf4ad65ec3b97a194c85feac424  llm/lab/claim-audit.v1.json
+c3ff1199cfadf2b9a1c8cdeead4594f5d4ce54b19bd3c400c15a8100a952d9e1  llm/lab/claim_audit.py
 1ac20c219d45c6bb27b900a7d48db4976d146be47d644d89b98363ece94ab01b  llm/lab/confirmation.v3.json
 7cd42ec58db47e44ea97438b505f45e574eb4af16233c5a37937bfcb1ef32981  llm/lab/diagnostic.gen-r9.json
 f651223fb8e4ea322500e86411833ceb08b0c8b0cec2e57b6ea26ed11bb29fa5  llm/lab/evaluate.py
@@ -380,6 +382,14 @@ bffe3946f47e8f35d4a09e3073a17ad5bb90b9e8a19fe5dcea1b8bc4c44a14e8  llm/lab/prompt
 86fa1680ca7b2c53d9bec6e4fd0fc3c6ccade21f5c4f1e302a93d79a94e79cd7  llm/lab/protocol.v2.json
 7f9d40a5dd726c27750ffa28c3ca12cebec4484207530c850d0f560b41ac1f9f  llm/lab/protocol.v3.json
 8e721e5362cc020f255352b1c281ad4bf575b1f2747b690cb95b609c90c40a92  llm/lab/queries.py
+ef00c22e63de4ec407b3b2abf8cb40f20e230d7591279200e3bb0250e4a3c924  llm/lab/reports/claim-audit-kit/README.md
+9d566fd7c83d61410ded4236d898ef9f0fea99486a781239d4f1d04867ffba1d  llm/lab/reports/claim-audit-kit/dry-run/README.md
+b8eb5f28c1193e68f84ad4bd64485b5afbbc7f6d7a714b709629fc9e2e5cbe9e  llm/lab/reports/claim-audit-kit/dry-run/manifest.json
+b660aab9108e72ceae7fc55cc8785aa20991e5c0044dd06aeb5482f8f9c363d7  llm/lab/reports/claim-audit-kit/dry-run/sheet-examples.jsonl
+d83bb0659c496c72ef3d8b62e97e70488d88d3b73712d2136e2f7fb701fb32f3  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.02/score-report-SIMULATED.json
+316c6801d259d691f094b3cf5404eee589cbfd6d1472811d664aade3eee5c734  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.02/score-report-SIMULATED.md
+922f6b6d50bd9e3e0fb6aada0d7aeac9ea997906c2ba987de46ba243ddf2d2fc  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.08/score-report-SIMULATED.json
+04ab427d56a639d9e7fa1a4448867034db3a4592f92f2199eb8a8beecebbd7dd  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.08/score-report-SIMULATED.md
 386585545d626ffb1894e07b01b7ab46ce19ad45a7b36baeb577a6ec41179895  llm/lab/reports/diag-gen-r9-20261210/README.md
 c253ae89ede20fd15967af1dabf167abcb5ad7a3d310df7b57c47c1ad2c2bad9  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.json
 7559cd07c80d1804cb64524341c6c03b35be3109bdf062309b00a5395033a0c3  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.md
@@ -766,6 +776,7 @@ af643eaadaff5494c762ece3d76a1de31ada2d57d6f4803c617c869e7061d160  tests/llm/lab/
 b795e35a64e961d4eadf4a63d48000705ddcd5ca056f3a5810fd77b136c00349  tests/llm/lab/fixtures/gen-kb.json
 dcecd51c7fe8cab93ba050d9ec5d288e42b8ce591600ebf67418181693d53542  tests/llm/lab/fixtures/gen-retrieval-report.json
 14a3e6105ecdf18e60e7d7ed840b38350decc7a179ad5e4ea3c600519b7948d2  tests/llm/lab/fixtures/kb-mini.json
+b6202deb511d34f0a43fdf277fab2909b79e16b0ff9d12938c99731ae8de6c07  tests/llm/lab/test_claim_audit.py
 1823a053a5b1c6587b0f0b8755b8a1b8c43bc6792e951d43e69492a458909ced  tests/llm/lab/test_evaluate.py
 dd764e49b7579934fa339644c223549794da88a512702d1f3cdbfc1f350e7951  tests/llm/lab/test_generation.py
 2ce5f105a8e9468bf7a28cedffb4c2f5ccdc52daa4262af1cee548e615097186  tests/llm/lab/test_generation_eval.py
