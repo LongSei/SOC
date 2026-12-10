@@ -12,6 +12,7 @@ const { splitBriefSummary, summaryParts } = scope.exports;
 
 test("core prefixes: preserve all priority levels, not flagged and unavailable verbatim", () => {
   const prefixes = [
+    "Mô hình gắn cờ luồng này cần xem xét (Review Required).",
     ...["khẩn cấp","cao","trung bình","thấp"].map(p => `Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên ${p}.`),
     "Mô hình chưa gắn cờ luồng này; cần đối chiếu thêm ngữ cảnh để đánh giá.",
     "Luồng này chưa có kết quả phân loại đầy đủ để kết luận.",
