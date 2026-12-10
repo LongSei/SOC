@@ -26,7 +26,7 @@ export function RunEventsPanel({ onOpenBriefByAlertId }: RunEventsPanelProps) {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [stateFilter, setStateFilter] = useState<string>("ALL");
   const [searchEvent, setSearchEvent] = useState<string>("");
-  const [expandedSeq, setExpandedSeq] = useState<number | null>(null);
+  const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,7 +65,7 @@ export function RunEventsPanel({ onOpenBriefByAlertId }: RunEventsPanelProps) {
 
   useEffect(() => {
     if (selectedRunId) {
-      setExpandedSeq(null);
+      setExpandedEventId(null);
       loadEvents(selectedRunId, null, false);
     }
   }, [selectedRunId]);
@@ -240,9 +240,9 @@ export function RunEventsPanel({ onOpenBriefByAlertId }: RunEventsPanelProps) {
                     label: ev.state,
                     cls: "bg-slate-50 text-slate-700 border-slate-200",
                   };
-                  const isExpanded = expandedSeq === ev.seq;
+                  const isExpanded = expandedEventId === ev.event_id;
                   return (
-                    <React.Fragment key={`${ev.seq}-${ev.event_id}`}>
+                    <React.Fragment key={ev.event_id}>
                       <tr className="hover:bg-page/40">
                         <td className="py-2.5 px-4 font-mono text-xs text-muted">{idx + 1}</td>
                         <td className="py-2.5 px-4 font-mono text-xs font-medium text-ink">{ev.event_id}</td>
@@ -293,7 +293,7 @@ export function RunEventsPanel({ onOpenBriefByAlertId }: RunEventsPanelProps) {
                         <td className="py-2.5 px-4 text-right">
                           <button
                             type="button"
-                            onClick={() => setExpandedSeq(isExpanded ? null : ev.seq)}
+                            onClick={() => setExpandedEventId(isExpanded ? null : ev.event_id)}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-line rounded hover:bg-page"
                           >
                             {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}

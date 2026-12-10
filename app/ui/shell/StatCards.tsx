@@ -1,17 +1,22 @@
 import React from "react";
 import { AlertTriangle, HeartPulse, Activity, ShieldCheck } from "lucide-react";
 import type { Alert, MetricsSnapshot, ReadinessStatus } from "../types";
+import type { AlertCounts } from "../api";
 
 interface StatCardsProps {
+  // Số đếm từ GET /api/v1/alerts/count; null khi chưa tải được (hiện "-", không đoán từ trang đang xem).
+  counts: AlertCounts | null;
+  // Alert đã tải chỉ dùng để nhận diện policy binary-review, không dùng để đếm.
   alerts: Alert[];
   ready?: ReadinessStatus | null;
   metrics?: MetricsSnapshot | null;
+  policyVersion?: string;
 }
 
-export const StatCards: React.FC<StatCardsProps> = ({ alerts, ready, metrics }) => {
-  const total = alerts.length;
-  const unscored = alerts.filter((a) => a.priority === "Unscored").length;
-  const readyBriefs = alerts.filter((a) => a.brief_status === "ready").length;
+export const StatCards: React.FC<StatCardsProps> = ({ counts, ready, metrics }) => {
+  const total = counts ? counts.total : "-";
+  const unscored = counts ? counts.by_priority["Unscored"] ?? 0 : 0;
+  const readyBriefs = counts ? counts.by_brief_status["ready"] ?? 0 : "-";
 
   const queue = metrics?.durable?.brief_queue;
   const queueDepth = queue?.depth ?? 0;
@@ -42,7 +47,7 @@ export const StatCards: React.FC<StatCardsProps> = ({ alerts, ready, metrics }) 
             <AlertTriangle className={`w-4 h-4 ${unscored > 0 ? "text-bad" : "text-muted"}`} />
           </div>
           <div className={`text-2xl font-bold font-mono tabular-nums ${unscored > 0 ? "text-bad" : "text-ink"}`}>
-            {unscored}
+            {counts ? unscored : "-"}
           </div>
           <div className="text-[11px] text-muted mt-1">Event lỗi, không bao giờ thành Normal</div>
         </div>

@@ -1,4 +1,13 @@
-"""Read-only projection for event reconciliation; C remains the state owner."""
+"""Read-only projection for event reconciliation; C remains the state owner.
+
+- ``GET /api/v1/runs``: danh sách run_id đã ingest kèm thống kê event/alert cho UI.
+- ``GET /api/v1/runs/{run_id}/events/{event_id}``: trạng thái một event, không có feature thô.
+- ``GET /api/v1/runs/{run_id}/events?limit=&cursor=`` (issue #120): danh sách event của run theo
+  thứ tự nhận, kèm feature đã lưu cho nhánh giám sát online của A. Quyền reader (analyst bao gồm
+  reader), giống ``GET /api/v1/alerts`` vốn đã trả ``flow_features`` cho reader. Không bao giờ có
+  nhãn/attack_cat/ground truth. Run lạ hoặc chưa có event -> 200 danh sách rỗng (monitor có thể
+  hỏi trước khi run bắt đầu); ``next_cursor`` null khi hết. Cursor là chuỗi mờ, client chỉ gửi lại.
+"""
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
