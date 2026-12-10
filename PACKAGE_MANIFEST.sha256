@@ -440,7 +440,11 @@ b590bc8570d73f0446ef24345bf34b108f0c18e8afcb83cea30c9d96f48ba03e  llm/lab/report
 f61917bf3980033b0e8891c4edfc27e73ddbe33d3ead9cfd399de4a4310c87ec  llm/lab/reports/confirm-final/final.json
 84a98a1da42389ee29d0e9a6f1604e959b9a2bbccdd2b24d018a5fb33184f59b  llm/lab/reports/confirm-final/inputs.json
 b1e7b48b73f173e1293f3618a9ee25efc82947027e6a4a67fed76346d356eddf  llm/lab/reports/confirm-final/retrieval-summary.json
+61762283693009a859ad8cd2eba2bf4c4ae2e6f40a8a82b280509361bc65c43b  llm/lab/reports/confirm-v6/README.md
 b5525698bb09a5e0c855931a18f60f60a4e3f16365663ae278ecc917a970adaa  llm/lab/reports/confirm-v6/cohort.json
+83c0ed918b813178baa4b5a4949576f2abb336ddd04139c101cad17257e09f43  llm/lab/reports/confirm-v6/final.json
+56595569257fcf4fd9a33f4c87cd9204f498e5faba2b276c77dddfad979120c1  llm/lab/reports/confirm-v6/inputs.json
+f256b1d897a6f3eab5fa78c34268838b7863cdb4a64d40f5d031aec445a1ae85  llm/lab/reports/confirm-v6/retrieval-summary.json
 f101560c2d8d71d433705e0bcccd29b3076e8eb64d5f15a190fab74231591624  llm/lab/reports/confirm-v6/selection.json
 b8dede50bfb4d8bd0c16954f2bd79c38993e865c66383f6a73de6c98f42f28d5  llm/lab/reports/confirm-v6/v5-diagnosis.json
 386585545d626ffb1894e07b01b7ab46ce19ad45a7b36baeb577a6ec41179895  llm/lab/reports/diag-gen-r9-20261210/README.md

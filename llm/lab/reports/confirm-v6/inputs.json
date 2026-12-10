@@ -1,0 +1,33 @@
+{
+  "declaration": "llm/lab/confirmation.v6.json",
+  "note": "Hash của đầu vào/đầu ra lưu ngoài repo. Không chứa nội dung raw.",
+  "ci_rag_lab_confirm_v6_run": {
+    "run_id": 48515232355,
+    "head": "ef94723",
+    "artifact": "rag-lab-confirm-v6-48515232355",
+    "kb.json": "ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+    "confirm-v6/generation-input.json": "67288b68e1f8cb52d480558c2ad4ca0468472c5c0ad52a2a339880081c0a299c",
+    "confirm-v6/retrieval-events.jsonl": "ef281890ad0c3f81192017457accfaaa8081353df0a933eaa383b9d709b80309",
+    "confirm-v6/retrieval-summary.json": "f256b1d897a6f3eab5fa78c34268838b7863cdb4a64d40f5d031aec445a1ae85"
+  },
+  "vast_outputs": {
+    "selection.json": "f101560c2d8d71d433705e0bcccd29b3076e8eb64d5f15a190fab74231591624",
+    "cohort.json": "b5525698bb09a5e0c855931a18f60f60a4e3f16365663ae278ecc917a970adaa",
+    "check-fixture.json": "978426e6f752ec4efb2dba599b38bca1bfd47499174299d4ad1e8885967f1d5d",
+    "rebuild-hash-check.json": "a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f",
+    "bundle-restore.json": "f3ae65ad6404cb6cf1d3e524eeb42151e3b55a8a6baca31674ec664411706fbd",
+    "remote-log.txt": "4704796b3e1f9e5fdb969ab28dd6f2f3c4b992342b2bb89c2f2cfcc67e1b940b"
+  },
+  "gemini_raw": {
+    "canary/canary-1.json": "b7ec197c9c1fee424f16207f4eb922af59b0b6cb6fe7b69fc489d24a947182fe",
+    "canary/canary-2.json": "f634d2af82c12efdcd420efbb420227ec9424776119d61ae4ccf6a8738826765",
+    "ledger.json": "7e328d361c1b700d5f8e28da8dc15ae03f87ddfb3994b167922a7eb9037c9503"
+  },
+  "canary_input_v5_generation_input": "d6dd3380275ef81370b8551ef5a47a5621126e85904b4f0c4999d4dd0d8c39a2",
+  "audit": {
+    "sheets/sheet.csv": "362621e932c9af5af087f4ed6c1aac2fc43b9598e4a99c3e5eb6366c36fb043c",
+    "sheets/sheet.jsonl": "497696679f6e5ce605ffb5b4928db43057a2d89cc7020f0147a352246930b889",
+    "key/key.json": "e3114f33e06d832dcc94af1c1f22ec791f63d3be467b8bfd5074ec83c9944736",
+    "key/audit-selection.json": "adaa485a7a5d95d1745584294b26c41261269d08a36ea37bec8abe66bd071cf1"
+  }
+}

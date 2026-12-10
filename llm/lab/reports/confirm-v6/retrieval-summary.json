@@ -1,0 +1,82 @@
+{
+  "declaration": "llm/lab/confirmation.v6.json",
+  "kb_sha256": "ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+  "cohort_sha256": "b5525698bb09a5e0c855931a18f60f60a4e3f16365663ae278ecc917a970adaa",
+  "events": 184,
+  "by_window": {
+    "16": 70,
+    "154": 114
+  },
+  "abstained": {
+    "R9": 108,
+    "R10": 108
+  },
+  "abstain_discordant": [],
+  "retrieval_wall_s": 0.108,
+  "variants": {
+    "R9": {
+      "events": 184,
+      "errors": 0,
+      "evidence_card_recall": {
+        "count": 297,
+        "n": 702,
+        "rate": 0.4230769230769231
+      },
+      "synonym_coverage": {
+        "count": 374,
+        "n": 552,
+        "rate": 0.677536231884058
+      },
+      "feature_coverage_v3": {
+        "count": 368,
+        "n": 552,
+        "rate": 0.6666666666666666
+      },
+      "observation_coverage": {
+        "count": 326,
+        "n": 523,
+        "rate": 0.6233269598470363
+      },
+      "unsupported_technique_cards": 0,
+      "technique_cards": 129,
+      "context_words_mean": 1186.163,
+      "latency_ms": {
+        "p50": 0.259,
+        "p95": 0.4244
+      }
+    },
+    "R10": {
+      "events": 184,
+      "errors": 0,
+      "evidence_card_recall": {
+        "count": 542,
+        "n": 702,
+        "rate": 0.7720797720797721
+      },
+      "synonym_coverage": {
+        "count": 544,
+        "n": 552,
+        "rate": 0.9855072463768116
+      },
+      "feature_coverage_v3": {
+        "count": 522,
+        "n": 552,
+        "rate": 0.9456521739130435
+      },
+      "observation_coverage": {
+        "count": 400,
+        "n": 523,
+        "rate": 0.7648183556405354
+      },
+      "unsupported_technique_cards": 0,
+      "technique_cards": 129,
+      "context_words_mean": 1415.06,
+      "latency_ms": {
+        "p50": 0.2535,
+        "p95": 0.4277
+      }
+    }
+  },
+  "generation_input_sha256": "67288b68e1f8cb52d480558c2ad4ca0468472c5c0ad52a2a339880081c0a299c",
+  "retrieval_events_sha256": "ef281890ad0c3f81192017457accfaaa8081353df0a933eaa383b9d709b80309"
+}

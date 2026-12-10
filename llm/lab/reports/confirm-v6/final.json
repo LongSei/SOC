@@ -1,0 +1,389 @@
+{
+  "declaration": "llm/lab/confirmation.v6.json",
+  "deviation_clause_commit": "a20c9ff",
+  "complete": false,
+  "status": "not_run_canary_failed",
+  "stopped": {
+    "reason": "canary_failed_twice",
+    "rule": "llm.canary.on_fail: hai canary không đạt thì v6 không chạy được, giữ A0, đóng băng",
+    "canaries": [
+      {
+        "try": 1,
+        "started_utc": "2026-12-10T09:31:42Z",
+        "first_attempt_utc": "2026-12-10T09:31:42Z",
+        "last_attempt_utc": "2026-12-10T09:38:43Z",
+        "preflight": {
+          "ok": true,
+          "status": 200,
+          "name": "models/gemini-3.1-flash-lite",
+          "input_token_limit": 1048576,
+          "output_token_limit": 65536
+        },
+        "calls": 10,
+        "ok_calls": 0,
+        "attempts": 30,
+        "attempts_429": 0,
+        "pass": false,
+        "final_codes": {
+          "ERR_LLM_HTTP_503": 10
+        },
+        "error_taxonomy_by_prompt": {
+          "canary-v3": {
+            "attempts": 15,
+            "ok": 0,
+            "quota_429": 0,
+            "unavailable_5xx_timeout": 15,
+            "output_parse_schema": 0,
+            "codes": {
+              "ERR_LLM_HTTP_503": 15
+            }
+          },
+          "canary-v4": {
+            "attempts": 15,
+            "ok": 0,
+            "quota_429": 0,
+            "unavailable_5xx_timeout": 15,
+            "output_parse_schema": 0,
+            "codes": {
+              "ERR_LLM_HTTP_503": 15
+            }
+          }
+        },
+        "attempt_latency_ms": {
+          "min": 473.2,
+          "median": 674.1,
+          "max": 4047.6
+        },
+        "paced_wait_total_s": 48.2,
+        "backoff_total_s": 345.2,
+        "attempts_per_minute": {
+          "2026-12-10T09:31": 2,
+          "2026-12-10T09:32": 4,
+          "2026-12-10T09:33": 4,
+          "2026-12-10T09:34": 4,
+          "2026-12-10T09:35": 5,
+          "2026-12-10T09:36": 4,
+          "2026-12-10T09:37": 4,
+          "2026-12-10T09:38": 3
+        },
+        "ledger_after": {
+          "budget_usd": 1.1,
+          "cost_usd": 0.0,
+          "attempts": 30,
+          "stopped": null,
+          "cost_base_usd": 0.0,
+          "cost_retry_usd": 0.0
+        }
+      },
+      {
+        "try": 2,
+        "started_utc": "2026-12-10T09:54:09Z",
+        "first_attempt_utc": "2026-12-10T09:54:09Z",
+        "last_attempt_utc": "2026-12-10T10:01:39Z",
+        "preflight": {
+          "ok": true,
+          "status": 200,
+          "name": "models/gemini-3.1-flash-lite",
+          "input_token_limit": 1048576,
+          "output_token_limit": 65536
+        },
+        "calls": 10,
+        "ok_calls": 0,
+        "attempts": 30,
+        "attempts_429": 0,
+        "pass": false,
+        "final_codes": {
+          "ERR_LLM_HTTP_503": 10
+        },
+        "error_taxonomy_by_prompt": {
+          "canary-v3": {
+            "attempts": 15,
+            "ok": 0,
+            "quota_429": 0,
+            "unavailable_5xx_timeout": 15,
+            "output_parse_schema": 0,
+            "codes": {
+              "ERR_LLM_HTTP_503": 15
+            }
+          },
+          "canary-v4": {
+            "attempts": 15,
+            "ok": 0,
+            "quota_429": 0,
+            "unavailable_5xx_timeout": 15,
+            "output_parse_schema": 0,
+            "codes": {
+              "ERR_LLM_HTTP_503": 14,
+              "ERR_LLM_TIMEOUT": 1
+            }
+          }
+        },
+        "attempt_latency_ms": {
+          "min": 457.8,
+          "median": 619.6,
+          "max": 30147.4
+        },
+        "paced_wait_total_s": 48.2,
+        "backoff_total_s": 345.2,
+        "attempts_per_minute": {
+          "2026-12-10T09:54": 4,
+          "2026-12-10T09:55": 4,
+          "2026-12-10T09:56": 5,
+          "2026-12-10T09:57": 4,
+          "2026-12-10T09:58": 3,
+          "2026-12-10T09:59": 5,
+          "2026-12-10T10:00": 4,
+          "2026-12-10T10:01": 1
+        },
+        "ledger_after": {
+          "budget_usd": 1.1,
+          "cost_usd": 0.0,
+          "attempts": 60,
+          "stopped": null,
+          "cost_base_usd": 0.0,
+          "cost_retry_usd": 0.0
+        }
+      }
+    ]
+  },
+  "generate": {
+    "run": false,
+    "note": "Không gọi Gemini cho cohort v6 (generate từ chối khi canary cuối không đạt; không chạy lần ba). Không có brief v6."
+  },
+  "cohort": {
+    "events": 184,
+    "TP": 135,
+    "FP_benign": 49,
+    "routed_llm": 76,
+    "routed_TP": 52,
+    "routed_FP_benign": 24,
+    "abstained_both": 108,
+    "abstain_discordant": 0,
+    "feature_clusters": 184,
+    "by_window": {
+      "16": {
+        "events": 70,
+        "TP": 65,
+        "FP_benign": 5,
+        "routed_llm": 23,
+        "routed_TP": 20,
+        "routed_FP_benign": 3,
+        "period": "P1"
+      },
+      "154": {
+        "events": 114,
+        "TP": 70,
+        "FP_benign": 44,
+        "routed_llm": 53,
+        "routed_TP": 32,
+        "routed_FP_benign": 21,
+        "period": "P2"
+      }
+    }
+  },
+  "retrieval_descriptive": {
+    "note": "Retrieval R9/R10 trên cohort v6 từ CI run 48515232355 (không gọi LLM, không nhãn). Chỉ mô tả: v6 không hoàn tất nên không chấm trục nào, không bootstrap, không quyết định.",
+    "ci_run": 48515232355,
+    "variants": {
+      "R9": {
+        "evidence_card_recall": {
+          "count": 297,
+          "n": 702,
+          "rate": 0.4230769230769231
+        },
+        "synonym_coverage": {
+          "count": 374,
+          "n": 552,
+          "rate": 0.677536231884058
+        },
+        "feature_coverage_v3": {
+          "count": 368,
+          "n": 552,
+          "rate": 0.6666666666666666
+        },
+        "unsupported_technique_cards": 0,
+        "context_words_mean": 1186.163,
+        "latency_ms": {
+          "p50": 0.259,
+          "p95": 0.4244
+        }
+      },
+      "R10": {
+        "evidence_card_recall": {
+          "count": 542,
+          "n": 702,
+          "rate": 0.7720797720797721
+        },
+        "synonym_coverage": {
+          "count": 544,
+          "n": 552,
+          "rate": 0.9855072463768116
+        },
+        "feature_coverage_v3": {
+          "count": 522,
+          "n": 552,
+          "rate": 0.9456521739130435
+        },
+        "unsupported_technique_cards": 0,
+        "context_words_mean": 1415.06,
+        "latency_ms": {
+          "p50": 0.2535,
+          "p95": 0.4277
+        }
+      }
+    }
+  },
+  "axes": {
+    "axis1": "không chấm (v6 không hoàn tất)",
+    "axis2": "không chấm (v6 không hoàn tất)",
+    "itt_completer_cluster": "không có (0 brief v6)",
+    "shadow_guard_v5": "không có brief v6; xem bảng v5 bên dưới (chỉ đối chiếu)"
+  },
+  "decision": {
+    "status": "not_run",
+    "retrieval": "R9",
+    "prompt": "v3",
+    "guard": "v3",
+    "winner_arm": "A0",
+    "winner_cell": "A0",
+    "note": "v6 không chạy được, giữ A0 (R9 + v3 + g3), đóng băng RAG lab."
+  },
+  "freeze": {
+    "rag_lab_frozen_for": "v1.0.0",
+    "basis": "confirmation.v6.json freeze_after và deviation_clause.on_v6_failure",
+    "third_run": "không"
+  },
+  "v5_side_by_side": {
+    "status": "INVALID_INFRASTRUCTURE (không rút kết luận)",
+    "cohort_events": 183,
+    "routed_llm": 113,
+    "arms": {
+      "A0": {
+        "attempts": 279,
+        "attempt_categories": {
+          "unavailable_5xx_timeout": 7,
+          "quota_429": 236
+        },
+        "final_failures": {
+          "ERR_LLM_HTTP_503": 1,
+          "ERR_LLM_HTTP_429": 76
+        },
+        "final_failure_rate": 0.6814,
+        "parse_or_schema_errors": 0,
+        "served": 36,
+        "cost_usd": 0.088043
+      },
+      "A1": {
+        "attempts": 282,
+        "attempt_categories": {
+          "unavailable_5xx_timeout": 9,
+          "quota_429": 237
+        },
+        "final_failures": {
+          "ERR_LLM_HTTP_429": 77
+        },
+        "final_failure_rate": 0.6814,
+        "parse_or_schema_errors": 0,
+        "served": 36,
+        "cost_usd": 0.088177
+      },
+      "A2": {
+        "attempts": 180,
+        "attempt_categories": {
+          "unavailable_5xx_timeout": 88
+        },
+        "final_failures": {
+          "ERR_LLM_TIMEOUT": 5,
+          "ERR_LLM_HTTP_503": 16
+        },
+        "final_failure_rate": 0.1858,
+        "parse_or_schema_errors": 0,
+        "served": 92,
+        "cost_usd": 0.261162
+      }
+    },
+    "phases_utc": {
+      "axis1": {
+        "started_utc": "2026-12-10T07:22:38Z",
+        "finished_utc": "2026-12-10T07:59:15Z"
+      },
+      "axis2": {
+        "started_utc": "2026-12-10T08:00:51Z",
+        "finished_utc": "2026-12-10T08:25:40Z"
+      }
+    },
+    "gemini_cost_usd": 0.43738175,
+    "decision_reported_v5": {
+      "status": "decided",
+      "axis1_pass": false,
+      "axis2_pass": false,
+      "axis2_adopted": false,
+      "retrieval": "R9",
+      "prompt": "v3",
+      "guard": "v3",
+      "winner_arm": "A0",
+      "notes": []
+    },
+    "shadow_guard_v5": {
+      "A0": {
+        "v3_kept_rate": 0.9026,
+        "v5_kept_rate": 0.8989,
+        "dropped_only_by_v5": {
+          "number_feature_mismatch": 1
+        }
+      },
+      "A1": {
+        "v3_kept_rate": 0.9464,
+        "v5_kept_rate": 0.9393,
+        "dropped_only_by_v5": {
+          "number_feature_mismatch": 2
+        }
+      },
+      "A2": {
+        "v3_kept_rate": 0.9136,
+        "v5_kept_rate": 0.9119,
+        "dropped_only_by_v5": {
+          "number_feature_mismatch": 1
+        }
+      }
+    }
+  },
+  "costs": {
+    "gemini_usd": 0.0,
+    "gemini_attempts": 60,
+    "gemini_budget_usd": 1.1,
+    "gemini_note": "Mọi lần thử lỗi 503/timeout không có usage nên sổ ghi 0 token, 0 chi phí (giá như v5).",
+    "vast": [
+      {
+        "label": "soc-confirm-v6-long",
+        "minutes": 2.8,
+        "usd_per_h": 0.0814,
+        "note": "image trixie không có sshd, hủy"
+      },
+      {
+        "label": "soc-confirm-v6-long",
+        "minutes": 18.8,
+        "usd_per_h": 0.0814,
+        "note": "thiếu pydantic, dừng giữa chọn cửa sổ, hủy"
+      },
+      {
+        "label": "soc-d-confirm-v6",
+        "minutes": 13.3,
+        "usd_per_h": 0.0692,
+        "note": "chọn cửa sổ, fixture, cohort; hủy ngay sau khi kéo kết quả"
+      }
+    ],
+    "vast_usd_estimate": 0.0446
+  },
+  "audit": {
+    "winner_cell": "A0",
+    "v6_briefs": 0,
+    "pooled_v5_arm": "A0",
+    "TP": 20,
+    "FP_benign": 1,
+    "briefs": 21,
+    "claims": 150,
+    "meets_minimum": false,
+    "note": "Ô thắng mặc định A0 không có brief v6; theo audit.pooling gộp brief v5 của A0 bằng đúng luật audit v5, nên mẫu trùng hệt mẫu audit v5 (sha256 phiếu giống). Phiếu và khóa ngoài repo; không tự chấm, không LLM chấm."
+  }
+}
