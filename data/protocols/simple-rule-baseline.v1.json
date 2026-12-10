@@ -1,0 +1,81 @@
+{
+  "protocol_version": "soc-simple-rule-baseline-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-10",
+  "question": "Trên validation UNSW-NB15, DEC04 (HGB baseline seed 42, t_R = 0.617296224162088, binary-review) có hơn một luật dễ viết không? Luật fit chỉ trên train; so trên cùng V_B/V_A với release evidence.",
+  "motivation": [
+    "#175 (v1.0/a-base-rate-grouping): 2.708/2.709 FP validation của DEC04 tại t_R đến từ nguồn trong 175.45.176.0/24 (dải tấn công công bố của testbed); chỉ 1/192.185 flow benign từ host khác bị alert.",
+    "#159 K1: sàn FP nằm ở vùng benign sttl = 254.",
+    "#158: dịch TTL một hop (-1) làm recall V_B của DEC04 rơi 99,84% -> 79,41%."
+  ],
+  "tool": "evaluation/simple_rule_baseline.py",
+  "inputs": {
+    "dataset": "dataset v2 dựng lại từ raw UNSW-NB15 bằng python -m data.prepare_grouped (chỉ chuẩn bị dữ liệu, không train). Kiểm sha256 của 8 artifact train_* và validation_* theo data/reports/unsw-nb15-dataset-v2/split_manifest.json; lệch thì dừng.",
+    "test_split": "Không mở test_* (features, ids, metadata, ground truth): không đọc, không hash, không dùng để chọn hay báo cáo. Tool chuẩn bị dữ liệu ghi test_* ra đĩa; các file đó bị xóa ngay sau khi dựng, không đọc.",
+    "dec04_scores": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/scores/baseline/seed-42.csv (sha256 f324ebccfdce8c62a2c76fc9bd8db34d8a6a1b842b8f5057da4258da5246f5f2), thứ tự record_id phải trùng validation_ids.csv của dataset dựng lại.",
+    "dec04_bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42, load bằng ml.adapter.PredictionAdapter có kiểm hash, chỉ để chấm lại validation đã nhiễu TTL. metadata.json và training_receipt.json chỉ được khôi phục CRLF trên bản sao ngoài repo khi sha256 sau khôi phục khớp manifest.json của bundle (như #158). Không train lại, không sửa trọng số.",
+    "dec04_reproduction_checks": [
+      "Chấm lại bundle trên validation không nhiễu: chênh tuyệt đối lớn nhất so với score đã lưu <= 1e-9; lệch thì dừng.",
+      "V_B tại t_R: TP 5009, FN 8, FP 1350 (như #158); lệch thì ghi lại và dừng."
+    ],
+    "hosts": "srcip/dstip/stime đọc từ validation_metadata.csv, chỉ trong evaluator (đợt P1/P2, cụm bootstrap, luật minh họa R3). Không vào feature hay luật R1/R2/R4."
+  },
+  "subsets": {
+    "partition": "V_A/V_B theo docs/decisions.yaml: int(sha256(record_id), 16) mod 2, chẵn V_A, lẻ V_B.",
+    "primary": "V_B. Lý do: t_R của DEC04 chọn trên V_A, nên V_B là nửa DEC04 chưa dùng để chọn; luật fit trên train cũng chưa thấy V_B.",
+    "also_reported": ["V_A", "validation_all"],
+    "period_rule": "Ngày UTC của stime < 2015-02-01 là P1, còn lại P2; stime trống là unknown, báo số dòng."
+  },
+  "label_use": "Nhãn train dùng để fit luật và chọn điểm vận hành trên train. Nhãn validation chỉ dùng trong evaluator để đo; không chọn luật, ngưỡng hay độ sâu nào trên validation, trừ biến thể đối xứng *-VA khai báo dưới đây.",
+  "operating_point": {
+    "primary_rule": "Luật chọn t_R của DEC04 (ml/experiments/threshold_sweep_b2.py, max_recall_threshold) áp trên TRAIN: chọn ngưỡng lớn nhất trên score của luật sao cho recall train >= 0.998. Với luật nhị phân nhiều tham số (R1-or), chọn cặp tham số có recall train >= 0.998 và FPR train nhỏ nhất (hòa: ngưỡng sttl lớn hơn, rồi ngưỡng dttl lớn hơn). Nếu không cặp nào đạt 0.998: lấy recall train lớn nhất, rồi FPR nhỏ nhất, và ghi rõ.",
+    "secondary_rule_declared": "F1 lớn nhất trên TRAIN (hòa: ngưỡng lớn hơn). Báo như độ nhạy, không dùng cho kết luận.",
+    "parity_variant_declared": "*-VA: cấu trúc luật fit trên train như trên, nhưng ngưỡng chọn trên V_A bằng đúng luật DEC04 (ngưỡng lớn nhất giữ recall V_A >= 0.998), đo trên V_B. Đây là cùng quy trình DEC04 đã dùng; chỉ áp cho R1-sttl, R1-dttl, R2-d1..d3, R4. Báo như độ nhạy, không dùng cho kết luận chính.",
+    "dec04": "Score đã lưu, t_R = 0.617296224162088 cố định, không chọn lại."
+  },
+  "candidates": {
+    "R1-sttl": "alert khi sttl >= a. Score = sttl. Hướng >= khai báo trước (TTL cao là đặc trưng nguồn tấn công của testbed); tool ghi AUC train của sttl để kiểm hướng, không đổi hướng sau khi chạy.",
+    "R1-dttl": "alert khi dttl >= b. Score = dttl.",
+    "R1-or": "alert khi sttl >= a HOẶC dttl >= b; lưới (a, b) là mọi giá trị khác nhau trên train của từng cột cộng thêm +inf (tắt nhánh).",
+    "R2-d1, R2-d2, R2-d3": "sklearn DecisionTreeClassifier(criterion='gini', max_depth=d, random_state=42), mặc định cho các tham số khác, fit trên train chỉ với sttl, dttl, ct_state_ttl. Score = xác suất attack của lá. Báo cả ba độ sâu; không chọn độ sâu trên validation.",
+    "R3-testbed-src": "alert khi srcip thuộc 175.45.176.0/24. CHỈ MINH HỌA đường tắt testbed: IP không được dùng cho suy luận sản phẩm, Event v1 không có IP, luật này không triển khai được và không tham gia kết luận ML so với luật.",
+    "R4-logreg-nonttl": "LogisticRegression(C=1.0, solver='lbfgs', max_iter=2000) trên log1p của 7 feature không TTL: dur, sbytes, dbytes, spkts, dpkts, smean, dmean; giá trị âm kẹp về 0 trước log1p; ô trống điền median train; StandardScaler fit trên train. Score = xác suất attack.",
+    "no_post_hoc": "Không thêm luật sau khi thấy kết quả validation. Nếu có phân tích thêm, ghi post_hoc: true và không dùng cho kết luận."
+  },
+  "metrics": {
+    "per_subset": "TP, FN, FP, TN, số alert, recall [Wilson 95%], FPR [Wilson 95%], precision [Wilson 95%], F1. AP chỉ cho mô hình có score nhiều mức: DEC04 (score), R1-sttl và R1-dttl (giá trị TTL làm score), R2 (xác suất lá), R4 (xác suất). R1-or và R3 nhị phân: AP ghi n/a.",
+    "cluster_ci": "Như K5 (#159, data/protocols/dec04-cluster-ci.v1.json): bootstrap cụm phân tầng theo đợt trên V_B, sơ đồ time15 (khối 15 phút theo stime) và session (cặp host không thứ tự x khối 15 phút), 2000 mẫu, seed 42, cùng mẫu cụm cho mọi mô hình. Báo CI 95% percentile của FPR và recall từng mô hình, và CI của hiệu ghép cặp (mô hình - DEC04) cho recall và FPR; báo bao của hai sơ đồ.",
+    "by_attack_cat": "Recall theo attack_cat (detected/support, Wilson 95%) trên V_B và validation_all.",
+    "by_period": "Recall và FPR theo P1/P2 trên V_B và validation_all.",
+    "robustness": {
+      "subset": "V_B",
+      "perturbations": {
+        "baseline": "không nhiễu",
+        "hop_shift_both_-1": "sttl và dttl cộng -1, kẹp [0, 255], ct_state_ttl giữ nguyên (như #158)",
+        "hop_shift_both_+1": "sttl và dttl cộng +1 (đối chứng chiều ngược)",
+        "benign_swap_fixed": "sttl = 31, dttl = 29, ct_state_ttl = 0 cho mọi dòng (như #158)"
+      },
+      "applied_to": "DEC04 (chấm lại bundle), R1-sttl, R1-dttl, R1-or, R2-d1..d3; R4 và R3 không dùng TTL nên bất biến theo cấu trúc (tool kiểm chênh = 0). Điểm vận hành giữ nguyên, không chọn lại. Không đọc nhãn khi tạo nhiễu."
+    }
+  },
+  "conclusion_rule": {
+    "noninferior_definition": "Trên V_B tại điểm vận hành chính (chọn trên train), một luật TTL (R1-sttl, R1-dttl, R1-or, R2-d1, R2-d2, R2-d3) gọi là 'gần bằng DEC04' khi recall >= recall DEC04 - 0,5 điểm % và FPR <= FPR DEC04 + 0,25 điểm %.",
+    "verdict_A": "Có ít nhất một luật TTL gần bằng DEC04: ghi 'trên testbed này ML chưa chứng minh hơn luật TTL'.",
+    "verdict_B": "Không luật TTL nào gần bằng DEC04: ghi 'DEC04 hơn các luật TTL đã khai báo tại điểm vận hành trên V_B', kèm hiệu ghép cặp và CI cụm.",
+    "where_ml_wins": "Trong cả hai trường hợp, báo mô tả DEC04 hơn hay kém ở đâu: theo attack_cat, theo đợt P1/P2, theo nhiễu TTL. Không gán đạt/không đạt cho độ bền.",
+    "R3_excluded": "R3 không tham gia kết luận (không triển khai được)."
+  },
+  "outputs": "evaluation/reports/v1.0.0-A-simple-rule-baseline/: simple-rule-baseline.json, comparison-V_B.csv, robustness-V_B.csv, summary.md (tiếng Việt). Không commit dữ liệu từng dòng, không ghi IP host; chỉ nêu dải /24 công khai 175.45.176.0/24.",
+  "reporting_rules": [
+    "Báo đủ mẫu số (số attack, số benign của từng tập) và mọi luật đã khai báo, kể cả luật kém.",
+    "Kết quả bất lợi cho ML hay cho luật đều ghi như nhau.",
+    "Không mở test, không tune trên test."
+  ],
+  "limitations_declared": [
+    "Testbed UNSW-NB15 có vài IP tấn công cố định với TTL đặc trưng; luật TTL hay luật IP tốt ở đây không có nghĩa là tốt trên mạng thật.",
+    "Luật fit trên train, còn t_R của DEC04 chọn trên V_A; biến thể *-VA cho luật cùng quyền chọn ngưỡng trên V_A để so công bằng hơn.",
+    "Validation là mẫu khoảng 10% flow sau dedup, chia theo nhóm feature; CI cụm theo thời gian/host chỉ phần nào phản ánh tương quan.",
+    "Nhiễu TTL là mô phỏng đơn giản (dịch hop, thay hằng số), không phải TTL thật của mạng khác."
+  ]
+}

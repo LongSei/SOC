@@ -876,3 +876,10 @@ a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/rep
 5098ed77a2d3eec3da6919aa613d415600c33920d9480ce3405eca1da677938e  evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json
 57c8ec4253363921709a23dc4c600fb9179e30ba7c9f640b42a6726bcf6821ed  handoffs/v1.0.0/v1.0.0-A-online-monitor-shadow-20261208.md
 b591ccd7b324bb5f8dfea344f256b78e9db2419498d63777af36a4ab68e6db68  tests/evaluation/test_online_monitor.py
+91a34495a0c12e15f260c9081ceae84f846da95298321453cd3257bc8b25bff6  data/protocols/simple-rule-baseline.v1.json
+30eb54005b7cafebf126d8fb310c1fe880165c8462ddd248aca05d60f0c89634  evaluation/reports/v1.0.0-A-simple-rule-baseline/comparison-V_B.csv
+545a3e36cd4d82502771fcba3705aff50f52bf359d7048babb7ce729127a858a  evaluation/reports/v1.0.0-A-simple-rule-baseline/robustness-V_B.csv
+dd2d150251faa01677b806fe61e7f78ac3bef741864ec2fb25406dd07e16b2a2  evaluation/reports/v1.0.0-A-simple-rule-baseline/simple-rule-baseline.json
+f217efb0c990aa2328862f334edb9cba0de124da5c990ea9bd14fe57610522de  evaluation/reports/v1.0.0-A-simple-rule-baseline/summary.md
+9020167f52a0b268e77c4119be944bb6047469b7bd64bc462a9c5c37e55248e4  evaluation/simple_rule_baseline.py
+5ef08accf95ff773bfaab982e1131b062098071f791508a508725ec21708df23  tests/evaluation/test_simple_rule_baseline.py
