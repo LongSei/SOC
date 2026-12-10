@@ -68,10 +68,10 @@ def test_trace_is_expandable_mock_warning_visible_and_close_is_not_review(browse
     from playwright.sync_api import expect
     page=browser_page
     dialog=open_brief(page,ui_url,dict(model_version="fake-ui",prompt_version="source-brief-v8"))
-    expect(dialog.get_by_text("MOCK / STUB — chưa gọi LLM thật",exact=True)).to_be_visible()
+    expect(dialog.get_by_text("MOCK / STUB - chưa gọi LLM thật",exact=True)).to_be_visible()
     expect(dialog.get_by_text("Nội dung giả lập để kiểm tích hợp, không dùng làm kết luận điều tra.",exact=True)).to_be_visible()
     dialog.locator("details > summary").click()
-    expect(dialog.get_by_text("source-brief-v8",exact=True)).to_be_visible()
+    expect(dialog.locator("details").get_by_text("source-brief-v8",exact=True)).to_be_visible()
     expect(dialog.get_by_text("synthetic-ui-job",exact=True)).to_be_visible()
     dialog.get_by_role("button",name="Đóng Brief",exact=True).click()
     expect(page.get_by_role("dialog",name="Incident Brief",exact=True)).to_have_count(0)
