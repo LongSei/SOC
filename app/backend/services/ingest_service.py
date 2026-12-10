@@ -1,7 +1,8 @@
 """Ingest Orchestration Service for SOC Copilot (Component C).
 
 Executes the primary pipeline:
-Event Ingestion -> Validation -> ML Scoring -> Policy Priority -> Alert Persistence -> Brief Dispatch -> Audit Logging.
+Event Ingestion -> Validation -> ML Scoring -> Policy Priority -> Alert Persistence + Audit Logging
+(một transaction) -> Brief Dispatch.
 
 Invariants:
 - Invalid Event bị từ chối trước khi ghi state/inference (Pydantic + kiểm cấu trúc luôn bật +
@@ -153,6 +154,28 @@ class IngestService:
                 brief_status=BriefStatus.PENDING, created_at_ms=now_ms, updated_at_ms=now_ms,
             )
             job = self.brief_dispatcher.create_job(provisional, event, pred)
+        job_id = job.job_id if job else None
+        # 4b. Audit Logging (FR-08), đủ ID để truy vết. Ghi CÙNG transaction với alert (F5): dừng
+        # giữa chừng không để lại alert thiếu EVENT_INGESTED (trước đây là transaction riêng sau
+        # bước brief; request lặp lại chỉ trả "duplicate" nên audit thiếu vĩnh viễn). brief_status
+        # trong details là trạng thái lúc commit alert; kết quả brief có BRIEF_RESULT_RECEIVED riêng.
+        ingest_audit = (
+            "EVENT_INGESTED",
+            "system-ingest",
+            {
+                "run_id": event.run_id,
+                "event_id": event.event_id,
+                "alert_id": alert_id,
+                "brief_job_id": job_id,
+                "outcome": outcome,
+                "priority": priority.value,
+                "score": pred.score,
+                "model_version": pred.model_version,
+                "preprocessing_version": pred.preprocessing_version,
+                "policy_version": self.policy_engine.policy_version,
+                "ml_error_code": pred.error_code,
+            },
+        )
         alert, created = self.repo.create_alert_once(
             alert_id=alert_id,
             run_id=event.run_id,
@@ -164,13 +187,13 @@ class IngestService:
             brief_status=BriefStatus.NOT_REQUESTED,
             job=job,
             queue_max=settings.brief_queue_max,
+            audit=ingest_audit,
         )
         if not created:
             # Request khác cùng (run_id, event_id) đã tạo alert trước (UNIQUE): trả alert đó.
             return alert, "duplicate", outcome
 
-        # 5. Brief (Component D Interface): alert đã commit và đọc được trước bước này.
-        job_id = job.job_id if job else None
+        # 5. Brief (Component D Interface): alert (và audit ingest) đã commit trước bước này.
         if job is not None and alert.brief_status == BriefStatus.FAILED:
             log.warning("Brief queue full: alert %s saved, brief failed (ERR_QUEUE_FULL)", alert_id)
         elif job is not None:
@@ -191,26 +214,5 @@ class IngestService:
                 log.error("Brief generation failed for alert %s: %s", alert_id, type(e).__name__)
                 self.repo.fail_brief_job(job.job_id, "ERR_WORKER_EXCEPTION")
             alert = self.repo.get_alert(alert_id) or alert
-
-        # 6. Audit Logging (FR-08) — đủ ID để truy vết.
-        self.repo.record_audit(
-            event_type="EVENT_INGESTED",
-            entity_id=alert_id,
-            user_id="system-ingest",
-            details={
-                "run_id": event.run_id,
-                "event_id": event.event_id,
-                "alert_id": alert_id,
-                "brief_job_id": job_id,
-                "outcome": outcome,
-                "priority": alert.priority.value,
-                "score": alert.score,
-                "model_version": pred.model_version,
-                "preprocessing_version": pred.preprocessing_version,
-                "policy_version": self.policy_engine.policy_version,
-                "ml_error_code": pred.error_code,
-                "brief_status": alert.brief_status.value,
-            },
-        )
 
         return alert, "created", outcome
