@@ -66,7 +66,7 @@ class Settings:
         "SOC_EVENT_SCHEMA_PATH", "data/fixtures/unsw-v2-development/runtime/event.schema.json"
     )
 
-    # Priority thresholds (FR-03) — CHỈ cho mode mock-score-bands.
+    # Priority thresholds (FR-03): CHỈ cho mode mock-score-bands.
     # Không phải ngưỡng validation: shared/policy.v1.yaml còn để unresolved.
     threshold_critical: float = float(os.getenv("SOC_THRESHOLD_CRITICAL", "0.90"))
     threshold_high: float = float(os.getenv("SOC_THRESHOLD_HIGH", "0.75"))
@@ -114,6 +114,12 @@ class Settings:
     # File trạng thái monitor theo lô (monitor-status.v1, producer A). Rỗng = chưa cấu hình: /metrics chỉ có
     # soc_monitor_status_available 0. Chỉ đọc; backend không chạy monitor.
     monitor_status_path: str = os.getenv("SOC_MONITOR_STATUS_PATH", "").strip()
+    # Link runbook chế độ suy giảm hiện trên banner UI khi monitor báo degraded (F13). Mặc định trỏ mục
+    # "Sức khỏe model" của deployment/RUNBOOK.md trên GitHub; đặt URL nội bộ nếu demo không có mạng.
+    degraded_runbook_url: str = os.getenv(
+        "SOC_DEGRADED_RUNBOOK_URL",
+        "https://github.com/LongSei/SOC/blob/main/deployment/RUNBOOK.md#sức-khỏe-model-monitor-drift-theo-lô",
+    ).strip()
 
 
 settings = Settings()

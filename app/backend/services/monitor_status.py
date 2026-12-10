@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -127,6 +128,36 @@ def current(path: Optional[str] = None) -> Optional[Dict[str, Any]]:
     except Exception as exc:  # noqa: BLE001
         logger.warning("Không đọc được trạng thái monitor: %s", type(exc).__name__)
         return None
+
+
+# Khớp luật SocMonitorStale (deployment/monitoring/alerts.yml): quá 26 giờ thì số của lần chạy gần nhất đã cũ.
+STALE_AFTER_S = 93600
+DEGRADED_TITLE = "Detector suy giảm: rủi ro bỏ sót tăng"
+
+
+def detector_health(doc: Optional[Dict[str, Any]], runbook_url: str,
+                    now_s: Optional[float] = None) -> Dict[str, Any]:
+    """Trạng thái suy giảm cho GET /api/v1/status và banner UI (F13). Không bao giờ raise.
+
+    Chỉ đọc file monitor-status.v1 đã kiểm; không đổi priority, score hay alert. ``degraded`` là giá trị của file
+    (True/False, None khi kênh ttl_drift không có). File cũ vẫn giữ ``degraded`` (như SocTTLDriftDegraded không tự
+    tắt khi file cũ) và báo thêm ``stale``. Không có file hợp lệ: ``available`` False, ``degraded`` None.
+    """
+    base: Dict[str, Any] = {"available": False, "degraded": None, "run_finished_at": None, "run_age_s": None,
+                            "stale": None, "windows_evaluated": None, "title": None, "runbook_url": runbook_url or None}
+    if doc is None:
+        return base
+    try:
+        now = time.time() if now_s is None else now_s
+        age = max(0.0, now - run_finished_epoch(doc))
+        degraded = doc["degraded"] if isinstance(doc["degraded"], bool) else None
+        return {**base, "available": True, "degraded": degraded, "run_finished_at": doc["run_finished_at"],
+                "run_age_s": int(age), "stale": age > STALE_AFTER_S,
+                "windows_evaluated": int(doc["windows_evaluated"]),
+                "title": DEGRADED_TITLE if degraded else None}
+    except Exception as exc:  # noqa: BLE001 - /api/v1/status không được hỏng vì file monitor
+        logger.warning("Không tính được trạng thái suy giảm: %s", type(exc).__name__)
+        return base
 
 
 def families(doc: Optional[Dict[str, Any]]) -> List[Tuple[str, str, str, List[Sample]]]:
