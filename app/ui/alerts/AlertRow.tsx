@@ -1,6 +1,6 @@
 import React from "react";
 import { PriorityBadge } from "./PriorityBadge";
-import { FileText, Eye, CircleX } from "lucide-react";
+import { FileText, CircleX } from "lucide-react";
 import type { Alert } from "../types";
 import { isBinaryReview, SCORE_HINT } from "./policyDisplay";
 
@@ -25,8 +25,17 @@ export const AlertRow: React.FC<AlertRowProps> = ({ rank, alert, onViewFlow, onV
       </td>
 
       <td className="py-2.5 px-3.5">
-        <div className="font-mono text-xs text-ink font-medium">{alert.event_id}</div>
-        <div className="font-mono text-[10.5px] text-muted">{alert.run_id}</div>
+        <button
+          type="button"
+          onClick={() => onViewFlow(alert)}
+          className="text-left group"
+          title="Bấm để xem chi tiết flow"
+        >
+          <div className="font-mono text-xs text-ink font-medium group-hover:text-accent group-hover:underline">
+            {alert.event_id}
+          </div>
+          <div className="font-mono text-[10.5px] text-muted">{alert.run_id}</div>
+        </button>
       </td>
 
       <td className="py-2.5 px-3.5">
@@ -72,49 +81,36 @@ export const AlertRow: React.FC<AlertRowProps> = ({ rank, alert, onViewFlow, onV
             <span>Failed</span>
           </button>
         ) : alert.brief_status === "pending" ? (
-          <span className="text-xs text-muted font-mono">Đang tạo</span>
+          <span className="text-xs text-warn font-mono">Đang tạo</span>
         ) : (
           <span className="text-xs text-muted font-mono">None</span>
         )}
       </td>
 
       <td className="py-2.5 px-3.5 text-right">
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex items-center justify-end gap-1.5">
           <button
-            onClick={() => onViewFlow(alert)}
-            className="h-7 w-7 flex items-center justify-center rounded-ctl border border-line bg-surface hover:bg-structure text-muted hover:text-ink transition shadow-sm"
-            title="Xem chi tiết flow"
-          >
-            <Eye className="w-3.5 h-3.5" />
-          </button>
-
-          <button
+            type="button"
             onClick={() => onAction(alert, "acknowledge")}
-            className="h-7 px-2 border border-line bg-surface hover:bg-structure text-ink text-[11px] font-medium rounded-ctl transition shadow-sm"
+            className="h-7 px-2.5 border border-line bg-surface hover:bg-structure text-ink text-[11px] font-medium rounded-ctl transition shadow-sm"
           >
             Xác nhận
           </button>
 
-          <button
-            onClick={() => onAction(alert, "escalate")}
-            className="h-7 px-2 border border-warn-bd bg-warn-bg text-warn hover:bg-warn-bd/40 text-[11px] font-medium rounded-ctl transition shadow-sm"
+          <select
+            aria-label={`Thao tác khác cho ${alert.alert_id}`}
+            value=""
+            onChange={(e) => {
+              const val = e.target.value as "escalate" | "false_positive" | "close" | "";
+              if (val) onAction(alert, val);
+            }}
+            className="h-7 px-2 border border-line bg-surface hover:bg-structure text-ink text-[11px] font-medium rounded-ctl transition shadow-sm cursor-pointer focus:outline-none focus:border-accent"
           >
-            Chuyển cấp
-          </button>
-
-          <button
-            onClick={() => onAction(alert, "false_positive")}
-            className="h-7 px-2 border border-bad-bd bg-bad-bg text-bad hover:bg-bad-bd/40 text-[11px] font-medium rounded-ctl transition shadow-sm"
-          >
-            False Pos
-          </button>
-
-          <button
-            onClick={() => onAction(alert, "close")}
-            className="h-7 px-2 border border-good-bd bg-good-bg text-good hover:bg-good-bd/40 text-[11px] font-medium rounded-ctl transition shadow-sm"
-          >
-            Đóng
-          </button>
+            <option value="">Xử lý ▾</option>
+            <option value="escalate">Chuyển cấp</option>
+            <option value="false_positive">False Positive</option>
+            <option value="close">Đóng case</option>
+          </select>
         </div>
       </td>
     </tr>

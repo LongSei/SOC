@@ -173,17 +173,26 @@ class SOCRepository:
                 return None
             job = conn.execute(
                 "SELECT job_id, status, attempts FROM brief_jobs WHERE run_id=? AND event_id=? "
-                "ORDER BY created_at_ms DESC, job_id LIMIT 1", (run_id, event_id)).fetchone()
+                "ORDER BY created_at_ms DESC, job_id LIMIT 1",
+                (run_id, event_id),
+            ).fetchone()
             not_flagged = False
             if row["alert_id"] is None and row["pred_status"] == "success":
-                audits = conn.execute("SELECT details_json FROM audit_logs WHERE event_type='EVENT_NOT_FLAGGED' "
-                                      "AND entity_id=?", (event_id,)).fetchall()
+                audits = conn.execute(
+                    "SELECT details_json FROM audit_logs WHERE event_type='EVENT_NOT_FLAGGED' "
+                    "AND entity_id=?",
+                    (event_id,),
+                ).fetchall()
                 for audit in audits:
                     try:
                         details = json.loads(audit["details_json"])
                     except (ValueError, TypeError):
                         continue
-                    if isinstance(details, dict) and details.get("run_id") == run_id and details.get("event_id") == event_id:
+                    if (
+                        isinstance(details, dict)
+                        and details.get("run_id") == run_id
+                        and details.get("event_id") == event_id
+                    ):
                         not_flagged = True
                         break
             state = _trace_state(row["pred_status"], row["alert_id"], row["brief_status"], not_flagged)
@@ -193,6 +202,35 @@ class SOCRepository:
                     "priority": row["priority"], "policy_version": row["policy_version"],
                     "prediction": prediction, "job_status": job["status"] if job else None,
                     "job_attempts": job["attempts"] if job else 0}
+
+    def list_runs(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """Liệt kê các run_id đã ingest kèm thống kê event/alert cho UI."""
+        with db_transaction(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT e.run_id,
+                       COUNT(*) AS total_events,
+                       COUNT(a.alert_id) AS alert_count,
+                       SUM(CASE WHEN a.priority = 'Unscored' THEN 1 ELSE 0 END) AS unscored_count,
+                       MAX(e.created_at_ms) AS last_event_at_ms
+                FROM events e
+                LEFT JOIN alerts a ON a.run_id = e.run_id AND a.event_id = e.event_id
+                GROUP BY e.run_id
+                ORDER BY last_event_at_ms DESC, e.run_id ASC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+            return [
+                {
+                    "run_id": r["run_id"],
+                    "total_events": r["total_events"],
+                    "alert_count": r["alert_count"],
+                    "unscored_count": r["unscored_count"] or 0,
+                    "last_event_at_ms": r["last_event_at_ms"],
+                }
+                for r in rows
+            ]
 
     def list_run_events(self, run_id: str, limit: int = 100,
                         after: int = 0) -> Tuple[List[Dict[str, Any]], Optional[int]]:

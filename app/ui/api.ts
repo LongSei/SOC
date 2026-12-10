@@ -1,4 +1,16 @@
-import type { Alert, BriefResult, CaseStatus, MetricsSnapshot, PriorityLevel, ReadinessStatus, SystemHealth } from "./types";
+import type {
+  Alert,
+  AuditLogEntry,
+  BriefResult,
+  CaseStatus,
+  MetricsSnapshot,
+  PriorityLevel,
+  ReadinessStatus,
+  RunEventsResponse,
+  RunSummary,
+  SystemHealth,
+  SystemStatusDetail,
+} from "./types";
 
 const BASE_URL = "";
 
@@ -163,5 +175,44 @@ export async function sendSimulatedEvent(): Promise<Alert> {
   });
   ensureAuthorized(res);
   if (!res.ok) throw new Error("Failed to ingest test event");
+  return res.json();
+}
+
+export async function fetchRuns(limit = 50): Promise<RunSummary[]> {
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/runs?limit=${limit}`));
+  if (!res.ok) throw new Error("Failed to fetch runs");
+  const data = await res.json();
+  return Array.isArray(data?.items) ? data.items : [];
+}
+
+export async function fetchRunEvents(
+  runId: string,
+  params?: { limit?: number; cursor?: string | null }
+): Promise<RunEventsResponse> {
+  const qs = new URLSearchParams();
+  qs.set("limit", String(params?.limit ?? 100));
+  if (params?.cursor) qs.set("cursor", params.cursor);
+  const res = ensureAuthorized(
+    await fetch(`${BASE_URL}/api/v1/runs/${encodeURIComponent(runId)}/events?${qs.toString()}`)
+  );
+  if (!res.ok) throw new Error(`Failed to fetch events for run ${runId}`);
+  return res.json();
+}
+
+export async function fetchStatusDetail(): Promise<SystemStatusDetail> {
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/status`));
+  if (!res.ok) throw new Error("Failed to fetch system status");
+  return res.json();
+}
+
+export async function fetchAuditLogs(params?: {
+  entity_id?: string;
+  limit?: number;
+}): Promise<AuditLogEntry[]> {
+  const qs = new URLSearchParams();
+  qs.set("limit", String(params?.limit ?? 30));
+  if (params?.entity_id) qs.set("entity_id", params.entity_id);
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/audit?${qs.toString()}`));
+  if (!res.ok) throw new Error("Failed to fetch audit logs");
   return res.json();
 }
