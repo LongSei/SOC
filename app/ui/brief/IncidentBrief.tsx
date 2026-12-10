@@ -1,8 +1,13 @@
-import React from "react";
-import { BookOpen, CheckSquare, FileText, ExternalLink, Info, X } from "lucide-react";
-import type { BriefResult } from "../types";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { BookOpen, CheckSquare, Eye, FileText, ExternalLink, Info, ListTree, X } from "lucide-react";
+import type { Alert, BriefResult } from "../types";
 import { SourceReference } from "./SourceReference";
 import { splitBriefSummary, summaryParts } from "./briefPresentation";
+import { checklistClaim, describeSource, segmentClaims, structuredClaims, type BriefClaim, type TextSegment } from "./briefClaims";
+import { describeAlertBriefStatus, describeBriefStatus } from "./briefStatus";
+import { BriefStatusBadge } from "./BriefStatusBadge";
+import { ClaimEvidence, ClaimSpan } from "./ClaimEvidence";
+import { useSourceCache } from "./sourceApi";
 
 // Encode source paths as one segment; source text is always rendered as plain React text.
 const referenceHref = (ref: string): string => {
@@ -12,13 +17,49 @@ const referenceHref = (ref: string): string => {
   return `/api/v1/references/${encodeURIComponent(file)}${anchor ? `#${encodeURIComponent(anchor)}` : ""}`;
 };
 
+const EVIDENCE_PANEL_ID = "brief-claim-evidence";
+
+const emphasized = (text: string) => summaryParts(text).map((part, index) => part.emphasized
+  ? <strong key={index} className="font-semibold">{part.text}</strong>
+  : <React.Fragment key={index}>{part.text}</React.Fragment>);
+
 interface IncidentBriefProps {
   brief: BriefResult | null;
   isLoading: boolean;
   onClose: () => void;
+  /** Alert đang mở. Khi chưa có BriefResult, huy hiệu hiện trạng thái pending/not_requested của alert. */
+  alert?: Pick<Alert, "event_id" | "brief_status"> | null;
+  /** Tùy chọn, shell truyền vào: brief lỗi có nút mở thẳng chi tiết flow của alert (không retry, không đổi alert). */
+  onShowFlow?: () => void;
 }
 
-export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, onClose }) => {
+export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, onClose, alert, onShowFlow }) => {
+  const [activeClaimId, setActiveClaimId] = useState<string | null>(null);
+  const sources = useSourceCache(brief?.corpus_version, brief?.index_version);
+  useEffect(() => setActiveClaimId(null), [brief?.job_id]);
+  const activate = useCallback((claim: BriefClaim) => setActiveClaimId(claim.id), []);
+  const clear = useCallback(() => setActiveClaimId(null), []);
+
+  const view = useMemo(() => {
+    if (!brief) return null;
+    const failed = brief.status === "failure";
+    // Only known core statements are separated. Failure and legacy/unknown prose remain intact.
+    const summary = failed ? { core: null, body: brief.summary } : splitBriefSummary(brief.summary);
+    const bodySegments = segmentClaims(summary.body, "summary", "summary");
+    const uncertaintySegments = brief.uncertainty ? segmentClaims(brief.uncertainty, "uncertainty", "uncertainty") : [];
+    const checklist = brief.checklist.map((item, idx) => ({ item, claim: checklistClaim(item, `checklist-${idx}`) }));
+    // `claims` là trường đề xuất, chưa có trong BriefResult v1: chỉ hiển thị khi producer gửi.
+    const structured = failed ? null : structuredClaims((brief as unknown as Record<string, unknown>).claims);
+    const all: BriefClaim[] = [
+      ...bodySegments.flatMap(segment => segment.claim ? [segment.claim] : []),
+      ...(failed ? [] : checklist.flatMap(entry => entry.claim ? [entry.claim] : [])),
+      ...uncertaintySegments.flatMap(segment => segment.claim ? [segment.claim] : []),
+      ...(structured?.claims ?? []),
+    ];
+    return { failed, summary, bodySegments, uncertaintySegments, checklist, structured, all,
+      status: describeBriefStatus(brief as unknown as Record<string, unknown>) };
+  }, [brief]);
+
   if (isLoading) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
@@ -29,15 +70,48 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
       </div>
     );
   }
-  if (!brief) return null;
-
-  const isMock = /(^|[-_])(mock|stub|fake|fault)([-_]|$)/i.test(brief.model_version || "");
-  const generationLabel = isMock ? "MOCK / STUB — chưa gọi LLM thật"
-    : brief.model_version?.startsWith("gemini-") ? "LLM — Gemini (theo model version)"
-    : "Chưa xác định nguồn sinh brief";
-  const failed = brief.status === "failure";
-  // Only known core statements are separated. Failure and legacy/unknown prose remain intact.
-  const summary = failed ? { core: null, body: brief.summary } : splitBriefSummary(brief.summary);
+  if (!brief || !view) {
+    // Chưa có BriefResult: chỉ hiện trạng thái thật của alert, không dựng nội dung brief.
+    const pending = alert ? describeAlertBriefStatus(alert.brief_status) : null;
+    if (!alert || !pending) return null;
+    return (
+      <div role="dialog" aria-modal="true" aria-label="Incident Brief" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
+        <div className="rounded-card border border-line bg-structure p-[3px] shadow-pop w-full max-w-lg">
+          <div className="rounded-inner border border-line bg-surface">
+            <div className="flex items-start justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-line">
+              <div className="flex items-start gap-2 min-w-0">
+                <BookOpen className="w-5 h-5 mt-0.5 shrink-0 text-accent" />
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-ink">Investigation Brief</h3>
+                  <p className="text-xs text-muted break-all">Event: {alert.event_id}</p>
+                </div>
+              </div>
+              <button type="button" onClick={onClose} aria-label="Đóng Incident Brief"
+                className="p-1 rounded-ctl text-muted hover:text-ink hover:bg-structure-2 shrink-0">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-5"><BriefStatusBadge status={pending} /></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const { failed, summary } = view;
+  const activeClaim = view.all.find(claim => claim.id === activeClaimId) ?? null;
+  const evidence = (claim: BriefClaim | null) => claim && activeClaim?.id === claim.id ? (
+    <ClaimEvidence claim={claim} panelId={EVIDENCE_PANEL_ID} briefReferences={brief.source_references ?? []}
+      getSource={sources.get} loadSource={sources.load} documentHref={referenceHref} onClose={clear} />
+  ) : null;
+  const claimSpan = (claim: BriefClaim, content: React.ReactNode) => (
+    <ClaimSpan claim={claim} active={activeClaim?.id === claim.id} panelId={EVIDENCE_PANEL_ID}
+      onActivate={activate} onClear={clear}>{content}</ClaimSpan>
+  );
+  const renderSegments = (segments: TextSegment[], format: (text: string) => React.ReactNode) =>
+    segments.map((segment, index) => segment.claim
+      ? <React.Fragment key={segment.claim.id}>{claimSpan(segment.claim, format(segment.text))}</React.Fragment>
+      : <React.Fragment key={`text-${index}`}>{format(segment.text)}</React.Fragment>);
+  const activeIn = (segments: TextSegment[]) => segments.find(segment => segment.claim && segment.claim.id === activeClaim?.id)?.claim ?? null;
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Incident Brief" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
@@ -58,16 +132,21 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
           </div>
 
           <div className="p-4 sm:p-5 overflow-y-auto min-h-0 space-y-5">
-            <div className="text-xs text-muted space-y-1">
-              <p className={isMock ? "font-semibold text-warn" : ""}>{generationLabel}</p>
-              {isMock && <p>Nội dung giả lập để kiểm tích hợp, không dùng làm kết luận điều tra.</p>}
-            </div>
+            <BriefStatusBadge status={view.status} />
+
+            {view.all.length > 0 && (
+              <p data-testid="claim-hint" className="text-xs text-muted">
+                Câu có citation [mã thẻ] được gạch chân chấm. Bấm hoặc dùng Tab tới câu đó để xem loại thẻ, mã thẻ và câu nguồn được cite.
+              </p>
+            )}
 
             {failed && (
               <div role="alert" className="rounded-ctl border border-bad-bd bg-bad-bg p-3 text-sm text-bad">
                 <p className="font-semibold">Tạo brief thất bại. Alert vẫn được giữ để xem xét.</p>
                 <p className="text-xs font-mono break-all mt-1">Mã lỗi: {brief.error_code || "Không có mã lỗi"}</p>
-                <p className="text-xs mt-1">Không có nội dung brief để dựa vào. Analyst cần xem trực tiếp dữ liệu flow của alert (nút Xem chi tiết flow trên bảng alert).</p>
+                <p className="text-xs mt-1">Không có nội dung brief để dựa vào. Analyst cần xem trực tiếp dữ liệu flow của alert {onShowFlow
+                  ? "(dùng nút Xem chi tiết flow bên dưới)."
+                  : "(nút Xem chi tiết flow trên bảng alert)."}</p>
               </div>
             )}
 
@@ -85,10 +164,9 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
                     {summary.core ? "Quan sát chính" : "Tóm tắt sự kiện"}
                   </h4>
                   <p data-testid="brief-observations" className="text-sm text-ink leading-relaxed whitespace-pre-wrap break-words">
-                    {summaryParts(summary.body).map((part, index) => part.emphasized
-                      ? <strong key={index} className="font-semibold">{part.text}</strong>
-                      : <React.Fragment key={index}>{part.text}</React.Fragment>)}
+                    {renderSegments(view.bodySegments, emphasized)}
                   </p>
+                  {evidence(activeIn(view.bodySegments))}
                 </div>
               )}
             </section>
@@ -100,13 +178,19 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
                 </h4>
                 <p className="text-xs text-muted mb-3">Giữ điều kiện áp dụng của từng bước. Dấu tích chỉ hỗ trợ theo dõi trong lần mở này.</p>
                 <ol className="space-y-2">
-                  {brief.checklist.map((item, idx) => (
+                  {view.checklist.map(({ item, claim }, idx) => (
                     <li key={`${brief.job_id}:${idx}`}>
-                      <label className="flex items-start gap-3 p-3 rounded-ctl bg-page border border-line cursor-pointer text-sm text-ink">
-                        <input type="checkbox" className="mt-1 shrink-0 rounded border-line text-accent accent-blue-600" />
-                        <span className="text-muted text-xs mt-0.5 shrink-0" aria-hidden="true">{idx + 1}.</span>
-                        <span data-testid="brief-checklist-text" className="min-w-0 leading-relaxed whitespace-pre-wrap break-words">{item}</span>
-                      </label>
+                      <div className="flex items-start gap-3 p-3 rounded-ctl bg-page border border-line text-sm text-ink">
+                        <label className="flex items-start gap-2 shrink-0 cursor-pointer">
+                          <input type="checkbox" aria-label={`Đánh dấu đã xem bước ${idx + 1}`}
+                            className="mt-1 shrink-0 rounded border-line text-accent accent-blue-600" />
+                          <span className="text-muted text-xs mt-0.5 shrink-0" aria-hidden="true">{idx + 1}.</span>
+                        </label>
+                        <span data-testid="brief-checklist-text" className="min-w-0 leading-relaxed whitespace-pre-wrap break-words">
+                          {claim ? claimSpan(claim, item) : item}
+                        </span>
+                      </div>
+                      {evidence(claim)}
                     </li>
                   ))}
                 </ol>
@@ -118,7 +202,32 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
                 <h4 className="text-xs font-semibold text-muted flex items-center gap-1.5 mb-2">
                   <Info className="w-4 h-4 shrink-0" />Thiếu dữ kiện & giới hạn kết luận
                 </h4>
-                <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap break-words">{brief.uncertainty}</p>
+                <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap break-words">
+                  {renderSegments(view.uncertaintySegments, text => text)}
+                </p>
+                {evidence(activeIn(view.uncertaintySegments))}
+              </section>
+            )}
+
+            {view.structured && (view.structured.claims.length > 0 || view.structured.rejected > 0) && (
+              <section aria-label="Claim có cấu trúc" data-testid="brief-structured-claims">
+                <h4 className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                  <ListTree className="w-4 h-4 shrink-0" />Claim có cấu trúc
+                </h4>
+                <p className="text-xs text-muted mb-2">Trường đề xuất, chưa có trong BriefResult v1. Mỗi citation mang quote nguyên văn để đối chiếu với thẻ.</p>
+                {view.structured.rejected > 0 && (
+                  <p data-testid="structured-rejected" className="text-xs text-warn font-semibold mb-2">
+                    {view.structured.rejected} claim sai dạng (thiếu text hoặc citation) không được hiển thị.
+                  </p>
+                )}
+                <ol className="space-y-2">
+                  {view.structured.claims.map(claim => (
+                    <li key={claim.id} className="text-sm text-ink leading-relaxed">
+                      {claimSpan(claim, claim.text)}
+                      {evidence(claim)}
+                    </li>
+                  ))}
+                </ol>
               </section>
             )}
 
@@ -129,7 +238,8 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
                 </h4>
                 <ul className="space-y-2 text-xs font-mono">
                   {brief.source_references.map((ref, idx) => (
-                    <li key={idx}>
+                    <li key={idx} className="space-y-0.5">
+                      <span className="block font-sans text-[11px] text-muted">{describeSource(ref).kindLabel}</span>
                       {ref.split("#")[0].endsWith(".md") ? (
                         <a href={referenceHref(ref)} target="_blank" rel="noopener noreferrer"
                           className="text-accent underline break-all">{ref}</a>
@@ -157,7 +267,13 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
             </details>
           </div>
 
-          <div className="px-5 py-3 border-t border-line bg-structure flex justify-end shrink-0">
+          <div className="px-5 py-3 border-t border-line bg-structure flex justify-end gap-2 shrink-0">
+            {failed && onShowFlow && (
+              <button type="button" onClick={onShowFlow}
+                className="flex items-center gap-1.5 rounded-ctl border border-line bg-surface hover:bg-structure-2 px-3 py-1.5 text-sm font-semibold text-ink">
+                <Eye className="w-4 h-4" />Xem chi tiết flow
+              </button>
+            )}
             <button type="button" onClick={onClose}
               className="rounded-ctl bg-accent hover:bg-accent/90 text-white px-4 py-1.5 text-sm font-semibold shadow-sm">
               Đóng Brief
