@@ -201,6 +201,14 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 2696cc70df15f1a8c8681fb2067fd2c069d8f234855f3b2b1ba47881223a431e  evaluation/reports/v0.6.0-A-load-smoke/first/attempts.jsonl
 1dab8590b5d1079f40c16cac1a89518c874607329e7af23468a8d43fe0be40a4  evaluation/reports/v0.6.0-A-load-smoke/first/run_report.json
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
+723a74203191dc30cc93ca5e71046ef897d9e25edeb94f17cb3893f607bb6a18  evaluation/reports/v1.0.0-A-base-rate-grouping/alert-grouping.csv
+dca5ef03894d2019365dd50551751a74ca380142b87c225647d982615f16b1f8  evaluation/reports/v1.0.0-A-base-rate-grouping/alert-grouping.json
+6953cdae4f42ef45054a54e2075f64c99fde1d870d729f4b976a701ae54d9654  evaluation/reports/v1.0.0-A-base-rate-grouping/alert-grouping.md
+1ec7c2fc64ce54e32233607e93ceafa41e7f3e7298bdfa78e46e3d02abd05097  evaluation/reports/v1.0.0-A-base-rate-grouping/base-rate-precision.csv
+09e2a7858761239f0d95c32cef7883d28e92e5851e27135f854fbaebbf9cc712  evaluation/reports/v1.0.0-A-base-rate-grouping/base-rate-precision.json
+e952f08446c69d8f2ab65bbe7c7509a04fbb6f296c612e9f136e7faa6116ec16  evaluation/reports/v1.0.0-A-base-rate-grouping/base-rate-precision.md
+4e7256d18b16f19edd274dd91f5c9fdb71b18ba47d49abbeb6ea6542c44b9816  evaluation/reports/v1.0.0-A-base-rate-grouping/fp-host-curve.csv
+2d572aef8d9c224a24c9fe43eaaceee3aed97af0e0627bb33144233ffd3f2f88  evaluation/reports/v1.0.0-A-base-rate-grouping/summary.md
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
@@ -267,6 +275,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 6b7a7984c87c2f736b2af131c7869da8edf6781ffe7f8f3cf65ac4a709fb5d10  handoffs/v0.5.0/v0.5.0-D-evaluation-run.md
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
+da12dadc566e7eadbf3dae2c7cbf44c1efe601ede5a6145dce9eb48185d51126  handoffs/v1.0.0/v1.0.0-A-alert-grouping-proposal.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
