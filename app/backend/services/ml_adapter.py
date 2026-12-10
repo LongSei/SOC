@@ -8,11 +8,22 @@ In v0.1.0 (Mock mode):
 from __future__ import annotations
 
 import hashlib
+import logging
 import threading
 from typing import Any, Dict, Optional
 
 from app.backend.core.config import settings
 from app.backend.models.contracts import EventInput, PredictionResult
+from app.backend.services.ml_serving_guard import (
+    MODEL_NOT_PRODUCTION,
+    OVERRIDE_REGISTRY_MISMATCH,
+    OVERRIDE_REGISTRY_UNAVAILABLE,
+    ServingCheck,
+    check_serving,
+    resolve_repo_path,
+)
+
+log = logging.getLogger("soc-ml-adapter")
 
 
 class MLPredictionAdapter:
@@ -82,6 +93,8 @@ class BundlePredictionAdapter:
     """
 
     def __init__(self, adapter: Any = None):
+        # Adapter tiêm từ tests: không kiểm registry. Nạp từ cấu hình: kiểm cặp (bundle, ngưỡng).
+        self.serving_check = ServingCheck(True)
         if adapter is None:
             from ml.adapter import PredictionAdapter  # import trễ: mode mock không cần pandas/sklearn
 
@@ -92,11 +105,22 @@ class BundlePredictionAdapter:
                 bundle_dir=settings.ml_bundle_dir,
                 threshold_override=threshold_override,
             )
+            self.serving_check = check_serving(
+                adapter, threshold_override, resolve_repo_path(settings.ml_registry_path or "ml/registry/models.v1.json")
+            )
+            if not self.serving_check.ok:
+                log.warning("Cấu hình model không được phục vụ (%s): %s. /ready 503; đặt SOC_ML_BUNDLE_DIR và "
+                            "SOC_ML_THRESHOLD_OVERRIDE theo cùng một mục ml/registry/models.v1.json (RUNBOOK mục 7).",
+                            self.serving_check.code, self.serving_check.detail)
         self._adapter = adapter
         self.model_version = getattr(adapter, "model_version", "unavailable")
         self.preprocessing_version = getattr(adapter, "preprocessing_version", "unavailable")
 
     def score_event(self, event: EventInput) -> PredictionResult:
+        # Override không thuộc bundle đang nạp: không chấm điểm âm thầm bằng ngưỡng của model khác,
+        # IngestService đổi lỗi thành Unscored. Thiếu ngưỡng thì adapter B tự trả THRESHOLD_NOT_CONFIGURED.
+        if self.serving_check.code in (MODEL_NOT_PRODUCTION, OVERRIDE_REGISTRY_MISMATCH, OVERRIDE_REGISTRY_UNAVAILABLE):
+            raise RuntimeError(self.serving_check.code)
         return PredictionResult.model_validate(self._adapter.predict(event.model_dump()))
 
 

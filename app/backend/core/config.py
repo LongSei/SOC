@@ -63,6 +63,9 @@ class Settings:
     ml_adapter: str = os.getenv("SOC_ML_ADAPTER", "mock").strip().lower()
     ml_bundle_dir: str = os.getenv("SOC_ML_BUNDLE_DIR", "ml/bundle").strip()
     ml_threshold_override: str = os.getenv("SOC_ML_THRESHOLD_OVERRIDE", "").strip()
+    # Registry model của B (chỉ đọc). Có SOC_ML_THRESHOLD_OVERRIDE thì bundle đang nạp phải khớp mục
+    # registry mà ngưỡng đó thuộc về, lệch thì /ready 503 và event Unscored (services/ml_serving_guard.py).
+    ml_registry_path: str = os.getenv("SOC_ML_REGISTRY_PATH", "ml/registry/models.v1.json").strip()
     # Policy: "mock-score-bands" (ngưỡng mock bên dưới) hoặc "binary-review"
     # (binary=0 -> Not flagged, binary=1 -> Review Required/Medium; High chưa bật).
     policy_mode: str = os.getenv("SOC_POLICY_MODE", "mock-score-bands").strip().lower()
