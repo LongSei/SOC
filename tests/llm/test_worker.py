@@ -140,3 +140,15 @@ def test_input_budget_skips_generation():
     result = BriefWorker(Retriever(DEFAULT_CORPUS), gen).process(job)
     assert result.error_code == "ERR_LLM_INPUT_SIZE"
     assert not gen.calls
+
+
+def test_medium_core_statement_is_review_required_not_graded_tier():
+    """Audit v1.0.0-A-ui-safety-audit M9: binary-review chỉ sinh Medium khi gắn cờ."""
+    from llm.worker import REVIEW_REQUIRED_CORE, summary_context
+    job = load_job(FIXTURE).model_copy(update={"priority": "Medium",
+                                               "prediction": {"status": "success", "binary_prediction": 1, "score": 0.7}})
+    assert summary_context(job) == REVIEW_REQUIRED_CORE
+    assert "trung bình" not in summary_context(job)
+    assert summary_context(job, legacy=True) == "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên trung bình."
+    high = job.model_copy(update={"priority": "High"})
+    assert summary_context(high) == summary_context(high, legacy=True)

@@ -85,7 +85,7 @@ def evaluate():
         if cid in mapping:
             raw=read(mapping[cid])["raw_response"]
             brief=GeneratedBrief.model_validate_json(raw)
-            assert old["summary"]==summary_context(job)+" "+brief.summary.strip()
+            assert old["summary"]==summary_context(job, legacy=True)+" "+brief.summary.strip()
             assert old["uncertainty"]==DISCLAIMER+brief.uncertainty
             assert old["checklist"]==brief.checklist and old["source_references"]==brief.source_references
             row["raw_path"]=mapping[cid].relative_to(ROOT).as_posix()

@@ -30,6 +30,9 @@ class Settings:
 
     # Database
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./soc_app.db")
+    # DEPRECATED (F7, báo cáo kiến trúc v1.0.0): không code runtime nào đọc giá trị này. Giữ thuộc
+    # tính để env/import cũ không lỗi; đặt SOC_DATA_DIR không đổi hành vi, chỉ sinh cảnh báo khi
+    # khởi động (application.lifespan). Database cấu hình bằng DATABASE_URL.
     data_dir: Path = Path(os.getenv("SOC_DATA_DIR", "./data"))
 
     # Security & Access Keys (FR-10)
@@ -44,6 +47,10 @@ class Settings:
     auth_tokens: str = os.getenv("SOC_AUTH_TOKENS", "")
     # Origin được gọi API từ trình duyệt khác origin (phân tách bằng dấu phẩy). Rỗng: chỉ same-origin.
     cors_origins: str = os.getenv("SOC_CORS_ORIGINS", "")
+    # /docs, /redoc, /openapi.json (F1): "auto" (mặc định) chỉ bật khi SOC_AUTH_MODE=dev-open
+    # (môi trường phát triển cục bộ); "true" bật, "false" tắt tường minh. Giá trị khác -> tắt.
+    # RUNBOOK mục 6: ngoài dev chỉ /health, /ready, / và /api/v1/session công khai.
+    expose_api_docs: str = os.getenv("SOC_EXPOSE_API_DOCS", "auto").strip().lower()
 
     # Versions & Contracts
     schema_version: str = "1.0.0"
@@ -66,7 +73,7 @@ class Settings:
         "SOC_EVENT_SCHEMA_PATH", "data/fixtures/unsw-v2-development/runtime/event.schema.json"
     )
 
-    # Priority thresholds (FR-03) — CHỈ cho mode mock-score-bands.
+    # Priority thresholds (FR-03): CHỈ cho mode mock-score-bands.
     # Không phải ngưỡng validation: shared/policy.v1.yaml còn để unresolved.
     threshold_critical: float = float(os.getenv("SOC_THRESHOLD_CRITICAL", "0.90"))
     threshold_high: float = float(os.getenv("SOC_THRESHOLD_HIGH", "0.75"))
@@ -76,7 +83,8 @@ class Settings:
     # Mock latency & flags
     auto_dispatch_brief: bool = os.getenv("SOC_AUTO_DISPATCH_BRIEF", "true").lower() in ("1", "true", "yes")
     # Worker brief: "mock" (mặc định, tests v0.1), "stub" (BriefWorker D + retrieval thật, generator
-    # xác định), "gemini" (BriefWorker D + Gemini; thiếu key -> failure, không fallback), "disabled".
+    # xác định), "gemini" (BriefWorker D + LLM thật; provider theo LLM_PROVIDER của D: gemini mặc định,
+    # openrouter, gemini_then_openrouter; thiếu key -> failure ERR_LLM_CONFIG, không fallback stub), "disabled".
     brief_worker: str = os.getenv("SOC_BRIEF_WORKER", "mock").strip().lower()
     # Chạy worker stub/gemini nền để request ingest không chờ LLM; tắt (false) chỉ cho tests.
     brief_async: bool = os.getenv("SOC_BRIEF_ASYNC", "true").lower() in ("1", "true", "yes")
@@ -84,8 +92,12 @@ class Settings:
     # (timeout/retry/API budget) còn open nên CHƯA phải cấu hình đã khóa.
     brief_workers: int = int(os.getenv("SOC_BRIEF_WORKERS", "2"))
     brief_max_attempts: int = int(os.getenv("SOC_BRIEF_MAX_ATTEMPTS", "2"))
-    # Lease phải lớn hơn thời gian tối đa một lần generate: Gemini của D tối đa 60 s x (1 + 2 retry)
-    # + backoff ~ 183 s; lease ngắn hơn làm worker khác nhận lại job và gọi LLM lần nữa.
+    # Lease phải lớn hơn thời gian tối đa một lần generate: GeminiGenerator của D giới hạn mọi lần
+    # thử + backoff trong D_LLM_TOTAL_DEADLINE_SECONDS (mặc định 60 s, llm/config.py chặn tối đa
+    # 120 s); 240 s chừa biên cho retrieval/ghi kết quả. Lease ngắn hơn làm worker khác nhận lại job
+    # và gọi LLM lần nữa.
+    # LLM_PROVIDER=gemini_then_openrouter: deadline Gemini (<= 120 s) + backoff (<= 1,5 s)
+    # + một lần OpenRouter (<= 60 s) <= 182 s, vẫn dưới lease mặc định.
     brief_lease_s: float = float(os.getenv("SOC_BRIEF_LEASE_S", "240"))
     brief_deadline_s: float = float(os.getenv("SOC_BRIEF_DEADLINE_S", "900"))
     brief_retry_backoff_s: float = float(os.getenv("SOC_BRIEF_RETRY_BACKOFF_S", "5"))
@@ -107,6 +119,26 @@ class Settings:
     # Giới hạn tốc độ theo principal cho POST /api/v1/events (event/giây, cửa sổ 1 s, trong
     # process). 0 = tắt. Mặc định 0: simulator A chạy 200 event/s; bật khi đã chốt DEC05.
     ingest_rate_per_s: int = int(os.getenv("SOC_INGEST_RATE_PER_S", "0"))
+
+
+_TRUE = ("1", "true", "yes", "on")
+_FALSE = ("0", "false", "no", "off")
+API_DOCS_VALUES = _TRUE + _FALSE + ("auto", "")
+
+
+def api_docs_enabled(cfg: "Settings") -> bool:
+    """Có mount /docs, /redoc, /openapi.json không (xem ``expose_api_docs``).
+
+    "auto"/rỗng: chỉ khi SOC_AUTH_MODE=dev-open. Giá trị không nhận ra -> False (fail closed).
+    """
+    value = (cfg.expose_api_docs or "auto").strip().lower()
+    if value in _TRUE:
+        return True
+    if value in _FALSE:
+        return False
+    if value == "auto":
+        return cfg.auth_mode.strip().lower() == "dev-open"
+    return False
 
 
 settings = Settings()

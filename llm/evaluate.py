@@ -19,7 +19,7 @@ from llm.input_validation import validate_job
 from llm.prompt import GeneratedBrief, PROMPT_VERSION
 from llm.quality import validate_quality
 from llm.retrieval import Retriever
-from llm.worker import BriefWorker, summary_context
+from llm.worker import BriefWorker, CORE_ASSEMBLIES, CORE_ASSEMBLY_CURRENT, summary_context_for
 from app.backend.models.contracts import BriefResultInput
 
 
@@ -65,8 +65,37 @@ def retrieval_metrics(expected, actual):
                 mrr_at_k=1 / first if first else 0.0, abstained=not retrieved)
 
 
-def check_brief(job, result, passages, retriever):
-    """Checks cấu trúc/provenance, KHÔNG phải semantic/human rubric score."""
+def _has_single_prefix(summary, prefix):
+    return summary.startswith(prefix) and summary.count(prefix) == 1
+
+
+def select_core_assembly(job, summary, declared=None):
+    """Chọn assembly câu core cho recorded output; ghi rõ căn cứ chọn.
+
+    Provenance khai báo trong suite (``recorded_core_assembly``) được dùng nguyên, không
+    đổi theo prefix. Không có khai báo thì chỉ suy từ exact prefix của các assembly đã
+    biết; prefix lạ cho ``core_assembly=None`` để check core fail, không tự cắt.
+    """
+    if declared is not None:
+        return dict(core_assembly=declared, selected_by="declared_provenance",
+                    core_prefix_inferred_from=None, matching_assemblies=None)
+    matches = [a for a in CORE_ASSEMBLIES if _has_single_prefix(summary, summary_context_for(job, a) + " ")]
+    if not matches:
+        return dict(core_assembly=None, selected_by="no_known_exact_prefix",
+                    core_prefix_inferred_from="exact_prefix", matching_assemblies=[])
+    # Job không phải Medium có cùng câu core ở mọi assembly: ghi đủ danh sách khớp.
+    return dict(core_assembly=matches[0], selected_by="inferred",
+                core_prefix_inferred_from="exact_prefix" if len(matches) == 1
+                else "exact_prefix_identical_across_assemblies",
+                matching_assemblies=matches)
+
+
+def check_brief(job, result, passages, retriever, *, core_assembly=CORE_ASSEMBLY_CURRENT):
+    """Checks cấu trúc/provenance, KHÔNG phải semantic/human rubric score.
+
+    ``core_assembly`` mặc định là assembly hiện hành (output live); recorded output
+    truyền assembly chọn bởi ``select_core_assembly``; ``None`` nghĩa là không xác minh được.
+    """
     checks = {"identity": all(getattr(job, k) == getattr(result, k) for k in ("job_id", "run_id", "event_id", "alert_id")),
               "schema_version": result.schema_version == "1.0.0",
               "corpus_version": result.corpus_version == retriever.corpus_version,
@@ -79,8 +108,8 @@ def check_brief(job, result, passages, retriever):
     checks["success_contract"] = result.error_code is None
     try:
         # Core prepends context after generator schema validation; assess generated fields separately.
-        prefix = summary_context(job) + " "
-        checks["core_summary_context"] = result.summary.startswith(prefix) and result.summary.count(prefix) == 1
+        prefix = summary_context_for(job, core_assembly) + " " if core_assembly is not None else None
+        checks["core_summary_context"] = prefix is not None and _has_single_prefix(result.summary, prefix)
         checks["core_disclaimer"] = bool(retriever.disclaimer) and (result.uncertainty or "").startswith(retriever.disclaimer) and result.uncertainty.count(retriever.disclaimer) == 1
         if not checks["core_summary_context"] or not checks["core_disclaimer"]:
             return checks
@@ -121,6 +150,9 @@ def validate_suite(suite, retriever):
             raise ValueError("Brief expected_status must be explicit")
         if case["expected_status"] == "failure" and not case.get("expected_error"):
             raise ValueError("Failure case needs expected_error")
+        if "recorded_core_assembly" in case and (case["recorded_core_assembly"] not in CORE_ASSEMBLIES
+                                                 or "recorded_result" not in case):
+            raise ValueError("recorded_core_assembly must be a known assembly and accompany recorded_result")
     targets = suite.get("targets", {})
     if any(type(value) not in {int, float} or not math.isfinite(value) or not 0 <= value <= 1 for value in targets.values()):
         raise ValueError("Targets must be finite ratios in [0,1]")
@@ -158,6 +190,7 @@ def evaluate(suite_path, corpus_path, output_dir, *, generator=None, max_request
         commit, dirty = None, None
     protocol = dict(suite=suite, suite_sha256=hashlib.sha256(suite_path.read_bytes()).hexdigest(), mode=mode,
                     max_requests=max_requests, prompt_version=PROMPT_VERSION,
+                    core_assembly_live=CORE_ASSEMBLY_CURRENT, core_assemblies_known=list(CORE_ASSEMBLIES),
                     corpus_version=retriever.corpus_version, index_version=retriever.index_version,
                     code_commit=commit, dirty=dirty, source_hashes={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                                                   for p in sorted(source_root.glob("*.py"))},
@@ -188,12 +221,20 @@ def evaluate(suite_path, corpus_path, output_dir, *, generator=None, max_request
                             continue
                         result = BriefResultInput.model_validate(case["recorded_result"])
                         record["result_origin"] = "recorded; provider execution not verified"
+                        selection = (select_core_assembly(job, result.summary or "", case.get("recorded_core_assembly"))
+                                     if result.status == "success" else
+                                     dict(core_assembly=None, selected_by="not_applicable_failure",
+                                          core_prefix_inferred_from=None, matching_assemblies=None))
                     else:
                         calls_before = budget.calls
                         result = BriefWorker(retriever, budget).process(job)
                         record["provider_attempts"] = budget.calls - calls_before
                         record["result_origin"] = "live-provider" if budget.calls > calls_before else "provider skipped"
-                    checks = check_brief(job, result, hits, retriever)
+                        # Output live chỉ được kiểm với assembly hiện hành của worker.
+                        selection = dict(core_assembly=CORE_ASSEMBLY_CURRENT, selected_by="live_current_worker",
+                                         core_prefix_inferred_from=None, matching_assemblies=None)
+                    record["core_assembly"] = selection
+                    checks = check_brief(job, result, hits, retriever, core_assembly=selection["core_assembly"])
                     checks["input_unchanged"] = canonical(job.model_dump()) == before
                     checks["expected_status"] = result.status == case["expected_status"]
                     checks["expected_error"] = result.error_code == case.get("expected_error")
@@ -234,6 +275,8 @@ def evaluate(suite_path, corpus_path, output_dir, *, generator=None, max_request
                    case_passed=sum(r["passed"] for r in records), case_failed=sum(not r["passed"] for r in records),
                    answerable_denominator=answerable_count, out_of_scope_denominator=out_count,
                    brief_denominator=len(brief_records), provider_attempts=budget.calls if budget else 0,
+                   core_assembly_selection={key: sum(r.get("core_assembly", {}).get("selected_by") == key for r in brief_records)
+                                            for key in sorted({r["core_assembly"]["selected_by"] for r in brief_records if "core_assembly" in r})},
                    metrics=metrics, gates=gates,
                    brief_processing_latency_ms=dict(measurement="worker success/failure" if mode == "live" else "recorded-result validation only",
                                                     samples=len(times), p50=times[math.ceil(.5 * len(times)) - 1] if times else None,
@@ -242,12 +285,14 @@ def evaluate(suite_path, corpus_path, output_dir, *, generator=None, max_request
                    human_reviewed_cases=0, semantic_rubric_pass_rate=None,
                    limitations=["Development evaluation; gold relevance supplied by suite author, not independently approved.",
                                 "Recorded result is not proof of provider execution; offline makes zero provider calls.",
+                                "Offline core sentence is checked against the declared core assembly; without a declaration it is inferred from an exact known prefix and recorded per case (core_prefix_inferred_from).",
                                 "Automated checks are not semantic entailment/human review or E2E application acceptance.",
                                 "Brief latency includes completed success/failure worker calls; not HTTP ingestion-to-alert SLO."])
     (output_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     report = ["# Báo cáo đánh giá D", "", f"Trạng thái: **{summary['status']}**; mode: {mode}.", "",
               f"Scheduled: {summary['scheduled']}; completed: {summary['completed']}; not_run: {summary['not_run']}; errors: {errors}.",
-              f"Provider attempts: {summary['provider_attempts']}; human-reviewed: 0; semantic rubric: chưa đánh giá.", "",
+              f"Provider attempts: {summary['provider_attempts']}; human-reviewed: 0; semantic rubric: chưa đánh giá.",
+              f"Chọn assembly câu core (số brief): {json.dumps(summary['core_assembly_selection'], ensure_ascii=False)}.", "",
               "| Metric | Value | Denominator |", "|---|---:|---:|"]
     report.extend(f"| {name} | {value if value is not None else 'N/A'} | {out_count if name == 'out_of_scope_abstention' else answerable_count} |" for name, value in metrics.items())
     report.extend(["", "## Gates", ""] + [f"- {name}: {'PASS' if passed else 'FAIL'}" for name, passed in gates.items()])
