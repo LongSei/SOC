@@ -9,9 +9,15 @@ Producer là monitor của A (``evaluation/monitor_status.py``, PR #162). Backen
   (file tạm + rename) nên inode đổi mỗi lần ghi.
 - Thiếu cấu hình, thiếu file, file hỏng hoặc sai schema: trả None. ``/metrics`` khi đó chỉ có
   ``soc_monitor_status_available 0``, không bịa số khác. Mọi lỗi được nuốt ở đây: scrape và ingest không hỏng.
+- File thuộc model nào: so ``model.model_version`` (và ``model.bundle_manifest_sha256`` khi khác null) với model
+  backend đang phục vụ, xuất ``soc_monitor_model_matches_serving`` (1/0). ``soc_monitor_degraded`` vẫn xuất đúng như
+  file, nhưng chỉ là trạng thái hiện hành của model đang chạy khi match = 1 (luật SocTTLDriftDegraded yêu cầu
+  match == 1; lệch thì SocMonitorModelMismatch báo). ``model_version`` null trong file = không xác định được
+  model, tính là không khớp.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -116,6 +122,64 @@ class MonitorStatusReader:
 
 _reader = MonitorStatusReader()
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+UNKNOWN_MODEL_VERSIONS = ("", "unavailable", "unknown", "None")
+
+
+def _bundle_manifest_sha256(bundle_dir: str) -> Optional[str]:
+    """sha256 của ``manifest.json`` trong bundle đang cấu hình (cùng cách producer tính); None nếu không đọc được."""
+    path = Path(bundle_dir)
+    if not path.is_absolute():
+        path = REPO_ROOT / path
+    try:
+        manifest = path / "manifest.json"
+        if manifest.stat().st_size > MAX_BYTES:
+            return None
+        return hashlib.sha256(manifest.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def serving_model(info: Dict[str, str], bundle_dir: Optional[str] = None) -> Dict[str, Optional[str]]:
+    """Model backend đang phục vụ: ``model_version`` từ ``model_info()`` và sha256 manifest bundle (adapter bundle).
+
+    Adapter mock không có bundle nên sha là None. Không bao giờ raise.
+    """
+    version = info.get("model_version")
+    sha = None
+    if info.get("ml_adapter") == "bundle":
+        try:
+            if bundle_dir is None:
+                from app.backend.core.config import settings
+
+                bundle_dir = settings.ml_bundle_dir
+            sha = _bundle_manifest_sha256(bundle_dir)
+        except Exception:  # noqa: BLE001
+            sha = None
+    return {"model_version": None if version is None or str(version) in UNKNOWN_MODEL_VERSIONS else str(version),
+            "bundle_manifest_sha256": sha}
+
+
+def model_match(doc: Optional[Dict[str, Any]], serving: Optional[Dict[str, Optional[str]]]) -> Optional[bool]:
+    """True khi file trạng thái thuộc đúng model đang phục vụ; None khi không có file.
+
+    Cần ``model_version`` của file khác null và bằng model đang chạy; nếu file có ``bundle_manifest_sha256`` thì
+    sha đó phải bằng sha manifest bundle đang chạy (producer theo traffic thật để sha null và chỉ so version).
+    """
+    if doc is None:
+        return None
+    serving = serving or {}
+    model = doc.get("model") or {}
+    version = model.get("model_version")
+    if version is None or str(version) in UNKNOWN_MODEL_VERSIONS:
+        return False
+    if serving.get("model_version") is None or str(version) != serving["model_version"]:
+        return False
+    sha = model.get("bundle_manifest_sha256")
+    if sha is not None and sha != serving.get("bundle_manifest_sha256"):
+        return False
+    return True
+
 
 def current(path: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """Trạng thái hợp lệ ở ``SOC_MONITOR_STATUS_PATH`` (hoặc ``path``), None nếu không có. Không bao giờ raise."""
@@ -160,8 +224,14 @@ def detector_health(doc: Optional[Dict[str, Any]], runbook_url: str,
         return base
 
 
-def families(doc: Optional[Dict[str, Any]]) -> List[Tuple[str, str, str, List[Sample]]]:
-    """Họ metric ``soc_monitor_*``. ``doc`` None: chỉ available = 0, các họ khác không có sample."""
+def families(doc: Optional[Dict[str, Any]],
+             serving: Optional[Dict[str, Optional[str]]] = None) -> List[Tuple[str, str, str, List[Sample]]]:
+    """Họ metric ``soc_monitor_*``. ``doc`` None: chỉ available = 0, các họ khác không có sample.
+
+    ``serving``: model đang phục vụ (``serving_model``); None = không biết, match = 0.
+    """
+    match: List[Sample] = []
+    run_info: List[Sample] = []
     last: List[Sample] = []
     windows: List[Sample] = []
     alarm: List[Sample] = []
@@ -169,6 +239,12 @@ def families(doc: Optional[Dict[str, Any]]) -> List[Tuple[str, str, str, List[Sa
     threshold: List[Sample] = []
     degraded: List[Sample] = []
     if doc is not None:
+        match = [({}, bool(model_match(doc, serving)))]
+        model = doc["model"]
+        run_info = [({"run_id": doc["run_id"], "commit": doc["commit"],
+                      "protocol": doc["monitor_protocol"]["id"],
+                      "model_version": "unknown" if model["model_version"] is None else str(model["model_version"]),
+                      "model_source": model.get("source") or "unknown"}, 1)]
         last = [({}, run_finished_epoch(doc))]
         windows = [({}, int(doc["windows_evaluated"]))]
         for name in CHANNELS:
@@ -188,6 +264,13 @@ def families(doc: Optional[Dict[str, Any]]) -> List[Tuple[str, str, str, List[Sa
          "1 = đọc được file trạng thái monitor theo lô hợp lệ (monitor-status.v1). 0 = chưa cấu hình "
          "SOC_MONITOR_STATUS_PATH, file thiếu, hỏng hoặc sai schema; khi đó không có số soc_monitor_* nào khác.",
          [({}, doc is not None)]),
+        ("soc_monitor_model_matches_serving", "gauge",
+         "1 = file trạng thái monitor thuộc đúng model backend đang phục vụ (model_version bằng nhau, và sha256 "
+         "manifest bundle bằng nhau khi file có sha). 0 = khác model hoặc file không ghi model_version: không dùng "
+         "soc_monitor_degraded để kết luận về model đang chạy. Không có sample khi không có file hợp lệ.", match),
+        ("soc_monitor_run_info", "gauge",
+         "Nguồn của file trạng thái monitor (giá trị luôn 1): run_id, commit, protocol, model_version và nguồn "
+         "model (default/registry) mà monitor đã chấm. Không có sample khi không có file hợp lệ.", run_info),
         ("soc_monitor_last_run_timestamp_seconds", "gauge",
          "Thời điểm (Unix, UTC) lần chạy monitor theo lô gần nhất kết thúc (run_finished_at).", last),
         ("soc_monitor_windows_total", "gauge", "Số cửa sổ 250 event đã chấm trong lần chạy gần nhất.", windows),
@@ -200,6 +283,6 @@ def families(doc: Optional[Dict[str, Any]]) -> List[Tuple[str, str, str, List[Sa
         ("soc_monitor_channel_threshold", "gauge",
          "Ngưỡng đã khóa theo protocol cho từng thống kê (để vẽ đường ngưỡng).", threshold),
         ("soc_monitor_degraded", "gauge",
-         "1 = detector suy giảm (kênh ttl_drift báo ở cửa sổ cuối): rủi ro bỏ sót tăng. Không có sample khi kênh "
-         "ttl_drift không có.", degraded),
+         "1 = detector suy giảm (kênh ttl_drift báo ở cửa sổ cuối): rủi ro bỏ sót tăng. Chỉ là trạng thái của model "
+         "đang chạy khi soc_monitor_model_matches_serving = 1. Không có sample khi kênh ttl_drift không có.", degraded),
     ]

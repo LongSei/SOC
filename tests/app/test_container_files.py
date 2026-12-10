@@ -102,3 +102,12 @@ def test_workflow_is_read_only_and_does_not_push():
     assert workflow["permissions"] == {"contents": "read"}
     assert "docker push" not in text and "docker login" not in text
     assert workflow["jobs"]["build-smoke"]["env"]["GEMINI_API_KEY"] == ""
+
+
+def test_runbook_container_backup_keeps_wal_files():
+    """DB WAL: hướng dẫn backup container phải lấy nguyên /data và dùng backup API."""
+    text = (ROOT / "deployment" / "RUNBOOK.md").read_text(encoding="utf-8")
+    assert 'docker cp "$CID":/data artifacts/soc-data-copy' in text
+    assert "deployment/db.sh backup artifacts/soc-data-copy/soc_app.db" in text
+    assert "rm -f /data/soc_app.db-wal /data/soc_app.db-shm" in text
+    assert "bản sao file DB lấy" not in text
