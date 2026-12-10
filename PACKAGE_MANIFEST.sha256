@@ -226,6 +226,10 @@ d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/rep
 8984d3d64400331ac1812642c2ffb41736861157f9ff7af3e9f9f620a4a674a6  evaluation/reports/v1.0.0-A-rerun-development/pilot-forms.json
 e357cd249eec13fbacf314ef83808e042141c33ac8ab95e7759d4c399605694d  evaluation/reports/v1.0.0-A-rerun-development/pilot-rerun-receipt.json
 edce7d4fe401dc9d3a975ff842d5fc70cfc47b76ddbebc3bc7b47d193947ff3c  evaluation/reports/v1.0.0-A-rerun-development/verification.json
+30eb54005b7cafebf126d8fb310c1fe880165c8462ddd248aca05d60f0c89634  evaluation/reports/v1.0.0-A-simple-rule-baseline/comparison-V_B.csv
+545a3e36cd4d82502771fcba3705aff50f52bf359d7048babb7ce729127a858a  evaluation/reports/v1.0.0-A-simple-rule-baseline/robustness-V_B.csv
+dd2d150251faa01677b806fe61e7f78ac3bef741864ec2fb25406dd07e16b2a2  evaluation/reports/v1.0.0-A-simple-rule-baseline/simple-rule-baseline.json
+f217efb0c990aa2328862f334edb9cba0de124da5c990ea9bd14fe57610522de  evaluation/reports/v1.0.0-A-simple-rule-baseline/summary.md
 ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3  evaluation/rerun.py
 9020167f52a0b268e77c4119be944bb6047469b7bd64bc462a9c5c37e55248e4  evaluation/simple_rule_baseline.py
 df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949  evaluation/terminal.py
