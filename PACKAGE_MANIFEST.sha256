@@ -382,6 +382,14 @@ bffe3946f47e8f35d4a09e3073a17ad5bb90b9e8a19fe5dcea1b8bc4c44a14e8  llm/lab/prompt
 86fa1680ca7b2c53d9bec6e4fd0fc3c6ccade21f5c4f1e302a93d79a94e79cd7  llm/lab/protocol.v2.json
 7f9d40a5dd726c27750ffa28c3ca12cebec4484207530c850d0f560b41ac1f9f  llm/lab/protocol.v3.json
 8e721e5362cc020f255352b1c281ad4bf575b1f2747b690cb95b609c90c40a92  llm/lab/queries.py
+ef00c22e63de4ec407b3b2abf8cb40f20e230d7591279200e3bb0250e4a3c924  llm/lab/reports/claim-audit-kit/README.md
+9d566fd7c83d61410ded4236d898ef9f0fea99486a781239d4f1d04867ffba1d  llm/lab/reports/claim-audit-kit/dry-run/README.md
+b8eb5f28c1193e68f84ad4bd64485b5afbbc7f6d7a714b709629fc9e2e5cbe9e  llm/lab/reports/claim-audit-kit/dry-run/manifest.json
+b660aab9108e72ceae7fc55cc8785aa20991e5c0044dd06aeb5482f8f9c363d7  llm/lab/reports/claim-audit-kit/dry-run/sheet-examples.jsonl
+d83bb0659c496c72ef3d8b62e97e70488d88d3b73712d2136e2f7fb701fb32f3  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.02/score-report-SIMULATED.json
+316c6801d259d691f094b3cf5404eee589cbfd6d1472811d664aade3eee5c734  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.02/score-report-SIMULATED.md
+922f6b6d50bd9e3e0fb6aada0d7aeac9ea997906c2ba987de46ba243ddf2d2fc  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.08/score-report-SIMULATED.json
+04ab427d56a639d9e7fa1a4448867034db3a4592f92f2199eb8a8beecebbd7dd  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.08/score-report-SIMULATED.md
 386585545d626ffb1894e07b01b7ab46ce19ad45a7b36baeb577a6ec41179895  llm/lab/reports/diag-gen-r9-20261210/README.md
 c253ae89ede20fd15967af1dabf167abcb5ad7a3d310df7b57c47c1ad2c2bad9  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.json
 7559cd07c80d1804cb64524341c6c03b35be3109bdf062309b00a5395033a0c3  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.md
