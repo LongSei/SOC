@@ -80,11 +80,23 @@ Kiểm tra nhanh trạng thái tại `http://127.0.0.1:30123/ready` và mở Das
 3. Gửi dữ liệu giả lập từ Simulator A vào Backend:
 
 ```sh
-# Cách A: chạy qua CLI (ví dụ 5 event mẫu)
+# Cách A: chạy qua CLI (5 event mẫu, một lượt). --output-root phải là thư mục chưa tồn tại.
 .venv/bin/python -m simulator.http_replay \
   --replay data/fixtures/unsw-v2-development/runtime/replay.jsonl \
   --url http://127.0.0.1:30123/api/v1/events \
-  --limit 5
+  --output-root runs/quickstart-001 --run-id quickstart-001 \
+  --max-events 5
+
+# Chạy liên tục vào backend compose (cổng mặc định 30100), cùng run_id với monitor (SOC_MONITOR_RUN_ID).
+# Token ingest đọc từ file một dòng ngoài Git; simulator không in token. Ctrl+C/SIGTERM dừng và vẫn ghi report.
+# Preset demo-p2 cần fixture của PR #115 và #129; xem simulator/README.md.
+export SOC_MONITOR_RUN_ID=demo-live-001
+.venv/bin/python -m simulator.http_replay \
+  --preset demo-p2 --loop --rate 2 \
+  --base-url http://localhost:30100 \
+  --run-id "$SOC_MONITOR_RUN_ID" \
+  --token-file "$SOC_INGEST_TOKEN_FILE" \
+  --output-root "runs/$SOC_MONITOR_RUN_ID"
 
 # Cách B: bật UI /prototype trên cổng 30124 để bấm "Kích hoạt A"
 .venv/bin/python -m prototype.server --host 0.0.0.0 --port 30124 --c-url http://127.0.0.1:30123 --llm-mode gemini
