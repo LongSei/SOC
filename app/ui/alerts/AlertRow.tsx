@@ -4,15 +4,20 @@ import { FileText, Eye } from "lucide-react";
 import type { Alert } from "../types";
 
 interface AlertRowProps {
+  rank: number;
   alert: Alert;
   onViewFlow: (alert: Alert) => void;
   onViewBrief: (alert: Alert) => void;
   onAction: (alert: Alert, action: "acknowledge" | "escalate" | "false_positive" | "close") => void;
 }
 
-export const AlertRow: React.FC<AlertRowProps> = ({ alert, onViewFlow, onViewBrief, onAction }) => {
+export const AlertRow: React.FC<AlertRowProps> = ({ rank, alert, onViewFlow, onViewBrief, onAction }) => {
   return (
     <tr className="hover:bg-structure-2/40 transition border-b border-line bg-surface">
+      <td className="py-2.5 px-3 font-mono text-xs text-muted tabular-nums">
+        #{rank}
+      </td>
+
       <td className="py-2.5 px-3.5 font-mono font-semibold text-xs text-accent">
         {alert.alert_id}
       </td>

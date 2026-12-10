@@ -14,16 +14,20 @@ import {
   logout,
   fetchAlerts,
   fetchHealth,
+  fetchReady,
+  fetchMetrics,
   fetchAlertBrief,
   submitAnalystAction,
   sendSimulatedEvent,
 } from "./api";
 import type { SessionInfo } from "./api";
-import type { Alert, BriefResult, SystemHealth } from "./types";
+import type { Alert, BriefResult, MetricsSnapshot, ReadinessStatus, SystemHealth } from "./types";
 
 export function App() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [health, setHealth] = useState<SystemHealth | null>(null);
+  const [ready, setReady] = useState<ReadinessStatus | null>(null);
+  const [metrics, setMetrics] = useState<MetricsSnapshot | null>(null);
   const [selectedFlowAlert, setSelectedFlowAlert] = useState<Alert | null>(null);
 
   // Action Dialog State
@@ -43,12 +47,16 @@ export function App() {
 
   const loadData = async () => {
     try {
-      const [alertsData, healthData] = await Promise.all([
+      const [alertsData, healthData, readyData, metricsData] = await Promise.all([
         fetchAlerts({ limit: 200 }),
         fetchHealth().catch(() => null),
+        fetchReady().catch(() => null),
+        fetchMetrics().catch(() => null),
       ]);
       setAlerts(alertsData);
       if (healthData) setHealth(healthData);
+      if (readyData) setReady(readyData);
+      if (metricsData) setMetrics(metricsData);
     } catch (err) {
       if (err instanceof AuthRequiredError) {
         setSession(null);
@@ -145,13 +153,14 @@ export function App() {
       </div>
       <Header
         health={health}
+        ready={ready}
         onRefresh={loadData}
         onSimulate={handleSimulate}
         isSimulating={isSimulating}
       />
 
       <Layout>
-        <StatCards alerts={alerts} />
+        <StatCards alerts={alerts} ready={ready} metrics={metrics} />
         <AlertTable
           alerts={alerts}
           onViewFlow={(alert) => setSelectedFlowAlert(alert)}

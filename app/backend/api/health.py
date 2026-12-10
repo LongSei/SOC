@@ -55,7 +55,7 @@ router = APIRouter(tags=["health"])
 status_router = APIRouter(prefix="/api/v1", tags=["health"])
 
 SERVICE = "soc-copilot-backend"
-VERSION = "v0.1.0"
+VERSION = "v1.0.0"
 
 
 @router.get("/health")

@@ -15,6 +15,9 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onVi
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
 
+  // Thứ hạng tính từ thứ tự API (priority rồi score giảm dần) trước khi lọc.
+  const rankMap = new Map(alerts.map((a, idx) => [a.alert_id, idx + 1]));
+
   const filtered = alerts.filter((a) => {
     if (priorityFilter !== "ALL" && a.priority !== priorityFilter) return false;
     if (statusFilter !== "ALL" && a.case_status !== statusFilter) return false;
@@ -87,6 +90,7 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onVi
           <table className="w-full text-left text-xs">
             <thead className="bg-structure text-structure-ink text-[11px] font-semibold uppercase tracking-[0.06em] border-b border-line">
               <tr>
+                <th className="py-2.5 px-3">#</th>
                 <th className="py-2.5 px-3.5">Alert ID</th>
                 <th className="py-2.5 px-3.5">Event / Run</th>
                 <th className="py-2.5 px-3.5">Priority</th>
@@ -98,18 +102,32 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onVi
             </thead>
             <tbody className="divide-y divide-line">
               {filtered.length > 0 ? (
-                filtered.map((alert) => (
-                  <AlertRow
-                    key={alert.alert_id}
-                    alert={alert}
-                    onViewFlow={onViewFlow}
-                    onViewBrief={onViewBrief}
-                    onAction={onAction}
-                  />
-                ))
+                filtered.map((alert, index) => {
+                  const rank = rankMap.get(alert.alert_id) ?? index + 1;
+                  const prevRank = index > 0 ? (rankMap.get(filtered[index - 1].alert_id) ?? index) : 0;
+                  const showTop50Divider = index > 0 && prevRank <= 50 && rank > 50;
+                  return (
+                    <React.Fragment key={alert.alert_id}>
+                      {showTop50Divider ? (
+                        <tr className="bg-accent-soft/40 border-y border-accent/30">
+                          <td colSpan={8} className="py-1.5 px-3.5 text-center text-[11px] font-semibold text-accent">
+                            Trên đây: 50 alert analyst xem trong ngày (K = 50)
+                          </td>
+                        </tr>
+                      ) : null}
+                      <AlertRow
+                        rank={rank}
+                        alert={alert}
+                        onViewFlow={onViewFlow}
+                        onViewBrief={onViewBrief}
+                        onAction={onAction}
+                      />
+                    </React.Fragment>
+                  );
+                })
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-muted">
+                  <td colSpan={8} className="py-10 text-center text-muted">
                     Không có cảnh báo nào phù hợp với bộ lọc hiện tại.
                   </td>
                 </tr>
