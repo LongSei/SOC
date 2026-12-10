@@ -1,0 +1,515 @@
+{
+ "kb_version": "rag-lab-kb-v1",
+ "note": "KB tổng hợp nhỏ chỉ cho tests; không phải nguồn thật.",
+ "sources": [
+  {
+   "document_id": "synthetic-test",
+   "title": "Synthetic test cards",
+   "url": "https://example.org/synthetic",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "license_note": "Synthetic, test only"
+  }
+ ],
+ "cards": [
+  {
+   "card_id": "feature:sbytes",
+   "kind": "feature",
+   "title": "sbytes",
+   "text": "Source to destination transaction bytes. Large values indicate outbound data transfer.",
+   "tags": {
+    "features": [
+     "sbytes"
+    ],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "feature:sbytes",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "feature:dbytes",
+   "kind": "feature",
+   "title": "dbytes",
+   "text": "Destination to source transaction bytes. Zero bytes means the destination sent no response.",
+   "tags": {
+    "features": [
+     "dbytes"
+    ],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "feature:dbytes",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "feature:dur",
+   "kind": "feature",
+   "title": "dur",
+   "text": "Record total duration of the flow in seconds.",
+   "tags": {
+    "features": [
+     "dur"
+    ],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "feature:dur",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "feature:sload",
+   "kind": "feature",
+   "title": "sload",
+   "text": "Source bits per second, the transmission rate of the source.",
+   "tags": {
+    "features": [
+     "sload"
+    ],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "feature:sload",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "feature:ct_srv_src",
+   "kind": "feature",
+   "title": "ct_srv_src",
+   "text": "Number of connections that contain the same service and source address in recent connections.",
+   "tags": {
+    "features": [
+     "ct_srv_src"
+    ],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "feature:ct_srv_src",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "feature:sttl",
+   "kind": "feature",
+   "title": "sttl",
+   "text": "Source to destination time to live value of IP packets.",
+   "tags": {
+    "features": [
+     "sttl"
+    ],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "feature:sttl",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "zeek:conn#history",
+   "kind": "zeek_field",
+   "title": "conn history",
+   "text": "Zeek connection history string records the TCP handshake state such as SYN without SYN ACK.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "zeek:conn#history",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "zeek:conn#orig_bytes",
+   "kind": "zeek_field",
+   "title": "conn orig_bytes",
+   "text": "Zeek field with payload bytes sent by the originator of the connection.",
+   "tags": {
+    "features": [
+     "sbytes"
+    ],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "zeek:conn#orig_bytes",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "technique:T1046",
+   "kind": "technique",
+   "title": "Network Service Discovery",
+   "text": "Adversaries may scan for services running on remote hosts, port scan of closed port and network service discovery.",
+   "tags": {
+    "features": [],
+    "observations": [
+     "no_response",
+     "fanout_same_source"
+    ],
+    "techniques": [
+     "T1046"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "technique:T1046",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "technique:T1595.001",
+   "kind": "technique",
+   "title": "Active Scanning: Scanning IP Blocks",
+   "text": "Adversaries may scan victim IP blocks with probe packets, active scanning host discovery.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [
+     "T1595.001"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "technique:T1595.001",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "technique:T1498",
+   "kind": "technique",
+   "title": "Network Denial of Service",
+   "text": "Adversaries may perform network denial of service by flood of high volume traffic to exhaust bandwidth.",
+   "tags": {
+    "features": [],
+    "observations": [
+     "high_rate_source"
+    ],
+    "techniques": [
+     "T1498"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "technique:T1498",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "technique:T1499",
+   "kind": "technique",
+   "title": "Endpoint Denial of Service",
+   "text": "Adversaries may perform endpoint denial of service with repeated connections to a destination service.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [
+     "T1499"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "technique:T1499",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "technique:T1190",
+   "kind": "technique",
+   "title": "Exploit Public-Facing Application",
+   "text": "Adversaries may exploit a public facing application such as a web server reached over HTTP requests.",
+   "tags": {
+    "features": [],
+    "observations": [
+     "http_activity"
+    ],
+    "techniques": [
+     "T1190"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "technique:T1190",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "technique:T1071.001",
+   "kind": "technique",
+   "title": "Application Layer Protocol: Web Protocols",
+   "text": "Adversaries may communicate using web protocols HTTP to blend with web traffic.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [
+     "T1071.001"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "technique:T1071.001",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "technique:T1048",
+   "kind": "technique",
+   "title": "Exfiltration Over Alternative Protocol",
+   "text": "Adversaries may exfiltrate data over file transfer protocols such as FTP, a large outbound data transfer.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [
+     "T1048"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "technique:T1048",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "category:DoS",
+   "kind": "category",
+   "title": "UNSW-NB15 category DoS",
+   "text": "Denial of service traffic category in the UNSW-NB15 dataset documentation.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [],
+    "categories": [
+     "DoS"
+    ],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "category:DoS",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "mitigation:M1031",
+   "kind": "mitigation",
+   "title": "Network Intrusion Prevention",
+   "text": "Use intrusion prevention systems to block scanning and known malicious network traffic.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [
+     "T1046"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "mitigation:M1031",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "mitigation:M1037",
+   "kind": "mitigation",
+   "title": "Filter Network Traffic",
+   "text": "Filter network traffic and rate limit flood traffic at the network boundary.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [
+     "T1498"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "mitigation:M1037",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "mitigation:M1030",
+   "kind": "mitigation",
+   "title": "Network Segmentation",
+   "text": "Segment networks to limit exposure of public facing applications.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [
+     "T1190"
+    ],
+    "categories": [],
+    "phases": []
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "mitigation:M1030",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "playbook:synthetic-ir#p1",
+   "kind": "playbook",
+   "title": "Detection and analysis",
+   "text": "Incident response detection analysis: validate the alert, collect network traffic logs and correlate connections.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": [
+     "detection_analysis"
+    ]
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "playbook:synthetic-ir#p1",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  },
+  {
+   "card_id": "playbook:synthetic-ir#p2",
+   "kind": "playbook",
+   "title": "Containment",
+   "text": "Containment eradication recovery: isolate affected hosts, block malicious sources and restore services.",
+   "tags": {
+    "features": [],
+    "observations": [],
+    "techniques": [],
+    "categories": [],
+    "phases": [
+     "containment",
+     "eradication_recovery"
+    ]
+   },
+   "source": {
+    "document_id": "synthetic-test",
+    "section": "playbook:synthetic-ir#p2",
+    "page": null,
+    "url": "https://example.org/synthetic"
+   }
+  }
+ ],
+ "graph": {
+  "edges": [
+   {
+    "src": "observation:no_response",
+    "dst": "technique:T1046",
+    "rel": "suggests"
+   },
+   {
+    "src": "observation:fanout_same_source",
+    "dst": "technique:T1046",
+    "rel": "suggests"
+   },
+   {
+    "src": "observation:high_rate_source",
+    "dst": "technique:T1498",
+    "rel": "suggests"
+   },
+   {
+    "src": "observation:http_activity",
+    "dst": "technique:T1190",
+    "rel": "suggests"
+   },
+   {
+    "src": "technique:T1046",
+    "dst": "mitigation:M1031",
+    "rel": "mitigated_by"
+   },
+   {
+    "src": "mitigation:M1037",
+    "dst": "technique:T1498",
+    "rel": "mitigates"
+   },
+   {
+    "src": "mitigation:M1030",
+    "dst": "technique:T1190",
+    "rel": "mitigates"
+   }
+  ]
+ },
+ "category_map": {
+  "Reconnaissance": [
+   "T1595",
+   "T1046"
+  ],
+  "DoS": [
+   "T1498",
+   "T1499"
+  ],
+  "Exploits": [
+   "T1190"
+  ],
+  "Generic": []
+ }
+}

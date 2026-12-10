@@ -1,0 +1,23 @@
+{
+  "name": "rag-lab-generation-guard-v3",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "base": "guard v2 (llm/lab/generation-guard.v2.json) tại commit e1a1fd6",
+  "motivation": "llm/lab/reports/loop-gen-v1/README.md: guard v2 bắt nhầm 'may represent' và mệnh đề điều kiện 'nếu ... bị xâm nhập'; 22-35% claim cite thẻ feature cite sai thẻ mà guard không bắt. llm/lab/reports/diag-gen-r9-20261210/README.md: 'các lệnh đã thực thi' bị coi là remediation đã chạy.",
+  "changes": [
+    {"id": "H1", "check": "hypothesis_not_hedged", "kind": "nới lỏng", "rule": "Thêm rào đón tiếng Anh 'may represent|correspond|relate|originate|stem|point|belong|signal'."},
+    {"id": "H2", "check": "confirmed_intrusion", "kind": "nới lỏng", "rule": "Bỏ phần câu sau từ điều kiện ('nếu', 'trong trường hợp', 'if', 'in case') tới hết mệnh đề trước khi kiểm khẳng định xâm nhập."},
+    {"id": "H3", "check": "remediation_executed", "kind": "nới lỏng", "rule": "Bỏ qua khi chủ thể ngay trước là lệnh/tiến trình ('lệnh', 'tiến trình', 'command(s)', 'process') trong tối đa 2 từ."},
+    {"id": "C1", "check": "feature_card_mismatch (mới)", "kind": "chặt hơn", "rule": "Claim nhắc tên một hoặc nhiều feature UNSW-NB15 có trong event.features và cite ít nhất một thẻ feature, nhưng không thẻ feature nào được cite trùng feature được nhắc, thì bị loại. Không áp dụng cho tên trùng từ thông dụng: state, service, proto, rate. Claim không cite thẻ feature thì không kiểm."}
+  ],
+  "invariants": [
+    "H1-H3 chỉ nới lỏng; C1 chỉ thêm lý do loại mới. Có test cho từng thay đổi và test rằng v3 vẫn loại mọi lỗi cài sẵn của FakeProvider.",
+    "Mặc định CLI vẫn là v1 cho tới khi D (Hưng) review."
+  ],
+  "offline_rescore": {
+    "runs": "Mọi lần chạy Gemini đã lưu item bị loại: chẩn đoán R9, R0 chạy lại, vòng lặp it0-it3, kiểm chứng final-R9-v3 và final-R9-v1.",
+    "sanity_stop": "Phát lại với guard gốc của từng lần chạy phải tái tạo đúng số claim giữ lại và lý do loại; nếu khác thì dừng.",
+    "report": "Theo từng lần chạy: tỷ lệ bị loại v2 và v3, số item đổi kết quả theo từng thay đổi H1/H2/H3/C1, tỷ lệ cite sai thẻ trong claim còn giữ."
+  },
+  "not_a_verdict": "Không đổi kết luận của confirmation.v3 hay generation-loop.v1. C1 làm giảm tỷ lệ giữ lại; đó là chi phí của việc bắt lỗi cite sai, không phải hồi quy của model."
+}

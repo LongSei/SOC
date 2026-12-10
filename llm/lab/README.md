@@ -1,0 +1,112 @@
+# RAG lab (thử nghiệm, chưa áp vào runtime)
+
+Nhánh thử nghiệm các kỹ thuật RAG từ paper trước khi đề xuất áp vào runtime của D. Không file nào trong
+`llm/lab/` được import từ `llm/worker.py`, `llm/retrieval.py`, `llm/runtime_config.py` hay app C. Runtime
+profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng mới đề xuất PR riêng cho D áp vào.
+
+## Ràng buộc chung
+
+- Không đưa `label`, `attack_cat`, record_id hay ground truth vào bất kỳ bước suy luận nào (profiler, query,
+  retrieval, generation). Nhãn chỉ được đọc trong `llm/lab/evaluate.py` từ `evaluator/ground_truth.csv`.
+- Train-only: mốc phân vị lấy từ `llm/lab/kb/train-quantiles.json` (bins dựng từ train của A, PR #121).
+- Bộ thử: `data/fixtures/unsw-v2-demo-val` (validation, 1.000 event, 263 attack đủ 9 nhóm). Không dùng test.
+- Không gọi LLM trả phí trong CI. Bước sinh brief thật chỉ chạy khi có ngân sách được duyệt.
+- Nguồn tải về được ghim sha256; không commit PDF/STIX gốc. KB dựng trong CI từ nguồn ghim.
+
+## Giao diện dùng chung
+
+### KB (`llm/lab/kb/build.py` -> `kb.json`)
+
+```json
+{
+  "kb_version": "rag-lab-kb-v1",
+  "sources": [{"document_id": "...", "title": "...", "url": "...", "sha256": "...", "license_note": "..."}],
+  "cards": [{
+    "card_id": "feature:sbytes | technique:T1046 | mitigation:M1031 | playbook:nist-ir-2025#p33-1 | zeek:conn#history | category:DoS",
+    "kind": "feature | technique | mitigation | playbook | zeek_field | category",
+    "title": "...",
+    "text": "...",
+    "tags": {"features": [], "observations": [], "techniques": [], "categories": [], "phases": []},
+    "source": {"document_id": "...", "section": "...", "page": null, "url": "..."}
+  }],
+  "graph": {"edges": [{"src": "observation:no_response", "dst": "technique:T1046", "rel": "suggests"}]},
+  "category_map": {"Reconnaissance": ["T1595", "T1046"], "Generic": []}
+}
+```
+
+- `phases` thuộc {`detection_analysis`, `containment`, `eradication_recovery`, `post_incident`, `preparation`}.
+- `observations` dùng đúng tên nhãn của profiler (bảng dưới).
+- `category_map` là bảng khai báo trước UNSW -> ATT&CK; chỉ evaluator và variant "gợi ý nhóm từ model" dùng.
+
+### Profiler (`llm/lab/profiler.py`)
+
+`profile(features: dict, quantiles: dict) -> {"observations": [{"name", "evidence": {feature: value}, "percentile_band": {feature: band}}], "deviating_features": [{"feature", "value", "band"}]}`
+
+`band` thuộc {`missing`, `<=p10`, `p10-p50`, `p50-p90`, `>p90`, `>max_edge`} theo bins train. Nhãn quan sát tất định
+(ngưỡng bằng bins train hoặc giá trị tuyệt đối có lý do):
+
+| Nhãn | Luật (khai báo trước) |
+|---|---|
+| `no_response` | `dbytes == 0` và `dpkts == 0` |
+| `short_flow` | `dur` <= p10 train |
+| `single_packet_probe` | `spkts <= 2` và `dbytes == 0` |
+| `large_upload` | `sbytes` > p90 và `sbytes >= 10 * max(dbytes, 1)` |
+| `large_download` | `dbytes` > p90 và `dbytes >= 10 * max(sbytes, 1)` |
+| `high_rate_source` | `sload` > p90 |
+| `repeated_service_connections` | `ct_srv_src` > p90 |
+| `fanout_same_source` | `ct_src_ltm` > p90 hoặc `ct_src_dport_ltm` > p90 |
+| `repeated_dst_connections` | `ct_dst_ltm` > p90 hoặc `ct_dst_src_ltm` > p90 |
+| `ttl_anomaly` | `sttl` hoặc `dttl` nằm ngoài top giá trị phổ biến (band `>max_edge` hoặc `<=p10`) |
+| `incomplete_handshake` | `state` thuộc {`INT`, `REQ`, `RST`, `CON` với `dpkts == 0`} |
+| `http_activity` | `service == "http"` hoặc `trans_depth > 0` hoặc `ct_flw_http_mthd > 0` |
+| `http_large_body` | `res_bdy_len` > p90 |
+| `ftp_activity` | `service` thuộc {`ftp`, `ftp-data`} hoặc `ct_ftp_cmd > 0` hoặc `is_ftp_login == 1` |
+| `dns_activity` | `service == "dns"` |
+| `same_ip_port` | `is_sm_ips_ports == 1` |
+| `packet_loss` | `sloss` hoặc `dloss` > p90 |
+| `missing_ftp_http_fields` | cả ba cột FTP/HTTP đều thiếu |
+
+### Retriever (`llm/lab/retrievers.py`)
+
+`retrieve(event_features, profile, kb, variant_config) -> {"slots": {"explain": [...], "technique": [...], "response": [...]}, "abstained": bool, "flat": [card_id...], "timings_ms": {...}}`
+
+### Generation (`llm/lab/generation.py`)
+
+Nhận context đã ghép theo slot, dựng prompt, kiểm output: mỗi claim có `card_id` và `quote` nguyên văn phải là chuỗi
+con (sau chuẩn hóa khoảng trắng) của text card đó; claim không qua bị loại. Số liệu, priority, score do code điền.
+
+Guard kiểm claim có hai phiên bản, chọn bằng `--guard`. Mặc định là `v1`. `v2` (`llm/lab/generation-guard.v2.json`) chỉ nới lỏng 5 điểm guard bắt nhầm, đã tìm ra khi chẩn đoán R9. Report lưu cả nội dung từng item bị loại (`llm.dropped`).
+
+Brief tất định trong `generation.py` chỉ để so sánh trong lab. Fallback chính thức của D là PR #117 (Deterministic
+Fallback Brief); lab không thay thế nó.
+
+## Chạy
+
+```sh
+python -m llm.lab.kb.build --cache-dir CACHE --output OUT/kb.json
+python -m llm.lab.evaluate --kb OUT/kb.json --fixture data/fixtures/unsw-v2-demo-val --output-dir OUT \
+    --protocol llm/lab/protocol.v3.json
+python -m llm.lab.generation --retrieval-report OUT/generation-input.json --kb OUT/kb.json --variant R9 --output-dir OUT/gen-R9
+```
+
+Workflow CI `rag-lab` chạy đủ ba bước (generation chỉ offline, không LLM). Không chạy thí nghiệm trên máy cá nhân.
+Protocol khai báo trước:
+
+- `llm/lab/protocol.v1.json` (V0-V7, so theo chuỗi): đã chạy một lần, không kỹ thuật nào đạt; kết quả và phân tích ở
+  `llm/lab/reports/v1-run-48305074025/`. Không sửa file này.
+- `llm/lab/protocol.v2.json` (R0-R7): mỗi kỹ thuật thêm một mình vào nền theo ô R1, so với variant gốc và R0; chỉ số
+  chính `specific_hit` (ô technique ngụ ý nhiều category thì bị chia điểm); có mốc câu trả lời cố định, trần theo
+  profile và số attack trùng hệt vector feature với nhóm khác; rerank nhanh (top-10, đoạn rút gọn, một lần gọi).
+  Đã chạy một lần, không kỹ thuật nào đạt; kết quả ở `llm/lab/reports/v2-run-48348201937/`.
+- `llm/lab/protocol.v3.json` (R0-R9): đo theo mục tiêu L01-L06 của D, không dùng category: card technique có căn cứ
+  (nối được với observation có thật qua bảng khai báo), có technique có căn cứ khi bằng chứng cho phép, độ phủ feature
+  lệch và quan sát, playbook giai đoạn phát hiện/phân tích. Thêm R8/R9 lọc căn cứ. Workflow CI chạy v3. L01/L03 trên
+  brief do LLM sinh: xem `llm/lab/confirmation.v3.json` (cửa sổ 142).
+- `llm/lab/confirmation.v3.json`: xác nhận R2, R6, R9 trên `data/fixtures/unsw-v2-confirm-val` và chấm brief Gemini
+  R0 với R9 bằng `python -m llm.lab.generation_eval select|score`. Kết quả ở `llm/lab/reports/v3-confirm-48361919724/`.
+- `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
+  Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
+  `llm/lab/reports/diag-gen-r9-20261210/`.
+
+Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
+để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.

@@ -1,0 +1,134 @@
+{
+ "declaration": "llm/lab/generation-loop.v1.json",
+ "runs": {
+  "it0": {
+   "events": 29,
+   "claims_proposed": 192,
+   "claims_kept": 185,
+   "claim_kept_rate": 0.9635,
+   "llm_brief_rate": 0.931,
+   "dropped_by_reason": {
+    "confirmed_intrusion": 1,
+    "invented_number": 1,
+    "quote_not_substring": 4,
+    "short_quote": 2
+   },
+   "fallback_reasons": {
+    "ERR_LLM_HTTP_503": 1,
+    "schema_invalid": 1
+   },
+   "normal_fp_intrusion_attempts": 0,
+   "estimated_cost_usd": 0.0688,
+   "drop_rate": 0.0365,
+   "claims_per_event": 6.62,
+   "max_call_cost": 0.00273,
+   "prompt_version": "brief-lab-v1",
+   "guard": "v2"
+  },
+  "it1": {
+   "events": 29,
+   "claims_proposed": 197,
+   "claims_kept": 185,
+   "claim_kept_rate": 0.9391,
+   "llm_brief_rate": 1.0,
+   "dropped_by_reason": {
+    "confirmed_intrusion": 2,
+    "hypothesis_not_hedged": 6,
+    "quote_not_substring": 4
+   },
+   "fallback_reasons": {},
+   "normal_fp_intrusion_attempts": 0,
+   "estimated_cost_usd": 0.0712,
+   "drop_rate": 0.0609,
+   "claims_per_event": 6.79,
+   "max_call_cost": 0.00274,
+   "prompt_version": "brief-lab-v2",
+   "guard": "v2"
+  },
+  "it2": {
+   "events": 29,
+   "claims_proposed": 212,
+   "claims_kept": 211,
+   "claim_kept_rate": 0.9953,
+   "llm_brief_rate": 0.9655,
+   "dropped_by_reason": {
+    "confirmed_intrusion": 1,
+    "remediation_executed": 1
+   },
+   "fallback_reasons": {
+    "ERR_LLM_HTTP_503": 1
+   },
+   "normal_fp_intrusion_attempts": 0,
+   "estimated_cost_usd": 0.0702,
+   "drop_rate": 0.0047,
+   "claims_per_event": 7.31,
+   "max_call_cost": 0.00288,
+   "prompt_version": "brief-lab-v3",
+   "guard": "v2"
+  },
+  "it3": {
+   "events": 29,
+   "claims_proposed": 209,
+   "claims_kept": 207,
+   "claim_kept_rate": 0.9904,
+   "llm_brief_rate": 0.9655,
+   "dropped_by_reason": {
+    "confirmed_intrusion": 1,
+    "invented_number": 1
+   },
+   "fallback_reasons": {
+    "ERR_LLM_HTTP_503": 1
+   },
+   "normal_fp_intrusion_attempts": 0,
+   "estimated_cost_usd": 0.0701,
+   "drop_rate": 0.0096,
+   "claims_per_event": 7.21,
+   "max_call_cost": 0.0029,
+   "prompt_version": "brief-lab-v3",
+   "guard": "v2"
+  },
+  "final-R9-v3": {
+   "events": 28,
+   "claims_proposed": 198,
+   "claims_kept": 197,
+   "claim_kept_rate": 0.9949,
+   "llm_brief_rate": 0.8929,
+   "dropped_by_reason": {
+    "invented_number": 1
+   },
+   "fallback_reasons": {
+    "ERR_LLM_HTTP_503": 3
+   },
+   "normal_fp_intrusion_attempts": 0,
+   "estimated_cost_usd": 0.0626,
+   "drop_rate": 0.0051,
+   "claims_per_event": 7.07,
+   "max_call_cost": 0.00287,
+   "prompt_version": "brief-lab-v3",
+   "guard": "v2"
+  },
+  "final-R9-v1": {
+   "events": 28,
+   "claims_proposed": 173,
+   "claims_kept": 163,
+   "claim_kept_rate": 0.9422,
+   "llm_brief_rate": 0.8571,
+   "dropped_by_reason": {
+    "quote_not_substring": 3,
+    "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+    "short_quote": 6
+   },
+   "fallback_reasons": {
+    "ERR_LLM_HTTP_503": 3,
+    "schema_invalid": 1
+   },
+   "normal_fp_intrusion_attempts": 0,
+   "estimated_cost_usd": 0.0623,
+   "drop_rate": 0.0578,
+   "claims_per_event": 6.18,
+   "max_call_cost": 0.00285,
+   "prompt_version": "brief-lab-v1",
+   "guard": "v2"
+  }
+ }
+}

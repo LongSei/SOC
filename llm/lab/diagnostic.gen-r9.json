@@ -1,0 +1,18 @@
+{
+  "name": "rag-lab-generation-diagnostic-r9",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "purpose": "Chẩn đoán vì sao R9 bị loại nhiều claim (invented_number) trong lần chấm brief theo llm/lab/confirmation.v3.json. Chỉ để đọc nội dung claim bị loại; không phải lần đánh giá lại.",
+  "verdict_policy": "Kết luận R9 'không đạt' của confirmation.v3.json giữ nguyên, bất kể kết quả lần này. Số liệu lần này không được dùng để đổi kết luận đó.",
+  "inputs": {
+    "retrieval_report": "generation-input.json của CI run 48361919724 (fixture data/fixtures/unsw-v2-confirm-val)",
+    "kb": "kb.json của CI run 48361919724",
+    "event_ids": "llm/lab/reports/v3-confirm-48361919724/generation-event-ids.txt (30 event, giữ thứ tự)",
+    "variant": "R9"
+  },
+  "code": "commit f67422c (lưu nội dung claim bị loại); luật kiểm claim không đổi",
+  "provider": {"model": "gemini-3.1-flash-lite", "run_location": "máy của A, key từ biến môi trường"},
+  "budget": {"max_calls": 30, "max_cost_usd": 0.10},
+  "outputs": "Thống kê claim bị loại theo lý do và mục, có ví dụ; brief và prompt thô không commit.",
+  "next_step_rule": "Nếu cần đổi luật kiểm claim hoặc prompt, khai báo trong một file mới trước khi chạy tiếp."
+}

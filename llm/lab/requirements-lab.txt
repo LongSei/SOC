@@ -1,0 +1,6 @@
+# RAG lab: chỉ cần cho variant dense/rerank (V3 trở đi), cài trong workflow rag-lab; tests lab không cần.
+# fastembed 0.9.1 (bản ổn định mới nhất trên PyPI ngày 2026-10-24, requires_python >=3.10, có nhánh phụ thuộc
+# cho Python 3.11). Có sẵn BAAI/bge-small-en-v1.5 (TextEmbedding) và Xenova/ms-marco-MiniLM-L-6-v2
+# (TextCrossEncoder). onnxruntime, tokenizers, huggingface-hub, numpy đến qua phụ thuộc bắc cầu; phiên bản thực
+# tế ghi trong pip-freeze.txt của artifact CI.
+fastembed==0.9.1

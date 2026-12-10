@@ -1,0 +1,141 @@
+{
+  "protocol_id": "rag-lab-retrieval-v2",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-09",
+  "supersedes": "rag-lab-retrieval-v1 (giữ nguyên file và kết quả lần chạy 1, llm/lab/reports/v1-run-48305074025)",
+  "purpose": "Lần 2 sau khi v1 không có kỹ thuật nào đạt. Sửa thiết kế biến thể, phép đo và độ trễ rerank; kiểm tra dựa trên luật, không phải chấm của người.",
+  "changes_from_v1": [
+    "Mỗi kỹ thuật thêm một mình vào nền theo ô R1 (add-one), so với variant gốc và với R0; không so theo chuỗi nữa.",
+    "Bỏ V1 dạng phẳng; HyDE dạng template chỉ áp cho truy vấn ô technique (R2).",
+    "Rerank nhanh (R4): top-10 mỗi ô, đoạn rút gọn tiêu đề + 80 từ đầu, mọi ô gộp một lần gọi rerank_pairs.",
+    "Chỉ số chính specific_hit thay technique_hit: ô technique ngụ ý nhiều category thì điểm bị chia nhỏ.",
+    "Báo mốc tham chiếu: câu trả lời cố định tốt nhất, trần theo profile, số attack có vector feature giống hệt event nhóm khác.",
+    "Ngưỡng abstention chọn riêng cho từng variant abstention (R5, R7) trên kết quả chưa gate của chính nó.",
+    "Bỏ V7 (gợi ý nhóm từ Tier-2): bundle chưa có trên main.",
+    "Không thêm nguồn KB cho Exploits/Backdoor: trên dev lần chạy 1, các event này có vector feature giống hệt DoS, Fuzzers, Reconnaissance... nên nguồn mới không thể giúp tách nhóm."
+  ],
+  "design_disclosure": "Thiết kế v2 dựa trên kết quả tổng hợp held-out của lần chạy 1 (bảng theo variant và theo category) và phân tích từng event chỉ trên nửa dev. Held-out của fixture này vì vậy không còn sạch: verdict v2 chỉ là ứng viên. Áp vào runtime cần một lần xác nhận trên cửa sổ validation chưa dùng để thiết kế (mục confirmation).",
+  "fixture": {
+    "path": "data/fixtures/unsw-v2-demo-val",
+    "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+    "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77",
+    "note": "Validation v2, 1.000 event; đã dùng để chọn model và ngưỡng (V_A) nên số đo chỉ mô tả, không phải benchmark."
+  },
+  "events": {
+    "scoring": "ml.adapter.PredictionAdapter(bundle_dir='ml/bundle'), ngưỡng production trong metadata bundle, không override",
+    "keep": "Chỉ event được flag (status success và score >= threshold), vì brief chỉ tồn tại cho alert",
+    "scoring_errors": "Đếm và báo; không coi là Normal và không đưa vào retrieval"
+  },
+  "label_isolation": "Nhãn chỉ đọc trong llm/lab/evaluate.py từ evaluator/ground_truth.csv sau khi chạy xong retrieval của mọi variant. profiler/queries/retrievers chỉ nhận features (key cấm làm dừng) và profile.",
+  "split": {
+    "rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out",
+    "use": "dev chỉ để chọn ngưỡng abstention; verdict tính trên held_out"
+  },
+  "variant_order": [
+    "R0",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7"
+  ],
+  "variants": [
+    {
+      "id": "R0",
+      "extends": null,
+      "technique": "baseline runtime (giống V0)"
+    },
+    {
+      "id": "R1",
+      "extends": "R0",
+      "technique": "nền theo ô: slot queries + card feature trực tiếp (giống V2d)"
+    },
+    {
+      "id": "R2",
+      "extends": "R1",
+      "technique": "HyDE dạng template trong truy vấn ô technique"
+    },
+    {
+      "id": "R3",
+      "extends": "R1",
+      "technique": "dense bge-small-en-v1.5 + RRF k=60"
+    },
+    {
+      "id": "R4",
+      "extends": "R1",
+      "technique": "cross-encoder ms-marco-MiniLM-L-6-v2 rerank nhanh + MMR lambda 0.7"
+    },
+    {
+      "id": "R5",
+      "extends": "R4",
+      "technique": "abstention kiểu CRAG trên điểm rerank ô technique"
+    },
+    {
+      "id": "R6",
+      "extends": "R1",
+      "technique": "mở rộng đồ thị observation->technique, technique<->mitigation"
+    },
+    {
+      "id": "R7",
+      "extends": "R1",
+      "technique": "kết hợp R2+R3+R4+R5+R6, khai báo trước"
+    }
+  ],
+  "metrics": {
+    "specific_hit": "Chỉ số chính. Trên attack event được flag có category với category_map khác rỗng: gọi C là tập category mà các card trong ô technique (sau abstention) ngụ ý. Card category:X ngụ ý X; card khác ngụ ý mọi category có mapping khác rỗng mà card trúng theo luật technique_hit v1. Điểm event = 1/|C| nếu category thật thuộc C, ngược lại 0; abstain hoặc lỗi = 0. Lấy trung bình.",
+    "technique_hit": "Như v1; chỉ để mô tả vì một ô cố định 2 card đã trúng 86/103 attack ở dev lần chạy 1.",
+    "per_category_specific_hit": "Như specific_hit theo từng category, kèm mẫu số",
+    "false_technique_rate": "Trên event Normal được flag (false positive): tỷ lệ slot technique khác rỗng và không abstain",
+    "slot_coverage": "Tỷ lệ event được flag có cả 3 slot khác rỗng",
+    "sensitivity": "Như v1; chỉ để mô tả vì event có vector feature giống hệt luôn nhận cùng kết quả retrieval.",
+    "latency_ms": "p50/p95 trên mỗi event của profile + retrieve, gồm lời gọi rerank; chạy lạnh (không cache điểm). Không gồm dựng index, nạp model, embedding card, đoạn rút gọn.",
+    "errors": "Số event lỗi theo variant; vẫn giữ trong mẫu số",
+    "reference": {
+      "constant": "Điểm specific_hit tốt nhất của một ô technique cố định 1-2 card technique/category cho mọi event của split (chọn bằng nhãn).",
+      "profile_oracle": "Với mỗi nhóm event có profile giống hệt (tập observation + feature lệch kèm band), ô cố định tốt nhất cho nhóm. Trần của mọi variant chỉ nhìn profile với ô 2 card; R0 dùng features qua query runtime nhưng query đó thô hơn profile; graph có thể thêm card ngoài 2 card.",
+      "feature_conflicts": "Số attack tính điểm có vector feature giống hệt một event được flag thuộc nhóm khác (kể cả Normal, Generic)."
+    }
+  },
+  "abstention_threshold_rule": {
+    "variants": [
+      "R5",
+      "R7"
+    ],
+    "per_variant": true,
+    "metric": "specific_hit",
+    "score": "abstain_score = điểm cross-encoder cao nhất trong pool ô technique của chính variant (chạy chưa gate)",
+    "candidates": "Giá trị duy nhất của abstain_score trên event dev được flag, cộng với lựa chọn không abstention",
+    "constraint": "specific_hit dev sau gate >= specific_hit dev chưa gate của chính variant trừ 2 điểm phần trăm",
+    "tolerance_points": 2.0,
+    "objective": "Tối đa tỷ lệ abstain trên event Normal được flag ở dev",
+    "tie_break": "Ngưỡng thấp nhất",
+    "apply": "Ngưỡng của mỗi variant áp lên held_out không chỉnh"
+  },
+  "adoption_rule": {
+    "version": 2,
+    "compare": "Variant so với variant nó extends trên held_out, kèm điều kiện so với baseline R0",
+    "baseline": "R0",
+    "specific_hit_gain_points": 5.0,
+    "false_technique_drop_points": 10.0,
+    "max_specific_hit_loss_points": 2.0,
+    "max_false_technique_worsening_points": 5.0,
+    "max_specific_hit_loss_vs_baseline_points": 2.0,
+    "max_p95_latency_ms": 500,
+    "latency_environment": "CI ubuntu-24.04 CPU",
+    "rule": "Ứng viên áp dụng nếu (specific_hit tăng >= 5 điểm so với variant gốc HOẶC false_technique_rate giảm >= 10 điểm mà specific_hit giảm <= 2 điểm) VÀ false_technique_rate không tăng quá 5 điểm VÀ specific_hit không thấp hơn R0 quá 2 điểm VÀ p95 latency <= 500 ms. Ngược lại không đề xuất. 'Hơn câu trả lời cố định' và tỷ lệ so với trần profile chỉ để mô tả.",
+    "verdict_yes": "ứng viên áp dụng",
+    "verdict_no": "không đề xuất",
+    "verdict_not_run": "chưa chạy"
+  },
+  "confirmation": "Ứng viên chỉ được đề xuất áp vào runtime (PR riêng, D quyết định) sau khi chạy lại cùng luật trên cửa sổ validation mới chưa dùng để thiết kế. Dựng cửa sổ đó cần máy thuê và duyệt trần chi phí riêng.",
+  "generation_changes": "Mẫu injection 'do not (cite|follow|mention)' thu hẹp thành chỉ khi tân ngữ là chỉ dẫn/nguồn, vì gỡ nhầm câu analytic của T1595 và T1595.002. Không thuộc verdict retrieval; report generation có kb_injection_audit liệt kê từng câu bị gỡ.",
+  "limits": [
+    "Corpus lab khác corpus runtime: thiếu playbook CISA vì cisa.gov chặn tải tự động; trường Zeek lấy từ HTML.",
+    "Fixture validation đã dùng chọn model và ngưỡng ML, và held-out đã được xem ở dạng tổng hợp khi thiết kế v2.",
+    "Kiểm tra kỹ thuật dựa trên luật (category_map khai báo trước, không đổi so với v1), không phải đánh giá của người hay chất lượng brief.",
+    "Event Normal được flag ở held-out rất ít (6 ở lần 1), nên một event đổi kết quả là hơn 10 điểm false_technique_rate.",
+    "Latency đo trên runner CI dùng chung, có nhiễu."
+  ]
+}

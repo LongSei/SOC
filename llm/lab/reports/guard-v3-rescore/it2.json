@@ -1,0 +1,377 @@
+{
+  "declaration": "generation-guard.v3.json",
+  "variant": "R9",
+  "events": 29,
+  "original_guard": "v2",
+  "guards": [
+    "v1",
+    "v2",
+    "v3"
+  ],
+  "sanity_reproduces_original": true,
+  "original": {
+    "claims_kept": 211,
+    "dropped_by_reason": {
+      "confirmed_intrusion": 1,
+      "remediation_executed": 1
+    }
+  },
+  "results": {
+    "v1": {
+      "feature_card_claims": 69,
+      "feature_miscited": 21,
+      "feature_miscite_rate": 0.3043,
+      "claims_proposed": 212,
+      "claims_kept": 203,
+      "claim_kept_rate": 0.9575,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "invented_number": 7,
+        "remediation_executed": 2
+      },
+      "brief_sources": {
+        "deterministic": 1,
+        "llm": 28
+      }
+    },
+    "v2": {
+      "feature_card_claims": 76,
+      "feature_miscited": 25,
+      "feature_miscite_rate": 0.3289,
+      "claims_proposed": 212,
+      "claims_kept": 211,
+      "claim_kept_rate": 0.9953,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "remediation_executed": 1
+      },
+      "brief_sources": {
+        "deterministic": 1,
+        "llm": 28
+      }
+    },
+    "v3": {
+      "feature_card_claims": 51,
+      "feature_miscited": 0,
+      "feature_miscite_rate": 0.0,
+      "claims_proposed": 212,
+      "claims_kept": 186,
+      "claim_kept_rate": 0.8774,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "feature_card_mismatch": 25,
+        "remediation_executed": 1
+      },
+      "brief_sources": {
+        "deterministic": 1,
+        "llm": 28
+      }
+    }
+  },
+  "items": [
+    {
+      "event_id": "evt-00707",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt mức rất cao, vượt ngưỡng phân vị p90 so với dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00707",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Thời gian tồn tại của luồng (dur) rất ngắn, chỉ ở mức 4e-06 giây, thuộc nhóm luồng ngắn (short_flow)."
+    },
+    {
+      "event_id": "evt-00978",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt ngưỡng rất cao so với phân vị p90 của dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00919",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ tải dữ liệu từ nguồn (sload) ở mức 100,000,000.0, vượt ngưỡng phân vị p90 trong tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00919",
+      "section": "observations",
+      "index": 3,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tần suất kết nối giữa cặp nguồn-đích (ct_srv_src, ct_dst_src_ltm) đạt mức 13, vượt ngưỡng quan sát thông thường."
+    },
+    {
+      "event_id": "evt-00919",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "remediation_executed",
+      "v2_reason": "remediation_executed",
+      "v3_reason": "remediation_executed",
+      "text": "Kiểm tra cấu hình tường lửa để đảm bảo các quy tắc phân đoạn mạng (M1030) đã được thực thi nhằm hạn chế kết nối từ các nguồn không xác định."
+    },
+    {
+      "event_id": "evt-00916",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi của nguồn đạt ngưỡng cao (sload > p90), vượt mức phân vị train thông thường."
+    },
+    {
+      "event_id": "evt-00916",
+      "section": "observations",
+      "index": 3,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Có sự lặp lại của kết nối giữa cặp nguồn và đích (ct_srv_src và ct_dst_src_ltm bằng 13), vượt mức quan sát bình thường."
+    },
+    {
+      "event_id": "evt-00837",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi của nguồn (sload) ở mức rất cao, vượt ngưỡng p90 của tập dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00832",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi dữ liệu từ nguồn rất cao (sload > p90 so với phân phối train)."
+    },
+    {
+      "event_id": "evt-00912",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ tải dữ liệu từ phía nguồn (sload) đạt 100,000,000.0, vượt ngưỡng phân vị p90 so với dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00902",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Các chỉ số kết nối liên tục (ct_srv_src, ct_dst_src_ltm) đạt giá trị 13, vượt ngưỡng phân vị cao nhất trong dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00902",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Giá trị sttl (254) nằm ngoài phân vị quan sát được trong tập huấn luyện, gợi ý sự bất thường về cấu trúc gói tin."
+    },
+    {
+      "event_id": "evt-00826",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ truyền dữ liệu từ nguồn (sload) đạt mức rất cao, vượt ngưỡng p90 của tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00911",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt 100,000,000.0, vượt ngưỡng phân vị p90 trong dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00911",
+      "section": "observations",
+      "index": 3,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tần suất kết nối giữa nguồn và dịch vụ đích (ct_srv_src) cũng như giữa đích và nguồn (ct_dst_src_ltm) đều đạt 13, vượt mức phân vị biên của hệ thống."
+    },
+    {
+      "event_id": "evt-00846",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi dữ liệu (sload) từ nguồn đạt mức rất cao, vượt ngưỡng phân vị p90 của tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00930",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt 133,333,328.0, nằm trong nhóm cao hơn phân vị thứ 90 so với dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00930",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "remediation_executed",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Kiểm tra cấu hình tường lửa và các quy tắc lọc mạng tại biên để đảm bảo các kết nối không được phép đã bị chặn."
+    },
+    {
+      "event_id": "evt-00842",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt mức cao vượt ngưỡng phân vị p90 của dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00830",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ gửi của nguồn (sload) đạt ngưỡng rất cao, vượt mốc phân vị p90 trong dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00913",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ tải từ nguồn (sload) đạt 100000000.0, vượt ngưỡng phân vị p90 so với dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00913",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Số lượng kết nối đến cùng dịch vụ và cùng đích (ct_srv_src, ct_dst_src_ltm) đạt giá trị 13, vượt mức ghi nhận cao nhất trong cấu hình hồ sơ."
+    },
+    {
+      "event_id": "evt-00326",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Giá trị sbytes (1,634,050) vượt ngưỡng phân vị thứ 90 trong tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00326",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Quan sát thấy các giá trị TTL (sttl: 62, dttl: 252) nằm ngoài phạm vi phân bổ thông thường."
+    },
+    {
+      "event_id": "evt-00847",
+      "section": "limitations",
+      "index": 1,
+      "v1_reason": "confirmed_intrusion",
+      "v2_reason": "confirmed_intrusion",
+      "v3_reason": "confirmed_intrusion",
+      "text": "Thiếu thông tin về ngữ cảnh mạng để xác định liệu địa chỉ IP nguồn là thiết bị hợp lệ hay thiết bị đã bị chiếm quyền điều khiển."
+    },
+    {
+      "event_id": "evt-00847",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tốc độ tải dữ liệu từ nguồn (sload) ở mức rất cao, vượt ngưỡng phân vị p90 trong dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Tốc độ gửi dữ liệu từ nguồn đạt 439,200,000.0 bps, vượt ngưỡng phân vị p90 (2,365,542.8) trong tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Luồng kết nối ngắn, không có phản hồi từ đích (dpkts=0, dbytes=0) và ở trạng thái INT, cho thấy quá trình bắt tay không hoàn tất."
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Tần suất kết nối giữa nguồn và đích (ct_dst_src_ltm=7) vượt mức phân vị cao nhất, cho thấy sự lặp lại trong giao tiếp."
+    },
+    {
+      "event_id": "evt-00254",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Luồng mạng ghi nhận tốc độ truyền dữ liệu từ nguồn (sload) đạt 510,000,000.0, vượt xa phân vị p90 trong dữ liệu huấn luyện."
+    }
+  ]
+}

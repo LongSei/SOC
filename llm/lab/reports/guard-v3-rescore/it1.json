@@ -1,0 +1,369 @@
+{
+  "declaration": "generation-guard.v3.json",
+  "variant": "R9",
+  "events": 29,
+  "original_guard": "v2",
+  "guards": [
+    "v1",
+    "v2",
+    "v3"
+  ],
+  "sanity_reproduces_original": true,
+  "original": {
+    "claims_kept": 185,
+    "dropped_by_reason": {
+      "confirmed_intrusion": 2,
+      "hypothesis_not_hedged": 6,
+      "quote_not_substring": 4
+    }
+  },
+  "results": {
+    "v1": {
+      "feature_card_claims": 60,
+      "feature_miscited": 8,
+      "feature_miscite_rate": 0.1333,
+      "claims_proposed": 197,
+      "claims_kept": 173,
+      "claim_kept_rate": 0.8782,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 2,
+        "hypothesis_not_hedged": 11,
+        "invented_number": 7,
+        "quote_not_substring": 4
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    },
+    "v2": {
+      "feature_card_claims": 67,
+      "feature_miscited": 9,
+      "feature_miscite_rate": 0.1343,
+      "claims_proposed": 197,
+      "claims_kept": 185,
+      "claim_kept_rate": 0.9391,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 2,
+        "hypothesis_not_hedged": 6,
+        "quote_not_substring": 4
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    },
+    "v3": {
+      "feature_card_claims": 58,
+      "feature_miscited": 0,
+      "feature_miscite_rate": 0.0,
+      "claims_proposed": 197,
+      "claims_kept": 184,
+      "claim_kept_rate": 0.934,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 9,
+        "quote_not_substring": 4
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    }
+  },
+  "items": [
+    {
+      "event_id": "evt-00455",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Giá trị dttl là 252, nằm ngoài phạm vi phổ biến p10-p90 là 29 trong dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00978",
+      "section": "hypotheses",
+      "index": 0,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": "hypothesis_not_hedged",
+      "v3_reason": null,
+      "text": "The flow may represent an active scanning attempt directed at identifying open services or vulnerabilities on the target infrastructure."
+    },
+    {
+      "event_id": "evt-00978",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "There is a possibility of network service discovery where an adversary is probing for available services across the network segment."
+    },
+    {
+      "event_id": "evt-00916",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "There is a possibility of a port scanning attempt aimed at identifying non-responsive or unauthorized infrastructure within the segment."
+    },
+    {
+      "event_id": "evt-00837",
+      "section": "hypotheses",
+      "index": 0,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": "hypothesis_not_hedged",
+      "v3_reason": null,
+      "text": "The activity may represent network service discovery where the source is attempting to identify reachable services or open ports."
+    },
+    {
+      "event_id": "evt-00837",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "There is a possibility of active reconnaissance through scanning IP blocks to identify live hosts or network topology."
+    },
+    {
+      "event_id": "evt-00832",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "The source is showing high activity with a 'sload' value of 266666656.0, which exceeds the 90th percentile of the training distribution."
+    },
+    {
+      "event_id": "evt-00832",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "quote_not_substring",
+      "v2_reason": "quote_not_substring",
+      "v3_reason": "quote_not_substring",
+      "text": "Inspect firewall and ACL logs to verify if traffic from this source is being denied or if it is successfully reaching internal systems."
+    },
+    {
+      "event_id": "evt-00912",
+      "section": "hypotheses",
+      "index": 0,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": "hypothesis_not_hedged",
+      "v3_reason": null,
+      "text": "The activity may represent a network service discovery attempt where the source is scanning for open ports or services."
+    },
+    {
+      "event_id": "evt-00912",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "The source load is observed at 100,000,000.0, which is significantly high, placing it above the 90th percentile of the training distribution."
+    },
+    {
+      "event_id": "evt-00912",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "quote_not_substring",
+      "v2_reason": "quote_not_substring",
+      "v3_reason": "quote_not_substring",
+      "text": "The flow shows an incomplete handshake with a state of 'INT' and high frequency of repeated connections between the source and destination."
+    },
+    {
+      "event_id": "evt-00902",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Số lượng kết nối tới dịch vụ đích (ct_srv_src) đạt mức 13, vượt quá ngưỡng phân vị cao nhất trong tập dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00902",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "quote_not_substring",
+      "v2_reason": "quote_not_substring",
+      "v3_reason": "quote_not_substring",
+      "text": "Rà soát các chính sách phân đoạn mạng và quy tắc ACL trên tường lửa để ngăn chặn khả năng lan truyền trái phép."
+    },
+    {
+      "event_id": "evt-00826",
+      "section": "hypotheses",
+      "index": 0,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": "hypothesis_not_hedged",
+      "v3_reason": null,
+      "text": "The activity may represent an instance of network reconnaissance or scanning IP blocks where an attacker identifies active services."
+    },
+    {
+      "event_id": "evt-00826",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "There is a possibility that this traffic constitutes a network service discovery effort to find vulnerable systems."
+    },
+    {
+      "event_id": "evt-00826",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "The source initiated high-frequency traffic with a sload value of 266666656.0, which is classified as high_rate_source in the profile observations."
+    },
+    {
+      "event_id": "evt-00911",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "The source initiated a connection with a high transmission rate, with sload exceeding the 90th percentile of the training distribution."
+    },
+    {
+      "event_id": "evt-00846",
+      "section": "hypotheses",
+      "index": 0,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": "hypothesis_not_hedged",
+      "v3_reason": null,
+      "text": "The activity may represent network reconnaissance or service discovery scanning directed at various endpoints."
+    },
+    {
+      "event_id": "evt-00930",
+      "section": "hypotheses",
+      "index": 0,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": "hypothesis_not_hedged",
+      "v3_reason": null,
+      "text": "The flow may represent a reconnaissance attempt using active scanning techniques to probe for active services or open ports."
+    },
+    {
+      "event_id": "evt-00930",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "The source load sload value of 133,333,328.0 exceeds the 90th percentile of the training distribution."
+    },
+    {
+      "event_id": "evt-00830",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "The source initiated connections with a high frequency (sload > p90) and showed a pattern of fanout activity where the same source connected to multiple destinations and ports."
+    },
+    {
+      "event_id": "evt-00830",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "confirmed_intrusion",
+      "v2_reason": "confirmed_intrusion",
+      "v3_reason": null,
+      "text": "Verify if network segmentation policies are correctly applied to prevent unauthorized lateral movement if a host is successfully compromised."
+    },
+    {
+      "event_id": "evt-00937",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "The source load is measured at 133,333,328.0, placing it above the p90 threshold of the training distribution."
+    },
+    {
+      "event_id": "evt-00913",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "The source demonstrates a high transmission rate (sload) exceeding the 90th percentile of the train distribution."
+    },
+    {
+      "event_id": "evt-00913",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "quote_not_substring",
+      "v2_reason": "quote_not_substring",
+      "v3_reason": "quote_not_substring",
+      "text": "Inspect boundary firewall and network intrusion detection logs for unauthorized traffic patterns originating from the source IP."
+    },
+    {
+      "event_id": "evt-00838",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Nguồn gửi đi dữ liệu với lưu lượng sload (239999984.0) nằm ngoài phân vị p90 so với dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00838",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "confirmed_intrusion",
+      "v2_reason": "confirmed_intrusion",
+      "v3_reason": null,
+      "text": "Rà soát các chính sách phân đoạn mạng (Network Segmentation) để hạn chế khả năng quét và di chuyển ngang nếu hệ thống bị xâm nhập."
+    },
+    {
+      "event_id": "evt-00248",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "text": "Hoạt động mạng ghi nhận lưu lượng HTTP với chiều sâu giao dịch (trans_depth) vượt ngưỡng phân vị cao nhất."
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "There is a possibility that this traffic represents a DoS-related attempt to exhaust endpoint resources."
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "The source is pushing traffic at a rate of 439,200,000.0 bits per second, which exceeds the 90th percentile of the training distribution."
+    },
+    {
+      "event_id": "evt-00254",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "The source initiated traffic at a rate of 510,000,000.0 bits per second, which is significantly above the 90th percentile of the training distribution."
+    },
+    {
+      "event_id": "evt-00396",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "text": "Giá trị dttl (252) nằm ngoài ngưỡng phân phối huấn luyện (p10-p90 đều là 29), gợi ý về lộ trình mạng hoặc hệ điều hành khác biệt."
+    }
+  ]
+}

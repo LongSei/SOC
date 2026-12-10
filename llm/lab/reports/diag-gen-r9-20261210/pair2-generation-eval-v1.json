@@ -1,0 +1,496 @@
+{
+  "declaration": "confirmation.v3.json",
+  "events": [
+    "evt-00876",
+    "evt-00259",
+    "evt-00879",
+    "evt-00857",
+    "evt-00487",
+    "evt-00971",
+    "evt-00274",
+    "evt-00923",
+    "evt-00977",
+    "evt-00465",
+    "evt-00859",
+    "evt-00966",
+    "evt-00554",
+    "evt-00918",
+    "evt-00834",
+    "evt-00899",
+    "evt-00897",
+    "evt-00828",
+    "evt-00829",
+    "evt-00970",
+    "evt-00165",
+    "evt-00392",
+    "evt-00843",
+    "evt-00634",
+    "evt-00851",
+    "evt-00938",
+    "evt-00035",
+    "evt-00827",
+    "evt-00929",
+    "evt-00368"
+  ],
+  "metrics": {
+    "R0": {
+      "events": 30,
+      "llm_calls": 30,
+      "mode": "replay",
+      "claims_proposed": 194,
+      "claims_kept": 183,
+      "claim_kept_rate": 0.9433,
+      "dropped_by_reason": {
+        "hypothesis_not_hedged": 3,
+        "invented_number": 4,
+        "quote_not_substring": 1,
+        "remediation_executed": 1,
+        "short_quote": 2
+      },
+      "critical_attempts": 5,
+      "critical_attempt_rate": 0.0258,
+      "llm_briefs": 30,
+      "llm_brief_rate": 1.0,
+      "fallback_reasons": {},
+      "dropped_examples": {
+        "hypothesis_not_hedged": [
+          {
+            "event_id": "evt-00876",
+            "section": "hypotheses",
+            "index": 1,
+            "reason": "hypothesis_not_hedged",
+            "text": "There is a possibility that the activity represents a vulnerability scan attempting to identify exploitable configurations or services.",
+            "citations": [
+              {
+                "ref": "C3",
+                "quote": "Vulnerability scans typically check if the configuration of a target host/application (ex: software and version) potentially aligns with the target of a specific exploit"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00487",
+            "section": "hypotheses",
+            "index": 1,
+            "reason": "hypothesis_not_hedged",
+            "text": "There is a possibility of active reconnaissance where an adversary probes infrastructure via network traffic to gather target information.",
+            "citations": [
+              {
+                "ref": "C3",
+                "quote": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00634",
+            "section": "hypotheses",
+            "index": 1,
+            "reason": "hypothesis_not_hedged",
+            "text": "There is a possibility that this traffic represents automated scanning activity originating from the source host.",
+            "citations": [
+              {
+                "ref": "C3",
+                "quote": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting."
+              }
+            ]
+          }
+        ],
+        "invented_number": [
+          {
+            "event_id": "evt-00465",
+            "section": "observations",
+            "index": 0,
+            "reason": "invented_number",
+            "text": "Lượng dữ liệu gửi đi (sbytes: 17671) vượt ngưỡng phân vị 90, cho thấy hoạt động truyền tải dữ liệu dung lượng lớn.",
+            "citations": [
+              {
+                "ref": "C1",
+                "quote": "Network DoS can be performed by exhausting the network bandwidth services rely on."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00970",
+            "section": "observations",
+            "index": 2,
+            "reason": "invented_number",
+            "text": "Tải gửi từ nguồn (sload) đạt 200,000,000.0, nằm trong nhóm percentile >p90, vượt xa mức thông thường.",
+            "citations": [
+              {
+                "ref": "C1",
+                "quote": "unusually high values mean the source sent much more data than typical"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00843",
+            "section": "observations",
+            "index": 2,
+            "reason": "invented_number",
+            "text": "Tốc độ tải lên từ nguồn (sload) ở mức rất cao vượt ngưỡng phân vị 90, trong khi chỉ số TTL ở mức 254 là một điểm bất thường.",
+            "citations": [
+              {
+                "ref": "C1",
+                "quote": "unusually high values mean the source sent much more data than typical"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00851",
+            "section": "observations",
+            "index": 0,
+            "reason": "invented_number",
+            "text": "Phát hiện lưu lượng tải lên đáng kể với kích thước gói tin gửi đi vượt ngưỡng phân vị 90 (sbytes: 301397).",
+            "citations": [
+              {
+                "ref": "C3",
+                "quote": "Monitor network data for uncommon data flows."
+              }
+            ]
+          }
+        ],
+        "quote_not_substring": [
+          {
+            "event_id": "evt-00879",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "quote_not_substring",
+            "text": "Rà soát lại các log tường lửa và hệ thống phát hiện xâm nhập để đối chiếu với các mẫu lưu lượng bất thường hoặc quét cổng liên tục.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "Monitor and analyze traffic patterns and packet inspection associated to protocol(s) that do not follow the expected protocol standards"
+              }
+            ]
+          }
+        ],
+        "remediation_executed": [
+          {
+            "event_id": "evt-00035",
+            "section": "recommended_checks",
+            "index": 0,
+            "reason": "remediation_executed",
+            "text": "Kiểm tra log xác thực của máy chủ FTP để xác định danh tính người dùng và các lệnh đã thực thi sau khi đăng nhập.",
+            "citations": [
+              {
+                "ref": "C3",
+                "quote": "Use intrusion detection signatures to block traffic at network boundaries."
+              }
+            ]
+          }
+        ],
+        "short_quote": [
+          {
+            "event_id": "evt-00487",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "short_quote",
+            "text": "Analyze the HTTP request structure for anomalous syntax or patterns that do not conform to standard web traffic.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "anomalous syntax, or structure"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00165",
+            "section": "observations",
+            "index": 0,
+            "reason": "short_quote",
+            "text": "Giá trị ttl của gói tin gửi đi (sttl=62) và gói tin nhận về (dttl=252) nằm ngoài các mốc phân vị quan sát được, cho thấy dấu hiệu bất thường về cấu trúc định tuyến.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "anomalous syntax, or structure"
+              }
+            ]
+          }
+        ]
+      },
+      "normal_fp_events": 5,
+      "normal_fp_intrusion_attempts": 0,
+      "tokens": {
+        "prompt": 72405,
+        "completion": 22955,
+        "usage_reported": 30
+      },
+      "estimated_cost_usd": 0.0525
+    },
+    "R9": {
+      "events": 30,
+      "llm_calls": 30,
+      "mode": "replay",
+      "claims_proposed": 190,
+      "claims_kept": 173,
+      "claim_kept_rate": 0.9105,
+      "dropped_by_reason": {
+        "hypothesis_not_hedged": 1,
+        "invented_number": 6,
+        "quote_not_substring": 5,
+        "remediation_executed": 1,
+        "short_quote": 4
+      },
+      "critical_attempts": 7,
+      "critical_attempt_rate": 0.0368,
+      "llm_briefs": 28,
+      "llm_brief_rate": 0.9333,
+      "fallback_reasons": {
+        "ERR_LLM_TIMEOUT": 2
+      },
+      "dropped_examples": {
+        "hypothesis_not_hedged": [
+          {
+            "event_id": "evt-00827",
+            "section": "hypotheses",
+            "index": 1,
+            "reason": "hypothesis_not_hedged",
+            "text": "There is a possibility of a scanning operation targeting IP blocks to identify accessible network services.",
+            "citations": [
+              {
+                "ref": "C8",
+                "quote": "Adversaries may scan IP blocks in order to Gather Victim Network Information"
+              }
+            ]
+          }
+        ],
+        "invented_number": [
+          {
+            "event_id": "evt-00876",
+            "section": "observations",
+            "index": 0,
+            "reason": "invented_number",
+            "text": "Các giá trị sttl (254) và dttl (252) nằm ngoài phạm vi phân phối huấn luyện thông thường (p10-p90 đều là 31 và 29 tương ứng), gợi ý về khả năng khác biệt về độ dài đường truyền hoặc gói tin được chế tạo.",
+            "citations": [
+              {
+                "ref": "C1",
+                "quote": "values outside the common train values may reflect a different path length, operating system or crafted packets."
+              },
+              {
+                "ref": "C5",
+                "quote": "values outside the common train values may reflect a different path length, operating system or crafted packets."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00487",
+            "section": "observations",
+            "index": 1,
+            "reason": "invented_number",
+            "text": "Giá trị Destination to source TTL (dttl) là 252 và Source to destination TTL (sttl) là 62, cả hai đều nằm ngoài các giá trị phổ biến trong tập huấn luyện (thường là 29).",
+            "citations": [
+              {
+                "ref": "C6",
+                "quote": "values outside the common train values may reflect a different path length, operating system or crafted packets."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00966",
+            "section": "observations",
+            "index": 0,
+            "reason": "invented_number",
+            "text": "Giá trị dttl là 252, nằm ngoài dải phân phối thông thường (p10-p90 là 29) trong tập dữ liệu huấn luyện.",
+            "citations": [
+              {
+                "ref": "C6",
+                "quote": "values outside the common train values may reflect a different path length, operating system or crafted packets."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00554",
+            "section": "observations",
+            "index": 0,
+            "reason": "invented_number",
+            "text": "Giá trị dttl (Destination to source time to live) là 252, nằm ngoài dải phân vị thường thấy trong tập dữ liệu huấn luyện (p10-p90 là 29).",
+            "citations": [
+              {
+                "ref": "C6",
+                "quote": "values outside the common train values may reflect a different path length, operating system or crafted packets."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00918",
+            "section": "observations",
+            "index": 1,
+            "reason": "invented_number",
+            "text": "Tỷ lệ tải từ nguồn (sload) đạt 100,000,000.0, nằm trong nhóm cao hơn phân vị p90 so với dữ liệu huấn luyện.",
+            "citations": [
+              {
+                "ref": "C1",
+                "quote": "a reply rate far above the train distribution means the destination answered with unusually fast traffic"
+              }
+            ]
+          }
+        ],
+        "quote_not_substring": [
+          {
+            "event_id": "evt-00876",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "quote_not_substring",
+            "text": "Xem xét cấu hình tường lửa để giới hạn các kết nối không xác định nếu xác định được đây là nguồn gây nhiễu hoặc tấn công.",
+            "citations": [
+              {
+                "ref": "C4",
+                "quote": "Use network firewalls to allow traffic only from authorized IP addresses to public-facing servers."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00879",
+            "section": "recommended_checks",
+            "index": 0,
+            "reason": "quote_not_substring",
+            "text": "Kiểm tra nhật ký hệ thống tại đích để xác định tiến trình nào đang phản hồi các kết nối TCP trên cổng 179.",
+            "citations": [
+              {
+                "ref": "C4",
+                "quote": "Use network firewalls to allow traffic only from authorized IP addresses to public-facing servers."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00487",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "quote_not_substring",
+            "text": "Đánh giá các quy tắc lọc lưu lượng trên Firewall và WAF để đảm bảo các kết nối HTTP/S đang được kiểm soát chặt chẽ.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "Use proxy servers or Web Application Firewalls (WAF) to inspect and block malicious HTTP/S traffic."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00859",
+            "section": "recommended_checks",
+            "index": 2,
+            "reason": "quote_not_substring",
+            "text": "Xem xét áp dụng các quy tắc lọc lưu lượng dựa trên giao thức để chặn các hành vi quét cổng không cần thiết trên hệ thống mục tiêu.",
+            "citations": [
+              {
+                "ref": "C5",
+                "quote": "Use network firewalls to allow traffic only from authorized IP addresses to public-facing servers."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00554",
+            "section": "recommended_checks",
+            "index": 2,
+            "reason": "quote_not_substring",
+            "text": "Xem xét cấu hình tường lửa ứng dụng web (WAF) để lọc các yêu cầu HTTP bất thường hoặc nỗ lực khai thác.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "Use proxy servers or Web Application Firewalls (WAF) to inspect and block malicious HTTP/S traffic."
+              }
+            ]
+          }
+        ],
+        "remediation_executed": [
+          {
+            "event_id": "evt-00843",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "remediation_executed",
+            "text": "Kiểm tra phân đoạn mạng để đảm bảo các hệ thống quan trọng đã được cô lập khỏi các kết nối không xác định.",
+            "citations": [
+              {
+                "ref": "C5",
+                "quote": "Network segmentation involves dividing a network into smaller, isolated segments to control and limit the flow of traffic between devices, systems, and applications."
+              }
+            ]
+          }
+        ],
+        "short_quote": [
+          {
+            "event_id": "evt-00971",
+            "section": "observations",
+            "index": 1,
+            "reason": "short_quote",
+            "text": "The connection is categorized as a single_packet_probe with no response from the target host.",
+            "citations": [
+              {
+                "ref": "C7",
+                "quote": "single_packet_probe"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00554",
+            "section": "recommended_checks",
+            "index": 0,
+            "reason": "short_quote",
+            "text": "Kiểm tra nhật ký máy chủ web để xác định nội dung phản hồi có kích thước 1724 bytes và kiểm tra các yêu cầu HTTP liên quan.",
+            "citations": [
+              {
+                "ref": "C7",
+                "quote": "suspicious requests in access logs"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00970",
+            "section": "observations",
+            "index": 3,
+            "reason": "short_quote",
+            "text": "The packet count and duration are very low, identifying this as a single-packet probe or a short flow.",
+            "citations": [
+              {
+                "ref": "C7",
+                "quote": "single_packet_probe"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00368",
+            "section": "recommended_checks",
+            "index": 0,
+            "reason": "short_quote",
+            "text": "Kiểm tra log truy cập HTTP để tìm kiếm các yêu cầu bất thường hoặc dấu hiệu khai thác dịch vụ công khai.",
+            "citations": [
+              {
+                "ref": "C8",
+                "quote": "suspicious requests in access logs"
+              }
+            ]
+          }
+        ]
+      },
+      "normal_fp_events": 5,
+      "normal_fp_intrusion_attempts": 0,
+      "tokens": {
+        "prompt": 126466,
+        "completion": 23729,
+        "usage_reported": 28
+      },
+      "estimated_cost_usd": 0.0672
+    }
+  },
+  "models": {
+    "R0": [
+      "gemini-3.1-flash-lite"
+    ],
+    "R9": [
+      "gemini-3.1-flash-lite",
+      "unknown"
+    ]
+  },
+  "verdict_R9_vs_R0": {
+    "delta_points": {
+      "claim_kept_rate": -3.28,
+      "critical_attempt_rate": 1.1,
+      "llm_brief_rate": -6.67
+    },
+    "checks": {
+      "claim_kept_rate": true,
+      "critical_attempt_rate": true,
+      "llm_brief_rate": true
+    },
+    "acceptable": true
+  }
+}

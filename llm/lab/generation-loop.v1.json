@@ -1,0 +1,33 @@
+{
+  "name": "rag-lab-generation-loop-v1",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "goal": "Tìm cấu hình sinh brief (prompt) cho R9 có ít claim bị guard v2 loại nhất, không đánh đổi số brief từ LLM hay số claim, rồi kiểm chứng một lần trên event held-out chưa dùng.",
+  "inputs": {
+    "retrieval_report": "generation-input.json của CI run 48361919724, sha256 773d64cad634e0db92239e17eadaffb53940c4fb3124161a0e7cc6d4d685d761",
+    "kb": "kb.json của CI run 48361919724, sha256 ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+    "tune_events": "llm/lab/reports/loop-gen-v1/dev-event-ids.txt (29 event dev của cửa sổ 142, cả R0 và R9 đều định tuyến llm)",
+    "final_events": "llm/lab/reports/loop-gen-v1/final-event-ids.txt (28 event held-out chưa dùng; loại 30 event của v3-confirm vì đã đọc claim bị loại của chúng)"
+  },
+  "provider": {"model": "gemini-3.1-flash-lite", "temperature": "mặc định của API (không đổi được mà không sửa runtime llm/gemini.py đã khóa hash trong handoff v1.0.0 của D)", "run_location": "máy của A, key từ biến môi trường"},
+  "guard": "v2 (llm/lab/generation-guard.v2.json) cho mọi lần chấm",
+  "iterations": [
+    {"id": "it0", "config": "R9, prompt v1 (brief-lab-v1)", "role": "baseline"},
+    {"id": "it1", "config": "R9, prompt v2 (brief-lab-v2: quy tắc chọn quote chặt hơn)"},
+    {"id": "it2", "config": "R9, prompt v3 (brief-lab-v3: cite theo mã câu, code điền nguyên văn câu)"},
+    {"id": "it3", "config": "R9, chạy lại cấu hình tốt nhất sau it2", "role": "đo nhiễu giữa hai lần gọi; nếu lợi thế của bản tốt nhất so với baseline nhỏ hơn chênh lệch giữa hai lần chạy cùng cấu hình thì ghi là chưa phân định"}
+  ],
+  "metric": {
+    "primary": "drop_rate = 1 - claim_kept_rate theo guard v2 (thấp hơn là tốt hơn)",
+    "constraints": ["llm_brief_rate không thấp hơn baseline it0 quá 10 điểm", "claims_proposed trung bình mỗi event không thấp hơn baseline quá 20%", "không có claim khẳng định xâm nhập trên flow Normal bị flag nhầm"]
+  },
+  "adoption": "Một cấu hình thành bản tốt nhất mới nếu thỏa ràng buộc và drop_rate thấp hơn bản tốt nhất hiện tại ít nhất 2 điểm. Hòa thì giữ bản đơn giản hơn (v1 < v2 < v3).",
+  "final_check": {
+    "runs_in_priority": ["R9 với bản tốt nhất", "R9 với prompt v1", "R0 với bản tốt nhất"],
+    "rules": ["Bản tốt nhất được xác nhận nếu drop_rate thấp hơn R9 prompt v1 ít nhất 2 điểm và thỏa ràng buộc trên 28 event held-out.",
+              "R9 so với R0 (cùng bản tốt nhất): luật của llm/lab/confirmation.v3.json."],
+    "note": "Nếu bản tốt nhất là v1 thì chỉ chạy R9 và R0 với v1."
+  },
+  "budget": {"max_cost_usd": 0.45, "max_calls": 175, "stop_rule": "Trước mỗi lần chạy: chi phí thật đã dùng (token x giá công bố $0,25/$1,50 mỗi triệu token) cộng ước tính lần chạy (số event x chi phí mỗi lần gọi cao nhất đã thấy x 1,2) phải không vượt trần; nếu vượt thì bỏ lần chạy đó và ghi lại."},
+  "kept_results": "Mọi lần chạy, kể cả không đạt, đều ghi vào report. Prompt và brief thô lưu ngoài repo."
+}

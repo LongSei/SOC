@@ -1,0 +1,45 @@
+{
+  "attack_version": "enterprise-attack-20.1",
+  "categories": {
+    "Analysis": [
+      {"confidence": "moderate", "rationale": "The dataset paper groups port scans under Analysis; port scanning of remote hosts matches Network Service Discovery.", "technique": "T1046"},
+      {"confidence": "weak", "rationale": "Analysis also covers spam and HTML file penetration, which are not scanning; Active Scanning only fits the port-scan part.", "technique": "T1595"}
+    ],
+    "Backdoor": [
+      {"confidence": "moderate", "rationale": "A backdoor that is reached over the network usually carries its control traffic in an application layer protocol.", "technique": "T1071"},
+      {"confidence": "moderate", "rationale": "Backdoor listeners often use ports that do not match the expected service.", "technique": "T1571"},
+      {"confidence": "weak", "rationale": "Some backdoors are legitimate remote access tools; UNSW flows do not show which software was used.", "technique": "T1219"}
+    ],
+    "DoS": [
+      {"confidence": "moderate", "rationale": "Volumetric attempts to exhaust bandwidth or network resources match Network Denial of Service.", "technique": "T1498"},
+      {"confidence": "moderate", "rationale": "Attempts to exhaust a service or host (for example by many requests to one service) match Endpoint Denial of Service.", "technique": "T1499"}
+    ],
+    "Exploits": [
+      {"confidence": "moderate", "rationale": "Exploits leverage a known weakness in exposed software; for Internet-facing services this is Exploit Public-Facing Application.", "technique": "T1190"},
+      {"confidence": "moderate", "rationale": "Exploits against internal network services match Exploitation of Remote Services.", "technique": "T1210"}
+    ],
+    "Fuzzers": [
+      {"confidence": "weak", "rationale": "Fuzzing sends malformed or random input to find faults, which overlaps with automated vulnerability probing; ATT&CK has no fuzzing technique.", "technique": "T1595.002"},
+      {"confidence": "weak", "rationale": "Fuzzing of an exposed application may precede exploitation, but crashing input alone is not an exploit.", "technique": "T1190"}
+    ],
+    "Generic": [],
+    "Reconnaissance": [
+      {"confidence": "moderate", "rationale": "Information gathering by probing the victim network matches Active Scanning.", "technique": "T1595"},
+      {"confidence": "moderate", "rationale": "Probing ranges of addresses is the Scanning IP Blocks sub-technique.", "technique": "T1595.001"},
+      {"confidence": "moderate", "rationale": "Probing for known vulnerable services is the Vulnerability Scanning sub-technique.", "technique": "T1595.002"},
+      {"confidence": "moderate", "rationale": "Enumerating listening services on remote hosts matches Network Service Discovery.", "technique": "T1046"}
+    ],
+    "Shellcode": [
+      {"confidence": "moderate", "rationale": "Shellcode is the payload delivered when a software vulnerability is exploited to run code.", "technique": "T1203"},
+      {"confidence": "weak", "rationale": "When the vulnerable software is a network service, delivery matches Exploitation of Remote Services; the flow does not show which software was targeted.", "technique": "T1210"}
+    ],
+    "Worms": [
+      {"confidence": "moderate", "rationale": "Worms spread by exploiting vulnerable services on other hosts.", "technique": "T1210"},
+      {"confidence": "moderate", "rationale": "Self-propagation copies the worm body between hosts inside the network.", "technique": "T1570"}
+    ]
+  },
+  "description": "Bảng khai báo trước UNSW-NB15 attack category -> ATT&CK technique. Chỉ evaluator và variant 'gợi ý nhóm từ model' dùng; không phải nhãn hay bằng chứng của event. confidence 'weak' nghĩa là chỉ một phần nhóm khớp.",
+  "unmapped": {
+    "Generic": "UNSW-NB15 Generic denotes attacks against block ciphers in general, independent of cipher structure; ATT&CK Enterprise has no technique that reliably matches this at flow level, so the mapping is left empty instead of forced."
+  }
+}
