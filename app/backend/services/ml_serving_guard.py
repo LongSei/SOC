@@ -11,9 +11,9 @@ Luật (vùng C, chỉ đọc registry của B ``ml/registry/models.v1.json``):
 
 1. Adapter phải có ngưỡng (từ override hoặc metadata bundle). Không có -> ``THRESHOLD_NOT_CONFIGURED``.
 2. Có override thì ngưỡng đó phải thuộc một mục registry khớp bundle đang nạp: cùng
-   ``model_version`` và, nếu mục registry ghi ``manifest_sha256``, cùng sha256 của
-   ``manifest.json`` trong bundle. Không khớp -> ``THRESHOLD_OVERRIDE_REGISTRY_MISMATCH``; không đọc
-   được registry -> ``THRESHOLD_OVERRIDE_REGISTRY_UNAVAILABLE`` (fail closed).
+   ``model_version``, sha256 của ``manifest.json`` và ``stage == production``. Không khớp bundle/ngưỡng hoặc
+   stage không phải production -> từ chối phục vụ; không đọc được registry ->
+   ``THRESHOLD_OVERRIDE_REGISTRY_UNAVAILABLE`` (fail closed).
 3. Không override: dùng ngưỡng của chính bundle (metadata), không cần registry.
 
 Mã lỗi (không chứa đường dẫn/version) được trả công khai ở ``/ready``; chi tiết ở log và
@@ -33,6 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 THRESHOLD_NOT_CONFIGURED = "THRESHOLD_NOT_CONFIGURED"
 OVERRIDE_REGISTRY_MISMATCH = "THRESHOLD_OVERRIDE_REGISTRY_MISMATCH"
 OVERRIDE_REGISTRY_UNAVAILABLE = "THRESHOLD_OVERRIDE_REGISTRY_UNAVAILABLE"
+MODEL_NOT_PRODUCTION = "MODEL_NOT_PRODUCTION"
 ML_ADAPTER_LOAD_FAILED = "ML_ADAPTER_LOAD_FAILED"
 
 # Ngưỡng registry ghi đủ chữ số (0.8500000000000002); người vận hành gõ 0.85 vẫn là cùng ngưỡng.
@@ -108,6 +109,8 @@ def check_serving(adapter: Any, threshold_override: Optional[float], registry_pa
         expected_sha = entry.get("manifest_sha256")
         if expected_sha and expected_sha != manifest_sha:
             continue
+        if entry.get("stage") != "production":
+            return ServingCheck(False, MODEL_NOT_PRODUCTION, {**detail, "registry_stage": entry.get("stage")})
         return ServingCheck(True, None, {**detail, "registry_model_version": entry.get("model_version"),
                                          "registry_stage": entry.get("stage")})
     return ServingCheck(False, OVERRIDE_REGISTRY_MISMATCH, detail)

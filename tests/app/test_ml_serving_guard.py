@@ -2,7 +2,7 @@
 
 A. Bundle cũ ml/bundle + override t_R DEC04 -> /ready 503, event Unscored (không chấm âm thầm).
 B. Bundle DEC04 + override rỗng -> /ready 503 THRESHOLD_NOT_CONFIGURED.
-C. Cấu hình DEC04 đúng -> 200; rollback ml/bundle với ngưỡng 0,85 (rỗng hoặc ghi rõ) -> 200.
+C. Cấu hình DEC04 đúng -> 200; rollback ml/bundle bằng cách bỏ cả hai override -> 200.
 
 Nạp bundle thật đã commit (chỉ inference, không train).
 """
@@ -109,7 +109,20 @@ def test_dec04_bundle_with_registry_threshold_is_ready(bundle_app):
     assert status["ml_serving"]["threshold"] == pytest.approx(PRODUCTION["threshold"], abs=0)
 
 
-@pytest.mark.parametrize("override", ["", "0.85", repr(float(SHADOW["threshold"]))])
+def test_shadow_bundle_with_explicit_own_threshold_is_not_ready(bundle_app):
+    # Shadow chỉ được rollback theo runbook khi bỏ cả hai override; không được ép threshold tường minh.
+    bundle_app(SHADOW["bundle_dir"], "0.85")
+    with TestClient(create_app()) as c:
+        code, body = _ready(c)
+        status = c.get("/api/v1/status", headers=bearer("reader")).json()
+    assert code == 503
+    assert body["reasons"] == {"ml_adapter_loaded": guard.MODEL_NOT_PRODUCTION}
+    assert status["ml_serving"]["ok"] is False
+    assert status["ml_serving"]["code"] == guard.MODEL_NOT_PRODUCTION
+    assert status["ml_serving"]["registry_stage"] == "shadow"
+
+
+@pytest.mark.parametrize("override", [""])
 def test_rollback_old_bundle_with_its_threshold_is_ready(bundle_app, override):
     bundle_app(SHADOW["bundle_dir"], override)
     with TestClient(create_app()) as c:

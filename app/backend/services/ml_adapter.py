@@ -15,6 +15,7 @@ from typing import Any, Dict, Optional
 from app.backend.core.config import settings
 from app.backend.models.contracts import EventInput, PredictionResult
 from app.backend.services.ml_serving_guard import (
+    MODEL_NOT_PRODUCTION,
     OVERRIDE_REGISTRY_MISMATCH,
     OVERRIDE_REGISTRY_UNAVAILABLE,
     ServingCheck,
@@ -118,7 +119,7 @@ class BundlePredictionAdapter:
     def score_event(self, event: EventInput) -> PredictionResult:
         # Override không thuộc bundle đang nạp: không chấm điểm âm thầm bằng ngưỡng của model khác,
         # IngestService đổi lỗi thành Unscored. Thiếu ngưỡng thì adapter B tự trả THRESHOLD_NOT_CONFIGURED.
-        if self.serving_check.code in (OVERRIDE_REGISTRY_MISMATCH, OVERRIDE_REGISTRY_UNAVAILABLE):
+        if self.serving_check.code in (MODEL_NOT_PRODUCTION, OVERRIDE_REGISTRY_MISMATCH, OVERRIDE_REGISTRY_UNAVAILABLE):
             raise RuntimeError(self.serving_check.code)
         return PredictionResult.model_validate(self._adapter.predict(event.model_dump()))
 
