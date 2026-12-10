@@ -18,6 +18,9 @@ Thành phần (bật/tắt theo variant config, xem ``llm/lab/variants.py``):
 - Lọc slot theo kind: explain = feature/zeek_field, technique = technique/category, response = playbook/mitigation.
 - Direct injection cho explain (ý tưởng eX-NIDS, Houssel et al. 2025): đưa thẳng card feature của các feature lệch
   nhiều nhất, không qua retrieval.
+- Ô bằng chứng tất định (protocol v4, R10/R11, ``evidence_slot``): mỗi quan sát đã kích hoạt lấy 1 thẻ feature
+  evidence, còn chỗ thì lấy feature lệch, trần ``explain_max`` thẻ. R11 thêm xếp hạng theo ``tail_rarity`` và gộp
+  feature cùng nghĩa (``merge_same_meaning``).
 
 fastembed chỉ được import khi tạo ``FastEmbedEmbedder``/``FastEmbedReranker``. Hàm retrieve chỉ nhận features
 (kiểm key cấm) và profile; không có tham số nào cho nhãn.
@@ -347,6 +350,78 @@ def is_supported_card(card_id: str, supported: set[str], index: "LabIndex") -> b
     return any(s == tid or s.startswith(tid + ".") for s in supported)
 
 
+# Protocol v4 (R11): nhóm feature cùng nghĩa (cùng đại lượng, khác đơn vị/cách đếm).
+SAME_MEANING_GROUPS = {
+    "dst_volume": ("dbytes", "dpkts", "dload", "dmeansz"),
+    "src_volume": ("sbytes", "spkts", "sload", "smeansz"),
+    "tcp_rtt": ("tcprtt", "synack", "ackdat"),
+}
+FEATURE_GROUP = {f: g for g, members in SAME_MEANING_GROUPS.items() for f in members}
+DEFAULT_EXPLAIN_MAX = 6
+
+
+def evidence_observations(profile: Mapping[str, Any], skip: Any) -> list[Mapping[str, Any]]:
+    skip = set(skip or ())
+    return [o for o in profile.get("observations", []) if o.get("name") not in skip]
+
+
+def ranked_deviating(profile: Mapping[str, Any], order: str = "profile") -> list[Mapping[str, Any]]:
+    """Feature lệch theo thứ tự profiler (``profile``) hoặc ``tail_rarity`` giảm dần, hòa theo tên (``tail``)."""
+    items = list(profile.get("deviating_features", []))
+    if order == "profile":
+        return items
+    if order != "tail":
+        raise ValueError("deviation_score không hỗ trợ: " + str(order))
+    if any("tail_rarity" not in d for d in items):
+        raise ValueError("deviation_score 'tail' cần profile(..., with_tail_rarity=True)")
+    return sorted(items, key=lambda d: (-float(d["tail_rarity"]), d["feature"]))
+
+
+def _redundant(feature: str, chosen: list[str], observations: list[Mapping[str, Any]]) -> bool:
+    have = {c.split(":", 1)[1] for c in chosen}
+    group = FEATURE_GROUP.get(feature)
+    if group is not None and any(FEATURE_GROUP.get(f) == group for f in have):
+        return True
+    for o in observations:
+        evidence = list(o.get("evidence", {}) or {})
+        if feature in evidence and any(f != feature and f in have for f in evidence):
+            return True
+    return False
+
+
+def evidence_slot(profile: Mapping[str, Any], index: "LabIndex", cfg: Mapping[str, Any]) -> list[str]:
+    """Ô explain của R10/R11 (protocol v4), tất định, không truy hồi.
+
+    1. Mỗi quan sát đã kích hoạt (trừ ``evidence_skip_observations``) theo thứ tự profiler lấy thẻ feature evidence
+       đầu tiên KB có và chưa có trong ô; mọi thẻ evidence đã có thì không thêm (khử trùng).
+    2. Còn chỗ thì lấy thẻ của feature lệch theo ``deviation_score``; ``merge_same_meaning`` bỏ feature cùng nhóm
+       nghĩa với thẻ đã có hoặc cùng evidence của một quan sát đã có thẻ.
+    Trần ``explain_max`` thẻ.
+    """
+    cap = int(cfg.get("explain_max", DEFAULT_EXPLAIN_MAX))
+    observations = evidence_observations(profile, cfg.get("evidence_skip_observations"))
+    chosen: list[str] = []
+    for o in observations:
+        if len(chosen) >= cap:
+            break
+        for feature in o.get("evidence", {}) or {}:
+            card_id = "feature:" + feature
+            if card_id in index.by_id and card_id not in chosen:
+                chosen.append(card_id)
+                break
+    merge = bool(cfg.get("merge_same_meaning"))
+    for item in ranked_deviating(profile, cfg.get("deviation_score", "profile")):
+        if len(chosen) >= cap:
+            break
+        card_id = "feature:" + item["feature"]
+        if card_id not in index.by_id or card_id in chosen:
+            continue
+        if merge and _redundant(item["feature"], chosen, observations):
+            continue
+        chosen.append(card_id)
+    return chosen
+
+
 def _flat(slots: Mapping[str, list[str]]) -> list[str]:
     out = []
     for slot in SLOTS:
@@ -413,7 +488,9 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
         injected: dict[str, list[str]] = {}
         for slot in SLOTS:
             chosen: list[str] = []
-            if slot == "explain" and cfg.get("direct_injection"):
+            if slot == "explain" and cfg.get("evidence_slot"):
+                chosen = evidence_slot(profile, index, cfg)
+            elif slot == "explain" and cfg.get("direct_injection"):
                 for item in profile.get("deviating_features", []):
                     card_id = "feature:" + item["feature"]
                     if card_id in index.by_id and card_id not in chosen and len(chosen) < per_slot:
