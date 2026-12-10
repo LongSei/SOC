@@ -1,0 +1,109 @@
+{
+  "protocol_version": "soc-ml-slices-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-10",
+  "question": "Không train lại model, các bundle hiện có hoạt động thế nào theo đợt ghi và theo file raw (M1), FP là những flow như thế nào (M2), ngưỡng t_H nào giữ FPR dưới trần 0,25% với biên an toàn thống kê (M5), và hiệu chuẩn score cùng điều chỉnh prior theo đợt có giúp chuyển ngưỡng giữa hai đợt hay không (M6)?",
+  "motivation": "llm/lab/reports/research-20261210/README.md mục 3 (branch v1.0/d-rag-lab) đề xuất M1, M2, M5, M6 cho B. #126 (data/protocols/temporal-shift.v1.json) cho thấy FPR của bundle hiện tại tại t_R là 2,51% trên V_B P2 so với 0,32% trên V_B P1. DEC04 chọn t_H sát trần trên V_A (0,2495%) và V_B vượt trần (0,274%).",
+  "tool": "evaluation/ml_slices.py",
+  "no_retraining": "Không fit lại preprocessor hay model nào. Chỉ chấm điểm validation bằng bundle đã commit. Calibrator (isotonic/Platt) và EM prior chỉ là phép biến đổi sau trên score, fit trên V_A.",
+  "inputs": {
+    "dataset": "data/processed/unsw-dataset-v2 dựng lại từ raw trên máy thuê, 12/12 hash khớp data/reports/unsw-nb15-dataset-v2/split_manifest.json.",
+    "splits_used": ["validation"],
+    "test_split": "Không mở test_* (features, ids, metadata, ground truth). Không dùng test để chọn gì. Report chỉ được trích lại số test đã công bố ở evaluation/reports/v0.5.0-A-final-ml (không tính lại).",
+    "train_split": "Không đọc train.",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: sha256(record_id) mod 2, chẵn V_A, lẻ V_B (cùng hàm validation_half của evaluation/temporal_shift.py).",
+    "period_rule": "Như data/protocols/temporal-shift.v1.json: ngày UTC của stime trong validation_metadata.csv, trước 2015-02-01 là P1, từ 2015-02-01 là P2, trống hoặc không đọc được là unknown (loại khỏi phép tính theo đợt, ghi số lượng, vẫn tính trong số gộp).",
+    "raw_file_rule": "Số file raw lấy từ record_id dạng unsw-v1-<n>-<row> (data/prepare_split.py), n thuộc 1..4 tương ứng UNSW-NB15_<n>.csv. record_id không đúng dạng là unknown."
+  },
+  "bundles": {
+    "dec04_baseline": {
+      "paths": [
+        "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+        "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-43",
+        "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-44"
+      ],
+      "primary_seed": 42,
+      "thresholds": {"t_R": 0.617296224162088, "t_H": 0.9496288076093665},
+      "role": "Bundle mà DEC04 và shared/policy.v1.yaml tham chiếu. Seed 42 là bundle chính cho M1, M2, M6; ba seed dùng cho M5 (ngưỡng chung như cách DEC04 chọn t_H)."
+    },
+    "app_bundle": {
+      "path": "ml/bundle",
+      "threshold": "giá trị threshold trong ml/bundle/metadata.json (0.85)",
+      "role": "Bundle app đang nạp mặc định (app/backend/core/config.py). Chỉ báo mô tả cho M1, M2, M6; không dùng cho luật kết luận."
+    },
+    "load": "ml.adapter.PredictionAdapter (kiểm hash bundle), score = predict_proba lớp 1 trên đúng event_feature_columns của bundle. metadata.json và training_receipt.json của các bundle B đã bị chuẩn hóa LF trong Git nên lệch sha256 trong manifest.json của bundle; công cụ chép bundle sang thư mục tạm và khôi phục CRLF cho file JSON chỉ khi bản CRLF khớp đúng sha256 đã ghi; model.joblib và preprocessor.joblib phải khớp nguyên trạng, không thì dừng. Danh sách file đã khôi phục ghi trong report.",
+    "sanity_check": "Score seed 42/43/44 so với ml/reports/v0.4.0-B-error-analysis-fixed/validation/scores/baseline/seed-*.csv theo record_id; ghi max chênh lệch tuyệt đối. Ngưỡng DEC04 t_H tính lại bằng luật điểm (FPR V_A <= 0,0025, ngưỡng chung ba seed) phải gần 0.9496288 nếu score khớp."
+  },
+  "statistics": {
+    "ci": "Khoảng Wilson score 95% hai phía (z = 1.959963984540054) cho mọi tỷ lệ (recall, FPR, tỷ lệ chia).",
+    "difference": "Chênh lệch tỷ lệ P2 - P1 (độc lập) có khoảng Newcombe hybrid score 95% (phương pháp 10, dựng từ hai khoảng Wilson).",
+    "denominators": "Luôn báo TP/FP/FN/TN, số attack và benign của từng lát; lát không có attack hoặc không có benign thì tỷ lệ tương ứng là null, không bỏ lát."
+  },
+  "analyses": {
+    "M1": {
+      "measure": "Với mỗi bundle tại các ngưỡng của nó: TP/FP/FN/TN, recall, FPR, precision kèm Wilson 95% cho các lát: gộp, P1, P2, unknown; file raw 1..4; chéo đợt x file. Mỗi lát báo trên V_A, V_B và toàn validation. Recall theo attack_cat trong từng đợt (support, Wilson). Bảng đếm file x đợt.",
+      "headline": "Bundle chính seed 42 trên V_B (V_A đã dùng chọn t_R/t_H).",
+      "decision_rule": {
+        "P2_khac_P1": "Với một chỉ số (FPR hoặc recall) tại một ngưỡng: khoảng Newcombe 95% của (P2 - P1) trên V_B không chứa 0. Báo cho FPR và recall tại t_R và t_H của seed 42.",
+        "note": "Mô tả cho B; không đổi model hay ngưỡng."
+      }
+    },
+    "M2": {
+      "fp_definition": "FP = benign (label 0) có score >= ngưỡng; TN = benign còn lại. Phân tích tại t_R (chính) và t_H của seed 42; app bundle tại ngưỡng của nó (mô tả).",
+      "measure": [
+        "Cho từng cột sttl, dttl, ct_state_ttl, service, state, proto: top giá trị theo số FP, kèm số FP, tỷ lệ trong FP, số benign, tỷ lệ trong benign, FPR trong giá trị đó (Wilson), lift = FPR giá trị / FPR chung, và tỷ lệ attack trong giá trị đó (để thấy giá trị có thuộc vùng attack hay không).",
+        "Xếp hạng 43 feature theo |AUC - 0.5| giữa FP và TN (Mann-Whitney, ô trống thay bằng -1 chỉ để xếp hạng; cột chữ mã hóa theo tần suất trong benign), top 10.",
+        "Phân bố FP theo đợt và theo file raw.",
+        "Giả thuyết H_TTL (chính): flow benign mang TTL kiểu attack, định nghĩa TTL_attack_like = (sttl thuộc {62, 254}) hoặc (dttl = 252). Định nghĩa phụ (luật của báo cáo D): sttl thuộc {62, 63, 254, 255}, chỉ báo mô tả."
+      ],
+      "decision_rule": {
+        "selection_and_confirmation": "Tính trên V_A (khám phá) và V_B (xác nhận) riêng, tại t_R, seed 42, định nghĩa chính.",
+        "share": "share = số FP có TTL_attack_like / số FP.",
+        "lift": "lift_TTL = FPR trong benign có TTL_attack_like / FPR trong benign không có TTL_attack_like (nếu mẫu số bằng 0 và tử số > 0 thì coi là vô hạn).",
+        "supported": "Trên cả V_A và V_B: share >= 0.80 và lift_TTL >= 10.",
+        "partially_supported": "Không đạt supported nhưng share >= 0.50 trên cả V_A và V_B.",
+        "rejected": "Các trường hợp còn lại."
+      }
+    },
+    "M5": {
+      "alpha": 0.0025,
+      "rule": "Với mỗi seed s, n = số benign trong V_A. k_max = số FP lớn nhất sao cho cận trên Wilson 95% (hai phía) của k/n <= alpha. t_H_safe(s) = điểm giữa của score benign thứ (k_max+1) trên V_A (xếp giảm dần) và giá trị score benign phân biệt kế tiếp lớn hơn, nên số FP trên V_A tại t_H_safe(s) <= k_max. Ngưỡng đề xuất t_H_safe = max_s t_H_safe(s) (ngưỡng chung ba seed, như DEC04).",
+      "also_reported": [
+        "Ngưỡng luật điểm (FPR V_A <= alpha, cùng cách đặt điểm giữa) của từng seed và ngưỡng chung, để đối chiếu với t_H DEC04.",
+        "Trên V_B cho từng seed tại t_H_safe và tại t_H DEC04: FPR, recall (Wilson), số alert, FPR theo đợt, recall theo attack_cat hiếm (Analysis, Backdoor, Fuzzers, Shellcode, Worms).",
+        "Ngưỡng an toàn tính riêng trên V_A của từng đợt (chẩn đoán, không đề xuất)."
+      ],
+      "decision_rule": {
+        "pass": "Tại t_H_safe, FPR trên V_B <= alpha ở cả ba seed.",
+        "fail": "Ít nhất một seed có FPR V_B > alpha. Vẫn báo số, không chỉnh lại ngưỡng theo V_B.",
+        "secondary": "Báo thêm cận trên Wilson của FPR V_B <= alpha hay không (chặt hơn, chỉ mô tả).",
+        "note": "Đề xuất cho B; không đổi shared/policy.v1.yaml hay docs/decisions.yaml."
+      }
+    },
+    "M6": {
+      "calibration": {
+        "methods": {
+          "isotonic": "sklearn IsotonicRegression(out_of_bounds='clip', y_min=0, y_max=1, increasing=True) fit trên (score, label) của V_A gộp.",
+          "platt": "Hồi quy logistic 2 tham số trên logit(clip(score, 1e-6, 1-1e-6)), MLE bằng Newton (không regularization, không làm mượt nhãn), fit trên V_A gộp."
+        },
+        "measures": "Trên V_B (gộp, P1, P2): Brier, log loss (clip 1e-6), ECE 15 bin đều độ rộng (chính), ECE 15 bin đều số lượng (phụ; biên theo phân vị của score, giá trị bằng nhau vào cùng bin), bảng reliability 15 bin. So raw, isotonic, Platt.",
+        "decision_rule": "Một phương pháp 'có ích' nếu trên V_B gộp: ECE (bin đều) <= 0.5 x ECE của raw và Brier <= Brier của raw. Bundle chính seed 42."
+      },
+      "prior_shift_em": {
+        "method": "Saerens, Latinne, Decaestecker (2002): EM trên posterior đã hiệu chuẩn của tập đích không nhãn. pi_moi = trung bình posterior đã chỉnh; posterior chỉnh p' = (pi_t/pi_s) p / ((pi_t/pi_s) p + ((1-pi_t)/(1-pi_s)) (1-p)); lặp tới khi |delta pi| < 1e-8 hoặc 1000 vòng. Posterior gốc từ Platt (chính) và isotonic (phụ, clip 1e-6).",
+        "per_period": "Calibrator fit trên V_A gộp (pi_s = tỷ lệ attack V_A gộp); EM trên V_B của từng đợt; báo pi ước lượng so với pi thật, Brier/ECE của posterior trước và sau chỉnh."
+      },
+      "threshold_transfer": {
+        "directions": ["P1->P2", "P2->P1"],
+        "source": "V_A của đợt nguồn: chọn ngưỡng raw theo hai mục tiêu: recall >= 0.995 (giá trị lớn nhất đạt, như t_R) và FPR <= 0.0025 (ngưỡng nhỏ nhất đạt theo luật điểm giữa, như t_H). Platt fit trên V_A đợt nguồn (pi_s = tỷ lệ attack của tập này); c = Platt(ngưỡng raw).",
+        "target": "V_B của đợt đích. Cách raw: dùng nguyên ngưỡng raw. Cách EM: chạy EM không nhãn trên Platt(score) của V_B đợt đích, cảnh báo khi posterior đã chỉnh >= c. Ngưỡng oracle trên V_B đợt đích chỉ để mô tả độ lệch, không dùng chọn gì.",
+        "errors": "Mục tiêu recall: sai số chính = recall đạt - 0.995. Mục tiêu FPR: sai số chính = FPR đạt - 0.0025. Báo cả chỉ số còn lại và ngưỡng raw tương đương.",
+        "decision_rule": "EM 'có ích' cho một hướng và mục tiêu nếu |sai số chính| của cách EM <= 0.5 x |sai số chính| của cách raw. Báo từng ô (2 hướng x 2 mục tiêu), bundle chính seed 42."
+      }
+    }
+  },
+  "label_separation": "label/attack_cat chỉ dùng trong hàm chấm, fit calibrator trên V_A và mô tả FP; không bao giờ là input của model. EM trên tập đích không dùng nhãn.",
+  "compute": "Chạy trên máy thuê (Vast, CPU), trần chi phí 1,00 USD do người dùng duyệt. Không chạy trên máy cá nhân.",
+  "outputs": "evaluation/reports/v1.0.0-A-ml-slices/: ml-slices.json, summary.md, README.md, rebuild-hash-check.json, run-log.txt. Không commit score từng dòng hay model."
+}
