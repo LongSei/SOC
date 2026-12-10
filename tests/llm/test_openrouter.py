@@ -467,3 +467,76 @@ def test_both_providers_attempted_model_version_is_secondary(opener):
     assert gen.model_version == "openrouter:google/gemini-3.1-flash-lite"
     assert gen.get_last_call_metrics()["provider"] == "openrouter"
     assert "skipped_provider" not in gen.get_last_call_metrics()
+
+
+# ---------------------------------------------------------------- usage của cả chuỗi và token budget (review #166 P2)
+def _gemini_only():
+    return GeminiGenerator(Settings("g-fake-secret", max_retries=0))
+
+
+def test_chain_usage_unknown_when_primary_attempt_has_no_usage(opener):
+    # Gemini 503 (attempts=1, usage_available=False) rồi OpenRouter thành công báo 160 token.
+    opener(gemini=[http_error(503)], openrouter=[chat()])
+    gen, _ = fallback()
+    gen.begin_job()
+    assert gen.generate_with_context("{}") == VALID_BRIEF
+    metrics = gen.get_last_call_metrics()
+    assert metrics["total_tokens"] == 160 and metrics["prompt_tokens"] == 120 and metrics["completion_tokens"] == 40
+    assert metrics["usage_available"] is False  # primary chưa có usage -> cả chuỗi unknown
+    assert metrics["secondary_usage_available"] is True
+    assert gen.model_version == "openrouter:google/gemini-3.1-flash-lite"  # ngữ nghĩa model_version giữ nguyên
+
+
+def test_chain_primary_unknown_then_secondary_success_blocks_next_call_under_token_cap(opener):
+    # Chuỗi Gemini 503 -> OpenRouter thành công 160 token: token còn dưới cap nhưng usage unknown,
+    # reserve_call kế tiếp phải bị từ chối như control Gemini đơn.
+    opener(gemini=[http_error(503)], openrouter=[chat()])
+    tracker = BudgetTracker(BudgetPolicy(max_tokens=1000))
+    gen, _ = fallback()
+    gen.begin_job()
+    worker = BriefWorker(Retriever(DEFAULT_CORPUS), gen, budget_tracker=tracker)
+    result = worker.process(load_job(FIXTURE))
+    assert result.status == "success"
+    record = worker.last_telemetry
+    assert record.usage_available is False and record.total_tokens == 160 and record.attempts == 2
+    assert record.model_version == "openrouter:google/gemini-3.1-flash-lite"
+    snap = tracker.snapshot()
+    assert snap["tokens_used"] == 160 < 1000 and snap["calls_used"] == 2
+    assert snap["usage_unknown"] is True
+    assert tracker.reserve_call() is False
+
+
+def test_control_gemini_only_503_keeps_usage_unknown_and_blocks_next_call(opener):
+    # Control: Gemini đơn với cùng 503 giữ usage_unknown=True và từ chối call tiếp theo.
+    opener(gemini=[http_error(503)], openrouter=[])
+    tracker = BudgetTracker(BudgetPolicy(max_tokens=1000))
+    gen = _gemini_only()
+    worker = BriefWorker(Retriever(DEFAULT_CORPUS), gen, budget_tracker=tracker)
+    result = worker.process(load_job(FIXTURE))
+    assert result.status == "failure" and result.error_code == "ERR_LLM_HTTP_503"
+    assert worker.last_telemetry.usage_available is False
+    assert tracker.snapshot()["usage_unknown"] is True
+    assert tracker.reserve_call() is False
+
+
+def test_chain_usage_available_only_when_every_attempted_provider_reports_usage(opener):
+    # Primary bị skip trước request không làm unknown; secondary thiếu usage thì unknown.
+    opener(gemini=[http_error(503)], openrouter=[chat(usage=False)])
+    tracker = BudgetTracker(BudgetPolicy(max_tokens=1000))
+    gen, _ = fallback()
+    gen.begin_job()
+    assert gen.generate_with_context("{}", budget_tracker=tracker) == VALID_BRIEF
+    metrics = gen.get_last_call_metrics()
+    assert metrics["usage_available"] is False and metrics["secondary_usage_available"] is False
+
+
+def test_max_calls_only_policy_unaffected_by_unknown_usage(opener):
+    # Production C chỉ nối max_calls: usage unknown không chặn khi không có token/cost cap.
+    opener(gemini=[http_error(503)], openrouter=[chat()])
+    tracker = BudgetTracker(BudgetPolicy(max_calls=3))
+    gen, _ = fallback()
+    gen.begin_job()
+    assert gen.generate_with_context("{}", budget_tracker=tracker) == VALID_BRIEF
+    tracker.record_usage(160, None, usage_available=False)
+    assert tracker.reserve_call() is True  # lượt 3/3
+    assert tracker.reserve_call() is False  # hết max_calls
