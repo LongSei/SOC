@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Layout } from "./shell/Layout";
 import { Header } from "./shell/Header";
 import { StatCards } from "./shell/StatCards";
@@ -17,6 +17,7 @@ import {
   detectFailedTransitions,
   dismissToast,
   expireToast,
+  initialFailedSummary,
   type BriefStatusSnapshot,
   type BriefToastState,
 } from "./shell/briefToastModel";
@@ -27,6 +28,7 @@ import {
   logout,
   fetchAlertsPage,
   fetchAlertCounts,
+  fetchAlert,
   fetchHealth,
   fetchAlertBrief,
   submitAnalystAction,
@@ -65,14 +67,23 @@ export function App() {
   // Toast brief lỗi: so brief_status giữa các lần polling. Chỉ đọc; không retry, không đổi alert.
   const [toastState, setToastState] = useState<BriefToastState>(EMPTY_TOAST_STATE);
   const briefSnapshot = useRef<BriefStatusSnapshot | null>(null);
+  // Mốc thời gian (đồng hồ backend nếu có) của lần polling trước: alert lần đầu thấy đã failed chỉ bật toast
+  // khi lỗi sau mốc này, nên alert cũ hiện ra qua "Tải thêm" không bị coi là vừa lỗi.
+  const lastPollMs = useRef<number | null>(null);
   const alertsRef = useRef<Alert[]>([]);
+  // Vùng an toàn cuối trang bằng chiều cao chồng toast, để nút "Tải thêm" cuộn được lên trên toast.
+  const [toastSafeArea, setToastSafeArea] = useState(0);
+  const prevSafeArea = useRef(0);
 
-  const notifyBriefFailures = async (alertsData: Alert[]) => {
-    const change = detectFailedTransitions(briefSnapshot.current, alertsData);
+  const notifyBriefFailures = async (alertsData: Alert[], counts: AlertCounts | null, pollMs: number) => {
+    const sinceMs = lastPollMs.current;
+    lastPollMs.current = pollMs;
+    const change = detectFailedTransitions(briefSnapshot.current, alertsData, { sinceMs });
     briefSnapshot.current = change.snapshot;
     if (change.initialFailed !== null) {
-      const count = change.initialFailed;
-      setToastState((state) => addInitialSummary(state, count, Date.now()));
+      // Số tổng theo backend (/alerts/count) khi có; không thì ghi rõ chỉ trong các alert đã tải.
+      const summary = initialFailedSummary(change.initialFailed, counts ? counts.by_brief_status?.["failed"] ?? 0 : null);
+      setToastState((state) => addInitialSummary(state, summary, Date.now()));
       return;
     }
     if (change.newlyFailed.length === 0) return;
@@ -86,6 +97,7 @@ export function App() {
   };
 
   const loadData = async () => {
+    const requestedAt = Date.now();
     try {
       const [page, counts, healthData] = await Promise.all([
         loadAlertWindow(
@@ -101,7 +113,8 @@ export function App() {
       setAlertTotal(page.total);
       setAlertCounts(counts);
       if (healthData) setHealth(healthData);
-      notifyBriefFailures(alertsData).catch((err) => console.error("Error checking brief failures:", err));
+      const pollMs = typeof healthData?.timestamp_ms === "number" ? healthData.timestamp_ms : requestedAt;
+      notifyBriefFailures(alertsData, counts, pollMs).catch((err) => console.error("Error checking brief failures:", err));
     } catch (err) {
       if (err instanceof AuthRequiredError) {
         setSession(null);
@@ -121,6 +134,7 @@ export function App() {
     if (!session) return;
     // Phiên mới: lần tải đầu chỉ hiện toast tổng cho alert đã failed sẵn.
     briefSnapshot.current = null;
+    lastPollMs.current = null;
     setToastState(EMPTY_TOAST_STATE);
     loadData();
     const timer = setInterval(loadData, 5000);
@@ -193,11 +207,23 @@ export function App() {
     }
   };
 
-  const handleToastViewAlert = (alertId: string, toastId: string) => {
+  const handleToastViewAlert = async (alertId: string, toastId: string) => {
     setToastState((state) => dismissToast(state, toastId, Date.now()));
-    const target = alertsRef.current.find((a) => a.alert_id === alertId);
+    // Alert có thể đã rời cửa sổ đã tải (alert mới đẩy xuống trang sau): đọc lại đúng alert theo ID.
+    const target = alertsRef.current.find((a) => a.alert_id === alertId)
+      ?? (await fetchAlert(alertId).catch(() => null));
     if (target) handleOpenBrief(target);
   };
+
+  // Khi vùng an toàn tăng lúc người dùng đang ở cuối trang (ví dụ vừa cuộn tới nút "Tải thêm"),
+  // cuộn thêm đúng phần tăng để nút vẫn nằm trên chồng toast.
+  useLayoutEffect(() => {
+    const delta = toastSafeArea - prevSafeArea.current;
+    prevSafeArea.current = toastSafeArea;
+    if (delta <= 0) return;
+    const doc = document.documentElement;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - delta - 4) window.scrollBy(0, delta);
+  }, [toastSafeArea]);
 
   const closeBriefAndShowFlow = () => {
     const target = briefAlert;
@@ -257,6 +283,7 @@ export function App() {
             handleOpenAction(alert, type);
           }}
         />
+        <div aria-hidden="true" data-testid="toast-safe-area" style={{ height: toastSafeArea }} />
       </Layout>
 
       {/* Modals & Drawers */}
@@ -300,6 +327,7 @@ export function App() {
         onViewAlert={handleToastViewAlert}
         onDismiss={(id) => setToastState((state) => dismissToast(state, id, Date.now()))}
         onExpire={(id) => setToastState((state) => expireToast(state, id))}
+        onSafeAreaChange={setToastSafeArea}
       />
     </div>
   );
