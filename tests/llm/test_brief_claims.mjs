@@ -110,12 +110,30 @@ test("origin: failure, declared field, mock/stub, deterministic, gemini, unknown
     [{ ...base, model_version: "fake-ui" }, "mock", "model_version"],
     [{ ...base, model_version: "template-fallback-v1" }, "deterministic", "model_version"],
     [base, "llm", "model_version"],
+    [{ ...base, model_version: "openrouter:google/gemini-3.5-flash-lite" }, "llm", "model_version"],
+    [{ ...base, model_version: "openrouter:" }, "unknown", "none"],
     [{ ...base, model_version: undefined }, "unknown", "none"],
+    [{ ...base, model_version: "" }, "unknown", "none"],
   ];
   for (const [brief, origin, basis] of cases) {
     const view = status.describeBriefStatus(brief);
     assert.equal(view.origin, origin, JSON.stringify(brief));
     assert.equal(view.originBasis, basis, JSON.stringify(brief));
+  }
+});
+
+test("badge label: gemini, openrouter with provider and model, stub, empty model_version", () => {
+  assert.equal(status.describeBriefStatus(base).originLabel, "LLM - Gemini (theo model version)");
+  const viaOpenRouter = status.describeBriefStatus({ ...base, model_version: "openrouter:google/gemini-3.5-flash-lite" });
+  assert.equal(viaOpenRouter.originLabel, "LLM - OpenRouter, google/gemini-3.5-flash-lite (theo model version)");
+  assert.equal(viaOpenRouter.modelVersion, "openrouter:google/gemini-3.5-flash-lite");
+  assert.equal(viaOpenRouter.reason, null);
+  const declared = status.describeBriefStatus({ ...base, brief_source: "llm", model_version: "openrouter:google/gemini-3.5-flash-lite" });
+  assert.equal(declared.originLabel, "LLM - OpenRouter, google/gemini-3.5-flash-lite (theo brief_source)");
+  assert.equal(status.describeBriefStatus({ ...base, brief_source: "llm", model_version: "other-llm" }).originLabel, "LLM (theo brief_source)");
+  assert.equal(status.describeBriefStatus({ ...base, model_version: "c-deterministic-stub-v1" }).originLabel, "MOCK / STUB - chưa gọi LLM thật");
+  for (const empty of [undefined, null, "", "   "]) {
+    assert.equal(status.describeBriefStatus({ ...base, model_version: empty }).originLabel, "Chưa xác định nguồn sinh brief", String(empty));
   }
 });
 
@@ -177,6 +195,7 @@ test("badge wording never shows score as probability nor claims confirmed intrus
     texts.push(view.originLabel, view.trustNote, view.guard.note);
   }
   for (const brief of [base, { ...base, status: "failure" }, { ...base, model_version: "fake" },
+    { ...base, model_version: "openrouter:google/gemini-3.5-flash-lite" },
     { ...base, model_version: "template-fallback-v1" }, { ...base, model_version: null }]) {
     const view = status.describeBriefStatus(brief);
     texts.push(view.originLabel, view.trustNote, view.guard.note);

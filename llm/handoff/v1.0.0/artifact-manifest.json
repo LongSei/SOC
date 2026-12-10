@@ -690,7 +690,7 @@
     },
     {
       "path": "app/ui/brief/briefStatus.ts",
-      "sha256": "67804c5852846ea53252105cd97ecd9718079a7642c85bf24d5af8fa0de2643d"
+      "sha256": "aacb5c430c1d60276cafa57f3c9e75072ca50ccc941d06b5fa271dd7f7a4aad7"
     },
     {
       "path": "app/ui/brief/sourceApi.ts",
@@ -706,11 +706,11 @@
     },
     {
       "path": "tests/llm/test_brief_claims.mjs",
-      "sha256": "81e90f5fd7f929ea8860108cff45639d6f20bcc0e42a9dacf209361b22cb4a6c"
+      "sha256": "36c7ea5960173784fab6c5c7a8fd9366ed5b57c27f79f17d339e42a03a533aeb"
     },
     {
       "path": "tests/llm/test_brief_claim_sources_ui.py",
-      "sha256": "3a2ac82ccd8d3a8b85a4dc996c9f1a64c3c5b8ae1abdd91d9283fbcb9de9a91f"
+      "sha256": "c49515aafced85f11b1c75b3dd27c239d93d0864900e4d52f828049aac80de61"
     }
   ],
   "runtime_profile": {
