@@ -1,0 +1,75 @@
+# Image backend C (FastAPI app.backend.main:app) kèm dashboard app/ui đã build.
+# Build từ root repo: docker build -f deployment/Dockerfile -t soc-copilot-backend:local .
+# Không chứa secret, .env hay key LLM; credential truyền qua biến môi trường lúc chạy.
+# Base image pin theo tag chính xác + digest (multi-arch index trên Docker Hub).
+
+# ---- Stage 1: build dashboard React (app/ui -> dist) ----
+FROM node:22.12.0-bookworm-slim@sha256:35531c52ce27b6575d69755c73e65d4468dba93a25644eed56dc12879cae9213 AS ui
+WORKDIR /ui
+COPY app/ui/package.json app/ui/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY app/ui/ ./
+RUN npm run build
+
+# ---- Stage 2: runtime Python ----
+FROM python:3.11.15-slim-bookworm@sha256:d29f48a31a8b408ed19272ca1e7b10ebae13b240a27e862d3d4217c528e2e0c3 AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# Chỉ cài từ hai lock file đã pin (cùng bộ với CI); không thêm dependency nào khác.
+COPY prototype/requirements.lock.txt /tmp/locks/requirements.lock.txt
+COPY llm/requirements-corpus.txt /tmp/locks/requirements-corpus.txt
+RUN python -m pip install --no-cache-dir -r /tmp/locks/requirements.lock.txt -r /tmp/locks/requirements-corpus.txt \
+    && rm -rf /tmp/locks
+
+# User không phải root; /data là volume chứa SQLite (owner = user này).
+RUN groupadd --system --gid 10001 soc \
+    && useradd --system --uid 10001 --gid soc --home-dir /app --no-create-home --shell /usr/sbin/nologin soc \
+    && mkdir -p /data \
+    && chown soc:soc /data
+
+# Mã runtime (đồ thị import của app.backend.main với SOC_BRIEF_WORKER=stub/gemini và
+# SOC_ML_ADAPTER=bundle: app.backend -> llm/*.py, ml/*.py). contracts/, shared/, simulator/
+# không được import lúc chạy nên không copy.
+COPY app/__init__.py app/__init__.py
+COPY app/backend/ app/backend/
+# Bundle model B (manifest/metadata/preprocessor/model) và code adapter.
+COPY ml/*.py ml/
+COPY ml/bundle/ ml/bundle/
+# Worker/retrieval D: code, profile retrieval pin sẵn và corpus (development.md cho profile
+# legacy-development; source-rights cho trình xem tham chiếu).
+COPY llm/*.py llm/
+COPY llm/runtime/ llm/runtime/
+COPY llm/corpus/ llm/corpus/
+# Profile JSON Schema Event của A (mặc định của SOC_EVENT_SCHEMA_PATH).
+COPY data/fixtures/unsw-v2-development/runtime/event.schema.json data/fixtures/unsw-v2-development/runtime/event.schema.json
+# Dashboard đã build: backend phục vụ / và /assets từ app/ui/dist.
+COPY --from=ui /ui/dist/ app/ui/dist/
+
+# Cấu hình mặc định an toàn cho CI/demo (worker stub, không gọi LLM). Credential
+# (SOC_AUTH_TOKENS) không có giá trị mặc định: thiếu thì API trả 401 và /ready 503.
+# Cổng trong container cố định 30100 (CMD + HEALTHCHECK); đổi cổng ngoài bằng -p/ports.
+ENV DATABASE_URL=sqlite:////data/soc_app.db \
+    SOC_AUTH_MODE=keys \
+    SOC_ML_ADAPTER=bundle \
+    SOC_POLICY_MODE=binary-review \
+    SOC_BRIEF_WORKER=stub \
+    SOC_BRIEF_ASYNC=true \
+    D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json
+
+USER soc:soc
+VOLUME ["/data"]
+EXPOSE 30100
+
+# /ready trả 200 chỉ khi DB ghi được, schema A nạp được, có credential, bundle ML nạp được
+# và worker nền chạy. Dùng Python có sẵn (image slim không có curl).
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=4 \
+    CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:30100/ready', timeout=4).status == 200 else 1)"]
+
+# Một process uvicorn: hàng đợi brief chạy thread trong process và dùng chung SQLite.
+CMD ["python", "-m", "uvicorn", "app.backend.main:app", "--host", "0.0.0.0", "--port", "30100"]

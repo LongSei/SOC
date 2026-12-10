@@ -108,3 +108,63 @@ khác, không qua `IngestService`) không ghi `EVENT_INGESTED`, nên T01 trên D
       `SOC_AUTH_MODE=keys`; không đặt `SOC_EXPOSE_API_DOCS=true` cho demo chung.
 - [ ] `deployment/server.env` chmod 600, không commit; log không chứa token (kiểm `grep` theo token
       trước khi chia sẻ log).
+
+## 7. Chạy bằng Docker
+
+Image gồm backend FastAPI + dashboard `app/ui` đã build (stage Node 22.12.0) trên
+`python:3.11.15-slim-bookworm`, chỉ cài từ `prototype/requirements.lock.txt` và
+`llm/requirements-corpus.txt`, chạy bằng user `soc` (uid 10001, không phải root).
+
+```sh
+# Build trực tiếp (từ root repo)
+docker build -f deployment/Dockerfile -t soc-copilot-backend:local .
+
+# Hoặc dùng compose: token lấy từ deployment/server.env (mục 1), không ghi vào compose
+docker compose -f deployment/docker-compose.yml --env-file deployment/server.env up -d --build
+docker compose -f deployment/docker-compose.yml ps        # cột STATUS: healthy khi /ready 200
+curl -s http://127.0.0.1:30100/ready
+```
+
+- **Env**: compose đặt cấu hình CI-safe `SOC_ML_ADAPTER=bundle`, `SOC_POLICY_MODE=binary-review`,
+  `SOC_BRIEF_WORKER=stub`, `SOC_BRIEF_ASYNC=true`,
+  `D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json`. Chỉ `SOC_AUTH_TOKENS`,
+  `SOC_CORS_ORIGINS` (và `SOC_PUBLISH_PORT`, mặc định 30100) lấy từ env file/shell. Thiếu token thì
+  API 401 và `/ready` 503 (fail closed).
+- **Volume**: SQLite ở `/data/soc_app.db` trên named volume `soc-data`, giữ qua restart/rebuild.
+  Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
+- **Backup/restore trong container**: DB chạy WAL (`app/backend/core/database.py`), giao dịch đã
+  commit có thể còn trong `soc_app.db-wal` chưa checkpoint. KHÔNG copy riêng file `soc_app.db`
+  (mất các giao dịch đó); luôn lấy cả thư mục `/data` (db, `-wal`, `-shm`) rồi để SQLite đọc qua
+  backup API (`deployment/db.sh backup` gọi `sqlite3.Connection.backup`, gộp phần trong `-wal`):
+
+  ```sh
+  F="-f deployment/docker-compose.yml --env-file deployment/server.env"
+  CID=$(docker compose $F ps -aq backend)
+  # Backup offline (khuyến nghị): dừng, copy NGUYÊN thư mục /data, backup bằng backup API
+  docker compose $F stop backend
+  docker cp "$CID":/data artifacts/soc-data-copy          # gồm soc_app.db, -wal, -shm nếu có
+  deployment/db.sh backup artifacts/soc-data-copy/soc_app.db
+  docker compose $F start backend
+  # Backup online (không dừng): backup API chạy trong container, ra một file tự đủ
+  docker compose $F exec backend python -c "import sqlite3; s = sqlite3.connect('file:/data/soc_app.db?mode=ro', uri=True); d = sqlite3.connect('/data/online-backup.sqlite'); s.backup(d); d.close(); s.close()"
+  docker cp "$CID":/data/online-backup.sqlite artifacts/backups/soc_app-online-<UTC>.sqlite
+  docker compose $F exec backend rm /data/online-backup.sqlite
+  deployment/db.sh verify artifacts/backups/soc_app-online-<UTC>.sqlite
+  ```
+
+  Restore: `stop`, copy nguyên `/data` ra như trên, `deployment/db.sh restore BACKUP
+  artifacts/soc-data-copy/soc_app.db --force` (DB cũ và `-wal`/`-shm` cũ chuyển sang
+  `*.before-restore`), rồi chép lại vào volume và xóa `-wal`/`-shm` cũ trong volume (WAL cũ nằm
+  cạnh DB mới sẽ bị áp lên DB mới):
+  `docker compose $F run --rm --no-deps -v "$PWD/artifacts/soc-data-copy:/restore:ro" backend sh -c 'rm -f /data/soc_app.db-wal /data/soc_app.db-shm && cp /restore/soc_app.db /data/soc_app.db'`,
+  sau đó `docker compose $F start backend` và `deployment/db.sh metrics artifacts/soc-data-copy/soc_app.db`.
+- **Health**: `HEALTHCHECK` gọi `/ready` mỗi 15 s; `docker inspect -f '{{.State.Health.Status}}'`.
+  Cổng trong container cố định 30100; compose chỉ publish trên `127.0.0.1`.
+- **Smoke test**: `SMOKE_INGEST_TOKEN=... SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py seed`
+  (token lấy từ shell, cần role ingest và reader). CI chạy cùng script trong
+  `.github/workflows/container.yml` với token dev-only, thêm bước restart kiểm dữ liệu còn trên volume.
+- **Giới hạn**: worker brief là `stub` (retrieval thật + generator xác định), không gọi LLM; image
+  không chứa `.env`, `server.env` hay key LLM (`.dockerignore` loại bỏ). Muốn chạy `gemini` phải tự
+  truyền key lúc chạy và chịu chi phí/quota; chưa có cấu hình đó trong compose. Một process uvicorn
+  (hàng đợi brief là thread trong process, SQLite không chia sẻ được giữa nhiều replica). Image
+  không được push lên registry; build/run Docker chỉ được kiểm trong CI.
