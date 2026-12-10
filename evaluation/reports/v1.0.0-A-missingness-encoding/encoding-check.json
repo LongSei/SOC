@@ -1,0 +1,1570 @@
+{
+  "protocol": "soc-missingness-encoding-check-v1",
+  "protocol_sha256": "b18ff7c4e8c37453a3d0f19a69a8b160acf7535eb7d3962c2ab41f576cfa8df7",
+  "tool_sha256": "ee54735aaa62a6e0b4543fc1f39afa83867774309914c44cec3cd4b56d32597b",
+  "dataset_manifest_sha256": "072ee1382cad5af10bfd614674eef499768832592345dc0482d89278adf7003c",
+  "decision": {
+    "P1": "2015-01-22",
+    "P2": "2015-02-18",
+    "P1_counts": {
+      "rows": 1052863,
+      "blank": 0,
+      "blank_share": 0.0,
+      "zero": 955752,
+      "zero_share": 0.907765,
+      "positive": 97111,
+      "positive_share": 0.092235,
+      "other": 0,
+      "other_share": 0.0
+    },
+    "P2_counts": {
+      "rows": 1452844,
+      "blank": 1348145,
+      "blank_share": 0.927935,
+      "zero": 0,
+      "zero_share": 0.0,
+      "positive": 104699,
+      "positive_share": 0.072065,
+      "other": 0,
+      "other_share": 0.0
+    },
+    "positive_psi": 0.475771,
+    "criteria": {
+      "P2_zero_share_lt_1pct": true,
+      "P2_blank_share_ge_80pct": true,
+      "P1_zero_share_ge_50pct": true,
+      "P1_blank_share_lt_50pct": true,
+      "positive_psi_lt_0_10": false
+    },
+    "hypothesis_supported": false
+  },
+  "raw": {
+    "raw_checksums_verified": [
+      "NUSW-NB15_features.csv",
+      "UNSW-NB15_1.csv",
+      "UNSW-NB15_2.csv",
+      "UNSW-NB15_3.csv",
+      "UNSW-NB15_4.csv",
+      "UNSW-NB15_LIST_EVENTS.csv",
+      "UNSW_NB15_testing-set.csv",
+      "UNSW_NB15_training-set.csv"
+    ],
+    "rows": 2540047,
+    "days": {
+      "2015-02-18": 1452844,
+      "2015-01-22": 1052863,
+      "2015-01-23": 34340
+    },
+    "file_by_day": {
+      "UNSW-NB15_1.csv": {
+        "2015-02-18": 0,
+        "2015-01-22": 700001,
+        "2015-01-23": 0
+      },
+      "UNSW-NB15_2.csv": {
+        "2015-02-18": 312799,
+        "2015-01-22": 352862,
+        "2015-01-23": 34340
+      },
+      "UNSW-NB15_3.csv": {
+        "2015-02-18": 700001,
+        "2015-01-22": 0,
+        "2015-01-23": 0
+      },
+      "UNSW-NB15_4.csv": {
+        "2015-02-18": 440044,
+        "2015-01-22": 0,
+        "2015-01-23": 0
+      }
+    },
+    "columns": {
+      "ct_flw_http_mthd": {
+        "all": {
+          "rows": 2540047,
+          "blank": 1348145,
+          "blank_share": 0.530756,
+          "zero": 986791,
+          "zero_share": 0.388493,
+          "positive": 205111,
+          "positive_share": 0.080751,
+          "other": 0,
+          "other_share": 0.0
+        },
+        "scope_services": [
+          "http"
+        ],
+        "by_file": {
+          "UNSW-NB15_1.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 638435,
+              "zero_share": 0.912049,
+              "positive": 61566,
+              "positive_share": 0.087951,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 55858,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 3383,
+              "zero_share": 0.060564,
+              "positive": 52475,
+              "positive_share": 0.939436,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_2.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 285256,
+              "blank_share": 0.407508,
+              "zero": 348356,
+              "zero_share": 0.497651,
+              "positive": 66389,
+              "positive_share": 0.094841,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 65824,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 389,
+              "zero_share": 0.00591,
+              "positive": 65435,
+              "positive_share": 0.99409,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_3.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 656405,
+              "blank_share": 0.93772,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 43596,
+              "positive_share": 0.06228,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 51274,
+              "blank": 8044,
+              "blank_share": 0.156883,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 43230,
+              "positive_share": 0.843117,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_4.csv": {
+            "all": {
+              "rows": 440044,
+              "blank": 406484,
+              "blank_share": 0.923735,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 33560,
+              "positive_share": 0.076265,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 33317,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 33317,
+              "positive_share": 1.0,
+              "other": 0,
+              "other_share": 0.0
+            }
+          }
+        },
+        "by_day": {
+          "2015-02-18": {
+            "all": {
+              "rows": 1452844,
+              "blank": 1348145,
+              "blank_share": 0.927935,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 104699,
+              "positive_share": 0.072065,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 111955,
+              "blank": 8044,
+              "blank_share": 0.07185,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 103911,
+              "positive_share": 0.92815,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "2015-01-22": {
+            "all": {
+              "rows": 1052863,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 955752,
+              "zero_share": 0.907765,
+              "positive": 97111,
+              "positive_share": 0.092235,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 90997,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 3746,
+              "zero_share": 0.041166,
+              "positive": 87251,
+              "positive_share": 0.958834,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "2015-01-23": {
+            "all": {
+              "rows": 34340,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 31039,
+              "zero_share": 0.903873,
+              "positive": 3301,
+              "positive_share": 0.096127,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 3321,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 26,
+              "zero_share": 0.007829,
+              "positive": 3295,
+              "positive_share": 0.992171,
+              "other": 0,
+              "other_share": 0.0
+            }
+          }
+        },
+        "positive_values_by_day": {
+          "2015-02-18": {
+            "1": 100041,
+            "2": 282,
+            "3": 3,
+            "4": 3904,
+            "6": 48,
+            "9": 252,
+            "12": 36,
+            "16": 48,
+            "25": 25,
+            "30": 60
+          },
+          "2015-01-22": {
+            "1": 84766,
+            "2": 305,
+            "3": 735,
+            "4": 2570,
+            "5": 430,
+            "6": 7852,
+            "8": 56,
+            "9": 18,
+            "10": 30,
+            "12": 96,
+            "14": 217,
+            "36": 36
+          },
+          "2015-01-23": {
+            "1": 3201,
+            "2": 1,
+            "4": 90,
+            "6": 2,
+            "14": 7
+          }
+        },
+        "positive_psi_between_days": {
+          "days": [
+            "2015-02-18",
+            "2015-01-22"
+          ],
+          "psi": 0.475771
+        }
+      },
+      "is_ftp_login": {
+        "all": {
+          "rows": 2540047,
+          "blank": 1429879,
+          "blank_share": 0.562934,
+          "zero": 1066593,
+          "zero_share": 0.419911,
+          "positive": 43575,
+          "positive_share": 0.017155,
+          "other": 0,
+          "other_share": 0.0
+        },
+        "scope_services": [
+          "ftp",
+          "ftp-data"
+        ],
+        "by_file": {
+          "UNSW-NB15_1.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 686265,
+              "zero_share": 0.980377,
+              "positive": 13736,
+              "positive_share": 0.019623,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 53836,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 40100,
+              "zero_share": 0.744855,
+              "positive": 13736,
+              "positive_share": 0.255145,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_2.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 307038,
+              "blank_share": 0.438625,
+              "zero": 380328,
+              "zero_share": 0.543325,
+              "positive": 12635,
+              "positive_share": 0.01805,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 54819,
+              "blank": 16365,
+              "blank_share": 0.298528,
+              "zero": 25819,
+              "zero_share": 0.470986,
+              "positive": 12635,
+              "positive_share": 0.230486,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_3.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 689429,
+              "blank_share": 0.984897,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 10572,
+              "positive_share": 0.015103,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 40789,
+              "blank": 30220,
+              "blank_share": 0.740886,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 10569,
+              "positive_share": 0.259114,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_4.csv": {
+            "all": {
+              "rows": 440044,
+              "blank": 433412,
+              "blank_share": 0.984929,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 6632,
+              "positive_share": 0.015071,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 25429,
+              "blank": 18797,
+              "blank_share": 0.739195,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 6632,
+              "positive_share": 0.260805,
+              "other": 0,
+              "other_share": 0.0
+            }
+          }
+        },
+        "by_day": {
+          "2015-02-18": {
+            "all": {
+              "rows": 1452844,
+              "blank": 1429879,
+              "blank_share": 0.984193,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 22965,
+              "positive_share": 0.015807,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 88344,
+              "blank": 65382,
+              "blank_share": 0.740084,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 22962,
+              "positive_share": 0.259916,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "2015-01-22": {
+            "all": {
+              "rows": 1052863,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 1032886,
+              "zero_share": 0.981026,
+              "positive": 19977,
+              "positive_share": 0.018974,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 83241,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 63264,
+              "zero_share": 0.76001,
+              "positive": 19977,
+              "positive_share": 0.23999,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "2015-01-23": {
+            "all": {
+              "rows": 34340,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 33707,
+              "zero_share": 0.981567,
+              "positive": 633,
+              "positive_share": 0.018433,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 3288,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 2655,
+              "zero_share": 0.807482,
+              "positive": 633,
+              "positive_share": 0.192518,
+              "other": 0,
+              "other_share": 0.0
+            }
+          }
+        },
+        "positive_values_by_day": {
+          "2015-02-18": {
+            "1": 22779,
+            "2": 30,
+            "4": 156
+          },
+          "2015-01-22": {
+            "1": 19977
+          },
+          "2015-01-23": {
+            "1": 633
+          }
+        },
+        "positive_psi_between_days": {
+          "days": [
+            "2015-02-18",
+            "2015-01-22"
+          ],
+          "psi": 0.032274
+        }
+      },
+      "ct_ftp_cmd": {
+        "all": {
+          "rows": 2540047,
+          "blank": 1429879,
+          "blank_share": 0.562934,
+          "zero": 1066498,
+          "zero_share": 0.419873,
+          "positive": 43670,
+          "positive_share": 0.017193,
+          "other": 0,
+          "other_share": 0.0
+        },
+        "scope_services": [
+          "ftp",
+          "ftp-data"
+        ],
+        "by_file": {
+          "UNSW-NB15_1.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 686192,
+              "zero_share": 0.980273,
+              "positive": 13809,
+              "positive_share": 0.019727,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 53836,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 40043,
+              "zero_share": 0.743796,
+              "positive": 13793,
+              "positive_share": 0.256204,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_2.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 307038,
+              "blank_share": 0.438625,
+              "zero": 380306,
+              "zero_share": 0.543294,
+              "positive": 12657,
+              "positive_share": 0.018081,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 54819,
+              "blank": 16365,
+              "blank_share": 0.298528,
+              "zero": 25797,
+              "zero_share": 0.470585,
+              "positive": 12657,
+              "positive_share": 0.230887,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_3.csv": {
+            "all": {
+              "rows": 700001,
+              "blank": 689429,
+              "blank_share": 0.984897,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 10572,
+              "positive_share": 0.015103,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 40789,
+              "blank": 30220,
+              "blank_share": 0.740886,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 10569,
+              "positive_share": 0.259114,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "UNSW-NB15_4.csv": {
+            "all": {
+              "rows": 440044,
+              "blank": 433412,
+              "blank_share": 0.984929,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 6632,
+              "positive_share": 0.015071,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 25429,
+              "blank": 18797,
+              "blank_share": 0.739195,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 6632,
+              "positive_share": 0.260805,
+              "other": 0,
+              "other_share": 0.0
+            }
+          }
+        },
+        "by_day": {
+          "2015-02-18": {
+            "all": {
+              "rows": 1452844,
+              "blank": 1429879,
+              "blank_share": 0.984193,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 22965,
+              "positive_share": 0.015807,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 88344,
+              "blank": 65382,
+              "blank_share": 0.740084,
+              "zero": 0,
+              "zero_share": 0.0,
+              "positive": 22962,
+              "positive_share": 0.259916,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "2015-01-22": {
+            "all": {
+              "rows": 1052863,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 1032793,
+              "zero_share": 0.980938,
+              "positive": 20070,
+              "positive_share": 0.019062,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 83241,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 63187,
+              "zero_share": 0.759085,
+              "positive": 20054,
+              "positive_share": 0.240915,
+              "other": 0,
+              "other_share": 0.0
+            }
+          },
+          "2015-01-23": {
+            "all": {
+              "rows": 34340,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 33705,
+              "zero_share": 0.981508,
+              "positive": 635,
+              "positive_share": 0.018492,
+              "other": 0,
+              "other_share": 0.0
+            },
+            "in_scope": {
+              "rows": 3288,
+              "blank": 0,
+              "blank_share": 0.0,
+              "zero": 2653,
+              "zero_share": 0.806873,
+              "positive": 635,
+              "positive_share": 0.193127,
+              "other": 0,
+              "other_share": 0.0
+            }
+          }
+        },
+        "positive_values_by_day": {
+          "2015-02-18": {
+            "1": 22779,
+            "2": 30,
+            "4": 156
+          },
+          "2015-01-22": {
+            "1": 16667,
+            "2": 1230,
+            "3": 729,
+            "4": 804,
+            "5": 290,
+            "6": 332,
+            "8": 18
+          },
+          "2015-01-23": {
+            "1": 631,
+            "2": 4
+          }
+        },
+        "positive_psi_between_days": {
+          "days": [
+            "2015-02-18",
+            "2015-01-22"
+          ],
+          "psi": 0.686654
+        }
+      }
+    }
+  },
+  "windows": {
+    "window_rows": 10000,
+    "count": 41,
+    "windows": [
+      {
+        "window": 1,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8947,
+          "zero_share": 0.8947,
+          "positive": 1053,
+          "positive_share": 0.1053,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 2,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9376,
+          "zero_share": 0.9376,
+          "positive": 624,
+          "positive_share": 0.0624,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 3,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9623,
+          "zero_share": 0.9623,
+          "positive": 377,
+          "positive_share": 0.0377,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 4,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9591,
+          "zero_share": 0.9591,
+          "positive": 409,
+          "positive_share": 0.0409,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 5,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9021,
+          "zero_share": 0.9021,
+          "positive": 979,
+          "positive_share": 0.0979,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 6,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9024,
+          "zero_share": 0.9024,
+          "positive": 976,
+          "positive_share": 0.0976,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 7,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9128,
+          "zero_share": 0.9128,
+          "positive": 872,
+          "positive_share": 0.0872,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 8,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8929,
+          "zero_share": 0.8929,
+          "positive": 1071,
+          "positive_share": 0.1071,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 9,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8540,
+          "zero_share": 0.854,
+          "positive": 1460,
+          "positive_share": 0.146,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 10,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9020,
+          "zero_share": 0.902,
+          "positive": 980,
+          "positive_share": 0.098,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 11,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9076,
+          "zero_share": 0.9076,
+          "positive": 924,
+          "positive_share": 0.0924,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 12,
+        "by_file": {
+          "UNSW-NB15_1.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8967,
+          "zero_share": 0.8967,
+          "positive": 1033,
+          "positive_share": 0.1033,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 13,
+        "by_file": {
+          "UNSW-NB15_1.csv": 8409,
+          "UNSW-NB15_2.csv": 1591
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8949,
+          "zero_share": 0.8949,
+          "positive": 1051,
+          "positive_share": 0.1051,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 14,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9002,
+          "zero_share": 0.9002,
+          "positive": 998,
+          "positive_share": 0.0998,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 15,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9040,
+          "zero_share": 0.904,
+          "positive": 960,
+          "positive_share": 0.096,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 16,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8962,
+          "zero_share": 0.8962,
+          "positive": 1038,
+          "positive_share": 0.1038,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 17,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8900,
+          "zero_share": 0.89,
+          "positive": 1100,
+          "positive_share": 0.11,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 18,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 9053,
+          "zero_share": 0.9053,
+          "positive": 947,
+          "positive_share": 0.0947,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 19,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8984,
+          "zero_share": 0.8984,
+          "positive": 1016,
+          "positive_share": 0.1016,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 20,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-01-22": 8054,
+          "2015-01-23": 1946
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 0,
+          "blank_share": 0.0,
+          "zero": 8943,
+          "zero_share": 0.8943,
+          "positive": 1057,
+          "positive_share": 0.1057,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 21,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-01-23": 4754,
+          "2015-02-18": 5246
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 4654,
+          "blank_share": 0.4654,
+          "zero": 4277,
+          "zero_share": 0.4277,
+          "positive": 1069,
+          "positive_share": 0.1069,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 22,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8974,
+          "blank_share": 0.8974,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1026,
+          "positive_share": 0.1026,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 23,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8930,
+          "blank_share": 0.893,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1070,
+          "positive_share": 0.107,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 24,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8885,
+          "blank_share": 0.8885,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1115,
+          "positive_share": 0.1115,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 25,
+        "by_file": {
+          "UNSW-NB15_2.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8960,
+          "blank_share": 0.896,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1040,
+          "positive_share": 0.104,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 26,
+        "by_file": {
+          "UNSW-NB15_2.csv": 5728,
+          "UNSW-NB15_3.csv": 4272
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 9027,
+          "blank_share": 0.9027,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 973,
+          "positive_share": 0.0973,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 27,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 9437,
+          "blank_share": 0.9437,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 563,
+          "positive_share": 0.0563,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 28,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 9339,
+          "blank_share": 0.9339,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 661,
+          "positive_share": 0.0661,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 29,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 9042,
+          "blank_share": 0.9042,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 958,
+          "positive_share": 0.0958,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 30,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8902,
+          "blank_share": 0.8902,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1098,
+          "positive_share": 0.1098,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 31,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 9230,
+          "blank_share": 0.923,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 770,
+          "positive_share": 0.077,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 32,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 9362,
+          "blank_share": 0.9362,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 638,
+          "positive_share": 0.0638,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 33,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 9003,
+          "blank_share": 0.9003,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 997,
+          "positive_share": 0.0997,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 34,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8822,
+          "blank_share": 0.8822,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1178,
+          "positive_share": 0.1178,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 35,
+        "by_file": {
+          "UNSW-NB15_3.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8931,
+          "blank_share": 0.8931,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1069,
+          "positive_share": 0.1069,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 36,
+        "by_file": {
+          "UNSW-NB15_3.csv": 679,
+          "UNSW-NB15_4.csv": 9321
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8882,
+          "blank_share": 0.8882,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1118,
+          "positive_share": 0.1118,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 37,
+        "by_file": {
+          "UNSW-NB15_4.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8953,
+          "blank_share": 0.8953,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1047,
+          "positive_share": 0.1047,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 38,
+        "by_file": {
+          "UNSW-NB15_4.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8848,
+          "blank_share": 0.8848,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1152,
+          "positive_share": 0.1152,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 39,
+        "by_file": {
+          "UNSW-NB15_4.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8926,
+          "blank_share": 0.8926,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1074,
+          "positive_share": 0.1074,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 40,
+        "by_file": {
+          "UNSW-NB15_4.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 9035,
+          "blank_share": 0.9035,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 965,
+          "positive_share": 0.0965,
+          "other": 0,
+          "other_share": 0.0
+        }
+      },
+      {
+        "window": 41,
+        "by_file": {
+          "UNSW-NB15_4.csv": 10000
+        },
+        "by_day": {
+          "2015-02-18": 10000
+        },
+        "ct_flw_http_mthd": {
+          "rows": 10000,
+          "blank": 8879,
+          "blank_share": 0.8879,
+          "zero": 0,
+          "zero_share": 0.0,
+          "positive": 1121,
+          "positive_share": 0.1121,
+          "other": 0,
+          "other_share": 0.0
+        }
+      }
+    ],
+    "note": "Cùng cách chia như evaluation/drift.py (validation+test nối, sort stime stable, bỏ phần dư); đánh số từ 1 như trong report drift."
+  }
+}
