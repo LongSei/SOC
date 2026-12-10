@@ -1,0 +1,502 @@
+{
+ "schema": "soc-train-feature-quantiles-v1",
+ "source": "evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json tại commit dfe24b460c107400347ba5070add9e6fb3baa92a (branch v1.0/a-online-monitor, PR #121 của A, chưa merge vào main)",
+ "source_sha256": "5098ed77a2d3eec3da6919aa613d415600c33920d9480ce3405eca1da677938e",
+ "dataset_manifest_sha256": "53a8e7dca9cfca398b93faa7656e761db7aac62ba136a4e305cc89186c05f807",
+ "train_features_sha256": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+ "train_rows": 1647531,
+ "split": "train",
+ "note": "Phân vị tính trên tập train của dataset v2 (mọi flow, không dùng nhãn hay attack_cat), bỏ giá trị thiếu. inner_edges là các phân vị p10..p90 bước 10 sau khi bỏ mốc trùng; p10 = mốc nhỏ nhất, p90 = mốc lớn nhất, p50 = null khi có mốc trùng.",
+ "excluded_features": {
+  "sport": "cổng nguồn là định danh, không có thứ tự ý nghĩa",
+  "dsport": "cổng đích là định danh, không có thứ tự ý nghĩa",
+  "stcpb": "số thứ tự TCP ban đầu ngẫu nhiên",
+  "dtcpb": "số thứ tự TCP ban đầu ngẫu nhiên"
+ },
+ "features": {
+  "dur": {
+   "p10": 0.001033,
+   "p50": 0.026352,
+   "p90": 1.105702,
+   "inner_edges": [
+    0.001033,
+    0.001142,
+    0.004837,
+    0.014937,
+    0.026352,
+    0.049904000000000115,
+    0.185099,
+    0.577363,
+    1.105702
+   ],
+   "train_missing_rate": 0.0
+  },
+  "sbytes": {
+   "p10": 146.0,
+   "p50": 1684.0,
+   "p90": 8928.0,
+   "inner_edges": [
+    146.0,
+    200.0,
+    544.0,
+    1470.0,
+    1684.0,
+    2646.0,
+    3182.0,
+    4238.0,
+    8928.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "dbytes": {
+   "p10": 178.0,
+   "p50": null,
+   "p90": 50996.0,
+   "inner_edges": [
+    178.0,
+    312.0,
+    1728.0,
+    3080.0,
+    8824.0,
+    14874.0,
+    27392.0,
+    50996.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "sttl": {
+   "p10": 31.0,
+   "p50": null,
+   "p90": 31.0,
+   "inner_edges": [
+    31.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "dttl": {
+   "p10": 29.0,
+   "p50": null,
+   "p90": 29.0,
+   "inner_edges": [
+    29.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "sloss": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 14.0,
+   "inner_edges": [
+    0.0,
+    1.0,
+    3.0,
+    4.0,
+    7.0,
+    14.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "dloss": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 30.0,
+   "inner_edges": [
+    0.0,
+    1.0,
+    4.0,
+    5.0,
+    7.0,
+    14.0,
+    18.0,
+    30.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "sload": {
+   "p10": 11526.96387,
+   "p50": 540740.75,
+   "p90": 2365542.75,
+   "inner_edges": [
+    11526.96387,
+    39161.20703,
+    162719.5000000001,
+    458149.7813,
+    540740.75,
+    599589.3125,
+    847850.75,
+    1395649.625,
+    2365542.75
+   ],
+   "train_missing_rate": 0.0
+  },
+  "dload": {
+   "p10": 11435.62109,
+   "p50": 669421.5,
+   "p90": 11156376.0,
+   "inner_edges": [
+    11435.62109,
+    66244.70313,
+    153987.96880000012,
+    590871.375,
+    669421.5,
+    930407.5,
+    2960423.75,
+    5345631.5,
+    11156376.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "spkts": {
+   "p10": 2.0,
+   "p50": null,
+   "p90": 72.0,
+   "inner_edges": [
+    2.0,
+    6.0,
+    12.0,
+    16.0,
+    28.0,
+    44.0,
+    52.0,
+    72.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "dpkts": {
+   "p10": 2.0,
+   "p50": null,
+   "p90": 74.0,
+   "inner_edges": [
+    2.0,
+    4.0,
+    12.0,
+    18.0,
+    28.0,
+    42.0,
+    54.0,
+    74.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "swin": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 255.0,
+   "inner_edges": [
+    0.0,
+    255.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "dwin": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 255.0,
+   "inner_edges": [
+    0.0,
+    255.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "smeansz": {
+   "p10": 56.0,
+   "p50": 73.0,
+   "p90": 178.0,
+   "inner_edges": [
+    56.0,
+    60.0,
+    63.0,
+    65.0,
+    73.0,
+    84.0,
+    117.0,
+    132.0,
+    178.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "dmeansz": {
+   "p10": 69.0,
+   "p50": null,
+   "p90": 796.0,
+   "inner_edges": [
+    69.0,
+    80.0,
+    89.0,
+    117.0,
+    231.0,
+    565.0,
+    628.0,
+    796.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "trans_depth": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.0,
+   "inner_edges": [
+    0.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "res_bdy_len": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.0,
+   "inner_edges": [
+    0.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "sjit": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 6100.368192,
+   "inner_edges": [
+    0.0,
+    1.6947,
+    18.692892,
+    31.367099,
+    70.40330200000002,
+    370.813707,
+    1409.058987,
+    6100.368192
+   ],
+   "train_missing_rate": 0.0
+  },
+  "djit": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 2327.429265,
+   "inner_edges": [
+    0.0,
+    0.5973630000000011,
+    2.41441,
+    18.816582,
+    29.571670000000005,
+    61.127242,
+    139.591359,
+    2327.429265
+   ],
+   "train_missing_rate": 0.0
+  },
+  "sintpkt": {
+   "p10": 0.009,
+   "p50": 0.752622,
+   "p90": 77.69269,
+   "inner_edges": [
+    0.009,
+    0.011,
+    0.346089,
+    0.459333,
+    0.752622,
+    1.330667,
+    6.672,
+    18.957077,
+    77.69269
+   ],
+   "train_missing_rate": 0.0
+  },
+  "dintpkt": {
+   "p10": 0.006,
+   "p50": 0.700781,
+   "p90": 59.267,
+   "inner_edges": [
+    0.006,
+    0.009,
+    0.284146,
+    0.408725,
+    0.700781,
+    1.1859330000000008,
+    5.726217,
+    17.187056,
+    59.267
+   ],
+   "train_missing_rate": 0.0
+  },
+  "tcprtt": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.000834,
+   "inner_edges": [
+    0.0,
+    0.000612,
+    0.000646,
+    0.000673,
+    0.000701,
+    0.000737,
+    0.000834
+   ],
+   "train_missing_rate": 0.0
+  },
+  "synack": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.000643,
+   "inner_edges": [
+    0.0,
+    0.000482,
+    0.000512,
+    0.000534,
+    0.000553,
+    0.000584,
+    0.000643
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ackdat": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.000169,
+   "inner_edges": [
+    0.0,
+    0.000122,
+    0.000127,
+    0.000134,
+    0.00014,
+    0.000151,
+    0.000169
+   ],
+   "train_missing_rate": 0.0
+  },
+  "is_sm_ips_ports": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.0,
+   "inner_edges": [
+    0.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ct_state_ttl": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.0,
+   "inner_edges": [
+    0.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ct_flw_http_mthd": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 1.0,
+   "inner_edges": [
+    0.0,
+    1.0
+   ],
+   "train_missing_rate": 0.453357
+  },
+  "is_ftp_login": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.0,
+   "inner_edges": [
+    0.0
+   ],
+   "train_missing_rate": 0.492503
+  },
+  "ct_ftp_cmd": {
+   "p10": 0.0,
+   "p50": null,
+   "p90": 0.0,
+   "inner_edges": [
+    0.0
+   ],
+   "train_missing_rate": 0.492503
+  },
+  "ct_srv_src": {
+   "p10": 1.0,
+   "p50": null,
+   "p90": 11.0,
+   "inner_edges": [
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    8.0,
+    11.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ct_srv_dst": {
+   "p10": 1.0,
+   "p50": null,
+   "p90": 10.0,
+   "inner_edges": [
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    8.0,
+    10.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ct_dst_ltm": {
+   "p10": 1.0,
+   "p50": null,
+   "p90": 7.0,
+   "inner_edges": [
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    7.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ct_src_ltm": {
+   "p10": 1.0,
+   "p50": null,
+   "p90": 8.0,
+   "inner_edges": [
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    8.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ct_src_dport_ltm": {
+   "p10": 1.0,
+   "p50": null,
+   "p90": 2.0,
+   "inner_edges": [
+    1.0,
+    2.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ct_dst_sport_ltm": {
+   "p10": 1.0,
+   "p50": null,
+   "p90": 1.0,
+   "inner_edges": [
+    1.0
+   ],
+   "train_missing_rate": 0.0
+  },
+  "ct_dst_src_ltm": {
+   "p10": 1.0,
+   "p50": null,
+   "p90": 5.0,
+   "inner_edges": [
+    1.0,
+    2.0,
+    3.0,
+    5.0
+   ],
+   "train_missing_rate": 0.0
+  }
+ }
+}
