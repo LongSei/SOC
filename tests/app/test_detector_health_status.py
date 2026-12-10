@@ -53,11 +53,26 @@ def status(client) -> dict:
     return r.json()
 
 
-def test_degraded_file_reported_with_age_and_runbook(status_path):
-    write(status_path, DEGRADED)
+def with_model(doc, version, sha=None):
+    out = copy.deepcopy(doc)
+    out["model"] = {**out["model"], "model_version": version, "bundle_manifest_sha256": sha}
+    ms.validate(out)
+    return out
+
+
+SERVING = "mock-serving-v1"
+
+
+@pytest.fixture
+def serving_mock(override_settings):
+    override_settings(ml_adapter="mock", model_version=SERVING)
+
+
+def test_degraded_file_reported_with_age_and_runbook(status_path, serving_mock):
+    write(status_path, with_model(DEGRADED, SERVING))
     with TestClient(create_app()) as client:
         health = status(client)["detector_health"]
-    assert health["available"] is True and health["degraded"] is True
+    assert health["available"] is True and health["degraded"] is True and health["model_match"] is True
     assert health["title"] == "Detector suy giảm: rủi ro bỏ sót tăng"
     assert health["run_finished_at"] == DEGRADED["run_finished_at"]
     assert isinstance(health["run_age_s"], int) and health["run_age_s"] >= 0
@@ -65,11 +80,22 @@ def test_degraded_file_reported_with_age_and_runbook(status_path):
     assert health["runbook_url"] == RUNBOOK
 
 
-def test_control_file_not_degraded(status_path):
-    write(status_path, CONTROL)
+def test_control_file_not_degraded(status_path, serving_mock):
+    write(status_path, with_model(CONTROL, SERVING))
     with TestClient(create_app()) as client:
         health = status(client)["detector_health"]
     assert health["available"] is True and health["degraded"] is False and health["title"] is None
+    assert health["model_match"] is True
+
+
+@pytest.mark.parametrize("file_model", [("other-model", None), (None, None), (SERVING, "a" * 64)])
+def test_degraded_other_model_reports_mismatch_without_title(status_path, serving_mock, file_model):
+    """File của model khác (hoặc không ghi model, hoặc đòi bundle mà mock không có): không phải trạng thái hiện hành."""
+    write(status_path, with_model(DEGRADED, *file_model))
+    with TestClient(create_app()) as client:
+        health = status(client)["detector_health"]
+    assert health["available"] is True and health["degraded"] is True
+    assert health["model_match"] is False and health["title"] is None
 
 
 @pytest.mark.parametrize("content", [None, "{not json", {"schema": "wrong"}])
@@ -80,6 +106,7 @@ def test_missing_or_invalid_file_is_unavailable_not_degraded(status_path, conten
         body = status(client)
     health = body["detector_health"]
     assert (health["available"], health["degraded"], health["title"]) == (False, None, None)
+    assert health["model_match"] is None
     assert body["status"] == "healthy"  # file monitor hỏng không làm hỏng /api/v1/status
 
 
@@ -103,6 +130,7 @@ def test_stale_flag_and_age():
     finished = ms.run_finished_epoch(DEGRADED)
     fresh = ms.detector_health(DEGRADED, RUNBOOK, now_s=finished + 3600)
     old = ms.detector_health(DEGRADED, RUNBOOK, now_s=finished + ms.STALE_AFTER_S + 1)
+    assert fresh["model_match"] is False  # fixture không ghi model_version, serving không biết
     assert (fresh["run_age_s"], fresh["stale"]) == (3600, False)
     # File cũ vẫn giữ degraded (luật SocTTLDriftDegraded không tự tắt), chỉ thêm stale.
     assert old["stale"] is True and old["degraded"] is True
@@ -114,6 +142,15 @@ def test_ttl_channel_unavailable_gives_null_degraded():
     doc["degraded"] = None
     health = ms.detector_health(doc, RUNBOOK, now_s=ms.run_finished_epoch(doc))
     assert health["available"] is True and health["degraded"] is None and health["title"] is None
+
+
+def test_detector_health_model_match_with_serving():
+    doc = with_model(DEGRADED, "m1", "b" * 64)
+    now = ms.run_finished_epoch(doc)
+    same = ms.detector_health(doc, RUNBOOK, now_s=now, serving={"model_version": "m1", "bundle_manifest_sha256": "b" * 64})
+    other = ms.detector_health(doc, RUNBOOK, now_s=now, serving={"model_version": "m1", "bundle_manifest_sha256": "c" * 64})
+    assert (same["model_match"], same["title"]) == (True, ms.DEGRADED_TITLE)
+    assert (other["model_match"], other["title"], other["degraded"]) == (False, None, True)
 
 
 def test_none_doc_and_broken_doc_never_raise():

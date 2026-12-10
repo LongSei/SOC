@@ -53,9 +53,14 @@ def _queue_status() -> Dict[str, Any]:
 
 
 def _detector_health() -> Dict[str, Any]:
+    from app.backend.api.metrics import model_info
     from app.backend.services import monitor_status
 
-    return monitor_status.detector_health(monitor_status.current(), settings.degraded_runbook_url)
+    try:
+        serving = monitor_status.serving_model(model_info())
+    except Exception:  # noqa: BLE001 - không biết model đang chạy thì model_match = False, status không hỏng
+        serving = None
+    return monitor_status.detector_health(monitor_status.current(), settings.degraded_runbook_url, serving=serving)
 
 
 router = APIRouter(tags=["health"])
