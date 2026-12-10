@@ -1,0 +1,22 @@
+start_utc 2026-12-10T07:06:23Z
+vcpu 36 mem_kb 65734072
+commit b78e93f822da31b0e1761780bc4527a1ce400d3b
+Python 3.11.18
+prepare_start 2026-12-10T07:07:51Z
+prepare_end 2026-12-10T07:10:26Z
+............                                                             [100%]
+12 passed in 2.19s
+k5 (cùng instance, xem v1.0.0-A-dec04-cluster-ci/run-log.txt) sinh scores-validation.npz cho model full seed 42-46; K1 chỉ dùng phần V_A
+k1_start 2026-12-10T07:20:42Z
+[noF] train 1630019 dòng (bỏ 17512 dòng Fuzzers)
+  seed 42: n_iter=100 8.8s
+  seed 43: n_iter=100 8.9s
+  seed 44: n_iter=100 8.8s
+  seed 45: n_iter=86 8.2s
+  seed 46: n_iter=100 8.6s
+keys+collisions 29s
+distance 173.4s
+{"verdict": "propose_K2_after_v1.0.0", "checks": {"i_fp_outside_exact_Fuzzers_collision_ge_0.5_points": true, "ii_traceable_cross_label_share_ge_0.30": false}, "fp_outside_exact_Fuzzers_collision_fpr_points": 0.013363618770180389, "fp_in_exact_Fuzzers_collision": 0, "traceable_fp": 37, "traceable_share": 0.028201219512195123, "fp": 1312, "V_A_benign": 98177}
+finish_utc 2026-12-10T07:26:31Z
+rebuild: 12/12 hash khớp split_manifest (rebuild-hash-check.json)
+instance: Vast CPU 36 vCPU hiệu dụng / 63 GB, 0,1178 USD/giờ (gồm 40 GB disk), thuê 2026-12-10T06:57:58Z, hủy 2026-12-10T07:27:14Z (khoảng 29 phút, ước tính khoảng 0,06 USD cho cả K1 và K5)

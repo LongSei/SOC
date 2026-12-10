@@ -202,8 +202,18 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 2696cc70df15f1a8c8681fb2067fd2c069d8f234855f3b2b1ba47881223a431e  evaluation/reports/v0.6.0-A-load-smoke/first/attempts.jsonl
 1dab8590b5d1079f40c16cac1a89518c874607329e7af23468a8d43fe0be40a4  evaluation/reports/v0.6.0-A-load-smoke/first/run_report.json
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
+d03c2eb5cfab7ad2600385aa28520cee144a891624a5a87f8cd1d80cde855998  evaluation/reports/v1.0.0-A-dec04-cluster-ci/README.md
+0fc55391008afab25bba0bcb39277e877462b5a9063698cce041cfcac97196ea  evaluation/reports/v1.0.0-A-dec04-cluster-ci/dec04-cluster-ci.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-dec04-cluster-ci/rebuild-hash-check.json
+2dbe97aa717fb37f3dc4619973c7b246354c7b57590363db0c9ca8c07f53fed2  evaluation/reports/v1.0.0-A-dec04-cluster-ci/run-log.txt
+771b09f70c080ea18e08973f3bfd6fbe7e5a54c0d61c92108cf09c2a5d131cc8  evaluation/reports/v1.0.0-A-dec04-cluster-ci/summary.md
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
+9d6823d8c28cf31e3b9f5069d59be8dcc7ca789d5c1d411da100143e606d4a2f  evaluation/reports/v1.0.0-A-fuzzers-overlap/README.md
+a4234b168b3cf4fff7672a44b2200f0f8935c85d0a7885c7485cea15690bcb2a  evaluation/reports/v1.0.0-A-fuzzers-overlap/fuzzers-overlap.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-fuzzers-overlap/rebuild-hash-check.json
+9d1a3b1b4089076e67a7ce57165ea92c4e88f5e6f6fe8400c0a9a17c74cac8f0  evaluation/reports/v1.0.0-A-fuzzers-overlap/run-log.txt
+ea05a2f7b937457edbddbcac4c95b39808b09178eb9b92497010121d117d3a99  evaluation/reports/v1.0.0-A-fuzzers-overlap/summary.md
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
@@ -269,6 +279,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+2334b44ffcf814edfc2a249ff6d10ff4dc1d2d45a06de0c10bc3eeaa5a272f59  handoffs/v1.0.0/v1.0.0-A-fuzzers-overlap-cluster-ci-20261210.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
