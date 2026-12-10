@@ -202,6 +202,11 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
+6460bc2e35331edd4a9a5f3308edfc427d3b66b8a46a14142b2d87d7b16c31fe  evaluation/reports/v1.0.0-A-ml-ablation/README.md
+472f93b58afec7e5f2ee8e726134ab1fa3bd44d6891c648941962730c4630bb2  evaluation/reports/v1.0.0-A-ml-ablation/ml-ablation.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-ml-ablation/rebuild-hash-check.json
+50476bcccbb713966e2198cc7aa21b2b715dad165cfedd49d950e671ae50073d  evaluation/reports/v1.0.0-A-ml-ablation/run-log.txt
+ae1081e01f29388429254c4245135b2d592b6e508b5da36822ea054e72850b6a  evaluation/reports/v1.0.0-A-ml-ablation/summary.md
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
@@ -273,6 +278,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+797f2a2f3775ca35adb68aeba72cc0b19548575f8ec4c9d722896cf8b8181de4  handoffs/v1.0.0/v1.0.0-A-ml-ablation-20261210.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 e4bf45bd309af42bd121b5fdbe4eef49d1959c37b081afdb66da0313015842ef  handoffs/v1.0.0/v1.0.0-A-temporal-shift-20261209.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
