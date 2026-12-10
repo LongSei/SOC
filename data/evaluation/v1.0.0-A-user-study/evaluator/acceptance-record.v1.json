@@ -1,0 +1,27 @@
+{
+  "record_version": "soc-user-study-acceptance-v1",
+  "status": "pending",
+  "kit_author": "A",
+  "rule": "Chỉ chuyển sang ready_to_recruit khi: (1) có ít nhất 2 owner duyệt case, answer keys và rubric, ít nhất 1 người không phải tác giả; (2) dry-run đã chạy với leaked_label_count = 0 (kiểm tự động và người dry-run xác nhận) và ambiguous_items = 0; (3) pilot nội bộ có 2 người chấm, agreement >= 0.90. Ghi bằng file record version mới, không sửa file này.",
+  "frozen_inputs": {
+    "selection_run": null,
+    "bundle_model_version": null,
+    "prompt_version": null,
+    "retrieval_profile": null,
+    "tier2_category_set_visible_in_frozen_ui": null
+  },
+  "approvals": [],
+  "dry_run": {
+    "date": null,
+    "automatic_leak_check": null,
+    "leaked_label_count": null,
+    "ambiguous_items": null,
+    "notes": null
+  },
+  "internal_pilot": {
+    "date": null,
+    "graders": [],
+    "agreement": null,
+    "decisions": null
+  }
+}
