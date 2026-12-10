@@ -1,0 +1,27 @@
+{
+  "confirmation_id": "rag-lab-confirm-v4",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-10",
+  "supersedes": "Không sửa llm/lab/confirmation.v3.json; file này khai báo cửa sổ xác nhận thứ ba, sạch, chưa dùng.",
+  "window": {
+    "tool": "simulator.build_demo_cohort (PR #115, commit 6ee80be), cùng luật chọn: cửa sổ 1.000 event liên tiếp theo stime của validation v2 có nhiều loại tấn công nhất, hòa thì nhiều attack hơn, hòa nữa thì sớm nhất",
+    "excluded_windows": [
+      142,
+      197
+    ],
+    "exclusion_reason": {
+      "197": "data/fixtures/unsw-v2-demo-val, đã dùng khi thiết kế RAG lab v1-v3.",
+      "142": "data/fixtures/unsw-v2-confirm-val, đã dùng để xác nhận v3 và sau đó để chỉnh prompt/guard sinh brief, nên không còn sạch."
+    },
+    "expected_window": 7,
+    "expected_note": "Theo selection.json của data/fixtures/unsw-v2-confirm-val và data/fixtures/unsw-v2-demo-val (205 cửa sổ ứng viên), thứ hạng theo luật là 197 (9 loại, 263 attack), 142 (9 loại, 98 attack), 7 (9 loại, 80 attack), 178 (9 loại, 66 attack). Sau khi loại {142, 197}, cửa sổ 7 (event 7000-7999 của validation) đứng đầu. Builder trên máy thuê phải chọn đúng cửa sổ này, nếu khác thì dừng và không dùng output.",
+    "run_id": "confirm2-unsw-v2-val",
+    "output": "data/fixtures/unsw-v2-confirm2-val"
+  },
+  "purposes": {
+    "retrieval": "Xác nhận variant retrieval được chấp nhận trên dev theo llm/lab/protocol.v4.json và llm/lab/protocol.v5.json (đang viết ở branch khác). Chạy llm.lab.evaluate với đúng protocol đó trên fixture mới, không đổi luật, ngưỡng hay biến thể. Variant được xác nhận nếu verdict held-out theo luật của protocol tương ứng trên cửa sổ mới lại là 'ứng viên áp dụng'; không được xác nhận thì không đề xuất áp vào runtime.",
+    "generation": "Xác nhận cuối bước sinh brief theo llm/lab/generation-loop.v2.json (đang viết) với guard mới nhất tại thời điểm khai báo của file đó. Luật, ngân sách gọi LLM, chọn event và chỉ số lấy từ generation-loop.v2.json, không đặt lại ở đây."
+  },
+  "use_restriction": "Cửa sổ này chỉ dùng để xác nhận một lần. Không dùng để thiết kế, chỉnh prompt, guard, luật, ngưỡng, biến thể retrieval hay KB. Kết quả không đạt vẫn ghi report. Nếu sau này có chỉnh sửa dựa trên kết quả ở cửa sổ này thì cửa sổ coi như đã dùng và lần xác nhận sau phải khai báo cửa sổ mới.",
+  "limits": "Validation đã dùng để chọn model và ngưỡng (V_A), nên đây không phải benchmark. Nhãn trong evaluator/ground_truth.csv chỉ dùng cho evaluator, không vào prompt hay retrieval."
+}
