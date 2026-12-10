@@ -51,6 +51,12 @@ def _queue_status() -> Dict[str, Any]:
             "deadline_s": settings.brief_deadline_s}
 
 
+def _detector_health() -> Dict[str, Any]:
+    from app.backend.services import monitor_status
+
+    return monitor_status.detector_health(monitor_status.current(), settings.degraded_runbook_url)
+
+
 router = APIRouter(tags=["health"])
 status_router = APIRouter(prefix="/api/v1", tags=["health"])
 
@@ -89,6 +95,9 @@ def system_status() -> Dict[str, Any]:
         # Giữ cho UI cũ: true khi có profile JSON Schema (UI tắt nút gửi event giả).
         "event_schema_validation": validation["profile"] == "json-schema",
         "brief_worker": _brief_worker_status(),
+        # F13: trạng thái detector từ file monitor-status.v1 (producer A). Trường ngoài contract catalog
+        # (endpoint status không có schema trong contracts/); không đổi Event/Alert/BriefResult.
+        "detector_health": _detector_health(),
         "limits": {"max_body_bytes": settings.max_body_bytes, "max_batch_events": settings.max_batch_events,
                    "ingest_rate_per_s": settings.ingest_rate_per_s, "brief_queue_max": settings.brief_queue_max},
         "timestamp_ms": int(time.time() * 1000),

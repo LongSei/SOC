@@ -1,3 +1,5 @@
+import type { DetectorHealth } from "./shell/detectorHealth";
+
 export type PriorityLevel = "Critical" | "High" | "Medium" | "Low" | "Unscored";
 
 export type CaseStatus =
@@ -55,4 +57,6 @@ export interface SystemHealth {
   event_schema_validation?: boolean;
   brief_worker?: { mode?: string; generator?: string; llm_real?: boolean } | string;
   limits?: { max_body_bytes: number; max_batch_events: number; ingest_rate_per_s: number; brief_queue_max: number };
+  // F13: trạng thái detector từ monitor-status.v1; ngoài contract catalog, chỉ để hiện banner.
+  detector_health?: DetectorHealth;
 }
