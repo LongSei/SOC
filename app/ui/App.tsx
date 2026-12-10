@@ -8,6 +8,7 @@ import { ActionDialog } from "./actions/ActionDialog";
 import { IncidentBrief } from "./brief/IncidentBrief";
 import { LoginPanel } from "./shell/LoginPanel";
 import { RunEventsPanel } from "./runs/RunEventsPanel";
+import { MonitoringPanel } from "./monitoring/MonitoringPanel";
 import {
   AuthRequiredError,
   fetchSession,
@@ -44,7 +45,7 @@ export function App() {
   const [isLoadingBrief, setIsLoadingBrief] = useState(false);
 
   const [isSimulating, setIsSimulating] = useState(false);
-  const [activeTab, setActiveTab] = useState<"alerts" | "runs">("alerts");
+  const [activeTab, setActiveTab] = useState<"alerts" | "runs" | "monitoring">("alerts");
   // undefined: đang kiểm tra phiên; null: cần đăng nhập.
   const [session, setSession] = useState<SessionInfo | null | undefined>(undefined);
 
@@ -194,6 +195,17 @@ export function App() {
           >
             Events theo Run ID
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("monitoring")}
+            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+              activeTab === "monitoring"
+                ? "border-ink text-ink"
+                : "border-transparent text-muted hover:text-ink"
+            }`}
+          >
+            Giám sát Hệ thống
+          </button>
         </div>
 
         {activeTab === "alerts" ? (
@@ -212,8 +224,10 @@ export function App() {
               }}
             />
           </>
-        ) : (
+        ) : activeTab === "runs" ? (
           <RunEventsPanel onOpenBriefByAlertId={handleOpenBriefByAlertId} />
+        ) : (
+          <MonitoringPanel ready={ready} metrics={metrics} onRefreshParent={loadData} />
         )}
       </Layout>
 
