@@ -103,7 +103,7 @@ class SOCRepository:
         - (True, "created") if newly inserted.
         - (False, "duplicate") if identical payload already exists (idempotent).
         Raises ConflictError if (run_id, event_id) exists with a different payload
-        (features, replay_timestamp hoặc schema_version) — fingerprint toàn Event.
+        (features, replay_timestamp hoặc schema_version): fingerprint toàn Event.
         """
         now_ms = int(time.time() * 1000)
         features_json = json.dumps(event.features, sort_keys=True)
@@ -403,6 +403,58 @@ class SOCRepository:
                 return None
             return self.get_alert(row["alert_id"])
 
+    @staticmethod
+    def _alert_filter_clause(
+        priority: Optional[str], case_status: Optional[str], brief_status: Optional[str]
+    ) -> Tuple[str, List[Any]]:
+        """WHERE dùng chung cho list_alerts và count_alerts để tổng luôn khớp danh sách."""
+        clauses = []
+        params: List[Any] = []
+        if priority:
+            clauses.append("a.priority = ?")
+            params.append(priority)
+        if case_status:
+            clauses.append("a.case_status = ?")
+            params.append(case_status)
+        if brief_status:
+            clauses.append("a.brief_status = ?")
+            params.append(brief_status)
+        return (f"WHERE {' AND '.join(clauses)}" if clauses else ""), params
+
+    def count_alerts(
+        self,
+        priority: Optional[str] = None,
+        case_status: Optional[str] = None,
+        brief_status: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Đếm alert theo cùng bộ lọc với list_alerts, không phụ thuộc limit/offset.
+
+        Trả tổng và phân rã theo priority, case_status, brief_status (chỉ đếm, không đổi dữ liệu).
+        """
+        where_clause, params = self._alert_filter_clause(priority, case_status, brief_status)
+        by_priority = {p.value: 0 for p in PriorityLevel}
+        by_case_status = {c.value: 0 for c in CaseStatus}
+        by_brief_status = {b.value: 0 for b in BriefStatus}
+        total = 0
+        with db_transaction(self.db_path) as conn:
+            rows = conn.execute(
+                f"SELECT a.priority, a.case_status, a.brief_status, COUNT(*) AS n FROM alerts a "
+                f"{where_clause} GROUP BY a.priority, a.case_status, a.brief_status",
+                params,
+            ).fetchall()
+        for r in rows:
+            n = int(r["n"])
+            total += n
+            by_priority[r["priority"]] = by_priority.get(r["priority"], 0) + n
+            by_case_status[r["case_status"]] = by_case_status.get(r["case_status"], 0) + n
+            by_brief_status[r["brief_status"]] = by_brief_status.get(r["brief_status"], 0) + n
+        return {
+            "total": total,
+            "by_priority": by_priority,
+            "by_case_status": by_case_status,
+            "by_brief_status": by_brief_status,
+        }
+
     def list_alerts(
         self,
         priority: Optional[str] = None,
@@ -426,20 +478,7 @@ class SOCRepository:
             ELSE 6
         END ASC
         """
-        clauses = []
-        params: List[Any] = []
-
-        if priority:
-            clauses.append("a.priority = ?")
-            params.append(priority)
-        if case_status:
-            clauses.append("a.case_status = ?")
-            params.append(case_status)
-        if brief_status:
-            clauses.append("a.brief_status = ?")
-            params.append(brief_status)
-
-        where_clause = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        where_clause, params = self._alert_filter_clause(priority, case_status, brief_status)
         query = f"""
         SELECT a.*, e.features_json 
         FROM alerts a
