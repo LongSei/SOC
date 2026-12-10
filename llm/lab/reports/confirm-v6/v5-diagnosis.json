@@ -1,0 +1,142 @@
+{
+  "source": "Raw v5 (attempts.jsonl, report.json, ledger.json, run-axis1.json, run-axis2.json), không gọi API mới.",
+  "phases": {
+    "axis1": {
+      "started_utc": "2026-12-10T07:22:38Z",
+      "finished_utc": "2026-12-10T07:59:15Z"
+    },
+    "axis2": {
+      "started_utc": "2026-12-10T08:00:51Z",
+      "finished_utc": "2026-12-10T08:25:40Z"
+    }
+  },
+  "arms": {
+    "A0": {
+      "llm_calls": 113,
+      "attempts": 279,
+      "attempt_codes": {
+        "ERR_LLM_HTTP_429": 236,
+        "ERR_LLM_HTTP_503": 5,
+        "ERR_LLM_TIMEOUT": 2,
+        "None": 36
+      },
+      "attempt_categories": {
+        "unavailable_5xx_timeout": 7,
+        "quota_429": 236
+      },
+      "final_failures": {
+        "ERR_LLM_HTTP_503": 1,
+        "ERR_LLM_HTTP_429": 76
+      },
+      "final_failure_rate": 0.6814159292035398,
+      "parse_or_schema_errors_with_output": 0,
+      "served_calls": 36,
+      "prompt_tokens_per_ok_call": 5080.4,
+      "completion_tokens_per_ok_call": 783.7,
+      "tokens_on_failed_attempts": 0,
+      "cost_usd": 0.088043,
+      "cost_per_ok_call_usd": 0.002446,
+      "pre_first_429": {
+        "calls": 30,
+        "attempts": 35,
+        "attempts_503": 5,
+        "attempts_timeout": 1,
+        "final_failures": 1
+      },
+      "calls_all_3_attempts_503": 0,
+      "consecutive_runs_of_such_calls": []
+    },
+    "A1": {
+      "llm_calls": 113,
+      "attempts": 282,
+      "attempt_codes": {
+        "ERR_LLM_HTTP_429": 237,
+        "ERR_LLM_HTTP_503": 7,
+        "ERR_LLM_TIMEOUT": 2,
+        "None": 36
+      },
+      "attempt_categories": {
+        "unavailable_5xx_timeout": 9,
+        "quota_429": 237
+      },
+      "final_failures": {
+        "ERR_LLM_HTTP_429": 77
+      },
+      "final_failure_rate": 0.6814159292035398,
+      "parse_or_schema_errors_with_output": 0,
+      "served_calls": 36,
+      "prompt_tokens_per_ok_call": 4847.6,
+      "completion_tokens_per_ok_call": 825.0,
+      "tokens_on_failed_attempts": 0,
+      "cost_usd": 0.088177,
+      "cost_per_ok_call_usd": 0.002449,
+      "pre_first_429": {
+        "calls": 32,
+        "attempts": 40,
+        "attempts_503": 6,
+        "attempts_timeout": 2,
+        "final_failures": 0
+      },
+      "calls_all_3_attempts_503": 0,
+      "consecutive_runs_of_such_calls": []
+    },
+    "A2": {
+      "llm_calls": 113,
+      "attempts": 180,
+      "attempt_codes": {
+        "ERR_LLM_HTTP_503": 79,
+        "ERR_LLM_TIMEOUT": 9,
+        "None": 92
+      },
+      "attempt_categories": {
+        "unavailable_5xx_timeout": 88
+      },
+      "final_failures": {
+        "ERR_LLM_TIMEOUT": 5,
+        "ERR_LLM_HTTP_503": 16
+      },
+      "final_failure_rate": 0.18584070796460178,
+      "parse_or_schema_errors_with_output": 0,
+      "served_calls": 92,
+      "prompt_tokens_per_ok_call": 6550.3,
+      "completion_tokens_per_ok_call": 800.8,
+      "tokens_on_failed_attempts": 0,
+      "cost_usd": 0.261162,
+      "cost_per_ok_call_usd": 0.002839,
+      "pre_first_429": {
+        "calls": 113,
+        "attempts": 180,
+        "attempts_503": 79,
+        "attempts_timeout": 9,
+        "final_failures": 21
+      },
+      "calls_all_3_attempts_503": 15,
+      "consecutive_runs_of_such_calls": [
+        1,
+        1,
+        2,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "ratios_A2_vs_A0": {
+    "total_cost": 2.966,
+    "served_calls": 2.556,
+    "cost_per_ok_call": 1.161,
+    "prompt_tokens_per_ok_call": 1.289,
+    "completion_tokens_per_ok_call": 1.022
+  },
+  "routing_boundary_v5": {
+    "events": 183,
+    "both_abstained": 70,
+    "both_routed": 113,
+    "discordant": 0
+  }
+}
