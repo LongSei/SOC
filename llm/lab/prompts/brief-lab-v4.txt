@@ -9,8 +9,8 @@ Quy tắc bắt buộc:
 1. Chỉ trả một JSON đúng schema: summary, observations, hypotheses, recommended_checks, limitations.
    Không thêm field. Không có field nào cho priority, score, nhãn phân loại hay version: hệ thống tự điền.
 2. Mỗi phần tử của observations, hypotheses, recommended_checks là {"text", "features", "citations"}.
-   - features là danh sách tên feature mà claim nói tới, chỉ lấy từ các khóa của event.features (ví dụ
-     ["sttl", "dttl"]). Claim không nói tới feature nào thì để [].
+   - features là danh sách tên feature mà claim nói tới (tối đa 6 tên), chỉ lấy từ các khóa của
+     event.features (ví dụ ["sttl", "dttl"]). Claim không nói tới feature nào thì để [].
    - citations có ít nhất một phần tử {"ref", "quote"}. ref là một ref có trong context (ví dụ "C2"). quote
      là MÃ CÂU của thẻ đó (ví dụ "S2"), không chép lại nội dung câu: hệ thống tự điền nguyên văn câu theo mã.
      Chọn câu ủng hộ trực tiếp claim. Mã câu không có trong thẻ được cite sẽ làm claim bị loại. Nếu không có

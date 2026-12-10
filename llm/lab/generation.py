@@ -274,12 +274,13 @@ OUTPUT_SCHEMA = {
     "additionalProperties": False,
 }
 MAX_CLAIM_FEATURES = 6
-# Schema riêng của prompt v4; OUTPUT_SCHEMA (v1-v3) giữ nguyên. Enum feature điền sau khi có UNSW_FEATURES.
+# Schema riêng của prompt v4; OUTPUT_SCHEMA (v1-v3) giữ nguyên. Gemini từ chối (HTTP 400 "too many states")
+# khi ``features`` có enum 43 tên hoặc maxItems, nên giới hạn số tên và tên hợp lệ kiểm bằng code:
+# validate_output_schema_v4 (tối đa MAX_CLAIM_FEATURES) và verify_output_v4 (feature_not_in_event).
 CLAIM_SCHEMA_V4 = {
     "type": "object",
     "properties": {"text": {"type": "string"},
-                   "features": {"type": "array", "maxItems": MAX_CLAIM_FEATURES,
-                                "items": {"type": "string", "enum": []}},
+                   "features": {"type": "array", "items": {"type": "string"}},
                    "citations": {"type": "array", "items": _CITATION_SCHEMA, "minItems": 1, "maxItems": 3}},
     "required": ["text", "features", "citations"],
     "additionalProperties": False,
@@ -1082,7 +1083,6 @@ def gemini_provider(*, live: bool = False, max_calls: int | None = None, setting
 # Prompt v4 (llm/lab/generation-loop.v2.json): claim khai ``features``, số viết dạng placeholder, code điền
 # ---------------------------------------------------------------------------------------------------------
 
-CLAIM_SCHEMA_V4["properties"]["features"]["items"]["enum"] = list(UNSW_FEATURES)
 QUANTILE_KEYS = ("p10", "p50", "p90")
 _PLACEHOLDER = re.compile(r"\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:\.\s*([A-Za-z]\w*))?\s*\}")
 _SEGMENT_BREAK = re.compile(r"[;\n]|[.,:](?=\s|$)")

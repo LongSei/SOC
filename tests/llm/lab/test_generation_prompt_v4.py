@@ -34,7 +34,8 @@ def test_prompt_v4_file_and_schemas():
     assert set(gen.OUTPUT_SCHEMA["properties"]["observations"]["items"]["properties"]) == {"text", "citations"}
     item = gen.OUTPUT_SCHEMA_V4["properties"]["hypotheses"]["items"]
     assert item["required"] == ["text", "features", "citations"]
-    assert item["properties"]["features"]["items"]["enum"] == list(gen.UNSW_FEATURES)
+    # Không enum/maxItems: Gemini từ chối schema quá nhiều trạng thái; code kiểm thay
+    assert item["properties"]["features"] == {"type": "array", "items": {"type": "string"}}
 
 
 def test_train_reference_formats_and_p50_only_when_exact():
@@ -94,6 +95,8 @@ def test_parse_output_v4():
     del bad["observations"][0]["features"]
     assert gen.parse_output_v4(json.dumps(bad)) == (None, "schema_invalid")
     bad["observations"][0]["features"] = "sttl"
+    assert gen.parse_output_v4(json.dumps(bad)) == (None, "schema_invalid")
+    bad["observations"][0]["features"] = ["sttl"] * (gen.MAX_CLAIM_FEATURES + 1)
     assert gen.parse_output_v4(json.dumps(bad)) == (None, "schema_invalid")
     assert gen.parse_output(json.dumps(good)) == (None, "schema_invalid")  # parser v1-v3 không nhận features
 
