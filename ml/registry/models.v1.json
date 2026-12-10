@@ -1,0 +1,48 @@
+{
+  "registry_version": 1,
+  "owner": "B",
+  "gate_owner": "A",
+  "protocol": "data/protocols/model-promotion.v1.json",
+  "rule": "Đổi stage chỉ qua PR sửa file này. Model chỉ lên production từ shadow, khi workflow model-promotion trả eligible_for_promotion_pr cho đúng model_version đó; người review (B và C) duyệt PR. Gate không tự sửa file này và không tự đổi cấu hình server.",
+  "stages": ["experiment", "shadow", "production", "retired"],
+  "models": [
+    {
+      "model_version": "v0.2.0_f2_optimized",
+      "stage": "production",
+      "bundle_dir": "ml/bundle",
+      "manifest_sha256": "08983ad11d749abdf5cdfa496a578dbec24dab1f189932c87f8fc13739742631",
+      "threshold": 0.8500000000000002,
+      "threshold_source": "metadata.json của bundle (chọn tối ưu F2 trên validation đầy đủ)",
+      "validation_evidence": {
+        "file": "ml/bundle/metadata.json",
+        "pointer": "/metrics",
+        "split": "validation (đầy đủ, không tách V_A/V_B)"
+      },
+      "notes": "Đang chạy trên main. Recall validation 0,986 tại 0,85, thấp hơn recall_target 0,995 của DEC04; giữ nguyên vì đây là trạng thái hiện tại, không phải kết quả của gate."
+    },
+    {
+      "model_version": "v0.2.0-baseline-seed-42",
+      "stage": "shadow",
+      "bundle_dir": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+      "manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+      "threshold": 0.617296224162088,
+      "threshold_source": "DEC04 t_R, chọn trên V_A, xác nhận trên V_B",
+      "validation_evidence": {
+        "file": "ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json",
+        "pointer": "/t_R/V_B_per_seed_confirmation/0",
+        "split": "V_B (xác nhận)"
+      },
+      "notes": "Bundle dự kiến cho runtime theo DEC04 (#116). Đang chạy shadow trong workflow online-monitor (#121)."
+    },
+    {
+      "model_version": "v1.0.0-B-tier2-attack-category-seed-42",
+      "stage": "experiment",
+      "bundle_dir": null,
+      "manifest_sha256": null,
+      "threshold": null,
+      "threshold_source": "Chưa chọn (category_query_threshold null)",
+      "validation_evidence": null,
+      "notes": "Tầng 2 phân loại loại tấn công (#122, #123). Không phải model nhị phân, không thay production; bundle chưa commit."
+    }
+  ]
+}

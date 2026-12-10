@@ -1,0 +1,29 @@
+{
+  "protocol_version": "soc-model-promotion-v1",
+  "status": "declared",
+  "owner": "A",
+  "declared_at": "2026-12-09",
+  "purpose": "Gate có máy kiểm cho việc đưa một model nhị phân từ shadow lên production. Gate chỉ trả quyết định; đổi stage vẫn là PR do người duyệt.",
+  "tool": "evaluation/promotion_gate.py",
+  "registry": "ml/registry/models.v1.json",
+  "inputs": {
+    "registry": "Registry ở head của PR (và registry ở base để kiểm chuyển stage).",
+    "shadow_report": "online-report.json do evaluation/online_pipeline.py sinh trong cùng workflow, với candidate là model đang xét (protocol soc-online-monitor-v1).",
+    "candidate_bundle": "bundle_dir trong registry; nếu bản trong checkout không load được (lỗi byte CRLF, xem #116) thì workflow dùng bản ghim commit, adapter vẫn tự kiểm hash."
+  },
+  "gates": {
+    "R1_registry": "Registry đúng schema: stage thuộc danh sách, model_version không trùng, đúng một production; candidate đang ở shadow.",
+    "R2_bundle_integrity": "sha256 manifest.json của bundle candidate và production khớp registry; cả hai load qua ml.adapter.PredictionAdapter với ngưỡng trong registry.",
+    "R3_offline_validation": "validation_evidence của candidate: file tồn tại, pointer trỏ tới metrics có threshold bằng ngưỡng registry (sai số 1e-12) và recall >= 0.995 (recall_target DEC04) trên tập xác nhận.",
+    "R4_shadow_operational": "online-report: candidate.model_version bằng candidate và status loaded; bắt buộc có đủ cohort demo và shifted; mọi cohort có parity.passed = true, shadow.candidate_errors = 0 và kpis.prediction_error_but_not_flagged = 0; acceptance phải có đủ ba key shifted_all_windows_alarm_on_scaled_columns, parity_passed_all_cohorts và no_prediction_error_reported_as_not_flagged, tất cả phải đúng true; mọi acceptance key bổ sung nếu có cũng phải đúng true.",
+    "R5_shadow_quality": "Trên cohort demo có nhãn (chỉ evaluator đọc nhãn): recall candidate >= recall production - 0.005; số alert candidate <= 1.10 x số alert production.",
+    "R6_transition": "Nếu PR đổi production: model mới phải là candidate vừa qua gate với quyết định eligible, và production cũ phải chuyển sang retired hoặc shadow trong cùng PR."
+  },
+  "tolerances_rationale": "R3 và ngưỡng recall lấy từ DEC04. R5 ưu tiên recall như DEC04 (recall_target 0,995) và giới hạn khối lượng alert tăng tối đa 10% để không đẩy gánh nặng cho analyst. Lưu ý trung thực: số của cohort demo đã được xem ở #121 (recall 1,000 so với 0,996; 286 so với 277 alert) trước khi khai báo R5, nên R5 không phải luật mù; nó là ràng buộc vận hành, không phải bằng chứng thống kê.",
+  "limits": [
+    "Cohort demo 1.000 event lấy từ validation, đã dùng chọn model/ngưỡng; R5 chỉ là kiểm vận hành.",
+    "Gate không chứng minh model tốt hơn trên dữ liệu mới; đánh giá dịch theo thời gian ở data/protocols/temporal-shift.v1.json.",
+    "Gate không train model; train vẫn do B chạy trên máy thuê và đăng ký bundle bằng PR."
+  ],
+  "outputs": "promotion-decision.json: decision (eligible_for_promotion_pr | blocked), từng gate pass/fail kèm lý do, hash các input."
+}
