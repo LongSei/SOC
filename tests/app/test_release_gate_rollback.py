@@ -208,14 +208,16 @@ def test_r5_missing_bundle_is_unscored_not_normal(runs):
     REPORT["criteria"]["R5_fail_safe"] = True
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Phụ thuộc #116: trên main /api/v1/status đọc model_version cố định từ ml/bundle/metadata.json, "
-    "nên sau khi chuyển sang production vẫn báo v0.2.0_f2_optimized."))
 def test_r6_status_endpoint_reports_serving_model(runs):
+    """Bỏ xfail strict: cần #116 (/api/v1/status đọc model_version của bundle đang cấu hình) đã vào main.
+
+    Bản tích hợp (main + #116 + ...) cho XPASS ở CI run 48522144398. Merge #149 sau #116.
+    """
     _production(runs)
     run = runs["production-a"]
     REPORT["status_model_version_after_switch"] = run["status_model_version"]
     assert run["status_model_version"] == run["adapter"]["model_version"]
+    REPORT["criteria"]["R6_status_reports_serving_model"] = True
 
 
 def test_r7_running_process_keeps_loaded_bundle_until_restart(override_settings, seed42):
@@ -241,14 +243,14 @@ def test_zz_write_rollback_report():
     if not out or not GATE:
         pytest.skip("Chỉ ghi report trong workflow release-gate")
     wanted = ("R1_reproducible", "R2_identity", "R3_offline_parity", "R4_feature_lists", "R5_fail_safe",
-              "R7_restart_required")
+              "R6_status_reports_serving_model", "R7_restart_required")
     criteria = {k: bool(REPORT["criteria"].get(k)) for k in wanted}
     report = {
         "protocol": "deployment/release-gate/protocol.v1.json", "part": "rollback",
         "commit": release_gate.git_commit(), "runner": release_gate.runner_info(),
         **{k: v for k, v in REPORT.items() if k != "criteria"},
         "verdict": {"criteria": criteria, "pass": all(criteria.values()) and not REPORT["not_run"],
-                    "xfail": ["R6_status_reports_serving_model (phụ thuộc #116)"]},
+                    "xfail": []},
     }
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / "rollback-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",

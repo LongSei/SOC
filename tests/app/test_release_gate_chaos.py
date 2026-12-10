@@ -238,13 +238,14 @@ def test_llm_outage_keeps_alerts_and_marks_brief_failed(client, sample_event, ge
     _run_scenario(client, sample_event, gemini_chaos, name)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Phát hiện từ PR #133: BriefResult failure làm job thành 'done' (save_brief_result), nên "
-    "brief_queue.terminal_errors và luật/panel dựa trên nó không thấy lỗi LLM. Đề xuất sửa trong PR, "
-    "không đổi contract BriefResult."))
 def test_llm_failures_visible_in_job_level_metrics(client, sample_event, gemini_chaos):
+    """Bỏ xfail strict: cần #151 (metric BriefResult theo error_code, xếp chồng trên #125) đã vào main.
+
+    Bản tích hợp (main + #125 + #151 + ...) cho XPASS ở CI run 48522144398. Merge #149 sau #125 và #151.
+    """
     out = _run_scenario(client, sample_event, gemini_chaos, "http503_all")
     assert out["failed"] in _find_count(out["metrics"], out["error_code"])
+    REPORT["job_level_failure_signal"] = {"error_code": out["error_code"], "failed": out["failed"]}
 
 
 def test_external_worker_failure_callback_does_not_overwrite(client, sample_event, override_settings):
@@ -289,11 +290,12 @@ def test_zz_write_chaos_report():
     scenarios = [n for n in SCENARIOS if n in REPORT]
     criteria = {f"{n}_C1-C6": n in REPORT for n in SCENARIOS}
     criteria["external_callback_C5"] = "external_callback_failure" in REPORT
+    criteria["C7_job_level_failure_signal"] = "job_level_failure_signal" in REPORT
     report = {
         "protocol": "deployment/release-gate/protocol.v1.json", "part": "chaos_llm",
         "commit": release_gate.git_commit(), "runner": release_gate.runner_info(), "scenarios": REPORT,
         "verdict": {"criteria": criteria, "pass": all(criteria.values()) and len(scenarios) == len(SCENARIOS),
-                    "xfail": ["C7_job_level_failure_signal (PR #133): job 'done' khi BriefResult failure"]},
+                    "xfail": []},
     }
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / "chaos-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",

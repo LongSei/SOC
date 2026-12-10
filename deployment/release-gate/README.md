@@ -38,7 +38,7 @@ Protocol khai báo trước: [`protocol.v1.json`](protocol.v1.json) (commit `c23
   không phải SLO production. Load test cũ (`eval/load-test-10k`, 10.000 event nhân bản, run 47297447857) ghi P95
   156 ms cho mọi response ở 20 event/s; khác fixture, khác số event nên không so với số ở đây.
 
-### 2. Chaos LLM: đạt (1 xfail)
+### 2. Chaos LLM: đạt (1 xfail lúc chạy run 48483906597; marker đã bỏ, xem mục cuối)
 
 GeminiGenerator thật của D, transport HTTP giả; 40 alert mỗi kịch bản; 2 worker nền; `D_LLM_MAX_RETRIES=0`.
 
@@ -59,7 +59,7 @@ GeminiGenerator thật của D, transport HTTP giả; 40 alert mỗi kịch bả
   rỗng (`{}`) dù 40/40 brief lỗi. Luật `SocBriefFailuresIncreasing` và metric `soc_brief_jobs_terminal_by_error`
   (#125/#130) dựa trên nguồn này nên không thấy lỗi LLM/quota/timeout.
 
-### 3. Rollback: đạt (1 xfail)
+### 3. Rollback: đạt (1 xfail lúc chạy run 48483906597; marker đã bỏ, xem mục cuối)
 
 200 event đầu fixture validation; bốn process mới production(a) -> shadow(a) -> production(b) -> shadow(b).
 
@@ -87,6 +87,16 @@ GeminiGenerator thật của D, transport HTTP giả; 40 alert mỗi kịch bả
 2. Phương án khác: `save_brief_result` ghi job `failed` với `last_error = error_code` khi result failure; cần sửa
    migration và test trên. Cả hai cách làm test C7 thành XPASS, khi đó xóa marker xfail.
 3. Merge #116 làm R6 XPASS; xóa marker xfail trong cùng PR cập nhật.
+
+## Bỏ xfail C7 và R6 (thứ tự merge bắt buộc)
+
+Bản tích hợp `v1.0/a-integration-preview` (main + #116 + #125 + #151 + các PR khác, gồm head `4cfc35a` của PR này)
+cho cả hai test XPASS(strict) ở CI run 48522144398 (job release-gate). #151 làm C7 đạt, #116 làm R6 đạt. Vì vậy
+hai marker xfail đã được bỏ, C7 và R6 thành tiêu chí trong verdict của report (`xfail` rỗng).
+
+Hệ quả: trên `main` hiện tại (chưa có #116, #125, #151) hai test này fail, nên CI của PR này đỏ cho tới khi các PR
+đó merge. **Thứ tự: #116, #125, #151 merge trước, rồi chạy lại CI của PR này, rồi mới merge PR này.** Không thêm lại
+xfail để CI xanh sớm. Kế hoạch merge đầy đủ ở `handoffs/v1.0.0/v1.0.0-RELEASE-merge-plan.md` (PR riêng).
 
 ## Không khẳng định
 
