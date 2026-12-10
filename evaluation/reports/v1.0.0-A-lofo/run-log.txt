@@ -1,0 +1,36 @@
+start_utc 2026-12-10T05:56:39Z
+vcpu 80 mem_kb 263965244
+commit 6dfe15c54e526bce6f94816d6df77dce95604b98
+Python 3.11.18
+prepare_start 2026-12-10T05:57:28Z
+prepare_end 2026-12-10T06:00:00Z
+10 passed in 11.17s
+study_start 2026-12-10T06:00:13Z
+strata {"Generic": [1173, 995, 98, true], "Exploits": [1273, 1273, 120, true], "Fuzzers": [987, 987, 113, true], "DoS": [200, 200, 95, true], "Reconnaissance": [573, 573, 89, true], "Analysis": [28, 28, 84, false], "Backdoor": [16, 16, 93, false], "Shellcode": [65, 65, 0, true], "Worms": [9, 9, 1, false]}
+[full] novelty start
+[full] fold reference t_R=0.683783 n_iter=100 82.4s
+[full] fold Generic t_R=0.727811 n_iter=100 83.3s
+[full] fold Exploits t_R=0.685070 n_iter=100 84.2s
+[full] fold Fuzzers t_R=0.658194 n_iter=100 82.1s
+[full] fold DoS t_R=0.686484 n_iter=100 81.8s
+[full] fold Reconnaissance t_R=0.674796 n_iter=100 83.2s
+[full] fold Analysis t_R=0.674389 n_iter=100 82.0s
+[full] fold Backdoor t_R=0.671272 n_iter=100 81.0s
+[full] fold Shellcode t_R=0.691287 n_iter=100 81.8s
+[full] fold Worms t_R=0.700870 n_iter=100 81.6s
+[no_ttl] novelty start
+[no_ttl] fold reference t_R=0.723979 n_iter=100 77.2s
+[no_ttl] fold Generic t_R=0.741708 n_iter=100 76.0s
+[no_ttl] fold Exploits t_R=0.762111 n_iter=100 78.0s
+[no_ttl] fold Fuzzers t_R=0.680257 n_iter=100 77.0s
+[no_ttl] fold DoS t_R=0.720986 n_iter=100 76.3s
+[no_ttl] fold Reconnaissance t_R=0.731173 n_iter=100 77.4s
+[no_ttl] fold Analysis t_R=0.684306 n_iter=100 77.5s
+[no_ttl] fold Backdoor t_R=0.695261 n_iter=100 77.2s
+[no_ttl] fold Shellcode t_R=0.674207 n_iter=100 77.2s
+[no_ttl] fold Worms t_R=0.729247 n_iter=100 77.9s
+{"full": {"verdict": "negative", "checks": {"macro_gain_ge_0.05": false, "macro_gain_ci_low_gt_0": false, "fpr_V_B_increase_le_0.0015": true, "fpr_V_B_P2_increase_le_0.0025": true}, "failed": ["macro_gain_ge_0.05", "macro_gain_ci_low_gt_0"]}, "no_ttl": {"verdict": "negative", "checks": {"macro_gain_ge_0.05": false, "macro_gain_ci_low_gt_0": false, "fpr_V_B_increase_le_0.0015": true, "fpr_V_B_P2_increase_le_0.0025": true}, "failed": ["macro_gain_ge_0.05", "macro_gain_ci_low_gt_0"]}}
+finish_utc 2026-12-10T06:29:48Z
+rebuild: 12/12 hash khớp split_manifest (rebuild-hash-check.json)
+tests trên máy thuê: tests/evaluation/test_lofo_audit.py 10 passed
+instance: Vast CPU 20 vCPU hiệu dụng / 63 GB, 0,0911 USD/giờ (gồm 40 GB disk), thuê 2026-12-10T05:53:58Z, hủy 2026-12-10T06:32:50Z (khoảng 39 phút, ước tính khoảng 0,06 USD)
