@@ -1,0 +1,61 @@
+{
+  "protocol_version": "soc-dec04-cluster-ci-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "audience": "Đề xuất cho B (owner ml/, policy). A không đổi model production, ngưỡng DEC04 hay policy; B quyết định.",
+  "declared_at": "2026-12-10",
+  "question": "Với recipe DEC04 (HGB baseline 43 feature) train lại ở 5 seed, chọn t_R và t_H trên V_A trong từng seed theo luật DEC04 và xác nhận trên V_B, khoảng tin cậy 95% của recall V_B@t_R, FPR V_B@t_R (gộp, P1, P2) và FPR V_B@t_H là bao nhiêu khi tính phụ thuộc giữa các flow (bootstrap theo cụm thời gian hoặc phiên), và CI i.i.d. theo dòng đánh giá thấp phương sai bao nhiêu?",
+  "motivation": [
+    "Các report trước (#126, #138, #155, #156) dùng Wilson hoặc bootstrap theo dòng/vector, giả định flow độc lập; flow trong cùng khoảng thời gian và cùng cặp host tương quan mạnh.",
+    "Vòng review 4 chấp nhận K5 (2/3): >= 5 seed và CI vững theo cụm (khối thời gian/phiên, phân tầng P1/P2) cho DEC04."
+  ],
+  "tool": "evaluation/dec04_cluster_ci.py (helper chung evaluation/hgb_retrain_common.py)",
+  "inputs": {
+    "dataset": "data/processed/unsw-dataset-v2 dựng lại từ raw trên máy thuê, 12/12 hash khớp split_manifest.json.",
+    "splits_used": ["train", "validation"],
+    "test_split": "Không mở test_*.",
+    "evaluator_only_fields": "srcip, dstip, stime đọc từ validation_metadata.csv CHỈ để dựng cụm và tầng trong evaluator. Không vào feature, preprocessing hay inference (Preprocessor loại các cột này; tool từ chối feature list chứa chúng).",
+    "period_rule": "Như data/protocols/temporal-shift.v1.json (#126).",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: sha256(record_id) mod 2, chẵn V_A. V_A chỉ để chọn ngưỡng, V_B chỉ để đo.",
+    "model_template": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 từ commit 40b792c (#116), clone siêu tham số, random_state = seed. Kiểm tái lập: score bundle seed 42 so với model train lại seed 42 (ghi max chênh lệch tuyệt đối, #156 thấy khớp)."
+  },
+  "seeds": [42, 43, 44, 45, 46],
+  "thresholds_per_seed": {
+    "t_R": "ml.experiments.threshold_sweep_b2.max_recall_threshold của B: ngưỡng lớn nhất giữ recall >= 0,998 trên V_A (mọi attack).",
+    "t_H": "min_fpr_threshold của B với alpha = 0,0025 (DEC04 fpr_max_alpha) trên V_A: nextafter điểm benign thứ floor(alpha x số benign)+1. Ghi khả thi theo B-2 (recall V_A >= 90%, mọi họ hiếm có TP) nhưng không đổi alpha.",
+    "common_variant": "Mô tả: ngưỡng chung như DEC04 viết (t_R = min qua seed, t_H = max qua seed), chọn lại trong mỗi mẫu bootstrap.",
+    "frozen_variant": "Mô tả: ngưỡng DEC04 đã khóa (t_R 0,617296224162088; t_H 0,9496288076093665) cố định, chỉ V_B biến thiên.",
+    "weighted_equivalence": "Trong bootstrap, mỗi dòng có trọng số nguyên bằng số lần xuất hiện; luật ngưỡng có trọng số cho đúng kết quả hàm của B trên tập đã nhân bản (có test)."
+  },
+  "metrics_V_B": ["recall@t_R", "FPR@t_R gộp", "FPR@t_R P1", "FPR@t_R P2", "FPR@t_H gộp (và P1, P2)", "recall@t_H", "t_R, t_H (phân phối bootstrap)"],
+  "clusters": {
+    "iid": "Mỗi dòng một cụm (so sánh).",
+    "time15": "Khối 15 phút liên tiếp theo stime: floor(stime / 900), kèm đợt.",
+    "session": "Phiên theo cặp host: cặp {srcip, dstip} không thứ tự x khối 15 phút, kèm đợt.",
+    "sensitivity": "Mô tả: time5 (khối 5 phút), time60 (khối 60 phút), hostpair (cặp host không thứ tự, mọi thời điểm trong đợt; rất ít cụm cho attack nên CI có thể rất rộng).",
+    "stratification": "Mọi khóa cụm kèm đợt; mỗi mẫu bootstrap lấy lại có hoàn lại đúng số cụm trong từng tầng P1, P2 (và unknown nếu có, mỗi dòng stime trống là một cụm).",
+    "joint_halves": "Một cụm gồm cả dòng V_A và V_B của nó; lấy lại cụm áp cho cả hai nửa, nên tương quan giữa dữ liệu chọn ngưỡng và dữ liệu đo được giữ lại."
+  },
+  "bootstrap": {
+    "replicates": 2000,
+    "rng": "numpy default_rng([42, chỉ số sơ đồ]); cùng một mẫu cụm dùng chung cho mọi seed và mọi cấu hình trong sơ đồ (ghép cặp).",
+    "two_stage_primary": "Mỗi mẫu: chọn lại t_R, t_H của từng seed trên V_A đã lấy lại, đo trên V_B đã lấy lại.",
+    "fixed_VB": "Mô tả: ngưỡng điểm của từng seed cố định, chỉ V_B biến thiên (tách phần do chọn ngưỡng).",
+    "summaries": "Từng seed: điểm, độ lệch chuẩn, CI phân vị 2,5-97,5. Trung bình seed: CI phân vị của trung bình 5 seed qua mẫu. Gộp: phân vị qua mọi cặp (mẫu, seed), gồm cả biến thiên seed. So với iid: tỷ số độ rộng CI gộp, design effect = phương sai bootstrap của trung bình seed theo sơ đồ / theo iid."
+  },
+  "ablation_descriptive": "Cấu hình no_ttl của #156 (bỏ sttl, dttl, ct_state_ttl, 40 feature), cùng 5 seed, chỉ two_stage trong iid/time15/session; hiệu ghép cặp no_ttl - full cho recall@t_R, FPR@t_R, FPR@t_R P2, FPR@t_H. Không vào luật.",
+  "decision_rule_declared_now": {
+    "scheme_used": "Sơ đồ bảo thủ hơn trong {time15, session}: cận dưới nhỏ hơn cho recall, cận trên lớn hơn cho FPR@t_H. Chế độ two_stage, cấu hình full, CI gộp (mẫu x seed).",
+    "condition_recall": "Cận dưới CI 95% cụm của recall V_B@t_R >= 0,990.",
+    "condition_t_H": "t_H vẫn vượt trần 0,25%: cận trên CI 95% cụm của FPR V_B@t_H > 0,0025 (không chứng minh được t_H dưới trần, nên High tiếp tục tắt). Báo thêm điểm trung bình seed so với trần.",
+    "verdict": "Cả hai đúng: keep_dec04_binary_review. Nếu không: needs_B_review (ghi điều kiện nào không đạt; nếu t_H chứng minh được dưới trần thì B xem lại việc tắt High, nếu recall thấp thì B xem lại t_R).",
+    "note": "Không đổi ngưỡng hay policy trong PR này."
+  },
+  "limitations_declared": [
+    "Cụm theo thời gian/cặp host chỉ xấp xỉ phụ thuộc thật; hostpair là giới hạn trên thô, báo mô tả.",
+    "Hai đợt ghi cùng một testbed; CI không phản ánh dịch sang mạng khác.",
+    "5 seed chỉ phản ánh ngẫu nhiên của HGB (early stopping, chia validation nội bộ), không phản ánh lựa chọn siêu tham số."
+  ],
+  "compute": "Máy thuê Vast CPU, chung trần 0,80 USD với K1 (label soc-a-k1k5), hủy ngay khi xong.",
+  "outputs": "evaluation/reports/v1.0.0-A-dec04-cluster-ci/: dec04-cluster-ci.json, summary.md, README.md, rebuild-hash-check.json, run-log.txt. Score từng dòng lưu ngoài repo."
+}

@@ -1,0 +1,66 @@
+{
+  "protocol_version": "soc-fuzzers-overlap-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "audience": "Đề xuất cho B (owner ml/). A không đổi model production, preprocessing, ngưỡng hay policy. Theo quyết định vòng review 4 (K7): đóng băng train/trọng số sau DEC04; đây là chẩn đoán, không phải can thiệp.",
+  "declared_at": "2026-12-10",
+  "question": "Mức sàn FP benign của HGB baseline DEC04 có phải do vùng chồng lấn giữa benign và Fuzzers trong train (vector trùng hệt hoặc gần trùng mang nhãn khác nhau) hay không, và mức giảm FPR khi bỏ Fuzzers khỏi train (LOFO, #155: V_B FPR 0,20% so với khoảng 1,3%) đến từ việc chọn lại t_R hay từ dịch biên quyết định ở ngưỡng cố định?",
+  "motivation": [
+    "LOFO (#155, nhánh v1.0/a-lofo-audit): model train không có Fuzzers có FPR V_B 0,20% (P2 0,34%) so với khoảng 1,3% (P2 khoảng 2,4%) ở các fold khác.",
+    "ML slices (#138): mọi FP V_B tại t_R có sttl thuộc {62, 254} hoặc dttl = 252; ablation (#156): bỏ TTL không đổi FPR, nên vùng FP do nhiều feature tương quan cùng định nghĩa.",
+    "Vòng review 4 chấp nhận K1 (2/3) với điều kiện chỉ dùng train + V_A, không nhìn FP của V_B; từ chối/hoãn K2 (can thiệp train) cho tới khi có K1."
+  ],
+  "tool": "evaluation/fuzzers_overlap.py (helper chung evaluation/hgb_retrain_common.py)",
+  "inputs": {
+    "dataset": "data/processed/unsw-dataset-v2 dựng lại từ raw trên máy thuê bằng python -m data.prepare_grouped, 12/12 hash khớp data/reports/unsw-nb15-dataset-v2/split_manifest.json.",
+    "splits_used": ["train", "validation (chỉ nửa V_A)"],
+    "V_B": "Tool cắt validation còn V_A ngay sau khi đọc (restrict_to_va) và xóa bản đầy đủ khỏi bộ nhớ; không tính, không in, không lưu chỉ số nào trên V_B. Score validation đầy đủ do K5 (cùng commit) sinh ra chỉ được đọc rồi cắt còn V_A.",
+    "test_split": "Không mở test_* (features, ids, metadata, ground truth).",
+    "period_rule": "Như data/protocols/temporal-shift.v1.json (#126): ngày UTC của stime, trước 2015-02-01 là P1, từ 2015-02-01 là P2, trống là unknown.",
+    "ttl_strata": "Loại trừ nhau theo thứ tự: sttl = 62; sttl = 254; dttl = 252 (sttl khác 62 và 254); other (kể cả ô trống).",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: sha256(record_id) mod 2, chẵn V_A.",
+    "model_template": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 lấy từ commit 40b792c (#116), như #155/#156. Chỉ clone siêu tham số, random_state = seed. Không dùng trọng số đã train.",
+    "preprocessing": "ml.preprocess.Preprocessor của B (không sửa), fit chỉ trên train của từng model (train đầy đủ, hoặc train đã bỏ Fuzzers), biến đổi bằng ml.features.transform_for_model."
+  },
+  "models": {
+    "full": "HGB 43 feature trên toàn bộ train, seed 42-46 (score lấy lại từ K5 cùng commit nếu có, nếu không thì train lại cùng cách).",
+    "without_Fuzzers": "HGB 43 feature trên train bỏ mọi dòng attack_cat == Fuzzers (Normal và 8 họ khác giữ nguyên), seed 42-46, đúng fold Fuzzers của #155.",
+    "primary_seed": "42 (bundle DEC04 và production dùng seed 42). Seed 43-46 báo mô tả.",
+    "reproduction_check": "t_R của full seed 42 và của model không Fuzzers seed 42 so với #155 (0,683783 và 0,658194); ghi chênh lệch, không dừng."
+  },
+  "thresholds": {
+    "t_full": "Luật DEC04 của B (max_recall_threshold, recall >= 0,998) trên V_A với mọi attack, của từng seed.",
+    "t_full_selected_without_Fuzzers": "Cùng luật trên V_A sau khi bỏ dòng Fuzzers khỏi tập chọn, model full.",
+    "t_noF": "Cùng luật trên V_A sau khi bỏ dòng Fuzzers khỏi tập chọn, model without_Fuzzers (đúng luật t_R của fold trong #155).",
+    "note": "FPR trên V_A tại ngưỡng chọn trên chính V_A là số trong mẫu; dùng để chẩn đoán, không phải ước lượng triển khai."
+  },
+  "near_duplicate_definitions": {
+    "exact43": "Khóa vector = giá trị đã đọc của đủ 43 feature (cột số ép float64, NaN bằng NaN, cột chuỗi giữ chuỗi), băm pandas.util.hash_pandas_object trên train và V_A ghép chung.",
+    "strict": "Khoảng cách Hamming = 0 trên 40 feature sau khi bỏ sport, stcpb, dtcpb (cổng nguồn tạm thời, số thứ tự TCP ngẫu nhiên). Đúng khóa nhóm chính của B trong ml/experiments/v0.4.0-B-grouping.prereg.json. Đây là định nghĩa gần trùng CHÍNH.",
+    "strict_noTTL": "Hamming = 0 trên 37 feature (bỏ thêm sttl, dttl, ct_state_ttl), khóa robustness của B; chỉ mô tả.",
+    "euclid_eps": "Mô tả, không vào luật: biểu diễn như kNN offline của #155 (Preprocessor fit trên train; cột số sign(x)*log1p(|x|) chuẩn hóa theo trung bình/độ lệch của 20.000 dòng Normal train lấy bằng numpy default_rng(42); cột categorical one-hot). Khoảng cách Euclid tới láng giềng gần nhất trong benign train, Fuzzers train, attack khác của train. Gần trùng nếu d <= 0,25; báo thêm 0,1, 0,5, 1,0. One-hot làm hai flow khác proto/state/service cách nhau ít nhất 1,41, nên eps <= 1 chỉ gộp flow cùng giá trị categorical."
+  },
+  "expected_structure_declared_before_run": "Dataset v2 chia nhóm theo đủ 43 feature và dừng nếu một nhóm có hai nhãn nhị phân (data/prepare_grouped.py; verification.json: groups_with_conflicting_binary_labels = 0, shared_feature_groups train-validation = 0). Vì vậy va chạm exact43 benign-attack trong train, và giữa V_A với train, phải bằng 0; tool vẫn đếm. Hệ quả cho luật (i) bên dưới: số FP nằm trong va chạm trùng hệt với Fuzzers bằng 0 theo cấu trúc, nên (i) tương đương FPR V_A tại t_R >= 0,5 điểm. Ghi rõ ở đây để người đọc không hiểu (i) là phát hiện mới; (ii) là điều kiện có thông tin.",
+  "measures": {
+    "a_within_train": "Với từng khóa (exact43, strict, strict_noTTL) và từng họ (cùng any_attack): số dòng benign train có khóa xuất hiện ở dòng của họ, số dòng của họ có khóa xuất hiện ở benign train, số khóa chung; với Fuzzers và any_attack thêm theo đợt P1/P2 và tầng TTL của dòng. Mô tả khoảng cách: dòng Fuzzers train trong eps của benign train.",
+    "train_V_A_overlap": "Benign V_A có khóa trùng Fuzzers train / attack train; Fuzzers V_A có khóa trùng benign train.",
+    "b_fp_V_A": "Tại t_full của từng seed: FP = benign V_A có score >= t_full. Với từng khóa: FP có khóa trong Fuzzers train, attack train, Fuzzers của train ∪ V_A; tỷ lệ trong FP, quy ra điểm FPR, và tỷ lệ đối chứng trong benign V_A không bị flag; theo đợt và tầng TTL. Mô tả khoảng cách cho FP seed 42, 5.000 benign V_A không FP (default_rng(42)) và Fuzzers V_A: tỷ lệ gần Fuzzers train hơn mọi benign train, tỷ lệ d <= eps.",
+    "c_decomposition": "FPR V_A tại bốn điểm A = (full, t_full), A' = (full, t_full_selected_without_Fuzzers), B = (without_Fuzzers, t_full), C = (without_Fuzzers, t_noF). Tổng giảm = A - C. Thứ tự dịch biên trước: dịch biên ở ngưỡng cố định = A - B, chọn lại ngưỡng = B - C. Thứ tự ngưỡng trước: chọn lại ngưỡng = A - A', dịch biên = A' - C. Báo cả hai và trung bình (Shapley hai thành phần); gộp và theo đợt, tầng TTL; recall họ đã biết (trừ Fuzzers) và Fuzzers tại bốn điểm. Từng seed và trung bình/min/max qua seed.",
+    "d_family_recall": "Recall từng họ trên V_A (Wilson 95%) cho full@t_full, without_Fuzzers@t_noF, without_Fuzzers@t_full."
+  },
+  "decision_rule_declared_now": {
+    "applies_to": "Seed 42, t_full của seed 42, chỉ V_A.",
+    "condition_i": "Số FP V_A NGOÀI va chạm vector trùng hệt (exact43) với Fuzzers của train ∪ V_A, chia cho số benign V_A, >= 0,005 (0,5 điểm FPR). Xem expected_structure_declared_before_run.",
+    "condition_ii": "Ít nhất 30% FP V_A truy được về va chạm chéo nhãn có thể kiểm: khóa exact43 hoặc strict trùng với ít nhất một dòng attack (họ bất kỳ) trong train. Báo thêm phần chỉ tính Fuzzers.",
+    "verdict": "Nếu (i) hoặc (ii) đúng: propose_K2_after_v1.0.0 (chỉ là đề xuất can thiệp train cho B xem sau v1.0.0, không làm trong PR này; K7 vẫn đóng băng trọng số). Nếu không: do_not_propose_K2.",
+    "note": "Seed 43-46 và khoảng cách chỉ mô tả. Không kiểm định nhiều lần trên cùng luật."
+  },
+  "limitations_declared": [
+    "FPR V_A tại ngưỡng chọn trên V_A là trong mẫu; số triển khai thuộc V_B (K5).",
+    "Khóa strict chỉ bắt gần trùng dạng bằng nhau trên 40 feature; vùng chồng lấn mềm hơn chỉ được mô tả qua khoảng cách, phụ thuộc biểu diễn đã khai báo.",
+    "Không có dữ liệu mạng khác nên không phân biệt được artefact testbed với tín hiệu thật."
+  ],
+  "label_separation": "label/attack_cat chỉ dùng làm y khi train, để bỏ Fuzzers khỏi train, để chọn ngưỡng trên V_A và trong hàm chấm. Không là feature (Preprocessor loại srcip, dstip, stime, ltime, label, attack_cat; tool từ chối feature list chứa các cột này).",
+  "compute": "Máy thuê Vast CPU, trần chi phí 0,80 USD cho cả K1 và K5 (label soc-a-k1k5), hủy ngay khi xong. Không train trên máy cá nhân.",
+  "outputs": "evaluation/reports/v1.0.0-A-fuzzers-overlap/: fuzzers-overlap.json, summary.md, README.md, rebuild-hash-check.json, run-log.txt. Không commit model hay score từng dòng; bản thô lưu ngoài repo."
+}
