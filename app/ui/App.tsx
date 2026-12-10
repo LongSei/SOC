@@ -227,7 +227,7 @@ export function App() {
         ) : activeTab === "runs" ? (
           <RunEventsPanel onOpenBriefByAlertId={handleOpenBriefByAlertId} />
         ) : (
-          <MonitoringPanel ready={ready} metrics={metrics} onRefreshParent={loadData} />
+          <MonitoringPanel ready={ready} metrics={metrics} alerts={alerts} onRefreshParent={loadData} />
         )}
       </Layout>
 
