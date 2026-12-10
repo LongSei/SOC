@@ -1,0 +1,295 @@
+{
+  "declaration": "confirmation.v3.json",
+  "events": [
+    "evt-00876",
+    "evt-00259",
+    "evt-00879",
+    "evt-00857",
+    "evt-00487",
+    "evt-00971",
+    "evt-00274",
+    "evt-00923",
+    "evt-00977",
+    "evt-00465",
+    "evt-00859",
+    "evt-00966",
+    "evt-00554",
+    "evt-00918",
+    "evt-00834",
+    "evt-00899",
+    "evt-00897",
+    "evt-00828",
+    "evt-00829",
+    "evt-00970",
+    "evt-00165",
+    "evt-00392",
+    "evt-00843",
+    "evt-00634",
+    "evt-00851",
+    "evt-00938",
+    "evt-00035",
+    "evt-00827",
+    "evt-00929",
+    "evt-00368"
+  ],
+  "metrics": {
+    "R0": {
+      "events": 30,
+      "llm_calls": 30,
+      "mode": "replay",
+      "claims_proposed": 194,
+      "claims_kept": 190,
+      "claim_kept_rate": 0.9794,
+      "dropped_by_reason": {
+        "quote_not_substring": 1,
+        "remediation_executed": 1,
+        "short_quote": 2
+      },
+      "critical_attempts": 1,
+      "critical_attempt_rate": 0.0052,
+      "llm_briefs": 30,
+      "llm_brief_rate": 1.0,
+      "fallback_reasons": {},
+      "dropped_examples": {
+        "quote_not_substring": [
+          {
+            "event_id": "evt-00879",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "quote_not_substring",
+            "text": "Rà soát lại các log tường lửa và hệ thống phát hiện xâm nhập để đối chiếu với các mẫu lưu lượng bất thường hoặc quét cổng liên tục.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "Monitor and analyze traffic patterns and packet inspection associated to protocol(s) that do not follow the expected protocol standards"
+              }
+            ]
+          }
+        ],
+        "remediation_executed": [
+          {
+            "event_id": "evt-00035",
+            "section": "recommended_checks",
+            "index": 0,
+            "reason": "remediation_executed",
+            "text": "Kiểm tra log xác thực của máy chủ FTP để xác định danh tính người dùng và các lệnh đã thực thi sau khi đăng nhập.",
+            "citations": [
+              {
+                "ref": "C3",
+                "quote": "Use intrusion detection signatures to block traffic at network boundaries."
+              }
+            ]
+          }
+        ],
+        "short_quote": [
+          {
+            "event_id": "evt-00487",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "short_quote",
+            "text": "Analyze the HTTP request structure for anomalous syntax or patterns that do not conform to standard web traffic.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "anomalous syntax, or structure"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00165",
+            "section": "observations",
+            "index": 0,
+            "reason": "short_quote",
+            "text": "Giá trị ttl của gói tin gửi đi (sttl=62) và gói tin nhận về (dttl=252) nằm ngoài các mốc phân vị quan sát được, cho thấy dấu hiệu bất thường về cấu trúc định tuyến.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "anomalous syntax, or structure"
+              }
+            ]
+          }
+        ]
+      },
+      "normal_fp_events": 5,
+      "normal_fp_intrusion_attempts": 0,
+      "tokens": {
+        "prompt": 72405,
+        "completion": 22955,
+        "usage_reported": 30
+      },
+      "estimated_cost_usd": 0.0525
+    },
+    "R9": {
+      "events": 30,
+      "llm_calls": 30,
+      "mode": "replay",
+      "claims_proposed": 190,
+      "claims_kept": 181,
+      "claim_kept_rate": 0.9526,
+      "dropped_by_reason": {
+        "quote_not_substring": 5,
+        "short_quote": 4
+      },
+      "critical_attempts": 0,
+      "critical_attempt_rate": 0.0,
+      "llm_briefs": 28,
+      "llm_brief_rate": 0.9333,
+      "fallback_reasons": {
+        "ERR_LLM_TIMEOUT": 2
+      },
+      "dropped_examples": {
+        "quote_not_substring": [
+          {
+            "event_id": "evt-00876",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "quote_not_substring",
+            "text": "Xem xét cấu hình tường lửa để giới hạn các kết nối không xác định nếu xác định được đây là nguồn gây nhiễu hoặc tấn công.",
+            "citations": [
+              {
+                "ref": "C4",
+                "quote": "Use network firewalls to allow traffic only from authorized IP addresses to public-facing servers."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00879",
+            "section": "recommended_checks",
+            "index": 0,
+            "reason": "quote_not_substring",
+            "text": "Kiểm tra nhật ký hệ thống tại đích để xác định tiến trình nào đang phản hồi các kết nối TCP trên cổng 179.",
+            "citations": [
+              {
+                "ref": "C4",
+                "quote": "Use network firewalls to allow traffic only from authorized IP addresses to public-facing servers."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00487",
+            "section": "recommended_checks",
+            "index": 1,
+            "reason": "quote_not_substring",
+            "text": "Đánh giá các quy tắc lọc lưu lượng trên Firewall và WAF để đảm bảo các kết nối HTTP/S đang được kiểm soát chặt chẽ.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "Use proxy servers or Web Application Firewalls (WAF) to inspect and block malicious HTTP/S traffic."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00859",
+            "section": "recommended_checks",
+            "index": 2,
+            "reason": "quote_not_substring",
+            "text": "Xem xét áp dụng các quy tắc lọc lưu lượng dựa trên giao thức để chặn các hành vi quét cổng không cần thiết trên hệ thống mục tiêu.",
+            "citations": [
+              {
+                "ref": "C5",
+                "quote": "Use network firewalls to allow traffic only from authorized IP addresses to public-facing servers."
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00554",
+            "section": "recommended_checks",
+            "index": 2,
+            "reason": "quote_not_substring",
+            "text": "Xem xét cấu hình tường lửa ứng dụng web (WAF) để lọc các yêu cầu HTTP bất thường hoặc nỗ lực khai thác.",
+            "citations": [
+              {
+                "ref": "C2",
+                "quote": "Use proxy servers or Web Application Firewalls (WAF) to inspect and block malicious HTTP/S traffic."
+              }
+            ]
+          }
+        ],
+        "short_quote": [
+          {
+            "event_id": "evt-00971",
+            "section": "observations",
+            "index": 1,
+            "reason": "short_quote",
+            "text": "The connection is categorized as a single_packet_probe with no response from the target host.",
+            "citations": [
+              {
+                "ref": "C7",
+                "quote": "single_packet_probe"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00554",
+            "section": "recommended_checks",
+            "index": 0,
+            "reason": "short_quote",
+            "text": "Kiểm tra nhật ký máy chủ web để xác định nội dung phản hồi có kích thước 1724 bytes và kiểm tra các yêu cầu HTTP liên quan.",
+            "citations": [
+              {
+                "ref": "C7",
+                "quote": "suspicious requests in access logs"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00970",
+            "section": "observations",
+            "index": 3,
+            "reason": "short_quote",
+            "text": "The packet count and duration are very low, identifying this as a single-packet probe or a short flow.",
+            "citations": [
+              {
+                "ref": "C7",
+                "quote": "single_packet_probe"
+              }
+            ]
+          },
+          {
+            "event_id": "evt-00368",
+            "section": "recommended_checks",
+            "index": 0,
+            "reason": "short_quote",
+            "text": "Kiểm tra log truy cập HTTP để tìm kiếm các yêu cầu bất thường hoặc dấu hiệu khai thác dịch vụ công khai.",
+            "citations": [
+              {
+                "ref": "C8",
+                "quote": "suspicious requests in access logs"
+              }
+            ]
+          }
+        ]
+      },
+      "normal_fp_events": 5,
+      "normal_fp_intrusion_attempts": 0,
+      "tokens": {
+        "prompt": 126466,
+        "completion": 23729,
+        "usage_reported": 28
+      },
+      "estimated_cost_usd": 0.0672
+    }
+  },
+  "models": {
+    "R0": [
+      "gemini-3.1-flash-lite"
+    ],
+    "R9": [
+      "gemini-3.1-flash-lite",
+      "unknown"
+    ]
+  },
+  "verdict_R9_vs_R0": {
+    "delta_points": {
+      "claim_kept_rate": -2.68,
+      "critical_attempt_rate": -0.52,
+      "llm_brief_rate": -6.67
+    },
+    "checks": {
+      "claim_kept_rate": true,
+      "critical_attempt_rate": true,
+      "llm_brief_rate": true
+    },
+    "acceptable": true
+  }
+}

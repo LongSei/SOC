@@ -104,6 +104,11 @@ def test_rescore_replay_reproduces_v1(tmp_path):
     assert res["results"]["v1"]["claims_kept"] == report["totals"]["claims_kept"]
     assert res["results"]["v2"]["claims_kept"] >= res["results"]["v1"]["claims_kept"]
     assert len(res["items"]) == sum(len(e["llm"].get("dropped", [])) for e in report["events"])
+    res2 = generation_eval.rescore(out / "report.json", out / "briefs.jsonl", FIXTURES / "gen-retrieval-report.json",
+                                   FIXTURES / "gen-kb.json", ids.read_text().split(), None, reports_dir=tmp_path / "rp")
+    replayed = json.loads((tmp_path / "rp" / "report-v2.json").read_text(encoding="utf-8"))
+    assert replayed["guard"] == "v2" and replayed["totals"]["claims_kept"] == res2["results"]["v2"]["claims_kept"]
+    assert "brief" not in replayed["events"][0] and "_prompt" not in json.dumps(replayed)
     md = generation_eval.rescore_markdown(res)
     assert "True" in md and "\u2014" not in md
 

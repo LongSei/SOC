@@ -209,7 +209,7 @@ class ReplayProvider:
 
 
 def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_path: Path, event_ids: list[str],
-            variant: str, guards=("v1", "v2")) -> dict:
+            variant: str, guards=("v1", "v2"), reports_dir: Path | None = None) -> dict:
     report = json.loads(Path(report_path).read_text(encoding="utf-8"))
     briefs = {b["event_id"]: b["brief"] for b in map(json.loads, Path(briefs_path).read_text(encoding="utf-8").splitlines())}
     events = generation.select_events(generation.load_events(Path(retrieval_report), variant), event_ids)
@@ -232,6 +232,16 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
         replayed = generation.run(events, kb, provider=provider, max_calls=len(events), mode="replay", guard=guard)
         if provider.calls != len(outputs):
             raise ValueError("Số lần gọi khi phát lại khác bản gốc")
+        if reports_dir is not None:
+            Path(reports_dir).mkdir(parents=True, exist_ok=True)
+            for rec, orig in zip(replayed["events"], report["events"]):
+                rec.pop("brief", None)
+                rec.get("prompt", {}).pop("_prompt", None)
+                if rec["llm"].get("called"):
+                    rec["llm"]["usage"] = orig["llm"].get("usage")
+            replayed["calls_made"] = report.get("calls_made")
+            (Path(reports_dir) / f"report-{guard}.json").write_text(
+                json.dumps(replayed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         results[guard] = {"claims_proposed": replayed["totals"]["claims_proposed"],
                           "claims_kept": replayed["totals"]["claims_kept"],
                           "claim_kept_rate": _rate(replayed["totals"]["claims_kept"], replayed["totals"]["claims_proposed"]),
@@ -294,10 +304,13 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--event-ids", type=Path, required=True)
     r.add_argument("--variant", required=True)
     r.add_argument("--output-dir", type=Path, required=True)
+    r.add_argument("--write-reports", action="store_true",
+                   help="Ghi report phát lại theo từng guard (report-v1.json, report-v2.json) để chấm bằng score")
     args = parser.parse_args(argv)
     if args.cmd == "rescore":
         out = rescore(args.report, args.briefs, args.retrieval_report, args.kb,
-                      args.event_ids.read_text(encoding="utf-8").split(), args.variant)
+                      args.event_ids.read_text(encoding="utf-8").split(), args.variant,
+                      reports_dir=args.output_dir if args.write_reports else None)
         args.output_dir.mkdir(parents=True, exist_ok=True)
         (args.output_dir / "rescore.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
                                                       encoding="utf-8")
