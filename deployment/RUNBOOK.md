@@ -124,12 +124,32 @@ docker compose -f deployment/docker-compose.yml ps        # cột STATUS: health
 curl -s http://127.0.0.1:30100/ready
 ```
 
-- **Env**: compose đặt cấu hình CI-safe `SOC_ML_ADAPTER=bundle`, `SOC_POLICY_MODE=binary-review`,
-  `SOC_BRIEF_WORKER=stub`, `SOC_BRIEF_ASYNC=true`,
-  `D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json`. Chỉ `SOC_AUTH_TOKENS`,
-  `SOC_CORS_ORIGINS`, `SOC_ML_BUNDLE_DIR`, `SOC_ML_THRESHOLD_OVERRIDE` (và `SOC_PUBLISH_PORT`, mặc
-  định 30100) lấy từ env file/shell. `--env-file` chỉ dùng để thế `${...}` trong compose, không tự
-  đưa mọi biến của `server.env` vào container. Thiếu token thì API 401 và `/ready` 503 (fail closed).
+- **Env**: compose cố định `SOC_ML_ADAPTER=bundle`, `SOC_POLICY_MODE=binary-review`,
+  `SOC_BRIEF_ASYNC=true`. Các biến sau lấy từ env file/shell, thiếu thì dùng mặc định an toàn:
+  `SOC_AUTH_TOKENS`, `SOC_CORS_ORIGINS` (rỗng), `SOC_ML_BUNDLE_DIR`, `SOC_ML_THRESHOLD_OVERRIDE`
+  (model production), `SOC_BRIEF_WORKER` (`stub`), `LLM_PROVIDER` (`gemini`), `GEMINI_API_KEY`,
+  `OPENROUTER_API_KEY` (rỗng), `GEMINI_MODEL`, `OPENROUTER_MODEL` (rỗng = model mặc định của D),
+  `SOC_LLM_MAX_CALLS` (rỗng = không giới hạn), `SOC_LLM_TELEMETRY_PATH`
+  (`artifacts/llm/brief-telemetry.jsonl` trên volume `soc-artifacts`; đặt rỗng để tắt),
+  `D_RETRIEVAL_CONFIG` (`llm/runtime/legacy-development.v1.json`), `SOC_MONITOR_STALE_AFTER_S` (900),
+  `SOC_DEGRADED_RUNBOOK_URL`, `SOC_MONITOR_STATUS_DIR` và `SOC_PUBLISH_PORT` (30100). `--env-file`
+  chỉ dùng để thế `${...}` trong compose, không tự đưa mọi biến của env file vào container. Thiếu
+  token thì API 401 và `/ready` 503 (fail closed). Bảng đầy đủ: README mục "Chạy nhanh bằng Docker".
+- **LLM thật trong compose**: mặc định `SOC_BRIEF_WORKER=stub`, không gọi LLM. Bật LLM thật bằng cách
+  đặt trong env file (Git ignore, chmod 600), không sửa compose:
+
+  | Provider | Biến cần đặt |
+  |---|---|
+  | Gemini | `SOC_BRIEF_WORKER=gemini`, `GEMINI_API_KEY=...` (tùy chọn `GEMINI_MODEL`) |
+  | OpenRouter | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY=...` (tùy chọn `OPENROUTER_MODEL`) |
+  | Gemini, lỗi 429/5xx/timeout thì OpenRouter một lần | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=gemini_then_openrouter`, cả hai key |
+
+  Rồi `docker compose ... up -d` lại (không cần build lại). Kiểm: `/ready` 200 và
+  `GET /api/v1/status` → `brief_worker.llm_real=true`, `provider`. Chọn LLM thật mà thiếu key của
+  provider cần dùng thì `/ready` trả 503 với `brief_llm_configured=false`, brief failure
+  `ERR_LLM_CONFIG`; alert vẫn ghi và xem được (không tự chuyển sang stub). Đặt `SOC_LLM_MAX_CALLS`
+  để chặn chi phí (trần tính cả brief stub, theo process, reset khi restart). Quay về stub: bỏ
+  `SOC_BRIEF_WORKER` (hoặc đặt `stub`) rồi `up -d`.
 - **Model**: mặc định (Dockerfile `ENV` và compose) là model stage `production` trong
   `ml/registry/models.v1.json`: `v0.2.0-baseline-seed-42` (DEC04 seed 42) tại t_R
   `0.617296224162088`, chỉ `binary-review`, t_H không bật. Bundle này (~0,5 MB, đã commit) được COPY
@@ -147,16 +167,17 @@ curl -s http://127.0.0.1:30100/ready
 - **Smoke test**: `SMOKE_INGEST_TOKEN=... SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py seed`
   (token lấy từ shell, cần role ingest và reader). CI chạy cùng script trong
   `.github/workflows/container.yml` với token dev-only, thêm bước restart kiểm dữ liệu còn trên volume.
-- **Giới hạn**: worker brief là `stub` (retrieval thật + generator xác định), không gọi LLM; image
-  không chứa `.env`, `server.env` hay key LLM (`.dockerignore` loại bỏ). Muốn chạy `gemini` phải tự
-  truyền key lúc chạy và chịu chi phí/quota; chưa có cấu hình đó trong compose. Một process uvicorn
+- **Giới hạn**: mặc định worker brief là `stub` (retrieval thật + generator xác định), không gọi LLM;
+  image không chứa `.env`, `server.env` hay key LLM (`.dockerignore` loại bỏ). LLM thật chỉ bật qua
+  env lúc chạy (mục trên), người bật chịu chi phí/quota. Một process uvicorn
   (hàng đợi brief là thread trong process, SQLite không chia sẻ được giữa nhiều replica). Image
   không được push lên registry; build/run Docker chỉ được kiểm trong CI.
 
 ## 8. Giám sát bằng Prometheus và Grafana
 
 Profile compose `monitoring` thêm `prometheus` (prom/prometheus v3.16.0) và `grafana`
-(grafana/grafana 12.4.17), cả hai pin theo tag + digest. Không bật profile thì
+(grafana/grafana 12.4.17), cả hai pin theo tag + digest, và `monitor` (image build từ target
+`monitor` của `deployment/Dockerfile`, xem "Sức khỏe model" bên dưới). Không bật profile thì
 `docker compose up` chỉ chạy backend như mục 7. Cấu hình nằm trong `deployment/monitoring/`:
 `prometheus.yml` (scrape `backend:30100/metrics` mỗi 15 s), `alerts.yml` (luật cảnh báo),
 `grafana/provisioning/` (datasource `soc-prometheus`), `grafana/dashboards/soc-overview.json` (tổng
@@ -174,6 +195,7 @@ chmod 644 deployment/monitoring/secrets/reader_token
 # đặt vào server.env để backend không nhận mật khẩu Grafana:
 #   GRAFANA_ADMIN_PASSWORD=<mật khẩu mạnh, khác "admin">
 #   SOC_PROMETHEUS_READER_TOKEN_FILE=<đường dẫn tuyệt đối tới file token, nếu không dùng mặc định>
+#   SOC_MONITOR_RUN_ID=<run_id mà simulator gửi vào backend, service monitor theo dõi run này>
 docker compose -f deployment/docker-compose.yml --env-file deployment/server.env \
   --env-file deployment/monitoring/secrets/monitoring.env --profile monitoring up -d --build
 ```
@@ -207,21 +229,41 @@ Luật cảnh báo (xem trên `/alerts` của Prometheus; không có Alertmanage
 | `SocBriefQueueBacklog` | `soc_brief_queue_depth > 500` trong 5 phút | Tồn đọng, tiến tới `SOC_BRIEF_QUEUE_MAX`. Mục 2 "Backlog brief" |
 | `SocBriefQueueStale` | `soc_brief_queue_oldest_active_age_seconds > 900` trong 5 phút | Job chờ quá 15 phút: worker kẹt hoặc LLM chậm |
 | `SocTTLDriftDegraded` (critical) | `soc_monitor_degraded == 1` trong 1 phút | Lần chạy monitor gần nhất có kênh `ttl_drift` báo ở cửa sổ cuối: detector suy giảm, rủi ro bỏ sót tăng. Làm theo runbook chế độ suy giảm (mục "Sức khỏe model" bên dưới) |
-| `SocMonitorStale` | `time() - soc_monitor_last_run_timestamp_seconds > 93600` hoặc `soc_monitor_status_available == 0`, kéo dài 15 phút | Không có kết quả monitor mới quá 26 giờ (lịch hằng ngày + 2 giờ biên), hoặc file trạng thái thiếu/hỏng. Hàng "Sức khỏe model" đang cũ hoặc trống |
+| `SocMonitorStale` | `time() - soc_monitor_last_run_timestamp_seconds > 900` hoặc `soc_monitor_status_available == 0`, kéo dài 15 phút | Không có kết quả monitor mới quá 15 phút (3 chu kỳ `SOC_MONITOR_EVERY_S` mặc định 300 s của service `monitor`), hoặc file trạng thái thiếu/hỏng. Hàng "Sức khỏe model" đang cũ hoặc trống. Trước đây 93600 s (26 giờ) cho lịch theo lô hằng ngày; chạy theo lô ngoài compose thì đặt lại 93600 trong `alerts.yml` và `SOC_MONITOR_STALE_AFTER_S` |
 
 ### Sức khỏe model (monitor drift theo lô)
 
-Monitor drift của A chạy theo lô, ngoài backend. Mỗi lần chạy ghi một file trạng thái
+Monitor drift của A chạy ngoài process backend: liên tục trong compose (service `monitor`) hoặc theo
+lô trên máy có checkout repo. Mỗi lần chạy ghi một file trạng thái
 `monitor-status.v1` (schema `evaluation/schemas/monitor-status.v1.schema.json`, producer
 `evaluation/monitor_status.py`, PR #162). Backend chỉ đọc file này rồi xuất các gauge `soc_monitor_*`
 trên `/metrics`. Hàng "Sức khỏe model" của dashboard vận hành vẽ từ các gauge đó. Không có shadow model
 trên dashboard.
 
 - **Cấu hình**: compose đặt `SOC_MONITOR_STATUS_PATH=/monitor-status/monitor-status.json` và mount chỉ đọc
-  thư mục `${SOC_MONITOR_STATUS_DIR:-./monitor-status}` (tính từ `deployment/`, Git ignore) vào
-  `/monitor-status`. Mount cả thư mục, không mount riêng file: monitor ghi nguyên tử (file tạm + rename),
-  bind một file sẽ giữ inode cũ. File phải đọc được bởi uid 10001; producer ghi quyền 0644.
-- **Chạy theo lô** (đề xuất hằng ngày, trên máy có checkout repo và môi trường Python theo lockfile):
+  `${SOC_MONITOR_STATUS_DIR:-monitor-status}` vào `/monitor-status` của backend. Mặc định là named volume
+  `monitor-status` (service `monitor` mount cùng volume, ghi được). Đặt `SOC_MONITOR_STATUS_DIR=./monitor-status`
+  (giá trị bắt đầu bằng `./` hoặc `/`, tính từ `deployment/`, Git ignore) để dùng thư mục host khi chạy
+  theo lô. Mount cả thư mục, không mount riêng file: monitor ghi nguyên tử (file tạm + rename), bind một
+  file sẽ giữ inode cũ. File phải đọc được bởi uid 10001; producer ghi quyền 0644.
+- **Chạy liên tục trong compose** (service `monitor`, chỉ khi bật profile `monitoring`):
+
+  ```sh
+  python -m evaluation.monitor_follow --base-url http://backend:30100 --run-id "$SOC_MONITOR_RUN_ID" \
+    --token-file /run/secrets/soc_reader_token --every "${SOC_MONITOR_EVERY_S:-300}" \
+    --output /monitor-status/monitor-status.json
+  ```
+
+  Image monitor (target `monitor`) chỉ có `evaluation/`, `simulator/*.py`, `ml/` (code, bundle, registry),
+  `data/protocols/`, `split_manifest.json` của dataset v2 và 3 file ngưỡng đã khóa được
+  `.dockerignore` mở ngoại lệ; không có `evaluation/fixtures` (ground truth). Token role reader đọc từ
+  docker secret `soc_reader_token` (file `SOC_MONITOR_READER_TOKEN_FILE`, mặc định dùng chung file của
+  Prometheus; chmod 644 để uid 10001 đọc được). `SOC_MONITOR_RUN_ID` phải trùng `--run-id` của simulator.
+  `evaluation/monitor_follow.py` nằm ở PR #183 của A (`v1.0/a-monitor-follow`); trước khi PR đó merge,
+  container `monitor` thoát lỗi thiếu module, các service khác vẫn chạy và `SocMonitorStale` báo.
+- **Chạy theo lô** (ngoài compose, trên máy có checkout repo và môi trường Python theo lockfile; đặt
+  `SOC_MONITOR_STATUS_DIR=./monitor-status`, không bật service `monitor`, đặt lại ngưỡng 26 giờ như bảng luật; vẫn muốn Prometheus/Grafana thì
+  `docker compose ... --profile monitoring up -d backend prometheus grafana` để không chạy `monitor`):
 
   ```sh
   # 1. Chạy monitor (hiện là cohort CI control/shift/ttl_shift trên server riêng của monitor)
@@ -252,16 +294,18 @@ trên dashboard.
   "Bỏ qua file trạng thái monitor không hợp lệ".
 - **Banner UI**: khi file hợp lệ có `degraded: true`, `GET /api/v1/status` trả `detector_health.degraded = true`
   và dashboard hiện banner cố định "Detector suy giảm: rủi ro bỏ sót tăng" kèm thời điểm và tuổi lần chạy
-  monitor, link runbook (`SOC_DEGRADED_RUNBOOK_URL`, mặc định mục này trên GitHub). File cũ hơn 26 giờ vẫn giữ
-  banner và ghi "số liệu đã cũ". Banner chỉ hiển thị, không đổi priority/score/alert.
+  monitor, link runbook (`SOC_DEGRADED_RUNBOOK_URL`, mặc định mục này trên GitHub). File cũ hơn
+  `SOC_MONITOR_STALE_AFTER_S` giây (compose: 900; chạy backend ngoài compose: mặc định 93600 = 26 giờ) vẫn
+  giữ banner và ghi "số liệu đã cũ". Banner chỉ hiển thị, không đổi priority/score/alert.
 - **Khi `SocTTLDriftDegraded` báo**: làm theo runbook chế độ suy giảm của A,
   `evaluation/reports/v1.0.0-A-monitor-ttl-drift/RUNBOOK-degraded-mode.md` (PR #160). Tóm tắt: alert đã có
   giữ nguyên; "Not flagged" không có nghĩa là an toàn; không đổi ngưỡng, model hay tắt kênh để hết báo; C
   mở incident và kiểm hạ tầng (sensor, định tuyến, NAT/proxy, parser); thoát khi ít nhất 4 cửa sổ liên tiếp
   không báo và C xác nhận.
-- **Giới hạn**: số liệu là của lần chạy theo lô gần nhất, không phải giám sát liên tục. `monitor_live`
-  hiện chạy cohort CI trên server riêng của nó, chưa đọc traffic của backend compose; chạy trên luồng
-  thật là bước sau. Ngưỡng 26 giờ của `SocMonitorStale` giả định lịch hằng ngày; đổi lịch thì đổi ngưỡng.
+- **Giới hạn**: số liệu là của lần chạy monitor gần nhất. `monitor_live` chạy cohort CI trên server riêng
+  của nó; chỉ `monitor_follow` (service `monitor`) đọc event của backend compose, và PR đó chưa merge.
+  Ngưỡng 900 s của `SocMonitorStale` giả định `SOC_MONITOR_EVERY_S=300`; đổi chu kỳ thì đổi ngưỡng = 3 x chu
+  kỳ (cả `alerts.yml`, panel tuổi trên dashboard vận hành và `SOC_MONITOR_STALE_AFTER_S`).
 
 Giới hạn:
 

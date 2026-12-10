@@ -1,5 +1,7 @@
-# Image backend C (FastAPI app.backend.main:app) kèm dashboard app/ui đã build.
+# Image backend C (FastAPI app.backend.main:app) kèm dashboard app/ui đã build (target `runtime`,
+# stage cuối, mặc định của `docker build`) và image monitor drift của A (target `monitor`).
 # Build từ root repo: docker build -f deployment/Dockerfile -t soc-copilot-backend:local .
+#   monitor:          docker build -f deployment/Dockerfile --target monitor -t soc-copilot-monitor:local .
 # Không chứa secret, .env hay key LLM; credential truyền qua biến môi trường lúc chạy.
 # Base image pin theo tag chính xác + digest (multi-arch index trên Docker Hub).
 
@@ -11,8 +13,8 @@ RUN npm ci --no-audit --no-fund
 COPY app/ui/ ./
 RUN npm run build
 
-# ---- Stage 2: runtime Python ----
-FROM python:3.11.15-slim-bookworm@sha256:d29f48a31a8b408ed19272ca1e7b10ebae13b240a27e862d3d4217c528e2e0c3 AS runtime
+# ---- Stage 2: nền Python chung cho backend và monitor (dependency + user + bundle ML) ----
+FROM python:3.11.15-slim-bookworm@sha256:d29f48a31a8b408ed19272ca1e7b10ebae13b240a27e862d3d4217c528e2e0c3 AS pybase
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -27,18 +29,15 @@ COPY llm/requirements-corpus.txt /tmp/locks/requirements-corpus.txt
 RUN python -m pip install --no-cache-dir -r /tmp/locks/requirements.lock.txt -r /tmp/locks/requirements-corpus.txt \
     && rm -rf /tmp/locks
 
-# User không phải root; /data là volume chứa SQLite (owner = user này).
+# User không phải root. Các thư mục sau là điểm mount volume, owner = user này để volume mới tạo
+# nhận quyền ghi: /data (SQLite), /app/artifacts (telemetry brief, SOC_LLM_TELEMETRY_PATH),
+# /monitor-status (monitor ghi, backend mount chỉ đọc).
 RUN groupadd --system --gid 10001 soc \
     && useradd --system --uid 10001 --gid soc --home-dir /app --no-create-home --shell /usr/sbin/nologin soc \
-    && mkdir -p /data \
-    && chown soc:soc /data
+    && mkdir -p /data /app/artifacts /monitor-status \
+    && chown soc:soc /data /app/artifacts /monitor-status
 
-# Mã runtime (đồ thị import của app.backend.main với SOC_BRIEF_WORKER=stub/gemini và
-# SOC_ML_ADAPTER=bundle: app.backend -> llm/*.py, ml/*.py). contracts/, shared/, simulator/
-# không được import lúc chạy nên không copy.
-COPY app/__init__.py app/__init__.py
-COPY app/backend/ app/backend/
-# Bundle model B (manifest/metadata/preprocessor/model) và code adapter.
+# Bundle model B (manifest/metadata/preprocessor/model) và code adapter, dùng chung cho backend và monitor.
 COPY ml/*.py ml/
 # ml/bundle (v0.2.0_f2_optimized) là stage shadow trong ml/registry/models.v1.json, giữ để rollback.
 COPY ml/bundle/ ml/bundle/
@@ -47,13 +46,36 @@ COPY ml/bundle/ ml/bundle/
 # loại ml/reports nhưng có ngoại lệ đúng thư mục này. Đổi model production thì sửa cả dòng này, ENV
 # bên dưới và deployment/docker-compose.yml (tests/app/test_container_files.py kiểm khớp registry).
 COPY ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42/ ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42/
+# Profile JSON Schema Event của A (mặc định của SOC_EVENT_SCHEMA_PATH; simulator.events của monitor cũng đọc).
+COPY data/fixtures/unsw-v2-development/runtime/event.schema.json data/fixtures/unsw-v2-development/runtime/event.schema.json
+
+# ---- Stage 3: monitor drift của A (service `monitor`, profile compose `monitoring`) ----
+# Chạy `python -m evaluation.monitor_follow` (PR #183 của A); đọc event qua API backend bằng token reader,
+# ghi monitor-status.v1 vào /monitor-status. Không có app/backend, llm/ hay dashboard; không có nhãn:
+# .dockerignore loại evaluation/fixtures (ground truth) và evaluation/reports, chỉ mở ngoại lệ cho file
+# ngưỡng đã khóa mà monitor cần.
+FROM pybase AS monitor
+COPY evaluation/ evaluation/
+COPY simulator/*.py simulator/
+COPY data/protocols/ data/protocols/
+COPY data/reports/unsw-nb15-dataset-v2/split_manifest.json data/reports/unsw-nb15-dataset-v2/split_manifest.json
+COPY ml/registry/ ml/registry/
+USER soc:soc
+# Không có HTTP server nên không có HEALTHCHECK; compose truyền tham số qua `command`.
+CMD ["python", "-m", "evaluation.monitor_follow", "--help"]
+
+# ---- Stage 4: runtime backend (stage cuối, mặc định của `docker build`) ----
+FROM pybase AS runtime
+# Mã runtime (đồ thị import của app.backend.main với SOC_BRIEF_WORKER=stub/gemini và
+# SOC_ML_ADAPTER=bundle: app.backend -> llm/*.py, ml/*.py). contracts/, shared/, simulator/
+# không được import lúc chạy nên không copy.
+COPY app/__init__.py app/__init__.py
+COPY app/backend/ app/backend/
 # Worker/retrieval D: code, profile retrieval pin sẵn và corpus (development.md cho profile
 # legacy-development; source-rights cho trình xem tham chiếu).
 COPY llm/*.py llm/
 COPY llm/runtime/ llm/runtime/
 COPY llm/corpus/ llm/corpus/
-# Profile JSON Schema Event của A (mặc định của SOC_EVENT_SCHEMA_PATH).
-COPY data/fixtures/unsw-v2-development/runtime/event.schema.json data/fixtures/unsw-v2-development/runtime/event.schema.json
 # Dashboard đã build: backend phục vụ / và /assets từ app/ui/dist.
 COPY --from=ui /ui/dist/ app/ui/dist/
 

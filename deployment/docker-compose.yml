@@ -1,9 +1,12 @@
-# Chạy backend C bằng Docker Compose (cấu hình development, worker stub, không gọi LLM).
-# Từ root repo:
-#   docker compose -f deployment/docker-compose.yml --env-file deployment/server.env up -d --build
-# SOC_AUTH_TOKENS là secret: chỉ đặt trong deployment/server.env (Git ignore, chmod 600) hoặc
-# biến môi trường của shell, KHÔNG ghi vào file này. Thiếu token -> API 401, /ready 503.
-# Prometheus + Grafana nằm trong profile `monitoring` (tắt mặc định), xem RUNBOOK mục 8.
+# Chạy backend C bằng Docker Compose (cấu hình development). Mặc định worker stub, không gọi LLM.
+# Từ root repo (README mục "Chạy nhanh bằng Docker"):
+#   docker compose -f deployment/docker-compose.yml --env-file .env up -d --build
+# (hoặc --env-file deployment/server.env như RUNBOOK mục 7). `--env-file` chỉ dùng để thế ${...} trong
+# file này; container chỉ nhận các biến liệt kê dưới đây.
+# SOC_AUTH_TOKENS, GEMINI_API_KEY, OPENROUTER_API_KEY là secret: chỉ đặt trong .env root hoặc
+# deployment/server.env (đều Git ignore, chmod 600) hoặc biến môi trường của shell, KHÔNG ghi vào file
+# này. Thiếu token -> API 401, /ready 503.
+# Prometheus + Grafana + monitor nằm trong profile `monitoring` (tắt mặc định), xem RUNBOOK mục 8.
 name: soc-copilot
 
 services:
@@ -11,6 +14,7 @@ services:
     build:
       context: ..
       dockerfile: deployment/Dockerfile
+      target: runtime
     image: soc-copilot-backend:local
     ports:
       # Chỉ mở trên loopback của máy chủ; đổi thành "30100:30100" khi cần truy cập từ máy khác.
@@ -20,6 +24,8 @@ services:
       # Lấy từ --env-file/shell; rỗng = fail closed.
       SOC_AUTH_TOKENS: ${SOC_AUTH_TOKENS:-}
       SOC_CORS_ORIGINS: ${SOC_CORS_ORIGINS:-}
+      # /docs, /redoc, /openapi.json: auto = chỉ bật khi SOC_AUTH_MODE=dev-open, nên tắt trong compose (#171).
+      SOC_EXPOSE_API_DOCS: ${SOC_EXPOSE_API_DOCS:-auto}
       SOC_ML_ADAPTER: bundle
       # Model production theo ml/registry/models.v1.json (#127, #132): baseline DEC04 seed 42 tại t_R,
       # chỉ binary-review, t_H không bật. Bundle có sẵn trong image (deployment/Dockerfile). Trước đây
@@ -31,9 +37,26 @@ services:
       SOC_ML_THRESHOLD_OVERRIDE: ${SOC_ML_THRESHOLD_OVERRIDE-0.617296224162088}
       SOC_POLICY_MODE: binary-review
       SOC_EVENT_SCHEMA_PATH: data/fixtures/unsw-v2-development/runtime/event.schema.json
-      SOC_BRIEF_WORKER: stub
+      # Worker brief: stub (mặc định, retrieval thật + generator xác định, không gọi LLM) hoặc gemini
+      # (LLM thật, provider theo LLM_PROVIDER). Chọn LLM thật mà thiếu key của provider cần dùng thì
+      # /ready trả 503 với brief_llm_configured=false và brief failure ERR_LLM_CONFIG; alert vẫn ghi.
+      SOC_BRIEF_WORKER: ${SOC_BRIEF_WORKER:-stub}
       SOC_BRIEF_ASYNC: "true"
-      D_RETRIEVAL_CONFIG: llm/runtime/legacy-development.v1.json
+      # gemini (mặc định) | openrouter | gemini_then_openrouter (Gemini lỗi 429/5xx/timeout -> thử
+      # OpenRouter một lần). Chỉ có tác dụng khi SOC_BRIEF_WORKER=gemini.
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      # Key chỉ lấy từ --env-file/shell; không có giá trị mặc định. Rỗng = thiếu key (fail closed).
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Rỗng = model mặc định trong llm/config.py (Gemini) và llm/openrouter.py (OpenRouter).
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      # Trần số lần gọi generator trong một process (rỗng = không giới hạn). Trần tính cả worker stub.
+      SOC_LLM_MAX_CALLS: ${SOC_LLM_MAX_CALLS:-}
+      # Telemetry brief đã sanitize (JSONL), bắt buộc nằm dưới artifacts/ (volume soc-artifacts).
+      # Rỗng = không ghi file.
+      SOC_LLM_TELEMETRY_PATH: ${SOC_LLM_TELEMETRY_PATH-artifacts/llm/brief-telemetry.jsonl}
+      D_RETRIEVAL_CONFIG: ${D_RETRIEVAL_CONFIG:-llm/runtime/legacy-development.v1.json}
       DATABASE_URL: sqlite:////data/soc_app.db
       # Giá trị development (DEC05 chưa chốt), giống deployment/server.env.example.
       SOC_BRIEF_WORKERS: "2"
@@ -42,22 +65,22 @@ services:
       SOC_MAX_BODY_BYTES: "1048576"
       SOC_MAX_BATCH_EVENTS: "500"
       SOC_INGEST_RATE_PER_S: "0"
-      # Worker stub không cần key; để trống để không vô tình gọi LLM thật.
-      GEMINI_API_KEY: ""
-      # File trạng thái monitor drift theo lô (monitor-status.v1) cho hàng "Sức khỏe model" của
-      # dashboard. Thiếu file thì /metrics chỉ có soc_monitor_status_available 0 (RUNBOOK mục 8).
+      # File trạng thái monitor drift (monitor-status.v1) cho hàng "Sức khỏe model" của dashboard và
+      # banner UI. Thiếu file thì /metrics chỉ có soc_monitor_status_available 0 (RUNBOOK mục 8).
       SOC_MONITOR_STATUS_PATH: /monitor-status/monitor-status.json
+      # Quá số giây này kể từ lần chạy monitor gần nhất thì banner ghi "số liệu đã cũ". Mặc định 900 =
+      # 3 x SOC_MONITOR_EVERY_S mặc định (300), khớp SocMonitorStale (deployment/monitoring/alerts.yml).
+      # Chạy monitor theo lô hằng ngày (SOC_MONITOR_STATUS_DIR trỏ thư mục host) thì đặt 93600.
+      SOC_MONITOR_STALE_AFTER_S: ${SOC_MONITOR_STALE_AFTER_S:-900}
+      SOC_DEGRADED_RUNBOOK_URL: ${SOC_DEGRADED_RUNBOOK_URL:-https://github.com/LongSei/SOC/blob/main/deployment/RUNBOOK.md#sức-khỏe-model-monitor-drift-theo-lô}
     volumes:
       - soc-data:/data
-      # Mount cả THƯ MỤC, chỉ đọc. Không mount riêng file: monitor ghi nguyên tử (file tạm + rename),
-      # bind một file sẽ giữ inode cũ và container không thấy lần chạy mới. Thư mục chưa có thì
-      # compose tạo rỗng. Đổi vị trí bằng SOC_MONITOR_STATUS_DIR (tương đối tính từ deployment/).
-      - type: bind
-        source: ${SOC_MONITOR_STATUS_DIR:-./monitor-status}
-        target: /monitor-status
-        read_only: true
-        bind:
-          create_host_path: true
+      - soc-artifacts:/app/artifacts
+      # Thư mục trạng thái monitor, CHỈ ĐỌC với backend (service monitor ghi). Mặc định là volume
+      # monitor-status; đặt SOC_MONITOR_STATUS_DIR=./monitor-status (bắt đầu bằng ./ hoặc /, tính từ
+      # deployment/) để dùng thư mục host khi chạy monitor theo lô ngoài compose. Mount cả THƯ MỤC,
+      # không mount riêng file: monitor ghi nguyên tử (file tạm + rename), bind một file sẽ giữ inode cũ.
+      - ${SOC_MONITOR_STATUS_DIR:-monitor-status}:/monitor-status:ro
     restart: unless-stopped
 
   # ---- Giám sát (chỉ chạy khi bật profile `monitoring`, xem RUNBOOK mục 8) ----
@@ -92,6 +115,47 @@ services:
       - prometheus-data:/prometheus
     depends_on:
       - backend
+    restart: unless-stopped
+
+  # Monitor drift chạy liên tục bên cạnh backend: đọc event của run SOC_MONITOR_RUN_ID qua API bằng token
+  # role reader, mỗi SOC_MONITOR_EVERY_S giây ghi /monitor-status/monitor-status.json (ghi nguyên tử) và file
+  # state `.monitor-status.json.follow-state.json` cùng thư mục (nên volume phải ghi được ở đây).
+  # Cần evaluation/monitor_follow.py (PR #183 của A, branch v1.0/a-monitor-follow) đã merge; trước đó
+  # container thoát lỗi "No module named evaluation.monitor_follow" nhưng backend, Prometheus, Grafana
+  # vẫn chạy. Mã thoát 2 = lỗi cấu hình (token sai/thiếu quyền reader, token rỗng, run id sai): Docker
+  # khởi động lại với thời gian chờ tăng dần, xem `docker compose logs monitor`. Không có cổng mở ra ngoài.
+  monitor:
+    profiles: ["monitoring"]
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+      target: monitor
+    image: soc-copilot-monitor:local
+    command:
+      - python
+      - -m
+      - evaluation.monitor_follow
+      - --base-url
+      - http://backend:30100
+      - --run-id
+      - ${SOC_MONITOR_RUN_ID:-}
+      - --token-file
+      - /run/secrets/soc_reader_token
+      - --every
+      - ${SOC_MONITOR_EVERY_S:-300}
+      - --output
+      - /monitor-status/monitor-status.json
+    environment:
+      # Commit ghi vào monitor-status (image không có .git); rỗng = "unknown".
+      SOC_COMMIT: ${SOC_COMMIT:-}
+    secrets:
+      - soc_reader_token
+    volumes:
+      # Cùng thư mục với backend, ghi được ở đây (backend mount chỉ đọc).
+      - ${SOC_MONITOR_STATUS_DIR:-monitor-status}:/monitor-status
+    depends_on:
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
   grafana:
@@ -140,5 +204,13 @@ services:
 
 volumes:
   soc-data:
+  soc-artifacts:
+  monitor-status:
   prometheus-data:
   grafana-data:
+
+secrets:
+  # Token role reader (một dòng, không commit), mặc định dùng chung file token của Prometheus. File phải
+  # đọc được bởi uid 10001 của image (chmod 644, thư mục cha 700), xem README mục "Chạy nhanh bằng Docker".
+  soc_reader_token:
+    file: ${SOC_MONITOR_READER_TOKEN_FILE:-${SOC_PROMETHEUS_READER_TOKEN_FILE:-./monitoring/secrets/reader_token}}

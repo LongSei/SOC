@@ -114,6 +114,10 @@ class Settings:
     # File trạng thái monitor theo lô (monitor-status.v1, producer A). Rỗng = chưa cấu hình: /metrics chỉ có
     # soc_monitor_status_available 0. Chỉ đọc; backend không chạy monitor.
     monitor_status_path: str = os.getenv("SOC_MONITOR_STATUS_PATH", "").strip()
+    # Tuổi lần chạy monitor (giây) mà quá thì detector_health.stale = true (banner "số liệu đã cũ"). Mặc định
+    # 93600 (26 giờ) cho monitor theo lô hằng ngày; compose đặt 900 (3 x SOC_MONITOR_EVERY_S mặc định của service
+    # monitor), khớp SocMonitorStale trong deployment/monitoring/alerts.yml.
+    monitor_stale_after_s: int = int(os.getenv("SOC_MONITOR_STALE_AFTER_S", "93600"))
     # Link runbook chế độ suy giảm hiện trên banner UI khi monitor báo degraded (F13). Mặc định trỏ mục
     # "Sức khỏe model" của deployment/RUNBOOK.md trên GitHub; đặt URL nội bộ nếu demo không có mạng.
     degraded_runbook_url: str = os.getenv(

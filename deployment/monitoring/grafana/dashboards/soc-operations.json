@@ -1088,7 +1088,7 @@
       "id": 53,
       "type": "stat",
       "title": "Lần chạy monitor gần nhất",
-      "description": "Tuổi lần chạy monitor theo lô gần nhất (now - run_finished_at). Đỏ khi quá 26 giờ, khớp SocMonitorStale (lịch hằng ngày + 2 giờ). Số cửa sổ đã chấm trong lần chạy đó. File trạng thái: 0 = chưa cấu hình SOC_MONITOR_STATUS_PATH, file thiếu, hỏng hoặc sai schema; khi đó các panel khác của hàng này trống.",
+      "description": "Tuổi lần chạy monitor gần nhất (now - run_finished_at). Đỏ khi quá 15 phút (900 s = 3 chu kỳ SOC_MONITOR_EVERY_S mặc định 300 s), khớp SocMonitorStale. Số cửa sổ đã chấm trong lần chạy đó. File trạng thái: 0 = chưa cấu hình SOC_MONITOR_STATUS_PATH, file thiếu, hỏng hoặc sai schema; khi đó các panel khác của hàng này trống.",
       "datasource": {
         "type": "prometheus",
         "uid": "soc-prometheus"
@@ -1147,7 +1147,7 @@
               },
               {
                 "color": "red",
-                "value": 93600
+                "value": 900
               }
             ]
           }

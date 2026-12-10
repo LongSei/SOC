@@ -359,7 +359,7 @@ def test_token_directory_is_ignored():
 
 
 MONITOR_ROW = "Sức khỏe model (monitor drift theo lô)"
-STALE_SECONDS = 93600  # 26 giờ: chạy hằng ngày + 2 giờ biên (alerts.yml)
+STALE_SECONDS = 900  # 3 x SOC_MONITOR_EVERY_S mặc định (300 s) của service monitor (alerts.yml)
 
 
 def test_ops_dashboard_model_health_row():

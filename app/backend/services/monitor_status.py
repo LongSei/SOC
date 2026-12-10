@@ -130,8 +130,16 @@ def current(path: Optional[str] = None) -> Optional[Dict[str, Any]]:
         return None
 
 
-# Khớp luật SocMonitorStale (deployment/monitoring/alerts.yml): quá 26 giờ thì số của lần chạy gần nhất đã cũ.
-STALE_AFTER_S = 93600
+# Quá số giây này kể từ lần chạy gần nhất thì số đã cũ (banner ghi "số liệu đã cũ"). Đặt qua
+# SOC_MONITOR_STALE_AFTER_S; compose đặt 900 (3 x SOC_MONITOR_EVERY_S mặc định, khớp SocMonitorStale trong
+# deployment/monitoring/alerts.yml). Mặc định 93600 (26 giờ) cho monitor theo lô hằng ngày ngoài compose.
+def _stale_after_s() -> int:
+    from app.backend.core.config import settings
+
+    return settings.monitor_stale_after_s
+
+
+STALE_AFTER_S = _stale_after_s()
 DEGRADED_TITLE = "Detector suy giảm: rủi ro bỏ sót tăng"
 
 
