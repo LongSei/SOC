@@ -58,6 +58,14 @@ a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  data/fixtures/
 721bf8b06a9ad5e11787e0a35b02341012d366cf95f981aa87aae3de16ca50e3  data/fixtures/unsw-v2-confirm-val/runtime/manifest.json
 0773e7adfe3fd8a255c6b346e7de728d657a550ddfaa3be55ab6af6bf173abf9  data/fixtures/unsw-v2-confirm-val/runtime/replay.jsonl
 dab881945c6de42bcac7137b37a0061fd2bef78d0feb5f0f918ef7b9c510caaf  data/fixtures/unsw-v2-confirm-val/selection.json
+c4c8c128a98b63123ff6dc2ce55e758492d428e65a2bd1e0dde022f300200323  data/fixtures/unsw-v2-confirm2-val/README.md
+ea7b45005ce2ac757421725302f3185ae4c8950c42be9c70040b09e42c4369e2  data/fixtures/unsw-v2-confirm2-val/confirmation-selection.json
+8ea67256ff4ac9dc3483f228988e1017345d0d45cf2f9193abcb9f3c76ef4140  data/fixtures/unsw-v2-confirm2-val/evaluator/ground_truth.csv
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  data/fixtures/unsw-v2-confirm2-val/rebuild-hash-check.json
+322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409  data/fixtures/unsw-v2-confirm2-val/runtime/event.schema.json
+16e1c5ef116fffed12d202d4ec43d0df3036fff71b02a816750835223575261b  data/fixtures/unsw-v2-confirm2-val/runtime/manifest.json
+87edff44fdca1eb75496bbfedeee4fac6f5dcd3fe2ae61cde4800974d7ebbff4  data/fixtures/unsw-v2-confirm2-val/runtime/replay.jsonl
+7424f863ed481c165b7400e079a167124768143f926b6f902a30ffe7c24aca48  data/fixtures/unsw-v2-confirm2-val/selection.json
 34d96f2151f188de1c91ba5f5b7731a3871a3d9740a6856f80b5c100008d5e0e  data/fixtures/unsw-v2-demo-val/README.md
 eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77  data/fixtures/unsw-v2-demo-val/evaluator/ground_truth.csv
 322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409  data/fixtures/unsw-v2-demo-val/runtime/event.schema.json
@@ -359,6 +367,7 @@ f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1
 8691686ca53efca0f4c139b39f865d3118b3d1c18071c1a021280fd12679d9a6  llm/lab/README.md
 43b178051347c2a15e8430269e39491ed67b80f3fb5005748fc602700ec43e1f  llm/lab/__init__.py
 1ac20c219d45c6bb27b900a7d48db4976d146be47d644d89b98363ece94ab01b  llm/lab/confirmation.v3.json
+1045708d56a0ecf1ced1dccdb63be4d331fe0d7e99f22d066febc2c02a68edf5  llm/lab/confirmation.v4.json
 7cd42ec58db47e44ea97438b505f45e574eb4af16233c5a37937bfcb1ef32981  llm/lab/diagnostic.gen-r9.json
 5be856584246efd5e81f3b7c79fd0c085b954056ccefbf220156334a9fd192ab  llm/lab/evaluate.py
 51d4d831b84d279671adb17ea5f91e6c8fef9ce278ad62272741a6cb51c0a13c  llm/lab/generation-guard.v2.json
