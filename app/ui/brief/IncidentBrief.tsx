@@ -67,6 +67,7 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
               <div role="alert" className="rounded-ctl border border-bad-bd bg-bad-bg p-3 text-sm text-bad">
                 <p className="font-semibold">Tạo brief thất bại. Alert vẫn được giữ để xem xét.</p>
                 <p className="text-xs font-mono break-all mt-1">Mã lỗi: {brief.error_code || "Không có mã lỗi"}</p>
+                <p className="text-xs mt-1">Không có nội dung brief để dựa vào. Analyst cần xem trực tiếp dữ liệu flow của alert (nút Xem chi tiết flow trên bảng alert).</p>
               </div>
             )}
 
