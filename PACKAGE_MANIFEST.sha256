@@ -230,7 +230,7 @@ d1fc7caa3e1542210fc2c26c191d9c9f10715f9186eb087ec3f755221e134144  evaluation/rep
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-missingness-encoding/rebuild-hash-check.json
 1f4fc483961bc7ea2d58c403af26c3b4c9792b01649b4f3f79543175e0a68e99  evaluation/reports/v1.0.0-A-missingness-encoding/run-log.txt
 b95bc20fef71f3ce620b2bfb0bb09da8b5fe9d6d5cad32524acadc10a0d26b68  evaluation/reports/v1.0.0-A-missingness-encoding/summary.md
-921e0d36653aab0be50f05b555bc12662cf232194bd853e71fa7193e6d1dccd1  evaluation/reports/v1.0.0-A-monitor-psi-recal/README.md
+6c7708f0855be49781e7eb241500b1e9b763ce0738d9ba7eace826fc4997c1c3  evaluation/reports/v1.0.0-A-monitor-psi-recal/README.md
 c4322ec18fbb9ae7cdb95d1a8faf6330ef53963eba182bb23ef51bc916686523  evaluation/reports/v1.0.0-A-monitor-psi-recal/calibration-report.json
 6d594a82adce1513c19bfc726eb75fa5693e4dd86e5009356d438280d23acd59  evaluation/reports/v1.0.0-A-monitor-psi-recal/null-windows.csv
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-monitor-psi-recal/rebuild-hash-check.json
@@ -312,7 +312,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
-1e7490deca1520ac652c3f6e86c465c96209bbc0aa59f51dcfa688aa74bbe676  handoffs/v1.0.0/v1.0.0-A-monitor-psi-recal-20261210.md
+e54a99d310851543461ff8bbeec0ad2d85cdc1a44c1fe00ca75b5bb0208f4f48  handoffs/v1.0.0/v1.0.0-A-monitor-psi-recal-20261210.md
 003ce4769df31fe26892c7e1d30aec2a81899e9339b610ecf17d7f0ac3a60cdc  handoffs/v1.0.0/v1.0.0-A-monitor-v2-20261209.md
 57c8ec4253363921709a23dc4c600fb9179e30ba7c9f640b42a6726bcf6821ed  handoffs/v1.0.0/v1.0.0-A-online-monitor-shadow-20261208.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md

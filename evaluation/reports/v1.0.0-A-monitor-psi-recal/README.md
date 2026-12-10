@@ -51,7 +51,15 @@ Số mô tả, không dùng làm điều kiện đạt:
 - Dịch đợt ghi thật P1->P2 và dịch kiểu mã hóa ô trống từ 25% event trở lên được bắt ở mọi cửa sổ, nhưng là nhờ kênh capture_trace. Đổi mã hóa chỉ ở 10% event thì không bắt được, vì lệch tỷ lệ thiếu dưới ngưỡng 0,15.
 
 ## Áp ngưỡng mới vào run live CI (mô tả)
-Chưa có kết quả: sẽ điền sau khi workflow `online-monitor` chạy trên commit chứa `thresholds.v3.json`. Cohort CI lấy từ validation trộn cả V_A và V_B, nên kết quả này không độc lập với calibration.
+Kết quả lấy từ CI run 48486832056 (commit `e1b258a`), artifact `monitor-v2-48486832056` của workflow `online-monitor`. Cohort CI lấy từ validation trộn cả V_A và V_B, nên kết quả này không độc lập với calibration.
+
+- **A1-A4 của v2:** vẫn đạt.
+- **Run control:** 0/5 cửa sổ any_alarm theo ngưỡng mới. Luật v2 cùng run báo 2/5 cửa sổ PSI alarm. Max PSI drift lớn nhất là 1,17 (cửa sổ 3), thấp hơn ngưỡng 2,35.
+- **Run shift:**
+  - cả 3 cửa sổ nằm hoàn toàn sau điểm chuyển đều có capture_trace alarm cho cả ba cột, không cửa sổ nào có drift alarm (max PSI drift 1,15-1,59);
+  - cửa sổ đầu tiên (event 526-775) nằm hoàn toàn trước điểm chuyển và không alarm;
+  - cửa sổ giáp điểm chuyển (event 776-1025) chỉ có 25 event P2, nên lệch tỷ lệ thiếu khoảng 0,10, dưới 0,15, và chưa báo; luật v2 (0,20) trong cùng lượt chạy cũng không báo cửa sổ này. Độ trễ phát hiện của cả hai luật là 276 event sau điểm chuyển.
+- **Số event `not_flagged` mỗi cửa sổ:** 204-240 trên 250. Phần thiếu gồm event bị gắn cờ và event còn ở trạng thái `processing` lúc monitor đọc. Event `processing` bị loại khỏi kênh drift; đây là khác biệt so với mô phỏng trên máy thuê, nơi mọi event đã có state.
 
 ## Giới hạn
 - **Mật độ luồng:** null liên tiếp trên V_A/V_B chỉ có mật độ 5% luồng gốc (train 80%). Dao động thời gian của luồng production thật có thể khác; khi có traffic shadow thật cần hiệu chỉnh lại.
