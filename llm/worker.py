@@ -27,13 +27,22 @@ class Generator(Protocol):
     def generate(self, payload: str) -> str: ...
 
 
-def summary_context(job: BriefJob) -> str:
-    """Kết luận do hệ thống gắn, không để LLM thay prediction/priority."""
+REVIEW_REQUIRED_CORE = "Mô hình gắn cờ luồng này cần xem xét (Review Required)."
+
+
+def summary_context(job: BriefJob, *, legacy: bool = False) -> str:
+    """Kết luận do hệ thống gắn, không để LLM thay prediction/priority.
+
+    Medium là mức gắn cờ duy nhất của policy binary-review, nên không gọi là "mức ưu tiên
+    trung bình" (gợi thang nhiều bậc). ``legacy=True`` trả câu cũ để đối chiếu brief đã lưu.
+    """
     binary = job.prediction.get("binary_prediction")
     if job.prediction.get("status") == "error" or job.priority == "Unscored" or binary is None:
         return "Luồng này chưa có kết quả phân loại đầy đủ để kết luận."
     if binary == 0:
         return "Mô hình chưa gắn cờ luồng này; cần đối chiếu thêm ngữ cảnh để đánh giá."
+    if job.priority == "Medium" and not legacy:
+        return REVIEW_REQUIRED_CORE
     priority = {"Critical": "khẩn cấp", "High": "cao", "Medium": "trung bình",
                 "Low": "thấp", "Unscored": "chưa chấm điểm"}.get(job.priority, job.priority)
     return f"Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên {priority}."

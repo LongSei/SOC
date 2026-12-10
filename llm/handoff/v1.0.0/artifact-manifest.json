@@ -262,7 +262,7 @@
     },
     {
       "path": "llm/offline_replay.py",
-      "sha256": "15f0e9c8b965d02d4d98e8d0d16cba9252a7b78b17fdf773271ac2f976832639"
+      "sha256": "be9323827dccb12ffbd97a944ab14bda419922b02db7f1b2833e45f550511f23"
     },
     {
       "path": "llm/pilot.py",
@@ -406,7 +406,7 @@
     },
     {
       "path": "llm/worker.py",
-      "sha256": "c461946e22454de19e44569c3654aa0b251016dd9b2f8a65a4b4fdc4d3850f4e"
+      "sha256": "b22466061d3b44acd9e2042ebd0b89bf6b5fb0a63b000cb4e24c8a448820f616"
     },
     {
       "path": "prototype/requirements.lock.txt",
@@ -630,7 +630,7 @@
     },
     {
       "path": "tests/llm/test_worker.py",
-      "sha256": "e8f33388d3ae4618fb182f4bdbd54c84b4cc79661d42358a9a8a019e613e532d"
+      "sha256": "cbd55a85ed2208ada0ac8f82f803cc59a18430a1b64b85ce0901650a54deb92a"
     },
     {
       "path": "tests/llm/test_prompt_v8.py",
@@ -638,7 +638,7 @@
     },
     {
       "path": "llm/historical_guard_regression.py",
-      "sha256": "1d88a812c707fb2d63c9be48c93823f76ef1f54e4fc569116340480784d64c9e"
+      "sha256": "ac22a761dd9c5ee2835d103faffdc35687b168cc950cd12f222ffcba24d7672c"
     },
     {
       "path": "tests/llm/test_prediction_state.py",
@@ -666,11 +666,11 @@
     },
     {
       "path": "app/ui/brief/briefPresentation.ts",
-      "sha256": "1a9dbe7f2062fe60e17fe2885b838d80b61881b950706a1d9ebfbaf045bcd7d6"
+      "sha256": "1208dde98116621f1ae08cd0a9bed1be0f6ff422a0af12e390825a6248b32724"
     },
     {
       "path": "tests/llm/test_brief_presentation.mjs",
-      "sha256": "e4fed2391761e7919151cbc6b6128ab7d8d053e6380447686f728669dac925f7"
+      "sha256": "cbbff4ae0ad1e72ddd5b32c940ea36241c9d723a2d34c210590c34136277d6fc"
     },
     {
       "path": "tests/llm/test_brief_key_points_ui.py",
