@@ -11,7 +11,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.backend.core.security import Principal, require_worker
 from app.backend.models.contracts import BriefResultInput
-from app.backend.repositories.db import BriefResultRejected, ConflictError, SOCRepository, UnknownJobError
+from app.backend.repositories.db import (
+    BriefResultRejected,
+    ConflictError,
+    SOCRepository,
+    UnknownJobError,
+    brief_result_audit_details,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["briefs"])
 
@@ -46,16 +52,6 @@ def submit_brief_result(
         event_type="BRIEF_RESULT_RECEIVED",
         entity_id=result.alert_id,
         user_id=principal.user_id,
-        details={
-            "job_id": result.job_id,
-            "run_id": result.run_id,
-            "event_id": result.event_id,
-            "status": result.status,
-            "error_code": result.error_code,
-            "model_version": result.model_version,
-            "prompt_version": result.prompt_version,
-            "corpus_version": result.corpus_version,
-            "index_version": result.index_version,
-        },
+        details={**brief_result_audit_details(result), "delivery": "callback"},
     )
     return {"status": "accepted", "job_id": result.job_id}

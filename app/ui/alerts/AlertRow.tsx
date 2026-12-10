@@ -1,7 +1,8 @@
 import React from "react";
 import { PriorityBadge } from "./PriorityBadge";
-import { FileText, Eye } from "lucide-react";
+import { FileText, Eye, CircleX } from "lucide-react";
 import type { Alert } from "../types";
+import { isBinaryReview, SCORE_HINT } from "./policyDisplay";
 
 interface AlertRowProps {
   alert: Alert;
@@ -11,6 +12,7 @@ interface AlertRowProps {
 }
 
 export const AlertRow: React.FC<AlertRowProps> = ({ alert, onViewFlow, onViewBrief, onAction }) => {
+  const binaryReview = isBinaryReview(alert.policy_version);
   return (
     <tr className="hover:bg-structure-2/40 transition border-b border-line bg-surface">
       <td className="py-2.5 px-3.5 font-mono font-semibold text-xs text-accent">
@@ -23,12 +25,15 @@ export const AlertRow: React.FC<AlertRowProps> = ({ alert, onViewFlow, onViewBri
       </td>
 
       <td className="py-2.5 px-3.5">
-        <PriorityBadge priority={alert.priority} />
+        <PriorityBadge priority={alert.priority} policyVersion={alert.policy_version} />
       </td>
 
       <td className="py-2.5 px-3.5 font-mono text-xs font-semibold tabular-nums">
         {alert.score !== null ? (
-          <span className={alert.score >= 0.75 ? "text-bad" : alert.score >= 0.45 ? "text-warn" : "text-muted"}>
+          <span
+            title={SCORE_HINT}
+            className={binaryReview ? "text-ink" : alert.score >= 0.75 ? "text-bad" : alert.score >= 0.45 ? "text-warn" : "text-muted"}
+          >
             {alert.score.toFixed(4)}
           </span>
         ) : (
@@ -52,7 +57,17 @@ export const AlertRow: React.FC<AlertRowProps> = ({ alert, onViewFlow, onViewBri
             <span>Xem Brief</span>
           </button>
         ) : alert.brief_status === "failed" ? (
-          <span className="text-xs text-bad font-mono font-semibold">Failed</span>
+          // Brief lỗi vẫn mở được panel để xem mã lỗi; alert, priority và score giữ nguyên.
+          <button
+            onClick={() => onViewBrief(alert)}
+            className="flex items-center gap-1 h-6 px-2 rounded-ctl text-[11px] font-mono font-semibold bg-bad-bg border border-bad-bd text-bad hover:bg-bad-bd/30 transition"
+            title="Tạo brief thất bại. Bấm để xem mã lỗi; alert vẫn được giữ để xem xét."
+          >
+            <CircleX className="w-3 h-3" />
+            <span>Failed</span>
+          </button>
+        ) : alert.brief_status === "pending" ? (
+          <span className="text-xs text-muted font-mono">Đang tạo</span>
         ) : (
           <span className="text-xs text-muted font-mono">None</span>
         )}
