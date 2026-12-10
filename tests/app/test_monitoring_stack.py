@@ -255,11 +255,40 @@ def test_ops_dashboard_content_rules():
 
 
 def test_fallback_rule_counts_brief_result_failures():
-    """Fallback theo brief_status của alert (gồm BriefResult failure), có mẫu số tối thiểu."""
+    """Fallback theo brief job: counter BriefResult (gồm failure job done) + job failed/expired ở hàng đợi.
+
+    Không dùng hiệu gauge brief_status của alert (sai khi retry/tạo lại brief, bị clamp).
+    """
     rule = next(rule for rule in _alert_rules() if rule["alert"] == "SocBriefFallbackRateHigh")
-    names, labels = parse_promql(rule["expr"])
-    assert names == {"soc_alerts_by_brief_status"} and labels == {"brief_status"}
-    assert re.search(r"\)\s*>=\s*10\s*$", rule["expr"]) and " and " in rule["expr"]
+    expr = rule["expr"]
+    names, labels = parse_promql(expr)
+    assert names == {"soc_brief_results_total", "soc_brief_jobs"} and labels == {"status"}
+    assert 'increase(soc_brief_results_total{status="failure"}[30m])' in expr
+    assert 'delta(soc_brief_jobs{status=~"failed|expired"}[30m])' in expr
+    assert re.search(r"\)\s*>=\s*10\s*$", expr) and " and " in expr and "> 0)" in expr
+
+
+def _ops_panel(panel_id):
+    dashboard = json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))
+    return next(panel for panel in dashboard["panels"] if panel["id"] == panel_id)
+
+
+def test_ops_fallback_panels_use_brief_result_counter_and_consistent_ratio():
+    """Lý do fallback lấy error_code từ soc_brief_results_total; tỉ lệ dùng đúng biểu thức số đếm."""
+    reasons = {t["refId"]: t for t in _ops_panel(23)["targets"]}
+    assert reasons["B"]["expr"] == ('round(sum by (error_code) (increase(soc_brief_results_total'
+                                    '{status="failure"}[$window]))) > 0')
+    assert "{{error_code}}" in reasons["B"]["legendFormat"]
+    assert "chưa export" not in json.dumps(_ops_panel(23), ensure_ascii=False)
+    counts = {t["refId"]: t["expr"] for t in _ops_panel(21)["targets"]}
+    series = {t["refId"]: t["expr"] for t in _ops_panel(22)["targets"]}
+    failed, ratio = counts["B"], counts["C"]
+    assert ratio == series["A"] and ratio.startswith(failed + " / (")
+    assert ratio == f"{failed} / ({series['B']} > 0)"
+    for expr in (*counts.values(), *series.values()):
+        assert "soc_alerts_by_brief_status" not in expr and "offset" not in expr
+    text = _ops_panel(1)["options"]["content"]
+    assert "`error_code` của BriefResult lỗi" not in text and "soc_brief_results_total" in text
 
 
 def test_prometheus_scrapes_backend_with_credentials_file_only():

@@ -88,7 +88,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "**Cách đọc (số liệu vận hành từ GET /metrics, không phải đánh giá model)**\n\n- Dashboard không hiển thị score. Score không phải xác suất hay mức thiệt hại; `Ngưỡng t_R` trong bảng model là ngưỡng backend đang dùng (từ `soc_model_info`, hiện đủ chữ số); chỉ là ngưỡng đã khóa khi đang chạy model production theo registry với policy binary-review, còn bundle cũ là ngưỡng development.\n- **Not flagged** = model không gắn cờ nên không tạo alert. Không chứng minh lưu lượng an toàn; chỉ là mẫu số tải.\n- **Unscored** = lỗi ML hoặc thiếu điểm, không có kết luận. Không phải mức nguy hiểm thấp.\n- **Fallback brief** = alert có `brief_status = failed`: alert vẫn hiện đủ cho analyst, chỉ thiếu Incident Brief. Brief `ready` chưa chắc do LLM thật (worker `stub` cũng ra `ready`); xem `/ready` để biết mode worker.\n- Mọi tỉ lệ đi kèm số đếm của tử và mẫu số trong cùng cửa sổ `$window`. Mẫu số bằng 0 thì tỉ lệ để trống, không hiện 0%.\n- Số đếm theo `brief_status` là hiệu gauge giữa hiện tại và `$window` trước: Prometheus chạy chưa đủ `$window` thì để trống.\n- **Sức khỏe model** (hàng cuối) đọc file trạng thái của lần chạy monitor drift theo lô gần nhất, không phải giám sát liên tục; luôn xem tuổi lần chạy. Kênh không báo không chứng minh detector ổn. Không có shadow model trên dashboard.\n- **Chưa có metric** (xem PR, không vẽ): độ trễ brief end-to-end, `error_code` của BriefResult lỗi, nguồn brief (LLM/stub), FPR theo đợt ghi (cần nhãn, chỉ có report CI).\n"
+        "content": "**Cách đọc (số liệu vận hành từ GET /metrics, không phải đánh giá model)**\n\n- Dashboard không hiển thị score. Score không phải xác suất hay mức thiệt hại; `Ngưỡng t_R` trong bảng model là ngưỡng backend đang dùng (từ `soc_model_info`, hiện đủ chữ số); chỉ là ngưỡng đã khóa khi đang chạy model production theo registry với policy binary-review, còn bundle cũ là ngưỡng development.\n- **Not flagged** = model không gắn cờ nên không tạo alert. Không chứng minh lưu lượng an toàn; chỉ là mẫu số tải.\n- **Unscored** = lỗi ML hoặc thiếu điểm, không có kết luận. Không phải mức nguy hiểm thấp.\n- **Fallback brief** = brief kết thúc mà không có brief: BriefResult status failure (theo `error_code`) hoặc job failed/expired ở hàng đợi (theo `last_error`). Alert vẫn hiện đủ cho analyst, chỉ thiếu Incident Brief. Brief `ready` chưa chắc do LLM thật (worker `stub` cũng ra `ready`); xem `/ready` để biết mode worker.\n- Mọi tỉ lệ đi kèm số đếm của tử và mẫu số trong cùng cửa sổ `$window`. Mẫu số bằng 0 thì tỉ lệ để trống, không hiện 0%.\n- Brief ready/failed đếm theo brief job từ counter `soc_brief_results_total{status,error_code}` cộng `delta` của `soc_brief_jobs{status=~\"failed|expired\"}`; tỉ lệ tính từ đúng các số đếm hiển thị.\n- **Sức khỏe model** (hàng cuối) đọc file trạng thái của lần chạy monitor drift theo lô gần nhất, không phải giám sát liên tục; luôn xem tuổi lần chạy. Kênh không báo không chứng minh detector ổn. Không có shadow model trên dashboard.\n- **Chưa có metric** (xem PR, không vẽ): độ trễ brief end-to-end, nguồn brief (LLM/stub), FPR theo đợt ghi (cần nhãn, chỉ có report CI).\n"
       }
     },
     {
@@ -416,7 +416,7 @@
       "id": 21,
       "type": "stat",
       "title": "Brief kết thúc trong $window",
-      "description": "ready = alert có Incident Brief; failed = fallback (alert vẫn hiện, thiếu brief). Tỉ lệ fallback = failed / (ready + failed), luôn đọc cùng hai số đếm. Alert Unscored không tạo brief nên không nằm trong mẫu số.",
+      "description": "ready = BriefResult status success (alert có Incident Brief). failed = fallback, brief kết thúc mà không có brief: BriefResult status failure (lỗi LLM/quota/timeout/validation, job ghi done) cộng job kết thúc failed/expired ở hàng đợi (ví dụ ERR_QUEUE_FULL). Đếm theo brief job từ counter soc_brief_results_total và gauge soc_brief_jobs (không theo brief_status của alert, nên retry hay tạo lại brief không làm số âm/bị clamp). Tỉ lệ fallback = failed / (ready + failed), tính từ đúng hai số đếm đã làm tròn hiển thị ở đây. Alert Unscored không tạo brief nên không nằm trong mẫu số.",
       "datasource": {
         "type": "prometheus",
         "uid": "soc-prometheus"
@@ -434,7 +434,7 @@
             "uid": "soc-prometheus"
           },
           "refId": "A",
-          "expr": "round(clamp_min((sum(soc_alerts_by_brief_status{brief_status=\"ready\"}) - sum(soc_alerts_by_brief_status{brief_status=\"ready\"} offset $window)), 0))",
+          "expr": "round(sum(increase(soc_brief_results_total{status=\"success\"}[$window])))",
           "legendFormat": "Brief ready",
           "range": false,
           "instant": true
@@ -445,7 +445,7 @@
             "uid": "soc-prometheus"
           },
           "refId": "B",
-          "expr": "round(clamp_min((sum(soc_alerts_by_brief_status{brief_status=\"failed\"}) - sum(soc_alerts_by_brief_status{brief_status=\"failed\"} offset $window)), 0))",
+          "expr": "round(clamp_min(sum(increase(soc_brief_results_total{status=\"failure\"}[$window])) + sum(delta(soc_brief_jobs{status=~\"failed|expired\"}[$window])), 0))",
           "legendFormat": "Brief failed (fallback)",
           "range": false,
           "instant": true
@@ -456,7 +456,7 @@
             "uid": "soc-prometheus"
           },
           "refId": "C",
-          "expr": "(sum(soc_alerts_by_brief_status{brief_status=\"failed\"}) - sum(soc_alerts_by_brief_status{brief_status=\"failed\"} offset $window)) / ((sum(soc_alerts_by_brief_status{brief_status=~\"ready|failed\"}) - sum(soc_alerts_by_brief_status{brief_status=~\"ready|failed\"} offset $window)) > 0)",
+          "expr": "round(clamp_min(sum(increase(soc_brief_results_total{status=\"failure\"}[$window])) + sum(delta(soc_brief_jobs{status=~\"failed|expired\"}[$window])), 0)) / (round(clamp_min(sum(increase(soc_brief_results_total{status=\"success\"}[$window])) + sum(increase(soc_brief_results_total{status=\"failure\"}[$window])) + sum(delta(soc_brief_jobs{status=~\"failed|expired\"}[$window])), 0)) > 0)",
           "legendFormat": "Tỉ lệ fallback",
           "range": false,
           "instant": true
@@ -506,7 +506,7 @@
       "id": 22,
       "type": "timeseries",
       "title": "Tỉ lệ fallback brief (cửa sổ $window) và mẫu số",
-      "description": "Trục trái: failed / (ready + failed) trong cửa sổ trượt $window. Trục phải: số brief kết thúc (mẫu số). Đường ngưỡng 20% khớp luật SocBriefFallbackRateHigh (luật dùng cửa sổ 30m và cần ít nhất 10 brief). Tỉ lệ cao kèm mẫu số nhỏ là nhiễu; tỉ lệ cao kéo dài với mẫu số lớn: xem lý do bên dưới và RUNBOOK mục 2 \"LLM/Gemini lỗi\".",
+      "description": "Trục trái: failed / (ready + failed) trong cửa sổ trượt $window, cùng biểu thức và cùng số đếm với panel \"Brief kết thúc\". Trục phải: số brief kết thúc (mẫu số). Đường ngưỡng 20% khớp luật SocBriefFallbackRateHigh (luật dùng cửa sổ 30m, cùng counter, và cần ít nhất 10 brief). Tỉ lệ cao kèm mẫu số nhỏ là nhiễu; tỉ lệ cao kéo dài với mẫu số lớn: xem lý do bên dưới và RUNBOOK mục 2 \"LLM/Gemini lỗi\".",
       "datasource": {
         "type": "prometheus",
         "uid": "soc-prometheus"
@@ -524,7 +524,7 @@
             "uid": "soc-prometheus"
           },
           "refId": "A",
-          "expr": "(sum(soc_alerts_by_brief_status{brief_status=\"failed\"}) - sum(soc_alerts_by_brief_status{brief_status=\"failed\"} offset $window)) / ((sum(soc_alerts_by_brief_status{brief_status=~\"ready|failed\"}) - sum(soc_alerts_by_brief_status{brief_status=~\"ready|failed\"} offset $window)) > 0)",
+          "expr": "round(clamp_min(sum(increase(soc_brief_results_total{status=\"failure\"}[$window])) + sum(delta(soc_brief_jobs{status=~\"failed|expired\"}[$window])), 0)) / (round(clamp_min(sum(increase(soc_brief_results_total{status=\"success\"}[$window])) + sum(increase(soc_brief_results_total{status=\"failure\"}[$window])) + sum(delta(soc_brief_jobs{status=~\"failed|expired\"}[$window])), 0)) > 0)",
           "legendFormat": "tỉ lệ fallback",
           "range": true,
           "instant": false
@@ -535,7 +535,7 @@
             "uid": "soc-prometheus"
           },
           "refId": "B",
-          "expr": "clamp_min((sum(soc_alerts_by_brief_status{brief_status=~\"ready|failed\"}) - sum(soc_alerts_by_brief_status{brief_status=~\"ready|failed\"} offset $window)), 0)",
+          "expr": "round(clamp_min(sum(increase(soc_brief_results_total{status=\"success\"}[$window])) + sum(increase(soc_brief_results_total{status=\"failure\"}[$window])) + sum(delta(soc_brief_jobs{status=~\"failed|expired\"}[$window])), 0))",
           "legendFormat": "brief kết thúc (mẫu số)",
           "range": true,
           "instant": false
@@ -634,7 +634,7 @@
       "id": 23,
       "type": "bargauge",
       "title": "Lý do fallback trong $window",
-      "description": "Theo last_error: job kết thúc ở hàng đợi (failed/expired, ví dụ ERR_QUEUE_FULL, ERR_BRIEF_DEADLINE, ERR_WORKER_EXCEPTION). Dòng \"BriefResult failure\" = fallback còn lại sau khi trừ lỗi hàng đợi: worker trả BriefResult status failure (lỗi LLM/quota/timeout/validation), job ghi done nên error_code chưa được export (đề xuất soc_brief_results_total). Nếu Prometheus chạy chưa đủ $window, dòng last_error tính cả từ khi DB tạo.",
+      "description": "Hai nguồn fallback, cộng lại bằng số Brief failed ở panel trên (sai lệch nhỏ do làm tròn/ngoại suy). (1) Theo last_error: job kết thúc ở hàng đợi (failed/expired, ví dụ ERR_QUEUE_FULL, ERR_BRIEF_DEADLINE, ERR_WORKER_EXCEPTION); nếu Prometheus chạy chưa đủ $window, dòng last_error tính cả từ khi DB tạo. (2) \"BriefResult failure: <error_code>\": worker trả BriefResult status failure (lỗi LLM/quota/timeout/validation), job ghi done; đếm bằng increase(soc_brief_results_total{status=\"failure\"}) theo error_code (mã lạ gộp other).",
       "datasource": {
         "type": "prometheus",
         "uid": "soc-prometheus"
@@ -663,8 +663,8 @@
             "uid": "soc-prometheus"
           },
           "refId": "B",
-          "expr": "clamp_min((sum(soc_alerts_by_brief_status{brief_status=\"failed\"}) - sum(soc_alerts_by_brief_status{brief_status=\"failed\"} offset $window)) - (sum (soc_brief_jobs_terminal_by_error - (soc_brief_jobs_terminal_by_error offset $window or soc_brief_jobs_terminal_by_error * 0)) or vector(0)), 0)",
-          "legendFormat": "BriefResult failure (error_code chưa export)",
+          "expr": "round(sum by (error_code) (increase(soc_brief_results_total{status=\"failure\"}[$window]))) > 0",
+          "legendFormat": "BriefResult failure: {{error_code}}",
           "range": false,
           "instant": true
         }

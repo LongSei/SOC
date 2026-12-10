@@ -134,8 +134,33 @@ curl -s http://127.0.0.1:30100/ready
   `SOC_CORS_ORIGINS` (và `SOC_PUBLISH_PORT`, mặc định 30100) lấy từ env file/shell. Thiếu token thì
   API 401 và `/ready` 503 (fail closed).
 - **Volume**: SQLite ở `/data/soc_app.db` trên named volume `soc-data`, giữ qua restart/rebuild.
-  Backup/restore: `docker compose ... stop`, rồi chạy `deployment/db.sh` trên bản sao file DB lấy
-  ra từ volume (ví dụ `docker cp`). Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
+  Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
+- **Backup/restore trong container**: DB chạy WAL (`app/backend/core/database.py`), giao dịch đã
+  commit có thể còn trong `soc_app.db-wal` chưa checkpoint. KHÔNG copy riêng file `soc_app.db`
+  (mất các giao dịch đó); luôn lấy cả thư mục `/data` (db, `-wal`, `-shm`) rồi để SQLite đọc qua
+  backup API (`deployment/db.sh backup` gọi `sqlite3.Connection.backup`, gộp phần trong `-wal`):
+
+  ```sh
+  F="-f deployment/docker-compose.yml --env-file deployment/server.env"
+  CID=$(docker compose $F ps -aq backend)
+  # Backup offline (khuyến nghị): dừng, copy NGUYÊN thư mục /data, backup bằng backup API
+  docker compose $F stop backend
+  docker cp "$CID":/data artifacts/soc-data-copy          # gồm soc_app.db, -wal, -shm nếu có
+  deployment/db.sh backup artifacts/soc-data-copy/soc_app.db
+  docker compose $F start backend
+  # Backup online (không dừng): backup API chạy trong container, ra một file tự đủ
+  docker compose $F exec backend python -c "import sqlite3; s = sqlite3.connect('file:/data/soc_app.db?mode=ro', uri=True); d = sqlite3.connect('/data/online-backup.sqlite'); s.backup(d); d.close(); s.close()"
+  docker cp "$CID":/data/online-backup.sqlite artifacts/backups/soc_app-online-<UTC>.sqlite
+  docker compose $F exec backend rm /data/online-backup.sqlite
+  deployment/db.sh verify artifacts/backups/soc_app-online-<UTC>.sqlite
+  ```
+
+  Restore: `stop`, copy nguyên `/data` ra như trên, `deployment/db.sh restore BACKUP
+  artifacts/soc-data-copy/soc_app.db --force` (DB cũ và `-wal`/`-shm` cũ chuyển sang
+  `*.before-restore`), rồi chép lại vào volume và xóa `-wal`/`-shm` cũ trong volume (WAL cũ nằm
+  cạnh DB mới sẽ bị áp lên DB mới):
+  `docker compose $F run --rm --no-deps -v "$PWD/artifacts/soc-data-copy:/restore:ro" backend sh -c 'rm -f /data/soc_app.db-wal /data/soc_app.db-shm && cp /restore/soc_app.db /data/soc_app.db'`,
+  sau đó `docker compose $F start backend` và `deployment/db.sh metrics artifacts/soc-data-copy/soc_app.db`.
 - **Health**: `HEALTHCHECK` gọi `/ready` mỗi 15 s; `docker inspect -f '{{.State.Health.Status}}'`.
   Cổng trong container cố định 30100; compose chỉ publish trên `127.0.0.1`.
 - **Smoke test**: `SMOKE_INGEST_TOKEN=... SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py seed`
@@ -198,7 +223,7 @@ Luật cảnh báo (xem trên `/alerts` của Prometheus; không có Alertmanage
 | `SocBackendDown` (critical) | `up{job="soc-backend"} == 0` trong 2 phút | Không scrape được `/metrics`: backend dừng/chưa ready hoặc token reader sai (401). Xem `/ready`, log, `/targets` |
 | `SocPredictionErrorsIncreasing` | `increase(soc_predictions_total{status="error"}[15m]) > 0` trong 5 phút | Có alert `Unscored` mới do lỗi ML. Mục 2 "Bundle ML hỏng/thiếu"; xem `soc_prediction_errors_total` theo `error_code` |
 | `SocBriefFailuresIncreasing` | `sum(delta(soc_brief_jobs{status=~"failed\|expired"}[15m])) >= 3` trong 5 phút | Brief lỗi tăng (LLM/quota/timeout, `ERR_QUEUE_FULL`). Alert vẫn hiện. Mục 2 "LLM/Gemini lỗi" |
-| `SocBriefFallbackRateHigh` | Trong 30 phút: alert chuyển sang `brief_status` failed / (ready + failed) > 20% và mẫu số >= 10, kéo dài 10 phút | Nhiều alert thiếu brief. Gồm cả BriefResult failure (lỗi LLM/quota/timeout, job `done`) mà `SocBriefFailuresIncreasing` không thấy. Xem panel "Lý do fallback" trên dashboard vận hành, mục 2 "LLM/Gemini lỗi" |
+| `SocBriefFallbackRateHigh` | Trong 30 phút: brief failed / (ready + failed) > 20% và mẫu số >= 10, kéo dài 10 phút. failed = `increase(soc_brief_results_total{status="failure"})` + `delta(soc_brief_jobs{status=~"failed\|expired"})`; ready = `increase(soc_brief_results_total{status="success"})` | Nhiều alert thiếu brief. Gồm cả BriefResult failure (lỗi LLM/quota/timeout, job `done`) mà `SocBriefFailuresIncreasing` không thấy. Xem panel "Lý do fallback" (theo `error_code`/`last_error`) trên dashboard vận hành, mục 2 "LLM/Gemini lỗi" |
 | `SocBriefQueueBacklog` | `soc_brief_queue_depth > 500` trong 5 phút | Tồn đọng, tiến tới `SOC_BRIEF_QUEUE_MAX`. Mục 2 "Backlog brief" |
 | `SocBriefQueueStale` | `soc_brief_queue_oldest_active_age_seconds > 900` trong 5 phút | Job chờ quá 15 phút: worker kẹt hoặc LLM chậm |
 | `SocTTLDriftDegraded` (critical) | `soc_monitor_degraded == 1 and on() soc_monitor_model_matches_serving == 1` trong 1 phút | Lần chạy monitor gần nhất, trên đúng model đang phục vụ, có kênh `ttl_drift` báo ở cửa sổ cuối: detector suy giảm, rủi ro bỏ sót tăng. Làm theo runbook chế độ suy giảm (mục "Sức khỏe model" bên dưới). Tự resolve khi file trạng thái mất/hỏng: xem `SocMonitorUnavailable` trước khi coi là hết suy giảm |
@@ -275,15 +300,16 @@ Giới hạn:
 
 - Ngưỡng là giá trị development thận trọng, chưa chốt theo DEC05; chưa có kênh thông báo.
 - Số liệu durable đọc từ SQLite mỗi lần scrape (15 s); `soc_ingest_results_total` và
-  `soc_process_counter_total` reset khi backend restart (`increase()` xử lý reset). Series theo
-  `error_code`/`last_error` chỉ xuất hiện khi đã có lỗi, nên luật dùng series luôn có
-  (`soc_predictions_total{status="error"}`, `soc_brief_jobs`).
+  `soc_process_counter_total` reset khi backend restart (`increase()` xử lý reset). Series
+  `soc_prediction_errors_total{error_code}` và `soc_brief_jobs_terminal_by_error{last_error}` chỉ
+  xuất hiện khi đã có lỗi, nên luật dùng series luôn có (`soc_predictions_total{status="error"}`,
+  `soc_brief_jobs`, `soc_brief_results_total` luôn có sample 0 cho các mã đã biết).
 - Đây là số liệu vận hành, không phải metric đánh giá model; không có latency p95.
 - Worker trả BriefResult status failure thì job ghi `done` (không vào `soc_brief_jobs{status="failed"}`
-  hay `soc_brief_jobs_terminal_by_error`), chỉ alert chuyển `brief_status` failed; vì vậy
-  `error_code` của các lỗi LLM chưa có trên Prometheus. Độ trễ brief end-to-end, nguồn brief
-  (LLM/stub) và FPR theo đợt ghi cũng chưa có metric (dashboard vận hành ghi rõ). Drift chỉ có theo lô
-  qua file trạng thái (mục "Sức khỏe model").
+  hay `soc_brief_jobs_terminal_by_error`); `error_code` của các lỗi này lấy từ counter
+  `soc_brief_results_total{status="failure",error_code}` (mã lạ gộp `other`). Độ trễ brief
+  end-to-end, nguồn brief (LLM/stub) và FPR theo đợt ghi chưa có metric (dashboard vận hành ghi rõ).
+  Drift chỉ có theo lô qua file trạng thái (mục "Sức khỏe model").
 - Smoke test `monitoring-smoke` trong `.github/workflows/container.yml` chạy compose với token/mật
   khẩu dev-only rồi kiểm `up`, `soc_events_total`, luật đã nạp, Grafana health/datasource/dashboard
   bằng `deployment/monitoring_smoke.py`. Stack chỉ được kiểm chạy thật trong CI.
