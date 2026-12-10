@@ -27,7 +27,8 @@ DEGRADED = json.loads((FIXTURES / "monitor-status.ttl_shift.json").read_text(enc
 PRODUCER_SCHEMA = ROOT / "evaluation" / "schemas" / "monitor-status.v1.schema.json"
 MONITOR_METRICS = ("soc_monitor_status_available", "soc_monitor_last_run_timestamp_seconds",
                    "soc_monitor_windows_total", "soc_monitor_channel_alarm", "soc_monitor_channel_statistic",
-                   "soc_monitor_channel_threshold", "soc_monitor_degraded")
+                   "soc_monitor_channel_threshold", "soc_monitor_degraded", "soc_monitor_model_matches_serving",
+                   "soc_monitor_run_info")
 
 
 @pytest.fixture(autouse=True)
@@ -210,3 +211,79 @@ def _empty_snapshot():
 
 def _info():
     return {"ml_adapter": "bundle", "model_version": "m", "threshold": "0.5", "policy_version": "p"}
+
+
+# ---------------------------------------------------------------- model đang phục vụ (F: khớp model)
+def _with_model(doc, version, sha=None):
+    out = copy.deepcopy(doc)
+    out["model"] = {**out["model"], "model_version": version, "bundle_manifest_sha256": sha}
+    ms.validate(out)
+    return out
+
+
+SHA_A, SHA_B = "a" * 64, "b" * 64
+
+
+@pytest.mark.parametrize("file_model, serving, expected", [
+    (("m1", None), {"model_version": "m1", "bundle_manifest_sha256": SHA_A}, True),   # producer follow: sha null
+    (("m1", SHA_A), {"model_version": "m1", "bundle_manifest_sha256": SHA_A}, True),
+    (("m1", SHA_A), {"model_version": "m1", "bundle_manifest_sha256": SHA_B}, False),  # cùng tên, bundle khác
+    (("m1", SHA_A), {"model_version": "m1", "bundle_manifest_sha256": None}, False),   # không biết sha đang chạy
+    (("m2", None), {"model_version": "m1", "bundle_manifest_sha256": SHA_A}, False),
+    ((None, None), {"model_version": "m1", "bundle_manifest_sha256": SHA_A}, False),   # file không ghi model
+    (("m1", None), {"model_version": None, "bundle_manifest_sha256": None}, False),
+])
+def test_model_match_rules(file_model, serving, expected):
+    assert ms.model_match(_with_model(DEGRADED, *file_model), serving) is expected
+
+
+def test_model_match_none_without_file():
+    assert ms.model_match(None, {"model_version": "m1"}) is None
+
+
+def test_serving_model_hashes_bundle_manifest(tmp_path):
+    (tmp_path / "manifest.json").write_bytes(b'{"x": 1}\n')
+    import hashlib
+
+    expected = hashlib.sha256(b'{"x": 1}\n').hexdigest()
+    info = {"ml_adapter": "bundle", "model_version": "m1"}
+    assert ms.serving_model(info, str(tmp_path)) == {"model_version": "m1", "bundle_manifest_sha256": expected}
+    assert ms.serving_model(info, str(tmp_path / "missing"))["bundle_manifest_sha256"] is None
+    assert ms.serving_model({"ml_adapter": "mock", "model_version": "m1"}) == {
+        "model_version": "m1", "bundle_manifest_sha256": None}
+    assert ms.serving_model({"ml_adapter": "bundle", "model_version": "unavailable"}, str(tmp_path))[
+        "model_version"] is None
+
+
+def test_degraded_other_model_exports_match_zero_and_run_info():
+    doc = _with_model(DEGRADED, "old-model")
+    s = parse(render_prometheus(_empty_snapshot(), _info(), doc,
+                                {"model_version": "m", "bundle_manifest_sha256": None}))
+    assert value(s, "soc_monitor_degraded") == 1          # vẫn xuất đúng như file
+    assert value(s, "soc_monitor_model_matches_serving") == 0
+    info = [dict(k[1]) for k in s if k[0] == "soc_monitor_run_info"]
+    assert info == [{"run_id": "monitor-control-ttl-shift", "commit": DEGRADED["commit"],
+                     "protocol": DEGRADED["monitor_protocol"]["id"], "model_version": "old-model",
+                     "model_source": "default"}]
+
+
+def test_degraded_same_model_exports_match_one():
+    doc = _with_model(DEGRADED, "m")
+    s = parse(render_prometheus(_empty_snapshot(), _info(), doc,
+                                {"model_version": "m", "bundle_manifest_sha256": None}))
+    assert value(s, "soc_monitor_degraded") == 1 and value(s, "soc_monitor_model_matches_serving") == 1
+
+
+def test_scrape_compares_with_serving_bundle(status_app, override_settings, tmp_path):
+    """/metrics so với model backend đang phục vụ (mock: SOC_MODEL_VERSION, không có sha bundle)."""
+    override_settings(ml_adapter="mock", model_version="mock-v9")
+    write_atomic(status_app, _with_model(DEGRADED, "mock-v9"))
+    with TestClient(create_app()) as c:
+        assert value(scrape(c), "soc_monitor_model_matches_serving") == 1
+        write_atomic(status_app, _with_model(DEGRADED, "mock-v9", SHA_A))  # file đòi bundle, mock không có
+        assert value(scrape(c), "soc_monitor_model_matches_serving") == 0
+        write_atomic(status_app, _with_model(DEGRADED, "other"))
+        s = scrape(c)
+        assert value(s, "soc_monitor_model_matches_serving") == 0 and value(s, "soc_monitor_degraded") == 1
+        os.remove(status_app)
+        assert only_unavailable(scrape(c))  # không có file: không có match, chỉ available 0

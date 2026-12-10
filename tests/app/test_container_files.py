@@ -398,3 +398,12 @@ def test_readme_simulator_commands_use_real_cli_options():
         used = set(re.findall(r"(?<!\S)(--[a-z][\w-]*)", command))
         assert used <= set(options), used - set(options)
         assert required <= used, required - used
+
+
+def test_runbook_container_backup_keeps_wal_files():
+    """DB WAL: hướng dẫn backup container phải lấy nguyên /data và dùng backup API."""
+    text = (ROOT / "deployment" / "RUNBOOK.md").read_text(encoding="utf-8")
+    assert 'docker cp "$CID":/data artifacts/soc-data-copy' in text
+    assert "deployment/db.sh backup artifacts/soc-data-copy/soc_app.db" in text
+    assert "rm -f /data/soc_app.db-wal /data/soc_app.db-shm" in text
+    assert "bản sao file DB lấy" not in text

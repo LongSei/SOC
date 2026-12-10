@@ -36,6 +36,8 @@ EXPECTED_ALERTS = (
     "SocBriefQueueBacklog",
     "SocBriefQueueStale",
     "SocTTLDriftDegraded",
+    "SocMonitorModelMismatch",
+    "SocMonitorUnavailable",
     "SocMonitorStale",
 )
 DASHBOARD_UID = "soc-overview"

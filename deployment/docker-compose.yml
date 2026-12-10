@@ -82,6 +82,8 @@ services:
       # monitor-status; đặt SOC_MONITOR_STATUS_DIR=./monitor-status (bắt đầu bằng ./ hoặc /, tính từ
       # deployment/) để dùng thư mục host khi chạy monitor theo lô ngoài compose. Mount cả THƯ MỤC,
       # không mount riêng file: monitor ghi nguyên tử (file tạm + rename), bind một file sẽ giữ inode cũ.
+      # Dùng thư mục host thì tạo TRƯỚC khi up bằng user chạy producer: `mkdir -p deployment/monitor-status`
+      # (RUNBOOK mục 8); nếu thiếu, Docker tạo thư mục owner root và producer user thường không ghi được.
       - ${SOC_MONITOR_STATUS_DIR:-monitor-status}:/monitor-status:ro
     restart: unless-stopped
 

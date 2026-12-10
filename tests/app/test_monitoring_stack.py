@@ -255,11 +255,40 @@ def test_ops_dashboard_content_rules():
 
 
 def test_fallback_rule_counts_brief_result_failures():
-    """Fallback theo brief_status của alert (gồm BriefResult failure), có mẫu số tối thiểu."""
+    """Fallback theo brief job: counter BriefResult (gồm failure job done) + job failed/expired ở hàng đợi.
+
+    Không dùng hiệu gauge brief_status của alert (sai khi retry/tạo lại brief, bị clamp).
+    """
     rule = next(rule for rule in _alert_rules() if rule["alert"] == "SocBriefFallbackRateHigh")
-    names, labels = parse_promql(rule["expr"])
-    assert names == {"soc_alerts_by_brief_status"} and labels == {"brief_status"}
-    assert re.search(r"\)\s*>=\s*10\s*$", rule["expr"]) and " and " in rule["expr"]
+    expr = rule["expr"]
+    names, labels = parse_promql(expr)
+    assert names == {"soc_brief_results_total", "soc_brief_jobs"} and labels == {"status"}
+    assert 'increase(soc_brief_results_total{status="failure"}[30m])' in expr
+    assert 'delta(soc_brief_jobs{status=~"failed|expired"}[30m])' in expr
+    assert re.search(r"\)\s*>=\s*10\s*$", expr) and " and " in expr and "> 0)" in expr
+
+
+def _ops_panel(panel_id):
+    dashboard = json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))
+    return next(panel for panel in dashboard["panels"] if panel["id"] == panel_id)
+
+
+def test_ops_fallback_panels_use_brief_result_counter_and_consistent_ratio():
+    """Lý do fallback lấy error_code từ soc_brief_results_total; tỉ lệ dùng đúng biểu thức số đếm."""
+    reasons = {t["refId"]: t for t in _ops_panel(23)["targets"]}
+    assert reasons["B"]["expr"] == ('round(sum by (error_code) (increase(soc_brief_results_total'
+                                    '{status="failure"}[$window]))) > 0')
+    assert "{{error_code}}" in reasons["B"]["legendFormat"]
+    assert "chưa export" not in json.dumps(_ops_panel(23), ensure_ascii=False)
+    counts = {t["refId"]: t["expr"] for t in _ops_panel(21)["targets"]}
+    series = {t["refId"]: t["expr"] for t in _ops_panel(22)["targets"]}
+    failed, ratio = counts["B"], counts["C"]
+    assert ratio == series["A"] and ratio.startswith(failed + " / (")
+    assert ratio == f"{failed} / ({series['B']} > 0)"
+    for expr in (*counts.values(), *series.values()):
+        assert "soc_alerts_by_brief_status" not in expr and "offset" not in expr
+    text = _ops_panel(1)["options"]["content"]
+    assert "`error_code` của BriefResult lỗi" not in text and "soc_brief_results_total" in text
 
 
 def test_prometheus_scrapes_backend_with_credentials_file_only():
@@ -379,7 +408,7 @@ def test_ops_dashboard_model_health_row():
             used |= names
     assert used == {"soc_monitor_degraded", "soc_monitor_channel_alarm", "soc_monitor_last_run_timestamp_seconds",
                     "soc_monitor_windows_total", "soc_monitor_status_available", "soc_monitor_channel_statistic",
-                    "soc_monitor_channel_threshold"}
+                    "soc_monitor_channel_threshold", "soc_monitor_model_matches_serving"}
     assert not any("shadow" in json.dumps(panel).lower() for panel in following)
     degraded = next(panel for panel in following if panel["targets"][0]["expr"] == "soc_monitor_degraded")
     texts = {m["text"] for mapping in degraded["fieldConfig"]["defaults"]["mappings"] for m in mapping["options"].values()}
@@ -394,12 +423,37 @@ def test_ops_dashboard_model_health_row():
 def test_model_health_alerts():
     rules = {rule["alert"]: rule for rule in _alert_rules()}
     degraded, stale = rules["SocTTLDriftDegraded"], rules["SocMonitorStale"]
-    assert degraded["expr"].strip() == "soc_monitor_degraded == 1"
-    assert parse_promql(stale["expr"])[0] == {"soc_monitor_last_run_timestamp_seconds", "soc_monitor_status_available"}
-    assert f"> {STALE_SECONDS})" in stale["expr"] and "soc_monitor_status_available == 0" in stale["expr"]
-    for rule in (degraded, stale):
+    mismatch, unavailable = rules["SocMonitorModelMismatch"], rules["SocMonitorUnavailable"]
+    # Degraded chỉ báo khi file thuộc đúng model đang phục vụ.
+    assert degraded["expr"].strip() == "soc_monitor_degraded == 1 and on() soc_monitor_model_matches_serving == 1"
+    assert mismatch["expr"].strip() == "soc_monitor_model_matches_serving == 0"
+    assert mismatch["labels"]["severity"] == "warning"
+    # File thiếu/hỏng: luật riêng chờ ngắn để degraded tự resolve không im lặng.
+    assert unavailable["expr"].strip() == "soc_monitor_status_available == 0"
+    assert unavailable["labels"]["severity"] == "warning" and int(unavailable["for"][:-1]) <= 5
+    # Stale chỉ theo thời gian: không có sample khi chưa từng có file, nên stack mới không báo trùng.
+    assert parse_promql(stale["expr"])[0] == {"soc_monitor_last_run_timestamp_seconds"}
+    assert stale["expr"].strip() == f"time() - soc_monitor_last_run_timestamp_seconds > {STALE_SECONDS}"
+    for rule in (degraded, stale, mismatch, unavailable):
         text = rule["annotations"]["summary"] + rule["annotations"]["description"]
         assert "RUNBOOK-degraded-mode.md" in text and "RUNBOOK.md mục 8" in text
     assert "Detector suy giảm: rủi ro bỏ sót tăng" in degraded["annotations"]["summary"]
+    assert "không suy ra detector ổn" in unavailable["annotations"]["summary"]
     monitor_rules = [name for name, rule in rules.items() if "soc_monitor_" in rule["expr"]]
-    assert sorted(monitor_rules) == ["SocMonitorStale", "SocTTLDriftDegraded"]
+    assert sorted(monitor_rules) == ["SocMonitorModelMismatch", "SocMonitorStale", "SocMonitorUnavailable",
+                                     "SocTTLDriftDegraded"]
+    comments = ALERTS.read_text(encoding="utf-8")
+    assert "Không tự tắt khi file cũ" not in comments and "TỰ RESOLVE" in comments
+
+
+def test_monitor_status_dir_created_before_compose_up():
+    """create_host_path tạo thư mục owner root: RUNBOOK phải mkdir trước mọi lệnh compose up có backend."""
+    text = (DEPLOY / "RUNBOOK.md").read_text(encoding="utf-8")
+    lines = text.splitlines()
+    ups = [i for i, line in enumerate(lines) if line.startswith("docker compose") and " up -d" in line
+           or line.strip().endswith("up -d --build") and "docker compose" in lines[i - 1]]
+    assert ups
+    for i in ups:
+        before = "\n".join(lines[max(0, i - 12):i])
+        assert "mkdir -p deployment/monitor-status" in before, lines[i]
+    assert "compose tạo rỗng" not in COMPOSE.read_text(encoding="utf-8")

@@ -1,17 +1,35 @@
 import React from "react";
-import { AlertTriangle } from "lucide-react";
-import { degradedBanner } from "./detectorHealth";
+import { AlertTriangle, Info } from "lucide-react";
+import { degradedBanner, detectorNotice } from "./detectorHealth";
 import type { DetectorHealth } from "./detectorHealth";
 
 interface DegradedBannerProps {
   health: DetectorHealth | null | undefined;
 }
 
-// Banner cố định (không có nút đóng) khi monitor báo detector suy giảm (F13). Runbook: deployment/RUNBOOK.md,
-// mục "Sức khỏe model". Không đổi priority/score; chỉ hiển thị.
+// Banner cố định (không có nút đóng) khi monitor báo detector suy giảm trên đúng model đang chạy (F13).
+// Runbook: deployment/RUNBOOK.md, mục "Sức khỏe model". Không đổi priority/score; chỉ hiển thị.
+// Trạng thái không dùng được (thiếu file, file cũ, model khác) hiện một dòng trung tính, không màu đỏ.
 export const DegradedBanner: React.FC<DegradedBannerProps> = ({ health }) => {
   const model = degradedBanner(health);
-  if (!model) return null;
+  if (!model) {
+    const notice = detectorNotice(health);
+    if (!notice) return null;
+    return (
+      <div
+        role="status"
+        data-testid="detector-status-notice"
+        data-kind={notice.kind}
+        className="border-b border-line bg-chip-bg text-ink px-6 py-1.5 text-xs"
+      >
+        <div className="max-w-[1400px] mx-auto flex flex-wrap items-start gap-x-3 gap-y-1">
+          <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+          <span data-testid="detector-status-notice-text">{notice.text}</span>
+          {notice.lastRun ? <span className="text-muted">{notice.lastRun}</span> : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       role="alert"
