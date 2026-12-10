@@ -561,7 +561,7 @@ ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325  llm/runtime_co
 a6af04d54c8fbf2362e9f6a9512abfd744381db932cc6477f31a4af8d1ad16c3  llm/telemetry.py
 c461946e22454de19e44569c3654aa0b251016dd9b2f8a65a4b4fdc4d3850f4e  llm/worker.py
 93c6bd37f93082e6623468633196ed9cae0472ea4c7c5e1c04a4e6069aa7b52a  ml/DEC04-proposal.md
-e4122a7bd5fcc8bb28113f2d3eab8bbb6789559509397d492937f54197cfb520  ml/README-attack-category-tier2.md
+5186cc845efc5e75a8b1ea181f73b94dbba028bc580d21827664a97b6d4b5b23  ml/README-attack-category-tier2.md
 5ddbae7901004b14f59f384adf66098845fe7c63ac67f558f319b5df38d534e3  ml/README-v0.2.0-B.md
 3f28378306d15d4c6e9d84d7c2f111455d39018958d8728b9c0865ab11680231  ml/README.md
 929991efa1694098250092dc55ebde526f7ae32bd59f7d8db7b425df5502b852  ml/adapter.py
@@ -595,6 +595,14 @@ a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.
 2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-42.csv
 9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
 25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
+467f9df987d519456ad2deba8f65f623f4911e4e802118581f9e681881455203  ml/reports/v1.0.0-B-tier2-conformal/README.md
+2c5616c0c704aed7f56f2663e357cae28159c4ef82229f9b15ebaba2ab67495c  ml/reports/v1.0.0-B-tier2-conformal/bundle/conformal.json
+7b67f852085eb357ffc79889d5d3d70b1bf0d4d95334ca9878142637bbc067ab  ml/reports/v1.0.0-B-tier2-conformal/bundle/manifest.json
+f66d71adb51136db81925f482cec49021bf435a1858a08917c27a6c4bd720753  ml/reports/v1.0.0-B-tier2-conformal/conformal-report.json
+fe5771d27845b44622c15c17780d2de2e36cea7e08257956ceaf36823bd36501  ml/reports/v1.0.0-B-tier2-conformal/crlf-receipt-check.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.0.0-B-tier2-conformal/rebuild-hash-check.json
+f04d2866c35f54f365aae62dccb8ee2305496fe6dabe3ce21fa4813a85c787da  ml/reports/v1.0.0-B-tier2-conformal/run-log.txt
+73c359e23f1c924f3e975e7c00ef0e4024072da1177f4866ad5d1238275632f8  ml/reports/v1.0.0-B-tier2-conformal/tier2-validation-report.json
 0f5f7b7f0e48e13f3f3dcccb580cf5d6f6c34aeb777b254c7dcb7ba99f5c1c60  ml/reports/validation-serving-fix.json
 83c86f379674671fb9c501d49b49a40a30e21cf7c1255e98af07a2e44553d876  ml/reports/verification-serving-fix.json
 550d4f2ab6b82165ec8a11259956c69c931835c0487e3be7dbfce1319275638a  ml/requirements-test.txt

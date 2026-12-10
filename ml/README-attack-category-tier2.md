@@ -65,3 +65,14 @@ C must approve optional fields for `PredictionResult` and the API/UI semantics. 
 category-aware retrieval query, using only a category explicitly marked `query_eligible`; query
 comparisons must hold the corpus, event cohort, K and rubric constant. Neither integration nor
 production deployment is enabled by this B experiment.
+
+## Opt-in conformal category sets (proposal, pending B review)
+
+`ml/fit_category_conformal.py` calibrates split conformal sets (LAC and deterministic APS) on V_A
+Tier-1 flagged true attacks and evaluates them on V_B, following the pre-declared protocol
+`ml/experiments/v1.0.0-B-tier2-conformal.prereg.json`. It writes a new bundle with the same model
+and metadata bytes plus a checksummed `conformal.json` bound to the model SHA-256, categories and
+Tier-1 dependency. `AttackCategoryAdapter.predict_set()` uses only the bundle's `selected` config
+(callers cannot choose alpha or method) and returns `not_configured` when there is no artifact or
+no selection. `predict()` is unchanged and `query_eligible` stays false for sets. Results:
+`ml/reports/v1.0.0-B-tier2-conformal/README.md`.

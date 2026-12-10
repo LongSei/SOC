@@ -1,0 +1,52 @@
+start_utc 2026-12-10T05:41:50Z
+commit 61700a7f3011f10b6e72c5999fa17b9eee461529
+Python 3.11.10
+prepare_start 2026-12-10T05:42:34Z
+prepare_end 2026-12-10T05:44:59Z
+{
+  "test_features.csv": "match",
+  "test_ground_truth.csv": "match",
+  "test_ids.csv": "match",
+  "test_metadata.csv": "match",
+  "train_features.csv": "match",
+  "train_ground_truth.csv": "match",
+  "train_ids.csv": "match",
+  "train_metadata.csv": "match",
+  "validation_features.csv": "match",
+  "validation_ground_truth.csv": "match",
+  "validation_ids.csv": "match",
+  "validation_metadata.csv": "match",
+  "all_match": true
+}
+split_manifest.json
+train_features.csv
+train_ground_truth.csv
+train_ids.csv
+train_metadata.csv
+validation_features.csv
+validation_ground_truth.csv
+validation_ids.csv
+validation_metadata.csv
+{
+  "train_features.csv": "match",
+  "train_ids.csv": "match",
+  "train_ground_truth.csv": "match",
+  "validation_features.csv": "match",
+  "validation_ids.csv": "match",
+  "validation_ground_truth.csv": "match",
+  "all_match": true
+}
+REMOTE/remote_conformal.sh: line 59:  1932 Segmentation fault      REMOTE/venv-ml/bin/python -m pytest -q -p no:cacheprovider tests/ml/test_category_conformal.py tests/ml/test_attack_category.py 2>&1
+      1933 Done                    | tail -2
+start_utc 2026-12-10T05:46:01Z
+resume_after_locale_fix 2026-12-10T05:46:01Z
+.............................................                            [100%]
+45 passed in 3.82s
+train_start 2026-12-10T05:46:05Z
+{"status": "validation_experiment_not_accepted", "run_dir": "REMOTE/out/tier2/20261210T054641051618Z", "model_version": "v1.0.0-B-tier2-attack-category-seed-42", "V_A": {"rows": 103124, "attack_rows": 4947}, "V_B": {"rows": 102817, "attack_rows": 5017}, "final_test_accessed": false}
+train_end 2026-12-10T05:46:42Z
+conformal_start 2026-12-10T05:46:42Z
+{"run_dir": "REMOTE/out/conformal/20261210T054653639906Z", "selected": "LAC@alpha=0.1", "consistency": {"checked": 200, "mismatches": 0, "selected": "LAC@alpha=0.1"}}
+finish_utc 2026-12-10T05:46:59Z
+instance: Vast CPU 20 vCPU / 63 GB (offer GPU GTX 1660 không dùng), 0,0814 USD/giờ, thuê 2026-12-10T05:34:51Z, hủy 2026-12-10T05:47:32Z (khoảng 13 phút, ước tính khoảng 0,02 USD)
+ghi chú: lần thử đầu (05:37Z, log bị xóa khi chạy lại) dừng vì pip segfault sau khi nâng pip, bỏ bước nâng pip; lần chạy thứ hai dừng vì pip/pytest segfault khi import readline với locale en_US.UTF-8 của image; chạy lại với LC_ALL=C.UTF-8 (remote_resume), dataset đã dựng và kiểm hash ở lần thứ hai được dùng lại.
