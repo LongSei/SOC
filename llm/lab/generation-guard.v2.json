@@ -1,0 +1,26 @@
+{
+  "name": "rag-lab-generation-guard-v2",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "motivation": "llm/lab/reports/diag-gen-r9-20261210/README.md: 8/17 item bị loại ở R9 do guard chặt hoặc bắt nhầm, không phải model bịa.",
+  "base": "guard v1 trong llm/lab/generation.py tại commit 2801933",
+  "changes": [
+    {"id": "G1", "check": "invented_number", "rule": "Bộ đọc số hiểu dấu phẩy ngăn nghìn kiểu 100,000,000.0 (nhóm 3 chữ số, có thể kèm phần thập phân sau dấu chấm)."},
+    {"id": "G2", "check": "invented_number", "rule": "Bỏ qua số thứ tự phân vị: 'phân vị (thứ) N', 'percentile N', 'Nth percentile', 'decile N' với N 1-2 chữ số."},
+    {"id": "G3", "check": "invented_number", "rule": "Số được phép gồm cả số trong toàn văn các thẻ mà item đã cite hợp lệ (sau khi kiểm citation), không chỉ trong quote. Summary và limitations không có citation nên không đổi."},
+    {"id": "G4", "check": "hypothesis_not_hedged", "rule": "Thêm từ rào đón 'possibility', 'perhaps'."},
+    {"id": "G5", "check": "remediation_executed", "rule": "Bỏ qua mẫu kiểm tra 'để đảm bảo / ensure / make sure ... đã được ...' (tối đa 6 từ giữa)."}
+  ],
+  "invariants": [
+    "v2 chỉ nới lỏng: item giữ lại theo v1 vẫn được giữ theo v2 (có test).",
+    "v2 vẫn loại mọi lỗi cài sẵn của FakeProvider mode mixed: IP lạ, mốc thời gian, số sai, quote bịa, ref không tồn tại, quote ngắn, giả thuyết khẳng định, xác nhận xâm nhập, remediation đã chạy (có test).",
+    "Mặc định CLI và CI vẫn là v1; v2 chỉ bật bằng --guard v2 cho tới khi D (Hưng) review."
+  ],
+  "offline_rescore": {
+    "input": "Lần chạy chẩn đoán R9 (llm/lab/diagnostic.gen-r9.json): report.json có item bị loại và briefs.jsonl có item giữ lại.",
+    "method": "Dựng lại output của model từ item giữ lại và item bị loại theo đúng vị trí, phát lại qua provider replay (không network), chấm bằng v1 rồi v2.",
+    "sanity_stop": "Phát lại với v1 phải cho đúng 173/190 claim giữ lại và cùng lý do loại; nếu khác thì dừng và báo, không dùng kết quả v2.",
+    "outputs": "Bảng từng item bị loại: lý do v1 và kết quả v2; tỷ lệ claim giữ lại v1 và v2."
+  },
+  "not_a_verdict": "Chấm lại offline chỉ trên R9 nên không kết luận R9 so với R0. Muốn so sánh cần chạy lại R0 trên cùng 30 event (duyệt ngân sách riêng), chấm cả hai bằng v2 với luật của llm/lab/confirmation.v3.json. Kết luận v3-confirm-48361919724 giữ nguyên."
+}
