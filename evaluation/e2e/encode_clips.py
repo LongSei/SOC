@@ -66,26 +66,40 @@ def encode_timeline(part: Path, timeline: Dict[str, Any], target: Path, work: Pa
     font = font_file()
     badge = work / "badge.txt"
     badge.write_text(timeline.get("badge", ""), encoding="utf-8")
-    chains = []
+    # Video gốc dài (hàng chục phút): không dùng một filtergraph trim nhiều nhánh (ffmpeg giữ khung hình của
+    # mọi nhánh trong RAM). Đổi một lần sang mp4 nhiều keyframe, rồi mã hóa từng đoạn và ghép bằng concat demuxer.
+    base = work / "base.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(part), "-vf", "fps=25", "-c:v", "libx264",
+                    "-preset", "ultrafast", "-crf", "18", "-g", "25", "-pix_fmt", "yuv420p", "-an", str(base)], check=True)
+    pieces = []
     for i, (start, end, speed, label) in enumerate(segments):
-        trim = f"trim=start={start:.3f}" + ("" if end is None else f":end={end:.3f}")
-        chain = f"[0:v]{trim},setpts=(PTS-STARTPTS)/{speed},fps=25,pad=iw:ih+{BAR}:0:0:color=0x0f172a"
+        if end is not None and (end - start) / speed < 0.08:
+            continue
+        vf = f"setpts=(PTS-STARTPTS)/{speed},fps=25,pad=iw:ih+{BAR}:0:0:color=0x0f172a"
         if font:
             text = work / f"speed-{i:03d}.txt"
             text.write_text(f"TUA NHANH x{speed}: {label}" if speed > 1 else "Tốc độ thật (x1)", encoding="utf-8")
             color = "0xd97706" if speed > 1 else "0x334155"
             common = f"fontfile={font}:expansion=none:fontcolor=white:fontsize=22:box=1:boxborderw=8:y=h-{BAR - 10}"
-            chain += (f",drawtext={common}:textfile={badge.as_posix()}:boxcolor=0x1e3a8a:x=14"
-                      f",drawtext={common}:textfile={text.as_posix()}:boxcolor={color}:x=w-tw-14")
-        chains.append(chain + f"[s{i}]")
-    chains.append("".join(f"[s{i}]" for i in range(len(segments))) + f"concat=n={len(segments)}:v=1:a=0[v]")
-    script = work / "filter.txt"
-    script.write_text(";\n".join(chains), encoding="utf-8")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(part), "-filter_complex_script", str(script),
-                    "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p",
-                    "-movflags", "+faststart", "-an", str(target)], check=True)
+            vf += (f",drawtext={common}:textfile={badge.as_posix()}:boxcolor=0x1e3a8a:x=14"
+                   f",drawtext={common}:textfile={text.as_posix()}:boxcolor={color}:x=w-tw-14")
+        piece = work / f"seg-{i:03d}.mp4"
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.3f}"]
+        if end is not None:
+            cmd += ["-t", f"{end - start:.3f}"]
+        cmd += ["-i", str(base), "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+                "-pix_fmt", "yuv420p", "-r", "25", "-an", str(piece)]
+        subprocess.run(cmd, check=True)
+        if piece.is_file() and piece.stat().st_size > 0:
+            pieces.append(piece)
+    listing = work / "concat.txt"
+    listing.write_text("".join(f"file '{x.resolve().as_posix()}'\n" for x in pieces), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy",
+                    "-movflags", "+faststart", str(target)], check=True)
+    for x in [base, *pieces]:
+        x.unlink(missing_ok=True)
     real = sum(((e if e is not None else start) - start) for start, e, _, _ in segments)
-    return {"segments": len(segments), "font": bool(font),
+    return {"segments": len(segments), "pieces": len(pieces), "font": bool(font),
             "speeds": sorted({sp for _, _, sp, _ in segments}),
             "fast_segments": [{"from_s": round(a, 1), "to_s": None if b is None else round(b, 1), "speed": sp, "label": lb}
                               for a, b, sp, lb in segments if sp > 1],

@@ -336,7 +336,7 @@ def run(h: Any) -> None:
     st = st if isinstance(st, dict) else {}
     model = {"model_version": st.get("model_version"),
              "bundle_manifest_sha256": om.sha256(ROOT / prod["bundle_dir"] / "manifest.json"),
-             "source": "ml/registry/models.v1.json stage production; model_version theo /api/v1/status"}
+             "source": "registry"}  # stage production của ml/registry/models.v1.json; model_version theo /api/v1/status
     p_start = prom_start_epoch(prom)
     h.banner_before = None
 
