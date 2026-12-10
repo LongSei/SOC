@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import copy
 import dataclasses
+import functools
 import hashlib
 import ipaddress
 import json
@@ -414,9 +415,9 @@ _HEDGE = re.compile(r"\b(?:co the|kha nang|nghi ngo|gia thuyet|co le|chua chac|n
 _CERTAIN = re.compile(r"(?<!chua )(?<!khong )\b(?:chac chan|chinh la|definitely|certainly|clearly)\b")
 
 # Guard v2 (llm/lab/generation-guard.v2.json): chỉ nới lỏng, bật bằng guard="v2".
-GUARD_VERSIONS = ("v1", "v2", "v3", "v4")
-_RELAXED = ("v2", "v3", "v4")  # các nới lỏng của v2 cũng có trong v3, v4
-_V3PLUS = ("v3", "v4")  # H1-H3 và C1 của v3 cũng có trong v4 (llm/lab/generation-guard.v4.json)
+GUARD_VERSIONS = ("v1", "v2", "v3", "v4", "v5")
+_RELAXED = ("v2", "v3", "v4", "v5")  # các nới lỏng của v2 cũng có trong v3, v4, v5
+_V3PLUS = ("v3", "v4", "v5")  # H1-H3 và C1 của v3 cũng có trong v4, v5 (generation-guard.v4.json, v5.json)
 DEFAULT_GUARD = "v1"
 _HEDGE_V2 = re.compile(r"\b(?:possibility|perhaps)\b")  # G4
 _THOUSANDS_DOT_DECIMAL = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?")  # G1
@@ -883,6 +884,8 @@ def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEF
                                  for c in item["citations"]]
                     if feature_card_mismatch(item["text"], cited_ids, event.features):
                         reason = "feature_card_mismatch"
+                if reason is None and guard == "v5":  # N1 của v5 chạy sau toàn bộ guard v3
+                    reason = number_feature_reason_v5(item["text"], event)
             if reason is None:
                 refs = [c["ref"].strip().strip("[]").strip().upper() for c in item["citations"]]
                 kept[section].append({"text": item["text"].strip(), "citations": [
@@ -901,6 +904,8 @@ def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEF
     summary = data.get("summary", "").strip()
     if summary:
         reason = check_text(summary, event, section="summary", guard=guard)
+        if reason is None and guard == "v5":
+            reason = number_feature_reason_v5(summary, event)
         if reason:
             drops.append({"section": "summary", "index": 0, "reason": reason, "text": _clip(summary)})
             summary = ""
@@ -908,6 +913,8 @@ def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEF
     kept["limitations"] = []
     for index, text in enumerate(data.get("limitations", [])):
         reason = check_text(text, event, section="limitations", guard=guard)
+        if reason is None and guard == "v5":
+            reason = number_feature_reason_v5(text, event)
         if reason:
             drops.append({"section": "limitations", "index": index, "reason": reason, "text": _clip(text)})
         else:
@@ -1555,6 +1562,203 @@ def number_attribution(text: str, features: dict, quantiles: dict) -> dict:
         else:
             unmatched += 1
     return {"checked": checked, "misattributed": misattributed, "unmatched": unmatched, "items": items}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Parser số-feature dùng chung (llm/lab/generation-guard.v5.json, mục parser): cho N1 của guard v5 và chỉ số
+# number_attribution_v2. Chỉ gắn số với feature; việc so giá trị do nơi gọi làm.
+# ---------------------------------------------------------------------------------------------------------
+
+NUMBER_ALIASES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "port": (("port", "ports", "cổng"), ("sport", "dsport")),
+    "ttl": (("ttl",), ("sttl", "dttl")),
+    "packets": (("packet", "packets", "gói", "gói tin"), ("spkts", "dpkts")),
+    "bytes": (("byte", "bytes"), ("sbytes", "dbytes", "smeansz", "dmeansz", "res_bdy_len")),
+    "size": (("size", "kích thước", "độ dài", "length"), ("smeansz", "dmeansz", "res_bdy_len", "sbytes", "dbytes")),
+    "time": (("giây", "second", "seconds", "ms", "mili giây", "millisecond", "milliseconds"),
+             ("dur", "sintpkt", "dintpkt", "sjit", "djit", "tcprtt", "synack", "ackdat")),
+    "connections": (("kết nối", "connection", "connections"),
+                    ("ct_srv_src", "ct_srv_dst", "ct_dst_ltm", "ct_src_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm",
+                     "ct_dst_src_ltm")),
+    "load": (("bps", "bit/s", "bits/s", "bits per second"), ("sload", "dload")),
+    "window": (("window", "cửa sổ"), ("swin", "dwin")),
+}
+_ALIAS_WORD = re.compile(r"(?<!\w)(" + "|".join(sorted(
+    (re.escape(w) for words, _ in NUMBER_ALIASES.values() for w in words), key=len, reverse=True)) + r")(?!\w)",
+    re.IGNORECASE)
+_ALIAS_GROUP = {w: frozenset(feats) for words, feats in NUMBER_ALIASES.values() for w in words}
+_CLAUSE_BREAK = re.compile(r"[;\n!?]|(?<!\d)\.(?!\d)|\b(?:nhưng|nhung|but|however|tuy nhiên|tuy nhien)\b",
+                           re.IGNORECASE)
+_SEGMENT_COMMA = re.compile(r"(?<!\d),|,(?!\d)")
+_LIST_SEP = re.compile(r"[\s()]*(?:,|/|&|\bvà\b|\band\b)?[\s()]*", re.IGNORECASE)
+_AFTER_FEATURE = re.compile(r"\s*\(?\s*")
+_UNIT_GAP = re.compile(r"\s*(?:[^\W\d_]+\s+){0,2}")
+N1_FEATURES = tuple(f for f in UNSW_FEATURES if f not in GENERIC_FEATURE_WORDS)
+
+
+@functools.lru_cache(maxsize=64)
+def _feature_regex(names: tuple[str, ...]):
+    if not names:
+        return None
+    return re.compile(r"(?<![a-z0-9_])(" + "|".join(sorted((re.escape(n) for n in names), key=len, reverse=True))
+                      + r")(?![a-z0-9_])", re.IGNORECASE)
+
+
+def _clause_bounds(text: str):
+    start = 0
+    for m in _CLAUSE_BREAK.finditer(text):
+        yield start, m.start()
+        start = m.end()
+    yield start, len(text)
+
+
+def bind_numbers(text: str, feature_names) -> list[dict]:
+    """Gắn từng số trong ``text`` với tập feature theo luật B1-B5 của generation-guard.v5.json.
+
+    ``text`` đã bỏ ref [Cn] (và với guard đã che IP/thời gian có trong input). Trả danh sách
+    ``{"start", "end", "raw", "features", "rule"}`` theo thứ tự xuất hiện; ``features`` là tuple tên feature
+    (theo cách viết trong ``feature_names``), rỗng nếu số bị bỏ qua (B3_skip, B4_skip) hoặc không gắn (B5).
+    """
+    canon = {}
+    for f in feature_names:
+        if isinstance(f, str) and f.lower() not in GENERIC_FEATURE_WORDS:
+            canon.setdefault(f.lower(), f)
+    feature_re = _feature_regex(tuple(sorted(canon)))
+    work = unicodedata.normalize("NFC", text)
+    work = _PERCENTILE_ORDINAL.sub(lambda m: " " * len(m.group(0)), work)  # G2, giữ vị trí ký tự
+    out: list[dict] = []
+    for c0, c1 in _clause_bounds(work):
+        clause = work[c0:c1]
+        numbers = list(_NUMBER.finditer(clause))
+        if not numbers:
+            continue
+        feats = [(m.start(), m.end(), canon[m.group(1).lower()]) for m in feature_re.finditer(clause)] \
+            if feature_re else []
+        aliases = [(m.start(), m.end(), m.group(1).lower()) for m in _ALIAS_WORD.finditer(clause)]
+        commas = [m.start() for m in _SEGMENT_COMMA.finditer(clause)]
+        respectively = bool(_RESPECTIVELY.search(clause.lower()))
+
+        def seg_start(pos: int) -> int:
+            return max((c + 1 for c in commas if c < pos), default=0)
+
+        def nearest_feature_in_segment(pos: int):
+            lo = seg_start(pos)
+            cands = [f for f in feats if f[0] >= lo and f[1] <= pos]
+            return cands[-1][2] if cands else None
+
+        def via_alias(word: str, pos: int, rule: str):
+            feature = nearest_feature_in_segment(pos)
+            if feature is not None and feature.lower() in _ALIAS_GROUP.get(word, ()):
+                return (feature,), rule
+            return (), rule + "_skip"
+
+        def distinct(items):
+            return tuple(dict.fromkeys(f for _, _, f in items))
+
+        # B1: dãy số liền nhau (chỉ cách bởi khoảng trắng, ngoặc, ',', '/', '&', 'và', 'and')
+        groups: list[list] = []
+        for m in numbers:
+            if groups and _LIST_SEP.fullmatch(clause[groups[-1][-1].end():m.start()]):
+                groups[-1].append(m)
+            else:
+                groups.append([m])
+        bound: dict[int, tuple[tuple[str, ...], str]] = {}
+        for g in groups:
+            if len(g) < 2:
+                continue
+            k = len(g)
+            before = distinct(f for f in feats if f[1] <= g[0].start())
+            after = distinct(f for f in feats if f[0] >= g[-1].end())
+            if len(before) == k:
+                pairs = before
+            elif respectively and len(after) == k:
+                pairs = after
+            else:
+                pairs = None
+            for i, m in enumerate(g):
+                bound[m.start()] = (((pairs[i],), "B1_pair") if pairs is not None
+                                    else (distinct(feats), "B1_any"))
+        for m in numbers:
+            if m.start() in bound:
+                features, rule = bound[m.start()]
+            else:
+                start, end = m.start(), m.end()
+                gap = _AFTER_FEATURE.match(clause, end)
+                next_feat = [f for f in feats if f[0] == gap.end()] if gap else []
+                unit = None
+                for a in aliases:
+                    if a[0] >= end:
+                        if _UNIT_GAP.fullmatch(clause[end:a[0]]):
+                            unit = a
+                        break
+                if next_feat:  # B2
+                    features, rule = (next_feat[0][2],), "B2"
+                elif unit is not None:  # B3
+                    features, rule = via_alias(unit[2], start, "B3")
+                else:  # B4 / B5
+                    binders = sorted([(f[1], "feature", f[2]) for f in feats if f[1] <= start]
+                                     + [(a[1], "alias", a[2]) for a in aliases if a[1] <= start])
+                    if not binders:
+                        features, rule = (), "B5"
+                    elif binders[-1][1] == "feature":
+                        features, rule = (binders[-1][2],), "B4"
+                    else:
+                        features, rule = via_alias(binders[-1][2], start, "B4")
+            out.append({"start": c0 + m.start(), "end": c0 + m.end(), "raw": m.group(0), "features": features,
+                        "rule": rule})
+    return out
+
+
+def number_feature_reason_v5(text: str, event: EventInput) -> str | None:
+    """N1 của guard v5: số được parser gắn với tập F phải là giá trị event hoặc mốc train của một feature trong F.
+
+    Chỉ gọi sau khi item đã qua toàn bộ guard v3, nên mọi số đã đọc được (luật số của v3).
+    """
+    masked = _mask_allowed(_REF_IN_TEXT.sub(" ", text), event)
+    for b in bind_numbers(masked, N1_FEATURES):
+        if not b["features"]:
+            continue
+        values = _as_decimal(b["raw"], "v5")
+        if not values:
+            continue
+        if any(_hit(values, _feature_allowed(f, event)) for f in b["features"]):
+            continue
+        return "number_feature_mismatch"
+    return None
+
+
+def number_attribution_v2(text: str, features: dict, quantiles: dict) -> dict:
+    """Chỉ số "số gán sai feature" bản 2 (generation-guard.v5.json, metric_number_attribution_v2).
+
+    Giá trị và luật gán sai như ``number_attribution``; cách gắn số dùng ``bind_numbers`` với tên feature của
+    event. Số bị bỏ qua hoặc không gắn không tính là đã kiểm (đếm ở ``skipped``).
+    """
+    bins = quantiles.get("bins", {}) if isinstance(quantiles, dict) else {}
+    clean = _REF_IN_TEXT.sub(lambda m: " " * len(m.group(0)), text)
+    names = [f for f in features if isinstance(f, str)]
+    values = {f: _feature_values(f, features, bins) for f in names}
+    checked = misattributed = unmatched = skipped = 0
+    items = []
+    for b in bind_numbers(clean, names):
+        if not b["features"]:
+            skipped += 1
+            continue
+        nums = [float(d) for d in _as_decimal(b["raw"], "v2")]
+        if not nums:
+            continue
+        checked += 1
+        attributed = set(b["features"])
+        if any(_close(n, v) for n in nums for f in attributed for v in values.get(f, [])):
+            continue
+        owners = sorted(g for g, vals in values.items() if g not in attributed
+                        and any(_close(n, v) for n in nums for v in vals))
+        if owners:
+            misattributed += 1
+            items.append({"number": b["raw"], "attributed": sorted(attributed), "owners": owners, "rule": b["rule"]})
+        else:
+            unmatched += 1
+    return {"checked": checked, "misattributed": misattributed, "unmatched": unmatched, "skipped": skipped,
+            "items": items}
 
 
 # ---------------------------------------------------------------------------------------------------------

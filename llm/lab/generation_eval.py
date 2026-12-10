@@ -190,6 +190,85 @@ def reconstruct_output(record: Mapping[str, Any], brief: Mapping[str, Any]) -> d
     return data
 
 
+def _is_v4_pre_drop(d: Mapping[str, Any]) -> bool:
+    """Item bị loại ở bước prompt v4 (trước guard): claim có khóa ``features``, summary/limitations có ``detail``."""
+    return "features" in d if d["section"] in generation.CLAIM_SECTIONS else "detail" in d
+
+
+def encode_placeholders(text: str, features: Mapping[str, Any], train_ref: Mapping[str, Mapping[str, str]],
+                        declared: list[str] | None = None) -> tuple[str, list[str]]:
+    """Mã hóa lại số đã điền của prompt v4 thành placeholder trỏ tới đúng chuỗi đã điền (generation-guard.v5.json,
+    offline_rescore). Prompt v4 cấm chữ số viết tay, nên mọi số còn lại trong text đã qua bước v4 đều do code điền.
+
+    Chọn placeholder đầu tiên (theo thứ tự tên feature) có chuỗi điền trùng nguyên văn; ưu tiên feature đã khai.
+    Số không khớp placeholder nào được giữ nguyên (khi phát lại sẽ bị loại, và kiểm tra tái tạo sẽ báo khác).
+    Trả (text đã mã hóa, các feature đã dùng).
+    """
+    refs = [(m.start(), m.end()) for m in generation._REF_IN_TEXT.finditer(text)]
+    names = sorted(f for f in features if isinstance(f, str))
+    if declared is not None:
+        names = [f for f in names if f in declared]
+    out, used, last = [], [], 0
+    for m in generation._NUMBER.finditer(text):
+        if any(a <= m.start() < b for a, b in refs):
+            continue
+        raw, token = m.group(0), None
+        for f in names:
+            value = features.get(f)
+            if value is not None and not isinstance(value, (bool, dict, list)) \
+                    and generation.fmt_event_value(value) == raw:
+                token = (f, None)
+                break
+            hit = next((k for k in generation.QUANTILE_KEYS if (train_ref.get(f) or {}).get(k) == raw), None)
+            if hit:
+                token = (f, hit)
+                break
+        if token is None:
+            continue
+        out.append(text[last:m.start()])
+        out.append("{" + token[0] + ("." + token[1] if token[1] else "") + "}")
+        used.append(token[0])
+        last = m.end()
+    out.append(text[last:])
+    return "".join(out), list(dict.fromkeys(used))
+
+
+def reconstruct_output_v4(record: Mapping[str, Any], brief: Mapping[str, Any], features: Mapping[str, Any],
+                          train_ref: Mapping[str, Mapping[str, str]]) -> dict:
+    """Như ``reconstruct_output`` cho lần chạy prompt v4: item loại ở bước v4 giữ nguyên text gốc của model,
+    item còn lại (giữ hoặc bị guard loại) được mã hóa lại số thành placeholder."""
+    data = reconstruct_output(record, brief)
+    dropped = record["llm"].get("dropped") or []
+    llm_brief = record["brief_source"] == "llm"
+    for section in generation.CLAIM_SECTIONS:
+        kept = iter(list(brief.get(section) or []) if llm_brief else [])
+        lost = {d["index"]: d for d in dropped if d["section"] == section}
+        items = []
+        for i, item in enumerate(data[section]):
+            if i in lost and _is_v4_pre_drop(lost[i]):
+                items.append({"text": item["text"], "features": list(lost[i].get("features") or []),
+                              "citations": item["citations"]})
+                continue
+            declared = None if i in lost else list(next(kept).get("features") or [])
+            text, used = encode_placeholders(item["text"], features, train_ref, declared)
+            items.append({"text": text, "features": declared if declared is not None else used,
+                          "citations": item["citations"]})
+        data[section] = items
+    pre = {(d["section"], d["index"]) for d in dropped if _is_v4_pre_drop(d)}
+    lims = []
+    for i, text in enumerate(data["limitations"]):
+        lims.append(text if ("limitations", i) in pre else encode_placeholders(text, features, train_ref)[0])
+    data["limitations"] = lims
+    if data.get("summary") and ("summary", 0) not in pre:
+        data["summary"] = encode_placeholders(data["summary"], features, train_ref)[0]
+    return data
+
+
+def prompt_variant_of(report: Mapping[str, Any]) -> str:
+    version = report.get("prompt_version")
+    return next((k for k, v in generation.PROMPT_VARIANTS.items() if v == version), generation.DEFAULT_PROMPT)
+
+
 class ReplayProvider:
     """Trả lần lượt output đã dựng lại theo đúng thứ tự các lần gọi gốc (prompt không chứa event_id);
     lỗi gốc được phát lại nguyên mã."""
@@ -217,25 +296,34 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
     events = generation.select_events(generation.load_events(Path(retrieval_report), variant), event_ids)
     if [e["event_id"] for e in events] != [r["event_id"] for r in report["events"]]:
         raise ValueError("Danh sách event khác report gốc")
+    # Lần chạy prompt v4 phát lại qua đúng đường prompt v4 (generation-guard.v5.json); prompt khác giữ cách cũ.
+    prompt_v4 = prompt_variant_of(report) == "v4"
+    by_id = {e["event_id"]: e for e in events}
+    quantiles = generation.load_quantiles() if prompt_v4 else None
     outputs: list = []
     for r in report["events"]:
         if not r["llm"].get("called"):
             continue
         if r["llm"].get("error"):
             outputs.append(generation.GenerationError(r["llm"]["error"]))
+        elif prompt_v4:
+            feats = generation.filter_features(by_id[r["event_id"]].get("features"))
+            outputs.append(reconstruct_output_v4(r, briefs[r["event_id"]], feats,
+                                                 generation.event_train_reference(feats, quantiles)))
         else:
             outputs.append(reconstruct_output(r, briefs[r["event_id"]]))
     kb = json.loads(Path(kb_path).read_text(encoding="utf-8"))
-    if "v4" in guards:
+    if "v4" in guards or "v5" in guards:
         mismatched = feature_card_mismatches(kb)
-        if mismatched:  # generation-guard.v4.json sanity_stop: mốc train của N1 phải trùng thẻ model đã đọc
+        if mismatched:  # generation-guard.v4/v5.json sanity_stop: mốc train của N1 phải trùng thẻ model đã đọc
             raise ValueError(f"Thẻ feature trong KB khác thẻ dựng lại từ train-quantiles: {mismatched[:5]}")
     original = {r["event_id"]: r for r in report["events"]}
     results: dict[str, Any] = {}
     per_event: dict[str, dict] = {}
     for guard in guards:
         provider = ReplayProvider(outputs)
-        replayed = generation.run(events, kb, provider=provider, max_calls=len(events), mode="replay", guard=guard)
+        replayed = generation.run(events, kb, provider=provider, max_calls=len(events), mode="replay", guard=guard,
+                                  **({"prompt_variant": "v4"} if prompt_v4 else {}))
         if provider.calls != len(outputs):
             raise ValueError("Số lần gọi khi phát lại khác bản gốc")
         if reports_dir is not None:
@@ -281,7 +369,9 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
                         row["detail"] = hit[0]["detail"]
             row["text"] = text or ""
             items.append(row)
-    return {"declaration": "generation-guard.v4.json" if "v4" in guards else "generation-guard.v3.json",
+    declaration = ("generation-guard.v5.json" if "v5" in guards else
+                   "generation-guard.v4.json" if "v4" in guards else "generation-guard.v3.json")
+    return {"declaration": declaration, "prompt_variant": prompt_variant_of(report),
             "variant": variant, "events": len(events),
             "original_guard": original_guard, "guards": list(guards), "sanity_reproduces_original": sanity, "original": {"claims_kept": orig_kept,
                                                                   "dropped_by_reason": dict(sorted(orig_drops.items()))},
@@ -307,11 +397,13 @@ def rescore_markdown(out: Mapping[str, Any]) -> str:
         text = it["text"].replace("|", "/")
         cells = " | ".join(it.get(f"{g}_reason") or "giữ lại" for g in guards)
         lines.append(f"| {it['event_id']} | {it['section']} | {cells} | {it.get('detail') or ''} | {text} |")
-    if "changes_v3_to_v4" in out:
-        c = out["changes_v3_to_v4"]
-        lines += ["", f"Đổi kết quả v3 -> v4: loại thêm {json.dumps(c['dropped_only_by_candidate'], ensure_ascii=False)}; "
-                      f"giữ lại thêm (lý do v3) {json.dumps(c['kept_only_by_candidate'], ensure_ascii=False)}; "
-                      f"cùng bị loại nhưng đổi lý do {c['both_dropped_reason_changed']}."]
+    for cand in ("v4", "v5"):
+        if f"changes_v3_to_{cand}" in out:
+            c = out[f"changes_v3_to_{cand}"]
+            lines += ["", f"Đổi kết quả v3 -> {cand}: loại thêm "
+                          f"{json.dumps(c['dropped_only_by_candidate'], ensure_ascii=False)}; "
+                          f"giữ lại thêm (lý do v3) {json.dumps(c['kept_only_by_candidate'], ensure_ascii=False)}; "
+                          f"cùng bị loại nhưng đổi lý do {c['both_dropped_reason_changed']}."]
     lines.append("")
     return "\n".join(lines)
 
@@ -546,6 +638,86 @@ def loop2(runs: Mapping[str, Path], retrieval_report: Path, fixture: Path, varia
             "llm_calls_total": sum(m["llm_calls"] or 0 for m in out_runs.values())}
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Báo lại vòng lặp sinh brief v2 theo chỉ số number_attribution_v2 (generation-guard.v5.json), chỉ đọc file.
+# Phân tích sau khi đã thấy kết quả: không đổi kết luận của generation-loop.v2.json.
+# ---------------------------------------------------------------------------------------------------------
+
+def _claim_texts(record: Mapping[str, Any], brief: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+    kept = ([item["text"] for s in generation.CLAIM_SECTIONS for item in (brief.get(s) or [])]
+            if record.get("brief_source") == "llm" else [])
+    dropped = [d.get("text") or "" for d in record["llm"].get("dropped") or []
+               if d["section"] in generation.CLAIM_SECTIONS]
+    return kept, dropped
+
+
+def attribution_counts(texts: list[str], features: Mapping[str, Any], quantiles: Mapping[str, Any], metric) -> dict:
+    claims = flagged = checked = mis = unmatched = 0
+    items = []
+    for text in texts:
+        att = metric(text, features, quantiles)
+        claims += 1
+        checked += att["checked"]
+        mis += att["misattributed"]
+        unmatched += att["unmatched"]
+        if att["misattributed"]:
+            flagged += 1
+            items += att["items"]
+    return {"claims": claims, "claims_with_misattributed": flagged, "misattributed_claim_rate": _rate(flagged, claims),
+            "numbers_checked": checked, "numbers_misattributed": mis, "numbers_unmatched": unmatched, "items": items}
+
+
+def loop2_attribution_v2(runs: Mapping[str, Path], retrieval_report: Path, variant: str = "R9",
+                         quantiles_path: Path | None = None) -> dict:
+    """Chỉ số số-gán-sai cũ (number_attribution) và bản 2 (number_attribution_v2) trên claim giữ lại và claim đề
+    xuất của các lần chạy loop-gen-v2; áp lại điều kiện (a) của selection_rule chỉ để mô tả."""
+    events = generation.load_events(Path(retrieval_report), variant)
+    features_by_id = {e["event_id"]: generation.filter_features(e.get("features")) for e in events}
+    quantiles = generation.load_quantiles(quantiles_path or generation.QUANTILES_PATH)
+    metrics = {"number_attribution": generation.number_attribution,
+               "number_attribution_v2": generation.number_attribution_v2}
+    out_runs: dict[str, dict] = {}
+    for rid, run_dir in runs.items():
+        run_dir = Path(run_dir)
+        report = json.loads((run_dir / "report.json").read_text(encoding="utf-8"))
+        briefs = {b["event_id"]: b["brief"] for b in map(json.loads,
+                  (run_dir / "briefs.jsonl").read_text(encoding="utf-8").splitlines())}
+        row: dict[str, Any] = {"prompt_version": report.get("prompt_version"), "guard": report.get("guard")}
+        for name, fn in metrics.items():
+            kept_all = {"kept": [], "proposed": []}
+            per = {"kept": [], "proposed": []}
+            for r in report["events"]:
+                if not r["llm"].get("called") or "dropped" not in r["llm"]:
+                    continue
+                kept, dropped = _claim_texts(r, briefs.get(r["event_id"]) or {})
+                feats = features_by_id.get(r["event_id"], {})
+                for scope, texts in (("kept", kept), ("proposed", kept + dropped)):
+                    c = attribution_counts(texts, feats, quantiles, fn)
+                    c["items"] = [{"event_id": r["event_id"], **x} for x in c["items"]]
+                    per[scope].append(c)
+            for scope in per:
+                agg = {k: sum(c[k] for c in per[scope]) for k in
+                       ("claims", "claims_with_misattributed", "numbers_checked", "numbers_misattributed",
+                        "numbers_unmatched")}
+                agg["misattributed_claim_rate"] = _rate(agg["claims_with_misattributed"], agg["claims"])
+                agg["items"] = [x for c in per[scope] for x in c["items"]]
+                kept_all[scope] = agg
+            row[name] = kept_all
+        out_runs[rid] = row
+    decision = {}
+    for name in metrics:
+        v3 = [out_runs[r][name]["kept"]["misattributed_claim_rate"] for r in sorted(out_runs) if r.startswith("v3")]
+        v4 = [out_runs[r][name]["kept"]["misattributed_claim_rate"] for r in sorted(out_runs) if r.startswith("v4")]
+        complete = len(v3) == 2 and len(v4) == 2 and None not in v3 + v4
+        separated = complete and max(v4) < min(v3)
+        status = ("thiếu lần chạy" if not complete else "v4 tách được (thấp hơn mọi lần v3)" if separated
+                  else "chưa phân định" if min(v4) < max(v3) else "v4 không tốt hơn")
+        decision[name] = {"v3": v3, "v4": v4, "a_misattribution_separated": separated, "status": status}
+    return {"declaration": "generation-guard.v5.json", "loop_declaration": LOOP2_DECLARATION,
+            "note": "Phân tích sau khi đã thấy kết quả; không đổi kết luận giữ prompt v3 của generation-loop.v2.json.",
+            "runs": out_runs, "condition_a": decision}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -569,7 +741,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--variant", required=True)
     r.add_argument("--output-dir", type=Path, required=True)
     r.add_argument("--guards", default="v1,v2,v3",
-                   help="Danh sách guard cách nhau bởi dấu phẩy, ví dụ v1,v2,v3,v4 (llm/lab/generation-guard.v4.json)")
+                   help="Danh sách guard cách nhau bởi dấu phẩy, ví dụ v1,v2,v3,v4,v5 (llm/lab/generation-guard.v5.json)")
     r.add_argument("--write-reports", action="store_true",
                    help="Ghi report phát lại theo từng guard (report-v1.json, report-v2.json) để chấm bằng score")
     l2 = sub.add_parser("loop2", help="Chấm các lần chạy của generation-loop.v2 (prompt v3 so với v4)")
@@ -578,7 +750,20 @@ def main(argv: list[str] | None = None) -> int:
     l2.add_argument("--fixture", type=Path, required=True)
     l2.add_argument("--variant", default="R9")
     l2.add_argument("--output", type=Path, required=True)
+    la = sub.add_parser("loop2-attribution",
+                        help="Chỉ số số-gán-sai cũ và bản 2 cho các lần chạy loop-gen-v2 (generation-guard.v5.json)")
+    la.add_argument("--run", action="append", required=True, help="RUN_ID=thư mục có report.json và briefs.jsonl")
+    la.add_argument("--retrieval-report", type=Path, required=True)
+    la.add_argument("--variant", default="R9")
+    la.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.cmd == "loop2-attribution":
+        out = loop2_attribution_v2({k: Path(v) for k, v in (item.split("=", 1) for item in args.run)},
+                                   args.retrieval_report, args.variant)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({k: v["status"] for k, v in out["condition_a"].items()}, ensure_ascii=False))
+        return 0
     if args.cmd == "loop2":
         out = loop2({k: Path(v) for k, v in (item.split("=", 1) for item in args.run)}, args.retrieval_report,
                     args.fixture, args.variant)
@@ -592,8 +777,9 @@ def main(argv: list[str] | None = None) -> int:
                       args.event_ids.read_text(encoding="utf-8").split(), args.variant,
                       guards=tuple(g.strip() for g in args.guards.split(",") if g.strip()),
                       reports_dir=args.output_dir if args.write_reports else None)
-        if "v3" in out["guards"] and "v4" in out["guards"]:
-            out["changes_v3_to_v4"] = guard_changes(out, "v3", "v4")
+        for cand in ("v4", "v5"):
+            if "v3" in out["guards"] and cand in out["guards"]:
+                out[f"changes_v3_to_{cand}"] = guard_changes(out, "v3", cand)
         args.output_dir.mkdir(parents=True, exist_ok=True)
         (args.output_dir / "rescore.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
                                                       encoding="utf-8")
