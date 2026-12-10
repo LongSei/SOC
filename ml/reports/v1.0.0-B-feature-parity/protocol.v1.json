@@ -1,0 +1,29 @@
+{
+  "protocol_id": "v1.0.0-B-feature-parity.v1",
+  "task": "C13: làm rõ và khóa chênh lệch số feature giữa bundle production (37) và bundle DEC04 seed 42 (43)",
+  "declared_before_results": true,
+  "scope": {
+    "bundles": "mọi thư mục có manifest.json dưới ml/bundle và ml/reports/*/bundles/*/seed-*, cộng các bundle_dir trong ml/registry/models.v1.json nếu file tồn tại",
+    "sources_compared": [
+      "manifest.json: model_feature_columns, event_feature_columns, unused_A_features",
+      "model.joblib: feature_names_in_ (chỉ đọc thuộc tính, không train)",
+      "preprocessor.joblib: feature_columns nếu có, nếu không thì thứ tự khóa fill_values",
+      "ml.adapter.PredictionAdapter: model_feature_columns, event_feature_columns sau khi nạp bundle",
+      "data/reports/unsw-nb15-dataset-v2/split_manifest.json: feature_columns (43 cột canonical của A)",
+      "data/fixtures/unsw-v2-development/runtime/event.schema.json: features.required",
+      "ml/train.py: drop_cols; ml/preprocess.py: LEGACY_FORBIDDEN_COLUMNS, EVENT_43_FORBIDDEN_COLUMNS",
+      "contracts/v1/catalog.yaml: Event (chỉ có trường features, không có danh sách cột)",
+      "docs/decisions.yaml DEC04: value.model_bundle"
+    ],
+    "splits": "chỉ validation (205.941 dòng); không đọc train ngoài việc dựng lại dataset, không mở test"
+  },
+  "acceptance": {
+    "A1_no_unexplained_difference": "Với mỗi bundle: manifest.model_feature_columns == model.feature_names_in_ == adapter.model_feature_columns, cùng thứ tự; input preprocessor == adapter.event_feature_columns; bundle 43 cột có event_feature_columns == split_manifest.feature_columns == event.schema.json required (cùng thứ tự). Mọi cột có ở một nguồn mà thiếu ở nguồn khác phải có lý do ghi trong code hoặc manifest (vd unused_A_features, drop_cols, forbidden). Số chênh không giải thích được phải bằng 0.",
+    "A2_no_forbidden_columns": "Không danh sách feature nào chứa srcip, dstip, stime, ltime, label, attack_cat, record_id.",
+    "A3_order_invariance": "Với bundle seed 42 và bundle production: điểm khi đưa cột vào theo thứ tự đảo ngược và theo thứ tự chữ cái phải bằng đúng từng bit điểm theo thứ tự canonical (chênh tuyệt đối tối đa 0.0).",
+    "A4_rescore_reproduces_DEC04": "Chấm lại validation bằng PredictionAdapter trên bundle baseline seed 42 (metadata/receipt khôi phục đúng byte theo hash trong manifest), threshold_override = t_R = 0.617296224162088, luật alert score >= t_R, chia V_A/V_B theo int(sha256(record_id).hexdigest(), 16) % 2 (chẵn V_A). Đạt khi bằng đúng số nguyên: V_A FN 4, FP 1359; V_B FN 8, FP 1350; tổng FN 12, FP 2709; mẫu số 205941 dòng (9964 attack, 195977 benign). Nguồn số kỳ vọng: ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json.",
+    "A5_byte_integrity": "Artifact joblib phải khớp sha256 trong manifest (không khớp là lỗi). File JSON metadata/receipt chỉ được chấp nhận khi khớp byte hoặc khớp sau khi đổi LF thành CRLF (lỗi line ending đã biết, PR #116 khôi phục seed 42); khác kiểu khác là lỗi."
+  },
+  "if_not_run": "Nếu không chấm lại được trong ngân sách thì A4 ghi chưa chạy kèm lý do, không ghi đạt.",
+  "compute": "Chấm lại chạy trên máy thuê (Vast, CPU), dataset v2 dựng lại từ raw bằng data.prepare_grouped và kiểm hash với split_manifest.json; không train."
+}

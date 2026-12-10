@@ -884,3 +884,11 @@ dd2d150251faa01677b806fe61e7f78ac3bef741864ec2fb25406dd07e16b2a2  evaluation/rep
 f217efb0c990aa2328862f334edb9cba0de124da5c990ea9bd14fe57610522de  evaluation/reports/v1.0.0-A-simple-rule-baseline/summary.md
 9020167f52a0b268e77c4119be944bb6047469b7bd64bc462a9c5c37e55248e4  evaluation/simple_rule_baseline.py
 5ef08accf95ff773bfaab982e1131b062098071f791508a508725ec21708df23  tests/evaluation/test_simple_rule_baseline.py
+53832ab3696c00d721680f236c924ab3417aafeea58cb4ac4ee057eebac215ec  ml/feature_parity.py
+86999f337e379431393d15bbbfc51e24b58e233a4817d4d939ce3246d0650b72  ml/reports/v1.0.0-B-feature-parity/README.md
+406e627e3ebd065419420e6dd862f07d8fd922ba6bfa4b95bb7b6c3809dc763f  ml/reports/v1.0.0-B-feature-parity/feature-parity.json
+ffecdf48c001234e5a00a9d302f1ee1cc9dfbfc5e28d1118e27504113640cc74  ml/reports/v1.0.0-B-feature-parity/protocol.v1.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rebuild-hash-check.json
+d5fdf0eba0c189b8cb0f602e082cbb16b0e9e6edcb7839806426599e32d2429c  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rescore-validation.json
+a56c7353bb31d5bbf3c69e08da10619790d9df0dcf17728aeb9e301c338ef9a2  ml/reports/v1.0.0-B-feature-parity/vast-20261210/run-log.txt
+5a57303189f4ace3de21ac0b7e0282f9be15c0e818110bd8dff63f704ce4cc73  tests/ml/test_feature_parity.py
