@@ -190,6 +190,7 @@ def test_failure_badge_keeps_alert_and_reason(browser_page, ui_url, code, label)
     expect(badge.get_by_test_id("brief-origin")).to_have_attribute("data-origin", "failure")
     expect(badge.get_by_test_id("brief-reason")).to_have_text(f"{label} ({code})")
     expect(dialog.get_by_role("alert")).to_contain_text("Alert vẫn được giữ")
+    expect(dialog.get_by_role("alert")).to_contain_text("xem trực tiếp dữ liệu flow")
     expect(dialog.locator('[data-claim-id]')).to_have_count(0)
     dialog.get_by_role("button", name="Đóng Brief", exact=True).click()
     # Alert row is still listed after closing a failed brief.

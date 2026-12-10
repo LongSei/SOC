@@ -154,8 +154,28 @@ test("timestamp is fixed UTC; invalid values are absent", () => {
   for (const bad of [0, -1, NaN, "1", null, undefined, 8.64e16]) assert.equal(status.formatCreatedAt(bad), null);
 });
 
+test("no BriefResult yet: pending is 'Đang tạo', not_requested is 'no brief'; ready/failed need a result", () => {
+  const pending = plain(status.describeAlertBriefStatus("pending"));
+  assert.equal(pending.origin, "pending");
+  assert.equal(pending.originLabel, "Đang tạo");
+  assert.equal(pending.originBasis, "alert");
+  assert.equal(pending.reason, null);
+  assert.equal(pending.modelVersion, null);
+  const none = plain(status.describeAlertBriefStatus("not_requested"));
+  assert.equal(none.origin, "none");
+  assert.match(none.originLabel, /Không có brief/);
+  assert.match(none.trustNote, /dữ liệu flow/);
+  for (const other of ["ready", "failed", undefined, null, "PENDING", 1]) {
+    assert.equal(status.describeAlertBriefStatus(other), null, String(other));
+  }
+});
+
 test("badge wording never shows score as probability nor claims confirmed intrusion or safety", () => {
   const texts = [status.STATUS_DISCLAIMER];
+  for (const alertStatus of ["pending", "not_requested"]) {
+    const view = status.describeAlertBriefStatus(alertStatus);
+    texts.push(view.originLabel, view.trustNote, view.guard.note);
+  }
   for (const brief of [base, { ...base, status: "failure" }, { ...base, model_version: "fake" },
     { ...base, model_version: "template-fallback-v1" }, { ...base, model_version: null }]) {
     const view = status.describeBriefStatus(brief);

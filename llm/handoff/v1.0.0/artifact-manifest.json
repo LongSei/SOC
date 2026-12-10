@@ -10,7 +10,7 @@
     },
     {
       "path": "app/ui/brief/IncidentBrief.tsx",
-      "sha256": "4d30897f383da103a2df218bcf834eafba6017240c338d744dc5666b67b3e312"
+      "sha256": "c89f460ae6366c6def3753d277c80a03f8b214951f76eecf494ed43021cbfee1"
     },
     {
       "path": "app/ui/brief/SourceReference.tsx",
@@ -690,7 +690,7 @@
     },
     {
       "path": "app/ui/brief/briefStatus.ts",
-      "sha256": "70d83962518c92bc468e3a68dbee67f31b2e9680c82354e33f4403c03fdcbb41"
+      "sha256": "67804c5852846ea53252105cd97ecd9718079a7642c85bf24d5af8fa0de2643d"
     },
     {
       "path": "app/ui/brief/sourceApi.ts",
@@ -702,15 +702,15 @@
     },
     {
       "path": "app/ui/brief/BriefStatusBadge.tsx",
-      "sha256": "3f790691b91ebca0eea8476aa194c1a50600405dbc3f646552d6ebb4a5e4a430"
+      "sha256": "cfa209d58672a98a3696ba79adc59ede5606d079f47cad4800fe82ea71c05dc1"
     },
     {
       "path": "tests/llm/test_brief_claims.mjs",
-      "sha256": "c96bb2f42ad1b82df86a8e2e661bc7787b7f73ca9c4b951c92e28b1b22b1ad23"
+      "sha256": "81e90f5fd7f929ea8860108cff45639d6f20bcc0e42a9dacf209361b22cb4a6c"
     },
     {
       "path": "tests/llm/test_brief_claim_sources_ui.py",
-      "sha256": "bd8aa050de7b4c840f08243871bdfbcb1cd83670fdb4fd2369497cb9f2f5bb7e"
+      "sha256": "3a2ac82ccd8d3a8b85a4dc996c9f1a64c3c5b8ae1abdd91d9283fbcb9de9a91f"
     }
   ],
   "runtime_profile": {

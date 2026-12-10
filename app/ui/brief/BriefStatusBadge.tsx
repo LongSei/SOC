@@ -1,5 +1,5 @@
 import React from "react";
-import { Bot, CircleHelp, CircleX, Cog, FlaskConical } from "lucide-react";
+import { Bot, CircleHelp, CircleMinus, CircleX, Cog, FlaskConical, Hourglass } from "lucide-react";
 import { STATUS_DISCLAIMER, type BriefOrigin, type BriefStatusView } from "./briefStatus";
 
 // Màu chỉ bổ trợ: mỗi trạng thái có biểu tượng và nhãn chữ riêng. Không dùng màu "tốt"
@@ -10,6 +10,8 @@ const TONE: Record<BriefOrigin, { icon: React.ElementType; className: string }> 
   mock: { icon: FlaskConical, className: "border-warn-bd bg-warn-bg text-warn" },
   failure: { icon: CircleX, className: "border-bad-bd bg-bad-bg text-bad" },
   unknown: { icon: CircleHelp, className: "border-warn-bd bg-warn-bg text-warn" },
+  pending: { icon: Hourglass, className: "border-line-strong bg-page text-muted" },
+  none: { icon: CircleMinus, className: "border-line-strong bg-page text-muted" },
 };
 
 function reasonText(status: BriefStatusView): string {
@@ -46,6 +48,8 @@ export const BriefStatusBadge: React.FC<{ status: BriefStatusView }> = ({ status
         </span>
       </div>
       <p data-testid="brief-trust" className="text-xs text-ink">{status.trustNote}</p>
+      {/* Chưa có BriefResult: không có lý do/guard/version để liệt kê. */}
+      {status.originBasis !== "alert" && <>
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
         {rows.map(([label, value, testId]) => (
           <div key={label} className="min-w-0">
@@ -60,6 +64,7 @@ export const BriefStatusBadge: React.FC<{ status: BriefStatusView }> = ({ status
         </ul>
       )}
       <p className="text-[11px] text-muted">{status.guard.note}</p>
+      </>}
       {status.originBasis === "model_version" && (
         <p className="text-[11px] text-muted">Nguồn sinh suy từ model_version; BriefResult v1 chưa có trường ghi rõ brief do LLM hay tất định.</p>
       )}

@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckSquare, FileText, ExternalLink, Info, ListTree, X } from "lucide-react";
-import type { BriefResult } from "../types";
+import type { Alert, BriefResult } from "../types";
 import { SourceReference } from "./SourceReference";
 import { splitBriefSummary, summaryParts } from "./briefPresentation";
 import { checklistClaim, describeSource, segmentClaims, structuredClaims, type BriefClaim, type TextSegment } from "./briefClaims";
-import { describeBriefStatus } from "./briefStatus";
+import { describeAlertBriefStatus, describeBriefStatus } from "./briefStatus";
 import { BriefStatusBadge } from "./BriefStatusBadge";
 import { ClaimEvidence, ClaimSpan } from "./ClaimEvidence";
 import { useSourceCache } from "./sourceApi";
@@ -27,9 +27,11 @@ interface IncidentBriefProps {
   brief: BriefResult | null;
   isLoading: boolean;
   onClose: () => void;
+  /** Alert đang mở. Khi chưa có BriefResult, huy hiệu hiện trạng thái pending/not_requested của alert. */
+  alert?: Pick<Alert, "event_id" | "brief_status"> | null;
 }
 
-export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, onClose }) => {
+export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, onClose, alert }) => {
   const [activeClaimId, setActiveClaimId] = useState<string | null>(null);
   const sources = useSourceCache(brief?.corpus_version, brief?.index_version);
   useEffect(() => setActiveClaimId(null), [brief?.job_id]);
@@ -66,7 +68,33 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
       </div>
     );
   }
-  if (!brief || !view) return null;
+  if (!brief || !view) {
+    // Chưa có BriefResult: chỉ hiện trạng thái thật của alert, không dựng nội dung brief.
+    const pending = alert ? describeAlertBriefStatus(alert.brief_status) : null;
+    if (!alert || !pending) return null;
+    return (
+      <div role="dialog" aria-modal="true" aria-label="Incident Brief" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
+        <div className="rounded-card border border-line bg-structure p-[3px] shadow-pop w-full max-w-lg">
+          <div className="rounded-inner border border-line bg-surface">
+            <div className="flex items-start justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-line">
+              <div className="flex items-start gap-2 min-w-0">
+                <BookOpen className="w-5 h-5 mt-0.5 shrink-0 text-accent" />
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-ink">Investigation Brief</h3>
+                  <p className="text-xs text-muted break-all">Event: {alert.event_id}</p>
+                </div>
+              </div>
+              <button type="button" onClick={onClose} aria-label="Đóng Incident Brief"
+                className="p-1 rounded-ctl text-muted hover:text-ink hover:bg-structure-2 shrink-0">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-5"><BriefStatusBadge status={pending} /></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   const { failed, summary } = view;
   const activeClaim = view.all.find(claim => claim.id === activeClaimId) ?? null;
   const evidence = (claim: BriefClaim | null) => claim && activeClaim?.id === claim.id ? (
@@ -114,6 +142,7 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
               <div role="alert" className="rounded-ctl border border-bad-bd bg-bad-bg p-3 text-sm text-bad">
                 <p className="font-semibold">Tạo brief thất bại. Alert vẫn được giữ để xem xét.</p>
                 <p className="text-xs font-mono break-all mt-1">Mã lỗi: {brief.error_code || "Không có mã lỗi"}</p>
+                <p className="text-xs mt-1">Không có nội dung brief để dựa vào. Analyst cần xem trực tiếp dữ liệu flow của alert (nút Xem chi tiết flow trên bảng alert).</p>
               </div>
             )}
 

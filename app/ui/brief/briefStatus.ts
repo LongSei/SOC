@@ -10,7 +10,8 @@
  * không đổi priority. Module không import gì để test node chạy được sau khi transpile.
  */
 
-export type BriefOrigin = "llm" | "deterministic" | "mock" | "failure" | "unknown";
+/** `pending`/`none`: chưa có BriefResult, suy từ `brief_status` của Alert (enum sẵn có, không đổi contract). */
+export type BriefOrigin = "llm" | "deterministic" | "mock" | "failure" | "unknown" | "pending" | "none";
 
 export interface ReasonView { code: string; label: string }
 
@@ -27,8 +28,8 @@ export interface BriefStatusView {
   origin: BriefOrigin;
   originLabel: string;
   trustNote: string;
-  /** `field`: từ trường `brief_source` đề xuất; `model_version`: suy từ tên model. */
-  originBasis: "status" | "field" | "model_version" | "none";
+  /** `field`: từ trường `brief_source` đề xuất; `model_version`: suy từ tên model; `alert`: từ Alert.brief_status. */
+  originBasis: "status" | "field" | "model_version" | "none" | "alert";
   reason: ReasonView | null;
   guard: GuardView;
   createdAt: string | null;
@@ -51,6 +52,10 @@ const ORIGIN_TEXT: Record<BriefOrigin, [string, string]> = {
     "Không có nội dung brief để dựa vào. Alert vẫn được giữ; xem xét thủ công."],
   unknown: ["Chưa xác định nguồn sinh brief",
     "Không xác định được brief do LLM hay tất định; đối xử như nội dung chưa kiểm."],
+  pending: ["Đang tạo",
+    "Brief chưa có: job đang chờ hoặc đang xử lý. Alert đã được lưu và xem được ngay; không cần chờ brief để xem dữ liệu flow."],
+  none: ["Không có brief (chưa yêu cầu / không định tuyến LLM)",
+    "Alert không có job brief (vd Unscored hoặc worker brief tắt). Alert vẫn được giữ; xem trực tiếp dữ liệu flow."],
 };
 
 const REASONS: Record<string, string> = {
@@ -173,5 +178,21 @@ export function describeBriefStatus(brief: Record<string, unknown>): BriefStatus
     guard: guardView(brief, origin),
     createdAt: formatCreatedAt(brief.created_at_ms),
     modelVersion, promptVersion,
+  };
+}
+
+/**
+ * Trạng thái khi CHƯA có BriefResult, đọc từ `Alert.brief_status` (not_requested | pending | ready | failed).
+ * Chỉ trả view cho `pending` và `not_requested`; `ready`/`failed` cần BriefResult nên trả null.
+ */
+export function describeAlertBriefStatus(alertBriefStatus: unknown): BriefStatusView | null {
+  const origin: BriefOrigin | null = alertBriefStatus === "pending" ? "pending"
+    : alertBriefStatus === "not_requested" ? "none" : null;
+  if (!origin) return null;
+  const [originLabel, trustNote] = ORIGIN_TEXT[origin];
+  return {
+    origin, originLabel, trustNote, originBasis: "alert", reason: null,
+    guard: { available: false, dropped: null, proposed: null, kept: null, byReason: [], note: "Chưa có BriefResult." },
+    createdAt: null, modelVersion: null, promptVersion: null,
   };
 }
