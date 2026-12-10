@@ -2,15 +2,19 @@ import React, { useState } from "react";
 import { AlertRow } from "./AlertRow";
 import { Filter, Search } from "lucide-react";
 import type { Alert } from "../types";
+import { isBinaryReview, REVIEW_REQUIRED_LABEL, SCORE_HINT } from "./policyDisplay";
 
 interface AlertTableProps {
   alerts: Alert[];
+  policyVersion?: string;
   onViewFlow: (alert: Alert) => void;
   onViewBrief: (alert: Alert) => void;
   onAction: (alert: Alert, action: "acknowledge" | "escalate" | "false_positive" | "close") => void;
 }
 
-export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onViewBrief, onAction }) => {
+export const AlertTable: React.FC<AlertTableProps> = ({ alerts, policyVersion, onViewFlow, onViewBrief, onAction }) => {
+  // binary-review: chỉ có gắn cờ cần xem xét (Medium) và Unscored; High/Critical/Low chưa bật.
+  const binaryReview = isBinaryReview(policyVersion) || alerts.some((a) => isBinaryReview(a.policy_version));
   const [searchTerm, setSearchTerm] = useState("");
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -54,10 +58,16 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onVi
                 className="h-8 px-2.5 rounded-ctl border border-line bg-surface text-xs text-ink focus:outline-none focus:border-accent"
               >
                 <option value="ALL">Mọi Priority</option>
-                <option value="Critical">Critical</option>
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
+                {binaryReview ? (
+                  <option value="Medium">{REVIEW_REQUIRED_LABEL} (Medium)</option>
+                ) : (
+                  <>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </>
+                )}
                 <option value="Unscored">Unscored</option>
               </select>
 
@@ -90,7 +100,7 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onVi
                 <th className="py-2.5 px-3.5">Alert ID</th>
                 <th className="py-2.5 px-3.5">Event / Run</th>
                 <th className="py-2.5 px-3.5">Priority</th>
-                <th className="py-2.5 px-3.5">ML Score</th>
+                <th className="py-2.5 px-3.5" title={SCORE_HINT}>ML Score</th>
                 <th className="py-2.5 px-3.5">Case Status</th>
                 <th className="py-2.5 px-3.5">Incident Brief</th>
                 <th className="py-2.5 px-3.5 text-right">Thao Tác Triage</th>

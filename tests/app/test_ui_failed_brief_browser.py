@@ -1,0 +1,116 @@
+"""Browser check tùy chọn (UI build thật, API fixture, không gọi LLM): alert brief failed mở được panel.
+
+Chạy sau `npm run build` trong app/ui: SOC_TEST_BRIEF_UI=1 pytest tests/app/test_ui_failed_brief_browser.py
+"""
+import os
+from pathlib import Path
+import socket
+import threading
+import time
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+import pytest
+import uvicorn
+
+pytestmark = pytest.mark.skipif(os.getenv("SOC_TEST_BRIEF_UI") != "1",
+                                reason="Opt-in sau khi build app/ui: SOC_TEST_BRIEF_UI=1")
+
+ALERT = dict(alert_id="synthetic-alert", run_id="synthetic-run", event_id="synthetic-event", priority="Medium",
+             score=0.8123, policy_version="synthetic-policy", case_status="open", brief_status="failed",
+             created_at_ms=1, updated_at_ms=1)
+FAILURE = dict(job_id="synthetic-job", alert_id="synthetic-alert", run_id="synthetic-run", event_id="synthetic-event",
+               status="failure", schema_version="1.0.0", summary="Chưa tạo được Incident Brief hợp lệ.", checklist=[],
+               uncertainty="Không có kết luận điều tra từ lần xử lý này.", source_references=[],
+               error_code="ERR_LLM_CONFIG", model_version="synthetic-model", created_at_ms=1)
+
+
+@pytest.fixture
+def page():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, channel=os.getenv("SOC_TEST_BROWSER_CHANNEL", "chrome"))
+        page = browser.new_page(viewport={"width": 1440, "height": 1000})
+        page.set_default_timeout(5000)
+        page.route("**/*", lambda route: route.continue_()
+                   if urlsplit(route.request.url).hostname in {"127.0.0.1", "localhost", "::1"} else route.abort())
+        yield page
+        browser.close()
+
+
+@pytest.fixture
+def ui_url():
+    dist = Path("app/ui/dist").resolve()
+    assert (dist / "index.html").is_file(), "Build app/ui trước khi kiểm browser"
+    app = FastAPI()
+    app.mount("/", StaticFiles(directory=dist, html=True), name="test-ui")
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+    thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+    thread.start()
+    try:
+        for _ in range(200):
+            if server.started:
+                break
+            time.sleep(.01)
+        assert server.started
+        yield f"http://127.0.0.1:{sock.getsockname()[1]}"
+    finally:
+        server.should_exit = True
+        thread.join(5)
+        sock.close()
+
+
+def fixture_apis(page, alert, brief_status=200, brief=None):
+    page.route("**/api/v1/session", lambda route: route.fulfill(
+        json=dict(user_id="synthetic-reader", roles=["reader"], auth_mode="fixture")))
+    page.route("**/api/v1/alerts?*", lambda route: route.fulfill(json=[alert]))
+    page.route("**/api/v1/status", lambda route: route.fulfill(json={"status": "ok", "service": "fixture", "version": "test"}))
+    page.route(f"**/api/v1/alerts/{alert['alert_id']}/brief", lambda route: route.fulfill(
+        status=brief_status, json=brief if brief is not None else {"detail": "not found"}))
+
+
+def test_failed_brief_opens_panel_with_error_code_and_flow_hint(page, ui_url):
+    from playwright.sync_api import expect
+    fixture_apis(page, ALERT, brief=FAILURE)
+    page.goto(ui_url)
+    row = page.get_by_role("row").filter(has_text="synthetic-event")
+    expect(row.get_by_role("button", name="Xem Brief")).to_have_count(0)
+    row.get_by_role("button", name="Failed").click()
+    dialog = page.get_by_role("dialog", name="Incident Brief", exact=True)
+    alert_box = dialog.get_by_role("alert")
+    expect(alert_box).to_contain_text("ERR_LLM_CONFIG")
+    expect(alert_box).to_contain_text("Alert vẫn được giữ")
+    expect(alert_box).to_contain_text("dữ liệu flow")
+    expect(dialog.get_by_role("checkbox")).to_have_count(0)
+    dialog.get_by_role("button", name="Đóng Incident Brief").click()
+    expect(dialog).not_to_be_visible()
+    # Priority/score của alert không đổi sau khi mở brief lỗi.
+    expect(row).to_contain_text("0.8123")
+    expect(row).to_contain_text("Medium")
+
+
+def test_failed_alert_without_brief_result_still_opens_notice(page, ui_url):
+    from playwright.sync_api import expect
+    fixture_apis(page, ALERT, brief_status=404)
+    page.goto(ui_url)
+    row = page.get_by_role("row").filter(has_text="synthetic-event")
+    row.get_by_role("button", name="Failed").click()
+    dialog = page.get_by_role("dialog", name="Incident Brief", exact=True)
+    expect(dialog.get_by_role("alert")).to_contain_text("Mã lỗi: không có")
+    expect(dialog.get_by_role("alert")).to_contain_text("dữ liệu flow")
+    dialog.get_by_role("button", name="Xem chi tiết flow").click()
+    expect(dialog).not_to_be_visible()
+    expect(page.get_by_text("Chi Tiết Network Flow: synthetic-event")).to_be_visible()
+
+
+def test_pending_brief_shows_dang_tao_without_open_button(page, ui_url):
+    from playwright.sync_api import expect
+    fixture_apis(page, {**ALERT, "brief_status": "pending"})
+    page.goto(ui_url)
+    row = page.get_by_role("row").filter(has_text="synthetic-event")
+    expect(row).to_contain_text("Đang tạo")
+    expect(row.get_by_role("button", name="Failed")).to_have_count(0)
+    expect(row.get_by_role("button", name="Xem Brief")).to_have_count(0)

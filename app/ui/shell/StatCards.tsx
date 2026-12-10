@@ -1,15 +1,19 @@
 import React from "react";
 import { AlertTriangle, Database, Activity, ShieldCheck } from "lucide-react";
 import type { Alert } from "../types";
+import { isBinaryReview, REVIEW_REQUIRED_LABEL } from "../alerts/policyDisplay";
 
 interface StatCardsProps {
   alerts: Alert[];
+  policyVersion?: string;
 }
 
-export const StatCards: React.FC<StatCardsProps> = ({ alerts }) => {
+export const StatCards: React.FC<StatCardsProps> = ({ alerts, policyVersion }) => {
   const total = alerts.length;
-  const criticalHigh = alerts.filter(
-    (a) => a.priority === "Critical" || a.priority === "High"
+  // binary-review không có bậc High/Critical: thẻ đếm alert gắn cờ cần xem xét thay vì luôn bằng 0.
+  const binaryReview = isBinaryReview(policyVersion) || alerts.some((a) => isBinaryReview(a.policy_version));
+  const criticalHigh = alerts.filter((a) =>
+    binaryReview ? a.priority === "Medium" : a.priority === "Critical" || a.priority === "High"
   ).length;
   const readyBriefs = alerts.filter((a) => a.brief_status === "ready").length;
 
@@ -31,11 +35,15 @@ export const StatCards: React.FC<StatCardsProps> = ({ alerts }) => {
       <div className="rounded-card border border-line bg-structure p-[3px] shadow-card">
         <div className="rounded-inner border border-line bg-surface p-3.5 h-full flex flex-col justify-between">
           <div className="flex items-center justify-between text-muted mb-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em]">Nguy Cấp (Critical / High)</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em]">
+              {binaryReview ? `${REVIEW_REQUIRED_LABEL} (binary-review)` : "Nguy Cấp (Critical / High)"}
+            </span>
             <AlertTriangle className="w-4 h-4 text-bad" />
           </div>
           <div className="text-2xl font-bold font-mono text-bad tabular-nums">{criticalHigh}</div>
-          <div className="text-[11px] text-muted mt-1">Cần ưu tiên xem xét trước</div>
+          <div className="text-[11px] text-muted mt-1">
+            {binaryReview ? "Triage nhị phân: model gắn cờ; High/Critical chưa bật" : "Cần ưu tiên xem xét trước"}
+          </div>
         </div>
       </div>
 
