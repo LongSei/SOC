@@ -48,6 +48,22 @@ def summary_context(job: BriefJob, *, legacy: bool = False) -> str:
     return f"Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên {priority}."
 
 
+# Phiên bản cách code ghép câu core vào summary. Prompt version không đủ phân biệt vì
+# đổi câu Medium không đổi prompt (vẫn source-brief-v8). Worker live luôn dùng CURRENT.
+CORE_ASSEMBLY_LEGACY = "core-summary-v1-priority-tier"
+CORE_ASSEMBLY_CURRENT = "core-summary-v2-medium-review-required"
+CORE_ASSEMBLIES = (CORE_ASSEMBLY_CURRENT, CORE_ASSEMBLY_LEGACY)
+
+
+def summary_context_for(job: BriefJob, assembly: str) -> str:
+    """Câu core theo đúng assembly đã tạo output; assembly lạ bị từ chối, không đoán."""
+    if assembly == CORE_ASSEMBLY_CURRENT:
+        return summary_context(job)
+    if assembly == CORE_ASSEMBLY_LEGACY:
+        return summary_context(job, legacy=True)
+    raise ValueError("Unknown core assembly")
+
+
 class BriefWorker:
     def __init__(
         self,

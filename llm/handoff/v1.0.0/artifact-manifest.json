@@ -106,7 +106,7 @@
     },
     {
       "path": "llm/evaluate.py",
-      "sha256": "a28e26667639099cdb02f34ebd4cd716bf36ca4405c118c6bb32a7d3c463ef4d"
+      "sha256": "1f76cd0ea63e333623f2406c275cea432e46c2aef32b35be0b3950b44e9b9454"
     },
     {
       "path": "llm/evaluation/BLIND_RELEVANCE_REVIEW.md",
@@ -406,7 +406,7 @@
     },
     {
       "path": "llm/worker.py",
-      "sha256": "b22466061d3b44acd9e2042ebd0b89bf6b5fb0a63b000cb4e24c8a448820f616"
+      "sha256": "a078efad3edcc9c2a8345899d514b4eee63f5dfe8245aad3eaea45c19055c1bd"
     },
     {
       "path": "prototype/requirements.lock.txt",
@@ -683,6 +683,14 @@
     {
       "path": "llm/reports/v1.0.0-D-brief-ui-20261203/verification.json",
       "sha256": "8eecd1b0f010365d2ed7f49080c95e3ae27660ff10fb8fe0dfadf26cf3997723"
+    },
+    {
+      "path": "tests/llm/test_evaluate_core_assembly.py",
+      "sha256": "61e533386d0af0366ca6c6fef667358a2babd468d57fcddc15c624569a38b34d"
+    },
+    {
+      "path": "tests/llm/fixtures/recorded_brief_medium_legacy_core.json",
+      "sha256": "6ba5171b6bc8cb3fe21f87bd5e53d49b27507323012065633144312719326e82"
     }
   ],
   "runtime_profile": {
