@@ -4,6 +4,10 @@
 500 event ``not_flagged`` đầu run, rồi đo mỗi cửa sổ 250 event ngay khi đủ: PSI, cảnh báo tỷ lệ thiếu của ba
 cột FTP/HTTP so với reference, chất lượng dữ liệu, alarm PSI kéo dài hai cửa sổ. Không dùng nhãn.
 
+Nếu có ``evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json`` (protocol online-monitor.v3,
+hiệu chỉnh theo cửa sổ null) thì mỗi cửa sổ có thêm khối ``v3`` với ba kênh tách riêng: drift (40 feature,
+không có ba cột FTP/HTTP), capture_trace (tỷ lệ thiếu ba cột FTP/HTTP) và data_quality. Các trường v2 giữ nguyên.
+
 Chạy trong CI (dựng server, gửi cohort control và shift qua simulator, monitor poll song song):
     python -m evaluation.monitor_live --output-dir OUT
 """
@@ -23,6 +27,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional
 
 import pandas as pd
 
+from evaluation import monitor_calibration as mc
 from evaluation import online_monitor as om
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,8 +44,11 @@ FTP_HTTP = om.MISSINGNESS
 class LiveMonitor:
     """Nhận từng item của API theo thứ tự lưu; trả báo cáo cửa sổ khi đủ event."""
 
-    def __init__(self, columns: List[str], reference_size: int = REFERENCE_SIZE, window: int = WINDOW):
+    def __init__(self, columns: List[str], reference_size: int = REFERENCE_SIZE, window: int = WINDOW,
+                 thresholds: Optional[Dict[str, Any]] = None):
         self.columns = list(columns)
+        self.thresholds = thresholds
+        self._buffer_states: List[bool] = []
         self.reference_size, self.window = reference_size, window
         self.seen = 0
         self.warmup_skipped: Dict[str, int] = {}
@@ -86,10 +94,11 @@ class LiveMonitor:
         if self._buffer_start is None:
             self._buffer_start = index
         self._buffer.append(row)
+        self._buffer_states.append(item.get("state") == "not_flagged")
         if len(self._buffer) < self.window:
             return None
         report = self._evaluate(self._buffer, self._buffer_start)
-        self._buffer, self._buffer_start = [], None
+        self._buffer, self._buffer_start, self._buffer_states = [], None, []
         return report
 
     def _evaluate(self, rows: List[Dict[str, Any]], start: int) -> Dict[str, Any]:
@@ -115,6 +124,10 @@ class LiveMonitor:
             "missingness_alert": missing_alert, "data_quality_columns": dq,
             "psi": {k: round(v, 6) for k, v in sorted(psi.items())},
         }
+        if self.thresholds:
+            stats = mc.window_stats({"ref": self.reference, "missing": self.reference_missing}, frame,
+                                    self._buffer_states[:len(rows)])
+            report["v3"] = {**mc.evaluate(stats, self.thresholds), "not_flagged_events": stats["not_flagged_events"]}
         self.windows.append(report)
         return report
 
@@ -206,6 +219,24 @@ def descriptive(control: Dict[str, Any], shift: Dict[str, Any], switch_index: in
     }
 
 
+def descriptive_v3(control: Dict[str, Any], shift: Dict[str, Any], switch_index: int,
+                   thresholds: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Ngưỡng v3 áp vào hai run CI (mô tả; cohort trộn V_A và V_B nên không độc lập với calibration)."""
+    if not thresholds:
+        return None
+    cw = [w for w in control["windows"] if "v3" in w]
+    after = [w for w in shift["windows"] if "v3" in w and w["start_index"] >= switch_index]
+    before = [w for w in shift["windows"] if "v3" in w and w["end_index"] < switch_index]
+    count = lambda ws, k: sum(bool(w["v3"][k]) for w in ws)
+    return {"thresholds": {k: thresholds.get(k) for k in ("variant", "drift_threshold", "missing_threshold", "dq_step")},
+            "control_windows": len(cw), "control_any_alarm": count(cw, "any_alarm"),
+            "control_drift_alarm": count(cw, "drift_alarm"), "control_capture_trace_alarm": count(cw, "capture_trace_alarm"),
+            "shift_pre_switch_windows": len(before), "shift_pre_switch_any_alarm": count(before, "any_alarm"),
+            "shift_post_switch_windows": len(after), "shift_post_switch_any_alarm": count(after, "any_alarm"),
+            "shift_post_switch_drift_alarm": count(after, "drift_alarm"),
+            "shift_post_switch_capture_trace_alarm": count(after, "capture_trace_alarm")}
+
+
 def summary_markdown(report: Dict[str, Any]) -> str:
     acc = report["acceptance"]
     lines = ["# Monitor online v2: chạy liên tục, reference từ luồng bình thường đầu run", "",
@@ -235,6 +266,25 @@ def summary_markdown(report: Dict[str, Any]) -> str:
               f"- Run control: {desc['control_psi_alarm_windows']}/{desc['control_windows']} cửa sổ PSI alarm, "
               f"{desc['control_psi_warn_windows']} warn, {desc['control_persistent_alarm_windows']} cửa sổ có alarm kéo dài.",
               f"- PSI cao nhất sau điểm chuyển ở run shift: {desc['shift_post_switch_top_psi']}.", ""]
+    v3 = report.get("descriptive_v3")
+    if v3:
+        lines += ["## Ngưỡng v3 hiệu chỉnh theo cửa sổ null (mô tả)", "",
+                  f"Ngưỡng: {v3['thresholds']}.", "",
+                  f"- Run control: any_alarm {v3['control_any_alarm']}/{v3['control_windows']} cửa sổ "
+                  f"(drift {v3['control_drift_alarm']}, capture_trace {v3['control_capture_trace_alarm']}).",
+                  f"- Run shift trước điểm chuyển: any_alarm {v3['shift_pre_switch_any_alarm']}/{v3['shift_pre_switch_windows']}.",
+                  f"- Run shift sau điểm chuyển: any_alarm {v3['shift_post_switch_any_alarm']}/{v3['shift_post_switch_windows']} "
+                  f"(drift {v3['shift_post_switch_drift_alarm']}, capture_trace {v3['shift_post_switch_capture_trace_alarm']}).", ""]
+        for name in ("control", "shift"):
+            lines += [f"| {name}: cửa sổ | drift stat | drift | feature | capture_trace | not_flagged |", "|---:|---:|---|---|---|---:|"]
+            for w in report["runs"][name]["monitor"]["windows"]:
+                if "v3" not in w:
+                    continue
+                x = w["v3"]
+                lines.append(f"| {w['window']} | {x['drift_statistic']} | {x['drift_alarm']} | "
+                             f"{', '.join(x['drift_features'][:3]) or '-'} | {', '.join(x['capture_trace_columns']) or '-'} | "
+                             f"{x['not_flagged_events']} |")
+            lines.append("")
     return "\n".join(lines)
 
 
@@ -249,6 +299,9 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
     columns = list(json.loads((ROOT / "data/reports/unsw-nb15-dataset-v2/split_manifest.json")
                               .read_text(encoding="utf-8-sig"))["feature_columns"])
     tokens = {u: secrets.token_urlsafe(24) for u in ("analyst-a", "reader-1", "sim-ingest")}
+    thresholds = mc.load_thresholds()
+    models = op.resolve_models()
+    prod_setup = op.production_setup(models)
     runs: Dict[str, Any] = {}
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -257,7 +310,7 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
         log_path = tmp / "server.log"
         with log_path.open("w") as log:
             proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.backend.main:app", "--host", "127.0.0.1",
-                                     "--port", str(port)], cwd=ROOT, env=op.server_env(tokens, tmp / "soc.db", port),
+                                     "--port", str(port)], cwd=ROOT, env=op.server_env(tokens, tmp / "soc.db", port, prod_setup),
                                     stdout=log, stderr=subprocess.STDOUT)
         try:
             op.wait_ready(base, proc)
@@ -266,7 +319,7 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
                 replay = COHORTS / name / "runtime/replay.jsonl"
                 events, manifest, _ = load_replay(replay)
                 run_id = events[0]["run_id"]
-                monitor = LiveMonitor(columns)
+                monitor = LiveMonitor(columns, thresholds=thresholds)
 
                 def get_page(cursor, run_id=run_id):
                     query = f"limit={PAGE}" + (f"&cursor={urllib.parse.quote(cursor)}" if cursor else "")
@@ -300,8 +353,13 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
     parity_ok = all(runs[n]["feature_parity"]["passed"] for n in runs)
     acc = acceptance(runs["control"]["monitor"], runs["shift"]["monitor"], switch, parity_ok)
     report = {"protocol": str(PROTOCOL.relative_to(ROOT)), "protocol_sha256": om.sha256(PROTOCOL), "commit": commit,
+              "production": {"source": models["source"], "registry": models.get("registry"),
+                             "bundle": prod_setup.get("bundle_dir") or "ml/bundle",
+                             "model_version": prod_setup.get("model_version"), "threshold": prod_setup.get("threshold")},
+              "thresholds_v3": (str(mc.THRESHOLDS.relative_to(ROOT)) if thresholds else None),
               "runs": runs, "acceptance": acc,
-              "descriptive": descriptive(runs["control"]["monitor"], runs["shift"]["monitor"], switch)}
+              "descriptive": descriptive(runs["control"]["monitor"], runs["shift"]["monitor"], switch),
+              "descriptive_v3": descriptive_v3(runs["control"]["monitor"], runs["shift"]["monitor"], switch, thresholds)}
     output_dir.mkdir(parents=True)
     (output_dir / "monitor-v2-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     (output_dir / "summary.md").write_text(summary_markdown(report))
