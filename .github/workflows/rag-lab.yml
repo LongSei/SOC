@@ -1,6 +1,7 @@
 # RAG lab (thử nghiệm của D, chưa áp vào runtime): dựng KB từ nguồn ghim, chạy so sánh variant retrieval
 # trên fixture validation theo llm/lab/protocol.v3.json (v1, v2 đã chạy, kết quả trong llm/lab/reports/), rồi protocol v4
-# (R9/R10/R11, ô bằng chứng) trên hai cửa sổ dev và cửa sổ xác nhận nếu đã có. Không gọi LLM, không cần secret.
+# (R9/R10/R11, ô bằng chứng) trên hai cửa sổ dev, và retrieval xác nhận cuối (llm/lab/confirmation.v5.json) khi đã có
+# cohort. Không gọi LLM, không cần secret.
 # Report nằm trong artifact.
 name: rag-lab
 
@@ -84,21 +85,22 @@ jobs:
             --protocol llm/lab/protocol.v4.json
           python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture data/fixtures/unsw-v2-confirm-val \
             --output-dir "$OUT/v4-confirm" --protocol llm/lab/protocol.v4.json
-          C2=data/fixtures/unsw-v2-confirm2-val
-          dirs="v4 v4-confirm"
-          if [ -f "$C2/runtime/replay.jsonl" ]; then
-            python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$C2" --output-dir "$OUT/v4-confirm2" \
-              --protocol llm/lab/protocol.v4.json
-            dirs="$dirs v4-confirm2"
-          else
-            echo "::notice::Chưa có fixture xác nhận $C2; v4 chỉ có kết quả dev"
-          fi
-          for d in $dirs; do
+          # Cửa sổ 7 (unsw-v2-confirm2-val) chỉ dùng cho xác nhận cuối theo llm/lab/confirmation.v5.json (bước dưới),
+          # không chạy protocol v4 với cohort ml/bundle 0,85 trên cửa sổ này.
+          for d in v4 v4-confirm; do
             for v in R9 R10 R11; do
               python -m llm.lab.generation --retrieval-report "$OUT/$d/generation-input.json" --kb "$OUT/kb.json" \
                 --variant "$v" --output-dir "$OUT/$d/generation-$v"
             done
           done
+      - name: Final confirmation retrieval (llm/lab/confirmation.v5.json, windows 7 + 178, R9/R10)
+        run: |
+          COH=llm/lab/reports/confirm-final/cohort.json
+          if [ -f "$COH" ]; then
+            python -m llm.lab.confirm_final retrieval --kb "$OUT/kb.json" --cohort "$COH" --output-dir "$OUT/confirm-final"
+          else
+            echo "::notice::Chưa có $COH (cohort dựng trên máy thuê); bước retrieval xác nhận cuối chưa chạy"
+          fi
       - name: Offline generation (deterministic, no LLM)
         run: |
           for v in R0 R1 R8 R9; do
@@ -113,7 +115,7 @@ jobs:
             echo "## Xác nhận trên cửa sổ validation mới" >> "$GITHUB_STEP_SUMMARY"
             cat "$OUT/confirm/summary.md" >> "$GITHUB_STEP_SUMMARY"
           fi
-          for d in v4 v4-confirm v4-confirm2; do
+          for d in v4 v4-confirm; do
             if [ -f "$OUT/$d/summary.md" ]; then
               echo "## Protocol v4: $d" >> "$GITHUB_STEP_SUMMARY"
               cat "$OUT/$d/summary.md" >> "$GITHUB_STEP_SUMMARY"

@@ -115,8 +115,8 @@ Protocol khai báo trước:
 - `llm/lab/protocol.v4.json` (R9, R10, R11): ô bằng chứng trong ô explain; chỉ số chính `evidence_card_recall` (tỷ lệ
   cặp event, feature evidence của quan sát đã kích hoạt có thẻ trong context), giữ đủ chỉ số v3, thêm số từ context.
   So với R9. Cửa sổ 197 và 142 đã dùng để thiết kế nên kết quả trên đó chỉ là dev; xác nhận cần
-  `data/fixtures/unsw-v2-confirm2-val`. Workflow CI chạy v4 vào `$OUT/v4`, `$OUT/v4-confirm` (và `$OUT/v4-confirm2` nếu
-  fixture đã có). Lần chạy dev CI 48480883927: R10 đạt luật ở 142 nhưng trượt ở 197 (feature_coverage), R11 trượt cả hai;
+  `data/fixtures/unsw-v2-confirm2-val`. Workflow CI chạy v4 vào `$OUT/v4`, `$OUT/v4-confirm` (cửa sổ 7 để dành cho
+  `confirmation.v5.json`). Lần chạy dev CI 48480883927: R10 đạt luật ở 142 nhưng trượt ở 197 (feature_coverage), R11 trượt cả hai;
   kết quả ở `llm/lab/reports/v4-run-48480883927/`.
 - `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
   Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
@@ -130,6 +130,11 @@ Protocol khai báo trước:
 - `llm/lab/claim-audit.v1.json`: audit claim có che, 2 người chấm, đo false negative/false positive của guard
   (`python -m llm.lab.claim_audit sample|score`, không LLM judge). Hướng dẫn người chấm và chạy khô (nhãn mô phỏng) ở
   `llm/lab/reports/claim-audit-kit/`. Chấm thật làm sau khi R10, prompt v4, guard v4 vào nhánh này.
+- `llm/lab/confirmation.v5.json` (`python -m llm.lab.confirm_final`): xác nhận cuối trên cửa sổ validation 7 và 178,
+  cohort là event được bundle DEC04 seed 42 flag tại t_R (gồm FP benign). Ba arm: A0 = R9 + prompt v3 + guard v3,
+  A1 = R10 + v3 + g3, A2 = R_win + v4 + g3; bootstrap cặp theo event phân tầng (cửa sổ, TP/FP), Holm trên hai trục,
+  ITT cho lỗi 503/timeout. Workflow chỉ chạy bước retrieval khi đã có `llm/lab/reports/confirm-final/cohort.json`;
+  không còn chạy protocol v4 trên cửa sổ 7. Sau lần này RAG lab đóng băng cho v1.0.0.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.
