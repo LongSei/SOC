@@ -130,8 +130,8 @@ def test_ui_does_not_resolve_a_brief_without_corpus_version(browser_page, ui_url
     assert calls == []
 
 
-@pytest.mark.parametrize("model,label", [("fake-reconciliation", "MOCK / STUB — chưa gọi LLM thật"),
-    ("gemini-3.5-flash-lite", "LLM — Gemini (theo model version)"),
+@pytest.mark.parametrize("model,label", [("fake-reconciliation", "MOCK / STUB - chưa gọi LLM thật"),
+    ("gemini-3.5-flash-lite", "LLM - Gemini (theo model version)"),
     (None, "Chưa xác định nguồn sinh brief")])
 def test_ui_keeps_provenance_ids_uncertainty_and_version_trace(browser_page, ui_url, model, label):
     from playwright.sync_api import expect
