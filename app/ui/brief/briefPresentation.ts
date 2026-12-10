@@ -1,5 +1,7 @@
 /** Presentation only: exact core prefixes; never infer ML state from model prose. */
 const coreStatements = [
+  // Medium (mức gắn cờ duy nhất của binary-review) không gọi là "trung bình"; câu cũ giữ để tách brief đã lưu.
+  "Mô hình gắn cờ luồng này cần xem xét (Review Required).",
   ...["khẩn cấp", "cao", "trung bình", "thấp"].map(
     priority => `Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên ${priority}.`,
   ),
