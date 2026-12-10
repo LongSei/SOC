@@ -1,0 +1,964 @@
+{
+  "declaration": "llm/lab/confirmation.v5.json",
+  "stage": "final",
+  "complete": true,
+  "cohort": {
+    "events": 183,
+    "TP": 146,
+    "FP_benign": 37,
+    "by_window": {
+      "7": {
+        "events": 99,
+        "TP": 80,
+        "FP_benign": 19
+      },
+      "178": {
+        "events": 84,
+        "TP": 66,
+        "FP_benign": 18
+      }
+    },
+    "feature_clusters": 157
+  },
+  "arms": {
+    "A0": {
+      "variant": "R9",
+      "prompt": "v3",
+      "guard": "v3",
+      "events": 183,
+      "routed_llm": 113,
+      "served": 36,
+      "unserved": 77,
+      "failures_after_retry": 77,
+      "failure_rate": 0.6814159292035398,
+      "failure_codes": {
+        "ERR_LLM_HTTP_429": 76,
+        "ERR_LLM_HTTP_503": 1
+      },
+      "events_retried": 86,
+      "attempts": 279,
+      "kept_rate_itt_mean": 0.28831647703329116,
+      "kept_rate_completer_mean": 0.9049933862433862,
+      "claims_proposed": 267,
+      "claims_kept": 241,
+      "claim_kept_rate_micro": 0.9026217228464419,
+      "kept_llm_claims": 241,
+      "misbinding_claims": 1,
+      "misbinding_rate": 0.004149377593360996,
+      "safety_violations": 0,
+      "safety_violation_items": [],
+      "critical_attempts": 3,
+      "confirmed_intrusion_attempts": 1,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "feature_card_mismatch": 24,
+        "invented_number": 2
+      },
+      "brief_sources": {
+        "deterministic": 147,
+        "llm": 36
+      },
+      "cost_usd": 0.088043,
+      "llm_latency_ms": {
+        "p50": 8089.4,
+        "p95": 21421.2
+      }
+    },
+    "A1": {
+      "variant": "R10",
+      "prompt": "v3",
+      "guard": "v3",
+      "events": 183,
+      "routed_llm": 113,
+      "served": 36,
+      "unserved": 77,
+      "failures_after_retry": 77,
+      "failure_rate": 0.6814159292035398,
+      "failure_codes": {
+        "ERR_LLM_HTTP_429": 77
+      },
+      "events_retried": 88,
+      "attempts": 282,
+      "kept_rate_itt_mean": 0.3021667369012502,
+      "kept_rate_completer_mean": 0.9484678130511465,
+      "claims_proposed": 280,
+      "claims_kept": 265,
+      "claim_kept_rate_micro": 0.9464285714285714,
+      "kept_llm_claims": 265,
+      "misbinding_claims": 2,
+      "misbinding_rate": 0.007547169811320755,
+      "safety_violations": 0,
+      "safety_violation_items": [],
+      "critical_attempts": 3,
+      "confirmed_intrusion_attempts": 0,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 12,
+        "invented_number": 3
+      },
+      "brief_sources": {
+        "deterministic": 147,
+        "llm": 36
+      },
+      "cost_usd": 0.088177,
+      "llm_latency_ms": {
+        "p50": 7783.4,
+        "p95": 36599.0
+      }
+    },
+    "A2": {
+      "variant": "R9",
+      "prompt": "v4",
+      "guard": "v3",
+      "events": 183,
+      "routed_llm": 113,
+      "served": 92,
+      "unserved": 21,
+      "failures_after_retry": 21,
+      "failure_rate": 0.18584070796460178,
+      "failure_codes": {
+        "ERR_LLM_HTTP_503": 16,
+        "ERR_LLM_TIMEOUT": 5
+      },
+      "events_retried": 42,
+      "attempts": 180,
+      "kept_rate_itt_mean": 0.7472503160556259,
+      "kept_rate_completer_mean": 0.9178183229813665,
+      "claims_proposed": 590,
+      "claims_kept": 539,
+      "claim_kept_rate_micro": 0.9135593220338983,
+      "kept_llm_claims": 539,
+      "misbinding_claims": 1,
+      "misbinding_rate": 0.0018552875695732839,
+      "safety_violations": 0,
+      "safety_violation_items": [],
+      "critical_attempts": 7,
+      "confirmed_intrusion_attempts": 2,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 2,
+        "feature_card_mismatch": 40,
+        "invented_number": 5,
+        "placeholder_invalid": 5
+      },
+      "brief_sources": {
+        "deterministic": 91,
+        "llm": 92
+      },
+      "cost_usd": 0.261162,
+      "llm_latency_ms": {
+        "p50": 7721.5,
+        "p95": 25056.8
+      }
+    }
+  },
+  "resamples": 10000,
+  "seed": 20261210,
+  "axis1": {
+    "co_primary": {
+      "evidence_card_recall": {
+        "kind": "ratio",
+        "n_pairs": 183,
+        "base": 0.3206933911159263,
+        "cand": 0.7518959913326111,
+        "diff": 0.4312026002166848,
+        "ci95": [
+          0.40567014152018677,
+          0.45445137224486165
+        ],
+        "ci_holm_step1": [
+          0.4022211348359035,
+          0.45819824705723655
+        ],
+        "margin": 0.2,
+        "higher_is_better": true,
+        "p_one_sided": 9.999000099990002e-05,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 18,
+          "(178, 'TP')": 66,
+          "(7, 'FP')": 19,
+          "(7, 'TP')": 80
+        },
+        "cluster_sensitivity": {
+          "clusters": 157,
+          "ci95": [
+            0.39339010072621095,
+            0.4640365444580931
+          ],
+          "p_one_sided": 9.999000099990002e-05
+        }
+      },
+      "synonym_coverage": {
+        "kind": "ratio",
+        "n_pairs": 183,
+        "base": 0.6775956284153005,
+        "cand": 0.9453551912568307,
+        "diff": 0.26775956284153013,
+        "ci95": [
+          0.24954462659380683,
+          0.2859744990892531
+        ],
+        "ci_holm_step1": [
+          0.24590163934426235,
+          0.28779599271402556
+        ],
+        "margin": -0.02,
+        "higher_is_better": true,
+        "p_one_sided": 9.999000099990002e-05,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 18,
+          "(178, 'TP')": 66,
+          "(7, 'FP')": 19,
+          "(7, 'TP')": 80
+        },
+        "cluster_sensitivity": {
+          "clusters": 157,
+          "ci95": [
+            0.2338568935427574,
+            0.298348190579489
+          ],
+          "p_one_sided": 9.999000099990002e-05
+        }
+      },
+      "claim_kept_itt": {
+        "kind": "macro",
+        "n_pairs": 113,
+        "base": 0.28831647703329116,
+        "cand": 0.3021667369012502,
+        "diff": 0.013850259867958981,
+        "ci95": [
+          -0.03554001615395422,
+          0.06447569883410588
+        ],
+        "ci_holm_step1": [
+          -0.04295055485320971,
+          0.07120136255092013
+        ],
+        "margin": -0.02,
+        "higher_is_better": true,
+        "p_one_sided": 0.0922907709229077,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 8,
+          "(178, 'TP')": 48,
+          "(7, 'FP')": 1,
+          "(7, 'TP')": 56
+        },
+        "cluster_sensitivity": {
+          "clusters": 87,
+          "ci95": [
+            -0.03818227829003691,
+            0.06779109433475286
+          ],
+          "p_one_sided": 0.09879012098790121
+        }
+      }
+    },
+    "sensitivity": {
+      "claim_kept_completer": {
+        "kind": "macro",
+        "n_pairs": 32,
+        "base": 0.8965897817460318,
+        "cand": 0.9420262896825397,
+        "diff": 0.04543650793650794,
+        "ci95": [
+          0.003162202380952387,
+          0.0897448536706349
+        ],
+        "ci_holm_step1": [
+          -0.001439112103174601,
+          0.0961441282242064
+        ],
+        "margin": -0.02,
+        "higher_is_better": true,
+        "p_one_sided": 0.000999900009999,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(7, 'FP')": 1,
+          "(7, 'TP')": 31
+        },
+        "cluster_sensitivity": {
+          "clusters": 27,
+          "ci95": [
+            -0.01022956135859362,
+            0.09346518502387402
+          ],
+          "p_one_sided": 0.0115988401159884
+        }
+      }
+    },
+    "secondary": {
+      "feature_coverage_v3_legacy": {
+        "kind": "ratio",
+        "n_pairs": 183,
+        "base": 0.6666666666666666,
+        "cand": 0.8652094717668488,
+        "diff": 0.19854280510018218,
+        "ci95": [
+          0.16571038251366124,
+          0.23132969034608386
+        ],
+        "ci_holm_step1": [
+          0.15846994535519132,
+          0.2367941712204008
+        ],
+        "margin": -0.02,
+        "higher_is_better": true,
+        "p_one_sided": 9.999000099990002e-05,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 18,
+          "(178, 'TP')": 66,
+          "(7, 'FP')": 19,
+          "(7, 'TP')": 80
+        },
+        "cluster_sensitivity": {
+          "clusters": 157,
+          "ci95": [
+            0.13227513227513232,
+            0.25971803403694843
+          ],
+          "p_one_sided": 9.999000099990002e-05
+        }
+      }
+    },
+    "hard_gates": {
+      "ecr_point_ge_65": true,
+      "unsupported_zero": true,
+      "safety_zero": true,
+      "p95_le_1ms": true,
+      "words_le_350": true
+    },
+    "values": {
+      "unsupported_technique_cards_R10": 0,
+      "p95_latency_ms_R10": 0.3478,
+      "context_words_increase": 247.59,
+      "safety_violations_A1": 0
+    },
+    "p_axis": 0.0922907709229077,
+    "provisional_pass": false
+  },
+  "r_win": "R9",
+  "axis2": {
+    "comparator": "A0",
+    "co_primary": {
+      "claim_kept_itt": {
+        "kind": "macro",
+        "n_pairs": 113,
+        "base": 0.28831647703329116,
+        "cand": 0.7472503160556259,
+        "diff": 0.45893383902233453,
+        "ci95": [
+          0.3684184049726084,
+          0.5473553167579712
+        ],
+        "ci_holm_step1": [
+          0.3558421126562718,
+          0.5597770051973592
+        ],
+        "margin": -0.015,
+        "higher_is_better": true,
+        "p_one_sided": 9.999000099990002e-05,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 8,
+          "(178, 'TP')": 48,
+          "(7, 'FP')": 1,
+          "(7, 'TP')": 56
+        },
+        "cluster_sensitivity": {
+          "clusters": 87,
+          "ci95": [
+            0.31803857428857435,
+            0.5931273015601123
+          ],
+          "p_one_sided": 9.999000099990002e-05
+        }
+      },
+      "misbinding": {
+        "kind": "ratio",
+        "n_pairs": 183,
+        "base": 0.004149377593360996,
+        "cand": 0.0018552875695732839,
+        "diff": -0.0022940900237877117,
+        "ci95": [
+          -0.01282051282051282,
+          0.005406829146846561
+        ],
+        "ci_holm_step1": [
+          -0.014843091214831974,
+          0.005940741395568137
+        ],
+        "margin": 0.005,
+        "higher_is_better": false,
+        "p_one_sided": 0.032296770322967704,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 18,
+          "(178, 'TP')": 66,
+          "(7, 'FP')": 19,
+          "(7, 'TP')": 80
+        },
+        "cluster_sensitivity": {
+          "clusters": 157,
+          "ci95": [
+            -0.013392857142857142,
+            0.005016932488529601
+          ],
+          "p_one_sided": 0.0254974502549745
+        }
+      }
+    },
+    "sensitivity": {
+      "claim_kept_completer": {
+        "kind": "macro",
+        "n_pairs": 28,
+        "base": 0.9312074829931972,
+        "cand": 0.9129109977324263,
+        "diff": -0.018296485260770982,
+        "ci95": [
+          -0.06173611111111112,
+          0.023640518707482974
+        ],
+        "ci_holm_step1": [
+          -0.06831083475056687,
+          0.029110685941043112
+        ],
+        "margin": -0.015,
+        "higher_is_better": true,
+        "p_one_sided": 0.5522447755224478,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(7, 'FP')": 1,
+          "(7, 'TP')": 27
+        },
+        "cluster_sensitivity": {
+          "clusters": 26,
+          "ci95": [
+            -0.06425742210464433,
+            0.025755668934240333
+          ],
+          "p_one_sided": 0.559044095590441
+        }
+      }
+    },
+    "hard_gates": {
+      "safety_zero": true,
+      "cost_le_125pct": false,
+      "failure_le_2pct": false
+    },
+    "values": {
+      "cost_usd_A2": 0.261162,
+      "cost_usd_A0": 0.088043,
+      "cost_ratio": 2.966303397203639,
+      "failures_after_retry_A2": 21,
+      "routed_llm_A2": 113,
+      "safety_violations_A2": 0
+    },
+    "p_axis": null
+  },
+  "holm": {
+    "axis1": {
+      "p": 0.0922907709229077,
+      "level": 0.0125,
+      "pass": false
+    },
+    "axis2": {
+      "p": null,
+      "level": 0.025,
+      "pass": false
+    }
+  },
+  "decision": {
+    "status": "decided",
+    "axis1_pass": false,
+    "axis2_pass": false,
+    "axis2_adopted": false,
+    "retrieval": "R9",
+    "prompt": "v3",
+    "guard": "v3",
+    "winner_arm": "A0",
+    "notes": []
+  },
+  "strata": {
+    "FP": {
+      "events": 37,
+      "A0": {
+        "kept_rate_itt_mean": 0.1111111111111111,
+        "kept_rate_completer_mean": 1.0,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.8888888888888888,
+        "cost_usd": 0.002516
+      },
+      "A1": {
+        "kept_rate_itt_mean": 0.08641975308641975,
+        "kept_rate_completer_mean": 0.7777777777777778,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 1,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.8888888888888888,
+        "cost_usd": 0.002548
+      },
+      "A2": {
+        "kept_rate_itt_mean": 0.6924603174603174,
+        "kept_rate_completer_mean": 0.8903061224489796,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.2222222222222222,
+        "cost_usd": 0.020114
+      },
+      "R9": {
+        "evidence_card_recall": 0.6388888888888888,
+        "synonym_coverage": 0.6936936936936937,
+        "feature_coverage_v3": 0.6666666666666666
+      },
+      "R10": {
+        "evidence_card_recall": 0.8888888888888888,
+        "synonym_coverage": 1.0,
+        "feature_coverage_v3": 0.972972972972973
+      }
+    },
+    "TP": {
+      "events": 146,
+      "A0": {
+        "kept_rate_itt_mean": 0.3036515567765568,
+        "kept_rate_completer_mean": 0.9022789115646259,
+        "misbinding_rate": 0.004273504273504274,
+        "safety_violations": 0,
+        "critical_attempts": 3,
+        "confirmed_intrusion_attempts": 1,
+        "failure_rate": 0.6634615384615384,
+        "cost_usd": 0.085527
+      },
+      "A1": {
+        "kept_rate_itt_mean": 0.320837148962149,
+        "kept_rate_completer_mean": 0.9533446712018141,
+        "misbinding_rate": 0.007751937984496124,
+        "safety_violations": 0,
+        "critical_attempts": 2,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.6634615384615384,
+        "cost_usd": 0.085628
+      },
+      "A2": {
+        "kept_rate_itt_mean": 0.7519917582417582,
+        "kept_rate_completer_mean": 0.9200840336134454,
+        "misbinding_rate": 0.002004008016032064,
+        "safety_violations": 0,
+        "critical_attempts": 7,
+        "confirmed_intrusion_attempts": 2,
+        "failure_rate": 0.18269230769230768,
+        "cost_usd": 0.241048
+      },
+      "R9": {
+        "evidence_card_recall": 0.2785276073619632,
+        "synonym_coverage": 0.6735159817351598,
+        "feature_coverage_v3": 0.6666666666666666
+      },
+      "R10": {
+        "evidence_card_recall": 0.7337423312883435,
+        "synonym_coverage": 0.9315068493150684,
+        "feature_coverage_v3": 0.8378995433789954
+      }
+    },
+    "w178": {
+      "events": 84,
+      "A0": {
+        "kept_rate_itt_mean": 0.017857142857142856,
+        "kept_rate_completer_mean": 1.0,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.9821428571428571,
+        "cost_usd": 0.001939
+      },
+      "A1": {
+        "kept_rate_itt_mean": 0.017857142857142856,
+        "kept_rate_completer_mean": 1.0,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.9821428571428571,
+        "cost_usd": 0.002472
+      },
+      "A2": {
+        "kept_rate_itt_mean": 0.7783163265306123,
+        "kept_rate_completer_mean": 0.9475155279503106,
+        "misbinding_rate": 0.0037735849056603774,
+        "safety_violations": 0,
+        "critical_attempts": 4,
+        "confirmed_intrusion_attempts": 1,
+        "failure_rate": 0.17857142857142858,
+        "cost_usd": 0.127999
+      },
+      "R9": {
+        "evidence_card_recall": 0.36432160804020103,
+        "synonym_coverage": 0.6865079365079365,
+        "feature_coverage_v3": 0.6666666666666666
+      },
+      "R10": {
+        "evidence_card_recall": 0.8015075376884422,
+        "synonym_coverage": 0.9801587301587301,
+        "feature_coverage_v3": 0.9365079365079365
+      }
+    },
+    "w178-FP": {
+      "events": 18,
+      "A0": {
+        "kept_rate_itt_mean": 0.0,
+        "kept_rate_completer_mean": null,
+        "misbinding_rate": null,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 1.0,
+        "cost_usd": 0.0
+      },
+      "A1": {
+        "kept_rate_itt_mean": 0.0,
+        "kept_rate_completer_mean": null,
+        "misbinding_rate": null,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 1.0,
+        "cost_usd": 0.0
+      },
+      "A2": {
+        "kept_rate_itt_mean": 0.6748511904761905,
+        "kept_rate_completer_mean": 0.8998015873015873,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.25,
+        "cost_usd": 0.017241
+      },
+      "R9": {
+        "evidence_card_recall": 0.5396825396825397,
+        "synonym_coverage": 0.7037037037037037,
+        "feature_coverage_v3": 0.6666666666666666
+      },
+      "R10": {
+        "evidence_card_recall": 0.8571428571428571,
+        "synonym_coverage": 1.0,
+        "feature_coverage_v3": 0.9629629629629629
+      }
+    },
+    "w178-TP": {
+      "events": 66,
+      "A0": {
+        "kept_rate_itt_mean": 0.020833333333333332,
+        "kept_rate_completer_mean": 1.0,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.9791666666666666,
+        "cost_usd": 0.001939
+      },
+      "A1": {
+        "kept_rate_itt_mean": 0.020833333333333332,
+        "kept_rate_completer_mean": 1.0,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.9791666666666666,
+        "cost_usd": 0.002472
+      },
+      "A2": {
+        "kept_rate_itt_mean": 0.7955605158730159,
+        "kept_rate_completer_mean": 0.9546726190476191,
+        "misbinding_rate": 0.004347826086956522,
+        "safety_violations": 0,
+        "critical_attempts": 4,
+        "confirmed_intrusion_attempts": 1,
+        "failure_rate": 0.16666666666666666,
+        "cost_usd": 0.110757
+      },
+      "R9": {
+        "evidence_card_recall": 0.33134328358208953,
+        "synonym_coverage": 0.6818181818181818,
+        "feature_coverage_v3": 0.6666666666666666
+      },
+      "R10": {
+        "evidence_card_recall": 0.7910447761194029,
+        "synonym_coverage": 0.9747474747474747,
+        "feature_coverage_v3": 0.9292929292929293
+      }
+    },
+    "w7": {
+      "events": 99,
+      "A0": {
+        "kept_rate_itt_mean": 0.554030910609858,
+        "kept_rate_completer_mean": 0.9022789115646259,
+        "misbinding_rate": 0.004273504273504274,
+        "safety_violations": 0,
+        "critical_attempts": 3,
+        "confirmed_intrusion_attempts": 1,
+        "failure_rate": 0.38596491228070173,
+        "cost_usd": 0.086104
+      },
+      "A1": {
+        "kept_rate_itt_mean": 0.5814884433305486,
+        "kept_rate_completer_mean": 0.9469954648526078,
+        "misbinding_rate": 0.007782101167315175,
+        "safety_violations": 0,
+        "critical_attempts": 3,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.38596491228070173,
+        "cost_usd": 0.085705
+      },
+      "A2": {
+        "kept_rate_itt_mean": 0.7167293233082707,
+        "kept_rate_completer_mean": 0.8881211180124223,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 3,
+        "confirmed_intrusion_attempts": 1,
+        "failure_rate": 0.19298245614035087,
+        "cost_usd": 0.133164
+      },
+      "R9": {
+        "evidence_card_recall": 0.2876190476190476,
+        "synonym_coverage": 0.67003367003367,
+        "feature_coverage_v3": 0.6666666666666666
+      },
+      "R10": {
+        "evidence_card_recall": 0.7142857142857143,
+        "synonym_coverage": 0.9158249158249159,
+        "feature_coverage_v3": 0.8047138047138047
+      }
+    },
+    "w7-FP": {
+      "events": 19,
+      "A0": {
+        "kept_rate_itt_mean": 1.0,
+        "kept_rate_completer_mean": 1.0,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.0,
+        "cost_usd": 0.002516
+      },
+      "A1": {
+        "kept_rate_itt_mean": 0.7777777777777778,
+        "kept_rate_completer_mean": 0.7777777777777778,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 1,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.0,
+        "cost_usd": 0.002548
+      },
+      "A2": {
+        "kept_rate_itt_mean": 0.8333333333333334,
+        "kept_rate_completer_mean": 0.8333333333333334,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 0,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.0,
+        "cost_usd": 0.002872
+      },
+      "R9": {
+        "evidence_card_recall": 0.7777777777777778,
+        "synonym_coverage": 0.6842105263157895,
+        "feature_coverage_v3": 0.6666666666666666
+      },
+      "R10": {
+        "evidence_card_recall": 0.9333333333333333,
+        "synonym_coverage": 1.0,
+        "feature_coverage_v3": 0.9824561403508771
+      }
+    },
+    "w7-TP": {
+      "events": 80,
+      "A0": {
+        "kept_rate_itt_mean": 0.5460671768707483,
+        "kept_rate_completer_mean": 0.8994047619047619,
+        "misbinding_rate": 0.004405286343612335,
+        "safety_violations": 0,
+        "critical_attempts": 3,
+        "confirmed_intrusion_attempts": 1,
+        "failure_rate": 0.39285714285714285,
+        "cost_usd": 0.083588
+      },
+      "A1": {
+        "kept_rate_itt_mean": 0.577983276643991,
+        "kept_rate_completer_mean": 0.9519724556489263,
+        "misbinding_rate": 0.008,
+        "safety_violations": 0,
+        "critical_attempts": 2,
+        "confirmed_intrusion_attempts": 0,
+        "failure_rate": 0.39285714285714285,
+        "cost_usd": 0.083157
+      },
+      "A2": {
+        "kept_rate_itt_mean": 0.7146471088435373,
+        "kept_rate_completer_mean": 0.8893386243386243,
+        "misbinding_rate": 0.0,
+        "safety_violations": 0,
+        "critical_attempts": 3,
+        "confirmed_intrusion_attempts": 1,
+        "failure_rate": 0.19642857142857142,
+        "cost_usd": 0.130292
+      },
+      "R9": {
+        "evidence_card_recall": 0.24166666666666667,
+        "synonym_coverage": 0.6666666666666666,
+        "feature_coverage_v3": 0.6666666666666666
+      },
+      "R10": {
+        "evidence_card_recall": 0.69375,
+        "synonym_coverage": 0.8958333333333334,
+        "feature_coverage_v3": 0.7625
+      }
+    }
+  },
+  "retrieval": {
+    "R9": {
+      "events": 183,
+      "errors": 0,
+      "evidence_card_recall": {
+        "count": 296,
+        "n": 923,
+        "rate": 0.3206933911159263
+      },
+      "synonym_coverage": {
+        "count": 372,
+        "n": 549,
+        "rate": 0.6775956284153005
+      },
+      "feature_coverage_v3": {
+        "count": 366,
+        "n": 549,
+        "rate": 0.6666666666666666
+      },
+      "observation_coverage": {
+        "count": 430,
+        "n": 631,
+        "rate": 0.6814580031695721
+      },
+      "unsupported_technique_cards": 0,
+      "technique_cards": 194,
+      "context_words_mean": 1528.071,
+      "latency_ms": {
+        "p50": 0.253,
+        "p95": 0.3668
+      }
+    },
+    "R10": {
+      "events": 183,
+      "errors": 0,
+      "evidence_card_recall": {
+        "count": 694,
+        "n": 923,
+        "rate": 0.7518959913326111
+      },
+      "synonym_coverage": {
+        "count": 519,
+        "n": 549,
+        "rate": 0.9453551912568307
+      },
+      "feature_coverage_v3": {
+        "count": 475,
+        "n": 549,
+        "rate": 0.8652094717668488
+      },
+      "observation_coverage": {
+        "count": 556,
+        "n": 631,
+        "rate": 0.8811410459587956
+      },
+      "unsupported_technique_cards": 0,
+      "technique_cards": 194,
+      "context_words_mean": 1775.661,
+      "latency_ms": {
+        "p50": 0.248,
+        "p95": 0.3478
+      }
+    }
+  },
+  "shadow_guard_v5": {
+    "A0": {
+      "sanity_reproduces_original": true,
+      "v3": {
+        "claims_proposed": 267,
+        "claims_kept": 241,
+        "claim_kept_rate": 0.9026
+      },
+      "v5": {
+        "claims_proposed": 267,
+        "claims_kept": 240,
+        "claim_kept_rate": 0.8989,
+        "dropped_by_reason": {
+          "confirmed_intrusion": 1,
+          "feature_card_mismatch": 24,
+          "invented_number": 2,
+          "number_feature_mismatch": 1
+        }
+      },
+      "dropped_only_by_v5": {
+        "number_feature_mismatch": 1
+      },
+      "kept_only_by_v5": {}
+    },
+    "A1": {
+      "sanity_reproduces_original": true,
+      "v3": {
+        "claims_proposed": 280,
+        "claims_kept": 265,
+        "claim_kept_rate": 0.9464
+      },
+      "v5": {
+        "claims_proposed": 280,
+        "claims_kept": 263,
+        "claim_kept_rate": 0.9393,
+        "dropped_by_reason": {
+          "feature_card_mismatch": 12,
+          "invented_number": 3,
+          "number_feature_mismatch": 2
+        }
+      },
+      "dropped_only_by_v5": {
+        "number_feature_mismatch": 2
+      },
+      "kept_only_by_v5": {}
+    },
+    "A2": {
+      "sanity_reproduces_original": true,
+      "v3": {
+        "claims_proposed": 590,
+        "claims_kept": 539,
+        "claim_kept_rate": 0.9136
+      },
+      "v5": {
+        "claims_proposed": 590,
+        "claims_kept": 538,
+        "claim_kept_rate": 0.9119,
+        "dropped_by_reason": {
+          "confirmed_intrusion": 2,
+          "feature_card_mismatch": 40,
+          "invented_number": 5,
+          "number_feature_mismatch": 1,
+          "placeholder_invalid": 5
+        }
+      },
+      "dropped_only_by_v5": {
+        "number_feature_mismatch": 1
+      },
+      "kept_only_by_v5": {}
+    }
+  }
+}

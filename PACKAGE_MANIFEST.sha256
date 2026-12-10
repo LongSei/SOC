@@ -372,7 +372,7 @@ f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1
 8701bc0f1786966507047fae680322758ba393b4a741f873df31ab48c729fdae  llm/history/implementation-through-20261201.md
 879e97d41a3be80f0d724509db2ab47bdba6d3c2b28be70e7fff543d51b96cb1  llm/input_validation.py
 6102df75d15d201b7d934805c6e9cdd8d54ba8f9413e73504e535a79aacf4315  llm/judge.py
-cdc1888b0cc482c514eff33239a3dfef1acac4f2fbed00b2eaaee581af274646  llm/lab/README.md
+8cdb83f000869e2fd059cb54f8c204acf07896d89155a81aaf3d647decad9850  llm/lab/README.md
 43b178051347c2a15e8430269e39491ed67b80f3fb5005748fc602700ec43e1f  llm/lab/__init__.py
 210911bb91f36fdc2308ac81a361dd79b7d0baf4ad65ec3b97a194c85feac424  llm/lab/claim-audit.v1.json
 c3ff1199cfadf2b9a1c8cdeead4594f5d4ce54b19bd3c400c15a8100a952d9e1  llm/lab/claim_audit.py
@@ -415,8 +415,12 @@ d83bb0659c496c72ef3d8b62e97e70488d88d3b73712d2136e2f7fb701fb32f3  llm/lab/report
 316c6801d259d691f094b3cf5404eee589cbfd6d1472811d664aade3eee5c734  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.02/score-report-SIMULATED.md
 922f6b6d50bd9e3e0fb6aada0d7aeac9ea997906c2ba987de46ba243ddf2d2fc  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.08/score-report-SIMULATED.json
 04ab427d56a639d9e7fa1a4448867034db3a4592f92f2199eb8a8beecebbd7dd  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.08/score-report-SIMULATED.md
+26a20e39c967fd78a0d34c3fe860ca97340d07e3921f49d67cda61947b91f762  llm/lab/reports/confirm-final/README.md
 b590bc8570d73f0446ef24345bf34b108f0c18e8afcb83cea30c9d96f48ba03e  llm/lab/reports/confirm-final/axis1.json
 4e2c378b3565f14f215a7f826b2691c7adeeb76d783606b625299313d1e68d36  llm/lab/reports/confirm-final/cohort.json
+f61917bf3980033b0e8891c4edfc27e73ddbe33d3ead9cfd399de4a4310c87ec  llm/lab/reports/confirm-final/final.json
+84a98a1da42389ee29d0e9a6f1604e959b9a2bbccdd2b24d018a5fb33184f59b  llm/lab/reports/confirm-final/inputs.json
+b1e7b48b73f173e1293f3618a9ee25efc82947027e6a4a67fed76346d356eddf  llm/lab/reports/confirm-final/retrieval-summary.json
 386585545d626ffb1894e07b01b7ab46ce19ad45a7b36baeb577a6ec41179895  llm/lab/reports/diag-gen-r9-20261210/README.md
 c253ae89ede20fd15967af1dabf167abcb5ad7a3d310df7b57c47c1ad2c2bad9  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.json
 7559cd07c80d1804cb64524341c6c03b35be3109bdf062309b00a5395033a0c3  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.md

@@ -1,0 +1,42 @@
+{
+  "declaration": "llm/lab/confirmation.v5.json",
+  "note": "Hash của đầu vào/đầu ra lưu ngoài repo (raw Gemini, artifact CI, phiếu audit). Không chứa nội dung raw.",
+  "ci_rag_lab_run": {
+    "run_id": 48493603846,
+    "head": "c36b769",
+    "artifact": "rag-lab-48493603846",
+    "kb.json": "ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+    "confirm-final/generation-input.json": "d6dd3380275ef81370b8551ef5a47a5621126e85904b4f0c4999d4dd0d8c39a2",
+    "confirm-final/retrieval-events.jsonl": "c0106ec4e739dcdd5c158f42c560c23d8f2e34e4059e72782060e250ae77ab94",
+    "confirm-final/retrieval-summary.json": "b1e7b48b73f173e1293f3618a9ee25efc82947027e6a4a67fed76346d356eddf"
+  },
+  "gemini_raw": {
+    "A0/attempts.jsonl": "4fffbfa668412fc0db8fbb329fc552b04cc8b47d45ea5d007e3d1459a66db208",
+    "A0/briefs.jsonl": "6dc3df2375589b04717acd7dfb26698c760646b15b659289fcbe1d254412b506",
+    "A0/prompts.jsonl": "e27380030bfc31c4b39030a39a261cd8af33950a98fc297ea07f4643c2ba33f5",
+    "A0/report.json": "1318dc4ffc007ac9628bfd9ed44bca3a20f4b666b9c75a8e60bfd47046d8838f",
+    "A1/attempts.jsonl": "e73de7d2a92a570c12d30668e61fb383cbcec13ad241a017dd2dacb7509f9698",
+    "A1/briefs.jsonl": "ab28c16a5105bb252a6be3f4e5df46dea9ed6fc8e6328584ba1dd43173ddb407",
+    "A1/prompts.jsonl": "ce8ad9e1cc13c348505e081ae7c3ca9cffeead204d32f2f5717bf103c68a330e",
+    "A1/report.json": "3067303a287ec22328b567d5c3d52ac08e441194b93576f0bc33d25eff16c921",
+    "A2/attempts.jsonl": "1cd5e120b5468ee4ab4ded59f2b6aa5b6407c70e45849e64322ca0cc4a3a3d55",
+    "A2/briefs.jsonl": "958a54e45f08ec0c4aa3febb3eaaef05530161982b0f5ad1b5249519d0da8eaf",
+    "A2/prompts.jsonl": "9fd0093193998d6313eb6989a3c8c7fe43bfc3f9e3067a00e3c55ed7b9a4701b",
+    "A2/report.json": "aa1c14d31385d84b3a194a35a8e1b32a917e11bf9f316a6632826a09dbe176b1"
+  },
+  "ledger.json": "6541d34435bf17988462a42c8150c7fdb4bbeffb1041719e69593265e201a91c",
+  "run-axis1.json": "8f431d6f4afbdcea3c68e568376e4c04ada1bfb772f4e38b1023f206426612f7",
+  "run-axis2.json": "8c4318dee5eb0988e54731a00e9064cb7ad9f6d09744284cb0f040c155ac18d0",
+  "audit": {
+    "sheets/sheet.csv": "362621e932c9af5af087f4ed6c1aac2fc43b9598e4a99c3e5eb6366c36fb043c",
+    "sheets/sheet.jsonl": "497696679f6e5ce605ffb5b4928db43057a2d89cc7020f0147a352246930b889",
+    "key/key.json": "e3114f33e06d832dcc94af1c1f22ec791f63d3be467b8bfd5074ec83c9944736",
+    "key/audit-selection.json": "a99333277f90a5c6b5d758fbabbb906131a394be202544a898a7a9a8edf70f75"
+  },
+  "vast_outputs": {
+    "cohort.json": "4e2c378b3565f14f215a7f826b2691c7adeeb76d783606b625299313d1e68d36",
+    "rebuild-hash-check.json": "a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f",
+    "bundle-restore.json": "f3ae65ad6404cb6cf1d3e524eeb42151e3b55a8a6baca31674ec664411706fbd",
+    "remote-log.txt": "e511a94737ddc11b88565f9b447dee30926f3aff254f7096bf1be3930a6984c0"
+  }
+}

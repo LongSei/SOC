@@ -135,6 +135,8 @@ Protocol khai báo trước:
   A1 = R10 + v3 + g3, A2 = R_win + v4 + g3; bootstrap cặp theo event phân tầng (cửa sổ, TP/FP), Holm trên hai trục,
   ITT cho lỗi 503/timeout. Workflow chỉ chạy bước retrieval khi đã có `llm/lab/reports/confirm-final/cohort.json`;
   không còn chạy protocol v4 trên cửa sổ 7. Sau lần này RAG lab đóng băng cho v1.0.0.
+  Kết quả (`llm/lab/reports/confirm-final/`): cả hai trục không đạt, giữ A0 (R9 + v3 + g3); retrieval R10 tốt hơn rõ
+  nhưng claim_kept ITT bị lỗi HTTP 429 của Gemini làm nhiễu. RAG lab đã đóng băng.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.
