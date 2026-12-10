@@ -266,6 +266,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
+98d1f5426ae1aa5b0fc6003c19b53e5d215ecfe84f00b5c601a4166338bf3fe1  handoffs/v1.0.0/v1.0.0-B-model-card-ttl-perturbation-20261210.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 cc2831c5ef3e62610c81aeee0f1e297776a39b95859aa59cc5622513235cf966  handoffs/v1.0.0/v1.0.0-D-blind-relevance-20261203.md
@@ -562,6 +563,7 @@ ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325  llm/runtime_co
 a6af04d54c8fbf2362e9f6a9512abfd744381db932cc6477f31a4af8d1ad16c3  llm/telemetry.py
 c461946e22454de19e44569c3654aa0b251016dd9b2f8a65a4b4fdc4d3850f4e  llm/worker.py
 93c6bd37f93082e6623468633196ed9cae0472ea4c7c5e1c04a4e6069aa7b52a  ml/DEC04-proposal.md
+32d31abc617764763b889ed65281ee773b23910eee6dcb0311b80e1e2ac97c28  ml/MODEL_CARD-v0.2.0-baseline-seed-42.md
 5ddbae7901004b14f59f384adf66098845fe7c63ac67f558f319b5df38d534e3  ml/README-v0.2.0-B.md
 3f28378306d15d4c6e9d84d7c2f111455d39018958d8728b9c0865ab11680231  ml/README.md
 929991efa1694098250092dc55ebde526f7ae32bd59f7d8db7b425df5502b852  ml/adapter.py
@@ -592,6 +594,11 @@ a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.
 2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-42.csv
 9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
 25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
+4a5fd053c8756f14428f0f1e5d9232fe885e047e1b6ef6c61d3446c552f2e71f  ml/reports/v1.0.0-B-ttl-perturbation/README.md
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.0.0-B-ttl-perturbation/rebuild-hash-check.json
+9ca11e80d356428a464e3cf929df3320c288cd483e8797f306aa877df5041aa2  ml/reports/v1.0.0-B-ttl-perturbation/run-log.txt
+9972540080e9699518d5e41ff1c386b71a033b476a55c6161685585b7bec92e0  ml/reports/v1.0.0-B-ttl-perturbation/summary.md
+bda6fe154f402d7754c9641d0bb911f4aed4e26c7cfaea3c73ae7e32c0efcf02  ml/reports/v1.0.0-B-ttl-perturbation/ttl-perturbation.json
 0f5f7b7f0e48e13f3f3dcccb580cf5d6f6c34aeb777b254c7dcb7ba99f5c1c60  ml/reports/validation-serving-fix.json
 83c86f379674671fb9c501d49b49a40a30e21cf7c1255e98af07a2e44553d876  ml/reports/verification-serving-fix.json
 550d4f2ab6b82165ec8a11259956c69c931835c0487e3be7dbfce1319275638a  ml/requirements-test.txt
