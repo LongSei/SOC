@@ -236,6 +236,8 @@ class Server:
         self._raw_dir = Path(tempfile.mkdtemp(prefix="soc-e2e-"))
         self._raw_log = self._raw_dir / "server.log"
         self.starts = 0
+        # Module chạy server: uvicorn, hoặc launcher lỗi giả lập của e2e (evaluation/e2e/llm_fault_launcher.py).
+        self.launcher = "uvicorn"
 
     def start(self, require_ready: bool = True, timeout: float = 120) -> Dict[str, Any]:
         self.starts += 1
@@ -243,7 +245,7 @@ class Server:
         log = self._raw_log.open("ab")
         log.write(f"\n===== start {self.starts} {utc_now()} =====\n".encode())
         log.flush()
-        cmd = [sys.executable, "-m", "uvicorn", "app.backend.main:app", "--host", "127.0.0.1",
+        cmd = [sys.executable, "-m", self.launcher, "app.backend.main:app", "--host", "127.0.0.1",
                "--port", str(self.port), "--log-level", "info"]
         self.proc = subprocess.Popen(cmd, cwd=ROOT, env=self.env, stdout=log, stderr=subprocess.STDOUT)
         log.close()
