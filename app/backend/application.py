@@ -9,6 +9,7 @@ Inherited from the OtelTrace application factory:
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -21,6 +22,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.backend import __version__
 from app.backend.api.actions import router as actions_router
 from app.backend.api.alerts import router as alerts_router
 from app.backend.api.audit import router as audit_router
@@ -33,7 +35,7 @@ from app.backend.api.event_trace import router as event_trace_router
 from app.backend.api.references import router as references_router
 from app.backend.api.session import router as session_router
 from app.backend.core import counters
-from app.backend.core.config import settings
+from app.backend.core.config import API_DOCS_VALUES, api_docs_enabled, settings
 from app.backend.core.limits import BodyLimitMiddleware
 from app.backend.core.security import describe_auth, require_reader
 from app.backend.core.database import init_db
@@ -49,7 +51,9 @@ log = logging.getLogger("soc-copilot-app")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    log.info("Starting SOC Copilot Application (Component C)...")
+    log.info("Starting SOC Copilot Application (Component C) v%s...", __version__)
+    if os.getenv("SOC_DATA_DIR"):
+        log.warning("SOC_DATA_DIR đã deprecated và không được dùng; cấu hình database bằng DATABASE_URL.")
     auth = describe_auth()
     if auth["mode"] == "dev-open":
         log.warning("SOC_AUTH_MODE=dev-open: API KHÔNG xác thực; chỉ dùng phát triển cục bộ.")
@@ -64,8 +68,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if requeued:
             log.warning("%d brief job đang lease từ process trước được xếp lại (giới hạn attempts).", requeued)
         if settings.brief_worker in ("stub", "gemini"):
-            get_brief_runner()  # nạp corpus/generator một lần khi khởi động
-            log.info("Brief worker: %s", get_brief_runner().describe())
+            # nạp corpus/generator một lần khi khởi động; lỗi profile retrieval -> dừng rõ ràng (F4)
+            log.info("Brief worker: %s", _load_brief_runner().describe())
         queue = get_brief_queue()
         if settings.brief_worker != "mock" and settings.brief_async:
             queue.start(settings.brief_workers)
@@ -89,7 +93,8 @@ background:#f7f7f5;color:#1d1d1b}code{background:#ecebe6;padding:1px 4px;border-
 </head><body><h1>SOC Copilot API</h1>
 <p>Giao diện dashboard chưa được build. Chạy <code>npm ci --prefix app/ui &amp;&amp; npm run build --prefix app/ui</code>
 rồi khởi động lại server.</p>
-<p>Liveness: <code>/health</code> · tài liệu API: <code>/docs</code>.</p></body></html>"""
+<p>Liveness: <code>/health</code>. Tài liệu API <code>/docs</code> chỉ có khi bật
+<code>SOC_EXPOSE_API_DOCS</code> (mặc định chỉ bật với <code>SOC_AUTH_MODE=dev-open</code>).</p></body></html>"""
 
 
 def _internal_error(request: Request, exc: Exception) -> JSONResponse:
@@ -104,6 +109,28 @@ async def _request_validation(request: Request, exc: RequestValidationError):
     return await request_validation_exception_handler(request, exc)
 
 
+_RETRIEVAL_HINT = (
+    "SOC_BRIEF_WORKER={mode} cần retrieval profile của D nạp được khi khởi động. Profile mặc định "
+    "(llm/runtime/public-pdfs-reviewed.v1.json) đọc corpus build trong artifacts/ (Git ignore), nên "
+    "checkout sạch chưa có. Đặt D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json (corpus "
+    "development có trong repo) hoặc build corpus theo llm/corpus/README.md; kiểm offline bằng "
+    "`python -m llm.runtime_config`. Lỗi gốc: {error}"
+)
+
+
+def _load_brief_runner():
+    """Nạp BriefRunner; profile retrieval lỗi -> RuntimeError nêu biến cần đặt (F4).
+
+    Không đổi profile mặc định (quyết định của D), không fallback sang corpus khác.
+    """
+    try:
+        return get_brief_runner()
+    except ValueError as exc:
+        message = _RETRIEVAL_HINT.format(mode=settings.brief_worker, error=exc)
+        log.error(message)
+        raise RuntimeError(message) from exc
+
+
 def _active_reference_retriever():
     # The source reader must resolve against the same in-memory snapshot as C's worker.
     if settings.brief_worker in ("stub", "gemini"):
@@ -112,11 +139,18 @@ def _active_reference_retriever():
 
 
 def create_app(*, reference_retriever=None) -> FastAPI:
+    # F1: tài liệu API chỉ công khai khi bật tường minh hoặc ở dev-open (RUNBOOK mục 6).
+    docs = api_docs_enabled(settings)
+    if settings.expose_api_docs not in API_DOCS_VALUES:
+        log.warning("SOC_EXPOSE_API_DOCS=%r không hợp lệ (auto|true|false); tắt /docs.", settings.expose_api_docs)
     app = FastAPI(
         title="SOC Copilot API",
         description="Intelligent Network Intrusion Detection & Incident Triage (Component C)",
-        version="0.1.0",
+        version=__version__,
         lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
     )
 
     # Middleware
