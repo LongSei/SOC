@@ -1,18 +1,5 @@
 import React, { useState } from "react";
-
-interface Source {
-  source_id: string;
-  text: string;
-  title: string;
-  publisher: string | null;
-  revision: string | null;
-  section: string | null;
-  page: number | null;
-  url: string | null;
-  usage_limits: string;
-  attribution: string | null;
-  license_url: string | null;
-}
+import { fetchSource, type Source } from "./sourceApi";
 
 const sourceHosts = new Set(["www.cisa.gov", "cisa.gov", "doi.org", "nvlpubs.nist.gov", "docs.zeek.org"]);
 
@@ -41,20 +28,10 @@ export const SourceReference: React.FC<{
     if (open) { setOpen(false); return; }
     setOpen(true);
     if (source) return;
-    if (!corpusVersion) { setError("Brief thiếu phiên bản corpus; chưa thể đối chiếu nguồn."); return; }
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ source_id: sourceId, corpus_version: corpusVersion });
-      if (indexVersion) params.set("index_version", indexVersion);
-      const response = await fetch(`/api/v1/source-references?${params}`, { credentials: "same-origin" });
-      if (!response.ok) {
-        throw new Error(response.status === 409 ? "Nguồn hiện tại khác phiên bản của brief; cần đúng snapshot."
-          : response.status === 401 || response.status === 403 ? "Bạn chưa có quyền đọc nguồn."
-          : response.status === 404 ? "Không tìm thấy nguồn trong snapshot này."
-          : "Chưa tải được corpus nguồn. Vui lòng thử lại.");
-      }
-      setSource(await response.json());
+      setSource(await fetchSource(sourceId, corpusVersion, indexVersion));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Không tải được nguồn.");
     } finally { setLoading(false); }
