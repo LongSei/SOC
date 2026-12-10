@@ -1,0 +1,136 @@
+{
+  "record_version": 1,
+  "record_id": "promotion-dec04-seed42-binary-review",
+  "status": "proposed_pending_human_review",
+  "created_at": "2026-12-10",
+  "task": "v1.0.0-A",
+  "prepared_by": "A (thay phần ML theo cho phép của người dùng; B là owner registry và bundle)",
+  "required_reviewers": {
+    "B": "registry, bundle đúng byte, ngưỡng t_R, luật trống = 0 cho 3 cột FTP/HTTP",
+    "C": "cấu hình runtime deployment/server.env.example, tải alert +~8%",
+    "D": "brief hiển thị model_version mới, không diễn giải score như xác suất"
+  },
+  "question": "Nâng model production (ml/bundle, v0.2.0_f2_optimized tại 0,85) sang bundle baseline DEC04 seed 42 tại t_R = 0.617296224162088 qua gate model-promotion (#127)?",
+  "change": {
+    "from": {
+      "model_version": "v0.2.0_f2_optimized",
+      "bundle_dir": "ml/bundle",
+      "threshold": 0.8500000000000002,
+      "new_stage": "shadow"
+    },
+    "to": {
+      "model_version": "v0.2.0-baseline-seed-42",
+      "bundle_dir": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+      "manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+      "threshold": 0.617296224162088,
+      "new_stage": "production",
+      "policy_mode": "binary-review",
+      "high_tier": "disabled"
+    }
+  },
+  "advisory_votes": {
+    "nature": "3 agent tư vấn bỏ phiếu độc lập. Phiếu là ý kiến tư vấn, không thay human review và không phải phê duyệt; quyết định cuối thuộc owner B và reviewer C qua PR.",
+    "count": 3,
+    "result": {"PROMOTE_WITH_CONDITIONS": 3, "PROMOTE": 0, "REJECT": 0},
+    "conditions_common_to_all_votes": "Xem mục conditions."
+  },
+  "serving_threshold": {
+    "threshold": 0.617296224162088,
+    "name": "t_R (DEC04, docs/decisions.yaml, status locked)",
+    "selection": "Ngưỡng chung nhỏ nhất trong các ngưỡng tối đa từng seed đạt recall 0,998 trên V_A; xác nhận recall >= 0,995 trên V_B.",
+    "source_file": "ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json",
+    "source_pointer": "/t_R/selected_common_threshold",
+    "t_H": {
+      "value": 0.9496288076093665,
+      "enabled": false,
+      "reason": "FPR tại t_H vượt trần fpr_max_alpha 0,25% của DEC04: V_B tối đa 0,274% (selection.json /t_H/candidate_results, alpha 0,0025), final test 0,262% đến 0,276% qua 3 seed. selection.json ghi t_H analysis_only_no_release_policy_selected."
+    },
+    "final_test_used_for_tuning": false,
+    "note": "Bản ghi này là file mới; không sửa selection.json, metadata bundle hay báo cáo final test."
+  },
+  "evidence": {
+    "production_current": {
+      "source": "ml/bundle/metadata.json /metrics",
+      "split": "validation đầy đủ (205.941 dòng)",
+      "threshold": 0.85,
+      "TP": 9825, "FP": 1921, "FN": 139, "TN": 194056,
+      "recall": 0.986,
+      "alerts": 11746,
+      "caveats": [
+        "Ngưỡng 0,85 chọn in-sample theo F2 trên chính validation này.",
+        "Recall 0,986 thấp hơn recall_target 0,995 của DEC04.",
+        "Manifest bundle ghi run hashes were not recorded.",
+        "Bundle dùng 37 feature."
+      ]
+    },
+    "candidate_validation": {
+      "source": "ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json",
+      "V_A": {"pointer": "/t_R/V_A_per_seed_metrics/0", "TP": 4943, "FN": 4, "FP": 1359, "alerts": 6302, "recall": 0.9991914291489792, "role": "chọn ngưỡng (in-sample cho t_R)"},
+      "V_B": {"pointer": "/t_R/V_B_per_seed_confirmation/0", "TP": 5009, "FN": 8, "FP": 1350, "alerts": 6359, "recall": 0.9984054215666733, "role": "xác nhận"},
+      "total_V_A_plus_V_B": {"TP": 9952, "FN": 12, "FP": 2709, "alerts": 12661, "rows": 205941},
+      "alert_ratio_vs_production": 1.0779,
+      "alert_ratio_note": "12.661 / 11.746 = 1,078 (+7,8%), dưới trần 1,10x của R5. Hai số cùng 205.941 dòng validation (V_A + V_B = validation đầy đủ), nhưng ngưỡng production chọn in-sample trên toàn validation còn t_R chọn trên V_A.",
+      "features": 43
+    },
+    "candidate_final_test": {
+      "source": "evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json /per_seed (seed 42)",
+      "scored_once_with_frozen_thresholds": true,
+      "at_t_R": {"TP": 9947, "FN": 18, "FP": 2812, "recall": 0.998193677872554, "fpr": 0.014348622542441205, "alerts": 12759},
+      "at_t_H": {"fpr": 0.0026227567520678446, "meets_fpr_max": false},
+      "note": "Chỉ báo cáo, không dùng để chọn ngưỡng hay chế độ."
+    },
+    "drift": {
+      "source": "PR #126 (temporal shift)",
+      "fpr_P1": 0.0032,
+      "fpr_P2": 0.0251,
+      "note": "FPR tăng mạnh ở giai đoạn sau; monitor phải tách FPR theo P1/P2 (điều kiện C4)."
+    },
+    "gate": {
+      "workflow": ".github/workflows/model-promotion.yml",
+      "protocol": "data/protocols/model-promotion.v1.json",
+      "previous_run_with_pinned_bundle": "Run 48291808066 trên #127: eligible_for_promotion_pr với bundle seed 42 ghim commit 40b792c của #116.",
+      "this_pr": "Bundle đúng byte nằm trong checkout của PR này; kết quả gate ghi trong mô tả PR."
+    }
+  },
+  "bundle_bytes": {
+    "issue": "metadata.json và training_receipt.json của bundle seed 42 trên main lệch byte (CRLF) nên adapter báo Bundle checksum mismatch.",
+    "fix_source": "Commit 40b792cbfaf5f83291f07bd16deea8378ceac714 của #116 (giống head b425418 của #116 cho 2 file này).",
+    "verified_sha256": {
+      "metadata.json": "bb3ec52ae8bdbdd2abcc13a0715e9aa098c15c11bda917b1d6f91ade19ae4466",
+      "training_receipt.json": "9ba2762da495cb2d6b4a5393bc79023f56fdb59af9492fa3862267d5b0e1985c"
+    },
+    "verification": "sha256 và size_bytes của cả 4 artifact khớp manifest.json của bundle; ml.adapter.PredictionAdapter load được với ngưỡng t_R.",
+    "historical_flag": "manifest.json của bundle (không sửa) vẫn ghi compatibility.runtime_usable = false từ v0.2.0-B; registry và bản ghi này là nơi ghi trạng thái hiện tại."
+  },
+  "runtime_config": {
+    "mechanism": "SOC_ML_BUNDLE_DIR và SOC_ML_THRESHOLD_OVERRIDE (app/backend/core/config.py), SOC_POLICY_MODE=binary-review",
+    "file": "deployment/server.env.example",
+    "old_bundle_kept": true
+  },
+  "conditions": [
+    {"id": "C1", "text": "Merge #116, #121, #127 trước; chạy lại gate trên checkout có bundle đúng byte, kết quả phải eligible.", "owner": "A, B", "status": "open"},
+    {"id": "C2", "text": "Chỉ chế độ binary-review tại t_R; t_H tắt; không tune trên final test.", "owner": "B, C", "status": "addressed_in_this_pr"},
+    {"id": "C3", "text": "Bundle cũ chuyển sang shadow để rollback.", "owner": "B, A", "status": "registry_done_monitor_followup_open"},
+    {"id": "C4a", "text": "C xác nhận tải alert tăng khoảng 8%.", "owner": "C", "status": "open"},
+    {"id": "C4b", "text": "D kiểm brief hiển thị model_version mới và không diễn giải score như xác suất.", "owner": "D", "status": "open"},
+    {"id": "C4c", "text": "Monitor FPR tách theo P1/P2.", "owner": "A", "status": "open"},
+    {"id": "C4d", "text": "B ghi rõ luật trống = 0 cho 3 cột FTP/HTTP.", "owner": "B", "status": "open"},
+    {"id": "C5", "text": "Cập nhật threshold_selection/registry bằng file mới, không sửa artifact lịch sử.", "owner": "A", "status": "addressed_in_this_pr"}
+  ],
+  "merge_order": ["#116", "#121", "#127", "PR này"],
+  "rollback": {
+    "trigger_examples": [
+      "Prediction lỗi hoặc Unscored tăng sau khi đổi bundle.",
+      "Tải alert vượt khả năng xử lý mà C xác nhận.",
+      "Monitor báo FPR hoặc drift vượt ngưỡng cảnh báo đã khai báo."
+    ],
+    "immediate": "Trong deployment/server.env bỏ (hoặc comment) SOC_ML_BUNDLE_DIR và SOC_ML_THRESHOLD_OVERRIDE, rồi restart server. Mặc định của config.py là ml/bundle với ngưỡng 0,85 trong metadata bundle; ml/bundle không bị xóa hay sửa.",
+    "registry": "PR đổi stage ngược lại (v0.2.0_f2_optimized -> production, v0.2.0-baseline-seed-42 -> shadow hoặc retired), qua workflow model-promotion như mọi lần đổi production.",
+    "data": "Alert đã tạo giữ nguyên model_version lúc chấm; không chấm lại lịch sử."
+  },
+  "limits": [
+    "Gate kiểm vận hành trên cohort demo lấy từ validation; không chứng minh model tốt hơn trên dữ liệu mới.",
+    "FPR tăng mạnh theo thời gian (#126); recall cao tại t_R đi kèm khoảng 1,4% FPR trên validation và final test.",
+    "Score là điểm xếp hạng của model, không phải xác suất hay mức thiệt hại."
+  ]
+}
