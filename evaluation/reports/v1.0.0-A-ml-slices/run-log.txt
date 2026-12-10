@@ -1,0 +1,11 @@
+start_utc 2026-12-10T05:40:03Z
+commit 9c68cdc7cfccb73dc3d6b76109595a35dbb22341
+Python 3.11.18
+prepare_start 2026-12-10T05:41:10Z
+prepare_end 2026-12-10T05:43:49Z
+study_start 2026-12-10T05:43:55Z
+finish_utc 2026-12-10T05:44:37Z
+  "all_match": true
+test_ml_slices.py trên máy thuê: 13 passed
+Sau khi kiểm hash, các file test_* bị xóa khỏi thư mục dataset trước khi chạy test và phân tích.
+instance: Vast CPU 12 vCPU / 62 GB, 0,091 USD/giờ (gồm storage), thuê 2026-12-10T05:37:33Z, hủy 2026-12-10T05:45:07Z (khoảng 8 phút, ước tính khoảng 0,01-0,02 USD kể cả băng thông)
