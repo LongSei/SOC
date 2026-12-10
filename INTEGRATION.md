@@ -3,7 +3,7 @@
 **Không merge branch này.** Branch chỉ dùng để quay clip e2e trên bản gộp các PR sản phẩm đang mở. Không có PR
 vào `main`. Mỗi PR vẫn được review và merge riêng theo quy trình repo; khi một PR đổi head, bản này không tự cập nhật.
 
-- Base: `origin/main` tại `f17c793`.
+- Base: `origin/main` tại `f17c793`; đợt 5 gộp thêm `origin/main` tại `fbd36e4` (xem mục Đợt 5).
 - Cách gộp: `git merge --no-ff` từng head theo thứ tự phụ thuộc ghi trong PR body (không squash, không rebase).
 - Không gộp PR RAG lab (#131 và các PR có base `v1.0/d-rag-lab`).
 
@@ -52,6 +52,22 @@ từ đợt 1 nên chỉ merge head của #177. #176 có CI xanh (job `python` v
 |---:|---|---|---|---|
 | 23 | #177 | `v1.0/a-monitor-capture-trace-fix` (kiểm luồng ghép trước khi phát) | `48c35e7` | không |
 | 24 | #176 | `v1.0/c-ui-alert-paging` (phân trang alert, `X-Total-Count`, `/alerts/count`) | `ada97f5` | PACKAGE_MANIFEST, `App.tsx`, `AlertTable.tsx`, `StatCards.tsx` |
+
+### Đợt 5 (2026-12-10, sau khi 7 PR vào `main`)
+
+`main` đã merge #118, #125, #151, #145, #137, #176 (15:37-15:57Z) và #171 (16:01Z). Bản này gộp `origin/main` tại
+`fbd36e4` (commit `d251232`), rồi merge #178 sau khi #178 đổi base sang `main` và gộp `main` (commit `30e4bdc`).
+
+| Thứ tự | PR | Branch | Head đã merge | Xung đột |
+|---:|---|---|---|---|
+| 25 | (main) | `origin/main` (gồm #171 `v1.0/c-backend-hardening`, mới với bản này) | `fbd36e4` | PACKAGE_MANIFEST, `app/backend/core/config.py`, `llm/handoff/v1.0.0/artifact-manifest.json` |
+| 26 | #178 | `v1.0/c-ui-toast-paging-fix` (toast brief lỗi đúng khi có phân trang) | `5eeea23` | PACKAGE_MANIFEST |
+
+Trạng thái PR sau đợt 5:
+
+- Đã ở `main` (bản này chỉ còn giữ cùng nội dung): #118, #125, #151, #145, #137, #176, #171.
+- Còn gộp riêng trong bản này (PR mở): #114, #116, #121, #127, #132, #133, #135, #146, #148, #149, #162, #163, #165, #166,
+  #172, #177, #178; base của stack: #115, #124, #129, #130, #153, #160.
 
 PR có mặt vì là base của stack ở trên (merge head của PR trên cùng kéo theo các commit này, không merge riêng):
 #115 `v1.0/a-demo-cohort-encoding` `6ee80be`, #124 `v1.0/c-container` `833f814`, #129 `v1.0/a-monitor-v2` `4948bc6`,
@@ -112,6 +128,17 @@ Ngoài phạm vi theo yêu cầu: #131 và các PR base `v1.0/d-rag-lab` (RAG la
   - Kiểm: `tsc --noEmit` và `vite build` đạt; `node --test app/ui/alerts/paging.test.mjs` 5 pass;
     `pytest tests/app tests/evaluation/test_monitor_stream_check.py` 316 passed, 1 failed là XPASS(strict) đã biết của
     `test_release_gate_chaos.py` (ghi ở mục cổng phát hành bên dưới), 28 skipped.
+- **Đợt 5, `origin/main` `app/backend/core/config.py`**: chỉ chú thích của `brief_lease_s`. Lấy chú thích mới của `main`
+  (#171: deadline tổng `D_LLM_TOTAL_DEADLINE_SECONDS`, mặc định 60 s, tối đa 120 s) và giữ câu về
+  `LLM_PROVIDER=gemini_then_openrouter` của #166. Giá trị cấu hình không đổi.
+- **Đợt 5, `origin/main` `llm/handoff/v1.0.0/artifact-manifest.json`**: giữ ba entry OpenRouter của #166 ở cuối mảng;
+  hash `IncidentBrief.tsx` và `tests/llm/test_brief_claim_sources_ui.py` lấy theo file đã merge. Lệch còn lại vẫn là 7
+  entry đã biết (dưới đây).
+- **Đợt 5, #178**: chỉ PACKAGE_MANIFEST; `App.tsx` tự gộp (giữ banner #172, `alert={briefAlert}` của commit bản xem
+  trước, phân trang #176). Diff so với commit trước chỉ là phần sửa toast của #178.
+  Kiểm: `tsc --noEmit`, `node --test tests/app/test_brief_failure_toasts.mjs` 11 pass, Playwright toast/phân trang, popup
+  brief lỗi và safety copy 20 passed; `pytest tests/app tests/llm` 1191 passed, 1 failed là XPASS(strict) đã biết của
+  `test_release_gate_chaos.py`, 69 skipped.
 - Kiểm thêm: 7 entry của `artifact-manifest.json` (báo cáo D v0.3/v0.5, fixture `brief_job.uc0*.json`) lệch
   hash so với file; lệch y hệt trên `main` `f17c793`, không do bản tích hợp.
 
@@ -127,6 +154,9 @@ Ngoài phạm vi theo yêu cầu: #131 và các PR base `v1.0/d-rag-lab` (RAG la
 
 Đợt 2: head mới của #145 (`98470d8`) thêm popup và `onShowFlow` nhưng vẫn không truyền `alert={briefAlert}` và
 không đổi ô "Đang tạo" thành nút, nên commit này được giữ (không revert).
+
+Đợt 5: `main` (đã có #145, #137) vẫn chưa truyền `alert={briefAlert}` và chưa đổi ô "Đang tạo" thành nút, nên commit
+này vẫn giữ.
 
 ## Phần thêm cho clip (vùng A, `evaluation/e2e/`)
 
@@ -175,6 +205,19 @@ không đổi ô "Đang tạo" thành nút, nên commit này được giữ (kh�
   - `evaluation/e2e/encode_clips.py`: `--max-mb`; job `s12` dùng 6,9 MB (mã hóa lại hai lượt theo thời lượng).
   - Test: `tests/evaluation/test_e2e_clips.py` thêm kiểm ba lát cùng đợt, luồng cũ bị chặn ở cửa sổ chứa event 1000,
     tách capture_trace theo đoạn TTL, lỗi OpenRouter theo file không gọi mạng.
+
+- Đợt 5, S12 kiểm phần sửa của #178 (`evaluation/e2e/s12.py`, hàm `ui_vs_api`), 3 bất biến mới, 22 bất biến cũ giữ nguyên
+  tên và điều kiện:
+  - popup tóm tắt lúc mở trang dùng số brief failed của backend: số đầu popup = số failed theo API = `by_brief_status.failed`
+    của `/alerts/count`, không phải câu "trong các alert đã tải";
+  - bấm "Tải thêm" không bật popup "vừa lỗi" (loại `single`/`group`) cho alert đã failed từ trước: theo dõi 6,5 giây sau mỗi
+    lần bấm (hơn một chu kỳ polling), cần ít nhất một alert failed cũ nằm trong các hàng mới tải để bất biến có nghĩa;
+  - popup không che nút "Tải thêm": không đóng popup trước khi bấm; cuộn tới cuối trang, kiểm điểm giữa nút thuộc nút
+    (`elementFromPoint`) và khung nút không giao phần nhìn thấy của popup, rồi bấm thường (không force). Nút bị che thì ghi
+    lại, đóng popup rồi bấm để kịch bản chạy tiếp. Cần ít nhất một lần bấm khi popup còn hiện.
+  - Đối chứng cục bộ trên UI build thật với API fixture 450 alert, 45 failed (không backend, không LLM): bản trước #178
+    (`d251232`) trượt cả 3 bất biến mới (popup "20 alert có brief lỗi" khi backend có 45; popup gộp "20 brief lỗi gần đây"
+    sau lần "Tải thêm" đầu; popup che nút), bản có #178 đạt cả 3.
 
 ## S12L: bản local với brief LLM thật (commit `61013ae`, chạy local một lần, không phải CI)
 

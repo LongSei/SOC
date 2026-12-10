@@ -602,6 +602,8 @@ def _session(h, page, tl, srv, graf, prom, sc, run_id, n_events, index_of, prod,
         f"{final['ttl']['capture_trace']['post_alarm']}/{final['ttl']['capture_trace']['post_windows']}.",
         f"UI: thẻ tổng {final['ui']['first_page']['the_tong']}, trang đầu {final['ui']['first_page']['nhan'] or '-'}; "
         f"sau 'Tải thêm' bảng có {final['ui']['after_load_more']['hang']} hàng.",
+        f"Popup tóm tắt lúc mở trang: {final['ui']['summary_popup']['so_tren_popup']} alert có brief lỗi "
+        f"(API failed {final['ui']['summary_popup']['api_failed']}).",
         "Brief stub, lỗi 503 giả lập; không phải benchmark."], ms=8000)
     C.outro(page, sc)
 
@@ -806,18 +808,99 @@ def _int_or_none(text: str) -> Optional[int]:
     return int(digits) if digits else None
 
 
+TOAST_OBSERVE_MS = 6500        # sau mỗi lần "Tải thêm": theo dõi popup qua hơn một chu kỳ polling UI (5 giây)
+
+# Vị trí nút "Tải thêm" so với popup brief lỗi: điểm giữa nút có thuộc nút không (elementFromPoint bỏ qua lớp
+# pointer-events:none như vùng chứa toast và chú thích của clip) và khung nút có giao phần nhìn thấy của toast không.
+_COVER_JS = r"""
+() => {
+  const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Tải thêm');
+  if (!btn) return null;
+  const r = btn.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  const boxes = [];
+  for (const t of document.querySelectorAll('[data-testid="brief-failure-toast"]')) {
+    const a = t.getBoundingClientRect();
+    const reg = (t.closest('[role="status"]') || t).getBoundingClientRect();
+    const b = {left: Math.max(a.left, reg.left), right: Math.min(a.right, reg.right),
+               top: Math.max(a.top, reg.top), bottom: Math.min(a.bottom, reg.bottom)};
+    if (b.right > b.left && b.bottom > b.top) boxes.push(b);
+  }
+  const overlap = boxes.some(b => !(b.right <= r.left || b.left >= r.right || b.bottom <= r.top || b.top >= r.bottom));
+  return {in_viewport: r.top >= 0 && r.bottom <= window.innerHeight, hit_button: !!hit && btn.contains(hit),
+          overlap_toast: overlap, toasts_visible: boxes.length,
+          button_top_bottom: [Math.round(r.top), Math.round(r.bottom)],
+          toast_top: boxes.length ? Math.round(Math.min(...boxes.map(b => b.top))) : null,
+          viewport_h: window.innerHeight};
+}
+"""
+
+
+def visible_toasts(page: Any) -> List[Dict[str, Any]]:
+    """Popup brief lỗi đang hiện: loại (initial/single/group) và nội dung."""
+    out: List[Dict[str, Any]] = []
+    loc = page.get_by_test_id("brief-failure-toast")
+    for i in range(loc.count()):
+        item = loc.nth(i)
+        try:
+            if item.is_visible():
+                out.append({"kind": item.get_attribute("data-kind"), "text": item.inner_text()[:240]})
+        except Exception:  # toast hết giờ giữa hai lần đọc
+            pass
+    return out
+
+
+def summary_check(text: str, api_failed: int, count_failed: Optional[int], loaded_failed: int) -> Dict[str, Any]:
+    """Popup tóm tắt lúc mở trang (#178): số đầu câu là số failed của backend, không phải số trong các alert đã tải."""
+    head = re.match(r"\s*(\d+)\s+alert có brief lỗi", text or "")
+    part = re.search(r"\((\d+)\s+trong các alert đã tải", text or "")
+    shown = int(head.group(1)) if head else None
+    shown_loaded = int(part.group(1)) if part else None
+    scope_loaded_only = bool(re.search(r"brief lỗi trong các alert đã tải", text or ""))
+    loaded_ok = shown_loaded == loaded_failed if loaded_failed < api_failed else shown_loaded is None
+    return {"so_tren_popup": shown, "api_failed": api_failed, "count_failed": count_failed,
+            "so_da_tai_tren_popup": shown_loaded, "failed_trong_200_dau_api": loaded_failed,
+            "chi_dem_alert_da_tai": scope_loaded_only, "phan_da_tai_khop": loaded_ok,
+            "ok": shown is not None and shown == api_failed == count_failed and not scope_loaded_only}
+
+
 def ui_vs_api(h: Any, page: Any, sc: Any, srv: Remote, run_alerts: int) -> Dict[str, Any]:
-    """So số alert UI với API khi tổng vượt một trang UI (200): thẻ tổng, nhãn "Đang hiện X/Y", "Tải thêm" tới đủ."""
+    """So số alert UI với API khi tổng vượt một trang UI (200): thẻ tổng, nhãn "Đang hiện X/Y", "Tải thêm" tới đủ.
+
+    Thêm theo #178: popup tóm tắt lúc mở trang dùng số failed của backend; bấm "Tải thêm" không bật popup cho alert
+    đã failed từ trước; popup không che nút "Tải thêm" (không đóng popup trước khi bấm, bấm thường không force).
+    """
     page.goto(srv.base + "/")
     _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
-    page.wait_for_timeout(6000)
-    C.dismiss_toasts(page)
-    api_all = len(all_alerts(h, srv))
+    summary: Optional[Dict[str, Any]] = None
+    end = time.monotonic() + 12
+    while time.monotonic() < end and summary is None:
+        summary = next((t for t in visible_toasts(page) if t["kind"] == "initial"), None)
+        if summary is None:
+            page.wait_for_timeout(300)
+    if summary is not None:
+        try:  # giữ popup (hover dừng hẹn giờ tự ẩn) để kiểm nó không che nút "Tải thêm"
+            page.get_by_test_id("brief-failure-toast").filter(has_text="alert có brief lỗi").first.hover()
+        except Exception:
+            pass
+    api_order = all_alerts(h, srv)  # thứ tự API (Priority, Score, Event ID) cũng là thứ tự bảng
+    api_all = len(api_order)
+    api_failed = sum(a["brief_status"] == "failed" for a in api_order)
     code, counts = h.api(srv, "GET", "/api/v1/alerts/count", "reader-1", label="đếm alert (thẻ tổng)")
-    count_total = counts.get("total") if code == 200 and isinstance(counts, dict) else None
+    counts = counts if code == 200 and isinstance(counts, dict) else {}
+    count_total = counts.get("total")
+    count_failed = (counts.get("by_brief_status") or {}).get("failed")
+    loaded_first = sum(a["brief_status"] == "failed" for a in api_order[:200])
+    sm = summary_check((summary or {}).get("text", ""), api_failed, count_failed, loaded_first)
+    sm["popup"] = (summary or {}).get("text", "")
+    sc.shot(page, "ui-popup-tom-tat-mo-trang")
+    C.say(page, sc, "Mở lại dashboard cuối luồng: popup tóm tắt brief lỗi",
+          f"số đầu popup là số failed của backend ({api_failed}), không phải số trong 200 alert đã tải", ms=1500, pos="top")
+    C.chk(page, sc, "popup tóm tắt lúc mở trang dùng số brief failed của backend (= API, = /alerts/count), "
+                    "không chỉ đếm alert đã tải", sm["ok"], sm, pos="top")
     C.say(page, sc, "Cuối luồng: so số alert trên dashboard với API",
           f"API có {api_all} alert; thẻ Tổng Cảnh Báo = {api_all}; bảng tải trang 200, ghi 'Đang hiện 200/{api_all}'",
-          ms=1500)
+          ms=1500, pos="top")
     card = page.locator("div.rounded-inner").filter(has_text="Tổng Cảnh Báo").locator("div.text-2xl").first
     card_total = _int_or_none(card.inner_text()) if card.count() else None
     trunc = page.get_by_test_id("alert-truncation")
@@ -833,38 +916,66 @@ def ui_vs_api(h: Any, page: Any, sc: Any, srv: Remote, run_alerts: int) -> Dict[
              "nhan": trunc_text, "x": shown_x, "y": shown_y, "hang": rows_first, "nut_tai_them": more_visible}
     C.chk(page, sc, "trang đầu: thẻ Tổng Cảnh Báo = API, nhãn 'Đang hiện 200/Y' với Y = API, có nút 'Tải thêm' (tổng > 200)",
           api_all > 200 and card_total == api_all == count_total == run_alerts and shown_y == api_all
-          and shown_x == rows_first == 200 and more_visible, first)
-    # Thứ tự API (Priority, Score, Event ID) cũng là thứ tự bảng: dùng để biết các hàng mới tải có bao nhiêu brief failed.
-    api_order = all_alerts(h, srv)
+          and shown_x == rows_first == 200 and more_visible, first, pos="top")
+    C.say(page, sc, "Cuộn tới cuối trang và bấm 'Tải thêm' khi popup còn hiện (không đóng popup trước)",
+          "nút nằm trên chồng popup; sau mỗi lần tải không có popup 'vừa lỗi' cho alert đã failed từ trước", ms=1500, pos="top")
     now_ms = int(time.time() * 1000)
     clicks: List[Dict[str, Any]] = []
-    toast_shot = False
+    toast_shot = cover_shot = False
     for _ in range(12):
         more = page.get_by_role("button", name="Tải thêm")
         if not (more.count() and more.first.is_visible()):
             break
-        C.dismiss_toasts(page)  # popup góc phải dưới che nút "Tải thêm"
         before = page.locator("tbody tr").count()
-        more.first.scroll_into_view_if_needed()
-        page.wait_for_timeout(600)
-        more.first.click()
+        # Người dùng cuộn tới cuối trang để thấy nút; trang chừa vùng an toàn bằng chiều cao chồng popup (#178).
+        page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_timeout(700)
+        cover = page.evaluate(_COVER_JS) or {}
+        if cover.get("toasts_visible") and not cover_shot:
+            sc.shot(page, "ui-tai-them-va-popup")
+            cover_shot = True
+        try:
+            more.first.click(timeout=5000)  # bấm thường: Playwright kiểm điểm bấm không bị phần tử khác che
+            dismissed = 0
+        except Exception:
+            dismissed = C.dismiss_toasts(page)  # nút bị che: ghi lại, đóng popup rồi bấm để kịch bản chạy tiếp
+            more.first.click()
         end = time.monotonic() + 20
         while time.monotonic() < end and page.locator("tbody tr").count() <= before:
             page.wait_for_timeout(300)
-        page.wait_for_timeout(1500)
+        new_toasts: List[Dict[str, Any]] = []
+        end = time.monotonic() + TOAST_OBSERVE_MS / 1000
+        while time.monotonic() < end:
+            for t in visible_toasts(page):
+                if t["kind"] != "initial" and t not in new_toasts:
+                    new_toasts.append(t)
+            page.wait_for_timeout(500)
         after_rows = page.locator("tbody tr").count()
-        toast = page.get_by_test_id("brief-failure-toast")
-        toast_text = toast.first.inner_text()[:200] if toast.count() and toast.first.is_visible() else ""
         loaded_failed = [a for a in api_order[before:after_rows] if a["brief_status"] == "failed"]
-        if toast_text and not toast_shot:
+        if new_toasts and not toast_shot:
             sc.shot(page, "ui-popup-sau-tai-them")
             toast_shot = True
-        clicks.append({"truoc": before, "sau": after_rows, "popup": toast_text,
+        clicks.append({"truoc": before, "sau": after_rows, "popup": " | ".join(t["text"] for t in new_toasts)[:300],
+                       "popup_loai": sorted({t["kind"] for t in new_toasts}),
                        "brief_failed_trong_hang_moi": len(loaded_failed),
-                       "tuoi_brief_failed_s": [round((now_ms - a["created_at_ms"]) / 1000) for a in loaded_failed][:3]})
-    C.dismiss_toasts(page)
+                       "tuoi_brief_failed_s": [round((now_ms - a["created_at_ms"]) / 1000) for a in loaded_failed][:3],
+                       "vi_tri_nut": cover, "phai_dong_popup_moi_bam_duoc": dismissed})
     sc.observe("popup brief lỗi khi bấm 'Tải thêm' (alert failed đã có từ trước, lần đầu được tải lên bảng)",
                [c for c in clicks if c["popup"] or c["brief_failed_trong_hang_moi"]])
+    old_failed_loaded = sum(c["brief_failed_trong_hang_moi"] for c in clicks)
+    no_toast = {"so_lan_bam": len(clicks), "brief_failed_cu_duoc_tai": old_failed_loaded,
+                "lan_bam_co_popup": [c for c in clicks if c["popup"]]}
+    C.chk(page, sc, "bấm 'Tải thêm' KHÔNG bật popup brief lỗi cho alert đã failed từ trước (lần đầu được tải lên bảng)",
+          len(clicks) >= 1 and old_failed_loaded >= 1 and not no_toast["lan_bam_co_popup"], no_toast, pos="top")
+    with_toast = [c for c in clicks if (c["vi_tri_nut"] or {}).get("toasts_visible")]
+    covered = [c for c in with_toast if not (c["vi_tri_nut"].get("in_viewport") and c["vi_tri_nut"].get("hit_button")
+                                             and not c["vi_tri_nut"].get("overlap_toast"))]
+    forced = [c for c in clicks if c["phai_dong_popup_moi_bam_duoc"]]
+    cover_detail = {"lan_bam_khi_co_popup": len(with_toast), "bi_che": [c["vi_tri_nut"] for c in covered],
+                    "phai_dong_popup": len(forced), "vi_tri": [c["vi_tri_nut"] for c in with_toast][:3]}
+    C.chk(page, sc, "popup không che nút 'Tải thêm' khi cuộn tới cuối trang (bấm được khi popup còn hiện)",
+          len(with_toast) >= 1 and not covered and not forced, cover_detail, pos="top")
+    C.dismiss_toasts(page)
     page.mouse.wheel(0, -100000)
     page.wait_for_timeout(1500)
     rows_all = page.locator("tbody tr").count()
@@ -879,4 +990,4 @@ def ui_vs_api(h: Any, page: Any, sc: Any, srv: Remote, run_alerts: int) -> Dict[
              "con_nhan_dang_hien": left, "con_nut_tai_them": more_left}
     C.chk(page, sc, "số alert API = số alert UI: bấm 'Tải thêm' tới khi bảng đủ Y hàng, nhãn và nút biến mất",
           rows_all == loaded == api_all and left == 0 and more_left == 0 and len(clicks) >= 1, after)
-    return {"first_page": first, "after_load_more": after}
+    return {"first_page": first, "after_load_more": after, "summary_popup": sm}
