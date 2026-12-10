@@ -8,7 +8,8 @@ Mật khẩu Grafana đọc từ biến môi trường, không in ra. Kiểm:
 - Prometheus /-/ready; `up{job="soc-backend"} == 1` (scrape /metrics bằng token reader thành công);
   `soc_events_total >= 1`; mọi luật trong EXPECTED_ALERTS đã nạp (/api/v1/rules) và health ok;
 - Grafana /api/health database ok; API không đăng nhập bị từ chối (anonymous tắt); datasource
-  Prometheus provision sẵn truy vấn được; dashboard DASHBOARD_UID có trong /api/search.
+  Prometheus provision sẵn truy vấn được; dashboard DASHBOARD_UID và OPS_DASHBOARD_UID có trong
+  /api/search.
 """
 from __future__ import annotations
 
@@ -25,15 +26,17 @@ from pathlib import Path
 
 from container_smoke import SmokeError, as_json, check
 
-# Khớp deployment/monitoring/alerts.yml và grafana/dashboards/soc-overview.json (test tĩnh kiểm).
+# Khớp deployment/monitoring/alerts.yml và grafana/dashboards/*.json (test tĩnh kiểm).
 EXPECTED_ALERTS = (
     "SocBackendDown",
     "SocPredictionErrorsIncreasing",
     "SocBriefFailuresIncreasing",
+    "SocBriefFallbackRateHigh",
     "SocBriefQueueBacklog",
     "SocBriefQueueStale",
 )
 DASHBOARD_UID = "soc-overview"
+OPS_DASHBOARD_UID = "soc-operations"
 DATASOURCE_UID = "soc-prometheus"
 BACKEND_JOB = "soc-backend"
 
@@ -137,14 +140,15 @@ def check_grafana(grafana, user, password, deadline_s, report):
 
     check(poll(datasource_ok, deadline_s), f"datasource {DATASOURCE_UID} truy vấn được Prometheus")
 
-    def dashboard_found():
-        code, text = get(f"{grafana}/api/search?type=dash-db", auth)
-        hits = as_json(text) if code == 200 else None
-        return next((hit for hit in hits or [] if hit.get("uid") == DASHBOARD_UID), None)
+    for uid in (DASHBOARD_UID, OPS_DASHBOARD_UID):
+        def dashboard_found(uid=uid):
+            code, text = get(f"{grafana}/api/search?type=dash-db", auth)
+            hits = as_json(text) if code == 200 else None
+            return next((hit for hit in hits or [] if hit.get("uid") == uid), None)
 
-    hit = poll(dashboard_found, deadline_s)
-    check(hit is not None, f"dashboard {DASHBOARD_UID} đã provision")
-    report.append(("Grafana dashboard", f"`{DASHBOARD_UID}` ({hit.get('title')})"))
+        hit = poll(dashboard_found, deadline_s)
+        check(hit is not None, f"dashboard {uid} đã provision")
+        report.append(("Grafana dashboard", f"`{uid}` ({hit.get('title')})"))
 
 
 def write_summary(path, report, ok, error=None):
