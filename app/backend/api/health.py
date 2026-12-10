@@ -9,6 +9,7 @@ from typing import Any, Dict
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
+from app.backend import __version__
 from app.backend.core.config import settings
 from app.backend.core.database import get_sqlite_path
 from app.backend.core.security import describe_auth, require_reader
@@ -55,7 +56,7 @@ router = APIRouter(tags=["health"])
 status_router = APIRouter(prefix="/api/v1", tags=["health"])
 
 SERVICE = "soc-copilot-backend"
-VERSION = "v0.1.0"
+VERSION = f"v{__version__}"
 
 
 @router.get("/health")
