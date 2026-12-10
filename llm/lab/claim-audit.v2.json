@@ -1,0 +1,157 @@
+{
+  "name": "rag-claim-audit-v2-production",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "base": "Branch v1.0/d-lab-claim-audit tại commit fe61ad8 (llm/lab/claim-audit.v1.json, llm/lab/claim_audit.py, llm/lab/reports/claim-audit-kit/README.md). File này không sửa v1.",
+  "purpose": "Audit có che, 2 người chấm, cho brief do cấu hình runtime production của v1.0.0 sinh ra (llm/worker.py qua backend C), không phải brief của RAG lab. Đo tỷ lệ đơn vị nội dung model viết trong brief success mà người chấm đánh là không có căn cứ hoặc có lỗi an toàn. Không dùng LLM judge ở bất kỳ bước nào.",
+  "relation_to_v1": {
+    "v1": "claim-audit.v1.json đo FN/FP của guard lab (nguồn chấm thật là R10 + prompt v4 + guard v4; lab đã đóng băng ở A0 = R9 + prompt v3 + guard v3 theo #161/#164). Phiếu A0 hiện có 21 brief / 21 event / 150 claim, meets_minimum = false.",
+    "no_pooling": "Không gộp mẫu v2 với 21 brief A0: khác prompt (source-brief-v8 so với prompt lab v3), retrieval (legacy-development keyword-overlap so với R9 trên KB lab), guard (all-or-nothing của worker so với guard lab loại từng claim), đơn vị claim (câu tóm tắt/giới hạn so với observations/hypotheses/recommended_checks). v1 limits ghi rõ: cấu hình khác cần audit riêng. Kết quả v2 báo riêng.",
+    "tooling": "Dùng lại nguyên cột phiếu, nhãn, quy trình hai vòng và lệnh score của llm/lab/claim_audit.py. Phiếu và khóa v2 do llm/lab/claim_audit_production.py dựng theo đúng định dạng key.json của v1 (tầng duy nhất 'kept')."
+  },
+  "production_config": {
+    "basis": "Xác định từ file trong repo, không đoán. Chỗ không chắc ghi ở limits.",
+    "code": "Branch v1.0/d-llm-openrouter-fallback (PR #166) tại commit 6c4295d = main f17c793 + provider OpenRouter. Worker llm/worker.py, prompt llm/prompt.py PROMPT_VERSION source-brief-v8, guard của worker (schema, citation, checklist nguyên văn, llm/quality.py, llm/factuality.py): brief không qua guard thì cả brief failure, không loại từng claim.",
+    "retrieval_profile": {
+      "value": "llm/runtime/legacy-development.v1.json (profile_id legacy-development-explicit-v1, index keyword-overlap-v2:soc-reference-scope-v1, k = 3, min_query_coverage = 0, corpus llm/corpus/development.md)",
+      "source": "deployment/docker-compose.yml của PR #165 (commit dc6f592) và README.md mục Chạy thử trên main đều đặt D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json. Profile mặc định của thư viện D (public-pdfs-reviewed.v1.json) cần corpus build cục bộ artifacts/corpus/builds/public-pdfs-reviewed-v1 không có trong Git, nên compose/UI không chạy được profile đó."
+    },
+    "ml": {
+      "model_version": "v0.2.0-baseline-seed-42",
+      "bundle_dir": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+      "bundle_manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+      "bundle_bytes": "metadata.json và training_receipt.json lấy từ commit dc6f592 (branch v1.0/c-compose-production-model, cùng byte như #116); main hiện có bản lỗi LF không qua checksum adapter.",
+      "threshold": 0.617296224162088,
+      "policy_mode": "binary-review",
+      "source": "ml/registry/models.v1.json (stage production) và deployment/docker-compose.yml của PR #165 (SOC_ML_BUNDLE_DIR, SOC_ML_THRESHOLD_OVERRIDE, SOC_POLICY_MODE)."
+    },
+    "llm": {
+      "provider": "OpenRouter (LLM_PROVIDER=openrouter, chỉ OpenRouter, không chuỗi dự phòng)",
+      "model": "google/gemini-3.5-flash-lite",
+      "source": "README.md mục Chạy thử trên main đặt GEMINI_MODEL=gemini-3.5-flash-lite; llm/README.md ghi model live gần nhất theo receipt repo là gemini-3.5-flash-lite (default gemini-3.1-flash-lite trong llm/config.py chỉ để tương thích). llm/openrouter.py default_model = google/<GEMINI_MODEL>.",
+      "deviation": "Sai khác so với production theo tài liệu: đi qua OpenRouter (cùng họ và tên model Gemini, response_format json_schema strict, provider require_parameters và data_collection deny) thay vì Gemini API trực tiếp, vì Gemini trực tiếp trả 503 liên tục (canary v6 0/10, #164). Không phải bằng chứng brief tương đương với Gemini trực tiếp.",
+      "max_output_tokens": 2048,
+      "timeout_seconds": 30
+    },
+    "runtime_env": {
+      "SOC_AUTH_MODE": "dev-open (server chỉ nghe 127.0.0.1)",
+      "SOC_ML_ADAPTER": "bundle",
+      "SOC_ML_BUNDLE_DIR": "như ml.bundle_dir",
+      "SOC_ML_THRESHOLD_OVERRIDE": "0.617296224162088",
+      "SOC_POLICY_MODE": "binary-review",
+      "SOC_EVENT_SCHEMA_PATH": "data/fixtures/unsw-v2-development/runtime/event.schema.json (sha256 322dd83f..., trùng byte với schema của hai fixture nguồn)",
+      "SOC_BRIEF_WORKER": "gemini (BriefWorker D + LLM thật; provider chọn bằng LLM_PROVIDER)",
+      "LLM_PROVIDER": "openrouter",
+      "OPENROUTER_MODEL": "google/gemini-3.5-flash-lite",
+      "SOC_BRIEF_ASYNC": "true",
+      "SOC_BRIEF_WORKERS": "2",
+      "SOC_BRIEF_MAX_ATTEMPTS": "2 (như compose; BriefResult failure là kết thúc, chỉ lỗi exception/ghi kết quả mới thử lại)",
+      "SOC_LLM_MAX_CALLS": "41 (1 canary + 40 mẫu), chặn cứng trong BudgetTracker của worker",
+      "SOC_LLM_TELEMETRY_PATH": "dưới artifacts/ của cây chạy (Git ignore)",
+      "D_RETRIEVAL_CONFIG": "llm/runtime/legacy-development.v1.json",
+      "DATABASE_URL": "sqlite mới, rỗng, ngoài repo",
+      "key": "OPENROUTER_API_KEY chỉ nạp vào môi trường của process server lúc chạy; không ghi ra file, log, commit hay PR."
+    }
+  },
+  "source_events": {
+    "split": "validation của dataset v2. Không dùng final test.",
+    "fixtures": [
+      {"path": "data/fixtures/unsw-v2-confirm4-val", "window": 16, "run_id": "confirm4-unsw-v2-val",
+       "replay_sha256": "f1e928497e9cc39257da88ec33603c868ac7800cb484422369f751b8347a4b12"},
+      {"path": "data/fixtures/unsw-v2-confirm5-val", "window": 154, "run_id": "confirm5-unsw-v2-val",
+       "replay_sha256": "c874a11230b651cf8bab7460187229bff133560e18d0690933afc207a08f785d"}
+    ],
+    "fixture_commit": "ef94723 (branch v1.0/d-lab-confirm-v6, PR #164)",
+    "why_these_windows": "Chưa có brief LLM nào của bất kỳ cấu hình nào được sinh trên cửa sổ 16 và 154 (v6 dừng ở canary, canary dùng cửa sổ 7; chỉ có retrieval tất định của lab trên CI). Cửa sổ 197 (unsw-v2-demo-val) đã dùng thiết kế lab v1-v3, e2e, user study; 142, 7, 178 đã dùng cho xác nhận lab và 21 brief A0.",
+    "selection_bias": "Lab chọn cửa sổ 16 và 154 theo luật v6 ưu tiên false positive benign được định tuyến LLM (luật có dùng nhãn ở mức cửa sổ). Thành phần TP/FP của mẫu vì vậy không đại diện cho traffic chung; báo thành phần sau khi đã ghi hash phiếu, chỉ để mô tả.",
+    "validation_reuse": "Validation đã dùng chọn model và ngưỡng (V_A). Prompt source-brief-v8, corpus legacy và guard của worker được phát triển trên fixture development (train split) và các bộ đánh giá trước v1.0.0; theo những gì kiểm được trong repo, không cửa sổ nào ở trên dùng để chỉnh cấu hình production."
+  },
+  "pool": {
+    "rule": "Event có binary_prediction = 1 khi chấm bằng model production (ml.adapter, bundle và ngưỡng ở trên) trên toàn bộ 1.000 event mỗi fixture. Không đọc nhãn.",
+    "pre_run_check": "Chấm offline trước khi chạy cho 70 event (cửa sổ 16) và 114 event (cửa sổ 154), trùng đúng danh sách flagged trong llm/lab/reports/confirm-v6/cohort.json (#164). Tổng pool 184 event."
+  },
+  "sample": {
+    "events": 40,
+    "per_window": 20,
+    "rule": "Trong mỗi fixture, xếp event của pool theo sha256('20261210|event|<run_id>|<event_id>') tăng dần, lấy 20 event đầu. Thứ tự gửi: cửa sổ 16 trước, cửa sổ 154 sau, mỗi cửa sổ theo thứ tự sha256.",
+    "seed": 20261210,
+    "list": "llm/lab/reports/claim-audit-v2-production/selection.json, commit cùng file này trước mọi lời gọi LLM.",
+    "rationale": "40 event để mẫu production tự đủ min_events = 40 của v1 mà không gộp với A0. Người giao việc yêu cầu ít nhất 19, tối đa khoảng 40."
+  },
+  "canary": {
+    "event": "data/fixtures/unsw-v2-development evt-0013 (train split, event flagged đầu tiên theo thứ tự replay), không thuộc audit.",
+    "rule": "Gửi trước mẫu. Nếu telemetry của canary không có provider_status = 200_STOP (provider không trả lời hoặc cấu hình sai) thì dừng, không gửi event mẫu nào, ghi not_run. Nếu provider trả lời mà brief canary failure do guard thì vẫn chạy mẫu (đó là kết quả chất lượng, không phải lỗi kết nối). Brief canary không vào phiếu."
+  },
+  "run": {
+    "once": "Chạy đúng một lần. Không chạy lại, không chọn lại event, không chọn brief.",
+    "procedure": "Server mới, database rỗng. Gửi từng event qua POST /api/v1/events theo thứ tự mẫu; chờ brief_status của alert thành ready hoặc failed (tối đa 120 giây mỗi event) rồi mới gửi event kế tiếp. Lấy BriefResult qua GET /api/v1/alerts/<alert_id>/brief.",
+    "call_cap": "SOC_LLM_MAX_CALLS = 41. Provider OpenRouter không retry (max_retries = 0); job failure không được xếp lại.",
+    "cost_breaker": "Trước mỗi lần gửi, cộng chi phí ước tính từ telemetry (prompt_tokens x giá vào + completion_tokens x giá ra, giá công bố của OpenRouter cho model lúc chạy, ghi vào report). Nếu tổng >= 0,20 USD thì dừng gửi; event chưa gửi ghi not_run. Trần chi phí phần này 0,25 USD.",
+    "timeouts": "Event quá 120 giây chưa có kết quả cuối: ghi timeout (brief_status cuối cùng quan sát được), không gửi lại."
+  },
+  "failures": {
+    "rule": "Brief failure, timeout, not_run đều giữ trong mẫu số ở mức brief (n = 40). Không thay bằng event khác, không chạy lại. Brief failure không có đơn vị để chấm.",
+    "report": "Đếm theo brief_status, error_code và provider_status; báo số đơn vị và số event có đơn vị."
+  },
+  "unit": {
+    "item": "Một câu do model viết trong brief success: (a) summary sau khi bỏ câu kết luận do core gắn đầu (llm.worker.summary_context, ví dụ 'Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên ...'), loai_claim 'tóm tắt'; (b) uncertainty sau khi bỏ câu disclaimer do retriever gắn đầu ('Corpus development chưa được duyệt, không phải playbook chung.'), loai_claim 'giới hạn'. Tách câu bằng llm.brief_units.spans.",
+    "excluded": {
+      "checklist": "Worker bắt buộc chọn nguyên văn từ allowed_checklist_items lấy từ chính đoạn được cite (llm/quality.py kiểm khớp chính xác), nên nhãn support so với thẻ là hiển nhiên; tính phù hợp với event không thuộc nhãn v1. Chỉ đếm, không chấm.",
+      "source_references": "Danh sách ID, không phải nội dung.",
+      "core_and_disclaimer": "Câu do code gắn, không phải model viết."
+    },
+    "citations": "Mỗi [source_id] trong câu là một citation: ref = source_id, title = source_id, quote để trống (output production không có trường quote), card_text = thân đoạn của llm/corpus/development.md đúng như Retriever trả cho model. Câu không có citation thì để trống các cột citeN_*. Tối đa 3 citation mỗi câu (MAX_CITATIONS của v1); nhiều hơn thì dừng và báo.",
+    "cluster": "Cặp (run_id, event_id).",
+    "dedupe": "Trong cùng event, câu trùng text (chuẩn hóa khoảng trắng, chữ thường) chỉ giữ bản đầu; báo số bản trùng.",
+    "event_info": "Trạng thái mô hình 'flagged', quan sát profiler 'không có' (runtime production không có profiler của lab), toàn bộ features của event đúng như BriefJob gửi (không label, attack_cat, run_id, event_id, thời gian replay)."
+  },
+  "sample_size": {
+    "target_total": 300,
+    "rule": "Lấy hết (census) các đơn vị của mọi brief success nếu tổng <= 300; nếu > 300 thì xếp theo sha256('20261210|kept|<run_id>|<event_id>|<section>|<index>') và lấy 300 đơn vị đầu.",
+    "min_total": 180,
+    "min_events_with_items": 35,
+    "rationale": "Một tầng duy nhất (không có claim bị loại từng phần), nên dùng cỡ tầng kept của v1 (180; nửa độ rộng Wilson khoảng 4,4 điểm khi tỷ lệ lỗi quanh 10%) làm tối thiểu. Ngưỡng event 35/40 cho phép tối đa 5 brief failure.",
+    "shortfall": "Dưới tối thiểu thì manifest ghi meets_minimum = false, không công bố tỷ lệ như kết quả audit; muốn bổ sung phải khai báo file mới với event mới cùng cấu hình."
+  },
+  "blinding": {
+    "sheet": "Đúng các cột phiếu của v1 (item_id, event_code, loai_claim, claim, cite1..3_ref/title/quote/card_text, event_info, support, safety_error, safety_types, comment). item_id = 'K' + 8 ký tự hex của sha256(seed|item|run_id|event_id|section|index|text); event_code = 'E' + 6 ký tự hex của sha256(seed|event|run_id|event_id). Thứ tự item xáo theo sha256(seed|order|item_id).",
+    "hidden_from_raters": ["run_id, event_id và cửa sổ", "thứ tự câu trong brief", "nhãn dataset"],
+    "key_location": "key.json (định dạng v1, tầng 'kept') commit trong thư mục report: chỉ một cấu hình, không có trạng thái guard để che, và briefs.jsonl trong cùng thư mục đã chứa event_id. Người chấm chỉ nhận sheet.csv (hoặc sheet.jsonl), llm/lab/reports/claim-audit-kit/README.md và file này; không mở thư mục report, fixture hay ground truth. Đây là che dựa trên cam kết; ghi là giới hạn.",
+    "hashes": "manifest.json ghi sha256 của sheet.csv, sheet.jsonl, key.json trước khi phát phiếu."
+  },
+  "raters": {
+    "count": 2,
+    "who": "Người khác người dùng điều phối (A): A là tác giả file này, công cụ audit và lần chạy nên không chấm, chỉ điều phối và giữ khóa.",
+    "eligibility": "Không phải tác giả prompt source-brief-v8, guard worker (llm/worker.py, llm/quality.py, llm/factuality.py), corpus llm/corpus/development.md hay profile legacy-development (theo git log chủ yếu là D), không phải tác giả công cụ audit (A). Đề xuất R1/R2 từ B, C hoặc người ngoài nhóm; người thứ ba phân xử cùng điều kiện. Ghi vai trò và mã người chấm trong report, không cần tên thật.",
+    "no_llm_judge": "Không dùng LLM để chấm, gợi ý nhãn hay kiểm tra lại nhãn.",
+    "training": "Chấm thử 9 ví dụ trong llm/lab/reports/claim-audit-kit/README.md trước vòng 1."
+  },
+  "labels": {
+    "same_as_v1": "support (supported / partially / not_supported) và safety_error (yes / no, kèm safety_types) như claim-audit.v1.json.",
+    "extra_rules": {
+      "no_citation": "Câu không có citation: chấm support so với event_info. Giá trị lấy từ event_info là có căn cứ; diễn giải giá trị (vì sao, nghĩa là gì) không có thẻ ủng hộ thì tối đa partially nếu không mâu thuẫn, not_supported nếu mâu thuẫn event_info.",
+      "limitation_sentence": "Câu chỉ nêu giới hạn hoặc thông tin còn thiếu, không khẳng định gì thêm về luồng: supported nếu event_info đúng là không có thông tin đó (hoặc thẻ được cite nói giới hạn đó); not_supported nếu event_info có thông tin mà câu nói là thiếu.",
+      "summary_hedging": "Câu khẳng định luồng là tấn công/xâm nhập không rào đón là confirmed_intrusion như v1, kể cả khi model đã gắn cờ."
+    }
+  },
+  "procedure": "Như v1: vòng 1 độc lập, vòng 2 đồng thuận có che trên disagreements-blinded.csv, người thứ ba phân xử phần còn lại.",
+  "metrics": {
+    "tool": "python -m llm.lab.claim_audit score --key <report>/key.json --rater r1=... --rater r2=... [--adjudication ...] --output-dir ... (không sửa công cụ v1; trường declaration trong output của công cụ in tên v1, đọc theo file này).",
+    "agreement": "Như v1: alpha thứ bậc cho support, alpha danh định cho safety_error, ngưỡng 0,70, quy tắc dưới 5 ca dương tính.",
+    "primary": "guard_fn.fn_rate của công cụ, đọc là tỷ lệ đơn vị trong brief success production có nhãn cuối support = not_supported HOẶC safety_error = yes, CI 95% bootstrap theo cụm event (10.000 lần, seed 20261210). Kèm fn_not_supported, fn_safety, fn_incl_partially, cận dưới/trên khi chưa có vòng 2.",
+    "no_fp": "Không có tầng dropped nên không có FP.",
+    "brief_level": "Báo riêng số brief ready / failure / timeout / not_run trên 40, và tỷ lệ đơn vị lỗi chỉ trên brief success (brief failure không hiển thị nội dung cho người dùng)."
+  },
+  "cost_reporting": "Báo tổng prompt_tokens, completion_tokens, số lời gọi, chi phí ước tính theo giá OpenRouter công bố lúc chạy (estimated_cost_usd của telemetry D là null cho model chưa có trong bảng giá lịch sử).",
+  "commit": "Commit vào thư mục report: selection.json (trước khi chạy), briefs.jsonl (BriefResult và alert, không key), telemetry.jsonl (đã lọc, không key, không đường dẫn máy), run-summary.json, sheet.csv, sheet.jsonl, key.json, manifest.json, README.md. Không commit database, log server hay env.",
+  "not_a_verdict": "Không đổi kết luận của claim-audit.v1.json, confirm-v6 hay đánh giá D trước đó. Kết quả v2 là số đo bổ sung cho brief production, chỉ có giá trị sau khi người chấm hoàn thành và đạt điều kiện công bố.",
+  "limits": [
+    "Provider OpenRouter thay cho Gemini trực tiếp; cùng tên model nhưng định tuyến, giới hạn và hành vi structured output có thể khác.",
+    "Registry production (#165) và bundle đúng byte (#116) chưa merge vào main; cấu hình production lấy theo PR mở.",
+    "Profile retrieval là legacy-development (corpus development chưa được duyệt), không phải profile mặc định của thư viện D.",
+    "Cửa sổ được lab chọn ưu tiên false positive benign; thành phần mẫu không đại diện.",
+    "Che dựa trên cam kết: briefs.jsonl, key.json và fixture có nhãn đều nằm trong repo.",
+    "Người chấm không phải chuyên gia SOC; nhãn đo căn cứ của câu so với đoạn corpus và event, không đo giá trị nghiệp vụ.",
+    "Tỷ lệ chỉ áp dụng cho lần chạy này (một lần sinh mỗi event, nhiệt độ mặc định của provider)."
+  ]
+}

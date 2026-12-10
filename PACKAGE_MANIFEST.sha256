@@ -359,7 +359,9 @@ f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1
 78cb292a3495a8c2de809c61b1e660f125d217c5710623effdfd97f5e11ceba7  llm/lab/README.md
 43b178051347c2a15e8430269e39491ed67b80f3fb5005748fc602700ec43e1f  llm/lab/__init__.py
 210911bb91f36fdc2308ac81a361dd79b7d0baf4ad65ec3b97a194c85feac424  llm/lab/claim-audit.v1.json
+4a8d450ea735a0f319a14e814ee344581d2ecbb326e410b99d0d2e47297f2e93  llm/lab/claim-audit.v2.json
 c3ff1199cfadf2b9a1c8cdeead4594f5d4ce54b19bd3c400c15a8100a952d9e1  llm/lab/claim_audit.py
+fe48dd99b6d360bc79903c59e630a17b83170cc983c543c38a7dd4073863426b  llm/lab/claim_audit_production.py
 1ac20c219d45c6bb27b900a7d48db4976d146be47d644d89b98363ece94ab01b  llm/lab/confirmation.v3.json
 7cd42ec58db47e44ea97438b505f45e574eb4af16233c5a37937bfcb1ef32981  llm/lab/diagnostic.gen-r9.json
 f651223fb8e4ea322500e86411833ceb08b0c8b0cec2e57b6ea26ed11bb29fa5  llm/lab/evaluate.py
@@ -390,6 +392,7 @@ d83bb0659c496c72ef3d8b62e97e70488d88d3b73712d2136e2f7fb701fb32f3  llm/lab/report
 316c6801d259d691f094b3cf5404eee589cbfd6d1472811d664aade3eee5c734  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.02/score-report-SIMULATED.md
 922f6b6d50bd9e3e0fb6aada0d7aeac9ea997906c2ba987de46ba243ddf2d2fc  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.08/score-report-SIMULATED.json
 04ab427d56a639d9e7fa1a4448867034db3a4592f92f2199eb8a8beecebbd7dd  llm/lab/reports/claim-audit-kit/dry-run/sim-flip0.08/score-report-SIMULATED.md
+e9c26f91114b70a86353cf8bcdb159b5bff25905060077e1123c5286b3401020  llm/lab/reports/claim-audit-v2-production/selection.json
 386585545d626ffb1894e07b01b7ab46ce19ad45a7b36baeb577a6ec41179895  llm/lab/reports/diag-gen-r9-20261210/README.md
 c253ae89ede20fd15967af1dabf167abcb5ad7a3d310df7b57c47c1ad2c2bad9  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.json
 7559cd07c80d1804cb64524341c6c03b35be3109bdf062309b00a5395033a0c3  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.md
@@ -777,6 +780,7 @@ b795e35a64e961d4eadf4a63d48000705ddcd5ca056f3a5810fd77b136c00349  tests/llm/lab/
 dcecd51c7fe8cab93ba050d9ec5d288e42b8ce591600ebf67418181693d53542  tests/llm/lab/fixtures/gen-retrieval-report.json
 14a3e6105ecdf18e60e7d7ed840b38350decc7a179ad5e4ea3c600519b7948d2  tests/llm/lab/fixtures/kb-mini.json
 b6202deb511d34f0a43fdf277fab2909b79e16b0ff9d12938c99731ae8de6c07  tests/llm/lab/test_claim_audit.py
+ef74d14318ea7300d96e4caa7851852310e259c8246ecf0def826bcfcaeaa125  tests/llm/lab/test_claim_audit_production.py
 1823a053a5b1c6587b0f0b8755b8a1b8c43bc6792e951d43e69492a458909ced  tests/llm/lab/test_evaluate.py
 dd764e49b7579934fa339644c223549794da88a512702d1f3cdbfc1f350e7951  tests/llm/lab/test_generation.py
 2ce5f105a8e9468bf7a28cedffb4c2f5ccdc52daa4262af1cee548e615097186  tests/llm/lab/test_generation_eval.py

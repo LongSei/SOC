@@ -1,0 +1,460 @@
+{
+  "declaration": "claim-audit.v2.json",
+  "seed": 20261210,
+  "per_window": 20,
+  "rule": "sha256('<seed>|event|<run_id>|<event_id>') tăng dần trong pool flagged của từng fixture",
+  "windows": [
+    {
+      "fixture": "unsw-v2-confirm4-val",
+      "run_id": "confirm4-unsw-v2-val",
+      "replay_sha256": "f1e928497e9cc39257da88ec33603c868ac7800cb484422369f751b8347a4b12",
+      "events": 1000,
+      "scoring_errors": 0,
+      "flagged_count": 70,
+      "flagged": [
+        "evt-00005",
+        "evt-00018",
+        "evt-00022",
+        "evt-00032",
+        "evt-00043",
+        "evt-00065",
+        "evt-00072",
+        "evt-00092",
+        "evt-00098",
+        "evt-00101",
+        "evt-00118",
+        "evt-00154",
+        "evt-00170",
+        "evt-00196",
+        "evt-00217",
+        "evt-00229",
+        "evt-00282",
+        "evt-00283",
+        "evt-00284",
+        "evt-00285",
+        "evt-00286",
+        "evt-00290",
+        "evt-00295",
+        "evt-00298",
+        "evt-00301",
+        "evt-00303",
+        "evt-00311",
+        "evt-00352",
+        "evt-00385",
+        "evt-00399",
+        "evt-00403",
+        "evt-00436",
+        "evt-00455",
+        "evt-00494",
+        "evt-00495",
+        "evt-00499",
+        "evt-00507",
+        "evt-00517",
+        "evt-00522",
+        "evt-00523",
+        "evt-00525",
+        "evt-00540",
+        "evt-00545",
+        "evt-00550",
+        "evt-00558",
+        "evt-00559",
+        "evt-00604",
+        "evt-00614",
+        "evt-00617",
+        "evt-00631",
+        "evt-00648",
+        "evt-00649",
+        "evt-00692",
+        "evt-00777",
+        "evt-00795",
+        "evt-00803",
+        "evt-00811",
+        "evt-00817",
+        "evt-00849",
+        "evt-00851",
+        "evt-00857",
+        "evt-00860",
+        "evt-00867",
+        "evt-00868",
+        "evt-00879",
+        "evt-00887",
+        "evt-00889",
+        "evt-00966",
+        "evt-00982",
+        "evt-01000"
+      ],
+      "sampled": [
+        "evt-00301",
+        "evt-00352",
+        "evt-00092",
+        "evt-00811",
+        "evt-00550",
+        "evt-01000",
+        "evt-00118",
+        "evt-00517",
+        "evt-00860",
+        "evt-00098",
+        "evt-00617",
+        "evt-00614",
+        "evt-00887",
+        "evt-00455",
+        "evt-00525",
+        "evt-00286",
+        "evt-00385",
+        "evt-00284",
+        "evt-00403",
+        "evt-00303"
+      ]
+    },
+    {
+      "fixture": "unsw-v2-confirm5-val",
+      "run_id": "confirm5-unsw-v2-val",
+      "replay_sha256": "c874a11230b651cf8bab7460187229bff133560e18d0690933afc207a08f785d",
+      "events": 1000,
+      "scoring_errors": 0,
+      "flagged_count": 114,
+      "flagged": [
+        "evt-00006",
+        "evt-00009",
+        "evt-00012",
+        "evt-00023",
+        "evt-00049",
+        "evt-00059",
+        "evt-00060",
+        "evt-00062",
+        "evt-00065",
+        "evt-00073",
+        "evt-00074",
+        "evt-00083",
+        "evt-00084",
+        "evt-00085",
+        "evt-00086",
+        "evt-00089",
+        "evt-00095",
+        "evt-00096",
+        "evt-00099",
+        "evt-00100",
+        "evt-00127",
+        "evt-00128",
+        "evt-00151",
+        "evt-00160",
+        "evt-00162",
+        "evt-00163",
+        "evt-00170",
+        "evt-00183",
+        "evt-00192",
+        "evt-00203",
+        "evt-00204",
+        "evt-00206",
+        "evt-00218",
+        "evt-00225",
+        "evt-00226",
+        "evt-00227",
+        "evt-00228",
+        "evt-00233",
+        "evt-00234",
+        "evt-00244",
+        "evt-00247",
+        "evt-00269",
+        "evt-00270",
+        "evt-00284",
+        "evt-00286",
+        "evt-00290",
+        "evt-00292",
+        "evt-00312",
+        "evt-00338",
+        "evt-00340",
+        "evt-00345",
+        "evt-00378",
+        "evt-00379",
+        "evt-00395",
+        "evt-00415",
+        "evt-00417",
+        "evt-00419",
+        "evt-00422",
+        "evt-00432",
+        "evt-00433",
+        "evt-00439",
+        "evt-00451",
+        "evt-00458",
+        "evt-00463",
+        "evt-00465",
+        "evt-00466",
+        "evt-00487",
+        "evt-00504",
+        "evt-00519",
+        "evt-00525",
+        "evt-00529",
+        "evt-00530",
+        "evt-00532",
+        "evt-00535",
+        "evt-00537",
+        "evt-00543",
+        "evt-00571",
+        "evt-00585",
+        "evt-00589",
+        "evt-00596",
+        "evt-00633",
+        "evt-00641",
+        "evt-00665",
+        "evt-00673",
+        "evt-00676",
+        "evt-00682",
+        "evt-00686",
+        "evt-00701",
+        "evt-00729",
+        "evt-00735",
+        "evt-00739",
+        "evt-00742",
+        "evt-00748",
+        "evt-00750",
+        "evt-00752",
+        "evt-00758",
+        "evt-00766",
+        "evt-00767",
+        "evt-00778",
+        "evt-00803",
+        "evt-00814",
+        "evt-00822",
+        "evt-00825",
+        "evt-00838",
+        "evt-00885",
+        "evt-00887",
+        "evt-00907",
+        "evt-00919",
+        "evt-00928",
+        "evt-00943",
+        "evt-00944",
+        "evt-00958",
+        "evt-00974",
+        "evt-00981"
+      ],
+      "sampled": [
+        "evt-00665",
+        "evt-00596",
+        "evt-00084",
+        "evt-00748",
+        "evt-00585",
+        "evt-00163",
+        "evt-00487",
+        "evt-00415",
+        "evt-00023",
+        "evt-00814",
+        "evt-00292",
+        "evt-00543",
+        "evt-00269",
+        "evt-00458",
+        "evt-00958",
+        "evt-00673",
+        "evt-00822",
+        "evt-00519",
+        "evt-00395",
+        "evt-00204"
+      ]
+    }
+  ],
+  "sample": [
+    {
+      "order": 1,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00301"
+    },
+    {
+      "order": 2,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00352"
+    },
+    {
+      "order": 3,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00092"
+    },
+    {
+      "order": 4,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00811"
+    },
+    {
+      "order": 5,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00550"
+    },
+    {
+      "order": 6,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-01000"
+    },
+    {
+      "order": 7,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00118"
+    },
+    {
+      "order": 8,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00517"
+    },
+    {
+      "order": 9,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00860"
+    },
+    {
+      "order": 10,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00098"
+    },
+    {
+      "order": 11,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00617"
+    },
+    {
+      "order": 12,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00614"
+    },
+    {
+      "order": 13,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00887"
+    },
+    {
+      "order": 14,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00455"
+    },
+    {
+      "order": 15,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00525"
+    },
+    {
+      "order": 16,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00286"
+    },
+    {
+      "order": 17,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00385"
+    },
+    {
+      "order": 18,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00284"
+    },
+    {
+      "order": 19,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00403"
+    },
+    {
+      "order": 20,
+      "run_id": "confirm4-unsw-v2-val",
+      "event_id": "evt-00303"
+    },
+    {
+      "order": 21,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00665"
+    },
+    {
+      "order": 22,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00596"
+    },
+    {
+      "order": 23,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00084"
+    },
+    {
+      "order": 24,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00748"
+    },
+    {
+      "order": 25,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00585"
+    },
+    {
+      "order": 26,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00163"
+    },
+    {
+      "order": 27,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00487"
+    },
+    {
+      "order": 28,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00415"
+    },
+    {
+      "order": 29,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00023"
+    },
+    {
+      "order": 30,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00814"
+    },
+    {
+      "order": 31,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00292"
+    },
+    {
+      "order": 32,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00543"
+    },
+    {
+      "order": 33,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00269"
+    },
+    {
+      "order": 34,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00458"
+    },
+    {
+      "order": 35,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00958"
+    },
+    {
+      "order": 36,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00673"
+    },
+    {
+      "order": 37,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00822"
+    },
+    {
+      "order": 38,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00519"
+    },
+    {
+      "order": 39,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00395"
+    },
+    {
+      "order": 40,
+      "run_id": "confirm5-unsw-v2-val",
+      "event_id": "evt-00204"
+    }
+  ],
+  "model_version": "v0.2.0-baseline-seed-42",
+  "threshold": 0.617296224162088
+}
