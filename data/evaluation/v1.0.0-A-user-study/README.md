@@ -1,7 +1,7 @@
 # Bộ user study DEC07 v1.0.0 (pilot formative, chưa tuyển người)
 
-Kit cho protocol `llm/evaluation/v1.0.0-A-user-study-protocol.md` cùng sửa đổi sau khai báo
-`llm/evaluation/v1.0.0-A-user-study-protocol-amendment-1.md`. Trạng thái: **proposed, chờ duyệt**. DEC07 trong
+Kit cho protocol `llm/evaluation/v1.0.0-A-user-study-protocol.md` cùng hai sửa đổi sau khai báo
+`llm/evaluation/v1.0.0-A-user-study-protocol-amendment-1.md` và `llm/evaluation/v1.0.0-A-user-study-protocol-amendment-2.md`. Trạng thái: **proposed, chờ duyệt**. DEC07 trong
 `docs/decisions.yaml` vẫn `open`; kit không đổi DEC07 và chưa sẵn sàng tuyển người
 (`evaluator/acceptance-record.v1.json` = pending).
 
@@ -37,7 +37,9 @@ python -m evaluation.user_study_kit select --fixture data/fixtures/unsw-v2-demo-
 
 ## Thay case khi đóng băng lại
 
-Sau khi DEC04, R10 và prompt v4 được chốt: khai báo luật chọn version mới nếu bundle/fixture đổi (file mới, commit
+Theo sửa đổi số 2 (R10/prompt v4 không được promote, #164 giữ A0): sau khi DEC04 production vào `main` và D + C xác
+nhận cấu hình brief điều kiện B, khai báo luật chọn version mới nếu bundle/fixture đổi (file mới, commit
 trước khi chạy), chạy `select`, rồi `check`. Slot UC-01..UC-04, câu hỏi, rubric và protocol giữ nguyên; event id,
 `cases.json`, `answer-keys.json`, `case-truth.json` và hash trong `user_tasks.json` được sinh lại. Brief điều kiện B cho
-UC-01..UC-03 sinh trước bằng candidate D đã chốt và pin hash; UC-04 dùng BriefResult failure tất định.
+UC-01..UC-03 sinh trước một lần bằng cấu hình đã xác nhận và pin hash; UC-04 dùng BriefResult failure tất định. Acceptance
+record version mới phải pin sha256 kit đã đóng băng (`frozen_kit`); `acceptance_ready(record, root)` kiểm lại trên đĩa.

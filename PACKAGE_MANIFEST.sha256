@@ -49,7 +49,7 @@ b45b28badad40ddc4d006af2d47d35208a158e713d71280b6037bae4bc5dd790  data/evaluatio
 1ef16d887b55709c10f89f4391ce3914ace881911cfe0381534ac684a5d16594  data/evaluation/v0.4.0-A-proposed/ml_ranking.json
 414781cdb104f200fb7333827d6528ea3ca350a84dbaec71183237a921b8dbd6  data/evaluation/v0.4.0-A-proposed/retrieval_brief.json
 87de2a51b5e6f77fa4dbd8654095da675f9a30137ce8f7ae555854ae5b43b52c  data/evaluation/v0.4.0-A-proposed/user_tasks.json
-ca8736626b069f9b41e9383c596cd2de9968f0bef4db8f89a54e12117694d6a8  data/evaluation/v1.0.0-A-user-study/README.md
+99656bdf5db2506d8ac98c98f5754e085833df2b4ccbda98bef63f4def2f6e58  data/evaluation/v1.0.0-A-user-study/README.md
 acdf128876482626d970a123f8a14e4bc0478af599648dffd45b12f047e66d92  data/evaluation/v1.0.0-A-user-study/evaluator/acceptance-record.v1.json
 1eea3678dff37b9c286f046dcf92f66761f52a344db2acd3dcc9900dd8aa3a10  data/evaluation/v1.0.0-A-user-study/evaluator/answer-keys.json
 e249f308804373eae5f6a3c8143ec7cbf60735240b10b3e2a5271774eda7f5ef  data/evaluation/v1.0.0-A-user-study/evaluator/case-truth.json
@@ -226,7 +226,7 @@ e357cd249eec13fbacf314ef83808e042141c33ac8ab95e7759d4c399605694d  evaluation/rep
 edce7d4fe401dc9d3a975ff842d5fc70cfc47b76ddbebc3bc7b47d193947ff3c  evaluation/reports/v1.0.0-A-rerun-development/verification.json
 ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3  evaluation/rerun.py
 df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949  evaluation/terminal.py
-6367d658e32df7407f81aa8eac09f5290bc9cd9023c0fafe5e77f1099938ec25  evaluation/user_study_kit.py
+efc181fbc68035b76c0491bf23190dbac8bbe39390ebe4e4d2629fcbbbeb7067  evaluation/user_study_kit.py
 b4789cf9c7087f704ebd31e380a119119736cb6ae1e624f2be03af9c7618524d  handoffs/v0.1.0/v0.1.0-A-acceptance-readiness.md
 140771d3fa8256ef6416dcd55a162ded1ac360386f5affd28ec26ef77f02568f  handoffs/v0.1.0/v0.1.0-A-data-audit.md
 3ea1825df8c4794c3eb40eaf1723f54559e783e3fb8fd71ab45990bd825e2196  handoffs/v0.1.0/v0.1.0-A-dataset-v2.md
@@ -283,7 +283,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
-9c687821a9623ffbc12c8e45de3ca4962f4da0736615234b32294c3a74267946  handoffs/v1.0.0/v1.0.0-A-user-study-kit.md
+f341eaa7e56ef64c5692dee630519938a8308bcc36554e52ede16a3c6fed800e  handoffs/v1.0.0/v1.0.0-A-user-study-kit.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 cc2831c5ef3e62610c81aeee0f1e297776a39b95859aa59cc5622513235cf966  handoffs/v1.0.0/v1.0.0-D-blind-relevance-20261203.md
@@ -342,6 +342,7 @@ c422667e6f664bea1ca0514be89423c190b4c2ed73abea213e64764a4c2e32d6  llm/evaluation
 b0f5dc701b5c8abcd26707dcb4b295a24fc3a0e7ccce34a3388e78d331aa053f  llm/evaluation/v0.4.0-D-rubric-lock.md
 2b6ef1363b507dc62d380f22e8fab217f2e15364d14ff42d104b07381d25e858  llm/evaluation/v0.4.0-D-user-study-protocol.md
 2b5c5dccc1b28e225ac4f258a038104c9455f234bcbc93e8b7504d7521a569bb  llm/evaluation/v1.0.0-A-user-study-protocol-amendment-1.md
+a0b2f4db6c2d3b3475d0415a431a47959bf399b3d3cd6593d2e2d30ea4139be1  llm/evaluation/v1.0.0-A-user-study-protocol-amendment-2.md
 87b3ba9d5eaa7b01a8ff365a17464d305588d56dc497ac2f6673081cb6ffc92f  llm/evaluation/v1.0.0-A-user-study-protocol.md
 27f2d341171d61719267a945487f36b0b54076a731f6bb5f530a773035b2ef3e  llm/evaluation_rules.py
 2a9d51069d68e68bf86ccd9b93b00d8e39c712b587334439993df26f04109b58  llm/event_relevance_review.py
@@ -685,7 +686,7 @@ a078f91d6cd9e6663f54efb7ddf3f81bc83ad4a44c7fd007d714c831501bd5a9  tests/evaluati
 800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50  tests/evaluation/test_paired_validation.py
 c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04  tests/evaluation/test_rerun.py
 2c360bb8698a709877cd9d3a50edb75fb2d6354e2d7add21369e8487fd6785bb  tests/evaluation/test_terminal.py
-84eb241a7f283dd07092a079a863bb2768b8c61747b64268905c298e13dbd57c  tests/evaluation/test_user_study_kit.py
+673a7a5e3069dad26c31e3249d68729b0796b116b1759d00ecba608e6be2fc63  tests/evaluation/test_user_study_kit.py
 3c254e33050c67a9e099e6c5971b4eab5a85779a4c0f7bc517456335f2a3b19f  tests/integration/run_v03_closure.py
 f7a9f6c1f702152e9ec59ab3aafd1d4213a5a15050d9a00ac4a597c3d4e26bcf  tests/llm/conftest.py
 c57a8997406611d60d92d905df30ff49c405797a7713907dbcfabf95f9d91b77  tests/llm/fixtures/brief_job.dev.json

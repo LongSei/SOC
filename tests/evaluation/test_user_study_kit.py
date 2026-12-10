@@ -126,32 +126,130 @@ def test_agreement_requires_same_items_and_no_duplicates():
         kit.agreement(dup, dup)
 
 
-def _ready_record():
+SELECTION_PIN = "data/evaluation/v1.0.0-A-user-study/evaluator/selection-run.v3.json"
+PROFILE_PIN = "llm/runtime/legacy-development.v1.json"
+BRIEFS_PIN = "data/evaluation/v1.0.0-A-user-study/evaluator/condition-b-briefs.jsonl"
+ANALYSIS_PIN = "evaluation/user_study_analysis.py"
+
+
+def _frozen_root(tmp_path):
+    """Cây kit giả trong tmp_path: mọi file bắt buộc + file của frozen_inputs, trả về pin sha256."""
+    pins = {}
+    for i, rel in enumerate(kit.FROZEN_KIT_REQUIRED + (SELECTION_PIN, PROFILE_PIN, BRIEFS_PIN, ANALYSIS_PIN)):
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("noi dung gia %d\n" % i, encoding="utf-8")
+        pins[rel] = kit.sha256_file(path)
+    return pins
+
+
+def _ready_record(pins):
     return {"kit_author": "A",
             "approvals": [{"member": "A"}, {"member": "D"}],
             "dry_run": {"automatic_leak_check": "pass", "leaked_label_count": 0, "ambiguous_items": 0},
-            "internal_pilot": {"graders": ["R1", "R2"], "agreement": 0.9}}
+            "internal_pilot": {"graders": ["R1", "R2"], "agreements": 90, "decisions": 100, "agreement": 0.9},
+            "frozen_inputs": {"selection_run": SELECTION_PIN, "bundle_model_version": "model-x",
+                              "prompt_version": "source-brief-v8", "retrieval_profile": PROFILE_PIN,
+                              "tier2_category_set_visible_in_frozen_ui": False,
+                              "condition_b_briefs": BRIEFS_PIN, "analysis_script": ANALYSIS_PIN},
+            "frozen_kit": dict(pins)}
+
+
+def test_acceptance_rule_accepts_valid_frozen_record(tmp_path):
+    record = _ready_record(_frozen_root(tmp_path))
+    assert kit.acceptance_ready(record, tmp_path) is True
+    record["internal_pilot"].update(agreements=100, agreement=1.0)
+    assert kit.acceptance_ready(record, tmp_path) is True
+
+
+def _pilot(**kw):
+    return lambda r: r["internal_pilot"].update(**kw)
+
+
+def _inputs(**kw):
+    return lambda r: r["frozen_inputs"].update(**kw)
 
 
 @pytest.mark.parametrize("edit", [
+    # duyệt
     lambda r: r.update(approvals=[{"member": "A"}]),
     lambda r: r.update(approvals=[{"member": "A"}, {"member": "A"}]),
+    lambda r: r.update(approvals=None),
+    # dry-run: số đếm phải là int 0, không phải bool hay null
     lambda r: r["dry_run"].update(leaked_label_count=1),
+    lambda r: r["dry_run"].update(leaked_label_count=False),
+    lambda r: r["dry_run"].update(leaked_label_count=None),
+    lambda r: r["dry_run"].update(leaked_label_count=0.0),
     lambda r: r["dry_run"].update(automatic_leak_check=None),
     lambda r: r["dry_run"].update(ambiguous_items=2),
-    lambda r: r["internal_pilot"].update(agreement=0.89),
-    lambda r: r["internal_pilot"].update(graders=["R1"]),
+    lambda r: r["dry_run"].update(ambiguous_items=False),
+    lambda r: r.update(dry_run=None),
+    # pilot: người chấm, mẫu số dương, agreement số thực hữu hạn trong [0, 1] và khớp số đếm
+    _pilot(graders=["R1"]),
+    _pilot(graders=["R1", "R1"]),
+    _pilot(graders=["R1", ""]),
+    _pilot(agreements=89, agreement=0.89),
+    _pilot(decisions=0, agreements=0, agreement=0.9),
+    _pilot(decisions=None),
+    _pilot(decisions=True, agreements=True, agreement=1.0),
+    _pilot(decisions=-10, agreements=-9, agreement=0.9),
+    _pilot(decisions=100.0),
+    _pilot(agreements=None),
+    _pilot(agreements=101, agreement=1.0),
+    _pilot(agreement=None),
+    _pilot(agreement=True),
+    _pilot(agreement=1.01),
+    _pilot(agreement=float("inf")),
+    _pilot(agreement=float("nan")),
+    _pilot(agreement=-0.1),
+    _pilot(agreement="0.95"),
+    _pilot(agreement=0.95),  # không khớp agreements / decisions = 0.90
+    lambda r: r.update(internal_pilot=None),
+    # frozen_inputs: không null, đủ khóa, đường dẫn phải được pin
+    lambda r: r.update(frozen_inputs={k: None for k in kit.FROZEN_INPUT_KEYS}),
+    _inputs(prompt_version=None),
+    _inputs(prompt_version="  "),
+    _inputs(bundle_model_version=None),
+    _inputs(tier2_category_set_visible_in_frozen_ui=None),
+    _inputs(tier2_category_set_visible_in_frozen_ui="false"),
+    _inputs(selection_run="data/evaluation/v1.0.0-A-user-study/evaluator/selection-run.v9.json"),
+    _inputs(condition_b_briefs=None),
+    _inputs(analysis_script="evaluation/khong_pin.py"),
+    lambda r: r["frozen_inputs"].pop("analysis_script"),
+    lambda r: r.update(frozen_inputs=None),
+    # frozen_kit: thiếu, sai hash, thiếu file bắt buộc, đường dẫn tuyệt đối hoặc ra ngoài root
+    lambda r: r.pop("frozen_kit"),
+    lambda r: r.update(frozen_kit={}),
+    lambda r: r["frozen_kit"].update({kit.CASES: "0" * 64}),
+    lambda r: r["frozen_kit"].update({kit.CASES: "khong-phai-hex"}),
+    lambda r: r["frozen_kit"].pop(kit.ANSWER_KEYS),
+    lambda r: r["frozen_kit"].pop(kit.AMENDMENT_2),
+    lambda r: r["frozen_kit"].update({"/etc/hosts": "0" * 64}),
+    lambda r: r["frozen_kit"].update({"../ngoai.json": "0" * 64}),
+    lambda r: r["frozen_kit"].update({"data/khong-ton-tai.json": "0" * 64}),
 ])
-def test_acceptance_rule_blocks_until_every_condition_holds(edit):
-    record = _ready_record()
-    assert kit.acceptance_ready(record) is True
+def test_acceptance_rule_blocks_until_every_condition_holds(tmp_path, edit):
+    record = _ready_record(_frozen_root(tmp_path))
+    assert kit.acceptance_ready(record, tmp_path) is True
     edit(record)
+    assert kit.acceptance_ready(record, tmp_path) is False
+
+
+def test_acceptance_rule_needs_root_and_unchanged_kit(tmp_path):
+    record = _ready_record(_frozen_root(tmp_path))
     assert kit.acceptance_ready(record) is False
+    (tmp_path / kit.ANSWER_KEYS).write_text("sua sau khi pin\n", encoding="utf-8")
+    assert kit.acceptance_ready(record, tmp_path) is False
+
+
+@pytest.mark.parametrize("record", [None, [], "ready", {}])
+def test_acceptance_rule_rejects_non_records(tmp_path, record):
+    assert kit.acceptance_ready(record, tmp_path) is False
 
 
 def test_committed_acceptance_record_is_still_pending():
     record = json.loads((KIT / "evaluator/acceptance-record.v1.json").read_text(encoding="utf-8"))
-    assert record["status"] == "pending" and kit.acceptance_ready(record) is False
+    assert record["status"] == "pending" and kit.acceptance_ready(record, ROOT) is False
 
 
 # ------------------------------------------------------------ rò rỉ nhãn trong tài liệu người tham gia

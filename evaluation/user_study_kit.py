@@ -31,6 +31,16 @@ SELECTION_RUN = KIT + "/evaluator/selection-run.v2.json"
 RUBRIC = KIT + "/evaluator/rubric.v1.md"
 ACCEPTANCE = KIT + "/evaluator/acceptance-record.v1.json"
 USER_TASKS = KIT + "/user_tasks.json"
+PROTOCOL = "llm/evaluation/v1.0.0-A-user-study-protocol.md"
+AMENDMENT_1 = "llm/evaluation/v1.0.0-A-user-study-protocol-amendment-1.md"
+AMENDMENT_2 = "llm/evaluation/v1.0.0-A-user-study-protocol-amendment-2.md"
+# File phải được pin sha256 trong acceptance record trước khi tuyển (sửa đổi số 2, mục S4).
+FROZEN_KIT_REQUIRED = (CASES, QUESTIONS, ANSWER_KEYS, KEY_TEMPLATES, CASE_TRUTH, RUBRIC, USER_TASKS,
+                       PROTOCOL, AMENDMENT_1, AMENDMENT_2)
+FROZEN_INPUT_KEYS = ("selection_run", "bundle_model_version", "prompt_version", "retrieval_profile",
+                     "tier2_category_set_visible_in_frozen_ui", "condition_b_briefs", "analysis_script")
+FROZEN_INPUT_BOOL = {"tier2_category_set_visible_in_frozen_ui"}
+FROZEN_INPUT_PATHS = {"selection_run", "retrieval_profile", "condition_b_briefs", "analysis_script"}
 PLAYBOOK = "llm/corpus/development.md"
 PARTICIPANT_FILES = ("instructions.md", "reference-steps.md", "questions.v1.json", "questions.v2.json", "cases.json")
 
@@ -440,19 +450,90 @@ def check_user_tasks(plan, root):
     return True
 
 
-def acceptance_ready(record):
-    """Luật chấp nhận khai báo trước: True chỉ khi đủ duyệt, dry-run sạch và đồng thuận >= 0.90."""
+def _real_number(value):
+    """Số thực hữu hạn; bool không được coi là số."""
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _exact_int(value):
+    return type(value) is int
+
+
+def _relative_kit_path(path):
+    return (isinstance(path, str) and path != "" and not path.startswith(("/", "\\"))
+            and ".." not in Path(path).parts and ":" not in path)
+
+
+def frozen_kit_matches(record, root):
+    """Pin của kit đóng băng: mọi file bắt buộc có trong frozen_kit và sha256 khớp file trên đĩa."""
+    if root is None:
+        return False
+    root = Path(root)
+    pins = record.get("frozen_kit")
+    if not isinstance(pins, dict) or not pins:
+        return False
+    if not set(FROZEN_KIT_REQUIRED) <= set(pins):
+        return False
+    for path, digest in pins.items():
+        if not _relative_kit_path(path) or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            return False
+        target = root / path
+        if not target.is_file() or sha256_file(target) != digest:
+            return False
+    inputs = record.get("frozen_inputs")
+    if not isinstance(inputs, dict) or set(inputs) != set(FROZEN_INPUT_KEYS):
+        return False
+    for key in FROZEN_INPUT_KEYS:
+        value = inputs[key]
+        if key in FROZEN_INPUT_BOOL:
+            if type(value) is not bool:
+                return False
+        elif not isinstance(value, str) or not value.strip():
+            return False
+        if key in FROZEN_INPUT_PATHS and value not in pins:
+            return False
+    return True
+
+
+def acceptance_ready(record, root=None):
+    """Luật chấp nhận khai báo trước (protocol mục 7, sửa đổi số 2 mục S4).
+
+    True chỉ khi: đủ duyệt; dry-run sạch (số đếm là int 0, không phải bool); pilot có 2 người chấm, số quyết định
+    là int dương, số đồng thuận là int trong [0, decisions], agreement là số thực hữu hạn trong [0, 1] khớp
+    agreements / decisions và >= 0.90; frozen_inputs đủ và frozen_kit khớp sha256 của kit trên đĩa (cần root).
+    """
+    if not isinstance(record, dict):
+        return False
     approvals = record.get("approvals") or []
+    if not isinstance(approvals, list) or not all(isinstance(a, dict) for a in approvals):
+        return False
     owners = {a.get("member") for a in approvals if a.get("member") in ("A", "B", "C", "D")}
     non_author = owners - {record.get("kit_author")}
-    dry = record.get("dry_run") or {}
-    pilot = record.get("internal_pilot") or {}
-    agreement_value = pilot.get("agreement")
-    return (len(owners) >= 2 and len(non_author) >= 1
-            and dry.get("automatic_leak_check") == "pass" and dry.get("leaked_label_count") == 0
-            and dry.get("ambiguous_items") == 0
-            and len(set(pilot.get("graders") or [])) >= 2
-            and isinstance(agreement_value, (int, float)) and agreement_value >= 0.9)
+    if len(owners) < 2 or len(non_author) < 1:
+        return False
+    dry = record.get("dry_run")
+    if not isinstance(dry, dict) or dry.get("automatic_leak_check") != "pass":
+        return False
+    for key in ("leaked_label_count", "ambiguous_items"):
+        if not _exact_int(dry.get(key)) or dry.get(key) != 0:
+            return False
+    pilot = record.get("internal_pilot")
+    if not isinstance(pilot, dict):
+        return False
+    graders = pilot.get("graders")
+    if not isinstance(graders, list) or not all(isinstance(g, str) and g.strip() for g in graders) \
+            or len(set(graders)) < 2:
+        return False
+    decisions, agreements, value = pilot.get("decisions"), pilot.get("agreements"), pilot.get("agreement")
+    if not _exact_int(decisions) or decisions <= 0:
+        return False
+    if not _exact_int(agreements) or not 0 <= agreements <= decisions:
+        return False
+    if not _real_number(value) or not 0.0 <= value <= 1.0:
+        return False
+    if abs(value - agreements / decisions) > 1e-9 or value < 0.9:
+        return False
+    return frozen_kit_matches(record, root)
 
 
 def check_kit(root):
@@ -521,7 +602,7 @@ def check_kit(root):
     if [c["source_event_id"] for c in read_json(root / USER_TASKS)["cases"]] != [c["event"]["event_id"] for c in cases["cases"]]:
         raise ValueError("user_tasks.json không khớp cases.json")
     return {"status": "valid", "participant_files": len(PARTICIPANT_FILES), "cases": len(SLOTS),
-            "acceptance_ready": acceptance_ready(read_json(root / ACCEPTANCE)), "provider_calls": 0}
+            "acceptance_ready": acceptance_ready(read_json(root / ACCEPTANCE), root), "provider_calls": 0}
 
 
 def agreement(grades_r1, grades_r2):
