@@ -1,6 +1,8 @@
 # Nhánh giám sát và shadow chạy bên cạnh sản phẩm (v1.0.0-A, protocol data/protocols/online-monitor.v1.json).
 # Dựng backend C + bundle B + worker stub, gửi cohort demo và cohort dịch phân phối qua simulator A, rồi đo
 # từ bên ngoài bằng API reader. Không gọi LLM, không cần secret. Report nằm trong artifact của run.
+# Production và shadow lấy theo ml/registry/models.v1.json (protocol online-monitor-registry-period-fpr.v1):
+# registry hoặc bundle production hỏng thì pipeline fail closed và job đỏ.
 name: online-monitor
 
 on:
@@ -10,6 +12,9 @@ on:
       - "evaluation/online_pipeline.py"
       - "evaluation/reports/v1.0.0-A-online-monitor/reference/**"
       - "data/protocols/online-monitor.v1.json"
+      - "data/protocols/online-monitor-registry-period-fpr.v1.json"
+      - "evaluation/promotion_gate.py"
+      - "ml/registry/**"
       - "data/fixtures/unsw-v2-demo-val/**"
       - "app/backend/**"
       - "simulator/**"
@@ -27,11 +32,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  CANDIDATE_DIR: ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42
-  # Commit của #116 khôi phục đúng byte metadata.json/training_receipt.json theo manifest bundle.
-  # Chỉ dùng khi bản trong checkout chưa load được; adapter vẫn tự kiểm hash với manifest bundle.
-  CANDIDATE_PIN: 40b792cbfaf5f83291f07bd16deea8378ceac714
-  CANDIDATE_THRESHOLD: "0.617296224162088"
+  REGISTRY: ml/registry/models.v1.json
 
 jobs:
   monitor:
@@ -51,32 +52,13 @@ jobs:
             llm/requirements-corpus.txt
       - name: Install dependencies
         run: python -m pip install -r prototype/requirements.lock.txt -r llm/requirements-corpus.txt
-      - name: Locate candidate bundle
-        id: candidate
+      - name: Validate registry
+        run: python -m evaluation.promotion_gate validate --registry "$REGISTRY"
+      - name: Run online monitor and shadow (production và shadow theo registry)
         run: |
-          check() { python -c "import sys; from ml.adapter import PredictionAdapter as A; A(bundle_dir=sys.argv[1], threshold_override=float(sys.argv[2]))" "$1" "$CANDIDATE_THRESHOLD" >/dev/null 2>&1; }
-          if check "$CANDIDATE_DIR"; then
-            echo "dir=$CANDIDATE_DIR" >> "$GITHUB_OUTPUT"; echo "source=$CANDIDATE_DIR (checkout)" >> "$GITHUB_OUTPUT"
-          elif git fetch --quiet --depth=1 origin "$CANDIDATE_PIN"; then
-            mkdir -p "$RUNNER_TEMP/candidate"
-            git archive "$CANDIDATE_PIN" "$CANDIDATE_DIR" | tar -x -C "$RUNNER_TEMP/candidate"
-            if check "$RUNNER_TEMP/candidate/$CANDIDATE_DIR"; then
-              echo "dir=$RUNNER_TEMP/candidate/$CANDIDATE_DIR" >> "$GITHUB_OUTPUT"
-              echo "source=$CANDIDATE_DIR @ $CANDIDATE_PIN (#116)" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-      - name: Run online monitor and shadow
-        run: |
-          args=(--output-dir "artifacts/online/run-${{ github.run_id }}"
-                --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json)
-          if [ -n "${{ steps.candidate.outputs.dir }}" ]; then
-            args+=(--candidate-bundle "${{ steps.candidate.outputs.dir }}" --candidate-threshold "$CANDIDATE_THRESHOLD"
-                   --candidate-source "${{ steps.candidate.outputs.source }}")
-          else
-            args+=(--candidate-bundle "$CANDIDATE_DIR" --candidate-threshold "$CANDIDATE_THRESHOLD"
-                   --candidate-source "$CANDIDATE_DIR (checkout, không load được)")
-          fi
-          python -m evaluation.online_pipeline "${args[@]}"
+          python -m evaluation.online_pipeline --output-dir "artifacts/online/run-${{ github.run_id }}" \
+            --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json \
+            --registry "$REGISTRY"
       - name: Summary
         if: always()
         run: cat "artifacts/online/run-${{ github.run_id }}/summary.md" >> "$GITHUB_STEP_SUMMARY" || true

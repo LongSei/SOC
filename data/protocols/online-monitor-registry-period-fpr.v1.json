@@ -1,0 +1,45 @@
+{
+  "protocol_version": "soc-online-monitor-registry-period-fpr-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-11",
+  "amends": "data/protocols/online-monitor.v1.json (file cũ giữ nguyên; các mục dưới đây thay mục shadow.production, parity_rule và bổ sung evaluator, acceptance)",
+  "related": [
+    "https://github.com/LongSei/SOC/pull/132 (điều kiện C3 và C4c)",
+    "data/protocols/model-promotion.v1.json",
+    "data/protocols/temporal-shift.v1.json (#126, định nghĩa đợt ghi P1/P2)",
+    "data/protocols/simple-rule-baseline.v1.json (cùng luật đợt ghi)"
+  ],
+  "tools": ["evaluation/online_pipeline.py", "evaluation/online_monitor.py"],
+  "production_shadow_from_registry": {
+    "registry": "ml/registry/models.v1.json mặc định; cờ --registry chọn file khác (workflow model-promotion truyền registry mà gate dùng, tức registry base khi PR đổi production).",
+    "production": "Entry duy nhất có stage production. Server chạy bundle_dir của entry đó qua SOC_ML_BUNDLE_DIR; SOC_ML_THRESHOLD_OVERRIDE chỉ đặt khi metadata.json của bundle không có ngưỡng hoặc ngưỡng khác ngưỡng registry quá 1e-12 (giống cách deployment/server.env.example của #132 cấu hình seed 42). Bộ chấm lại parity dùng đúng bundle và cùng luật ngưỡng.",
+    "shadow": "Khi không truyền --candidate-bundle: entry stage shadow đầu tiên theo thứ tự trong registry (cùng luật chọn mặc định của workflow model-promotion). Có truyền --candidate-bundle thì giữ hành vi cũ của online-monitor.v1.",
+    "fail_closed": [
+      "Registry không đọc được, không phải JSON, hoặc validate_registry của evaluation/promotion_gate.py báo lỗi: không dựng server, không gửi event, report ghi status failed_closed kèm lý do, exit khác 0.",
+      "Bundle production thiếu manifest.json, sha256 manifest khác registry, adapter không load được, model_version khác registry, hoặc ngưỡng sau khi load khác registry quá 1e-12: như trên.",
+      "Model shadow lỗi tương tự: không chặn sản phẩm, candidate ghi candidate_unavailable kèm lý do (shadow không phục vụ)."
+    ],
+    "compatibility": "Phải chạy được với registry trên main lúc khai báo (production v0.2.0_f2_optimized, shadow v0.2.0-baseline-seed-42) và với registry của #132 (production v0.2.0-baseline-seed-42 tại t_R, shadow v0.2.0_f2_optimized)."
+  },
+  "parity_rule": "Như online-monitor.v1 nhưng bundle chấm lại là bundle production theo registry, không cố định ml/bundle.",
+  "acceptance_added_now": {
+    "served_model_version_matches_registry": "Mọi prediction success đã phục vụ trên mọi cohort có model_version bằng model_version production của registry, và có ít nhất một prediction success."
+  },
+  "period_fpr_evaluator": {
+    "question": "FPR của binary đã phục vụ (và của candidate shadow) tách theo đợt ghi P1/P2 trên cohort có nhãn của online report là bao nhiêu?",
+    "period_rule": "Ngày UTC của stime (giây epoch) trước 2015-02-01 là P1, từ 2015-02-01 là P2; stime trống hoặc không đọc được là unknown. Giống period_rule của temporal-shift.v1 và simple-rule-baseline.v1.",
+    "period_source": "Cột stime của evaluator/ground_truth.csv trong fixture (phía evaluator). Event runtime không có stime (online_monitor.FORBIDDEN loại stime khỏi input monitor). Monitor, shadow và sản phẩm không nhận nhãn hay đợt ghi; chỉ hàm evaluator ghép đợt ghi theo (run_id, event_id) sau khi đã có prediction.",
+    "cohort": "Chỉ cohort demo (data/fixtures/unsw-v2-demo-val, từ validation). Cohort shifted không chấm vì record bị biến đổi không giữ nhãn. Không dùng final test.",
+    "measures": [
+      "Theo từng đợt P1, P2, unknown và theo từng model (production_served, candidate_shadow): số dòng, attack, benign, fp, tp, số benign không có prediction (Unscored hoặc không được nhận).",
+      "fpr = fp / benign, benign không có prediction tính là không gắn cờ và vẫn trong mẫu số (giống luật confusion của online-monitor.v1).",
+      "fpr_scored_only = fp / (benign - benign không có prediction), để thấy ảnh hưởng của event thiếu prediction.",
+      "Khoảng Wilson 95% cho fpr; recall = tp / attack để tham chiếu.",
+      "Đợt có 0 benign: fpr null, evaluable false; không gộp sang đợt khác."
+    ],
+    "expected_coverage_declared_now": "Cohort demo là cửa sổ stime 1424258734-1424259047 (18/02/2015) nên dự kiến toàn bộ là P2 và P1 có 0 benign (fpr P1 null). Ghi đúng như vậy, không đổi cohort để có số P1.",
+    "decision_rule": "Chỉ mô tả, không thêm acceptance, không ảnh hưởng gate R4/R5. So sánh với fpr_max_alpha 0,0025 của DEC04 chỉ để đọc, không gán đạt/không đạt. Cohort demo từ validation đã dùng chọn model/ngưỡng nên không phải benchmark."
+  },
+  "outputs": "online-report.json của run (artifact CI): production.source/registry/registry_sha256, candidate.registry_stage, cohorts.demo.evaluation.fpr_by_period, acceptance.served_model_version_matches_registry; summary.md có bảng FPR theo đợt."
+}

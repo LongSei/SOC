@@ -90,6 +90,7 @@ d6c10c9cb397742ef035d87ea7419c9d7c6eef0710ce4ca7b157ff52ed742ae7  data/prepare_s
 e946fb371605ca929700bf0a01960705a2619edcf620de09ff49e0101e5b603a  data/protocols/final-ml-tiered.v1.json
 46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c  data/protocols/final-ml-tiered.v2.json
 b18ff7c4e8c37453a3d0f19a69a8b160acf7535eb7d3962c2ab41f576cfa8df7  data/protocols/missingness-encoding-check.v1.json
+211bd34cfbb2edf204eb7744f92ed88bdd916813f003427f8144f60351e135ae  data/protocols/online-monitor-registry-period-fpr.v1.json
 a8b892b081ca2c3b414ccafdc084500cc910650accb5148c557079c8f2a30530  data/protocols/unsw-nb15-near-duplicate-audit.v1.json
 1819d772c0b2fd532ee8ffa1996024452c70aade83c256f71459eb411bcb94d9  data/protocols/unsw-nb15-prepare-split.v1.yaml
 f764f1beeb8bbeee5ec9bb040bc7e3ff412c4d11651b02d8ccfd805527ad382e  data/protocols/unsw-nb15-prepare-split.v2.yaml
@@ -235,6 +236,9 @@ d1fc7caa3e1542210fc2c26c191d9c9f10715f9186eb087ec3f755221e134144  evaluation/rep
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-missingness-encoding/rebuild-hash-check.json
 1f4fc483961bc7ea2d58c403af26c3b4c9792b01649b4f3f79543175e0a68e99  evaluation/reports/v1.0.0-A-missingness-encoding/run-log.txt
 b95bc20fef71f3ce620b2bfb0bb09da8b5fe9d6d5cad32524acadc10a0d26b68  evaluation/reports/v1.0.0-A-missingness-encoding/summary.md
+9a27fa02bfadb2bb7ff0f645490b4c1d05861e04a68277a199a8947d93c0e5c6  evaluation/reports/v1.0.0-A-online-monitor-period-fpr/README.md
+1a7740e1dcfb06d85373a255ea48ff813d5039d29f58990228268f9c513597e2  evaluation/reports/v1.0.0-A-online-monitor-period-fpr/ci-48627121310/online-report.json
+cc7e8dcfb92b0483d9568028f24f695339c863b31aa517edf86da7f3b0e6ddec  evaluation/reports/v1.0.0-A-online-monitor-period-fpr/ci-48627121310/summary.md
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
@@ -301,6 +305,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+2db4d83bc1f51c95dcdd57e11208c24d37d8048f68c4a04703932044a6dd2f46  handoffs/v1.0.0/v1.0.0-A-promotion-conditions-c3-c4c-20261211.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
@@ -712,6 +717,7 @@ a15ea85c583dae62cc2733939e658ec0344378ce08980ca781e221db1a18ed77  tests/evaluati
 3008b612161688d37cbcdcbe177beea546c19b6bd6815599293ca1631e12eacd  tests/evaluation/test_drift.py
 a078f91d6cd9e6663f54efb7ddf3f81bc83ad4a44c7fd007d714c831501bd5a9  tests/evaluation/test_final_ml.py
 6acc316491d32eee1663e2f33ea28f54735bc4a9b7dfbe11063e1bc164a2ef52  tests/evaluation/test_missingness_encoding.py
+c8fbb56ab09a08d266a09e98b510f43f17699f517fbbe5d614dd4a1536a75ab6  tests/evaluation/test_online_pipeline_registry.py
 800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50  tests/evaluation/test_paired_validation.py
 c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04  tests/evaluation/test_rerun.py
 2c360bb8698a709877cd9d3a50edb75fb2d6354e2d7add21369e8487fd6785bb  tests/evaluation/test_terminal.py
@@ -865,10 +871,10 @@ bb3ec52ae8bdbdd2abcc13a0715e9aa098c15c11bda917b1d6f91ade19ae4466  ml/reports/v0.
 81f58c67f7bee255221a6f2eb3a54ac07060d66409add807dbe307de5998724e  tests/llm/test_openrouter.py
 6ba5171b6bc8cb3fe21f87bd5e53d49b27507323012065633144312719326e82  tests/llm/fixtures/recorded_brief_medium_legacy_core.json
 61e533386d0af0366ca6c6fef667358a2babd468d57fcddc15c624569a38b34d  tests/llm/test_evaluate_core_assembly.py
-ebd53d96b9329c4e5b606b3b413f7562670abfb1c4042925ab50cadd9fbc6714  .github/workflows/online-monitor.yml
+51ef49c8f6ff347ad3f0f62b8afd24b17def549a25959d83fd95486d6a9159c5  .github/workflows/online-monitor.yml
 e04f76f9f83139426b70f27e878f34a8c4f32a7d0f954e582ecc221528ba19c0  data/protocols/online-monitor.v1.json
-26f71a763bc4974b67383f9c14ed3b45a8274891f084d8fc19c9dfe0aafaa516  evaluation/online_monitor.py
-b189b5f878dfcd5fe60cbbd6c62638c3064e5a1ce685bdb95817299255167ddf  evaluation/online_pipeline.py
+42bec6cb629dd45d101a7543553d8afaaeb4f07ace426e7e2bd534dc6290a87d  evaluation/online_monitor.py
+aafbb4d561493e0f0d4ccff175bfa848cb5ee82f14d45785f216579dd4553af3  evaluation/online_pipeline.py
 7ff0a8697b81bc14f33a2c449b8ad05ab6892f0ab18da4ae4b0c5b4dad9d8656  evaluation/reports/v1.0.0-A-online-monitor/README.md
 ed94d93f220600a788b4d1ea22b3a1b9cfc39de8c9663549c259293c1ef15af2  evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/online-report.json
 f33299f5ac114921965f32fb95f33f81192dc14359f8c4a61afb373ca1baa77a  evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/summary.md
@@ -902,7 +908,7 @@ a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.
 9972540080e9699518d5e41ff1c386b71a033b476a55c6161685585b7bec92e0  ml/reports/v1.0.0-B-ttl-perturbation/summary.md
 bda6fe154f402d7754c9641d0bb911f4aed4e26c7cfaea3c73ae7e32c0efcf02  ml/reports/v1.0.0-B-ttl-perturbation/ttl-perturbation.json
 e4366d2ec0c7f82418401a14067ae5045e96dcb832b33ea3e674989a776897fb  tests/ml/test_ttl_perturbation.py
-8f3cbd0e92a713431e71d537c3c986744a1ce013ff7a7208d6e8ad7e438ea65a  .github/workflows/model-promotion.yml
+cd25e7a448557aaeb5a7409e6c139b38499696f9926ec9c7cfe87bb6dee494bf  .github/workflows/model-promotion.yml
 ed0eb5c5fcbde110c49b885b3fe2f7610621885a846eca559d44578007d4db9c  data/protocols/model-promotion.v1.json
 7f606135a2b9d4879138eeac65575756c4790fbfdc590df3cd63e5ddb8e201a0  docs/model-lifecycle.md
 d39806a4ba63c60dee155bc9c9fcbf0aa8c72398bee045b1fa79e6145ef7b867  evaluation/promotion_gate.py
