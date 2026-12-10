@@ -79,14 +79,16 @@ class BriefDispatcher:
             )
 
         # Standard mock brief output
+        # Copy mock không kết luận: score không phải xác suất/mức rủi ro, không xác nhận xâm nhập.
         summary = (
-            f"Phát hiện lưu lượng mạng bất thường cho sự kiện {job.event_id}. "
-            f"Mức độ ưu tiên: {job.priority}. Điểm rủi ro ML: {job.prediction.get('score')}."
+            f"Brief mock (development, không gọi LLM) cho sự kiện {job.event_id}. "
+            f"Mức độ ưu tiên: {job.priority}. Score ML: {job.prediction.get('score')} "
+            "(score xếp hạng, không phải xác suất hay mức rủi ro)."
         )
         checklist = [
             f"Xác minh địa chỉ IP nguồn/đích trong luồng kết nối {job.event_id}.",
             "Kiểm tra nhật ký tường lửa (Firewall) trong khung thời gian lân cận.",
-            "Đối chiếu lưu lượng sbytes và dbytes để phát hiện dấu hiệu truyền tải dữ liệu trái phép (Data Exfiltration).",
+            "Đối chiếu lưu lượng sbytes và dbytes với ngữ cảnh; không kết luận truyền tải dữ liệu trái phép chỉ từ score.",
             "Đánh dấu True Positive hoặc False Positive trên giao diện SOC Dashboard.",
         ]
         references = [
@@ -103,7 +105,7 @@ class BriefDispatcher:
             schema_version="1.0.0",
             summary=summary,
             checklist=checklist,
-            uncertainty="Đánh giá sơ bộ dựa trên mô hình baseline và kịch bản phân loại luồng mạng.",
+            uncertainty="Nội dung mock để kiểm tích hợp; chưa có ngữ cảnh điều tra, không xác nhận xâm nhập.",
             source_references=references,
             error_code=None,
             model_version="mock-llm-v1",

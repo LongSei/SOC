@@ -105,6 +105,8 @@ khác, không qua `IngestService`) không ghi `EVENT_INGESTED`, nên T01 trên D
       mỗi request, nên token bị xóa cũng làm cookie của nó hết hiệu lực ngay.
 - [ ] `SOC_CORS_ORIGINS` rỗng trừ khi UI chạy origin khác.
 - [ ] Công khai chỉ `/health`, `/ready`, `/` và `/api/v1/session` (đăng nhập). Mọi API khác cần token.
+      `/docs`, `/redoc`, `/openapi.json` tắt khi `SOC_EXPOSE_API_DOCS=auto` (mặc định) và
+      `SOC_AUTH_MODE=keys`; không đặt `SOC_EXPOSE_API_DOCS=true` cho demo chung.
 - [ ] `deployment/server.env` chmod 600, không commit; log không chứa token (kiểm `grep` theo token
       trước khi chia sẻ log).
 
