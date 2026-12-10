@@ -50,8 +50,11 @@ labelled as model predictions, not ground truth.
 ## Runtime adapter
 
 `AttackCategoryAdapter` requires the existing Tier-1 adapter and verifies the Tier-1 model,
-manifest and preprocessor hashes. Its `predict()` method returns `not_run` for anything other
-than `tier1_binary_prediction == 1`. The category query threshold is read only from the bundle
+manifest and preprocessor hashes. Its `predict()` method accepts event features only and invokes the frozen Tier-1 adapter on
+the same event. It never accepts a caller-supplied Tier-1 class; Tier-2 runs only when that
+inference returns `status=success` and `binary_prediction=1`, and fails closed to `not_run`
+when Tier-1 is unscored or errors. The Tier-1 threshold loaded by the adapter must match the
+threshold pinned in the Tier-2 bundle dependency. The category query threshold is read only from the bundle
 (`category_query_threshold` in `metadata.json`, which must match `manifest.json`); callers cannot
 pass their own. While it is `null`, `predict()` returns the top-1 prediction with
 `status=predicted` but sets `query_eligible=false` / `query_status=abstained`; this keeps
