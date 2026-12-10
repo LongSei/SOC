@@ -64,6 +64,7 @@ fd48c71b2aa951f4ad58e08783ecf845dd6ebd4a8d4b31f6626e91b22255838d  data/prepare_g
 d6c10c9cb397742ef035d87ea7419c9d7c6eef0710ce4ca7b157ff52ed742ae7  data/prepare_split.py
 e946fb371605ca929700bf0a01960705a2619edcf620de09ff49e0101e5b603a  data/protocols/final-ml-tiered.v1.json
 46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c  data/protocols/final-ml-tiered.v2.json
+556912664854354f7b2e063d21b22fb8b7f97d63ddc2bbf762081c4fe3c49ae9  data/protocols/ml-slices.v1.json
 6032311f4dcaabd863d471196d3d9be370726481cc8569deff539998aa547cfb  data/protocols/temporal-shift.v1.json
 a8b892b081ca2c3b414ccafdc084500cc910650accb5148c557079c8f2a30530  data/protocols/unsw-nb15-near-duplicate-audit.v1.json
 1819d772c0b2fd532ee8ffa1996024452c70aade83c256f71459eb411bcb94d9  data/protocols/unsw-nb15-prepare-split.v1.yaml
@@ -159,6 +160,7 @@ d4e0ec5c26a98d215fe3f76faeee46393e84e38b39b0e1d0282f771daacdc210  evaluation/fix
 011b79c5f4c58c27f8e01715aa368fd115c826566f7571f2417127b9de68c4fa  evaluation/fixtures/v0.2-arithmetic/candidate.json
 6e51e2afded472677ec1caef58d1e57386e5054ef1f1f58cbb61f0982291ee7e  evaluation/fixtures/v0.2-arithmetic/cohort.json
 2c4c8f95494dd6eeac5d503ec711cb2c700b6c2bd2b9c80a9e2f267652eefb46  evaluation/fixtures/v0.2-arithmetic/truth.json
+9005c0ae14aea133d3b51fa10d5ca05f2b3becdceb9aa494d993d455cba1af4c  evaluation/ml_slices.py
 c4f4603918dcc57510666592f95ef441eee24ca562959740824648e9703e8ebf  evaluation/paired_validation.py
 5d14c75174a64d8d719f6e63e6c485c0889bb6ebcda14ad7800c69ac3631e64d  evaluation/prototype_probe.py
 91f514153162800385b8c30263d8bb93032d17f7c55e6ec8cd72bc84d949aa4d  evaluation/recipes/arithmetic-dev-v1.json
@@ -200,6 +202,11 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
+83bfb551fcb22e7af04f44c0270f23835ff28fb76f49dd35635b252ab93be2cf  evaluation/reports/v1.0.0-A-ml-slices/README.md
+7be74694af11dc502f1b63f7eb7cba0d7198123f5a66e020e86cab02daf20557  evaluation/reports/v1.0.0-A-ml-slices/ml-slices.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-ml-slices/rebuild-hash-check.json
+928ca3a53b6fcaa3455b2babef51db2385edf52997b1c532bedcd4957980b51f  evaluation/reports/v1.0.0-A-ml-slices/run-log.txt
+2274e05993942f2d76a8843f068e9dc92d6c21e618e5a2f8f287fee20c527ff6  evaluation/reports/v1.0.0-A-ml-slices/summary.md
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
@@ -271,6 +278,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+e23261fc952049e1bc954d2a68a2c5f5ce7d307a0c73aff063e062f5ab0b9c09  handoffs/v1.0.0/v1.0.0-A-ml-slices-20261210.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 e4bf45bd309af42bd121b5fdbe4eef49d1959c37b081afdb66da0313015842ef  handoffs/v1.0.0/v1.0.0-A-temporal-shift-20261209.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
@@ -669,6 +677,7 @@ b8fea100c0f2d277d473423e093bfe281abad5491283deac7c479bab6ab3c3db  tests/evaluati
 a15ea85c583dae62cc2733939e658ec0344378ce08980ca781e221db1a18ed77  tests/evaluation/test_cohorts.py
 3008b612161688d37cbcdcbe177beea546c19b6bd6815599293ca1631e12eacd  tests/evaluation/test_drift.py
 a078f91d6cd9e6663f54efb7ddf3f81bc83ad4a44c7fd007d714c831501bd5a9  tests/evaluation/test_final_ml.py
+a9c84e540a6aa729600cb69d3a43eb3ea3ac21a48152b6fcd7b9d4fbbbabf295  tests/evaluation/test_ml_slices.py
 800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50  tests/evaluation/test_paired_validation.py
 c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04  tests/evaluation/test_rerun.py
 c4838a97f91dc9b554fd352ca49a3741dfa7e576c4cd5ad3eaf75f2ba2fd1488  tests/evaluation/test_temporal_shift.py
