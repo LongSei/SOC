@@ -2,6 +2,7 @@ import React from "react";
 import { X, Network, Server } from "lucide-react";
 import type { Alert } from "../types";
 import { FeatureDeviationChart } from "./FeatureDeviationChart";
+import { SCORE_HINT } from "./policyDisplay";
 
 interface FlowDetailsModalProps {
   alert: Alert | null;
@@ -41,8 +42,8 @@ export const FlowDetailsModal: React.FC<FlowDetailsModalProps> = ({ alert, onClo
                 <span className="text-ink">{alert.run_id}</span>
               </div>
               <div>
-                <span className="text-muted block text-[10px] uppercase font-semibold">ML Score</span>
-                <span className="text-bad font-bold">{alert.score !== null ? alert.score.toFixed(4) : "N/A"}</span>
+                <span className="text-muted block text-[10px] uppercase font-semibold" title={SCORE_HINT}>ML Score</span>
+                <span className="text-ink font-bold" title={SCORE_HINT}>{alert.score !== null ? alert.score.toFixed(4) : "N/A"}</span>
               </div>
               <div>
                 <span className="text-muted block text-[10px] uppercase font-semibold">Trạng Thái</span>

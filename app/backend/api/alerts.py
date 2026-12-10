@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from app.backend.core.security import require_reader
 from app.backend.models.contracts import AlertOutput, BriefStatus, CaseStatus, PriorityLevel
@@ -19,6 +19,7 @@ def get_repo() -> SOCRepository:
 
 @router.get("/alerts", response_model=List[AlertOutput])
 def list_alerts(
+    response: Response,
     priority: Optional[PriorityLevel] = Query(None, description="Critical, High, Medium, Low, Unscored"),
     case_status: Optional[CaseStatus] = Query(None, description="open, acknowledged, ..."),
     brief_status: Optional[BriefStatus] = Query(None, description="not_requested, pending, ready, failed"),
@@ -26,13 +27,36 @@ def list_alerts(
     offset: int = Query(0, ge=0),
     repo: SOCRepository = Depends(get_repo),
 ) -> List[AlertOutput]:
-    """List SOC alerts sorted by Priority DESC, Score DESC (NULL last), Event ID ASC."""
-    return repo.list_alerts(
+    """List SOC alerts sorted by Priority DESC, Score DESC (NULL last), Event ID ASC.
+
+    Header ``X-Total-Count`` cho tổng số alert khớp bộ lọc (không phụ thuộc limit/offset), để UI
+    biết danh sách đang bị cắt. Body giữ nguyên ``List[AlertOutput]``.
+    """
+    filters = dict(
         priority=priority.value if priority else None,
         case_status=case_status.value if case_status else None,
         brief_status=brief_status.value if brief_status else None,
-        limit=limit,
-        offset=offset,
+    )
+    items = repo.list_alerts(**filters, limit=limit, offset=offset)
+    response.headers["X-Total-Count"] = str(repo.count_alerts(**filters)["total"])
+    return items
+
+
+@router.get("/alerts/count")
+def count_alerts(
+    priority: Optional[PriorityLevel] = Query(None, description="Critical, High, Medium, Low, Unscored"),
+    case_status: Optional[CaseStatus] = Query(None, description="open, acknowledged, ..."),
+    brief_status: Optional[BriefStatus] = Query(None, description="not_requested, pending, ready, failed"),
+    repo: SOCRepository = Depends(get_repo),
+) -> Dict[str, Any]:
+    """Tổng số alert và phân rã theo priority/case_status/brief_status, cùng bộ lọc với /alerts.
+
+    Thẻ tổng số trên UI dùng endpoint này thay vì độ dài một trang danh sách.
+    """
+    return repo.count_alerts(
+        priority=priority.value if priority else None,
+        case_status=case_status.value if case_status else None,
+        brief_status=brief_status.value if brief_status else None,
     )
 
 
