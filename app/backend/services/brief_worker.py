@@ -5,8 +5,12 @@ Chế độ (``SOC_BRIEF_WORKER``):
   ``BriefDispatcher.execute_mock_worker``, không qua module này.
 - ``stub``: BriefWorker D + retrieval thật trên corpus D, generator xác định của C
   (``c-deterministic-stub-v1``). Không gọi LLM; không được coi là LLM thật.
-- ``gemini``: BriefWorker D + ``GeminiGenerator``. Thiếu key/cấu hình -> BriefResult
-  failure ``ERR_LLM_CONFIG``; KHÔNG tự chuyển sang stub.
+- ``gemini``: BriefWorker D + LLM thật. Provider chọn bằng ``LLM_PROVIDER`` của D
+  (``llm.providers``): ``gemini`` (mặc định, ``GeminiGenerator`` như trước), ``openrouter`` hoặc
+  ``gemini_then_openrouter`` (Gemini lỗi 429/5xx/timeout -> thử OpenRouter một lần). Thiếu
+  key/cấu hình của provider cần dùng -> BriefResult failure ``ERR_LLM_CONFIG``; KHÔNG tự chuyển
+  sang stub. BriefResult.model_version ghi model thực tế đã dùng (``openrouter:<id>`` khi qua
+  OpenRouter).
 - ``disabled``: không tạo BriefJob; alert vẫn được lưu.
 
 Bất biến: C là writer duy nhất của state. D chỉ trả BriefResult; mọi lỗi worker được đổi
@@ -91,19 +95,25 @@ class BriefRunner:
                 self.telemetry_sink = None
 
         generator: Any = None
+        self.provider: Optional[str] = None
         if mode == "stub":
             generator = DeterministicStubGenerator()
         else:
             try:
-                from llm.config import Settings as LLMSettings
-                from llm.gemini import GeminiGenerator
+                from llm.providers import build_generator, provider_mode
 
-                generator = GeminiGenerator(LLMSettings.load(env_file or ROOT / ".env"))
+                path = env_file or ROOT / ".env"
+                self.provider = "invalid"  # không echo giá trị env sai
+                self.provider = provider_mode(path)
+                generator = build_generator(path, self.provider)
             except (ValueError, OSError) as exc:
                 # Không log nội dung exception: có thể chứa đường dẫn/cấu hình. Không fallback stub.
                 self.config_error = "ERR_LLM_CONFIG"
-                log.error("Gemini worker chưa cấu hình (%s); brief sẽ failure ERR_LLM_CONFIG", type(exc).__name__)
+                log.error("LLM worker (provider %s) chưa cấu hình (%s); brief sẽ failure ERR_LLM_CONFIG",
+                          self.provider, type(exc).__name__)
+        self.generator = generator
         self.generator_version = getattr(generator, "model_version", "unconfigured")
+        self.provider_chain = list(getattr(generator, "chain", ()) or ()) or None
         self.worker = (
             BriefWorker(
                 self.retriever,
@@ -129,6 +139,8 @@ class BriefRunner:
         return {
             "mode": self.mode,
             "generator": self.generator_version,
+            "provider": getattr(self, "provider", None),
+            "provider_chain": getattr(self, "provider_chain", None),
             "llm_real": self.mode == "gemini" and self.config_error is None,
             "config_error": self.config_error,
             "prompt_version": self.prompt_version,
@@ -154,6 +166,10 @@ class BriefRunner:
         """Luôn trả BriefResult khớp job; không ném exception ra ngoài."""
         if self.worker is None:
             return self._failure(job, self.config_error or "ERR_LLM_CONFIG")
+        generator = getattr(self.worker, "generator", None)
+        begin_job = getattr(generator, "begin_job", None)
+        if callable(begin_job):
+            begin_job()  # provider dự phòng: reset model đã dùng trên thread này
         try:
             result = self.worker.process(job)
         except Exception as exc:  # BriefWorker chỉ bắt ValidationError/GenerationError
@@ -162,6 +178,12 @@ class BriefRunner:
         ids = (result.job_id, result.run_id, result.event_id, result.alert_id)
         if ids != (job.job_id, job.run_id, job.event_id, job.alert_id):
             return self._failure(job, "ERR_WORKER_ID_MISMATCH")
+        served = getattr(generator, "model_version", None)
+        if callable(begin_job) and isinstance(served, str) and served != result.model_version:
+            # Worker D đọc model_version trước khi gọi provider; ghi lại model thực tế đã sinh
+            # brief (hoặc provider cuối cùng đã thử khi failure). Contract BriefResult không đổi.
+            result = BriefResultInput.model_validate({**result.model_dump(), "model_version": served})
+            log.info("Brief job %s: model thực tế %s (provider dự phòng)", job.job_id, served)
         return result
 
 
