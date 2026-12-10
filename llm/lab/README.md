@@ -126,7 +126,9 @@ Protocol khai báo trước:
 - `llm/lab/protocol.v6.json` (R9, R10, R15): một can thiệp lên R10 (chỗ dành cho feature lệch nhất, khử đồng nghĩa). Luật
   trên held-out của cả cửa sổ 197 và 142: evidence_card_recall >= 65%, feature_coverage (v3) không thấp hơn R9 quá 2 điểm,
   0 card technique không căn cứ, p95 <= 1 ms, số từ context <= R9 + 350; chỉ số phụ feature_coverage theo nhóm đồng
-  nghĩa. Workflow CI chạy v6 vào `$OUT/v6` (197) và `$OUT/v6-dev142` (142); không chạy trên cửa sổ 7 trong PR này.
+  nghĩa. Workflow CI chạy v6 vào `$OUT/v6` (197) và `$OUT/v6-dev142` (142); không chạy trên cửa sổ 7 trong PR này. Lần
+  chạy dev CI 48484994158: R15 không đạt ở cả hai cửa sổ (evidence_card_recall 60,4% và 61,2%; feature_coverage v3 thấp hơn
+  R9 19,9 điểm ở 197), nên không vào xác nhận cửa sổ 7; kết quả ở `llm/lab/reports/v6-run-48484994158/`.
 - `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
   Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
   `llm/lab/reports/diag-gen-r9-20261210/`.
