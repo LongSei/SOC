@@ -10,11 +10,11 @@
     },
     {
       "path": "app/ui/brief/IncidentBrief.tsx",
-      "sha256": "22635b121e3b0926fae3f042918cb68d5797ac7c1d8e06f13f4830646c944f3a"
+      "sha256": "d893efd71ac91485bef2ec5ff44ba4c51d892aad084db890ab162f4509192ad0"
     },
     {
       "path": "app/ui/brief/SourceReference.tsx",
-      "sha256": "5b1da4c49608b6c6415c16d545c698d564b0db266444075297a0ac80442f680a"
+      "sha256": "75bbc26f63406ff528806d079eb9cb2d0fad5b347f9af2fb1a1f8eda878dc851"
     },
     {
       "path": "app/ui/package-lock.json",
@@ -542,7 +542,7 @@
     },
     {
       "path": "tests/llm/test_mock_acceptance_ui.py",
-      "sha256": "211364082a15c59d89c1b062303b9833cb01249c1b0ac98b36fd6edd08a63da6"
+      "sha256": "17aeacd0407badea029fe036f9649e774ac8a940a16f1b492a9ba2ebf723c5d8"
     },
     {
       "path": "tests/llm/test_monitoring_fallback_v060d.py",
@@ -622,7 +622,7 @@
     },
     {
       "path": "tests/llm/test_source_reference_ui.py",
-      "sha256": "43811dfdc822760fb8e570a6dda760ec0ef4ef6733676df47742de272d3b44b6"
+      "sha256": "6946bc61806681c16a4832e5756cb126dfd1387893a4de2f1ba40f08682ed0f4"
     },
     {
       "path": "tests/llm/test_source_references.py",
@@ -674,7 +674,7 @@
     },
     {
       "path": "tests/llm/test_brief_key_points_ui.py",
-      "sha256": "7c5b636f15de8e9715e6f1af79e835ac48259050847207e467bc12b7f50a2bec"
+      "sha256": "06b3db162fb4b11eb68ddf1e6be6519a59def5ca87b063ec63aeb30708abfec0"
     },
     {
       "path": "llm/reports/v1.0.0-D-brief-ui-20261203/report.md",
@@ -683,6 +683,46 @@
     {
       "path": "llm/reports/v1.0.0-D-brief-ui-20261203/verification.json",
       "sha256": "8eecd1b0f010365d2ed7f49080c95e3ae27660ff10fb8fe0dfadf26cf3997723"
+    },
+    {
+      "path": "llm/openrouter.py",
+      "sha256": "146aa91082ddcb0e5051fbe2de8d0cac4d1a7495df241405867e810fb3b8f56a"
+    },
+    {
+      "path": "llm/providers.py",
+      "sha256": "83e9e0e1e99efec39646acb53d7fee30606164c0e91165b91d4526a9662650ce"
+    },
+    {
+      "path": "tests/llm/test_openrouter.py",
+      "sha256": "81f58c67f7bee255221a6f2eb3a54ac07060d66409add807dbe307de5998724e"
+    },
+    {
+      "path": "app/ui/brief/briefClaims.ts",
+      "sha256": "937b6bcb367fe65ca0098f1a1750b39f31b6e6ee13087697424370634539a24e"
+    },
+    {
+      "path": "app/ui/brief/briefStatus.ts",
+      "sha256": "aacb5c430c1d60276cafa57f3c9e75072ca50ccc941d06b5fa271dd7f7a4aad7"
+    },
+    {
+      "path": "app/ui/brief/sourceApi.ts",
+      "sha256": "64cc1cc4433b23d9274d6e62a9e1690f7c5a60fd294fbc785eb76a580bbb4060"
+    },
+    {
+      "path": "app/ui/brief/ClaimEvidence.tsx",
+      "sha256": "e59cdd556b0266c44868622b934244719d60047871b2c8c55d9762dd6d3a7aee"
+    },
+    {
+      "path": "app/ui/brief/BriefStatusBadge.tsx",
+      "sha256": "cfa209d58672a98a3696ba79adc59ede5606d079f47cad4800fe82ea71c05dc1"
+    },
+    {
+      "path": "tests/llm/test_brief_claims.mjs",
+      "sha256": "36c7ea5960173784fab6c5c7a8fd9366ed5b57c27f79f17d339e42a03a533aeb"
+    },
+    {
+      "path": "tests/llm/test_brief_claim_sources_ui.py",
+      "sha256": "c49515aafced85f11b1c75b3dd27c239d93d0864900e4d52f828049aac80de61"
     }
   ],
   "runtime_profile": {
