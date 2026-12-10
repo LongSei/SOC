@@ -11,9 +11,9 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 def test_prompt_files_exist_and_differ():
     texts = {v: gen.load_system_prompt(gen.prompt_path(v)) for v in gen.PROMPT_VARIANTS}
-    assert len(set(texts.values())) == 3
+    assert len(set(texts.values())) == len(gen.PROMPT_VARIANTS)
     for v, name in gen.PROMPT_VARIANTS.items():
-        assert name in texts[v] and "—" not in texts[v]
+        assert name in texts[v] and "\u2014" not in texts[v]
     assert "MÃ CÂU" in texts["v3"] and "single_packet_probe" in texts["v2"]
     with pytest.raises(ValueError):
         gen.prompt_path("v9")

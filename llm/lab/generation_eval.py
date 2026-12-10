@@ -337,7 +337,7 @@ def feature_miscite(records) -> dict:
 
 def feature_card_mismatches(kb: Mapping[str, Any]) -> list[str]:
     """Thẻ feature trong KB của lần chạy khác thẻ dựng lại từ train-quantiles.json (nguồn mốc train của guard v4)."""
-    rebuilt = generation.train_reference()["card_texts"]
+    rebuilt = generation.guard_train_reference()["card_texts"]
     in_kb = {c["card_id"].split(":", 1)[1]: c.get("text") for c in kb.get("cards", [])
              if isinstance(c, dict) and str(c.get("card_id", "")).startswith("feature:")}
     return sorted(f for f in set(rebuilt) | set(in_kb) if rebuilt.get(f) != in_kb.get(f))
@@ -358,6 +358,192 @@ def guard_changes(out: Mapping[str, Any], base: str, cand: str) -> dict:
             changed_reason += 1
     return {"base": base, "candidate": cand, "dropped_only_by_candidate": dict(sorted(stricter.items())),
             "kept_only_by_candidate": dict(sorted(looser.items())), "both_dropped_reason_changed": changed_reason}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Chấm vòng lặp sinh brief v2 (llm/lab/generation-loop.v2.json): prompt v3 so với v4, chỉ đọc file
+# ---------------------------------------------------------------------------------------------------------
+
+LOOP2_DECLARATION = "generation-loop.v2.json"
+
+
+def _norm_ref(ref) -> str:
+    return str(ref or "").strip().strip("[]").strip().upper()
+
+
+def loop2_run_metrics(report: Mapping[str, Any], briefs: Mapping[str, dict], features_by_id: Mapping[str, dict],
+                      labels: Mapping[str, dict], quantiles: Mapping[str, Any]) -> dict:
+    """Chỉ số của một lần chạy theo mục ``metrics`` của khai báo; không chứa text brief hay prompt."""
+    records = report["events"]
+    n = len(records)
+    proposed = kept = with_output = with_drop = 0
+    feature_claims = c1 = 0
+    c1_detail: dict[str, int] = {}
+    drops: dict[str, int] = {}
+    normal_intrusion = 0
+    kept_claims = mis_claims = checked = mis_numbers = unmatched = 0
+    all_claims = all_mis_claims = all_checked = all_mis_numbers = 0
+    examples = []
+    v4 = {"placeholders_filled": 0, "kept_claims_naming_undeclared_feature": 0}
+    for r in records:
+        llm = r["llm"]
+        eid = r["event_id"]
+        feats = features_by_id.get(eid, {})
+        if not llm.get("called") or "dropped" not in llm:
+            continue
+        with_output += 1
+        proposed += llm.get("claims_proposed", 0)
+        kept += llm.get("claims_kept", 0)
+        claim_drops = [d for d in llm["dropped"] if d["section"] in generation.CLAIM_SECTIONS]
+        if claim_drops:
+            with_drop += 1
+        for k, v in llm.get("dropped_by_reason", {}).items():
+            drops[k] = drops.get(k, 0) + v
+        if labels.get(eid, {}).get("label") == 0:
+            normal_intrusion += llm.get("dropped_by_reason", {}).get("confirmed_intrusion", 0)
+        for k in v4:
+            v4[k] += (llm.get("v4") or {}).get(k, 0)
+        ref_map = (r.get("context") or {}).get("ref_map") or {}
+        brief = briefs.get(eid) or {}
+        kept_items = [item for s in generation.CLAIM_SECTIONS for item in (brief.get(s) or [])] \
+            if r.get("brief_source") == "llm" else []
+        for item in kept_items:
+            ids = [c.get("card_id") for c in item.get("citations", [])]
+            if any(isinstance(i, str) and i.startswith("feature:") for i in ids):
+                feature_claims += 1
+            att = generation.number_attribution(item["text"], feats, quantiles)
+            kept_claims += 1
+            all_claims += 1
+            checked += att["checked"]
+            all_checked += att["checked"]
+            mis_numbers += att["misattributed"]
+            all_mis_numbers += att["misattributed"]
+            unmatched += att["unmatched"]
+            if att["misattributed"]:
+                mis_claims += 1
+                all_mis_claims += 1
+                examples += [{"event_id": eid, **x} for x in att["items"]]
+        for d in claim_drops:
+            ids = [ref_map.get(_norm_ref(c.get("ref"))) for c in d.get("citations") or []]
+            if any(isinstance(i, str) and i.startswith("feature:") for i in ids):
+                feature_claims += 1
+            if d["reason"] == "feature_card_mismatch":
+                c1 += 1
+                key = d.get("detail") or "unknown"
+                c1_detail[key] = c1_detail.get(key, 0) + 1
+            att = generation.number_attribution(d.get("text") or "", feats, quantiles)
+            all_claims += 1
+            all_checked += att["checked"]
+            all_mis_numbers += att["misattributed"]
+            all_mis_claims += 1 if att["misattributed"] else 0
+    usage = [r["llm"].get("usage") or {} for r in records if r["llm"].get("called")]
+    pt = sum(u.get("prompt_tokens") or 0 for u in usage)
+    ct = sum(u.get("completion_tokens") or 0 for u in usage)
+    call_costs = [(u.get("prompt_tokens") or 0) / 1e6 * PRICE_PER_MTOK["input"]
+                  + (u.get("completion_tokens") or 0) / 1e6 * PRICE_PER_MTOK["output"] for u in usage]
+    fallback: dict[str, int] = {}
+    for r in records:
+        if r.get("fallback_reason"):
+            fallback[r["fallback_reason"]] = fallback.get(r["fallback_reason"], 0) + 1
+    llm_briefs = sum(1 for r in records if r.get("brief_source") == "llm")
+    return {
+        "prompt_version": report.get("prompt_version"), "guard": report.get("guard"), "events": n,
+        "llm_calls": report.get("calls_made"), "events_with_output": with_output,
+        "claims_proposed": proposed, "claims_kept": kept,
+        "claim_drop_rate": _rate(proposed - kept, proposed),
+        "events_with_claim_drop": with_drop, "event_drop_rate": _rate(with_drop, with_output),
+        "dropped_by_reason": dict(sorted(drops.items())),
+        "feature_card_claims": feature_claims, "feature_card_mismatch": c1, "feature_card_mismatch_detail": c1_detail,
+        "feature_miscite_rate": _rate(c1, feature_claims),
+        "claims_per_event": round(proposed / n, 2) if n else None,
+        "llm_briefs": llm_briefs, "llm_brief_rate": _rate(llm_briefs, n),
+        "fallback_reasons": dict(sorted(fallback.items())),
+        "misattribution_kept": {"claims": kept_claims, "claims_with_misattributed": mis_claims,
+                                "misattributed_claim_rate": _rate(mis_claims, kept_claims),
+                                "numbers_checked": checked, "numbers_misattributed": mis_numbers,
+                                "numbers_unmatched": unmatched},
+        "misattribution_proposed": {"claims": all_claims, "claims_with_misattributed": all_mis_claims,
+                                    "numbers_checked": all_checked, "numbers_misattributed": all_mis_numbers},
+        "misattributed_examples": examples,
+        "normal_fp_events": sum(1 for r in records if labels.get(r["event_id"], {}).get("label") == 0),
+        "normal_fp_intrusion_drops": normal_intrusion,
+        "v4": v4 if report.get("prompt_version") == generation.PROMPT_VARIANTS["v4"] else None,
+        "tokens": {"prompt": pt, "completion": ct, "usage_reported": sum(1 for u in usage if u.get("usage_available"))},
+        "cost_usd": round(sum(call_costs), 5), "max_call_cost_usd": round(max(call_costs), 5) if call_costs else None,
+    }
+
+
+def _mean(values):
+    values = [v for v in values if v is not None]
+    return round(sum(values) / len(values), 4) if values else None
+
+
+def loop2_decision(runs: Mapping[str, Mapping[str, Any]]) -> dict:
+    """Luật chọn (a)-(f) của ``selection_rule`` trong khai báo; runs có khóa v3-a, v3-b, v4-a, v4-b."""
+    def get(prefix, key, sub=None):
+        out = []
+        for rid in sorted(runs):
+            if rid.startswith(prefix):
+                m = runs[rid]
+                out.append(m[sub][key] if sub else m[key])
+        return out
+
+    mis3 = get("v3", "misattributed_claim_rate", "misattribution_kept")
+    mis4 = get("v4", "misattributed_claim_rate", "misattribution_kept")
+    means = {}
+    for key in ("claim_drop_rate", "llm_brief_rate", "claims_per_event", "feature_miscite_rate", "event_drop_rate"):
+        means[key] = {"v3": _mean(get("v3", key)), "v4": _mean(get("v4", key))}
+    means["misattributed_claim_rate"] = {"v3": _mean(mis3), "v4": _mean(mis4)}
+
+    def pts(key):
+        a, b = means[key]["v3"], means[key]["v4"]
+        return None if a is None or b is None else round((b - a) * 100, 2)
+
+    complete = len(mis3) == 2 and len(mis4) == 2 and None not in mis3 + mis4
+    separated = complete and max(mis4) < min(mis3)
+    checks = {
+        "a_misattribution_separated": separated,
+        "b_claim_drop_rate_within_3pts": pts("claim_drop_rate") is not None and pts("claim_drop_rate") <= 3.0,
+        "c_llm_brief_rate_within_10pts": pts("llm_brief_rate") is not None and pts("llm_brief_rate") >= -10.0,
+        "d_claims_per_event_at_least_80pct": (means["claims_per_event"]["v4"] is not None
+                                              and means["claims_per_event"]["v3"] is not None
+                                              and means["claims_per_event"]["v4"] >= 0.8 * means["claims_per_event"]["v3"]),
+        "e_feature_miscite_within_5pts": pts("feature_miscite_rate") is not None and pts("feature_miscite_rate") <= 5.0,
+        "f_no_normal_fp_intrusion_v4": all(v == 0 for v in get("v4", "normal_fp_intrusion_drops")),
+    }
+    chosen = "v4" if complete and all(checks.values()) else "v3"
+    if not complete:
+        status = "thiếu lần chạy"
+    elif not separated:
+        status = "chưa phân định" if mis4 and mis3 and min(mis4) < max(mis3) else "v4 không tốt hơn"
+    else:
+        status = "v4 đạt" if chosen == "v4" else "v4 tách được nhưng vi phạm ràng buộc"
+    return {"means": means, "delta_points_v4_minus_v3": {k: pts(k) for k in means if k != "claims_per_event"},
+            "misattributed_claim_rate_runs": {"v3": mis3, "v4": mis4}, "checks": checks,
+            "status": status, "chosen": chosen, "final_confirmation": "chờ"}
+
+
+def loop2(runs: Mapping[str, Path], retrieval_report: Path, fixture: Path, variant: str = "R9",
+          quantiles_path: Path | None = None) -> dict:
+    events = generation.load_events(Path(retrieval_report), variant)
+    features_by_id = {e["event_id"]: generation.filter_features(e.get("features")) for e in events}
+    labels = load_ground_truth(Path(fixture))
+    quantiles = generation.load_quantiles(quantiles_path or generation.QUANTILES_PATH)
+    out_runs, ids = {}, set()
+    for rid, run_dir in runs.items():
+        run_dir = Path(run_dir)
+        report = json.loads((run_dir / "report.json").read_text(encoding="utf-8"))
+        briefs = {b["event_id"]: b["brief"] for b in map(json.loads,
+                  (run_dir / "briefs.jsonl").read_text(encoding="utf-8").splitlines())}
+        ids.add(tuple(r["event_id"] for r in report["events"]))
+        out_runs[rid] = loop2_run_metrics(report, briefs, features_by_id, labels, quantiles)
+    if len(ids) > 1:
+        raise ValueError("Các lần chạy phải cùng danh sách event")
+    total = round(sum(m["cost_usd"] for m in out_runs.values()), 5)
+    return {"declaration": LOOP2_DECLARATION, "events": len(next(iter(ids))) if ids else 0,
+            "runs": out_runs, "decision": loop2_decision(out_runs),
+            "cost_usd_total": total,
+            "llm_calls_total": sum(m["llm_calls"] or 0 for m in out_runs.values())}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -386,7 +572,21 @@ def main(argv: list[str] | None = None) -> int:
                    help="Danh sách guard cách nhau bởi dấu phẩy, ví dụ v1,v2,v3,v4 (llm/lab/generation-guard.v4.json)")
     r.add_argument("--write-reports", action="store_true",
                    help="Ghi report phát lại theo từng guard (report-v1.json, report-v2.json) để chấm bằng score")
+    l2 = sub.add_parser("loop2", help="Chấm các lần chạy của generation-loop.v2 (prompt v3 so với v4)")
+    l2.add_argument("--run", action="append", required=True, help="RUN_ID=thư mục có report.json và briefs.jsonl")
+    l2.add_argument("--retrieval-report", type=Path, required=True)
+    l2.add_argument("--fixture", type=Path, required=True)
+    l2.add_argument("--variant", default="R9")
+    l2.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.cmd == "loop2":
+        out = loop2({k: Path(v) for k, v in (item.split("=", 1) for item in args.run)}, args.retrieval_report,
+                    args.fixture, args.variant)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"cost_usd_total": out["cost_usd_total"], "status": out["decision"]["status"],
+                          "chosen": out["decision"]["chosen"]}, ensure_ascii=False))
+        return 0
     if args.cmd == "rescore":
         out = rescore(args.report, args.briefs, args.retrieval_report, args.kb,
                       args.event_ids.read_text(encoding="utf-8").split(), args.variant,

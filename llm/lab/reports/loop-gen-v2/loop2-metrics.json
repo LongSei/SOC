@@ -1,0 +1,326 @@
+{
+  "declaration": "generation-loop.v2.json",
+  "events": 29,
+  "runs": {
+    "v3-a": {
+      "prompt_version": "brief-lab-v3",
+      "guard": "v3",
+      "events": 29,
+      "llm_calls": 29,
+      "events_with_output": 29,
+      "claims_proposed": 228,
+      "claims_kept": 198,
+      "claim_drop_rate": 0.1316,
+      "events_with_claim_drop": 23,
+      "event_drop_rate": 0.7931,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "feature_card_mismatch": 27,
+        "invented_number": 1,
+        "remediation_executed": 1,
+        "runtime_guard:ERR_LLM_SERVICE_ASSERTION": 1
+      },
+      "feature_card_claims": 83,
+      "feature_card_mismatch": 27,
+      "feature_card_mismatch_detail": {
+        "card_absent": 27
+      },
+      "feature_miscite_rate": 0.3253,
+      "claims_per_event": 7.86,
+      "llm_briefs": 29,
+      "llm_brief_rate": 1.0,
+      "fallback_reasons": {},
+      "misattribution_kept": {
+        "claims": 198,
+        "claims_with_misattributed": 0,
+        "misattributed_claim_rate": 0.0,
+        "numbers_checked": 52,
+        "numbers_misattributed": 0,
+        "numbers_unmatched": 0
+      },
+      "misattribution_proposed": {
+        "claims": 228,
+        "claims_with_misattributed": 1,
+        "numbers_checked": 72,
+        "numbers_misattributed": 1
+      },
+      "misattributed_examples": [],
+      "normal_fp_events": 1,
+      "normal_fp_intrusion_drops": 0,
+      "v4": null,
+      "tokens": {
+        "prompt": 154403,
+        "completion": 23248,
+        "usage_reported": 29
+      },
+      "cost_usd": 0.07347,
+      "max_call_cost_usd": 0.00278
+    },
+    "v4-a": {
+      "prompt_version": "brief-lab-v4",
+      "guard": "v3",
+      "events": 29,
+      "llm_calls": 29,
+      "events_with_output": 28,
+      "claims_proposed": 201,
+      "claims_kept": 180,
+      "claim_drop_rate": 0.1045,
+      "events_with_claim_drop": 18,
+      "event_drop_rate": 0.6429,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 20,
+        "remediation_executed": 1
+      },
+      "feature_card_claims": 62,
+      "feature_card_mismatch": 20,
+      "feature_card_mismatch_detail": {
+        "card_absent": 20
+      },
+      "feature_miscite_rate": 0.3226,
+      "claims_per_event": 6.93,
+      "llm_briefs": 28,
+      "llm_brief_rate": 0.9655,
+      "fallback_reasons": {
+        "ERR_LLM_HTTP_503": 1
+      },
+      "misattribution_kept": {
+        "claims": 180,
+        "claims_with_misattributed": 2,
+        "misattributed_claim_rate": 0.0111,
+        "numbers_checked": 108,
+        "numbers_misattributed": 2,
+        "numbers_unmatched": 0
+      },
+      "misattribution_proposed": {
+        "claims": 201,
+        "claims_with_misattributed": 2,
+        "numbers_checked": 152,
+        "numbers_misattributed": 2
+      },
+      "misattributed_examples": [
+        {
+          "event_id": "evt-00978",
+          "number": "178",
+          "attributed": [
+            "dpkts"
+          ],
+          "owners": [
+            "dbytes",
+            "smeansz"
+          ]
+        },
+        {
+          "event_id": "evt-00912",
+          "number": "178",
+          "attributed": [
+            "dpkts"
+          ],
+          "owners": [
+            "dbytes",
+            "smeansz"
+          ]
+        }
+      ],
+      "normal_fp_events": 1,
+      "normal_fp_intrusion_drops": 0,
+      "v4": {
+        "placeholders_filled": 188,
+        "kept_claims_naming_undeclared_feature": 0
+      },
+      "tokens": {
+        "prompt": 192507,
+        "completion": 24942,
+        "usage_reported": 28
+      },
+      "cost_usd": 0.08554,
+      "max_call_cost_usd": 0.00347
+    },
+    "v3-b": {
+      "prompt_version": "brief-lab-v3",
+      "guard": "v3",
+      "events": 29,
+      "llm_calls": 29,
+      "events_with_output": 29,
+      "claims_proposed": 215,
+      "claims_kept": 191,
+      "claim_drop_rate": 0.1116,
+      "events_with_claim_drop": 18,
+      "event_drop_rate": 0.6207,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 23,
+        "remediation_executed": 1
+      },
+      "feature_card_claims": 82,
+      "feature_card_mismatch": 23,
+      "feature_card_mismatch_detail": {
+        "card_absent": 23
+      },
+      "feature_miscite_rate": 0.2805,
+      "claims_per_event": 7.41,
+      "llm_briefs": 29,
+      "llm_brief_rate": 1.0,
+      "fallback_reasons": {},
+      "misattribution_kept": {
+        "claims": 191,
+        "claims_with_misattributed": 0,
+        "misattributed_claim_rate": 0.0,
+        "numbers_checked": 50,
+        "numbers_misattributed": 0,
+        "numbers_unmatched": 0
+      },
+      "misattribution_proposed": {
+        "claims": 215,
+        "claims_with_misattributed": 1,
+        "numbers_checked": 65,
+        "numbers_misattributed": 1
+      },
+      "misattributed_examples": [],
+      "normal_fp_events": 1,
+      "normal_fp_intrusion_drops": 0,
+      "v4": null,
+      "tokens": {
+        "prompt": 154403,
+        "completion": 22256,
+        "usage_reported": 29
+      },
+      "cost_usd": 0.07198,
+      "max_call_cost_usd": 0.00281
+    },
+    "v4-b": {
+      "prompt_version": "brief-lab-v4",
+      "guard": "v3",
+      "events": 29,
+      "llm_calls": 29,
+      "events_with_output": 29,
+      "claims_proposed": 205,
+      "claims_kept": 185,
+      "claim_drop_rate": 0.0976,
+      "events_with_claim_drop": 17,
+      "event_drop_rate": 0.5862,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 17,
+        "placeholder_invalid": 1,
+        "remediation_executed": 1,
+        "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1
+      },
+      "feature_card_claims": 67,
+      "feature_card_mismatch": 17,
+      "feature_card_mismatch_detail": {
+        "card_absent": 17
+      },
+      "feature_miscite_rate": 0.2537,
+      "claims_per_event": 7.07,
+      "llm_briefs": 29,
+      "llm_brief_rate": 1.0,
+      "fallback_reasons": {},
+      "misattribution_kept": {
+        "claims": 185,
+        "claims_with_misattributed": 2,
+        "misattributed_claim_rate": 0.0108,
+        "numbers_checked": 97,
+        "numbers_misattributed": 2,
+        "numbers_unmatched": 0
+      },
+      "misattribution_proposed": {
+        "claims": 205,
+        "claims_with_misattributed": 2,
+        "numbers_checked": 135,
+        "numbers_misattributed": 2
+      },
+      "misattributed_examples": [
+        {
+          "event_id": "evt-00348",
+          "number": "29",
+          "attributed": [
+            "sttl"
+          ],
+          "owners": [
+            "dttl"
+          ]
+        },
+        {
+          "event_id": "evt-00911",
+          "number": "178",
+          "attributed": [
+            "dpkts"
+          ],
+          "owners": [
+            "dbytes",
+            "smeansz"
+          ]
+        }
+      ],
+      "normal_fp_events": 1,
+      "normal_fp_intrusion_drops": 0,
+      "v4": {
+        "placeholders_filled": 185,
+        "kept_claims_naming_undeclared_feature": 0
+      },
+      "tokens": {
+        "prompt": 199208,
+        "completion": 25477,
+        "usage_reported": 29
+      },
+      "cost_usd": 0.08802,
+      "max_call_cost_usd": 0.00339
+    }
+  },
+  "decision": {
+    "means": {
+      "claim_drop_rate": {
+        "v3": 0.1216,
+        "v4": 0.1011
+      },
+      "llm_brief_rate": {
+        "v3": 1.0,
+        "v4": 0.9828
+      },
+      "claims_per_event": {
+        "v3": 7.635,
+        "v4": 7.0
+      },
+      "feature_miscite_rate": {
+        "v3": 0.3029,
+        "v4": 0.2882
+      },
+      "event_drop_rate": {
+        "v3": 0.7069,
+        "v4": 0.6146
+      },
+      "misattributed_claim_rate": {
+        "v3": 0.0,
+        "v4": 0.011
+      }
+    },
+    "delta_points_v4_minus_v3": {
+      "claim_drop_rate": -2.05,
+      "llm_brief_rate": -1.72,
+      "feature_miscite_rate": -1.47,
+      "event_drop_rate": -9.23,
+      "misattributed_claim_rate": 1.1
+    },
+    "misattributed_claim_rate_runs": {
+      "v3": [
+        0.0,
+        0.0
+      ],
+      "v4": [
+        0.0111,
+        0.0108
+      ]
+    },
+    "checks": {
+      "a_misattribution_separated": false,
+      "b_claim_drop_rate_within_3pts": true,
+      "c_llm_brief_rate_within_10pts": true,
+      "d_claims_per_event_at_least_80pct": true,
+      "e_feature_miscite_within_5pts": true,
+      "f_no_normal_fp_intrusion_v4": true
+    },
+    "status": "v4 không tốt hơn",
+    "chosen": "v3",
+    "final_confirmation": "chờ"
+  },
+  "cost_usd_total": 0.31901,
+  "llm_calls_total": 116
+}
