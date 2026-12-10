@@ -29,6 +29,7 @@ DASHBOARD = MONITORING / "grafana" / "dashboards" / "soc-overview.json"
 OPS_DASHBOARD = MONITORING / "grafana" / "dashboards" / "soc-operations.json"
 DASHBOARDS = sorted((MONITORING / "grafana" / "dashboards").glob("*.json"))
 SMOKE = DEPLOY / "monitoring_smoke.py"
+MONITOR_FIXTURE = ROOT / "tests" / "app" / "fixtures" / "monitor_status" / "monitor-status.ttl_shift.json"
 WORKFLOW = ROOT / ".github" / "workflows" / "container.yml"
 MONITORING_SERVICES = ("prometheus", "grafana")
 # Label Prometheus gắn khi scrape (job/instance) và label tĩnh trong static_configs.
@@ -55,8 +56,10 @@ def _exported_metrics() -> dict:
         "process": {"since_ms": 1000, "counters": {"ingest_http_201": 1, "http_500": 1}},
     }
     info = {"ml_adapter": "bundle", "policy_version": "p", "model_version": "m", "threshold": "0.5"}
+    # Trạng thái monitor có đủ kênh và degraded để mọi họ soc_monitor_* có sample và label.
+    monitor = json.loads(MONITOR_FIXTURE.read_text(encoding="utf-8"))
     metrics: dict = {}
-    for line in render_prometheus(snapshot, info).splitlines():
+    for line in render_prometheus(snapshot, info, monitor).splitlines():
         if line.startswith("# TYPE "):
             metrics.setdefault(line.split(" ")[2], set())
         elif not line.startswith("#"):
@@ -353,3 +356,50 @@ def test_token_directory_is_ignored():
     assert "deployment/monitoring/secrets/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "deployment/monitoring/secrets" in (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
     assert not (MONITORING / "secrets").exists() or not any((MONITORING / "secrets").iterdir())
+
+
+MONITOR_ROW = "Sức khỏe model (monitor drift theo lô)"
+STALE_SECONDS = 93600  # 26 giờ: chạy hằng ngày + 2 giờ biên (alerts.yml)
+
+
+def test_ops_dashboard_model_health_row():
+    """Một hàng Sức khỏe model trên dashboard vận hành, chỉ dùng soc_monitor_*; không thêm dashboard."""
+    assert {path.name for path in DASHBOARDS} == {"soc-overview.json", "soc-operations.json"}
+    panels = json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))["panels"]
+    rows = [panel for panel in panels if panel["type"] == "row" and "Sức khỏe model" in panel["title"]]
+    assert [row["title"] for row in rows] == [MONITOR_ROW]
+    start = panels.index(rows[0])
+    following = panels[start + 1:]
+    assert following and all(panel["type"] != "row" for panel in following)
+    used = set()
+    for panel in following:
+        for target in panel["targets"]:
+            names = _assert_known(target["expr"], target.get("legendFormat", ""))
+            assert all(name.startswith("soc_monitor_") for name in names), target["expr"]
+            used |= names
+    assert used == {"soc_monitor_degraded", "soc_monitor_channel_alarm", "soc_monitor_last_run_timestamp_seconds",
+                    "soc_monitor_windows_total", "soc_monitor_status_available", "soc_monitor_channel_statistic",
+                    "soc_monitor_channel_threshold"}
+    assert not any("shadow" in json.dumps(panel).lower() for panel in following)
+    degraded = next(panel for panel in following if panel["targets"][0]["expr"] == "soc_monitor_degraded")
+    texts = {m["text"] for mapping in degraded["fieldConfig"]["defaults"]["mappings"] for m in mapping["options"].values()}
+    assert "Detector suy giảm: rủi ro bỏ sót tăng" in texts
+    age = next(panel for panel in following if any("time() -" in t["expr"] for t in panel["targets"]))
+    assert age["fieldConfig"]["defaults"]["thresholds"]["steps"][-1]["value"] == STALE_SECONDS
+    for panel in following:
+        if panel["type"] == "timeseries":
+            assert panel["fieldConfig"]["defaults"]["unit"] not in ("percent", "percentunit")
+
+
+def test_model_health_alerts():
+    rules = {rule["alert"]: rule for rule in _alert_rules()}
+    degraded, stale = rules["SocTTLDriftDegraded"], rules["SocMonitorStale"]
+    assert degraded["expr"].strip() == "soc_monitor_degraded == 1"
+    assert parse_promql(stale["expr"])[0] == {"soc_monitor_last_run_timestamp_seconds", "soc_monitor_status_available"}
+    assert f"> {STALE_SECONDS})" in stale["expr"] and "soc_monitor_status_available == 0" in stale["expr"]
+    for rule in (degraded, stale):
+        text = rule["annotations"]["summary"] + rule["annotations"]["description"]
+        assert "RUNBOOK-degraded-mode.md" in text and "RUNBOOK.md mục 8" in text
+    assert "Detector suy giảm: rủi ro bỏ sót tăng" in degraded["annotations"]["summary"]
+    monitor_rules = [name for name, rule in rules.items() if "soc_monitor_" in rule["expr"]]
+    assert sorted(monitor_rules) == ["SocMonitorStale", "SocTTLDriftDegraded"]
