@@ -145,9 +145,35 @@ VARIANTS.update({
     },
 })
 
+# --- Protocol v5 (llm/lab/protocol.v5.json): R9 + luật profiler v2 và/hoặc bảng cạnh v2, tất cả tùy chọn. Cấu hình
+# R0-R9 không đổi. ``profiler_rules``/``edges`` mặc định là v1 khi không có khóa.
+_R9 = {k: v for k, v in VARIANTS["R9"].items() if k not in {"id", "extends", "protocol", "technique", "paper", "note"}}
+VARIANTS.update({
+    "R12": {
+        "id": "R12", "extends": "R9", "protocol": "v5", "technique": "R9 + luật profiler v2",
+        **_R9, "profiler_rules": "v2",
+        "paper": "Sửa luật theo review độc lập (llm/lab/reports/research-20261210, mục R3)",
+        "note": "high_rate_source cần dur > p10 và spkts >= 3; http_large_body so với p90 dbytes train; "
+                "missing_ftp_http_fields thành cờ chất lượng dữ liệu; incomplete_handshake chỉ cho tcp.",
+    },
+    "R13": {
+        "id": "R13", "extends": "R9", "protocol": "v5", "technique": "R9 + bảng cạnh v2",
+        **_R9, "edges": "v2",
+        "paper": "Bảng cạnh observation->technique v2 đối chiếu trang ATT&CK (review mục R4)",
+        "note": "llm/lab/kb/observation_techniques.v2.json; card technique mới chỉ vào context qua graph.",
+    },
+    "R14": {
+        "id": "R14", "extends": "R9", "protocol": "v5", "technique": "R9 + luật profiler v2 + bảng cạnh v2",
+        **_R9, "profiler_rules": "v2", "edges": "v2",
+        "paper": "R12 + R13",
+        "note": "Cả hai sửa đổi.",
+    },
+})
+
 DEFAULT_ORDER = ("V0", "V1", "V2", "V2d", "V3", "V4", "V5", "V6", "V7")
 V3_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9")
 V2_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7")
+V5_ORDER = ("R9", "R12", "R13", "R14")
 NEEDS_DENSE = frozenset(v for v, c in VARIANTS.items() if c.get("dense"))
 NEEDS_RERANK = frozenset(v for v, c in VARIANTS.items() if c.get("rerank"))
 

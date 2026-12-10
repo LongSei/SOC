@@ -695,6 +695,11 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
     protocol = json.loads(Path(protocol_path).read_text(encoding="utf-8"))
     if protocol.get("status") != "declared_before_run":
         raise ValueError("Protocol phải ở trạng thái declared_before_run")
+    if protocol.get("adoption_rule", {}).get("version") == 5:  # protocol v5: module riêng, logic v1-v3 không đổi
+        from llm.lab import protocol_v5
+        return protocol_v5.run(kb, fixture, output_dir, variant_ids, protocol=protocol, protocol_path=Path(protocol_path),
+                               adapter=adapter, quantiles_path=quantiles_path, bundle_dir=bundle_dir,
+                               kb_sha256=kb_sha256, label_loader=label_loader)
     quantiles = json.loads(Path(quantiles_path).read_text(encoding="utf-8"))
     for vid in variant_ids:
         variant_defs.get(vid)

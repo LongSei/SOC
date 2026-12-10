@@ -28,6 +28,9 @@ REPO_ROOT = KB_DIR.parents[2]
 LOCK_PATH = KB_DIR / "sources.lock.json"
 CATEGORY_MAP_PATH = KB_DIR / "category_map.json"
 OBSERVATION_MAP_PATH = KB_DIR / "observation_techniques.json"
+# Tùy chọn (protocol v5, cờ --edges-v2): bảng cạnh v2 chỉ vào khóa ``edges_v2`` của KB; card/graph mặc định không đổi.
+OBSERVATION_MAP_V2_REL = "llm/lab/kb/observation_techniques.v2.json"
+FEATURE_CARD_VERSIONS = ("v1", "v2")
 QUANTILES_PATH = KB_DIR / "train-quantiles.json"
 INVENTORY_REL = "data/reports/unsw-nb15-audit-v1/feature_inventory.csv"
 
@@ -726,7 +729,21 @@ def read_inventory(path: Path) -> dict:
     return rows
 
 
-def feature_cards(inventory: dict, quantiles: dict, source_url: str) -> list[dict]:
+# Thẻ feature v2 (tùy chọn, cờ --feature-cards v2; protocol v5 mục feature_cards_v2, chưa bật trong v5): câu phân
+# biệt chiều cho sload/dload.
+FEATURE_DIRECTION_V2 = {
+    "sload": "Direction: sload counts the source-to-destination direction (bits per second sent by the source host); "
+             "dload is the reverse direction. Because the rate is divided by the flow duration, flows with dur near 0 "
+             "can show very large sload values.",
+    "dload": "Direction: dload counts the destination-to-source direction (bits per second sent back by the "
+             "destination host); sload is the forward direction. dload is 0 when the destination sent no bytes "
+             "(dbytes = 0).",
+}
+
+
+def feature_cards(inventory: dict, quantiles: dict, source_url: str, version: str = "v1") -> list[dict]:
+    if version not in FEATURE_CARD_VERSIONS:
+        raise ValueError(f"Unknown feature card version {version!r}")
     bins, missing = quantiles["bins"], quantiles.get("train_missing_rate", {})
     train_rows = quantiles.get("train_rows")
     feature_obs = {}
@@ -744,6 +761,10 @@ def feature_cards(inventory: dict, quantiles: dict, source_url: str) -> list[dic
             edges = spec["edges"]
             if not edges:
                 parts.append(f"Train distribution ({rows_text}): no non-missing values.")
+            elif len(edges) == 1 and version == "v2":
+                parts.append(f"Train distribution ({rows_text}): p10 and p90 are both {_fmt(edges[0])}, so at least "
+                             f"80% of train rows with a value equal {_fmt(edges[0])}; any other value is uncommon "
+                             "in train.")
             elif len(edges) == 1:
                 parts.append(f"Train distribution ({rows_text}): all nine deciles p10 to p90 equal {_fmt(edges[0])}.")
             elif len(edges) == 9:
@@ -763,6 +784,8 @@ def feature_cards(inventory: dict, quantiles: dict, source_url: str) -> list[dic
         observations = sorted(feature_obs.get(column, ()))
         if observations:
             parts.append("Profiler observations that use this feature: " + ", ".join(observations) + ".")
+        if version == "v2" and column in FEATURE_DIRECTION_V2:
+            parts.append(FEATURE_DIRECTION_V2[column])
         if column in FEATURE_HINTS:
             parts.append("Investigation hint (context only, not evidence of an attack): " + FEATURE_HINTS[column])
         cards.append({
@@ -884,8 +907,48 @@ def kb_digest(kb: dict) -> str:
     return sha256_bytes(canonical({k: v for k, v in kb.items() if k != "kb_sha256"}).encode("utf-8"))
 
 
+def edges_v2_block(bundle: dict, base_cards: list[dict], decl: dict, source_sha256: str | None) -> dict:
+    """Khóa ``edges_v2`` của KB (protocol v5): cạnh suggests v2, card technique cho đích chưa có trong KB (dựng từ
+    bundle ghim, chỉ vào context qua graph expansion), cạnh mitigated_by của chúng tới card mitigation đã có, và tag
+    observation của mọi card technique theo bảng v2. Không đổi card hay graph mặc định."""
+    validate_observation_map(decl)
+    base_ids = {card["card_id"] for card in base_cards}
+    v2_ids = sorted({edge["technique"] for edge in decl.get("edges", [])})
+    validate_technique_ids(v2_ids, bundle)
+    observations: dict[str, set] = {}
+    for edge in decl.get("edges", []):
+        observations.setdefault(edge["technique"], set()).add(edge["observation"])
+    extra = [tid for tid in v2_ids if f"technique:{tid}" not in base_ids]
+    cards, attack_edges = attack_cards(bundle, extra, {}, observations) if extra else ([], [])
+    technique_cards = [card for card in cards if card["kind"] == "technique"]
+    for card in technique_cards:
+        if LEAKAGE_RE.search(card["text"]) or LEAKAGE_RE.search(card["title"]):
+            raise ValueError(f"{card['card_id']}: card text contains a label-like field name")
+    graph_edges = [e for e in attack_edges if e["rel"] == "mitigated_by" and e["dst"] in base_ids]
+    for tid in extra:
+        parent = tid.split(".")[0]
+        if "." in tid and f"technique:{parent}" in base_ids:
+            graph_edges.append({"src": f"technique:{tid}", "dst": f"technique:{parent}", "rel": "subtechnique_of"})
+    suggests = [{"src": f"observation:{e['observation']}", "dst": f"technique:{e['technique']}", "rel": "suggests",
+                 "confidence": e["confidence"]} for e in decl.get("edges", [])]
+    technique_ids = sorted({c["card_id"].split(":", 1)[1] for c in base_cards if c["kind"] == "technique"} | set(extra))
+    unique = {canonical(e): e for e in graph_edges}
+    return {
+        "table": f"repo:{OBSERVATION_MAP_V2_REL}",
+        "sha256": source_sha256,
+        "attack_version": decl.get("attack_version"),
+        "suggests": sorted(suggests, key=lambda e: (e["src"], e["dst"])),
+        "technique_cards": sorted(technique_cards, key=lambda c: c["card_id"]),
+        "graph_edges": sorted(unique.values(), key=lambda e: (e["src"], e["rel"], e["dst"])),
+        "technique_observations": {f"technique:{t}": sorted(observations.get(t, ())) for t in technique_ids},
+        "unmapped": sorted(decl.get("unmapped", {})),
+    }
+
+
 def assemble_kb(*, sources: list[dict], nist_pages, bundle: dict, zeek_html: str, inventory: dict,
-                quantiles: dict, category_decl: dict, observation_decl: dict, urls: dict) -> dict:
+                quantiles: dict, category_decl: dict, observation_decl: dict, urls: dict,
+                observation_decl_v2: dict | None = None, observation_v2_sha256: str | None = None,
+                feature_cards_version: str = "v1") -> dict:
     validate_category_map(category_decl)
     validate_observation_map(observation_decl)
     category_ids = [e["technique"] for entries in category_decl["categories"].values() for e in entries]
@@ -906,7 +969,7 @@ def assemble_kb(*, sources: list[dict], nist_pages, bundle: dict, zeek_html: str
     attack, edges = attack_cards(bundle, technique_ids, technique_categories, technique_observations)
     cards += attack
     cards += zeek_cards(zeek_html, urls[ZEEK_DOC_ID])
-    cards += feature_cards(inventory, quantiles, urls[INVENTORY_DOC_ID])
+    cards += feature_cards(inventory, quantiles, urls[INVENTORY_DOC_ID], version=feature_cards_version)
     cards += category_cards(category_decl, {t: active[t]["name"] for t in technique_ids})
 
     for observation, features in OBSERVATION_FEATURES.items():
@@ -937,6 +1000,10 @@ def assemble_kb(*, sources: list[dict], nist_pages, bundle: dict, zeek_html: str
         "category_map": {name: [e["technique"] for e in category_decl["categories"][name]]
                          for name in sorted(category_decl["categories"])},
     }
+    if feature_cards_version != "v1":
+        kb["feature_cards_version"] = feature_cards_version
+    if observation_decl_v2 is not None:
+        kb["edges_v2"] = edges_v2_block(bundle, kb["cards"], observation_decl_v2, observation_v2_sha256)
     kb["kb_sha256"] = kb_digest(kb)
     return kb
 
@@ -948,7 +1015,7 @@ def kb_source(document_id, title, url, sha256, license_note, **extra) -> dict:
 
 
 def build(cache_dir: Path, output: Path, *, repo_root: Path = REPO_ROOT, lock_path: Path = LOCK_PATH,
-          opener=None) -> dict:
+          opener=None, edges_v2: bool = False, feature_cards_version: str = "v1") -> dict:
     lock = read_json(lock_path)
     entries = {entry["document_id"]: entry for entry in lock["sources"]}
     for required in (NIST_DOC_ID, ATTACK_DOC_ID, ZEEK_DOC_ID):
@@ -960,6 +1027,7 @@ def build(cache_dir: Path, output: Path, *, repo_root: Path = REPO_ROOT, lock_pa
     quantiles_path = Path(repo_root) / "llm/lab/kb/train-quantiles.json"
     category_path = Path(repo_root) / "llm/lab/kb/category_map.json"
     observation_path = Path(repo_root) / "llm/lab/kb/observation_techniques.json"
+    observation_v2_path = Path(repo_root) / OBSERVATION_MAP_V2_REL
 
     sources = []
     for doc_id, entry in entries.items():
@@ -998,6 +1066,9 @@ def build(cache_dir: Path, output: Path, *, repo_root: Path = REPO_ROOT, lock_pa
         quantiles=read_json(quantiles_path),
         category_decl=read_json(category_path),
         observation_decl=read_json(observation_path),
+        observation_decl_v2=read_json(observation_v2_path) if edges_v2 else None,
+        observation_v2_sha256=sha256_file(observation_v2_path) if edges_v2 else None,
+        feature_cards_version=feature_cards_version,
         urls={NIST_DOC_ID: entries[NIST_DOC_ID]["url"], ZEEK_DOC_ID: entries[ZEEK_DOC_ID]["url"],
               INVENTORY_DOC_ID: f"repo:{INVENTORY_REL}"},
     )
@@ -1021,8 +1092,13 @@ def main(argv=None) -> int:
     parser.add_argument("--cache-dir", required=True, type=Path, help="thư mục giữ nguồn tải về (không commit)")
     parser.add_argument("--output", required=True, type=Path, help="đường dẫn kb.json")
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
+    parser.add_argument("--edges-v2", action="store_true",
+                        help="thêm khóa edges_v2 (bảng cạnh v2, protocol v5); card/graph mặc định không đổi")
+    parser.add_argument("--feature-cards", choices=FEATURE_CARD_VERSIONS, default="v1",
+                        help="text thẻ feature (v2 chưa bật trong protocol v5; mặc định v1)")
     args = parser.parse_args(argv)
-    kb = build(args.cache_dir, args.output, repo_root=args.repo_root)
+    kb = build(args.cache_dir, args.output, repo_root=args.repo_root, edges_v2=args.edges_v2,
+               feature_cards_version=args.feature_cards)
     counts = {}
     for card in kb["cards"]:
         counts[card["kind"]] = counts.get(card["kind"], 0) + 1
