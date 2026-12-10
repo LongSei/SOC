@@ -89,6 +89,24 @@ def _prediction_view(row) -> Optional[Dict[str, Any]]:
             "feature_schema_version": row["feature_schema_version"], "error_code": row["error_code"]}
 
 
+IN_PROCESS_BRIEF_USER = "system-brief-worker"
+
+
+def brief_result_audit_details(res: Any) -> Dict[str, Any]:
+    """Chi tiết audit BRIEF_RESULT_RECEIVED, dùng chung cho callback D và worker in-process (F2)."""
+    return {
+        "job_id": res.job_id,
+        "run_id": res.run_id,
+        "event_id": res.event_id,
+        "status": res.status,
+        "error_code": res.error_code,
+        "model_version": res.model_version,
+        "prompt_version": res.prompt_version,
+        "corpus_version": res.corpus_version,
+        "index_version": res.index_version,
+    }
+
+
 class SOCRepository:
     def __init__(self, db_path: Optional[str] = None):
         self.db_path = db_path
@@ -353,6 +371,7 @@ class SOCRepository:
         brief_status: BriefStatus = BriefStatus.NOT_REQUESTED,
         job: Optional[BriefJob] = None,
         queue_max: int = 0,
+        audit: Optional[Tuple[str, str, Dict[str, Any]]] = None,
     ) -> Tuple[AlertOutput, bool]:
         """Tạo alert duy nhất cho (run_id, event_id), kèm BriefJob trong CÙNG transaction.
 
@@ -362,6 +381,10 @@ class SOCRepository:
         không để lại alert chờ brief mà không có job, hay job không có alert.
         ``queue_max`` > 0: hàng đợi đã có >= queue_max job queued/leased -> alert VẪN được ghi,
         job được ghi rồi kết thúc ngay (failed, ERR_QUEUE_FULL), brief failed. Không từ chối ingest.
+        ``audit`` = (event_type, user_id, details): chỉ khi alert được tạo, ghi audit trong CÙNG
+        transaction (F5), nên dừng giữa chừng không để lại alert thiếu audit ingest. ``details``
+        được thêm ``brief_status`` của alert tại lúc commit (pending/failed/not_requested); kết quả
+        brief về sau có audit BRIEF_RESULT_RECEIVED riêng.
         """
         now_ms = int(time.time() * 1000)
         if job is not None:
@@ -399,6 +422,11 @@ class SOCRepository:
                     if active >= queue_max:
                         row = conn.execute("SELECT * FROM brief_jobs WHERE job_id = ?", (job.job_id,)).fetchone()
                         self._terminate_job(conn, row, "failed", QUEUE_FULL_ERROR, now_ms)
+            if created and audit is not None:
+                event_type, user_id, details = audit
+                current = conn.execute("SELECT brief_status FROM alerts WHERE alert_id = ?", (alert_id,)).fetchone()
+                self._insert_audit(conn, event_type, alert_id, user_id,
+                                   {**details, "brief_status": current["brief_status"]}, now_ms)
         if created:
             return self.get_alert(alert_id), True  # type: ignore[return-value]
         return self.get_alert_by_event(run_id, event_id), False  # type: ignore[return-value]
@@ -672,6 +700,7 @@ class SOCRepository:
 
         Lease đã bị nhận lại (attempt mới hơn) hoặc job đã kết thúc -> "stale", không ghi:
         kết quả cũ không đè kết quả mới. Đi qua ``save_brief_result`` để hook của D vẫn chạy.
+        Ghi audit BRIEF_RESULT_RECEIVED trong CÙNG transaction (F2), cùng loại với callback D.
         """
         with db_transaction(self.db_path) as conn:
             if not conn.in_transaction:
@@ -679,6 +708,11 @@ class SOCRepository:
             if not self._lease_is_current(conn, job_id, attempt):
                 return "stale"
             self.save_brief_result(result)
+            self._insert_audit(
+                conn, "BRIEF_RESULT_RECEIVED", result.alert_id, IN_PROCESS_BRIEF_USER,
+                {**brief_result_audit_details(result), "delivery": "in-process", "attempt": attempt},
+                int(time.time() * 1000),
+            )
             return "stored"
 
     def retry_or_fail_brief_job(self, job_id: str, attempt: int, error: str) -> str:
@@ -940,15 +974,21 @@ class SOCRepository:
         details: Dict[str, Any],
     ) -> str:
         now_ms = int(time.time() * 1000)
-        log_id = f"aud-{uuid.uuid4().hex[:12]}"
         with db_transaction(self.db_path) as conn:
-            conn.execute(
-                """
-                INSERT INTO audit_logs (log_id, event_type, entity_id, user_id, details_json, created_at_ms)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (log_id, event_type, entity_id, user_id, json.dumps(details), now_ms),
-            )
+            return self._insert_audit(conn, event_type, entity_id, user_id, details, now_ms)
+
+    @staticmethod
+    def _insert_audit(conn, event_type: str, entity_id: str, user_id: str, details: Dict[str, Any],
+                      now_ms: int) -> str:
+        """Ghi một dòng audit trên connection/transaction đang mở (không tự commit)."""
+        log_id = f"aud-{uuid.uuid4().hex[:12]}"
+        conn.execute(
+            """
+            INSERT INTO audit_logs (log_id, event_type, entity_id, user_id, details_json, created_at_ms)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (log_id, event_type, entity_id, user_id, json.dumps(details), now_ms),
+        )
         return log_id
 
     def list_audit_logs(self, entity_id: Optional[str] = None, limit: int = 100) -> List[Dict[str, Any]]:
