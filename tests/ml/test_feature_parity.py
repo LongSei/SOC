@@ -115,3 +115,25 @@ def test_committed_report_matches_current_artifacts():
         fresh = collected(bundle)
         for key in keys:
             assert by_bundle[bundle][key] == fresh[key], (bundle, key)
+
+
+def test_committed_rescore_matches_dec04_selection():
+    rescore = json.loads(
+        (ROOT / "ml/reports/v1.0.0-B-feature-parity/vast-20261210/rescore-validation.json")
+        .read_text(encoding="utf-8")
+    )
+    selection = json.loads(
+        (ROOT / "ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json").read_text(encoding="utf-8")
+    )
+    assert rescore["bundle"] == fp.DEC04_BUNDLE
+    assert rescore["threshold"] == selection["t_R"]["selected_common_threshold"] == fp.DEC04_T_R
+    seed42 = {
+        "V_A": next(m for m in selection["t_R"]["V_A_per_seed_metrics"] if m["seed"] == 42),
+        "V_B": next(m for m in selection["t_R"]["V_B_per_seed_confirmation"] if m["seed"] == 42),
+    }
+    for half, expected in seed42.items():
+        for key in ("TP", "FN", "FP", "TN"):
+            assert rescore[half][key] == expected[key], (half, key)
+    assert (rescore["all"]["FN"], rescore["all"]["FP"], rescore["all"]["rows"]) == (12, 2709, 205941)
+    assert rescore["A4_pass"] is True
+    assert rescore["max_abs_diff_reversed_column_order"] == 0.0
