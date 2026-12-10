@@ -100,6 +100,7 @@ def make_job(state="flagged", features=FEATURES, **overrides):
 
 
 def build(job=None, passages=None, code=OK_CODE, **kwargs):
+    kwargs.setdefault("disclaimer", "")
     return build_fallback_brief(job or make_job(), all_passages() if passages is None else passages,
                                 original_error_code=code, **kwargs)
 
@@ -140,6 +141,11 @@ def test_content_fields_have_result_shape_and_no_ids_or_versions():
     fields = brief.content_fields()
     assert set(fields) == {"summary", "checklist", "uncertainty", "source_references"}
     assert isinstance(fields["checklist"], list) and isinstance(fields["source_references"], list)
+
+
+def test_disclaimer_is_required_so_integration_cannot_drop_it():
+    with pytest.raises(TypeError):
+        build_fallback_brief(make_job(), all_passages(), original_error_code=OK_CODE)
 
 
 def test_uncertainty_states_fallback_origin_and_prefixes_caller_disclaimer():
@@ -256,11 +262,13 @@ def test_untrusted_free_text_inside_features_is_never_copied():
     assert "service" not in brief.observed_fields and "service" in brief.omitted_fields
 
 
-def test_event_observations_only_accepts_plain_nonnegative_ints_for_counts():
+def test_event_observations_accepts_nonnegative_integral_counts_only():
     sentences, observed, omitted = event_observations(
         {"spkts": 5, "dpkts": 5.0, "sbytes": True, "dbytes": "9"})
-    assert (sentences, observed) == (["Phía nguồn gửi 5 gói tin."], ["spkts"])
-    assert omitted == ["proto", "service", "dpkts", "sbytes", "dbytes"]
+    assert (sentences, observed) == (["Phía nguồn gửi 5 gói tin.", "Phía đích gửi 5 gói tin."], ["spkts", "dpkts"])
+    assert omitted == ["proto", "service", "sbytes", "dbytes"]
+    for bad in (2.5, -1.0, float("nan"), float("inf")):
+        assert event_observations({"spkts": bad})[1] == []
     assert event_observations("not a dict")[0] == [] and event_observations(None)[0] == []
 
 
@@ -401,9 +409,9 @@ def test_other_codes_are_refused_even_with_perfect_input(code):
 def test_incomplete_is_refused_while_a_positive_control_with_identical_inputs_is_accepted():
     """ERR_LLM_INCOMPLETE tạm bị loại; cùng job và passages vẫn nhận fallback với ERR_LLM_DUPLICATE_STEP."""
     job, passages = make_job(), all_passages()
-    control = build_fallback_brief(job, passages, original_error_code="ERR_LLM_DUPLICATE_STEP")
+    control = build_fallback_brief(job, passages, original_error_code="ERR_LLM_DUPLICATE_STEP", disclaimer="")
     assert control.accepted and control.brief.original_error_code == "ERR_LLM_DUPLICATE_STEP"
-    refused = build_fallback_brief(job, passages, original_error_code="ERR_LLM_INCOMPLETE")
+    refused = build_fallback_brief(job, passages, original_error_code="ERR_LLM_INCOMPLETE", disclaimer="")
     assert (refused.brief, refused.refusal, refused.detail) == (None, REFUSAL_ERROR_NOT_ELIGIBLE, None)
     assert not is_fallback_eligible("ERR_LLM_INCOMPLETE")
     assert "ERR_LLM_INCOMPLETE" not in fallback._ELIGIBLE_ERROR_CODES
@@ -451,7 +459,7 @@ def test_refusal_order_error_code_is_checked_before_input_and_evidence():
         job_id="j", run_id="r", event_id="e", alert_id="a",
         allowed_evidence={"features": {"proto": "tcp", "label": 1}},
         prediction=dict(binary_prediction=1, score=0.5), priority="Medium"))
-    assert build_fallback_brief(bad_job, [], original_error_code="ERR_RETRIEVAL_FAILED").refusal \
+    assert build_fallback_brief(bad_job, [], original_error_code="ERR_RETRIEVAL_FAILED", disclaimer="").refusal \
         == REFUSAL_ERROR_NOT_ELIGIBLE
 
 
@@ -472,12 +480,12 @@ def test_invalid_job_is_refused_without_using_its_data(payload):
                 allowed_evidence={"features": {"proto": "tcp", "spkts": 1}},
                 prediction=dict(binary_prediction=1, score=0.5), priority="Medium")
     base.update(payload)
-    decision = build_fallback_brief(BriefJob.model_validate(base), all_passages(), original_error_code=OK_CODE)
+    decision = build_fallback_brief(BriefJob.model_validate(base), all_passages(), original_error_code=OK_CODE, disclaimer="")
     assert (decision.brief, decision.refusal) == (None, REFUSAL_INPUT_INVALID)
 
 
 def test_non_brief_job_object_is_refused_not_raised():
-    decision = build_fallback_brief(object(), all_passages(), original_error_code=OK_CODE)
+    decision = build_fallback_brief(object(), all_passages(), original_error_code=OK_CODE, disclaimer="")
     assert decision.refusal == REFUSAL_INPUT_INVALID
 
 
@@ -613,7 +621,7 @@ def test_corpus_load_checksum_blocks_tampered_guidance_but_a_rehashed_file_reach
     broken.write_text(json.dumps(tampered), encoding="utf-8")  # sửa rồi băm lại: retriever nạp được
     hits = Retriever(broken).search("network traffic", k=3)
     assert any("source_quote" not in step for hit in hits for step in hit.guidance)
-    decision = build_fallback_brief(make_job(), hits, original_error_code=OK_CODE)
+    decision = build_fallback_brief(make_job(), hits, original_error_code=OK_CODE, disclaimer="")
     assert (decision.brief, decision.refusal) == (None, REFUSAL_MALFORMED_GUIDANCE)
     assert "source_quote" in decision.detail
 
@@ -761,3 +769,15 @@ def test_flow4_with_real_runtime_retrieval_and_reviewed_corpus():
     assert set(brief.source_references) <= {p.source_id for p in passages}
     assert brief.uncertainty.startswith(retriever.disclaimer)
     assert 1 <= len(brief.checklist) <= MAX_STEPS
+
+
+
+def test_self_check_matches_worker_on_empty_summary_or_uncertainty():
+    from types import SimpleNamespace
+    passages = [SimpleNamespace(source_id="s1")]
+    for field in ("summary", "uncertainty"):
+        brief = SimpleNamespace(summary="x", checklist=["b [s1]"], uncertainty="u", source_references=["s1"])
+        setattr(brief, field, "   ")
+        with pytest.raises(GenerationError) as exc:
+            fallback._check_like_worker(None, brief, passages)
+        assert exc.value.code == "ERR_LLM_OUTPUT_SCHEMA"
