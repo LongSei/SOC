@@ -1,6 +1,6 @@
 import React from "react";
 import { PriorityBadge } from "./PriorityBadge";
-import { FileText, Eye } from "lucide-react";
+import { FileText, Eye, CircleX } from "lucide-react";
 import type { Alert } from "../types";
 import { isBinaryReview, SCORE_HINT } from "./policyDisplay";
 
@@ -57,9 +57,15 @@ export const AlertRow: React.FC<AlertRowProps> = ({ alert, onViewFlow, onViewBri
             <span>Xem Brief</span>
           </button>
         ) : alert.brief_status === "failed" ? (
-          <span className="text-xs text-bad font-mono font-semibold" title="Tạo brief thất bại. Alert vẫn được giữ để xem xét.">
-            Failed
-          </span>
+          // Brief lỗi vẫn mở được panel để xem mã lỗi; alert, priority và score giữ nguyên.
+          <button
+            onClick={() => onViewBrief(alert)}
+            className="flex items-center gap-1 h-6 px-2 rounded-ctl text-[11px] font-mono font-semibold bg-bad-bg border border-bad-bd text-bad hover:bg-bad-bd/30 transition"
+            title="Tạo brief thất bại. Bấm để xem mã lỗi; alert vẫn được giữ để xem xét."
+          >
+            <CircleX className="w-3 h-3" />
+            <span>Failed</span>
+          </button>
         ) : alert.brief_status === "pending" ? (
           <span className="text-xs text-muted font-mono">Đang tạo</span>
         ) : (

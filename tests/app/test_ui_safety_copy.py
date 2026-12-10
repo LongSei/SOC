@@ -29,3 +29,14 @@ def test_priority_tier_components_handle_binary_review():
         assert "isBinaryReview" in (ROOT / rel).read_text(encoding="utf-8"), rel
     helper = (ROOT / "app/ui/alerts/policyDisplay.ts").read_text(encoding="utf-8")
     assert "không phải xác suất" in helper
+
+
+def test_failed_brief_is_openable_and_points_to_flow_data():
+    row = (ROOT / "app/ui/alerts/AlertRow.tsx").read_text(encoding="utf-8")
+    failed = row.split('alert.brief_status === "failed"', 1)[1].split('alert.brief_status === "pending"', 1)[0]
+    assert "onViewBrief(alert)" in failed and "<button" in failed
+    brief = (ROOT / "app/ui/brief/IncidentBrief.tsx").read_text(encoding="utf-8")
+    notice = (ROOT / "app/ui/alerts/BriefFailedNotice.tsx").read_text(encoding="utf-8")
+    for text in (brief, notice):
+        assert "Alert vẫn được giữ" in text and "dữ liệu flow" in text
+    assert "BriefFailedNotice" in (ROOT / "app/ui/App.tsx").read_text(encoding="utf-8")

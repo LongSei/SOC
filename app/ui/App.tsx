@@ -4,6 +4,7 @@ import { Header } from "./shell/Header";
 import { StatCards } from "./shell/StatCards";
 import { AlertTable } from "./alerts/AlertTable";
 import { FlowDetailsModal } from "./alerts/FlowDetailsModal";
+import { BriefFailedNotice } from "./alerts/BriefFailedNotice";
 import { ActionDialog } from "./actions/ActionDialog";
 import { IncidentBrief } from "./brief/IncidentBrief";
 import { LoginPanel } from "./shell/LoginPanel";
@@ -190,6 +191,16 @@ export function App() {
           setBriefAlert(null);
           setBriefData(null);
         }}
+      />
+
+      {/* Brief failed mà API không có BriefResult: vẫn mở panel, nêu trạng thái thật. */}
+      <BriefFailedNotice
+        alert={briefAlert?.brief_status === "failed" && !briefData && !isLoadingBrief ? briefAlert : null}
+        onViewFlow={(alert) => {
+          setBriefAlert(null);
+          setSelectedFlowAlert(alert);
+        }}
+        onClose={() => setBriefAlert(null)}
       />
     </div>
   );
