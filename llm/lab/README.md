@@ -110,6 +110,9 @@ Protocol khai báo trước:
 - `llm/lab/generation-guard.v4.json` (`--guard v4`, tùy chọn): gắn số với feature, kiểm chiều so sánh với phân vị
   train, rào đón theo mệnh đề, bắt mệnh lệnh chặn/cô lập. Chấm lại 8 lần chạy ở `llm/lab/reports/guard-v4-rescore/`:
   12/18 item loại thêm là bắt nhầm, không đề xuất làm mặc định.
+- `llm/lab/generation-guard.v5.json` (`--guard v5`, tùy chọn): v3 + N1 với parser số-feature dùng chung
+  (`bind_numbers`, cũng dùng cho chỉ số `number_attribution_v2`). Bộ hồi quy đạt; chấm lại 12 lần chạy (gỡ lỗi) ở
+  `llm/lab/reports/guard-v5-rescore/`: N1 loại thêm 7 claim, 6 đúng. Quyết định áp dụng chờ cửa sổ 7.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.

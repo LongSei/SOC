@@ -1,0 +1,96 @@
+{
+  "name": "rag-lab-generation-guard-v5",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "base": "guard v3 (llm/lab/generation-guard.v3.json, commit f43d09a) cộng đúng một luật mới N1 (gắn số với feature) viết lại bằng parser dùng chung. Không có D1, A1, R1 của guard v4 (llm/lab/generation-guard.v4.json). Nhánh: v1.0/d-lab-guard-v5, tách từ v1.0/d-lab-guard-v4 (PR #136) và merge thêm v1.0/d-lab-prompt-v4 (PR #140).",
+  "motivation": [
+    "llm/lab/reports/guard-v4-rescore/README.md: guard v4 loại thêm 18 item, 12 bắt nhầm. N1 bắt 5 lỗi thật (mốc 29 của dttl gán cho sttl, p90 của dload gán cho sload) nhưng 5 bắt nhầm, cộng 4 ca gắn sai trong item v3 đã loại. Ba dạng gắn sai: (1) số của một trường không nêu tên cột ('port 80', 'TTL 254', '2 gói tin', 'kích thước 249'); (2) tên cột đứng sau số ở gần hơn tên cột đứng trước ('ct_dst_ltm = 11, ct_dst_src_ltm = 10'); (3) liệt kê theo thứ tự không có 'lần lượt' ('dttl (252) và sttl (254) ... (29 và 31)'). R1 4/4 và A1 3/4 (4/4 tính ranh giới) là bắt nhầm, nên v5 bỏ hẳn hai luật này; D1 không kích hoạt lần nào nên cũng bỏ.",
+    "llm/lab/reports/loop-gen-v2/README.md: prompt v4 trượt điều kiện (a) chỉ vì chỉ số number_attribution bắt nhầm; 4/4 cờ là cấu trúc 'dbytes là 0 và dpkts là 0, ... mốc tương ứng là 178 và 2' (và một ca dttl/sttl với 29 và 31)."
+  ],
+  "design_inputs": "Luật viết từ 18 item đọc tay trong llm/lab/reports/guard-v4-rescore/hand-review.json, 4 claim v4 bị chỉ số đánh dấu và 2 claim v3 bị chỉ số đánh dấu trong loop-gen-v2 (text lưu ngoài repo, chép vào test hồi quy). Chưa chạy parser mới trên bất kỳ brief nào trước khi khai báo. Vì các item thiết kế nằm trong chính 12 lần chạy sẽ chấm lại, kết quả chấm lại ở mục offline_rescore chỉ là gỡ lỗi, không phải xác nhận.",
+  "parser": {
+    "name": "llm.lab.generation.bind_numbers (parser số-feature dùng chung)",
+    "used_by": [
+      "Guard v5 luật N1 (guard='v5').",
+      "Chỉ số number_attribution_v2 cho vòng lặp prompt v3/v4 (thay thế cách gán của number_attribution trong generation-loop.v2.json khi báo lại; number_attribution cũ giữ nguyên hành vi và test)."
+    ],
+    "input": "text (đã bỏ ref [Cn]; với guard đã che IP/thời gian có trong input như v3), danh sách tên feature được phép nhắc (guard: UNSW_FEATURES; chỉ số: các feature của event), bỏ state/service/proto/rate.",
+    "preprocess": "Che bằng khoảng trắng (giữ vị trí ký tự) các cụm phân vị thứ tự theo G2 của v2 ('phân vị (thứ) 90', 'percentile 90', '90th percentile'); 'p90' vốn không được regex số bắt. Số là token của regex số của guard (_NUMBER).",
+    "clause": "Tách mệnh đề như guard v4: ';', xuống dòng, '!', '?', dấu chấm không nằm giữa hai chữ số, và 'nhưng', 'tuy nhiên', 'but', 'however'. Mọi gắn số chỉ xét trong cùng mệnh đề.",
+    "segment": "Trong mệnh đề, đoạn là phần giữa hai dấu phẩy không nằm giữa hai chữ số (dấu phẩy phân cách hàng nghìn không cắt đoạn). Đoạn chỉ dùng cho luật bí danh bên dưới.",
+    "feature_mention": "Tên cột nguyên dạng, không dính chữ/số/gạch dưới hai bên, không phân biệt hoa thường (như guard v4).",
+    "alias_table": {
+      "note": "Từ chỉ một trường mạng mà không nêu tên cột. So khớp trên text NFC chữ thường, giữ dấu tiếng Việt, không dính chữ/số/gạch dưới hai bên. Mỗi bí danh có nhóm feature mà nó có thể chỉ tới.",
+      "port": {"words": ["port", "ports", "cổng"], "features": ["sport", "dsport"]},
+      "ttl": {"words": ["ttl"], "features": ["sttl", "dttl"]},
+      "packets": {"words": ["packet", "packets", "gói", "gói tin"], "features": ["spkts", "dpkts"]},
+      "bytes": {"words": ["byte", "bytes"], "features": ["sbytes", "dbytes", "smeansz", "dmeansz", "res_bdy_len"]},
+      "size": {"words": ["size", "kích thước", "độ dài", "length"], "features": ["smeansz", "dmeansz", "res_bdy_len", "sbytes", "dbytes"]},
+      "time": {"words": ["giây", "second", "seconds", "ms", "mili giây", "millisecond", "milliseconds"], "features": ["dur", "sintpkt", "dintpkt", "sjit", "djit", "tcprtt", "synack", "ackdat"]},
+      "connections": {"words": ["kết nối", "connection", "connections"], "features": ["ct_srv_src", "ct_srv_dst", "ct_dst_ltm", "ct_src_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm", "ct_dst_src_ltm"]},
+      "load": {"words": ["bps", "bit/s", "bits/s", "bits per second"], "features": ["sload", "dload"]},
+      "window": {"words": ["window", "cửa sổ"], "features": ["swin", "dwin"]}
+    },
+    "binding_rules_in_order": [
+      "B1 liệt kê: dãy k >= 2 số liền nhau trong mệnh đề, giữa hai số chỉ có khoảng trắng, ngoặc, ',', '/', '&', 'và', 'and' (không có chữ khác). Gọi F_trước là các feature khác nhau được nhắc trong mệnh đề trước số đầu dãy (theo thứ tự lần nhắc đầu). Nếu |F_trước| = k thì ghép cặp theo thứ tự: số thứ i gắn với feature thứ i. Nếu không, và mệnh đề có 'lần lượt', 'tương ứng' hoặc 'respectively', và số feature khác nhau được nhắc sau số cuối dãy trong mệnh đề bằng k, thì ghép cặp theo thứ tự với các feature đó. Nếu không ghép được thì mỗi số trong dãy gắn với tập mọi feature được nhắc trong mệnh đề (số khớp một feature bất kỳ là đạt).",
+      "B2 tên cột ngay sau số: số không thuộc dãy B1, theo sau chỉ bởi khoảng trắng và/hoặc '(' rồi tới tên cột ('62 (sttl)', '2 spkts') thì gắn với cột đó.",
+      "B3 đơn vị sau số: số theo sau (cách tối đa 2 từ chữ) bởi một từ trong alias_table ('2 gói tin', '249 bytes', '9e-06 giây'): nếu feature được nhắc gần nhất trước số trong cùng đoạn thuộc nhóm của bí danh thì gắn với feature đó, nếu không thì bỏ qua số này (không gắn).",
+      "B4 gần nhất phía trước: nếu không thì xét mốc gần nhất đứng trước số trong mệnh đề, mốc là tên cột hoặc từ bí danh. Mốc là tên cột thì gắn với cột đó. Mốc là bí danh thì: nếu feature được nhắc gần nhất trước số trong cùng đoạn thuộc nhóm của bí danh thì gắn với feature đó, nếu không thì bỏ qua số này ('port 80', 'TTL đạt 254', 'kích thước 249').",
+      "B5 không có mốc nào trước số trong mệnh đề (tên cột chỉ đứng sau số): không gắn ('(6e-06 giây) ... (sload > p90)')."
+    ],
+    "output": "Mỗi số: vị trí, chuỗi gốc, tập feature được gắn (rỗng nếu bỏ qua/không gắn) và luật đã dùng (B1_pair, B1_any, B2, B3, B3_skip, B4, B4_skip, B5)."
+  },
+  "changes": [
+    {"id": "N1", "check": "number_feature_mismatch (lý do mới)", "kind": "chặt hơn, chỉ thêm",
+     "rule": "Chỉ chạy sau khi item đã qua toàn bộ guard v3 (gồm cả C1 với claim). Với mỗi số được parser gắn với tập feature F khác rỗng, số phải bằng (Decimal, kể cả trị tuyệt đối, cách đọc số như v3) giá trị event của một feature trong F hoặc một mốc train của feature đó (định nghĩa train_anchor của guard v4: edges trong llm/lab/kb/train-quantiles.json và mọi số trong text thẻ feature dựng lại từ cùng nguồn); nếu không thì item bị loại với lý do number_feature_mismatch. Số không được gắn chỉ chịu luật số của v3. Áp cho observations, hypotheses, recommended_checks, summary và limitations."}
+  ],
+  "unchanged_from_v3": "Toàn bộ G1-G5, H1-H3, C1, IP lạ, mốc thời gian, citation, confirmed_intrusion, remediation_executed, guard runtime của D, luật số invented_number của v3 (số phải nằm trong giá trị event, quote, toàn văn thẻ đã cite). Một item v3 loại thì v5 loại với cùng lý do; một item v3 giữ thì v5 giữ hoặc loại với number_feature_mismatch. Không có nới lỏng nào so với v3.",
+  "metric_number_attribution_v2": {
+    "definition": "Như number_attribution của generation-loop.v2.json (giá trị của feature = giá trị event và mọi edge train, sai số tương đối 1e-3; số gán sai khi không khớp feature nào được gắn nhưng khớp giá trị của một feature khác của event), nhưng cách gắn số thay bằng parser ở trên (tên feature = feature của event, bỏ state/service/proto/rate). Số được parser bỏ qua hoặc không gắn không được tính là đã kiểm.",
+    "use": "Báo lại kết quả vòng lặp loop-gen-v2 (prompt v3 so với v4) theo chỉ số đã sửa. Đây là phân tích sau khi đã thấy kết quả và đã thiết kế chỉ số từ chính các cờ sai đó, nên không đổi kết luận 'giữ prompt v3' của generation-loop.v2.json; chỉ cho biết điều kiện (a) có còn là lý do trượt hay không."
+  },
+  "invariants": [
+    "Guard v1, v2, v3, v4 cho kết quả không đổi; test cũ giữ nguyên và chạy lại. number_attribution cũ giữ nguyên hành vi.",
+    "v5 vẫn loại mọi lỗi cài sẵn của FakeProvider mode mixed (có test).",
+    "Mặc định CLI và CI vẫn là guard v1; v5 chỉ bật bằng --guard v5. number_feature_mismatch không được thêm vào danh sách critical của confirmation.v3."
+  ],
+  "acceptance": {
+    "a_regression_suite": {
+      "file": "tests/llm/lab/test_generation_guard_v5.py",
+      "min_cases": 30,
+      "must_keep": [
+        "12 item bắt nhầm của guard v4 trong hand-review.json (5 N1, 3 A1, 4 R1) và 1 ca A1 'ranh giới': v5 không loại (kiểm bằng N1 với event dựng từ giá trị feature thật; ca A1/R1 kiểm bằng check_text guard v5).",
+        "4 ca N1 gắn sai trong item v3 đã loại (evt-00843, evt-00929 diag-R0; evt-00264 final-R9-v3; evt-00907 obs 1 final-R9-v1): N1 không đánh dấu.",
+        "4 claim prompt v4 bị number_attribution đánh dấu (loop-gen-v2: v4-a evt-00978, v4-a evt-00912, v4-b evt-00348, v4-b evt-00911): N1 không đánh dấu và number_attribution_v2 không đếm số gán sai.",
+        "1 claim prompt v3 bị chỉ số đánh dấu nhầm (v3-b evt-00254, '(dpkts=0) ... (4e-06 giây)'): number_attribution_v2 không đếm."
+      ],
+      "must_drop": [
+        "5 ca đúng của N1 trong hand-review.json (diag-R9 evt-00487, diag-R9 evt-00035, it2 evt-00348, it3 evt-00348, final-R9-v3 evt-00950): N1 loại.",
+        "2 ca gắn đúng trong item v3 đã loại (it3 evt-00832 p90 của dload gán cho sload; final-R9-v3 evt-00084 '(dttl, sttl: 29)') và claim v3-a evt-00930 (p90 của dload gán cho sload): N1 đánh dấu, number_attribution_v2 đếm."
+      ],
+      "seeded_swaps": {
+        "count": 20,
+        "seed": 20261210,
+        "generator": "random.Random(20261210). Event tổng hợp cố định trong file test. Mỗi ca: chọn ngẫu nhiên một mẫu câu trong 8 mẫu (tiếng Việt và tiếng Anh: 'X là a và Y là b'; 'X (a) và Y (b) ...'; 'X = a, Y = b'; 'X và Y lần lượt là a và b'; 'The X is a while the Y is b'; 'X là a và Y là b, mốc p90 tương ứng là c và d'; 'Values of X and Y are a and b, respectively'; 'X đạt a, trong khi Y chỉ ở mức b') và một cặp feature khác nhau trong danh sách cố định; a, b (hoặc c, d) là giá trị event (hoặc p90 train) của chính X, Y; chỉ nhận cặp mà giá trị của X không thuộc giá trị/mốc của Y và ngược lại (nếu không thì rút lại). Câu hoán đổi là câu đúng với hai số đổi chỗ.",
+        "must": "N1 loại 20/20 câu hoán đổi (100%) và không loại câu đúng tương ứng (0/20)."
+      }
+    },
+    "b_offline_rescore_debug_only": {
+      "runs": "8 lần chạy cũ như guard v4 (diag-R9, diag-R0, it0-it3, final-R9-v3, final-R9-v1) và 4 lần chạy loop-gen-v2 (v3-a, v4-a, v3-b, v4-b). Raw ngoài repo, chỉ đọc. Lệnh: python -m llm.lab.generation_eval rescore với --guards gồm guard gốc, v3, v4, v5. Lần chạy prompt v4 được phát lại bằng cách mã hóa lại số đã điền thành placeholder trỏ tới đúng giá trị (giá trị event hoặc mốc p10/p50/p90 của feature đã khai), rồi đi lại toàn bộ đường prompt v4 (verify_output_v4).",
+      "sanity_stop": [
+        "Phát lại với guard gốc của từng lần chạy (v1/v2/v3) tái tạo đúng số claim giữ lại và lý do loại; nếu khác thì dừng.",
+        "Với 8 lần chạy cũ, kết quả v3 và v4 khi phát lại trùng llm/lab/reports/guard-v4-rescore/<run>.json.",
+        "43 thẻ feature dựng lại trùng thẻ trong kb.json (như v4)."
+      ],
+      "report_targets": [
+        "Độ chính xác N1 trên item v5 loại thêm so với v3 (đọc tay, người đọc là tác giả guard, không phải chấm độc lập): mục tiêu >= 90%, 'ranh giới' tính là bắt nhầm.",
+        "Giữ 5/5 ca đúng của guard v4.",
+        "Claim v5 loại thêm so với v3 <= 0,5% số claim đề xuất (gộp 12 lần chạy); summary/limitations báo riêng."
+      ],
+      "status": "Gỡ lỗi, không phải xác nhận: các item thiết kế nằm trong chính các lần chạy này. Đạt hay không đều ghi report; không sửa v5 theo kết quả này (sửa thì phải khai báo v6)."
+    },
+    "c_adoption_decision": "Quyết định có áp dụng v5 (làm guard của lab) chỉ dựa trên cửa sổ 7 (fixture data/fixtures/unsw-v2-confirm2-val, PR #142) trong một task xác nhận riêng, khai báo trong file mới trước khi chạy. Task này không chạy cửa sổ 7 và không gọi API."
+  },
+  "report": "llm/lab/reports/guard-v5-rescore/: README.md tiếng Việt, <run>.json/<run>.md từng lần chạy, bảng đọc tay item đổi kết quả, loop2-attribution-v2.json (chỉ số đã sửa cho v3-a, v4-a, v3-b, v4-b), manifest input (sha256).",
+  "not_a_verdict": "Không đổi kết luận của confirmation.v3, generation-loop.v1, generation-loop.v2, guard v3 hay guard v4. Guard bằng regex vẫn chỉ là điều kiện cần; số của trường gọi bằng bí danh hay tên mô tả bị bỏ qua có chủ ý, nên N1 có bỏ sót (ví dụ 'TTL nguồn là 31')."
+}
