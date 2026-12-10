@@ -131,8 +131,33 @@ curl -s http://127.0.0.1:30100/ready
   `SOC_CORS_ORIGINS` (và `SOC_PUBLISH_PORT`, mặc định 30100) lấy từ env file/shell. Thiếu token thì
   API 401 và `/ready` 503 (fail closed).
 - **Volume**: SQLite ở `/data/soc_app.db` trên named volume `soc-data`, giữ qua restart/rebuild.
-  Backup/restore: `docker compose ... stop`, rồi chạy `deployment/db.sh` trên bản sao file DB lấy
-  ra từ volume (ví dụ `docker cp`). Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
+  Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
+- **Backup/restore trong container**: DB chạy WAL (`app/backend/core/database.py`), giao dịch đã
+  commit có thể còn trong `soc_app.db-wal` chưa checkpoint. KHÔNG copy riêng file `soc_app.db`
+  (mất các giao dịch đó); luôn lấy cả thư mục `/data` (db, `-wal`, `-shm`) rồi để SQLite đọc qua
+  backup API (`deployment/db.sh backup` gọi `sqlite3.Connection.backup`, gộp phần trong `-wal`):
+
+  ```sh
+  F="-f deployment/docker-compose.yml --env-file deployment/server.env"
+  CID=$(docker compose $F ps -aq backend)
+  # Backup offline (khuyến nghị): dừng, copy NGUYÊN thư mục /data, backup bằng backup API
+  docker compose $F stop backend
+  docker cp "$CID":/data artifacts/soc-data-copy          # gồm soc_app.db, -wal, -shm nếu có
+  deployment/db.sh backup artifacts/soc-data-copy/soc_app.db
+  docker compose $F start backend
+  # Backup online (không dừng): backup API chạy trong container, ra một file tự đủ
+  docker compose $F exec backend python -c "import sqlite3; s = sqlite3.connect('file:/data/soc_app.db?mode=ro', uri=True); d = sqlite3.connect('/data/online-backup.sqlite'); s.backup(d); d.close(); s.close()"
+  docker cp "$CID":/data/online-backup.sqlite artifacts/backups/soc_app-online-<UTC>.sqlite
+  docker compose $F exec backend rm /data/online-backup.sqlite
+  deployment/db.sh verify artifacts/backups/soc_app-online-<UTC>.sqlite
+  ```
+
+  Restore: `stop`, copy nguyên `/data` ra như trên, `deployment/db.sh restore BACKUP
+  artifacts/soc-data-copy/soc_app.db --force` (DB cũ và `-wal`/`-shm` cũ chuyển sang
+  `*.before-restore`), rồi chép lại vào volume và xóa `-wal`/`-shm` cũ trong volume (WAL cũ nằm
+  cạnh DB mới sẽ bị áp lên DB mới):
+  `docker compose $F run --rm --no-deps -v "$PWD/artifacts/soc-data-copy:/restore:ro" backend sh -c 'rm -f /data/soc_app.db-wal /data/soc_app.db-shm && cp /restore/soc_app.db /data/soc_app.db'`,
+  sau đó `docker compose $F start backend` và `deployment/db.sh metrics artifacts/soc-data-copy/soc_app.db`.
 - **Health**: `HEALTHCHECK` gọi `/ready` mỗi 15 s; `docker inspect -f '{{.State.Health.Status}}'`.
   Cổng trong container cố định 30100; compose chỉ publish trên `127.0.0.1`.
 - **Smoke test**: `SMOKE_INGEST_TOKEN=... SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py seed`
