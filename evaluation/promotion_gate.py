@@ -22,6 +22,12 @@ RECALL_TARGET = 0.995
 RECALL_NONINFERIORITY = 0.005
 ALERT_VOLUME_MAX_RATIO = 1.10
 THRESHOLD_TOL = 1e-12
+REQUIRED_SHADOW_COHORTS = ("demo", "shifted")
+REQUIRED_SHADOW_ACCEPTANCE = (
+    "shifted_all_windows_alarm_on_scaled_columns",
+    "parity_passed_all_cohorts",
+    "no_prediction_error_reported_as_not_flagged",
+)
 PROTOCOL_PATH = Path("data/protocols/model-promotion.v1.json")
 
 
@@ -179,31 +185,49 @@ def gate_offline(registry, candidate_version, root: Path) -> Dict[str, Any]:
 
 
 def gate_shadow_operational(report: Dict[str, Any], candidate_version: str) -> Dict[str, Any]:
+    """Fail-closed: require every cohort and acceptance key declared by the monitor protocol."""
     failures = []
     candidate = report.get("candidate") or {}
     if candidate.get("model_version") != candidate_version:
         failures.append(f"online-report chạy candidate {candidate.get('model_version')!r}, không phải {candidate_version}")
     if candidate.get("status") != "loaded":
         failures.append(f"Candidate trong online-report không load được: {candidate.get('status')!r}")
-    cohorts = report.get("cohorts") or {}
-    if not cohorts:
-        failures.append("online-report không có cohort")
+
+    cohorts = report.get("cohorts")
+    if not isinstance(cohorts, dict) or not cohorts:
+        failures.append("online-report không có cohort hợp lệ")
+        cohorts = {}
+    for name in REQUIRED_SHADOW_COHORTS:
+        if name not in cohorts:
+            failures.append(f"Thiếu cohort bắt buộc trong online-report: {name}")
+
+    # Kiểm tra mọi cohort được cung cấp; cohort lạ cũng không được bỏ qua.
     for name, cohort in cohorts.items():
+        if not isinstance(cohort, dict):
+            failures.append(f"{name}: cohort không phải object")
+            continue
         if not (cohort.get("parity") or {}).get("passed"):
-            failures.append(f"{name}: parity không đạt")
+            failures.append(f"{name}: parity không đạt hoặc thiếu kết quả parity")
         shadow = cohort.get("shadow") or {}
         if shadow.get("candidate_errors", 1) != 0:
             failures.append(f"{name}: candidate lỗi {shadow.get('candidate_errors')} event")
         if (cohort.get("kpis") or {}).get("prediction_error_but_not_flagged", 1) != 0:
-            failures.append(f"{name}: có prediction error bị báo Not flagged")
-    acceptance = report.get("acceptance") or {}
-    if not acceptance:
-        failures.append("online-report không có acceptance")
+            failures.append(f"{name}: có prediction error bị báo Not flagged hoặc thiếu KPI")
+
+    acceptance = report.get("acceptance")
+    if not isinstance(acceptance, dict):
+        failures.append("online-report không có acceptance object hợp lệ")
+        acceptance = {}
+    for key in REQUIRED_SHADOW_ACCEPTANCE:
+        if key not in acceptance:
+            failures.append(f"Thiếu acceptance bắt buộc của monitor: {key}")
+        elif acceptance[key] is not True:
+            failures.append(f"Acceptance monitor không đạt: {key}")
+    # Các acceptance bổ sung (nếu có) cũng phải true; không bỏ qua giá trị false/null.
     for key, value in acceptance.items():
-        if value is not True:
+        if key not in REQUIRED_SHADOW_ACCEPTANCE and value is not True:
             failures.append(f"Acceptance monitor không đạt: {key}")
     return _result("R4_shadow_operational", failures)
-
 
 def gate_shadow_quality(report: Dict[str, Any]) -> Dict[str, Any]:
     demo = (report.get("cohorts") or {}).get("demo") or {}
