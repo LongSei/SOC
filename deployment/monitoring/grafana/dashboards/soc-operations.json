@@ -88,7 +88,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "**Cách đọc (số liệu vận hành từ GET /metrics, không phải đánh giá model)**\n\n- Dashboard không hiển thị score. Score không phải xác suất hay mức thiệt hại; `Ngưỡng` trong bảng model là ngưỡng policy development, chưa khóa.\n- **Not flagged** = model không gắn cờ nên không tạo alert. Không chứng minh lưu lượng an toàn; chỉ là mẫu số tải.\n- **Unscored** = lỗi ML hoặc thiếu điểm, không có kết luận. Không phải mức nguy hiểm thấp.\n- **Fallback brief** = alert có `brief_status = failed`: alert vẫn hiện đủ cho analyst, chỉ thiếu Incident Brief. Brief `ready` chưa chắc do LLM thật (worker `stub` cũng ra `ready`); xem `/ready` để biết mode worker.\n- Mọi tỉ lệ đi kèm số đếm của tử và mẫu số trong cùng cửa sổ `$window`. Mẫu số bằng 0 thì tỉ lệ để trống, không hiện 0%.\n- Số đếm theo `brief_status` là hiệu gauge giữa hiện tại và `$window` trước: Prometheus chạy chưa đủ `$window` thì để trống.\n- **Chưa có metric** (xem PR, không vẽ): độ trễ brief end-to-end, `error_code` của BriefResult lỗi, nguồn brief (LLM/stub), drift và FPR theo đợt ghi của monitor online (hiện chỉ có report CI).\n"
+        "content": "**Cách đọc (số liệu vận hành từ GET /metrics, không phải đánh giá model)**\n\n- Dashboard không hiển thị score. Score không phải xác suất hay mức thiệt hại; `Ngưỡng t_R` trong bảng model là ngưỡng backend đang dùng (từ `soc_model_info`, hiện đủ chữ số); chỉ là ngưỡng đã khóa khi đang chạy model production theo registry với policy binary-review, còn bundle cũ là ngưỡng development.\n- **Not flagged** = model không gắn cờ nên không tạo alert. Không chứng minh lưu lượng an toàn; chỉ là mẫu số tải.\n- **Unscored** = lỗi ML hoặc thiếu điểm, không có kết luận. Không phải mức nguy hiểm thấp.\n- **Fallback brief** = alert có `brief_status = failed`: alert vẫn hiện đủ cho analyst, chỉ thiếu Incident Brief. Brief `ready` chưa chắc do LLM thật (worker `stub` cũng ra `ready`); xem `/ready` để biết mode worker.\n- Mọi tỉ lệ đi kèm số đếm của tử và mẫu số trong cùng cửa sổ `$window`. Mẫu số bằng 0 thì tỉ lệ để trống, không hiện 0%.\n- Số đếm theo `brief_status` là hiệu gauge giữa hiện tại và `$window` trước: Prometheus chạy chưa đủ `$window` thì để trống.\n- **Chưa có metric** (xem PR, không vẽ): độ trễ brief end-to-end, `error_code` của BriefResult lỗi, nguồn brief (LLM/stub), drift và FPR theo đợt ghi của monitor online (hiện chỉ có report CI).\n"
       }
     },
     {
@@ -203,7 +203,20 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ngưỡng t_R (đủ chữ số)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
@@ -229,7 +242,7 @@
             },
             "renameByName": {
               "model_version": "Model version",
-              "threshold": "Ngưỡng (policy dev)",
+              "threshold": "Ngưỡng t_R (đủ chữ số)",
               "ml_adapter": "ML adapter",
               "policy_version": "Policy version"
             }
