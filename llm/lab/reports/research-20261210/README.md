@@ -57,7 +57,7 @@ Review bảng 17 cạnh, tần suất tính trên cửa sổ 142, chỉ 98 attac
 2. **FP có sàn và dồn vào đợt ghi P2.** Hạ ngưỡng từ 0,55 xuống 0,10 chỉ tăng FP từ 2.761 lên 2.871 (`ml/v0.4.0-B-error-analysis-fixed`). FPR P2 2,51% so với P1 0,32% (#126). Ngưỡng tối ưu cho P1 là 0,828, cho P2 là 0,426.
 3. **Ngưỡng High (t_H) vượt trần FPR 0,25% trên dữ liệu không dùng để chọn:** V_B 0,274%, final test 0,262-0,276%. t_H được chọn sát trần trên V_A (0,2495%).
 4. **Ba cột FTP/HTTP mang dấu vết cách ghi** (P2 để trống, P1 ghi 0). PSI 10-13; drift báo alarm ở 40/41 cửa sổ.
-5. **Model đã bão hòa:** AP 0,987, baseline và candidate gần như ngang nhau. Score chưa hiệu chuẩn. Bundle production ở ngưỡng 0,85 bỏ sót 139 attack trên validation, so với khoảng 9 ở mức t_R.
+5. **Model đã bão hòa:** AP 0,987, baseline và candidate gần như ngang nhau. Score chưa hiệu chuẩn. Bundle production ở ngưỡng 0,85 bỏ sót 139 attack trên validation (ngưỡng chọn in-sample theo F2), so với 12 của baseline seed 42 ở t_R (V_A 4 + V_B 8). Đính chính sau kiểm tra: bản đầu ghi "khoảng 9" là sai (9 là FN của seed 43 trên riêng V_A).
 
 | # | Đề xuất | Lợi ích / công sức / rủi ro | Cách đo trên validation | Chi phí |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ Review bảng 17 cạnh, tần suất tính trên cửa sổ 142, chỉ 98 attac
 | M4 | Mã hóa lại ba cột FTP/HTTP (cờ "trống" + giá trị nhất quán) hoặc bỏ | vừa-cao / thấp / thấp | FPR và ngưỡng cần thiết P1 -> P2, PSI | Vast ~$0,02 |
 | M5 | Chọn t_H có biên an toàn: cận trên Wilson của FPR trên V_A ≤ trần | vừa / thấp / thấp | Chỉ dùng score validation đã có | CI |
 | M6 | Hiệu chuẩn (isotonic/Platt fit trên V_A, đo Brier/ECE trên V_B) và điều chỉnh theo prior của từng đợt (Saerens EM) | vừa / thấp / thấp | ECE, sai số chuyển ngưỡng P1 -> P2 | CI |
-| M7 | Nâng bundle DEC04 (ngưỡng t_R) lên production qua gate #127 | vừa (FN 139 -> ~9) / thấp / FP tăng ~1.921 -> ~2.750 | Gate R1-R6 | A+B quyết, C xem tải alert |
+| M7 | Nâng bundle DEC04 (ngưỡng t_R) lên production qua gate #127 | vừa (FN 139 -> 12) / thấp / FP tăng 1.921 -> 2.709, tổng alert +7,8% | Gate R1-R6 | 3/3 agent tư vấn bỏ phiếu PROMOTE_WITH_CONDITIONS (xem dưới); A+B quyết, C xem tải alert |
 | M8 | Tier-2 trả tập category có bảo đảm coverage (conformal) hoặc từ chối trả lời | vừa / vừa / thấp | Coverage và kích thước tập trên V_B | CI |
 
 ## Thứ tự đề xuất
@@ -105,3 +105,14 @@ Review bảng 17 cạnh, tần suất tính trên cửa sổ 142, chỉ 98 attac
   - T1210 https://attack.mitre.org/techniques/T1210
 
 Một số link do agent ghi theo hiểu biết sẵn có, chưa mở lại để kiểm; bài Morshed đăng trên IJCA, uy tín hạn chế. Tỷ lệ theo quan sát lấy từ mẫu nhỏ.
+
+## Đính chính và quyết định bổ sung (2026-12-10)
+Ba agent tư vấn bỏ phiếu độc lập cho M7, và cả ba đều ra **PROMOTE_WITH_CONDITIONS** (độ tin cậy 0,7-0,75). Phiếu của agent chỉ để tư vấn, không thay human review. Các số họ đã kiểm lại:
+- Production ở 0,85: FN 139, FP 1.921. Đây là số in-sample, không tái lập được vì manifest không ghi run hash.
+- Seed 42 ở t_R: FN 12, FP 2.709, tổng alert 12.661 so với 11.746.
+
+Điều kiện chung của cả ba phiếu:
+1. Phụ thuộc #116 (khôi phục đúng byte bundle), rồi tới #121 và #127. Gate phải chạy lại trên bundle đúng byte và ra kết quả eligible.
+2. Chỉ dùng binary-review tại t_R; t_H tắt vì FPR vượt trần 0,25%.
+3. Bundle cũ chuyển sang shadow để có đường rollback.
+4. C xác nhận chịu được tải thêm khoảng 8% alert; D kiểm brief hiển thị đúng model_version mới; monitor FPR tách theo P1/P2.
