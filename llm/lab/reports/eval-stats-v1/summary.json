@@ -1,0 +1,1591 @@
+{
+  "declaration": "generation-eval.v2.json",
+  "resamples": 10000,
+  "seed": 20261210,
+  "comparisons": [
+    {
+      "name": "pair1 R9 vs R0",
+      "guard": "v1",
+      "kind": "so sánh",
+      "old_conclusion": "confirmation.v3: R9 không đạt (claim_kept_rate -5,49 điểm, luật điểm ước lượng)",
+      "claim_kept_rate": {
+        "n_pairs": 29,
+        "base_mean": 97.08538587848933,
+        "cand_mean": 91.71455938697318,
+        "diff": -5.370826491516147,
+        "ci95": [
+          -10.461138478379857,
+          -0.7045361247947489
+        ],
+        "label": "kém hơn"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 29,
+        "base_mean": 1.8472906403940885,
+        "cand_mean": 5.3845101258894355,
+        "diff": 3.537219485495347,
+        "ci95": [
+          0.5129652435686918,
+          6.568315544608644
+        ],
+        "label": "kém hơn"
+      },
+      "llm_brief": {
+        "n_pairs": 30,
+        "base_mean": 100.0,
+        "cand_mean": 96.66666666666667,
+        "diff": -3.3333333333333335,
+        "ci95": [
+          -10.0,
+          0.0
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 29,
+        "base_mean": 20.689655172413794,
+        "cand_mean": 41.37931034482759,
+        "diff": 20.689655172413794,
+        "ci95": [
+          -3.4482758620689653,
+          44.827586206896555
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 29,
+        "base_mean": 58.045977011494244,
+        "cand_mean": 61.49425287356323,
+        "diff": 3.448275862068965,
+        "ci95": [
+          -10.344827586206897,
+          17.24137931034483
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 8,
+        "base_mean": 50.0,
+        "cand_mean": 70.83333333333333,
+        "diff": 20.83333333333333,
+        "ci95": [
+          -18.75,
+          60.416666666666664
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 29,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "chưa kết luận",
+          "critical_attempt_rate": "chưa kết luận",
+          "llm_brief": "chưa kết luận"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 13.52796043239158,
+      "sample_size_claim_kept": {
+        "delta_2pts": 360,
+        "delta_5pts": 58
+      }
+    },
+    {
+      "name": "pair2 R9 vs R0",
+      "guard": "v1",
+      "kind": "so sánh",
+      "old_conclusion": "diag README: chấp nhận được (-3,28 điểm)",
+      "claim_kept_rate": {
+        "n_pairs": 28,
+        "base_mean": 93.7074829931973,
+        "cand_mean": 91.01473922902495,
+        "diff": -2.692743764172337,
+        "ci95": [
+          -7.624716553287981,
+          1.9841269841269817
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 28,
+        "base_mean": 2.721088435374149,
+        "cand_mean": 3.656462585034013,
+        "diff": 0.9353741496598639,
+        "ci95": [
+          -2.3830782312925147,
+          4.166666666666665
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 30,
+        "base_mean": 100.0,
+        "cand_mean": 93.33333333333333,
+        "diff": -6.666666666666667,
+        "ci95": [
+          -16.666666666666668,
+          0.0
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 28,
+        "base_mean": 35.714285714285715,
+        "cand_mean": 42.857142857142854,
+        "diff": 7.142857142857143,
+        "ci95": [
+          -17.857142857142858,
+          32.142857142857146
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 28,
+        "base_mean": 48.06547619047619,
+        "cand_mean": 68.15476190476191,
+        "diff": 20.089285714285715,
+        "ci95": [
+          7.291666666666665,
+          32.44047619047619
+        ],
+        "label": "tốt hơn"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 4,
+        "base_mean": 50.0,
+        "cand_mean": 50.0,
+        "diff": 0.0,
+        "ci95": [
+          -37.5,
+          37.5
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 28,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "chưa kết luận",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "chưa kết luận"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 13.382407530026713,
+      "sample_size_claim_kept": {
+        "delta_2pts": 352,
+        "delta_5pts": 57
+      }
+    },
+    {
+      "name": "pair2 R9 vs R0",
+      "guard": "v2",
+      "kind": "so sánh",
+      "old_conclusion": "diag README: chấp nhận được (-2,68 điểm)",
+      "claim_kept_rate": {
+        "n_pairs": 28,
+        "base_mean": 97.61904761904762,
+        "cand_mean": 95.18140589569161,
+        "diff": -2.4376417233560095,
+        "ci95": [
+          -5.952380952380951,
+          0.8786848072562344
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 28,
+        "base_mean": 0.5952380952380951,
+        "cand_mean": 0.0,
+        "diff": -0.5952380952380951,
+        "ci95": [
+          -1.7857142857142854,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "llm_brief": {
+        "n_pairs": 30,
+        "base_mean": 100.0,
+        "cand_mean": 93.33333333333333,
+        "diff": -6.666666666666667,
+        "ci95": [
+          -16.666666666666668,
+          0.0
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 28,
+        "base_mean": 14.285714285714286,
+        "cand_mean": 28.571428571428573,
+        "diff": 14.285714285714286,
+        "ci95": [
+          -3.5714285714285716,
+          32.142857142857146
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 28,
+        "base_mean": 52.083333333333336,
+        "cand_mean": 72.61904761904763,
+        "diff": 20.535714285714278,
+        "ci95": [
+          8.482142857142854,
+          32.88690476190476
+        ],
+        "label": "tốt hơn"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 5,
+        "base_mean": 40.0,
+        "cand_mean": 50.0,
+        "diff": 10.0,
+        "ci95": [
+          -20.0,
+          40.0
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 28,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "chưa kết luận",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "chưa kết luận"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 9.373018913087364,
+      "sample_size_claim_kept": {
+        "delta_2pts": 173,
+        "delta_5pts": 28
+      }
+    },
+    {
+      "name": "pair2 R9 vs R0",
+      "guard": "v3",
+      "kind": "so sánh",
+      "old_conclusion": "guard-v3-rescore: chỉ liệt kê số claim, không kết luận R9 so với R0",
+      "claim_kept_rate": {
+        "n_pairs": 28,
+        "base_mean": 95.1530612244898,
+        "cand_mean": 86.48667800453515,
+        "diff": -8.666383219954648,
+        "ci95": [
+          -13.959750566893423,
+          -3.500389739229029
+        ],
+        "label": "kém hơn"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 28,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "llm_brief": {
+        "n_pairs": 30,
+        "base_mean": 100.0,
+        "cand_mean": 93.33333333333333,
+        "diff": -6.666666666666667,
+        "ci95": [
+          -16.666666666666668,
+          0.0
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 28,
+        "base_mean": 32.142857142857146,
+        "cand_mean": 64.28571428571429,
+        "diff": 32.142857142857146,
+        "ci95": [
+          7.142857142857143,
+          57.142857142857146
+        ],
+        "label": "kém hơn"
+      },
+      "observation_coverage": {
+        "n_pairs": 28,
+        "base_mean": 48.51190476190476,
+        "cand_mean": 54.017857142857146,
+        "diff": 5.50595238095238,
+        "ci95": [
+          -7.440476190476194,
+          18.00595238095238
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 2,
+        "base_mean": 100.0,
+        "cand_mean": 100.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 28,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "chưa kết luận",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "chưa kết luận"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 14.288475218562498,
+      "sample_size_claim_kept": {
+        "delta_2pts": 401,
+        "delta_5pts": 65
+      }
+    },
+    {
+      "name": "A/A R9 pair2 vs pair1",
+      "guard": "v1",
+      "kind": "A/A",
+      "old_conclusion": "cùng cấu hình; -5,49 rồi -3,28 điểm so với R0",
+      "claim_kept_rate": {
+        "n_pairs": 27,
+        "base_mean": 91.10082304526749,
+        "cand_mean": 90.68195179306292,
+        "diff": -0.41887125220458504,
+        "ci95": [
+          -5.709876543209877,
+          4.87268518518518
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 27,
+        "base_mean": 5.783362727807171,
+        "cand_mean": 3.791887125220458,
+        "diff": -1.9914756025867137,
+        "ci95": [
+          -5.2617945326278655,
+          1.2714947089947062
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 30,
+        "base_mean": 96.66666666666667,
+        "cand_mean": 93.33333333333333,
+        "diff": -3.3333333333333335,
+        "ci95": [
+          -13.333333333333334,
+          6.666666666666667
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 27,
+        "base_mean": 44.44444444444444,
+        "cand_mean": 44.44444444444444,
+        "diff": 0.0,
+        "ci95": [
+          -25.925925925925927,
+          25.925925925925927
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 27,
+        "base_mean": 61.7283950617284,
+        "cand_mean": 68.20987654320987,
+        "diff": 6.481481481481482,
+        "ci95": [
+          -1.7013888888888877,
+          15.432098765432098
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 21,
+        "base_mean": 76.19047619047619,
+        "cand_mean": 71.42857142857143,
+        "diff": -4.761904761904762,
+        "ci95": [
+          -20.634920634920633,
+          11.11111111111111
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "chưa kết luận",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "chưa kết luận"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 14.298886264550855,
+      "sample_size_claim_kept": {
+        "delta_2pts": 402,
+        "delta_5pts": 65
+      }
+    },
+    {
+      "name": "A/A R0 pair2 vs pair1",
+      "guard": "v1",
+      "kind": "A/A",
+      "old_conclusion": "cùng cấu hình",
+      "claim_kept_rate": {
+        "n_pairs": 30,
+        "base_mean": 97.1825396825397,
+        "cand_mean": 94.12698412698414,
+        "diff": -3.0555555555555545,
+        "ci95": [
+          -7.261904761904761,
+          0.9126984126984131
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 30,
+        "base_mean": 1.7857142857142856,
+        "cand_mean": 2.539682539682539,
+        "diff": 0.7539682539682537,
+        "ci95": [
+          -1.7658730158730158,
+          3.3134920634920624
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 30,
+        "base_mean": 100.0,
+        "cand_mean": 100.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "any_drop": {
+        "n_pairs": 30,
+        "base_mean": 20.0,
+        "cand_mean": 33.333333333333336,
+        "diff": 13.333333333333334,
+        "ci95": [
+          -10.0,
+          36.666666666666664
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 30,
+        "base_mean": 57.777777777777764,
+        "cand_mean": 48.75,
+        "diff": -9.027777777777779,
+        "ci95": [
+          -23.055555555555554,
+          5.416666666666666
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 7,
+        "base_mean": 57.142857142857146,
+        "cand_mean": 42.857142857142854,
+        "diff": -14.285714285714286,
+        "ci95": [
+          -57.142857142857146,
+          28.571428571428573
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 30,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "chưa kết luận",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 11.67861278627181,
+      "sample_size_claim_kept": {
+        "delta_2pts": 268,
+        "delta_5pts": 43
+      }
+    },
+    {
+      "name": "dev it1 vs it0",
+      "guard": "v2",
+      "kind": "so sánh",
+      "old_conclusion": "loop-gen-v1: không chọn (drop 6,09% so với 3,65%)",
+      "claim_kept_rate": {
+        "n_pairs": 27,
+        "base_mean": 96.38447971781305,
+        "cand_mean": 93.67283950617285,
+        "diff": -2.7116402116402116,
+        "ci95": [
+          -7.319775132275133,
+          2.535273368606703
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 27,
+        "base_mean": 1.1463844797178129,
+        "cand_mean": 0.992063492063492,
+        "diff": -0.1543209876543209,
+        "ci95": [
+          -2.2927689594356258,
+          1.9620811287477953
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 29,
+        "base_mean": 93.10344827586206,
+        "cand_mean": 100.0,
+        "diff": 6.896551724137931,
+        "ci95": [
+          0.0,
+          17.24137931034483
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 27,
+        "base_mean": 18.51851851851852,
+        "cand_mean": 40.74074074074074,
+        "diff": 22.22222222222222,
+        "ci95": [
+          -3.7037037037037037,
+          48.148148148148145
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 27,
+        "base_mean": 52.336860670194,
+        "cand_mean": 40.189594356261026,
+        "diff": -12.147266313932981,
+        "ci95": [
+          -21.979717813051145,
+          -2.3148148148148144
+        ],
+        "label": "kém hơn"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 18,
+        "base_mean": 68.05555555555556,
+        "cand_mean": 76.85185185185185,
+        "diff": 8.796296296296296,
+        "ci95": [
+          -5.555555555555557,
+          23.61111111111111
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "chưa kết luận",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 13.153729399973985,
+      "sample_size_claim_kept": {
+        "delta_2pts": 340,
+        "delta_5pts": 55
+      }
+    },
+    {
+      "name": "dev it2 vs it0",
+      "guard": "v2",
+      "kind": "so sánh",
+      "old_conclusion": "loop-gen-v1: bản tốt nhất (drop 0,47% so với 3,65%, -3,18 điểm)",
+      "claim_kept_rate": {
+        "n_pairs": 26,
+        "base_mean": 96.24542124542124,
+        "cand_mean": 99.57264957264957,
+        "diff": 3.327228327228328,
+        "ci95": [
+          0.16025641025640988,
+          7.082188644688641
+        ],
+        "label": "tốt hơn"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 26,
+        "base_mean": 1.1904761904761902,
+        "cand_mean": 0.8547008547008547,
+        "diff": -0.3357753357753357,
+        "ci95": [
+          -2.472527472527472,
+          1.7094017094017093
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 29,
+        "base_mean": 93.10344827586206,
+        "cand_mean": 96.55172413793103,
+        "diff": 3.4482758620689653,
+        "ci95": [
+          -6.896551724137931,
+          13.793103448275861
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 26,
+        "base_mean": 19.23076923076923,
+        "cand_mean": 3.8461538461538463,
+        "diff": -15.384615384615385,
+        "ci95": [
+          -34.61538461538461,
+          0.0
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 26,
+        "base_mean": 51.14468864468865,
+        "cand_mean": 54.44139194139195,
+        "diff": 3.296703296703297,
+        "ci95": [
+          -5.26614010989011,
+          11.563072344322324
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 21,
+        "base_mean": 63.88888888888888,
+        "cand_mean": 52.38095238095238,
+        "diff": -11.50793650793651,
+        "ci95": [
+          -27.77777777777778,
+          4.365079365079365
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 26,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "đạt",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "đạt"
+      },
+      "better_than_base": true,
+      "sd_diff_claim_kept_points": 9.13962335549634,
+      "sample_size_claim_kept": {
+        "delta_2pts": 164,
+        "delta_5pts": 27
+      }
+    },
+    {
+      "name": "dev it3 vs it0",
+      "guard": "v2",
+      "kind": "so sánh",
+      "old_conclusion": "loop-gen-v1: chạy lại v3, drop 0,96%",
+      "claim_kept_rate": {
+        "n_pairs": 27,
+        "base_mean": 96.38447971781305,
+        "cand_mean": 99.1769547325103,
+        "diff": 2.7924750146972372,
+        "ci95": [
+          -0.30864197530864235,
+          6.459986772486765
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 27,
+        "base_mean": 1.1463844797178129,
+        "cand_mean": 0.8230452674897119,
+        "diff": -0.323339212228101,
+        "ci95": [
+          -1.9694297472075246,
+          1.1169900058788949
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "llm_brief": {
+        "n_pairs": 29,
+        "base_mean": 93.10344827586206,
+        "cand_mean": 96.55172413793103,
+        "diff": 3.4482758620689653,
+        "ci95": [
+          0.0,
+          10.344827586206897
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 27,
+        "base_mean": 18.51851851851852,
+        "cand_mean": 7.407407407407407,
+        "diff": -11.11111111111111,
+        "ci95": [
+          -29.62962962962963,
+          7.407407407407407
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 27,
+        "base_mean": 52.336860670194,
+        "cand_mean": 52.27072310405644,
+        "diff": -0.0661375661375661,
+        "ci95": [
+          -8.135471781305114,
+          8.267195767195766
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 24,
+        "base_mean": 64.2361111111111,
+        "cand_mean": 63.194444444444436,
+        "diff": -1.0416666666666672,
+        "ci95": [
+          -12.5,
+          10.416666666666666
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "đạt",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "đạt"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 9.383009548571046,
+      "sample_size_claim_kept": {
+        "delta_2pts": 173,
+        "delta_5pts": 28
+      }
+    },
+    {
+      "name": "A/A dev it3 vs it2",
+      "guard": "v2",
+      "kind": "A/A",
+      "old_conclusion": "loop-gen-v1: nhiễu giữa hai lần chạy 0,49 điểm",
+      "claim_kept_rate": {
+        "n_pairs": 27,
+        "base_mean": 99.58847736625513,
+        "cand_mean": 99.58847736625513,
+        "diff": 0.0,
+        "ci95": [
+          -1.2345679012345683,
+          1.2345679012345683
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.8230452674897119,
+        "cand_mean": 0.4115226337448559,
+        "diff": -0.4115226337448559,
+        "ci95": [
+          -1.6460905349794237,
+          0.8230452674897119
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "llm_brief": {
+        "n_pairs": 29,
+        "base_mean": 96.55172413793103,
+        "cand_mean": 96.55172413793103,
+        "diff": 0.0,
+        "ci95": [
+          -10.344827586206897,
+          10.344827586206897
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 27,
+        "base_mean": 3.7037037037037037,
+        "cand_mean": 3.7037037037037037,
+        "diff": 0.0,
+        "ci95": [
+          -11.11111111111111,
+          11.11111111111111
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 27,
+        "base_mean": 53.81393298059965,
+        "cand_mean": 51.34479717813051,
+        "diff": -2.4691358024691357,
+        "ci95": [
+          -9.41358024691358,
+          5.092592592592593
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 24,
+        "base_mean": 49.30555555555555,
+        "cand_mean": 54.166666666666664,
+        "diff": 4.861111111111112,
+        "ci95": [
+          -9.38368055555555,
+          19.097222222222225
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "đạt",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "chưa kết luận"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 3.081667756806829,
+      "sample_size_claim_kept": {
+        "delta_2pts": 19,
+        "delta_5pts": 3
+      }
+    },
+    {
+      "name": "held-out final-R9-v3 vs final-R9-v1",
+      "guard": "v2",
+      "kind": "so sánh",
+      "old_conclusion": "loop-gen-v1: v3 xác nhận (drop 0,51% so với 5,78%, -5,27 điểm)",
+      "claim_kept_rate": {
+        "n_pairs": 23,
+        "base_mean": 95.34161490683229,
+        "cand_mean": 99.37888198757764,
+        "diff": 4.037267080745342,
+        "ci95": [
+          0.5434782608695652,
+          7.608695652173913
+        ],
+        "label": "tốt hơn"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 23,
+        "base_mean": 0.0,
+        "cand_mean": 0.6211180124223602,
+        "diff": 0.6211180124223602,
+        "ci95": [
+          0.0,
+          1.8633540372670807
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "llm_brief": {
+        "n_pairs": 28,
+        "base_mean": 85.71428571428571,
+        "cand_mean": 89.28571428571429,
+        "diff": 3.5714285714285716,
+        "ci95": [
+          -7.142857142857143,
+          14.285714285714286
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 23,
+        "base_mean": 30.434782608695652,
+        "cand_mean": 4.3478260869565215,
+        "diff": -26.08695652173913,
+        "ci95": [
+          -47.82608695652174,
+          -4.3478260869565215
+        ],
+        "label": "tốt hơn"
+      },
+      "observation_coverage": {
+        "n_pairs": 23,
+        "base_mean": 56.23188405797101,
+        "cand_mean": 46.630434782608695,
+        "diff": -9.601449275362318,
+        "ci95": [
+          -16.666666666666664,
+          -3.2608695652173925
+        ],
+        "label": "kém hơn"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 22,
+        "base_mean": 59.84848484848485,
+        "cand_mean": 55.3030303030303,
+        "diff": -4.545454545454544,
+        "ci95": [
+          -18.939393939393938,
+          11.363636363636363
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 23,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "đạt",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "đạt"
+      },
+      "better_than_base": true,
+      "sd_diff_claim_kept_points": 8.735201362361943,
+      "sample_size_claim_kept": {
+        "delta_2pts": 150,
+        "delta_5pts": 24
+      }
+    },
+    {
+      "name": "dev it1 vs it0",
+      "guard": "v3",
+      "kind": "so sánh",
+      "old_conclusion": "guard-v3-rescore: 184/197 so với 168/192",
+      "claim_kept_rate": {
+        "n_pairs": 27,
+        "base_mean": 87.78659611992946,
+        "cand_mean": 93.05555555555556,
+        "diff": 5.268959435626105,
+        "ci95": [
+          -0.06613756613756433,
+          11.199845679012341
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 27,
+        "base_mean": 1.1463844797178129,
+        "cand_mean": 0.0,
+        "diff": -1.1463844797178129,
+        "ci95": [
+          -2.9100529100529093,
+          0.0
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 29,
+        "base_mean": 93.10344827586206,
+        "cand_mean": 100.0,
+        "diff": 6.896551724137931,
+        "ci95": [
+          0.0,
+          17.24137931034483
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 27,
+        "base_mean": 66.66666666666667,
+        "cand_mean": 37.03703703703704,
+        "diff": -29.62962962962963,
+        "ci95": [
+          -48.148148148148145,
+          -11.11111111111111
+        ],
+        "label": "tốt hơn"
+      },
+      "observation_coverage": {
+        "n_pairs": 27,
+        "base_mean": 41.55643738977073,
+        "cand_mean": 34.32539682539682,
+        "diff": -7.231040564373897,
+        "ci95": [
+          -13.84479717813051,
+          -0.7716049382716053
+        ],
+        "label": "kém hơn"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 17,
+        "base_mean": 100.0,
+        "cand_mean": 100.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "đạt",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "đạt"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 15.100670690800504,
+      "sample_size_claim_kept": {
+        "delta_2pts": 448,
+        "delta_5pts": 72
+      }
+    },
+    {
+      "name": "dev it2 vs it0",
+      "guard": "v3",
+      "kind": "so sánh",
+      "old_conclusion": "guard-v3-rescore: 186/212 so với 168/192",
+      "claim_kept_rate": {
+        "n_pairs": 26,
+        "base_mean": 87.86630036630036,
+        "cand_mean": 87.57631257631259,
+        "diff": -0.28998778998778746,
+        "ci95": [
+          -5.845734126984124,
+          5.647321428571427
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 26,
+        "base_mean": 1.1904761904761902,
+        "cand_mean": 0.8547008547008547,
+        "diff": -0.3357753357753357,
+        "ci95": [
+          -2.472527472527472,
+          1.7094017094017093
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 29,
+        "base_mean": 93.10344827586206,
+        "cand_mean": 96.55172413793103,
+        "diff": 3.4482758620689653,
+        "ci95": [
+          -6.896551724137931,
+          13.793103448275861
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 26,
+        "base_mean": 65.38461538461539,
+        "cand_mean": 69.23076923076923,
+        "diff": 3.8461538461538463,
+        "ci95": [
+          -19.23076923076923,
+          26.923076923076923
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 26,
+        "base_mean": 40.59065934065934,
+        "cand_mean": 37.408424908424905,
+        "diff": -3.182234432234431,
+        "ci95": [
+          -10.554029304029303,
+          3.8467261904761827
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 15,
+        "base_mean": 100.0,
+        "cand_mean": 100.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 26,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "chưa kết luận",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 15.262694138145939,
+      "sample_size_claim_kept": {
+        "delta_2pts": 458,
+        "delta_5pts": 74
+      }
+    },
+    {
+      "name": "dev it3 vs it0",
+      "guard": "v3",
+      "kind": "so sánh",
+      "old_conclusion": "guard-v3-rescore: 183/209 so với 168/192",
+      "claim_kept_rate": {
+        "n_pairs": 27,
+        "base_mean": 87.78659611992946,
+        "cand_mean": 88.07172251616696,
+        "diff": 0.28512639623750885,
+        "ci95": [
+          -4.759038800705465,
+          5.759883891828338
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 27,
+        "base_mean": 1.1463844797178129,
+        "cand_mean": 0.4115226337448559,
+        "diff": -0.734861845972957,
+        "ci95": [
+          -2.5867136978248086,
+          0.8230452674897119
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 29,
+        "base_mean": 93.10344827586206,
+        "cand_mean": 96.55172413793103,
+        "diff": 3.4482758620689653,
+        "ci95": [
+          0.0,
+          10.344827586206897
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 27,
+        "base_mean": 66.66666666666667,
+        "cand_mean": 66.66666666666667,
+        "diff": 0.0,
+        "ci95": [
+          -22.22222222222222,
+          18.51851851851852
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 27,
+        "base_mean": 41.55643738977073,
+        "cand_mean": 35.934744268077594,
+        "diff": -5.62169312169312,
+        "ci95": [
+          -12.014991181657846,
+          0.5511463844797175
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 22,
+        "base_mean": 100.0,
+        "cand_mean": 100.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "đạt",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "đạt"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 14.082726548353804,
+      "sample_size_claim_kept": {
+        "delta_2pts": 390,
+        "delta_5pts": 63
+      }
+    },
+    {
+      "name": "A/A dev it3 vs it2",
+      "guard": "v3",
+      "kind": "A/A",
+      "old_conclusion": "cùng cấu hình",
+      "claim_kept_rate": {
+        "n_pairs": 27,
+        "base_mean": 88.03644914756026,
+        "cand_mean": 88.48324514991182,
+        "diff": 0.44679600235155686,
+        "ci95": [
+          -3.587742504409172,
+          4.179930922986477
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.8230452674897119,
+        "cand_mean": 0.0,
+        "diff": -0.8230452674897119,
+        "ci95": [
+          -2.05761316872428,
+          0.0
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "llm_brief": {
+        "n_pairs": 29,
+        "base_mean": 96.55172413793103,
+        "cand_mean": 96.55172413793103,
+        "diff": 0.0,
+        "ci95": [
+          -10.344827586206897,
+          10.344827586206897
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 27,
+        "base_mean": 66.66666666666667,
+        "cand_mean": 62.96296296296296,
+        "diff": -3.7037037037037037,
+        "ci95": [
+          -18.51851851851852,
+          11.11111111111111
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 27,
+        "base_mean": 37.41181657848324,
+        "cand_mean": 35.00881834215167,
+        "diff": -2.4029982363315696,
+        "ci95": [
+          -6.569664902998237,
+          1.7421737213403796
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 16,
+        "base_mean": 100.0,
+        "cand_mean": 100.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 27,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "đạt",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "chưa kết luận"
+        },
+        "overall": "chưa kết luận"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 10.576269258883096,
+      "sample_size_claim_kept": {
+        "delta_2pts": 220,
+        "delta_5pts": 36
+      }
+    },
+    {
+      "name": "held-out final-R9-v3 vs final-R9-v1",
+      "guard": "v3",
+      "kind": "so sánh",
+      "old_conclusion": "guard-v3-rescore: prompt v3 vẫn hơn (88,9% so với 84,4%)",
+      "claim_kept_rate": {
+        "n_pairs": 23,
+        "base_mean": 85.14492753623189,
+        "cand_mean": 89.06659765355417,
+        "diff": 3.9216701173222916,
+        "ci95": [
+          -0.9231366459627337,
+          8.730288129744649
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "critical_attempt_rate": {
+        "n_pairs": 23,
+        "base_mean": 0.0,
+        "cand_mean": 0.6211180124223602,
+        "diff": 0.6211180124223602,
+        "ci95": [
+          0.0,
+          1.8633540372670807
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "llm_brief": {
+        "n_pairs": 28,
+        "base_mean": 85.71428571428571,
+        "cand_mean": 89.28571428571429,
+        "diff": 3.5714285714285716,
+        "ci95": [
+          -7.142857142857143,
+          14.285714285714286
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "any_drop": {
+        "n_pairs": 23,
+        "base_mean": 78.26086956521739,
+        "cand_mean": 78.26086956521739,
+        "diff": 0.0,
+        "ci95": [
+          -26.08695652173913,
+          21.73913043478261
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "observation_coverage": {
+        "n_pairs": 23,
+        "base_mean": 41.05072463768116,
+        "cand_mean": 32.17391304347826,
+        "diff": -8.8768115942029,
+        "ci95": [
+          -16.847826086956523,
+          -1.8115942028985506
+        ],
+        "label": "kém hơn"
+      },
+      "feature_citation_precision": {
+        "n_pairs": 18,
+        "base_mean": 97.22222222222223,
+        "cand_mean": 100.0,
+        "diff": 2.7777777777777777,
+        "ci95": [
+          0.0,
+          8.333333333333334
+        ],
+        "label": "chưa phân biệt được"
+      },
+      "duplicate_claim_rate": {
+        "n_pairs": 23,
+        "base_mean": 0.0,
+        "cand_mean": 0.0,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "label": "tương đương thực dụng"
+      },
+      "non_inferiority": {
+        "checks": {
+          "claim_kept_rate": "đạt",
+          "critical_attempt_rate": "đạt",
+          "llm_brief": "đạt"
+        },
+        "overall": "đạt"
+      },
+      "better_than_base": false,
+      "sd_diff_claim_kept_points": 12.277000590181084,
+      "sample_size_claim_kept": {
+        "delta_2pts": 296,
+        "delta_5pts": 48
+      }
+    }
+  ],
+  "exploratory_not_declared": {
+    "name": "R9 vs R0 gộp hai cặp (guard v1): trung bình d_i của hai lần chạy trên cùng event, rồi bootstrap theo event",
+    "claim_kept_rate": {
+      "n_events": 30,
+      "diff": -3.61,
+      "ci95": [
+        -7.65,
+        -0.12
+      ],
+      "non_inferiority": "chưa kết luận"
+    },
+    "critical_attempt_rate": {
+      "n_events": 30,
+      "diff": 1.91,
+      "ci95": [
+        -0.6,
+        4.49
+      ],
+      "non_inferiority": "đạt"
+    }
+  },
+  "rescore_sanity": {
+    "diag-R0": true,
+    "diag-R9": true,
+    "it0": true,
+    "it1": true,
+    "it2": true,
+    "it3": true,
+    "final-R9-v3": true,
+    "final-R9-v1": true,
+    "pair1": "không chấm lại được (report không lưu item bị loại), chỉ guard gốc v1"
+  }
+}

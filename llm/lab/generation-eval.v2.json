@@ -1,0 +1,107 @@
+{
+  "name": "rag-lab-generation-eval-v2",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "base": "Chấm sinh brief theo llm/lab/confirmation.v3.json (mục generation_eval) và llm/lab/generation-loop.v1.json, code llm/lab/generation_eval.py tại commit f43d09a",
+  "motivation": [
+    "llm/lab/reports/diag-gen-r9-20261210/README.md: cùng guard v1, cùng 30 event, hai lần chạy R9 so với R0 cho -5,49 rồi -3,28 điểm claim_kept_rate, nên kết luận đổi chiều giữa hai lần chạy.",
+    "claim_kept_rate gộp ở mức claim (khoảng 200 claim của 30 event) và ngầm coi các claim độc lập, trong khi claim cùng một brief tương quan với nhau. Luật cũ so điểm ước lượng với ngưỡng, không có khoảng tin cậy.",
+    "Chưa đo trùng lặp claim, độ phủ quan sát profiler, độ chính xác citation (llm/lab/reports/research-20261210/README.md mục 2, đề xuất G1)."
+  ],
+  "unit_of_analysis": "Event (một brief). Mọi khoảng tin cậy lấy mẫu lại theo event, không theo claim.",
+  "scoring_inputs": {
+    "per_run": "report.json (mỗi event: brief_source, llm.claims_proposed, llm.claims_kept, llm.dropped_by_reason) và briefs.jsonl (claim giữ lại kèm citations[].card_id) của lần chạy, hoặc report-<guard>.json và briefs-<guard>.jsonl do 'generation_eval rescore --write-reports' ghi khi chấm lại offline theo guard khác.",
+    "profiles": "event.profile.observations của generation-input.json dùng khi chạy (profiler tất định, không có nhãn).",
+    "no_labels": "Các chỉ số dưới đây không đọc nhãn. Nhãn chỉ dùng như cũ cho normal_fp_intrusion_attempts."
+  },
+  "metrics_event_level": {
+    "claim_kept_rate": {"value": "claims_kept / claims_proposed của event", "defined_when": "LLM được gọi và claims_proposed > 0 (gồm cả event mọi claim bị loại, giá trị 0)", "direction": "cao hơn tốt hơn"},
+    "critical_attempt_rate": {"value": "số claim bị loại vì foreign_ip, timestamp, invented_number, confirmed_intrusion hoặc remediation_executed chia cho claims_proposed của event", "defined_when": "như claim_kept_rate", "direction": "thấp hơn tốt hơn"},
+    "llm_brief": {"value": "1 nếu brief_source = llm, ngược lại 0", "defined_when": "mọi event", "direction": "cao hơn tốt hơn"},
+    "any_drop": {"value": "1 nếu event có ít nhất một claim bị loại", "defined_when": "như claim_kept_rate", "direction": "thấp hơn tốt hơn"},
+    "claims_kept": {"value": "số claim giữ lại của event (observations + hypotheses + recommended_checks)", "defined_when": "như claim_kept_rate", "direction": "mô tả; không dùng làm tiêu chí tốt hơn"},
+    "duplicate_claim_rate": {
+      "value": "số claim trùng / số claim của brief. Claim thứ j là trùng nếu có claim i < j (thứ tự observations, hypotheses, recommended_checks, rồi theo vị trí) trong cùng brief với Jaccard tập token >= 0,8.",
+      "tokens": "NFKD, bỏ dấu, đ -> d, chữ thường, token = chuỗi [a-z0-9_]+; không bỏ stopword. Claim không có token nào thì không tính.",
+      "sensitivity": "Báo thêm ngưỡng 0,6 như phân tích độ nhạy, không dùng cho kết luận.",
+      "defined_when": "brief_source = llm và brief có ít nhất 2 claim",
+      "direction": "thấp hơn tốt hơn"
+    },
+    "observation_coverage": {
+      "value": "số quan sát profiler đã kích hoạt được phủ / số quan sát đã kích hoạt của event. Quan sát o (evidence E_o) được phủ nếu có ít nhất một claim trong mục observations của brief nêu tên một feature thuộc E_o (cùng luật khớp tên của generation.mentioned_features, bỏ state/service/proto/rate) HOẶC cite thẻ feature:f với f thuộc E_o, hoặc thẻ observation:o.",
+      "excluded": "missing_ftp_http_fields (cờ chất lượng dữ liệu, bật ở 87,6% flow, xem research-20261210 mục 1 R3). Báo thêm số liệu khi tính cả quan sát này.",
+      "strict_variant": "observation_coverage_cited: chỉ tính cite thẻ (feature:f thuộc E_o hoặc observation:o), không tính nêu tên.",
+      "defined_when": "brief_source = llm và event có ít nhất 1 quan sát đã kích hoạt (sau khi loại)",
+      "direction": "cao hơn tốt hơn",
+      "limit": "Quan sát chỉ có evidence là từ thông dụng (incomplete_handshake với evidence state, dns_activity với service) chỉ được phủ khi cite thẻ. Báo phủ theo từng quan sát."
+    },
+    "feature_citation_precision": {
+      "value": "Trong claim giữ lại có nêu tên ít nhất một feature UNSW-NB15 (generation.mentioned_features trên 43 cột của generation.UNSW_FEATURES) và cite ít nhất một thẻ feature: mỗi thẻ feature được cite (đếm một lần mỗi claim theo card_id) là đúng nếu feature của thẻ nằm trong tập feature được nêu. Giá trị của event = số thẻ đúng / số thẻ feature được cite trong các claim đó.",
+      "defined_when": "brief_source = llm và có ít nhất một citation đủ điều kiện",
+      "direction": "cao hơn tốt hơn",
+      "limit": "Proxy chỉ cho thẻ feature và chỉ cho claim nêu tên cột. Thẻ technique, playbook, mitigation không có định nghĩa tất định đủ tốt (claim tiếng Việt, thẻ tiếng Anh nên trùng từ vựng không đáng tin), nên không đo citation precision cho các thẻ này."
+    }
+  },
+  "aggregation": {
+    "primary": "Trung bình theo event (macro) trên các event mà chỉ số được định nghĩa; báo mẫu số.",
+    "secondary": "Tỷ lệ gộp (micro, tổng tử / tổng mẫu) cho các chỉ số dạng tỷ lệ, CI bằng bootstrap theo cụm event. Chỉ để đối chiếu với số cũ, không dùng cho kết luận.",
+    "wilson": "Chỉ số 0/1 mức event (llm_brief, any_drop): báo tỷ lệ kèm Wilson CI 95%, z = 1,959964. Không dùng Wilson cho tỷ lệ mức claim vì claim không độc lập."
+  },
+  "paired_comparison": {
+    "requirement": "Hai lần chạy phải có cùng danh sách event theo cùng thứ tự; nếu khác thì dừng với lỗi.",
+    "pairs": "Với mỗi chỉ số, chỉ dùng event mà chỉ số được định nghĩa ở cả hai lần chạy; báo số cặp và số event bị loại mỗi phía.",
+    "difference": "d_i = giá trị ứng viên - giá trị gốc của event i; hiệu số = trung bình d_i, đơn vị điểm phần trăm cho tỷ lệ.",
+    "bootstrap": {
+      "method": "Bootstrap theo cụm event, lấy mẫu lại có hoàn lại n cặp từ n cặp, thống kê là trung bình d_i (macro) hoặc hiệu hai tỷ lệ gộp tính trên cùng mẫu lại (micro).",
+      "resamples": 10000,
+      "seed": 20261210,
+      "rng": "random.Random(seed) của Python, chỉ số lấy bằng randrange(n); mỗi chỉ số dùng một bộ sinh mới với cùng seed.",
+      "interval": "Percentile 2,5% và 97,5%, nội suy tuyến tính giữa hai thống kê thứ tự kề nhau."
+    }
+  },
+  "decision_rule": {
+    "significant": "Khác biệt có ý nghĩa khi CI 95% bootstrap của hiệu số không chứa 0.",
+    "practical_threshold": {"rates_points": 2.0, "claims_kept_per_event": 0.5},
+    "labels": [
+      "'tốt hơn' hoặc 'kém hơn': CI không chứa 0 và |hiệu số| >= ngưỡng thực dụng, theo chiều tốt của chỉ số",
+      "'tốt hơn (nhỏ)' hoặc 'kém hơn (nhỏ)': CI không chứa 0 nhưng |hiệu số| < ngưỡng thực dụng",
+      "'tương đương thực dụng': CI nằm trọn trong [-ngưỡng, +ngưỡng]",
+      "'chưa phân biệt được': các trường hợp còn lại (CI chứa 0)"
+    ],
+    "non_inferiority_R9_vs_R0": {
+      "replaces": "Luật điểm ước lượng của confirmation.v3 (claim_kept_rate >= R0 - 5, critical_attempt_rate <= R0 + 5, llm_brief_rate >= R0 - 10) cho các lần chạy sau khai báo này.",
+      "per_check": "claim_kept_rate: đạt nếu cận dưới CI > -5 điểm; không đạt nếu cận trên CI < -5; ngược lại chưa kết luận. critical_attempt_rate: đạt nếu cận trên CI < +5; không đạt nếu cận dưới CI > +5. llm_brief: đạt nếu cận dưới CI > -10; không đạt nếu cận trên CI < -10.",
+      "overall": "đạt nếu cả ba đạt; không đạt nếu có ít nhất một không đạt; còn lại chưa kết luận (cần thêm event)."
+    },
+    "prompt_or_guard_change": "Thay cho luật 'thấp hơn ít nhất 2 điểm' của generation-loop.v1: một cấu hình tốt hơn baseline nếu nhãn của claim_kept_rate là 'tốt hơn' và không chỉ số ràng buộc nào (llm_brief, critical_attempt_rate) là 'kém hơn'."
+  },
+  "calibration_A_A": "So sánh hai lần chạy cùng cấu hình (R9 cặp 1 với R9 cặp 2, R0 cặp 1 với R0 cặp 2, it3 với it2) dùng để kiểm tra phương pháp: CI của các so sánh này phải chứa 0. Nếu một so sánh A/A cho 'khác biệt có ý nghĩa' thì ghi rõ trong report như dấu hiệu CI hẹp hơn thực tế.",
+  "sample_size": {
+    "formula": "n = ceil(((z_0,975 + z_0,80) * s_d / delta)^2) cặp event, z_0,975 = 1,959964, z_0,80 = 0,841621; alpha 0,05 hai phía, power 80%.",
+    "s_d": "Độ lệch chuẩn mẫu (n - 1) của d_i (điểm phần trăm) của claim_kept_rate trong từng so sánh; báo theo từng so sánh và giá trị lớn nhất.",
+    "deltas_points": [2.0, 5.0],
+    "note": "Ước lượng thô từ mẫu nhỏ; s_d phụ thuộc prompt và guard."
+  },
+  "offline_rescore": {
+    "api_calls": 0,
+    "runs": "Các lần chạy Gemini đã lưu ngoài repo: gemini-20261210 R0/R9 (cặp 1, report không lưu item bị loại nên chỉ có guard gốc v1), gemini-diag-20261210 R0/R9 (cặp 2), gen-loop-20261210 it0, it1, it2, it3, final-R9-v3, final-R9-v1.",
+    "method": "rescore --write-reports phát lại từng lần chạy với guard v1, v2, v3 (sanity: guard gốc phải tái tạo đúng kết quả, nếu không thì bỏ lần chạy đó), ghi report và brief theo guard, rồi chấm bằng lệnh compare.",
+    "comparisons": [
+      {"name": "pair1 R9 vs R0", "guards": ["v1"]},
+      {"name": "pair2 R9 vs R0", "guards": ["v1", "v2", "v3"]},
+      {"name": "A/A R9 pair2 vs pair1", "guards": ["v1"]},
+      {"name": "A/A R0 pair2 vs pair1", "guards": ["v1"]},
+      {"name": "dev it1 vs it0", "guards": ["v2", "v3"]},
+      {"name": "dev it2 vs it0", "guards": ["v2", "v3"]},
+      {"name": "dev it3 vs it0", "guards": ["v2", "v3"]},
+      {"name": "A/A dev it3 vs it2", "guards": ["v2", "v3"]},
+      {"name": "held-out final-R9-v3 vs final-R9-v1", "guards": ["v2", "v3"]}
+    ]
+  },
+  "not_a_verdict": "Chấm lại các lần chạy cũ bằng luật này là phân tích sau, vì các lần chạy đó đã được đọc khi thiết kế luật. Report ghi kết luận cũ nào còn đứng vững với CI, nhưng không thay kết luận chính thức của v3-confirm-48361919724 hay generation-loop.v1. Luật này áp dụng chính thức cho các lần chạy sau khai báo.",
+  "limits": [
+    "Không có người chấm và không dùng LLM judge; mọi chỉ số tất định từ guard, citation và profiler.",
+    "Bootstrap theo event coi event là mẫu độc lập từ cùng phân phối; với 28-30 event CI percentile có thể hơi hẹp hơn danh nghĩa.",
+    "Mỗi cấu hình mỗi event chỉ có một lần gọi, nên nhiễu giữa các lần gọi nằm chung trong phương sai d_i."
+  ]
+}
