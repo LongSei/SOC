@@ -25,11 +25,17 @@ Kiểm tra sau khi chạy:
 | `GET /ready` | công khai | 200/503 + boolean: DB ghi được, schema A nạp được, có credential, ML adapter nạp được, worker nền chạy |
 | `GET /api/v1/status` | reader | cấu hình đang chạy: ML/policy version, auth mode (số credential, không token), worker, giới hạn |
 | `GET /api/v1/metrics` | reader | số bền từ DB + bộ đếm trong process (reset khi restart) |
+| `GET /metrics` | reader | cùng số liệu ở định dạng Prometheus text 0.0.4, tiền tố `soc_`; scrape bằng Bearer token reader |
+| `GET /api/v1/runs/{run_id}/events?limit=&cursor=` | reader | event của run theo thứ tự nhận (limit 1-500, mặc định 100; `next_cursor` null khi hết): trạng thái, prediction, alert/brief và feature đã lưu, không có nhãn; run lạ trả danh sách rỗng |
 
 ```sh
 curl -s http://127.0.0.1:30100/ready
 curl -s -H "Authorization: Bearer $READER_TOKEN" http://127.0.0.1:30100/api/v1/metrics
+curl -s -H "Authorization: Bearer $READER_TOKEN" http://127.0.0.1:30100/metrics
 ```
+
+Prometheus: đặt `authorization: {type: Bearer, credentials_file: <file chứa token reader>}` trong
+`scrape_configs`, không ghi token trực tiếp vào file cấu hình được commit.
 
 `$READER_TOKEN` đặt trong shell của người vận hành, không ghi vào file lệnh hay log.
 
@@ -98,6 +104,8 @@ khác, không qua `IngestService`) không ghi `EVENT_INGESTED`, nên T01 trên D
       mỗi request, nên token bị xóa cũng làm cookie của nó hết hiệu lực ngay.
 - [ ] `SOC_CORS_ORIGINS` rỗng trừ khi UI chạy origin khác.
 - [ ] Công khai chỉ `/health`, `/ready`, `/` và `/api/v1/session` (đăng nhập). Mọi API khác cần token.
+      `/docs`, `/redoc`, `/openapi.json` tắt khi `SOC_EXPOSE_API_DOCS=auto` (mặc định) và
+      `SOC_AUTH_MODE=keys`; không đặt `SOC_EXPOSE_API_DOCS=true` cho demo chung.
 - [ ] `deployment/server.env` chmod 600, không commit; log không chứa token (kiểm `grep` theo token
       trước khi chia sẻ log).
 
