@@ -28,6 +28,20 @@ vào `main`. Mỗi PR vẫn được review và merge riêng theo quy trình rep
 | 15 | #149 | `v1.0/c-release-gate` | `4cfc35a` | PACKAGE_MANIFEST |
 | 16 | #114 | `v1.0/a-e2e-scenarios` | `d60baba` | PACKAGE_MANIFEST |
 
+### Đợt 2 (2026-12-10, sau CI run 48522144398)
+
+Merge thêm head mới của các PR đã sửa theo phát hiện của đợt 1, cùng cách `git merge --no-ff`, không viết
+lại lịch sử. Thứ tự: dashboard (#133) trước compose (#165), rồi UI brief (#137) trước UI shell (#145) vì
+#145 truyền prop `onShowFlow` của #137, cuối cùng provider LLM (#166) đụng `brief_worker.py`/`health.py`.
+
+| Thứ tự | PR | Branch | Head đã merge | Xung đột |
+|---:|---|---|---|---|
+| 17 | #133 | `v1.0/c-ops-dashboard` (cột ngưỡng đủ chữ số) | `1377b4b` | PACKAGE_MANIFEST, `soc-operations.json` |
+| 18 | #165 | `v1.0/c-compose-production-model` (gồm #116, #130) | `dc6f592` | PACKAGE_MANIFEST |
+| 19 | #137 | `v1.0/d-ui-brief-sources` (nút flow trong panel lỗi) | `836e7b8` | PACKAGE_MANIFEST |
+| 20 | #145 | `v1.0/c-ui-safety-copy` (popup brief lỗi) | `98470d8` | PACKAGE_MANIFEST |
+| 21 | #166 | `v1.0/d-llm-openrouter-fallback` (mặc định tắt) | `6c4295d` | PACKAGE_MANIFEST, `llm/handoff/v1.0.0/artifact-manifest.json` |
+
 PR có mặt vì là base của stack ở trên (merge head của PR trên cùng kéo theo các commit này, không merge riêng):
 #115 `v1.0/a-demo-cohort-encoding` `6ee80be`, #124 `v1.0/c-container` `833f814`, #129 `v1.0/a-monitor-v2` `4948bc6`,
 #130 `v1.0/c-monitoring-stack` `5c2bd22`, #133 `v1.0/c-ops-dashboard` `0f4efb1`, #153 `v1.0/a-monitor-psi-recal` `4f487f7`,
@@ -35,7 +49,8 @@ PR có mặt vì là base của stack ở trên (merge head của PR trên cùng
 
 ## PR bị bỏ
 
-Không bỏ PR nào trong danh sách ứng viên. Không có xung đột ý nghĩa contract/ML/policy phải bỏ PR.
+Không bỏ PR nào trong danh sách ứng viên (cả đợt 1 và đợt 2). Không có xung đột ý nghĩa contract/ML/policy
+phải bỏ PR.
 Ngoài phạm vi theo yêu cầu: #131 và các PR base `v1.0/d-rag-lab` (RAG lab).
 
 ## Cách giải xung đột
@@ -52,6 +67,25 @@ Ngoài phạm vi theo yêu cầu: #131 và các PR base `v1.0/d-rag-lab` (RAG la
   File `IncidentBrief.tsx` tự merge và trùng đúng bản của #137 (sha256 `c89f460a...`); dòng hash lấy theo file đã
   merge (tức phía #137), rồi dòng `artifact-manifest.json` trong PACKAGE_MANIFEST được tính lại.
 
+- **Đợt 2, #133 `deployment/monitoring/grafana/dashboards/soc-operations.json`**: cùng sửa chuỗi markdown của panel
+  "Cách đọc và giới hạn". #133 đổi câu về cột ngưỡng (`Ngưỡng t_R`, đủ chữ số, chỉ là ngưỡng khóa khi chạy model
+  production theo registry); #163 thêm mục **Sức khỏe model** và sửa dòng "Chưa có metric". Giữ cả hai: câu
+  ngưỡng của #133, mục Sức khỏe model và dòng Chưa có metric của #163. Chỉ là chữ, không đổi query/ngưỡng.
+  Phần đổi cột (override unit `string`, tên cột) tự merge.
+- **Đợt 2, #165**: chỉ PACKAGE_MANIFEST; `docker-compose.yml`, `Dockerfile`, `container.yml` tự merge với #149.
+- **Đợt 2, #137**: `artifact-manifest.json` tự merge (phía bản xem trước vẫn là hash cũ của #137 nên lấy hash mới
+  của #137); hash `IncidentBrief.tsx` khớp file đã merge.
+- **Đợt 2, #145**: chỉ PACKAGE_MANIFEST; `App.tsx` tự merge, giữ `alert={briefAlert}` của commit bản xem trước
+  và thêm popup, `onShowFlow` của #145.
+- **Đợt 2, #166 `llm/handoff/v1.0.0/artifact-manifest.json`**: hai phía cùng thêm entry vào cuối mảng artifact
+  (#137: các file UI brief; #166: `llm/openrouter.py`, `llm/providers.py`, `tests/llm/test_openrouter.py`). Giữ cả
+  hai, không trùng path, mọi hash mới khớp file. `brief_worker.py`, `health.py`, `config.py` tự merge, đã đọc
+  lại: giữ queue/metric BriefResult của #125 #151 và chọn provider, `begin_job`, ghi `model_version` thực tế,
+  check `/ready` `brief_llm_configured` của #166. Với `SOC_BRIEF_WORKER=gemini` thiếu key, `/ready` nay trả 503
+  (hành vi mới của #166); alert vẫn được ghi.
+- Kiểm thêm: 7 entry của `artifact-manifest.json` (báo cáo D v0.3/v0.5, fixture `brief_job.uc0*.json`) lệch
+  hash so với file; lệch y hệt trên `main` `f17c793`, không do bản tích hợp.
+
 ## Commit chỉ cho bản xem trước (không thuộc PR nào)
 
 `preview(ui): chỉ cho bản xem trước tích hợp, nối huy hiệu Đang tạo`: hai chỗ #145 ghi là C còn thiếu sau khi
@@ -62,6 +96,9 @@ Ngoài phạm vi theo yêu cầu: #131 và các PR base `v1.0/d-rag-lab` (RAG la
 
 Đây là thay đổi vùng C để quay clip, không đề xuất merge từ branch này; C quyết định có làm trong PR riêng hay không.
 
+Đợt 2: head mới của #145 (`98470d8`) thêm popup và `onShowFlow` nhưng vẫn không truyền `alert={briefAlert}` và
+không đổi ô "Đang tạo" thành nút, nên commit này được giữ (không revert).
+
 ## Phần thêm cho clip (vùng A, `evaluation/e2e/`)
 
 - `evaluation/e2e/clips.py`: 11 kịch bản S01-S11, mỗi kịch bản một clip có overlay tiếng Việt và bất biến tự động.
@@ -71,6 +108,28 @@ Ngoài phạm vi theo yêu cầu: #131 và các PR base `v1.0/d-rag-lab` (RAG la
 - `evaluation/e2e/scenarios.py`: thêm thuộc tính `launcher` cho `Server` (mặc định `uvicorn`, hành vi cũ giữ nguyên).
 - `.github/workflows/e2e-clips.yml`: chạy khi push branch này: job clip (S01-S09, S11), job cổng phát hành (#149),
   job Grafana (S10, compose profile monitoring).
+- Đợt 2 (`clips.py`, workflow): S01 đối chiếu model với stage production của registry (DEC04 seed 42) qua header,
+  `/api/v1/status` và Prediction; S05 kiểm popup brief lỗi của #145 (xuất hiện khi brief chuyển failed, đúng mã
+  lỗi, nút "Xem alert" mở đúng alert), nút "Xem chi tiết flow" trong panel lỗi (#137) và `/ready` của #166; S10
+  kiểm bảng model (DEC04, ngưỡng `0.617296224162088` đủ chữ số) và cuộn tới đúng tiêu đề hàng "Sức khỏe model",
+  dừng để thấy trọn 3 panel. Job Grafana thêm bước `container_smoke.py model` (mặc định compose của #165).
+
+## Kết quả CI lần trước (đợt 1, commit `e591b5d`, run 48522144398)
+
+- Clip: S01-S04, S06-S09, S11 đạt hết bất biến; S10 9/9 nhưng khung hình không thấy hàng "Sức khỏe model"
+  (bước cuộn bắt nhầm chữ "Sức khỏe model" trong panel Cách đọc ở đầu trang).
+- **Phát hiện S05** (19/22): với cả 503, 429 và cấu hình sai, panel brief lỗi có BriefResult không có nút
+  "Xem chi tiết flow", chỉ có câu hướng dẫn dùng nút trên bảng alert. Đã sửa ở #137 `836e7b8` (prop `onShowFlow`)
+  và #145 `98470d8` (truyền prop, thêm popup báo brief lỗi).
+- Stack compose của job Grafana phục vụ bundle cũ `v0.2.0_f2_optimized` (ngưỡng 0,85) thay vì model production
+  DEC04: compose không đặt `SOC_ML_BUNDLE_DIR`/`SOC_ML_THRESHOLD_OVERRIDE` và image không chứa bundle DEC04.
+  Đã sửa ở #165 `dc6f592`.
+- Job cổng phát hành (#149): 23 pass, 2 fail do **XPASS(strict)**: hai test `xfail(strict=True)` ghi phụ thuộc
+  đã được thỏa trên bản tích hợp nên pass ngoài dự kiến:
+  1. phát hiện từ #133 (BriefResult failure làm job thành `done` nên `brief_queue.terminal_errors` không thấy
+     lỗi LLM): trên bản tích hợp metric BriefResult theo `error_code` của #151 (`3b2f1af`) có mặt nên test thấy lỗi;
+  2. `test_r6_status_endpoint_reports_serving_model` (phụ thuộc #116: `/api/v1/status` đọc `SOC_ML_BUNDLE_DIR`).
+  Đây không phải lỗi sản phẩm; C cần bỏ marker xfail khi #116 và PR liên quan vào `main`.
 
 ## Kiểm tra trên bản tích hợp
 

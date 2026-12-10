@@ -171,6 +171,10 @@ jobs:
           exit 1
       - name: Seed events (ingest -> alert -> brief stub)
         run: python3 deployment/container_smoke.py seed
+      - name: Compose serves registry production model (#165)
+        continue-on-error: true  # S10 kiểm lại cùng điều này qua Prometheus/Grafana và ghi vào clip
+        # Không truyền SOC_ML_BUNDLE_DIR/SOC_ML_THRESHOLD_OVERRIDE: kiểm mặc định của compose (DEC04 seed 42, t_R).
+        run: python3 deployment/container_smoke.py model
       - name: Prometheus and Grafana smoke
         run: python3 deployment/monitoring_smoke.py
       - name: Run clip S10

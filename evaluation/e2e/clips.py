@@ -9,7 +9,9 @@ nhiên, log được che token/đường dẫn).
   IP/thời gian; ``replay_timestamp`` là của fixture.
 - Brief thành công đến từ generator stub xác định của C (không gọi LLM); overlay ghi "stub".
 - Lỗi LLM 503/429 là lỗi giả lập trong process server (``llm_fault_launcher``), không gọi mạng.
-- Server dùng cấu hình production đề xuất của #132 (seed 42, ngưỡng t_R, binary-review), trừ khi ghi khác.
+- Server dùng cấu hình production đề xuất của #132 (seed 42, ngưỡng t_R, binary-review), trừ khi ghi khác;
+  S01 đối chiếu với stage production trong ``ml/registry/models.v1.json``. S10 dùng mặc định compose của #165.
+- S05 kiểm popup brief lỗi của #145 (mã lỗi, nút Xem alert) và nút "Xem chi tiết flow" trong panel lỗi (#137).
 
     python -m evaluation.e2e.clips --output-dir artifacts/clips/run-1
     python -m evaluation.e2e.clips --output-dir artifacts/clips/run-g --only S10   # cần compose monitoring
@@ -42,6 +44,7 @@ PROD_ENV = {
     "SOC_ML_THRESHOLD_OVERRIDE": "0.617296224162088",
 }
 PROD_MODEL = "v0.2.0-baseline-seed-42"
+REGISTRY = ROOT / "ml" / "registry" / "models.v1.json"
 FAKE_KEY = "e2e-fake-key-khong-phai-key-that"
 EXCLUDED_DEVIATION = ("sport", "dsport", "stcpb", "dtcpb")
 CATEGORIES = ("Generic", "Exploits", "Fuzzers", "Reconnaissance", "DoS", "Analysis", "Backdoor", "Shellcode", "Worms")
@@ -49,7 +52,7 @@ CATEGORIES = ("Generic", "Exploits", "Fuzzers", "Reconnaissance", "DoS", "Analys
 # id -> (slug, tiêu đề, mục tiêu, PR liên quan)
 CLIPS: Dict[str, tuple] = {
     "S01": ("alert-truoc-brief", "Event vào, model chấm, alert hiện trước khi brief xong",
-            "Alert được lưu và xem được ngay; brief (stub) đến sau, không chặn alert.", "#116 #132 #137 #145 + bản xem trước"),
+            "Alert được lưu và xem được ngay; brief (stub) đến sau, không chặn alert; model là DEC04 seed 42.", "#116 #127 #132 #137 #145 + bản xem trước"),
     "S02": ("bieu-do-feature-lech", "Chi tiết alert: biểu đồ feature lệch so với phân vị train",
             "Biểu đồ khớp API, bỏ cột định danh, ghi rõ không phải giải thích model.", "#135 #121"),
     "S03": ("brief-claim-nguon", "Brief thành công (stub): claim -> câu nguồn, huy hiệu",
@@ -57,7 +60,7 @@ CLIPS: Dict[str, tuple] = {
     "S04": ("brief-dang-tao", "Brief đang tạo: huy hiệu \"Đang tạo\"",
             "Khi chưa có BriefResult, panel chỉ nêu trạng thái thật, alert vẫn xem được.", "#137 #145 + bản xem trước"),
     "S05": ("llm-loi-503-429-cau-hinh", "LLM lỗi 503, 429 và cấu hình sai: alert vẫn còn",
-            "Brief failed có mã lỗi; alert, priority, score không đổi; vẫn xem flow và xử lý được.", "#137 #145 #149 #151"),
+            "Brief failed có mã lỗi và popup báo lỗi; alert, priority, score không đổi; vẫn xem flow và xử lý được.", "#137 #145 #149 #151 #166"),
     "S06": ("invalid-unscored", "Record invalid / thiếu feature và ML hỏng: không hiện như Normal",
             "Event sai bị 422 không lưu; ML hỏng ra Unscored, score N/A, không có Not flagged.", "#116 #148"),
     "S07": ("event-trung", "Event trùng không tạo alert trùng",
@@ -66,12 +69,20 @@ CLIPS: Dict[str, tuple] = {
             "Backend từ chối 401/403/409; trạng thái và audit không đổi khi bị chặn.", "#125 #145"),
     "S09": ("hien-thi-an-toan", "Hiển thị an toàn: score, Not flagged, category",
             "Score không dạng %, Not flagged không phải an toàn, category không là kết luận.", "#145 #146 #137"),
-    "S10": ("grafana-suc-khoe-model", "Grafana: hàng Sức khỏe model, TTL drift, monitor stale",
-            "Bình thường -> degraded (SocTTLDriftDegraded firing) -> thiếu file (SocMonitorStale).", "#130 #133 #162 #163"),
+    "S10": ("grafana-suc-khoe-model", "Grafana: bảng model DEC04, hàng Sức khỏe model, TTL drift, monitor stale",
+            "Bảng model ghi DEC04 và t_R đủ chữ số; bình thường -> degraded (SocTTLDriftDegraded firing) -> thiếu file (SocMonitorStale).", "#130 #133 #162 #163 #165"),
     "S11": ("rollback-bundle", "Rollback bundle production -> shadow bằng biến môi trường",
             "Đổi bundle không mất alert cũ; event mới chấm bằng bundle shadow.", "#132 #149"),
 }
 DEFAULT_ORDER = ("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S11")
+
+
+def registry_production() -> Dict[str, Any]:
+    """Model stage production duy nhất trong registry B (#127, #132: DEC04 seed 42). Chỉ đọc."""
+    rows = [m for m in json.loads(REGISTRY.read_text(encoding="utf-8")).get("models", []) if m.get("stage") == "production"]
+    if len(rows) != 1:
+        raise RuntimeError(f"registry cần đúng 1 model production, có {len(rows)}")
+    return rows[0]
 
 
 def load_fixture() -> List[Dict[str, Any]]:
@@ -100,7 +111,7 @@ class Clip(Scenario):
 
 # --------------------------------------------------------------------------- overlay
 _OVERLAY_JS = r"""
-([kind, head, lines, tone]) => {
+([kind, head, lines, tone, pos]) => {
   const colors = {info: '#3b82f6', ok: '#16a34a', bad: '#dc2626', warn: '#d97706'};
   const id = kind === 'card' ? '__e2e_card' : '__e2e_caption';
   let el = document.getElementById(id);
@@ -110,7 +121,7 @@ _OVERLAY_JS = r"""
     el.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;' +
       'background:rgba(15,23,42,.88);pointer-events:none;font-family:system-ui,sans-serif');
   } else {
-    el.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:2147483646;' +
+    el.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);' + (pos === 'top' ? 'top:16px' : 'bottom:16px') + ';z-index:2147483646;' +
       'width:min(1180px,calc(100% - 60px));background:rgba(15,23,42,.93);color:#fff;pointer-events:none;' +
       'font:600 17px/1.45 system-ui,sans-serif;padding:12px 18px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.35);' +
       'border-left:8px solid ' + (colors[tone] || colors.info));
@@ -136,9 +147,9 @@ _OVERLAY_JS = r"""
 """
 
 
-def _overlay(page: Any, kind: str, head: str, lines: List[str], tone: str = "info") -> None:
+def _overlay(page: Any, kind: str, head: str, lines: List[str], tone: str = "info", pos: str = "bottom") -> None:
     try:
-        page.evaluate(_OVERLAY_JS, [kind, head, lines, tone])
+        page.evaluate(_OVERLAY_JS, [kind, head, lines, tone, pos])
     except Exception:  # overlay chỉ để xem; không để lỗi overlay che kết quả kịch bản
         pass
 
@@ -149,18 +160,19 @@ def card(page: Any, head: str, lines: List[str], ms: int = 3500, tone: str = "in
     page.evaluate("() => { const x = document.getElementById('__e2e_card'); if (x) x.remove(); }")
 
 
-def say(page: Any, sc: Clip, doing: str, expect: str = "", ms: int = 2200, tone: str = "info") -> None:
+def say(page: Any, sc: Clip, doing: str, expect: str = "", ms: int = 2200, tone: str = "info", pos: str = "bottom") -> None:
+    """pos="top": đặt chú thích ở trên để không che popup góc phải dưới của dashboard."""
     sc.step_no += 1
     sc.step(doing)
     lines = [f"Kỳ vọng: {expect}"] if expect else []
-    _overlay(page, "caption", f"{sc.sid} · Bước {sc.step_no}: {doing}", lines, tone)
+    _overlay(page, "caption", f"{sc.sid} · Bước {sc.step_no}: {doing}", lines, tone, pos)
     page.wait_for_timeout(ms)
 
 
-def chk(page: Optional[Any], sc: Clip, name: str, ok: bool, detail: Any = None, ms: int = 1300) -> bool:
+def chk(page: Optional[Any], sc: Clip, name: str, ok: bool, detail: Any = None, ms: int = 1300, pos: str = "bottom") -> bool:
     sc.check(name, ok, detail)
     if page is not None:
-        _overlay(page, "caption", ("ĐẠT: " if ok else "KHÔNG ĐẠT: ") + name, [], "ok" if ok else "bad")
+        _overlay(page, "caption", ("ĐẠT: " if ok else "KHÔNG ĐẠT: ") + name, [], "ok" if ok else "bad", pos)
         page.wait_for_timeout(ms)
     return bool(ok)
 
@@ -299,6 +311,18 @@ def S01(h: Harness) -> None:
     hdr = header_text(page)
     chk(page, sc, f"header ghi model production {PROD_MODEL} và brief stub (chưa LLM thật)",
         PROD_MODEL in hdr and "stub" in hdr and "chưa LLM thật" in hdr, hdr[-200:])
+    prod = registry_production()
+    say(page, sc, "Đối chiếu model đang chạy với registry (stage production)",
+        f"{PROD_MODEL} = DEC04 seed 42, ngưỡng t_R {PROD_ENV['SOC_ML_THRESHOLD_OVERRIDE']}, chỉ binary-review")
+    chk(page, sc, "cấu hình server khớp model production của registry (DEC04 seed 42, t_R, binary-review)",
+        prod["model_version"] == PROD_MODEL and prod.get("bundle_dir") == PROD_ENV["SOC_ML_BUNDLE_DIR"]
+        and repr(float(prod["threshold"])) == PROD_ENV["SOC_ML_THRESHOLD_OVERRIDE"] and prod.get("policy_mode") == "binary-review",
+        {k: prod.get(k) for k in ("model_version", "bundle_dir", "threshold", "policy_mode", "high_tier")})
+    code, status = h.api(srv, "GET", "/api/v1/status", "reader-1", label="đọc status (model đang chạy)")
+    status = status if isinstance(status, dict) else {}
+    chk(page, sc, f"/api/v1/status: model_version {PROD_MODEL} (DEC04), policy binary-review",
+        code == 200 and status.get("model_version") == PROD_MODEL and status.get("policy_mode") == "binary-review",
+        {"status": code, "model_version": status.get("model_version"), "policy_mode": status.get("policy_mode")})
     batch = events[:30]
     say(page, sc, "Simulator gửi 30 event validation (không nhãn) qua API ingest",
         "model chấm từng event; event bị gắn cờ thành alert, còn lại Not flagged (không alert)")
@@ -324,6 +348,10 @@ def S01(h: Harness) -> None:
     chk(page, sc, "API brief chưa có kết quả (không 200) lúc alert đã xem được", code != 200, code)
     chk(page, sc, "alert có score và priority Medium (binary-review)",
         all(a["priority"] == "Medium" and a["score"] is not None for a in api_alerts))
+    code, tr = trace(h, srv, api_alerts[0])
+    served = ((tr or {}).get("prediction") or {}).get("model_version") if isinstance(tr, dict) else None
+    chk(page, sc, f"Prediction của alert ghi model_version {PROD_MODEL} (DEC04)", code == 200 and served == PROD_MODEL,
+        {"status": code, "model_version": served})
     say(page, sc, "Mở chi tiết flow trong lúc brief chưa xong", "dữ liệu flow xem được ngay, không cần chờ brief")
     row.get_by_title("Xem chi tiết flow").click()
     modal = page.locator("div.fixed").filter(has_text="Chi Tiết Network Flow")
@@ -547,12 +575,40 @@ def S04(h: Harness) -> None:
 
 
 # --------------------------------------------------------------------------- S05
+def short_alert_id(alert_id: str) -> str:
+    """Giống shortAlertId trong app/ui/shell/briefToastModel.ts (#145): chỉ để so nội dung popup."""
+    return f"{alert_id[:12]}..." if len(alert_id) > 16 else alert_id
+
+
+def dismiss_toasts(page: Any) -> int:
+    """Đóng mọi popup brief lỗi (nút Đóng thông báo) để popup không che nút trên bảng alert."""
+    closed = 0
+    buttons = page.get_by_test_id("brief-failure-toast").get_by_role("button", name="Đóng thông báo")
+    while buttons.count() and closed < 10:
+        buttons.first.click()
+        closed += 1
+        page.wait_for_timeout(300)
+    return closed
+
+
+def ingest_until_alert(h: Harness, srv: Server, events: List[Dict[str, Any]]) -> tuple:
+    """Gửi lần lượt tới event đầu tiên thành alert. Trả (kết quả đã gửi, event còn lại)."""
+    results: List[tuple] = []
+    for index, event in enumerate(events):
+        reply = ingest(h, srv, [event], "ingest từng event tới alert đầu tiên")
+        results += reply
+        if flagged(reply):
+            return results, events[index + 1:]
+    return results, []
+
+
 def S05(h: Harness) -> None:
     sc, events = h.sc, load_fixture()
     cases = (("llm503", "ERR_LLM_HTTP_503", "Provider trả 503 (giả lập trong process)"),
              ("llm429", "ERR_LLM_HTTP_429", "Provider trả 429 (giả lập trong process)"),
              ("llm-config", "ERR_LLM_CONFIG", "Cấu hình sai: worker gemini nhưng không có key"))
     page = None
+    popups: Dict[str, Any] = {}
     for index, (profile, code, label) in enumerate(cases):
         srv = start_server(h, profile, profile, db=f"{profile}.db", require_ready=False)
         if page is None:
@@ -560,55 +616,115 @@ def S05(h: Harness) -> None:
                                             "cấu hình sai là worker gemini không có key. D_LLM_MAX_RETRIES=0."])
         else:
             switch_server(page, sc, srv, h.tokens["analyst-a"], "analyst-a")
-        say(page, sc, f"{label}: gửi 30 event", "alert vẫn được tạo và lưu dù LLM lỗi")
-        results = ingest(h, srv, events[:30])
-        alerts = flagged(results)
-        chk(page, sc, f"[{code}] mọi event được nhận", all(s in (200, 201) for s, _ in results), [s for s, _ in results])
-        if not chk(page, sc, f"[{code}] có alert", bool(alerts), len(alerts)):
+        ready_status, ready = http("GET", srv.base + "/ready", timeout=5)
+        llm_ok = ((ready or {}).get("checks") or {}).get("brief_llm_configured") if isinstance(ready, dict) else None
+        if profile == "llm-config":
+            chk(page, sc, f"[{code}] /ready 503, check brief_llm_configured = false (#166), server vẫn nhận event",
+                ready_status == 503 and llm_ok is False, {"status": ready_status, "brief_llm_configured": llm_ok})
+        else:
+            chk(page, sc, f"[{code}] /ready 200, brief_llm_configured = true (có key giả, lỗi xảy ra lúc gọi provider)",
+                ready_status == 200 and llm_ok is True, {"status": ready_status, "brief_llm_configured": llm_ok})
+        # Phần 1: một alert, để popup lẻ có nút "Xem alert" (quá 3 lỗi trong 30 s thì #145 gộp popup).
+        say(page, sc, f"{label}: gửi lần lượt event tới khi có alert đầu tiên", "alert được tạo và lưu dù LLM lỗi")
+        results, rest = ingest_until_alert(h, srv, events[:30])
+        first = flagged(results)
+        if not chk(page, sc, f"[{code}] có alert", bool(first), len(first)):
             continue
-        states = h.wait_briefs(srv, [a["alert_id"] for a in alerts], 90)
-        chk(page, sc, f"[{code}] mọi brief kết thúc failed (không treo pending)", all(v == "failed" for v in states.values()), states)
-        now = {a["alert_id"]: a for a in h.alerts(srv)}
-        chk(page, sc, f"[{code}] alert còn đủ, priority/score không đổi, case open",
-            len(now) == len(alerts) and all((now[a["alert_id"]]["priority"], now[a["alert_id"]]["score"], now[a["alert_id"]]["case_status"])
-                                            == (a["priority"], a["score"], "open") for a in alerts), len(now))
-        aid = alerts[0]["alert_id"]
-        status, brief = h.api(srv, "GET", f"/api/v1/alerts/{aid}/brief", "reader-1", label="đọc brief lỗi")
-        chk(page, sc, f"[{code}] BriefResult failure có mã {code}",
-            status == 200 and (brief or {}).get("status") == "failure" and (brief or {}).get("error_code") == code,
-            {"status": status, "error_code": (brief or {}).get("error_code")})
-        ui_refresh(page)
-        row = ui_row(page, aid)
-        say(page, sc, "Bấm nút Failed trên hàng alert", f"panel lỗi có mã {code}, ghi alert vẫn được giữ, có đường xem flow")
-        row.get_by_role("button", name="Failed").click()
+        aid = first[0]["alert_id"]
+        state = h.wait_briefs(srv, [aid], 90)
+        say(page, sc, "Chờ dashboard polling thấy brief chuyển failed (không bấm gì)",
+            f"popup góc phải dưới: brief lỗi, mã {code}, alert vẫn được lưu, nút Xem alert", ms=1500, pos="top")
+        toast = page.get_by_test_id("brief-failure-toast").filter(has_text=short_alert_id(aid))
+        try:
+            _expect()(toast.first).to_be_visible(timeout=15_000)
+        except Exception:
+            pass
+        shown = toast.count() > 0 and toast.first.is_visible()
+        toast_text = toast.first.inner_text() if shown else ""
+        if shown:
+            toast.first.hover()  # giữ popup (tự ẩn sau 10 s trừ khi hover) để quay và kiểm
+        popups[code] = {"brief_status": state.get(aid), "kind": toast.first.get_attribute("data-kind") if shown else None,
+                        "text": toast_text}
+        sc.shot(page, f"popup-brief-loi-{code.lower()}")
+        chk(page, sc, f"[{code}] popup xuất hiện khi brief chuyển failed", shown and state.get(aid) == "failed",
+            {"brief_status": state.get(aid), "popup": shown}, pos="top")
+        chk(page, sc, f"[{code}] popup ghi đúng mã lỗi {code} và 'Alert vẫn được lưu'",
+            f"mã {code}" in toast_text and "Alert vẫn được lưu" in toast_text, toast_text[:300], pos="top")
+        view = toast.first.get_by_role("button", name="Xem alert") if shown else None
+        clicked_view = bool(view is not None and view.count())
+        if clicked_view:
+            page.wait_for_timeout(1200)
+            view.click()
+        else:
+            dismiss_toasts(page)
+            ui_refresh(page)
+            ui_row(page, aid).get_by_role("button", name="Failed").click()
         dialog = brief_dialog(page)
         _expect()(dialog).to_be_visible()
         page.wait_for_timeout(1800)
         sc.shot(page, f"panel-loi-{code.lower()}")
+        full = dialog.text_content() or ""
         text = dialog.inner_text()
+        chk(page, sc, f"[{code}] nút 'Xem alert' trên popup mở panel brief lỗi của đúng alert đó",
+            clicked_view and aid in full and f"Mã lỗi: {code}" in text,
+            {"bam_xem_alert": clicked_view, "alert_trong_panel": aid in full, "popup_con_lai": toast.count()}, pos="top")
         chk(page, sc, f"[{code}] panel lỗi hiện mã lỗi và 'Alert vẫn được giữ'", f"Mã lỗi: {code}" in text and "Alert vẫn được giữ" in text,
             text[:300])
         flow_button = dialog.get_by_role("button", name="Xem chi tiết flow")
         chk(page, sc, f"[{code}] panel lỗi có nút 'Xem chi tiết flow'", flow_button.count() > 0,
             "panel chỉ có câu hướng dẫn dùng nút trên bảng" if flow_button.count() == 0 else None)
+        modal = page.locator("div.fixed").filter(has_text="Chi Tiết Network Flow")
         if flow_button.count():
+            say(page, sc, "Bấm 'Xem chi tiết flow' trong panel lỗi", "panel brief đóng, mở chi tiết flow của cùng alert", ms=1500)
             flow_button.first.click()
+            _expect()(modal).to_be_visible()
+            page.wait_for_timeout(1500)
+            sc.shot(page, f"flow-tu-panel-loi-{code.lower()}")
+            chk(page, sc, f"[{code}] nút 'Xem chi tiết flow' mở flow của đúng alert, panel brief đã đóng",
+                aid in (modal.first.text_content() or "") and brief_dialog(page).count() == 0)
         else:
             dialog.get_by_role("button", name="Đóng Incident Brief").click()
             say(page, sc, "Mở flow bằng nút trên bảng alert", "dữ liệu flow vẫn xem được khi brief lỗi", ms=1500)
+            dismiss_toasts(page)
             ui_row(page, aid).get_by_title("Xem chi tiết flow").click()
-        modal = page.locator("div.fixed").filter(has_text="Chi Tiết Network Flow")
-        _expect()(modal).to_be_visible()
-        page.wait_for_timeout(1200)
+            _expect()(modal).to_be_visible()
+            page.wait_for_timeout(1200)
         modal.get_by_role("button", name="Đóng", exact=True).click()
+        # Phần 2: phần còn lại của 30 event, nhiều brief lỗi cùng lúc.
+        say(page, sc, f"Gửi nốt {len(rest)} event còn lại của lô 30", "các alert mới đều failed; nhiều lỗi dồn dập thì popup gộp",
+            pos="top")
+        more = ingest(h, srv, rest)
+        results += more
+        alerts = first + flagged(more)
+        chk(page, sc, f"[{code}] mọi event được nhận", all(s in (200, 201) for s, _ in results), [s for s, _ in results])
+        states = h.wait_briefs(srv, [a["alert_id"] for a in alerts], 90)
+        page.wait_for_timeout(6000)  # một chu kỳ polling 5 s của dashboard
+        kinds = [page.get_by_test_id("brief-failure-toast").nth(i).get_attribute("data-kind")
+                 for i in range(page.get_by_test_id("brief-failure-toast").count())]
+        popups[code]["sau_lo_30"] = {"so_alert": len(alerts), "popup_dang_hien": kinds}
+        sc.shot(page, f"popup-sau-lo-{code.lower()}")
+        chk(page, sc, f"[{code}] mọi brief kết thúc failed (không treo pending)", all(v == "failed" for v in states.values()), states)
+        now = {a["alert_id"]: a for a in h.alerts(srv)}
+        chk(page, sc, f"[{code}] alert còn đủ, priority/score không đổi, case open",
+            len(now) == len(alerts) and all((now[a["alert_id"]]["priority"], now[a["alert_id"]]["score"], now[a["alert_id"]]["case_status"])
+                                            == (a["priority"], a["score"], "open") for a in alerts), len(now))
+        status, brief = h.api(srv, "GET", f"/api/v1/alerts/{aid}/brief", "reader-1", label="đọc brief lỗi")
+        chk(page, sc, f"[{code}] BriefResult failure có mã {code}",
+            status == 200 and (brief or {}).get("status") == "failure" and (brief or {}).get("error_code") == code,
+            {"status": status, "error_code": (brief or {}).get("error_code")})
+        dismiss_toasts(page)
         if index == 0:
+            ui_refresh(page)
             say(page, sc, "Analyst vẫn xử lý alert khi brief lỗi: bấm Xác nhận", "case chuyển acknowledged, priority giữ nguyên")
             ui_action(page, aid, "Xác nhận", "E2E: brief lỗi, xem tay dữ liệu flow")
             a = h.alert(srv, aid)
             chk(page, sc, f"[{code}] vẫn xác nhận được alert, priority/score giữ nguyên",
-                a["case_status"] == "acknowledged" and (a["priority"], a["score"]) == (alerts[0]["priority"], alerts[0]["score"]))
+                a["case_status"] == "acknowledged" and (a["priority"], a["score"]) == (first[0]["priority"], first[0]["score"]))
         h.save_state(srv, f"state-after-{profile}")
         srv.stop()
+    sc.observe("popup brief lỗi theo ca (loại, nội dung, popup còn hiện sau lô 30)", popups)
+    sc.notes.append("Popup lẻ có nút Xem alert chỉ khi không quá 3 lỗi trong 30 s (#145); vì vậy mỗi ca gửi tới alert "
+                    "đầu tiên, kiểm popup, rồi mới gửi phần còn lại.")
     outro(page, sc)
 
 
@@ -904,6 +1020,18 @@ def _prom_value(prom: str, query: str) -> Optional[float]:
         return None
 
 
+def _prom_series(prom: str, query: str) -> List[Dict[str, str]]:
+    status, body = http("GET", prom + "/api/v1/query?query=" + urllib.request.quote(query))
+    try:
+        return [dict(r["metric"]) for r in body["data"]["result"]]
+    except (TypeError, KeyError):
+        return []
+
+
+MODEL_ROW = "Sức khỏe model (monitor drift theo lô)"
+MODEL_ROW_PANELS = ("Detector suy giảm (kênh ttl_drift)", "Alarm theo kênh (cửa sổ cuối)", "Lần chạy monitor gần nhất")
+
+
 def _place_status(directory: Path, source: Optional[Path]) -> None:
     target = directory / "monitor-status.json"
     if source is None:
@@ -922,6 +1050,7 @@ def S10(h: Harness) -> None:
     control, degraded = examples / "monitor-status.control.json", examples / "monitor-status.ttl_shift.json"
     sc.notes.append("File monitor-status đặt thủ công từ examples của #162 (control, ttl_shift) vào thư mục mount của compose.")
     sc.notes.append("Luật SocMonitorStale có for: 15m; clip ghép 3 đoạn, đoạn chờ không quay.")
+    sc.notes.append("Compose dùng model mặc định của #165 (không truyền SOC_ML_BUNDLE_DIR/SOC_ML_THRESHOLD_OVERRIDE).")
     dash = graf + "/d/soc-operations?orgId=1&refresh=10s&from=now-30m&to=now&kiosk"
 
     def grafana_page(actor: str, head: str, lines: List[str]) -> Any:
@@ -937,14 +1066,28 @@ def S10(h: Harness) -> None:
         card(page, head, lines, ms=4500)
         return page
 
-    def show_model_row(page: Any) -> str:
-        row = page.get_by_text("Sức khỏe model", exact=False).first
+    def show_model_row(page: Any, hold_ms: int = 8000) -> tuple:
+        """Cuộn tới tiêu đề hàng (không phải chữ trong panel Cách đọc), dừng để panel nạp và hiện đủ.
+
+        Trả (chữ trên trang, {panel: nằm trọn trong khung hình}).
+        """
+        row = page.get_by_text(MODEL_ROW, exact=True).first
         try:
-            row.scroll_into_view_if_needed(timeout=15000)
+            row.wait_for(timeout=15000)
+            row.evaluate("e => e.scrollIntoView({block: 'start'})")
         except Exception:
+            page.mouse.move(VIEW["width"] / 2, VIEW["height"] / 2)
             page.mouse.wheel(0, 2400)
-        page.wait_for_timeout(5000)
-        return page.inner_text("body")
+        page.wait_for_timeout(hold_ms)
+        visible = {}
+        for title in MODEL_ROW_PANELS:
+            box = None
+            try:
+                box = page.get_by_text(title, exact=True).first.bounding_box(timeout=3000)
+            except Exception:
+                pass
+            visible[title] = bool(box) and box["y"] >= 0 and box["y"] + box["height"] <= VIEW["height"]
+        return page.inner_text("body"), visible
 
     def show_prom_alerts(page: Any, name: str) -> None:
         page.goto(prom + "/alerts")
@@ -963,12 +1106,30 @@ def S10(h: Harness) -> None:
     p1 = grafana_page("p1-binh-thuong", f"{sc.sid} · {sc.title}",
                       [f"Mục tiêu: {sc.goal}", f"PR liên quan: {sc.prs}", f"Commit {git_commit()[:7]}",
                        "Đoạn 1/3: file monitor-status bình thường (control, examples của #162)."])
-    say(p1, sc, "Xem hàng 'Sức khỏe model' với file trạng thái bình thường", "degraded = 0, không alarm kênh nào")
-    text = show_model_row(p1)
+    prod = registry_production()
+    want_threshold = repr(float(prod["threshold"]))
+    say(p1, sc, "Xem bảng 'Model và policy đang chạy' (đầu dashboard)",
+        f"model {prod['model_version']} (DEC04 seed 42), ngưỡng t_R {want_threshold} đủ chữ số", ms=3500)
+    p1.wait_for_timeout(2500)
+    sc.shot(p1, "bang-model-dec04")
+    top_text = p1.inner_text("body")
+    infos = _prom_series(prom, "soc_model_info == 1")
+    sc.observe("soc_model_info qua Prometheus (nguồn bảng model)", infos)
+    chk(p1, sc, f"Prometheus soc_model_info: model {prod['model_version']} (DEC04), threshold {want_threshold}",
+        len(infos) == 1 and infos[0].get("model_version") == prod["model_version"] == PROD_MODEL
+        and infos[0].get("threshold") == want_threshold == PROD_ENV["SOC_ML_THRESHOLD_OVERRIDE"], infos)
+    chk(p1, sc, f"bảng model trên Grafana hiện {PROD_MODEL} và cột ngưỡng {want_threshold} (đủ chữ số)",
+        PROD_MODEL in top_text and want_threshold in top_text,
+        {"model": PROD_MODEL in top_text, "nguong": want_threshold in top_text})
+    say(p1, sc, "Cuộn xuống hàng 'Sức khỏe model' với file trạng thái bình thường",
+        "thấy 3 panel: detector suy giảm = 0, alarm theo kênh, tuổi lần chạy monitor", ms=1500)
+    text, visible = show_model_row(p1)
     sc.shot(p1, "suc-khoe-binh-thuong")
+    chk(p1, sc, "khung hình thấy trọn 3 panel của hàng Sức khỏe model (degraded, alarm, tuổi lần chạy)",
+        all(visible.values()), visible)
     chk(p1, sc, "Prometheus đọc được file (soc_monitor_status_available = 1)", bool(available))
     chk(p1, sc, "soc_monitor_degraded = 0 khi file bình thường", _prom_value(prom, "soc_monitor_degraded") == 0.0)
-    chk(p1, sc, "dashboard có hàng 'Sức khỏe model'", "Sức khỏe model" in text)
+    chk(p1, sc, "dashboard có hàng 'Sức khỏe model'", MODEL_ROW in text)
     chk(p1, sc, "SocTTLDriftDegraded không firing", _prom_alert_state(prom, "SocTTLDriftDegraded") == "inactive")
     # Đoạn 2: degraded
     say(p1, sc, "Thay file trạng thái bằng bản ttl_shift (kênh ttl_drift báo)", "soc_monitor_degraded = 1, sau for: 1m alert firing")
@@ -976,8 +1137,9 @@ def S10(h: Harness) -> None:
     t0 = time.monotonic()
     became = wait_until(lambda: _prom_value(prom, "soc_monitor_degraded") == 1.0, 120, 5)
     p1.reload()
-    page_text = show_model_row(p1)
+    page_text, visible = show_model_row(p1)
     sc.shot(p1, "suc-khoe-degraded")
+    sc.observe("panel hàng Sức khỏe model trong khung hình (degraded)", visible)
     chk(p1, sc, "soc_monitor_degraded = 1 sau khi đặt file ttl_shift", bool(became))
     firing = wait_until(lambda: _prom_alert_state(prom, "SocTTLDriftDegraded") == "firing", 240, 5)
     sc.observe("thời gian tới SocTTLDriftDegraded firing (giây)", round(time.monotonic() - t0))
@@ -988,7 +1150,8 @@ def S10(h: Harness) -> None:
     show_prom_alerts(p1, "SocTTLDriftDegraded")
     sc.shot(p1, "prometheus-ttl-firing")
     chk(p1, sc, "SocTTLDriftDegraded firing", bool(firing), _prom_alert_state(prom, "SocTTLDriftDegraded"))
-    sc.observe("chữ trên dashboard khi degraded (rút gọn)", page_text[:400])
+    row_text = page_text[page_text.find(MODEL_ROW):] if MODEL_ROW in page_text else page_text
+    sc.observe("chữ hàng Sức khỏe model khi degraded (rút gọn)", row_text[:400])
     # Đoạn 3: thiếu file
     say(p1, sc, "Xóa file trạng thái (monitor không chạy)", "soc_monitor_status_available = 0; SocMonitorStale pending rồi firing sau 15 phút")
     _place_status(status_dir, None)
@@ -1006,8 +1169,9 @@ def S10(h: Harness) -> None:
     p3 = grafana_page("p3-stale", f"{sc.sid} · Đoạn 3/3",
                       [f"Đã chờ {waited // 60} phút {waited % 60} giây sau khi xóa file (luật for: 15m, đoạn chờ không quay)."])
     say(p3, sc, "Xem lại hàng 'Sức khỏe model' khi thiếu file", "panel báo không có trạng thái monitor")
-    show_model_row(p3)
+    _, visible = show_model_row(p3)
     sc.shot(p3, "suc-khoe-thieu-file")
+    sc.observe("panel hàng Sức khỏe model trong khung hình (thiếu file)", visible)
     say(p3, sc, "Mở trang Alerts của Prometheus", "SocMonitorStale firing")
     show_prom_alerts(p3, "SocMonitorStale")
     sc.shot(p3, "prometheus-stale-firing")
