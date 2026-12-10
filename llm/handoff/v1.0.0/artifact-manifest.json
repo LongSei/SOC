@@ -693,6 +693,18 @@
       "sha256": "6ba5171b6bc8cb3fe21f87bd5e53d49b27507323012065633144312719326e82"
     },
     {
+      "path": "llm/openrouter.py",
+      "sha256": "146aa91082ddcb0e5051fbe2de8d0cac4d1a7495df241405867e810fb3b8f56a"
+    },
+    {
+      "path": "llm/providers.py",
+      "sha256": "83e9e0e1e99efec39646acb53d7fee30606164c0e91165b91d4526a9662650ce"
+    },
+    {
+      "path": "tests/llm/test_openrouter.py",
+      "sha256": "81f58c67f7bee255221a6f2eb3a54ac07060d66409add807dbe307de5998724e"
+    },
+    {
       "path": "app/ui/brief/briefClaims.ts",
       "sha256": "937b6bcb367fe65ca0098f1a1750b39f31b6e6ee13087697424370634539a24e"
     },

@@ -1,0 +1,106 @@
+{
+  "protocol_id": "v1.0.0-C-release-gate",
+  "protocol_version": 1,
+  "status": "declared_before_run",
+  "declared_on": "2026-12-10",
+  "task": "v1.0.0-C (do A đề xuất; C review và quyết định; D review phần brief)",
+  "purpose": "Bộ test cổng phát hành v1.0.0 gồm ba phần: tải +8% alert, chaos LLM (503/timeout) không mất alert, diễn tập rollback bundle bằng biến môi trường. Protocol này được commit trước khi chạy bất kỳ phép đo nào; kết quả không đạt vẫn được ghi.",
+  "common": {
+    "compute": "GitHub Actions runner ubuntu-24.04 (workflow release-gate). Không dùng máy thuê, không gọi API trả phí, không cần secret.",
+    "llm": "Không gọi LLM thật. Phần tải dùng worker brief stub (retrieval thật, generator xác định). Phần chaos dùng GeminiGenerator thật của D nhưng transport HTTP (urllib build_opener) được thay bằng bản giả trả 503/timeout/thành công; key là chuỗi giả.",
+    "fixture": {
+      "path": "data/fixtures/unsw-v2-demo-val/runtime/replay.jsonl",
+      "source_split": "validation (dataset v2), 1.000 event liên tiếp theo stime, không nhãn",
+      "sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+      "pin_commit": "1088df3755aced74c5be9e13d3a4bad5013a7ee7",
+      "materialization": "Nếu file chưa có trong checkout (PR #115 chưa merge vào main), lấy đúng byte từ pin_commit bằng git show vào thư mục tạm ngoài repo và kiểm sha256 trước khi dùng. Sai hash hoặc không lấy được: trong CI (SOC_RELEASE_GATE_REQUIRE_FIXTURE=1) test lỗi, không tự đổi sang fixture khác.",
+      "labels": "Không đọc evaluator/ground_truth.csv. Gate không dùng nhãn; validation đã dùng chọn model/ngưỡng nên số đo chỉ mô tả vận hành, không phải benchmark."
+    },
+    "configurations": {
+      "shadow": {
+        "description": "Bundle production hiện tại trên main, là đích rollback sau #132.",
+        "env": "SOC_ML_BUNDLE_DIR và SOC_ML_THRESHOLD_OVERRIDE không đặt (mặc định ml/bundle, ngưỡng trong metadata).",
+        "expected_model_version": "v0.2.0_f2_optimized",
+        "expected_threshold": 0.8500000000000002,
+        "expected_threshold_source": "bundle_metadata"
+      },
+      "production": {
+        "description": "Cấu hình production đề xuất ở #132 (DEC04 seed 42 tại t_R, binary-review).",
+        "env": "SOC_ML_BUNDLE_DIR=<bundle seed 42>, SOC_ML_THRESHOLD_OVERRIDE=0.617296224162088",
+        "bundle_dir": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+        "expected_model_version": "v0.2.0-baseline-seed-42",
+        "expected_threshold": 0.617296224162088,
+        "expected_threshold_source": "diagnostic_override",
+        "seed42_bytes": "Trên main, metadata.json và training_receipt.json của bundle seed 42 khác byte với manifest.json của bundle (LF thay vì CRLF; #116/#132 sửa). Gate dùng checkout nếu cả 4 artifact khớp sha256 và size_bytes trong manifest. Nếu không, dựng bản tạm ngoài repo: copy bundle, đổi LF -> CRLF chỉ cho file lệch, và chỉ dùng khi sha256 và size_bytes khớp manifest. Không khớp: phần dùng seed 42 ghi not_run kèm phụ thuộc #116/#132, gate tổng không được ghi pass."
+      },
+      "common_env": "SOC_ML_ADAPTER=bundle, SOC_POLICY_MODE=binary-review, SOC_EVENT_SCHEMA_PATH mặc định (profile development, schema của fixture là bản sao byte-for-byte)."
+    },
+    "percentile": "Nearest rank như evaluation/TERMINAL_PROTOCOL.md; không đủ mẫu là null.",
+    "reports": "Mỗi phần ghi JSON vào SOC_RELEASE_GATE_OUT (artifact CI), kèm commit, số CPU runner, phiên bản Python."
+  },
+  "parts": {
+    "load": {
+      "question": "Khi số alert tạo ra mỗi giây tăng ít nhất 8% (tốc độ replay x1,1 và cấu hình production mới tạo thêm alert), P95 độ trễ ingestion -> alert stored có hồi quy so với baseline trên cùng runner không, và có mất event/alert không?",
+      "server": "uvicorn app.backend.main:app trong process riêng, SQLite file mới cho mỗi lượt, SOC_AUTH_MODE=keys với token ingest/reader sinh ngẫu nhiên, SOC_BRIEF_WORKER=stub, SOC_BRIEF_ASYNC=true, các giá trị khác mặc định của config.py.",
+      "warmup": "Trước mỗi lượt đo: 50 event đầu fixture với run_id riêng, không tính vào số đo.",
+      "runs": [
+        {"name": "baseline", "configuration": "shadow", "rate_events_per_s": 20.0, "concurrency": 4, "events": 1000},
+        {"name": "stress", "configuration": "production", "rate_events_per_s": 22.0, "concurrency": 4, "events": 1000,
+         "fallback_if_seed42_unusable": "configuration shadow, cùng tốc độ 22 event/s; report ghi rõ"}
+      ],
+      "pacing": "Open-loop: event i được gửi không sớm hơn start + i/rate; 4 luồng gửi.",
+      "metric_primary": "Thời gian HTTP POST /api/v1/events (đo phía client, cùng máy) của các request trả 201. Alert được commit trước khi response trả về nên đây là cận trên của ingestion -> alert stored.",
+      "metric_secondary": "alerts.created_at_ms trừ thời điểm gửi (epoch ms), chỉ báo cáo.",
+      "criteria": {
+        "L1_integrity": "Hard. Mỗi lượt: 0 lỗi transport/HTTP ngoài 200/201; số event trong DB = số event gửi; số response 201 = số dòng alerts của run; mọi alert_id trả về có trong DB; mọi prediction status success (0 Unscored).",
+        "L2_stress_valid": "Hard. alerts/s(stress) / alerts/s(baseline) >= 1.08, alerts/s = số alert / thời gian gửi. Không đạt thì phép thử tải không hợp lệ (không đủ +8%).",
+        "L3_relative_regression": "Hard. P95_stress <= 1.5 x P95_baseline + 5 ms (cùng job, cùng runner).",
+        "L4_product_target": "Hard. P95_stress <= 2000 ms (shared/policy.v1.yaml fixed_test_targets.alert_p95_ms_initial).",
+        "L5_reference_only": "Không phải gate. So P95 với 35 ms và với ml/reports/latency-serving-fix.json (p95 28,79 ms). Số 28,79 ms chỉ đo adapter.predict tuần tự trên macOS arm64, không gồm HTTP/SQLite/brief, nên không so trực tiếp được với P95 HTTP trên runner CI.",
+        "min_samples": "Baseline phải có >= 100 response 201; ít hơn thì phần tải không hợp lệ."
+      },
+      "hardware_note": "Runner CI dùng chung, khác phần cứng production; chỉ dùng như kiểm hồi quy tương đối giữa hai lượt trên cùng runner, không phải SLO production."
+    },
+    "chaos_llm": {
+      "question": "Khi provider LLM lỗi 503 hoặc timeout (100% và 50% số lời gọi), alert có bị mất, bị ghi đè, hiển thị sau brief, hoặc có brief trùng không; trạng thái brief có phản ánh đúng thất bại không?",
+      "setup": "Process pytest, SQLite trong bộ nhớ, ML mock (sttl=254 -> score 0.95, luôn tạo alert) để cô lập LLM; SOC_BRIEF_WORKER=gemini, async, 2 worker, SOC_BRIEF_MAX_ATTEMPTS=2, D_LLM_MAX_RETRIES=0 (mặc định production); key giả; 40 event, mỗi event một alert.",
+      "scenarios": {
+        "http503_all": "Mọi lời gọi transport trả HTTPError 503.",
+        "timeout_all": "Mọi lời gọi transport ném socket.timeout.",
+        "http503_half": "Lời gọi thứ 1, 3, 5, ... trả 503; lời gọi chẵn trả response Gemini hợp lệ với nội dung do generator stub xác định tạo từ payload."
+      },
+      "gating": "Transport giả bị chặn cho tới khi cả 40 POST đã trả response và alert đã được đọc lại qua API.",
+      "criteria": {
+        "C1_alert_before_brief": "Hard. Mọi POST trả 201 với brief_status pending; GET alert trả 200 trước khi transport được mở.",
+        "C2_no_alert_lost": "Hard. Sau khi hàng đợi xả hết: số alert = 40; priority, score, case_status, policy_version, created_at_ms của từng alert giống lúc POST.",
+        "C3_no_duplicate_brief": "Hard. Đúng một BriefJob và tối đa một BriefResult mỗi alert; số lời gọi transport = số job (max_retries 0); gửi lại cùng 40 event trả duplicate, không tạo job hay lời gọi LLM mới.",
+        "C4_brief_status_reflects_failure": "Hard. Alert có BriefResult failure thì brief_status failed và error_code là ERR_LLM_HTTP_503 hoặc ERR_LLM_TIMEOUT; alert có BriefResult success thì ready. http503_half: đúng 20 failed, 20 ready.",
+        "C5_failure_does_not_overwrite": "Hard. Audit log trước khi mở transport vẫn còn nguyên sau đó; không có action/case nào đổi; BriefResult failure gửi qua callback của worker ngoài không đổi priority/score/case_status, gửi lại y hệt trả duplicate, result khác cho cùng job trả 409.",
+        "C6_alert_level_metric": "Hard. /api/v1/metrics durable.alerts_by_brief_status.failed bằng số failure.",
+        "C7_job_level_failure_signal": "Đánh dấu xfail strict (phát hiện từ PR #133): khi worker trả BriefResult failure, job bị ghi done nên brief_queue.terminal_errors và luật/panel dựa trên nó không thấy lỗi LLM. Kỳ vọng: có một mapping trong /api/v1/metrics durable chứa error_code của lỗi LLM với đúng số lỗi. Không đổi contract BriefResult; đề xuất sửa nằm trong PR."
+      }
+    },
+    "rollback": {
+      "question": "Chuyển production <-> shadow bằng biến môi trường và restart có tái tạo đúng score và đúng danh sách feature trước/sau rollback không?",
+      "slice": "200 event đầu fixture validation (theo thứ tự file).",
+      "sequence": "Bốn process mới liên tiếp: production(a) -> shadow(a) -> production(b) -> shadow(b). Mỗi process: create_app, POST từng event qua /api/v1/events (TestClient, brief disabled, SQLite file riêng), đọc bảng predictions.",
+      "criteria": {
+        "R1_reproducible": "Hard. production(a) và production(b), shadow(a) và shadow(b): status, score (so bằng nhau tuyệt đối), binary_prediction, model_version giống hệt cho cả 200 event.",
+        "R2_identity": "Hard. model_version, threshold và threshold_source của mỗi cấu hình đúng như common.configurations.",
+        "R3_offline_parity": "Hard. Score của process bằng tuyệt đối score của ml.adapter.PredictionAdapter gọi trực tiếp với cùng bundle/ngưỡng trên cùng event.",
+        "R4_feature_lists": "Hard. event_feature_columns và model_feature_columns của adapter đang phục vụ khớp manifest của bundle (seed 42: 43/43 theo manifest; ml/bundle: model 37 theo manifest, event theo preprocessor.feature_columns); giống nhau trước và sau rollback; mọi cột event của cả hai bundle có trong properties của event schema runtime và có trong mọi event của lát.",
+        "R5_fail_safe": "Hard. SOC_ML_BUNDLE_DIR trỏ thư mục không tồn tại: mọi event thành Unscored, 0 Not flagged.",
+        "R6_status_reports_serving_model": "Đánh dấu xfail strict (phụ thuộc #116): /api/v1/status model_version phải bằng model_version đang phục vụ sau khi chuyển sang production; trên main endpoint đọc cố định ml/bundle.",
+        "R7_restart_required": "Hard, ghi nhận hành vi: đổi settings trong process đang chạy không đổi adapter đã nạp (cache mỗi process), nên rollback cần restart như RUNBOOK/#132 ghi."
+      },
+      "feature_parity_reuse": "Branch v1.0/b-feature-parity (C13) chưa push lúc khai báo; nếu sau này có test parity thì thay R4 bằng test đó trong PR khác."
+    }
+  },
+  "verdict_rule": "Gate tổng chỉ ghi pass khi mọi tiêu chí Hard của cả ba phần đạt và không phần nào not_run. Mục xfail là lỗ hổng đã biết, không tính là đạt. Kết quả là đề xuất cho C (owner), không tự động chặn hay mở release.",
+  "not_claimed": [
+    "Không phải SLO production: runner CI khác phần cứng production và server, client chạy cùng máy.",
+    "Không chứng minh chất lượng model hay brief; không dùng nhãn.",
+    "Chaos dùng transport giả, không chứng minh hành vi của Gemini thật khi quá tải.",
+    "Rollback chỉ kiểm cấu hình biến môi trường và restart, không kiểm registry/promotion gate (#127)."
+  ]
+}
