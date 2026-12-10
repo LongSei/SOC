@@ -195,7 +195,7 @@ Luật cảnh báo (xem trên `/alerts` của Prometheus; không có Alertmanage
 | `SocBackendDown` (critical) | `up{job="soc-backend"} == 0` trong 2 phút | Không scrape được `/metrics`: backend dừng/chưa ready hoặc token reader sai (401). Xem `/ready`, log, `/targets` |
 | `SocPredictionErrorsIncreasing` | `increase(soc_predictions_total{status="error"}[15m]) > 0` trong 5 phút | Có alert `Unscored` mới do lỗi ML. Mục 2 "Bundle ML hỏng/thiếu"; xem `soc_prediction_errors_total` theo `error_code` |
 | `SocBriefFailuresIncreasing` | `sum(delta(soc_brief_jobs{status=~"failed\|expired"}[15m])) >= 3` trong 5 phút | Brief lỗi tăng (LLM/quota/timeout, `ERR_QUEUE_FULL`). Alert vẫn hiện. Mục 2 "LLM/Gemini lỗi" |
-| `SocBriefFallbackRateHigh` | Trong 30 phút: alert chuyển sang `brief_status` failed / (ready + failed) > 20% và mẫu số >= 10, kéo dài 10 phút | Nhiều alert thiếu brief. Gồm cả BriefResult failure (lỗi LLM/quota/timeout, job `done`) mà `SocBriefFailuresIncreasing` không thấy. Xem panel "Lý do fallback" trên dashboard vận hành, mục 2 "LLM/Gemini lỗi" |
+| `SocBriefFallbackRateHigh` | Trong 30 phút: brief failed / (ready + failed) > 20% và mẫu số >= 10, kéo dài 10 phút. failed = `increase(soc_brief_results_total{status="failure"})` + `delta(soc_brief_jobs{status=~"failed\|expired"})`; ready = `increase(soc_brief_results_total{status="success"})` | Nhiều alert thiếu brief. Gồm cả BriefResult failure (lỗi LLM/quota/timeout, job `done`) mà `SocBriefFailuresIncreasing` không thấy. Xem panel "Lý do fallback" (theo `error_code`/`last_error`) trên dashboard vận hành, mục 2 "LLM/Gemini lỗi" |
 | `SocBriefQueueBacklog` | `soc_brief_queue_depth > 500` trong 5 phút | Tồn đọng, tiến tới `SOC_BRIEF_QUEUE_MAX`. Mục 2 "Backlog brief" |
 | `SocBriefQueueStale` | `soc_brief_queue_oldest_active_age_seconds > 900` trong 5 phút | Job chờ quá 15 phút: worker kẹt hoặc LLM chậm |
 
@@ -203,14 +203,16 @@ Giới hạn:
 
 - Ngưỡng là giá trị development thận trọng, chưa chốt theo DEC05; chưa có kênh thông báo.
 - Số liệu durable đọc từ SQLite mỗi lần scrape (15 s); `soc_ingest_results_total` và
-  `soc_process_counter_total` reset khi backend restart (`increase()` xử lý reset). Series theo
-  `error_code`/`last_error` chỉ xuất hiện khi đã có lỗi, nên luật dùng series luôn có
-  (`soc_predictions_total{status="error"}`, `soc_brief_jobs`).
+  `soc_process_counter_total` reset khi backend restart (`increase()` xử lý reset). Series
+  `soc_prediction_errors_total{error_code}` và `soc_brief_jobs_terminal_by_error{last_error}` chỉ
+  xuất hiện khi đã có lỗi, nên luật dùng series luôn có (`soc_predictions_total{status="error"}`,
+  `soc_brief_jobs`, `soc_brief_results_total` luôn có sample 0 cho các mã đã biết).
 - Đây là số liệu vận hành, không phải metric đánh giá model; không có latency p95.
 - Worker trả BriefResult status failure thì job ghi `done` (không vào `soc_brief_jobs{status="failed"}`
-  hay `soc_brief_jobs_terminal_by_error`), chỉ alert chuyển `brief_status` failed; vì vậy
-  `error_code` của các lỗi LLM chưa có trên Prometheus. Độ trễ brief end-to-end, nguồn brief
-  (LLM/stub) và drift/FPR của monitor online cũng chưa có metric (dashboard vận hành ghi rõ).
+  hay `soc_brief_jobs_terminal_by_error`); `error_code` của các lỗi này lấy từ counter
+  `soc_brief_results_total{status="failure",error_code}` (mã lạ gộp `other`). Độ trễ brief
+  end-to-end, nguồn brief (LLM/stub) và drift/FPR của monitor online chưa có metric (dashboard vận
+  hành ghi rõ).
 - Smoke test `monitoring-smoke` trong `.github/workflows/container.yml` chạy compose với token/mật
   khẩu dev-only rồi kiểm `up`, `soc_events_total`, luật đã nạp, Grafana health/datasource/dashboard
   bằng `deployment/monitoring_smoke.py`. Stack chỉ được kiểm chạy thật trong CI.
