@@ -388,8 +388,10 @@ d30c4b3093c3f026f7975bac1aa862708d7023b7e513c9149fc4d16ec694fbd9  llm/lab/report
 7c22cf9b944f83c70b06addaa671ae1b29af168d820df8ec41f28c91c20a8411  llm/lab/reports/diag-gen-r9-20261210/rescore-R0.md
 1f1fd05f674f5a9a7c28eea49fd1c1fbe932801f43163b1d208d2a9540b40ed9  llm/lab/reports/diag-gen-r9-20261210/rescore.json
 d2f04dc7bddfdbf0dc69ea12827eabcd9ba1ea069d21d5e2ef8f8d184dfbf57a  llm/lab/reports/diag-gen-r9-20261210/rescore.md
+de8cd7902ab81d59a569d01e4536b9fcd26a24e0cb054d8a56e7d97459cb4803  llm/lab/reports/loop-gen-v1/README.md
 06dbfb8aeeb5a11adaa20e4a14b2774e17a12be90f18d669a2551c56fe4afb65  llm/lab/reports/loop-gen-v1/dev-event-ids.txt
 6936743fad9be4a913294d7ab434eef2fbf6cf1e3abce97e25e4a7774fd62ea1  llm/lab/reports/loop-gen-v1/final-event-ids.txt
+c4d2b9b2e881f0312a8d405a438e3f791bf195e337e0dcd65c78d1a59cfc3151  llm/lab/reports/loop-gen-v1/loop-metrics.json
 24c37dd21f2ccbdabe947db4afa25e171e0c78e58c2a81ff0830f272c2b6f538  llm/lab/reports/v1-run-48305074025/README.md
 e2c0a5a4a9e647efebcb92b3de0a0bf4a73fffea0ad6807052e96d87b3e73af7  llm/lab/reports/v1-run-48305074025/generation-offline-V6.md
 06c105ab74e731b4388bc784d0d1c9342acb026bb513bb3bdfb8cad275cc74c1  llm/lab/reports/v1-run-48305074025/rag-lab-report.json
