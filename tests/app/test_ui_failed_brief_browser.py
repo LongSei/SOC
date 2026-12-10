@@ -195,6 +195,8 @@ def test_toast_on_transition_opens_failed_panel_and_auto_hides(page, ui_url):
     other = alert_n(8, "pending")
     state["alerts"] = [*state["alerts"], other]
     page.clock.run_for(POLL_MS + 100)
+    # Chờ lần polling này thật sự nhận alert 8 ở pending rồi mới đổi sang failed (tránh race trong fixture).
+    expect(page.get_by_role("row").filter(has_text="synthetic-event-8")).to_contain_text("Đang tạo")
     state["alerts"] = [state["alerts"][0], {**other, "brief_status": "failed"}]
     page.clock.run_for(POLL_MS + 100)
     expect(toasts).to_have_count(1)
