@@ -56,6 +56,8 @@ llm/evaluation
 llm/handoff
 llm/learning
 ml/reports
+# Ngoại lệ: bundle production theo ml/registry/models.v1.json (DEC04 seed 42), Dockerfile COPY đúng thư mục này.
+!ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42
 ml/experiments
 evaluation/reports
 handoffs

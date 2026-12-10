@@ -40,7 +40,13 @@ COPY app/__init__.py app/__init__.py
 COPY app/backend/ app/backend/
 # Bundle model B (manifest/metadata/preprocessor/model) và code adapter.
 COPY ml/*.py ml/
+# ml/bundle (v0.2.0_f2_optimized) là stage shadow trong ml/registry/models.v1.json, giữ để rollback.
 COPY ml/bundle/ ml/bundle/
+# Bundle production theo ml/registry/models.v1.json (#127, #132): baseline DEC04 seed 42 (~0,5 MB, đã
+# commit; adapter B kiểm sha256 từng artifact theo manifest.json của bundle lúc nạp). .dockerignore
+# loại ml/reports nhưng có ngoại lệ đúng thư mục này. Đổi model production thì sửa cả dòng này, ENV
+# bên dưới và deployment/docker-compose.yml (tests/app/test_container_files.py kiểm khớp registry).
+COPY ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42/ ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42/
 # Worker/retrieval D: code, profile retrieval pin sẵn và corpus (development.md cho profile
 # legacy-development; source-rights cho trình xem tham chiếu).
 COPY llm/*.py llm/
@@ -51,12 +57,15 @@ COPY data/fixtures/unsw-v2-development/runtime/event.schema.json data/fixtures/u
 # Dashboard đã build: backend phục vụ / và /assets từ app/ui/dist.
 COPY --from=ui /ui/dist/ app/ui/dist/
 
-# Cấu hình mặc định an toàn cho CI/demo (worker stub, không gọi LLM). Credential
+# Cấu hình mặc định an toàn cho CI/demo (worker stub, không gọi LLM). Model mặc định là model
+# production theo registry (DEC04 seed 42 tại t_R, chỉ binary-review, t_H không bật). Credential
 # (SOC_AUTH_TOKENS) không có giá trị mặc định: thiếu thì API trả 401 và /ready 503.
 # Cổng trong container cố định 30100 (CMD + HEALTHCHECK); đổi cổng ngoài bằng -p/ports.
 ENV DATABASE_URL=sqlite:////data/soc_app.db \
     SOC_AUTH_MODE=keys \
     SOC_ML_ADAPTER=bundle \
+    SOC_ML_BUNDLE_DIR=ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 \
+    SOC_ML_THRESHOLD_OVERRIDE=0.617296224162088 \
     SOC_POLICY_MODE=binary-review \
     SOC_BRIEF_WORKER=stub \
     SOC_BRIEF_ASYNC=true \
