@@ -156,21 +156,15 @@ export function App() {
     return <LoginPanel onLogin={handleLogin} />;
   }
   const canAct = session.roles.includes("analyst");
+  const sessionLabel = `${session.user_id} (${canAct ? "analyst" : "reader"}${session.auth_mode === "dev-open" ? ", dev-open" : ""})`;
 
   return (
     <div className="min-h-screen bg-page text-ink font-sans">
-      <div className="flex justify-end items-center gap-3 px-6 pt-2 text-xs text-muted">
-        <span>
-          {session.user_id} ({canAct ? "analyst" : "reader"}
-          {session.auth_mode === "dev-open" ? ", dev-open" : ""})
-        </span>
-        <button onClick={handleLogout} className="underline">
-          Đăng xuất
-        </button>
-      </div>
       <Header
         health={health}
         ready={ready}
+        sessionLabel={sessionLabel}
+        onLogout={handleLogout}
         onRefresh={loadData}
         onSimulate={handleSimulate}
         isSimulating={isSimulating}

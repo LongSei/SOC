@@ -1,16 +1,26 @@
 import React from "react";
-import { ShieldAlert, RefreshCw, Send, CheckCircle2, AlertTriangle } from "lucide-react";
+import { ShieldAlert, RefreshCw, Send, CheckCircle2, AlertTriangle, LogOut } from "lucide-react";
 import type { ReadinessStatus, SystemHealth } from "../types";
 
 interface HeaderProps {
   health: SystemHealth | null;
   ready?: ReadinessStatus | null;
+  sessionLabel?: string;
+  onLogout?: () => void;
   onRefresh: () => void;
   onSimulate: () => void;
   isSimulating: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ health, ready, onRefresh, onSimulate, isSimulating }) => {
+export const Header: React.FC<HeaderProps> = ({
+  health,
+  ready,
+  sessionLabel,
+  onLogout,
+  onRefresh,
+  onSimulate,
+  isSimulating,
+}) => {
   // Luồng thật: backend kiểm schema Event của A -> event giả (features tự đặt) sẽ bị 422 và không
   // được phép đưa vào model thật. Gửi event thật bằng simulator A (trang prototype).
   const realFlow = !!health?.event_schema_validation;
@@ -71,19 +81,17 @@ export const Header: React.FC<HeaderProps> = ({ health, ready, onRefresh, onSimu
           </div>
         )}
 
-        <button
-          onClick={onSimulate}
-          disabled={isSimulating || realFlow}
-          className="flex items-center gap-1.5 h-8 px-3 rounded-ctl border border-line bg-surface hover:bg-structure text-ink text-xs font-medium transition disabled:opacity-50 shadow-sm"
-          title={
-            realFlow
-              ? "Backend đang chạy luồng thật và kiểm schema Event của A: không gửi event giả. Gửi event thật bằng simulator A (trang prototype → Kích hoạt A)."
-              : "Gửi sự kiện mô phỏng (mock) để kiểm tra"
-          }
-        >
-          <Send className={`w-3.5 h-3.5 text-accent ${isSimulating ? "animate-pulse" : ""}`} />
-          <span>Gửi Test Event</span>
-        </button>
+        {!realFlow ? (
+          <button
+            onClick={onSimulate}
+            disabled={isSimulating}
+            className="flex items-center gap-1.5 h-8 px-3 rounded-ctl border border-line bg-surface hover:bg-structure text-ink text-xs font-medium transition disabled:opacity-50 shadow-sm"
+            title="Gửi sự kiện mô phỏng (mock) để kiểm tra"
+          >
+            <Send className={`w-3.5 h-3.5 text-accent ${isSimulating ? "animate-pulse" : ""}`} />
+            <span>Gửi Test Event</span>
+          </button>
+        ) : null}
 
         <button
           onClick={onRefresh}
@@ -92,6 +100,17 @@ export const Header: React.FC<HeaderProps> = ({ health, ready, onRefresh, onSimu
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Làm mới</span>
         </button>
+
+        {sessionLabel && onLogout ? (
+          <button
+            onClick={onLogout}
+            className="hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-ctl border border-line bg-surface hover:bg-structure text-muted hover:text-ink text-xs transition"
+            title={`Phiên hiện tại: ${sessionLabel} (bấm để đăng xuất)`}
+          >
+            <span className="font-mono text-[11px]">{sessionLabel}</span>
+            <LogOut className="w-3.5 h-3.5" />
+          </button>
+        ) : null}
       </div>
     </header>
   );
