@@ -9,12 +9,16 @@ on:
       - "ml/registry/**"
       - "evaluation/promotion_gate.py"
       - "data/protocols/model-promotion.v1.json"
+      - "evaluation/online_pipeline.py"
+      - "evaluation/online_monitor.py"
       - ".github/workflows/model-promotion.yml"
   push:
     paths:
       - "ml/registry/**"
       - "evaluation/promotion_gate.py"
       - "data/protocols/model-promotion.v1.json"
+      - "evaluation/online_pipeline.py"
+      - "evaluation/online_monitor.py"
       - ".github/workflows/model-promotion.yml"
   workflow_dispatch:
     inputs:
@@ -114,9 +118,12 @@ jobs:
           fi
       - name: Shadow run (online monitor) with candidate
         if: steps.pick.outputs.bundle != ''
+        # --registry: production của nhánh shadow là production trong registry gate dùng (registry base khi PR
+        # đổi production), để R5 so candidate với model đang chạy thật chứ không với chính nó.
         run: |
           python -m evaluation.online_pipeline --output-dir "$OUT/shadow" \
             --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json \
+            --registry "${{ steps.pick.outputs.gate_registry }}" \
             --candidate-bundle "${{ steps.bundle.outputs.dir }}" \
             --candidate-threshold "${{ steps.pick.outputs.threshold }}" \
             --candidate-source "${{ steps.bundle.outputs.source }}" || echo "online_pipeline exit $? (gate R4 sẽ ghi lý do)"
