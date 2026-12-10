@@ -76,6 +76,12 @@ class FallbackGenerator:
     primary (provider được cấu hình đầu chuỗi). Trường này không chứng minh model đó đã sinh brief:
     với failure, nó chỉ cho biết request cuối cùng đã gửi tới đâu.
 
+    Usage khi secondary có attempt: ``prompt/completion/total_tokens`` là tổng phần đã biết của
+    primary và secondary; ``usage_available`` là AND trên mọi provider có attempt thật (primary lỗi
+    503 chưa có usage thì cả chuỗi vẫn unknown). ``secondary_usage_available`` tách riêng usage
+    của secondary cho telemetry. Worker truyền ``usage_available`` của cả chuỗi vào
+    ``BudgetTracker.record_usage``, nên token/cost cap của ``BudgetPolicy`` thấy đúng completeness.
+
     Worker D đọc ``model_version`` trước khi gọi provider, nên C gọi ``begin_job()`` trước và
     đọc lại ``model_version`` sau ``process`` để BriefResult ghi đúng định nghĩa trên.
     """
@@ -173,13 +179,18 @@ class FallbackGenerator:
             second_status = str(second.get("provider_status", "NOT_CALLED"))
             if int(second.get("attempts", 0)) > 0:
                 self._local.served = self.secondary.model_version
+                # Usage của cả chuỗi: token cộng phần đã biết của mọi provider, nhưng chỉ "available"
+                # khi MỌI provider có attempt thật đều báo usage. Primary lỗi chưa có usage (vd 503)
+                # giữ unknown, để BudgetTracker vẫn chặn call kế tiếp khi có max_tokens/max_cost.
+                attempted = [m for m in (first, second) if int(m.get("attempts", 0)) > 0]
                 self._local.metrics = dict(
                     attempts=int(first.get("attempts", 0)) + int(second.get("attempts", 0)),
                     provider_status=first_status + ">openrouter:" + second_status,
-                    prompt_tokens=int(second.get("prompt_tokens", 0)),
-                    completion_tokens=int(second.get("completion_tokens", 0)),
-                    total_tokens=int(second.get("total_tokens", 0)),
-                    usage_available=bool(second.get("usage_available", False)),
+                    prompt_tokens=int(first.get("prompt_tokens", 0)) + int(second.get("prompt_tokens", 0)),
+                    completion_tokens=int(first.get("completion_tokens", 0)) + int(second.get("completion_tokens", 0)),
+                    total_tokens=int(first.get("total_tokens", 0)) + int(second.get("total_tokens", 0)),
+                    usage_available=all(bool(m.get("usage_available", False)) for m in attempted),
+                    secondary_usage_available=bool(second.get("usage_available", False)),
                     provider_model_version=second.get("provider_model_version"),
                     api_ms=round((time.monotonic() - start) * 1000.0, 3),
                     provider="openrouter", fallback_from=first_code,

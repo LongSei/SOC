@@ -296,7 +296,7 @@ f19ec8d6361975a137031d6548e6bccc8ab0edbd30136a4dd16e7086ecf4e408  handoffs/v1.0.
 8926a31b38958103a63d930e015b38be16a6d466286341380aef43f1e8099089  handoffs/v1.0.0/v1.0.0-D-learning-curriculum-20261201.md
 61ee0488919bd2f8a9038445982c30dc007a15fa865fcf14caf86d225d37a67f  handoffs/v1.0.0/v1.0.0-D-offline-reconciliation-20261201.md
 d1a9746415698710c05896028c92f0e13fca7ba1b6cfe96e8e1cde69ecbf0b14  handoffs/v1.0.0/v1.0.0-D-offline-review-readiness-20261202.md
-242496afbf578ab3eb38c196d5d2c08b82fd6b245525c90c18dae3ba259d4f84  handoffs/v1.0.0/v1.0.0-D-openrouter-fallback-20261210.md
+9372195b7b74371f0c39aac91205fed7abb4a8f022ddf9999dd26cc172b4d5d3  handoffs/v1.0.0/v1.0.0-D-openrouter-fallback-20261210.md
 febd67c0f0877fbc6791981edad5a49b18386498991af57c43c51c93f5166a51  handoffs/v1.0.0/v1.0.0-D-output-hardening-20261202.md
 76dc21e241ec1b448987340573037b6c5d5c5c623aacb85cae5af8dd2eabff29  handoffs/v1.0.0/v1.0.0-D-relevance-feedback-20261202.md
 f95bd6f3e8d853566dedb7034e500d128e73f37c038b79d8a2c7327a97166006  handoffs/v1.0.0/v1.0.0-D-reporting-recovery-20261202.md
@@ -352,7 +352,7 @@ b6d66c02edce5007618665c1cdf4f86681edc20e9a6dd44d608ed234e0df246a  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-9c04189ffd6e030dc5eb14e18611241dd07f36230781f4c0cea95965def687bf  llm/handoff/v1.0.0/artifact-manifest.json
+aadde82788e2cb9676844c30983daa4c859793fba7b6903379b77ac8c938c5bd  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json
@@ -380,7 +380,7 @@ b63ba60c6a7c19a6cb11704e3cb8994c22469eb95af7eb1af2db7aba478b7993  llm/pilot/RUBR
 7cbb4a4ff7113c79081d722900d3a681c7c86de18b5b5f7242815ae3416840a0  llm/prepare_evaluation.py
 ca5134f1ea65377aa9c93960f5f6d3d9eac9b8c2813c6300674059d988f6aab0  llm/prepare_pilot.py
 818838d1a6331e1183fe04061360ff5b64b262a8020ce601bc088953e4bf4787  llm/prompt.py
-96d438413c4f6bd1137f77209f53468ebf2041467e6f30c06ca62226749aa14c  llm/providers.py
+83e9e0e1e99efec39646acb53d7fee30606164c0e91165b91d4526a9662650ce  llm/providers.py
 23dad11b384155a715b669cb4126391d3ff14deff536608d70b288d0c535542c  llm/quality.py
 e1a54b2f8fc1b18e86dfc488d28e3bc37e251208376006ac0fdb5f80bd39ea0e  llm/query_scope.py
 199d4039dafb0d960cc23878e52e8215c79881545e7cd46cd947fd52444b3fed  llm/recording.py
@@ -734,7 +734,7 @@ bb8287b2016bf9fcce6fb12b3d86b2befab96caee4b229134a527b7264bbe00e  tests/llm/test
 17aeacd0407badea029fe036f9649e774ac8a940a16f1b492a9ba2ebf723c5d8  tests/llm/test_mock_acceptance_ui.py
 e40537b654836c7ca626f7721c04a64db25a032cdd5756b3130c5795babad0f3  tests/llm/test_monitoring_fallback_v060d.py
 bfdbf66170e861ed4078c53c12a7b1d38ea468cddd5601a25ecd7464486d350d  tests/llm/test_offline_replay.py
-cbdb98f39da52340d0b8df7eef809222b517626e6a71de14b6c34cdcfea66bc0  tests/llm/test_openrouter.py
+81f58c67f7bee255221a6f2eb3a54ac07060d66409add807dbe307de5998724e  tests/llm/test_openrouter.py
 f3844bc14c9167cffac3d32c5819469c5c6a328ab81bdd026a9ae771f91ba5c5  tests/llm/test_output_hardening.py
 68facda5b50e5b4ae82f4e394a80354139586f799f76607792c108b288370a24  tests/llm/test_pilot.py
 4593b3b0c73c5221b825bca5910685822e6dcc9eac234a45dd9cee71aa56b4a2  tests/llm/test_prediction_state.py

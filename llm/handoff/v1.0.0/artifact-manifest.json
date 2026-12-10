@@ -690,11 +690,11 @@
     },
     {
       "path": "llm/providers.py",
-      "sha256": "96d438413c4f6bd1137f77209f53468ebf2041467e6f30c06ca62226749aa14c"
+      "sha256": "83e9e0e1e99efec39646acb53d7fee30606164c0e91165b91d4526a9662650ce"
     },
     {
       "path": "tests/llm/test_openrouter.py",
-      "sha256": "cbdb98f39da52340d0b8df7eef809222b517626e6a71de14b6c34cdcfea66bc0"
+      "sha256": "81f58c67f7bee255221a6f2eb3a54ac07060d66409add807dbe307de5998724e"
     },
     {
       "path": "app/ui/brief/briefClaims.ts",
