@@ -1,0 +1,72 @@
+start_utc 2026-12-08T04:07:21Z
+commit 3a35e50c41e8b31d18246c912464a913fa27e337
+Python 3.11.18
+prepare_start 2026-12-08T04:07:53Z
+prepare_end 2026-12-08T04:10:32Z
+{
+  "all_match": true
+}
+tests_start 2026-12-08T04:10:34Z
+......                                                                   [100%]
+6 passed in 1.48s
+encoding_start 2026-12-08T04:10:36Z
+Read UNSW-NB15_1.csv: 700,001 rows
+Read UNSW-NB15_2.csv: 700,001 rows
+Read UNSW-NB15_3.csv: 700,001 rows
+Read UNSW-NB15_4.csv: 440,044 rows
+{
+  "P1": "2015-01-22",
+  "P2": "2015-02-18",
+  "P1_counts": {
+    "rows": 1052863,
+    "blank": 0,
+    "blank_share": 0.0,
+    "zero": 955752,
+    "zero_share": 0.907765,
+    "positive": 97111,
+    "positive_share": 0.092235,
+    "other": 0,
+    "other_share": 0.0
+  },
+  "P2_counts": {
+    "rows": 1452844,
+    "blank": 1348145,
+    "blank_share": 0.927935,
+    "zero": 0,
+    "zero_share": 0.0,
+    "positive": 104699,
+    "positive_share": 0.072065,
+    "other": 0,
+    "other_share": 0.0
+  },
+  "positive_psi": 0.475771,
+  "criteria": {
+    "P2_zero_share_lt_1pct": true,
+    "P2_blank_share_ge_80pct": true,
+    "P1_zero_share_ge_50pct": true,
+    "P1_blank_share_lt_50pct": true,
+    "positive_psi_lt_0_10": false
+  },
+  "hypothesis_supported": false
+}
+cohort_start 2026-12-08T04:11:33Z
+{
+  "source_split": "validation",
+  "event_count": 1000,
+  "run_id": "demo-unsw-v2-val",
+  "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+  "attacks": 263,
+  "attacks_by_category": {
+    "Analysis": 29,
+    "Backdoor": 29,
+    "DoS": 32,
+    "Exploits": 41,
+    "Fuzzers": 39,
+    "Generic": 56,
+    "Reconnaissance": 35,
+    "Shellcode": 1,
+    "Worms": 1
+  },
+  "chosen_window": 197
+}
+finish_utc 2026-12-08T04:11:38Z

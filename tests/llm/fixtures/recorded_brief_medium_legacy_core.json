@@ -1,0 +1,95 @@
+{
+  "provenance": {
+    "source": "PR #174, branch v1.0/a-claim-audit-v2-production commit a2982358e7b69bb41289b46ab5c82ec1123f54c6, llm/lab/reports/claim-audit-v2-production/briefs.jsonl, dòng order 1 (Medium, success)",
+    "source_line_sha256": "df73c7f5fd8afba6fa9c21ff30355c5900fe98d5a507267c23b84ac4c36b64fb",
+    "producer": "llm/worker.py tại 6c4295d (main f17c793 + OpenRouter), prompt source-brief-v8, assembly câu core core-summary-v1-priority-tier",
+    "anonymized": "Thay job_id/run_id/event_id/alert_id bằng id tổng hợp, bỏ created_at_ms (trường DB, không thuộc BriefResult). Summary, uncertainty, checklist, source_references và các version giữ nguyên byte.",
+    "job": "Dựng lại theo app/backend/services/brief_dispatcher.py: features lấy từ event_info trong sheet.jsonl cùng PR (không có label/attack_cat), không có observed_at; prediction.score làm tròn 4 chữ số.",
+    "use": "Chỉ đọc trong test evaluator offline; không phải artifact lịch sử, không sửa report #174."
+  },
+  "job": {
+    "job_id": "job-fixture-m1",
+    "run_id": "run-fixture-m1",
+    "event_id": "evt-fixture-m1",
+    "alert_id": "alt-fixture-m1",
+    "allowed_evidence": {
+      "run_id": "run-fixture-m1",
+      "event_id": "evt-fixture-m1",
+      "features": {
+        "ackdat": 0.0,
+        "ct_dst_ltm": 9,
+        "ct_dst_sport_ltm": 1,
+        "ct_dst_src_ltm": 9,
+        "ct_flw_http_mthd": 0,
+        "ct_ftp_cmd": 0,
+        "ct_src_dport_ltm": 9,
+        "ct_src_ltm": 9,
+        "ct_srv_dst": 15,
+        "ct_srv_src": 16,
+        "ct_state_ttl": 2,
+        "dbytes": 0,
+        "dintpkt": 0.0,
+        "djit": 0.0,
+        "dload": 0.0,
+        "dloss": 0,
+        "dmeansz": 0,
+        "dpkts": 0,
+        "dsport": 514,
+        "dtcpb": 0,
+        "dttl": 0,
+        "dur": 1.3e-05,
+        "dwin": 0,
+        "is_ftp_login": 0,
+        "is_sm_ips_ports": 0,
+        "proto": "udp",
+        "res_bdy_len": 0,
+        "sbytes": 1002,
+        "service": "-",
+        "sintpkt": 0.013,
+        "sjit": 0.0,
+        "sload": 308307680.0,
+        "sloss": 0,
+        "smeansz": 501,
+        "spkts": 2,
+        "sport": 26823,
+        "state": "INT",
+        "stcpb": 0,
+        "sttl": 254,
+        "swin": 0,
+        "synack": 0.0,
+        "tcprtt": 0.0,
+        "trans_depth": 0
+      }
+    },
+    "prediction": {
+      "binary_prediction": 1,
+      "score": 0.9491,
+      "model_version": "v0.2.0-baseline-seed-42"
+    },
+    "priority": "Medium"
+  },
+  "recorded_result": {
+    "alert_id": "alt-fixture-m1",
+    "checklist": [
+      "Nếu thiếu IP hoặc thời gian gốc, yêu cầu người cung cấp dữ liệu bổ sung thông tin đó; chưa xác định thiết bị hay chuỗi thời gian khi chưa có dữ liệu. [development.md#flow-observation]",
+      "Đối chiếu proto, service, state, dur và số packet chỉ khi trường đó có trong evidence; hỏi lại định nghĩa và đơn vị còn thiếu trước khi diễn giải. [development.md#flow-observation]",
+      "Đối chiếu sbytes và dbytes có trong evidence; nếu thiếu thống kê packet hoặc ngữ cảnh dịch vụ, yêu cầu bổ sung trước khi suy luận mục đích lưu lượng. [development.md#byte-statistics]"
+    ],
+    "corpus_version": "dev-sha256:bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419",
+    "error_code": null,
+    "event_id": "evt-fixture-m1",
+    "index_version": "keyword-overlap-v2:soc-reference-scope-v1",
+    "job_id": "job-fixture-m1",
+    "model_version": "openrouter:google/gemini-3.5-flash-lite",
+    "prompt_version": "source-brief-v8",
+    "run_id": "run-fixture-m1",
+    "schema_version": "1.0.0",
+    "source_references": [
+      "development.md#flow-observation",
+      "development.md#byte-statistics"
+    ],
+    "status": "success",
+    "summary": "Mô hình gắn cờ luồng này cần xem xét, mức ưu tiên trung bình. Flow ghi nhận giao thức udp với trạng thái INT, dịch vụ chưa xác định (-), cùng lượng dữ liệu phía nguồn là 1002 byte qua 2 gói tin và không có gói tin chiều về. Thiếu thông tin IP, thời gian gốc và đơn vị thời lượng chưa được xác nhận; cần đối chiếu thêm ngữ cảnh dịch vụ trước khi kết luận.",
+    "uncertainty": "Corpus development chưa được duyệt, không phải playbook chung. Thiếu địa chỉ IP nguồn và đích, thiếu thời gian gốc của sự kiện. Đơn vị thời lượng chưa được xác nhận. Ngữ cảnh dịch vụ (-) chưa xác định rõ ứng dụng. Semantic review chưa được thiết lập và source_build là false."
+  }
+}
