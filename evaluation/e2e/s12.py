@@ -834,11 +834,16 @@ def ui_vs_api(h: Any, page: Any, sc: Any, srv: Remote, run_alerts: int) -> Dict[
     C.chk(page, sc, "trang đầu: thẻ Tổng Cảnh Báo = API, nhãn 'Đang hiện 200/Y' với Y = API, có nút 'Tải thêm' (tổng > 200)",
           api_all > 200 and card_total == api_all == count_total == run_alerts and shown_y == api_all
           and shown_x == rows_first == 200 and more_visible, first)
+    # Thứ tự API (Priority, Score, Event ID) cũng là thứ tự bảng: dùng để biết các hàng mới tải có bao nhiêu brief failed.
+    api_order = all_alerts(h, srv)
+    now_ms = int(time.time() * 1000)
     clicks: List[Dict[str, Any]] = []
+    toast_shot = False
     for _ in range(12):
         more = page.get_by_role("button", name="Tải thêm")
         if not (more.count() and more.first.is_visible()):
             break
+        C.dismiss_toasts(page)  # popup góc phải dưới che nút "Tải thêm"
         before = page.locator("tbody tr").count()
         more.first.scroll_into_view_if_needed()
         page.wait_for_timeout(600)
@@ -846,8 +851,20 @@ def ui_vs_api(h: Any, page: Any, sc: Any, srv: Remote, run_alerts: int) -> Dict[
         end = time.monotonic() + 20
         while time.monotonic() < end and page.locator("tbody tr").count() <= before:
             page.wait_for_timeout(300)
-        page.wait_for_timeout(700)
-        clicks.append({"truoc": before, "sau": page.locator("tbody tr").count()})
+        page.wait_for_timeout(1500)
+        after_rows = page.locator("tbody tr").count()
+        toast = page.get_by_test_id("brief-failure-toast")
+        toast_text = toast.first.inner_text()[:200] if toast.count() and toast.first.is_visible() else ""
+        loaded_failed = [a for a in api_order[before:after_rows] if a["brief_status"] == "failed"]
+        if toast_text and not toast_shot:
+            sc.shot(page, "ui-popup-sau-tai-them")
+            toast_shot = True
+        clicks.append({"truoc": before, "sau": after_rows, "popup": toast_text,
+                       "brief_failed_trong_hang_moi": len(loaded_failed),
+                       "tuoi_brief_failed_s": [round((now_ms - a["created_at_ms"]) / 1000) for a in loaded_failed][:3]})
+    C.dismiss_toasts(page)
+    sc.observe("popup brief lỗi khi bấm 'Tải thêm' (alert failed đã có từ trước, lần đầu được tải lên bảng)",
+               [c for c in clicks if c["popup"] or c["brief_failed_trong_hang_moi"]])
     page.mouse.wheel(0, -100000)
     page.wait_for_timeout(1500)
     rows_all = page.locator("tbody tr").count()
