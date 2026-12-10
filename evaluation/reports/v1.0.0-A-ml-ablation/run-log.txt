@@ -1,0 +1,23 @@
+start_utc 2026-12-10T06:03:10Z
+commit b1df4a14bf6cb4551f01c0c0a4c9c8d76c8e6219
+Python 3.11.18
+prepare_start 2026-12-10T06:10:39Z
+prepare_end 2026-12-10T06:13:03Z
+..................                                                       [100%]
+18 passed in 309.82s (0:05:09)
+study_start 2026-12-10T06:18:14Z
+finish_utc 2026-12-10T06:36:59Z
+progress:
+2026-12-10T06:18:29.705594+00:00 start full
+2026-12-10T06:21:45.503015+00:00 done full pooled_s=94.6
+2026-12-10T06:21:45.503119+00:00 start no_ttl
+2026-12-10T06:24:52.190258+00:00 done no_ttl pooled_s=90.8
+2026-12-10T06:24:52.190370+00:00 start no_ports
+2026-12-10T06:27:42.779459+00:00 done no_ports pooled_s=82.2
+2026-12-10T06:27:42.779568+00:00 start no_ttl_ports
+2026-12-10T06:30:25.314994+00:00 done no_ttl_ports pooled_s=78.9
+2026-12-10T06:30:25.315103+00:00 start ftp_http_flag
+2026-12-10T06:33:52.614601+00:00 done ftp_http_flag pooled_s=99.4
+2026-12-10T06:33:52.614722+00:00 start ftp_http_drop
+2026-12-10T06:36:57.272780+00:00 done ftp_http_drop pooled_s=88.8
+instance: Vast, máy GPU dùng như máy CPU (quota khoảng 30 vCPU, OMP_NUM_THREADS=30), thuê 2026-12-10T05:37:52Z, hủy 2026-12-10T06:37:30Z (khoảng 60 phút, giá 0,1209 USD/giờ gồm storage, ước tính khoảng 0,12-0,13 USD kể cả băng thông)

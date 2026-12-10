@@ -1,0 +1,72 @@
+{
+  "protocol_version": "soc-ml-ablation-shortcut-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "audience": "Đề xuất cho B (owner ml/). A không đổi model, preprocessing, ngưỡng hay policy đang dùng.",
+  "declared_at": "2026-12-10",
+  "question": "Model baseline 43 feature của B phụ thuộc bao nhiêu vào nhóm TTL (sttl, dttl, ct_state_ttl), vào cổng (sport, dsport) và vào cách mã hóa 3 cột FTP/HTTP (is_ftp_login, ct_ftp_cmd, ct_flw_http_mthd)? Bỏ hoặc mã hóa lại các cột này thay đổi chất lượng trên validation, khoảng cách P1/P2 và khả năng chuyển giao P1 -> P2 ra sao?",
+  "motivation": [
+    "Fixture demo: luật sttl in {62,63,254,255} cho TP 263/263, FP 24; model production TP 262, FP 15 (llm/lab/reports/research-20261210/README.md mục 3, nhánh v1.0/d-rag-lab, đề xuất M3/M4).",
+    "Temporal shift (#126, data/protocols/temporal-shift.v1.json): bundle baseline có FPR 2,51% trên V_B P2 so với 0,32% trên V_B P1; ngưỡng P1 không mang sang P2.",
+    "Kiểm mã hóa ô trống (#115): 3 cột FTP/HTTP để trống ở P2, ghi 0 ở P1; PSI 10-13 giữa hai đợt."
+  ],
+  "tool": "evaluation/ml_ablation.py",
+  "inputs": {
+    "dataset": "data/processed/unsw-dataset-v2 dựng lại từ raw trên máy thuê, 12/12 hash khớp data/reports/unsw-nb15-dataset-v2/split_manifest.json",
+    "splits_used": ["train", "validation"],
+    "test_split": "Không mở test_* (features, ids, metadata, ground truth). Không dùng để chọn, so sánh hay báo cáo.",
+    "period_rule": "Như temporal-shift.v1: ngày UTC của stime trong {split}_metadata.csv, trước 2015-02-01 là P1, từ 2015-02-01 là P2; stime trống hoặc không đọc được là unknown, loại khỏi phần theo đợt và ghi số lượng.",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: sha256(record_id) mod 2, chẵn V_A, lẻ V_B.",
+    "model_template": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 lấy từ commit 40b792c (#116, bản sửa provenance; bản trên main lệch checksum metadata.json), load qua ml.adapter.PredictionAdapter có kiểm hash. Chỉ lấy siêu tham số bằng sklearn.base.clone rồi đặt random_state = seed; không dùng trọng số đã train.",
+    "preprocessing": "ml.preprocess.Preprocessor của B (không sửa), cùng forbidden_columns với preprocessor của bundle mẫu, fit chỉ trên train (hoặc train của đợt dùng để train ở phần temporal); biến đổi bằng ml.features.transform_for_model. Phép mã hóa lại của cấu hình ftp_http_flag là bước tiền xử lý thô đặt trong evaluation/ml_ablation.py, chạy trước Preprocessor, không đọc nhãn và không học tham số từ dữ liệu."
+  },
+  "configs": {
+    "full": "43 feature của bundle mẫu, không đổi (đối chứng).",
+    "no_ttl": "Bỏ sttl, dttl, ct_state_ttl (40 feature). Đề xuất M3.",
+    "no_ports": "Bỏ sport, dsport (41 feature). Đề xuất M3.",
+    "no_ttl_ports": "Bỏ sttl, dttl, ct_state_ttl, sport, dsport (38 feature). Đề xuất M3.",
+    "ftp_http_flag": "43 feature, với 3 cột is_ftp_login, ct_ftp_cmd, ct_flw_http_mthd: thêm 3 cột cờ <cột>_blank (1 nếu ô trống, 0 nếu không); ô trống điền 0; is_ftp_login kẹp về 0/1 (giá trị > 0 thành 1). Tổng 46 cột. Đề xuất M4 (mã hóa lại).",
+    "ftp_http_drop": "Bỏ is_ftp_login, ct_ftp_cmd, ct_flw_http_mthd (40 feature). Đề xuất M4 (bỏ hẳn)."
+  },
+  "seeds": [42, 43, 44],
+  "seeds_note": "Cùng 3 seed B dùng khi chọn t_R/t_H (ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json). Seed chỉ đổi random_state của HistGradientBoostingClassifier.",
+  "no_tuning": "Không đổi siêu tham số nào (max_iter, learning_rate, max_leaf_nodes, early_stopping, class_weight... giữ như bundle mẫu). Không chạy lại với cấu hình khác sau khi xem kết quả. Không thêm cấu hình mới vào lần chạy này.",
+  "pooled_arm": {
+    "train": "Toàn bộ train (cả hai đợt), mỗi cấu hình x mỗi seed.",
+    "t_R_rule": "Luật DEC04 của B (ml/experiments/threshold_sweep_b2.py, hàm max_recall_threshold): với mỗi seed, ngưỡng lớn nhất giữ recall >= 0.998 trên V_A; t_R chung của cấu hình = nhỏ nhất qua 3 seed. Kiểm xác nhận: recall >= 0.995 trên V_B ở mọi seed.",
+    "t_H_rule": "Luật DEC04 của B (hàm min_fpr_threshold) với alpha = 0.0025 cố định theo DEC04: với mỗi seed, ngưỡng nhỏ nhất giữ FP <= floor(0.0025 x số benign) trên V_A; t_H chung = lớn nhất qua 3 seed.",
+    "threshold_range_note": "B chỉ nhận ngưỡng trong [0.5, 0.9999]. Ở đây ngưỡng vẫn được dùng nếu nằm ngoài khoảng đó và được ghi cờ in_range=false.",
+    "evaluation_sets": "V_B (gộp), V_B ∩ P1, V_B ∩ P2. V_A chỉ dùng chọn ngưỡng (báo số dòng/attack và recall/FPR tại ngưỡng để kiểm)."
+  },
+  "temporal_arm": {
+    "rule": "Lặp lại đúng protocol data/protocols/temporal-shift.v1.json cho từng cấu hình x seed: fit preprocessor + model trên train ∩ đợt X, ngưỡng = giá trị lớn nhất giữ recall >= 0.995 trên V_A ∩ đợt X, chấm trên V_B ∩ đợt X (cùng đợt) và toàn bộ validation của đợt còn lại (cross-period). Hai hướng P1 -> P2 và P2 -> P1; hướng chính là P1 -> P2.",
+    "verdict_per_config_seed": "Luật robust/degrades/not_evaluable của temporal-shift.v1 (recall cross-period >= 0.98 và FPR cross-period <= 0.0025 ở cả hai hướng), báo nguyên trạng."
+  },
+  "measures": [
+    "Mỗi cấu hình x seed x tập: TP/FP/FN/TN, recall, precision, FPR, F1 tại t_R và t_H; khoảng Wilson 95% cho recall và FPR; average precision (không phụ thuộc ngưỡng).",
+    "Recall theo attack_cat trên V_B tại t_R kèm support và Wilson 95% (đặc biệt Generic, vì giả thuyết phụ thuộc TTL).",
+    "Khoảng cách đợt: FPR@t_R(V_B ∩ P2) - FPR@t_R(V_B ∩ P1).",
+    "Temporal: recall, FPR, AP cross-period; ngưỡng đã chọn; ngưỡng oracle đạt recall 0.995 trên tập cross-period (chỉ mô tả độ lệch ngưỡng).",
+    "Tổng hợp qua seed: trung bình, min, max. Chênh lệch so với full: trung bình qua seed của (cấu hình - full) cùng seed.",
+    "Tham chiếu không train: luật sttl in {62,63,254,255} => attack, chấm trên V_B, V_B ∩ P1, V_B ∩ P2.",
+    "Kiểm tái lập: (a) full seed 42 so với bundle mẫu trên V_B (AP, chênh score lớn nhất); (b) phần temporal của full seed 42 so với số của #126.",
+    "Số dòng/attack theo split, đợt, V_A/V_B; số dòng unknown; n_iter_ của từng model; số dòng trống của 3 cột FTP/HTTP theo đợt."
+  ],
+  "decision_rule_declared_now": {
+    "metrics": "Trên V_B gộp, trung bình qua 3 seed của chênh lệch cùng seed so với full: dAP = AP - AP_full; dFPR_R = FPR@t_R - FPR@t_R_full; dRecall_H = recall@t_H - recall@t_H_full.",
+    "noise_guard": "Một chênh lệch chỉ được tính là có thật nếu |trung bình chênh| > 2 x (max - min qua seed của chỉ số đó ở cấu hình full).",
+    "worse": "Ít nhất một trong: dAP <= -0.005, dRecall_H <= -0.02, dFPR_R >= +0.0025 (và qua noise guard).",
+    "better": "Không có điều kiện worse nào, và ít nhất một trong: dAP >= +0.005, dRecall_H >= +0.02, dFPR_R <= -0.0025 (và qua noise guard).",
+    "no_material_change": "|dAP| < 0.002, |dRecall_H| < 0.005, |dFPR_R| < 0.001.",
+    "unclear": "Các trường hợp còn lại.",
+    "t_R_confirmation": "Nếu ở seed nào recall@t_R trên V_B < 0.995 thì ghi rõ cấu hình đó không qua bước xác nhận t_R của DEC04 (kèm số).",
+    "temporal_comparison": "Hướng P1 -> P2, trung bình qua seed của chênh lệch cùng seed so với full trên tập cross-period: transfer_better nếu (dFPR_cross <= -0.0025 hoặc dRecall_cross >= +0.005 hoặc dAP_cross >= +0.005) và không có (dFPR_cross >= +0.0025 hoặc dRecall_cross <= -0.005 hoặc dAP_cross <= -0.005); transfer_worse nếu ngược lại; mixed nếu có cả hai; còn lại no_material_change. Hướng P2 -> P1 báo cùng cách, không dùng cho kết luận chính.",
+    "period_gap": "gap_reduced nếu khoảng cách đợt trung bình giảm ít nhất 0.005 (tuyệt đối) so với full; gap_increased nếu tăng ít nhất 0.005; còn lại gap_unchanged.",
+    "interpretation_M3": "Với no_ttl/no_ports/no_ttl_ports: worse ở V_B nghĩa là model phụ thuộc đáng kể vào nhóm cột bị bỏ. Chỉ gọi là 'phụ thuộc shortcut' (dấu vết không tổng quát) khi đồng thời worse ở V_B nhưng transfer_better hoặc gap_reduced; nếu worse ở cả V_B và temporal thì ghi là cột mang thông tin thật trên dữ liệu này, chưa chứng minh là shortcut có hại. no_material_change nghĩa là model không cần nhóm cột đó.",
+    "interpretation_M4": "Với ftp_http_flag/ftp_http_drop: báo verdict như trên. Cờ <cột>_blank gần như trùng với đợt ghi (P2 trống, P1 không) nên ở phần pooled có thể là chỉ báo đợt; cải thiện của ftp_http_flag trên V_B không tự động là đề xuất, phải xem cùng temporal và gap. Ở phần temporal, cờ là hằng số trong train một đợt.",
+    "note": "Đây là phát biểu mô tả cho báo cáo và đề xuất cho B. Không đổi model, ngưỡng, feature list hay policy đang dùng; B quyết định."
+  },
+  "label_separation": "label/attack_cat chỉ dùng làm y khi train và trong hàm chấm; không là feature (Preprocessor loại srcip, dstip, stime, ltime, label, attack_cat; tool từ chối feature list chứa các cột này; có test). Cột cờ chỉ phụ thuộc giá trị feature.",
+  "compute": "Chạy trên máy thuê (Vast, CPU), không train trên máy cá nhân; trần chi phí 1,50 USD do người dùng duyệt. Hủy instance ngay khi xong.",
+  "outputs": "evaluation/reports/v1.0.0-A-ml-ablation/: ml-ablation.json, summary.md, README.md, rebuild-hash-check.json, run-log.txt. Không commit model hay điểm từng dòng; bản thô lưu ngoài repo."
+}
