@@ -170,6 +170,9 @@ def test_image_contains_production_and_rollback_bundles():
     assert hashlib.sha256(manifest.read_bytes()).hexdigest() == prod["manifest_sha256"]
     for name in ("metadata.json", "model.joblib", "preprocessor.joblib"):
         assert (ROOT / bundle_dir / name).is_file()
+    # Guard ngưỡng (review #165) đọc registry trong image; .dockerignore không được loại nó.
+    assert ("ml/registry/models.v1.json", "ml/registry/models.v1.json") in copies
+    assert not any(e in ("ml/registry", "ml/registry/models.v1.json", "ml") for e in entries)
 
 
 def test_smoke_reads_expected_model_from_registry_and_parses_model_info():
@@ -206,3 +209,14 @@ def test_smoke_reads_expected_model_from_registry_and_parses_model_info():
     old = {**good, "model_version": "v0.2.0_f2_optimized", "threshold": "0.8500000000000002"}
     assert not smoke.model_info_matches(old, expected)
     assert not smoke.model_info_matches({**good, "threshold": "0.85"}, expected)
+    # Rollback (RUNBOOK mục 7): phase model --stage shadow kỳ vọng bundle cũ ở ngưỡng của nó.
+    shadow = smoke.production_model(stage="shadow")
+    assert shadow["model_version"] == "v0.2.0_f2_optimized" and abs(shadow["threshold"] - 0.85) < 1e-9
+    assert smoke.model_info_matches(old, shadow)
+
+
+def test_ci_checks_guard_and_rollback_in_real_container():
+    steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["build-smoke"]["steps"]
+    runs = "\n".join(step.get("run", "") for step in steps)
+    assert "container_smoke.py blocked" in runs and "THRESHOLD_OVERRIDE_REGISTRY_MISMATCH" in runs
+    assert "container_smoke.py model --stage shadow" in runs and "SOC_ML_THRESHOLD_OVERRIDE= " in runs

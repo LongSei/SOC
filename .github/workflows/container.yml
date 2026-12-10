@@ -100,6 +100,33 @@ jobs:
         # Không truyền SOC_ML_BUNDLE_DIR/SOC_ML_THRESHOLD_OVERRIDE ở bước run: kiểm mặc định của image.
         run: python3 deployment/container_smoke.py model
 
+      - name: Old bundle with DEC04 threshold is blocked (/ready 503, Unscored)
+        # Review #165: chỉ đổi SOC_ML_BUNDLE_DIR=ml/bundle, giữ ngưỡng DEC04 của image -> không được
+        # báo sẵn sàng và không chấm điểm bằng ngưỡng của model khác.
+        run: |
+          docker run -d --name "$CONTAINER-guard" -p 127.0.0.1:30101:30100 \
+            -e SOC_AUTH_TOKENS="ingest:ci-ingest:${SMOKE_INGEST_TOKEN},reader:ci-reader:${SMOKE_READER_TOKEN}" \
+            -e SOC_ML_BUNDLE_DIR=ml/bundle \
+            -e GEMINI_API_KEY= \
+            "$IMAGE"
+          python3 deployment/container_smoke.py blocked --base-url http://127.0.0.1:30101 \
+            --expect-reason THRESHOLD_OVERRIDE_REGISTRY_MISMATCH
+
+      - name: Rollback config serves shadow model at its own threshold
+        # RUNBOOK mục 7: SOC_ML_BUNDLE_DIR=ml/bundle và SOC_ML_THRESHOLD_OVERRIDE= (rỗng = 0,85 của bundle).
+        run: |
+          docker run -d --name "$CONTAINER-rollback" -p 127.0.0.1:30102:30100 \
+            -e SOC_AUTH_TOKENS="ingest:ci-ingest:${SMOKE_INGEST_TOKEN},reader:ci-reader:${SMOKE_READER_TOKEN}" \
+            -e SOC_ML_BUNDLE_DIR=ml/bundle \
+            -e SOC_ML_THRESHOLD_OVERRIDE= \
+            -e GEMINI_API_KEY= \
+            "$IMAGE"
+          for i in $(seq 1 40); do
+            curl -fsS -m 3 http://127.0.0.1:30102/ready >/dev/null 2>&1 && break
+            sleep 3
+          done
+          python3 deployment/container_smoke.py model --stage shadow --base-url http://127.0.0.1:30102
+
       - name: Image summary
         if: always()
         run: |
@@ -122,12 +149,17 @@ jobs:
 
       - name: Container logs
         if: always()
-        run: docker logs --tail 200 "$CONTAINER" 2>&1 || true
+        run: |
+          for name in "$CONTAINER" "$CONTAINER-guard" "$CONTAINER-rollback"; do
+            echo "::group::$name"
+            docker logs --tail 200 "$name" 2>&1 || true
+            echo "::endgroup::"
+          done
 
       - name: Cleanup
         if: always()
         run: |
-          docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+          docker rm -f "$CONTAINER" "$CONTAINER-guard" "$CONTAINER-rollback" >/dev/null 2>&1 || true
           docker volume rm "$VOLUME" >/dev/null 2>&1 || true
 
   # Profile compose `monitoring`: backend + Prometheus (scrape /metrics bằng token reader) + Grafana

@@ -17,7 +17,10 @@ Token đọc từ biến môi trường, không in ra. Phase `seed`:
   (model_version, threshold, policy_version) khớp registry; registry ghi t_H tắt thì không có
   alert High/Critical.
 Phase `persisted` (sau `docker restart`): trace của event đó vẫn còn (SQLite nằm trên volume).
-Phase `model`: chỉ kiểm model production theo registry (/api/v1/status và /metrics), cần token reader.
+Phase `model`: chỉ kiểm model production theo registry (/ready 200, /api/v1/status và /metrics), cần
+token reader. `--stage shadow` kiểm model stage shadow (cấu hình rollback, RUNBOOK mục 7).
+Phase `blocked`: cặp (bundle, ngưỡng) sai (ví dụ bundle cũ + ngưỡng DEC04) phải bị chặn: /ready 503
+với `reasons.ml_adapter_loaded` = `--expect-reason`, event gửi vào thành Unscored (cần token ingest).
 """
 from __future__ import annotations
 
@@ -76,12 +79,12 @@ def token(name):
     return value
 
 
-def production_model(registry_path=REGISTRY):
-    """Model stage production duy nhất trong registry B (#127); smoke không sửa registry."""
+def production_model(registry_path=REGISTRY, stage="production"):
+    """Model duy nhất ở ``stage`` (mặc định production) trong registry B (#127); smoke không sửa registry."""
     data = json.loads(Path(registry_path).read_text(encoding="utf-8"))
-    rows = [m for m in data.get("models", []) if m.get("stage") == "production"]
+    rows = [m for m in data.get("models", []) if m.get("stage") == stage]
     if len(rows) != 1:
-        raise SmokeError(f"registry cần đúng 1 model production, có {len(rows)}")
+        raise SmokeError(f"registry cần đúng 1 model {stage}, có {len(rows)}")
     row = rows[0]
     return {"model_version": row["model_version"], "threshold": float(row["threshold"]),
             "policy_mode": row.get("policy_mode", "binary-review"), "high_tier": row.get("high_tier")}
@@ -112,6 +115,9 @@ def model_info_matches(info, expected):
 
 
 def check_production_model(base, reader, expected):
+    code, text = request(base, "GET", "/ready")
+    ready = as_json(text) or {}
+    check(code == 200 and ready.get("ready") is True, f"/ready 200, checks={ready.get('checks')}")
     code, text = request(base, "GET", "/api/v1/status", reader)
     status = as_json(text) or {}
     check(code == 200 and status.get("ml_adapter") == "bundle"
@@ -195,6 +201,39 @@ def seed(base, brief_deadline_s, expected):
     return event_id
 
 
+def wait_ready_response(base, deadline_s):
+    """Chờ tới khi /ready trả lời (200 hoặc 503); container mới chạy có thể chưa mở cổng."""
+    deadline = time.time() + deadline_s
+    while True:
+        try:
+            code, text = request(base, "GET", "/ready", timeout=5)
+            body = as_json(text) or {}
+            if code in (200, 503) and "checks" in body:
+                if code == 503 and body["checks"].get("ml_adapter_loaded") is not False and time.time() < deadline:
+                    time.sleep(2)  # 503 vì lý do khác (worker chưa chạy): chờ tiếp
+                    continue
+                return code, body
+        except OSError:
+            pass
+        if time.time() >= deadline:
+            raise SmokeError(f"/ready không trả lời trong {deadline_s:.0f} s")
+        time.sleep(2)
+
+
+def blocked(base, expect_reason, deadline_s):
+    """Cấu hình (bundle, ngưỡng) không khớp registry: không được báo sẵn sàng, không chấm điểm."""
+    ingest = token("SMOKE_INGEST_TOKEN")
+    code, body = wait_ready_response(base, deadline_s)
+    check(code == 503 and body["checks"].get("ml_adapter_loaded") is False,
+          f"/ready {code}, checks={body.get('checks')}")
+    reason = (body.get("reasons") or {}).get("ml_adapter_loaded")
+    check(reason == expect_reason, f"/ready reasons.ml_adapter_loaded={reason} (kỳ vọng {expect_reason})")
+    event = json.loads(FIXTURE.read_text(encoding="utf-8").splitlines()[0])
+    code, text = request(base, "POST", "/api/v1/events", ingest, event)
+    outcome = (as_json(text) or {}).get("outcome")
+    check(code == 201 and outcome == "Unscored", f"ingest {event['event_id']} -> {code}, outcome={outcome}")
+
+
 def persisted(base, run_id, event_id):
     reader = token("SMOKE_READER_TOKEN")
     code, text = request(base, "GET", "/ready")
@@ -206,7 +245,7 @@ def persisted(base, run_id, event_id):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("phase", choices=("seed", "persisted", "model"))
+    parser.add_argument("phase", choices=("seed", "persisted", "model", "blocked"))
     parser.add_argument("--base-url", default=os.environ.get("SMOKE_BASE_URL", "http://127.0.0.1:30100"))
     parser.add_argument("--run-id", default="dev-unsw-v2-50")
     parser.add_argument("--event-id")
@@ -214,6 +253,11 @@ def main(argv=None):
     parser.add_argument("--event-id-file", type=Path, help="phase seed: ghi event_id tạo alert vào file này")
     parser.add_argument("--registry", type=Path, default=REGISTRY,
                         help="registry model B; phase seed kiểm server chạy đúng model stage production")
+    parser.add_argument("--stage", default="production", choices=("production", "shadow"),
+                        help="phase model: stage registry kỳ vọng (shadow = cấu hình rollback)")
+    parser.add_argument("--expect-reason", default="THRESHOLD_OVERRIDE_REGISTRY_MISMATCH",
+                        help="phase blocked: mã lỗi kỳ vọng trong /ready reasons.ml_adapter_loaded")
+    parser.add_argument("--ready-deadline-s", type=float, default=120.0)
     args = parser.parse_args(argv)
     base = args.base_url.rstrip("/")
     try:
@@ -222,7 +266,9 @@ def main(argv=None):
             if args.event_id_file:
                 args.event_id_file.write_text(event_id + "\n", encoding="utf-8")
         elif args.phase == "model":
-            check_production_model(base, token("SMOKE_READER_TOKEN"), production_model(args.registry))
+            check_production_model(base, token("SMOKE_READER_TOKEN"), production_model(args.registry, args.stage))
+        elif args.phase == "blocked":
+            blocked(base, args.expect_reason, args.ready_deadline_s)
         else:
             if not args.event_id:
                 raise SmokeError("phase persisted cần --event-id")

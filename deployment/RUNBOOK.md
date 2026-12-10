@@ -139,8 +139,26 @@ curl -s http://127.0.0.1:30100/ready
   `manifest.json` của bundle lúc nạp, lỗi thì `/ready` 503. Kiểm: `/api/v1/status` (`model_version`,
   `policy_mode`) và `/metrics` `soc_model_info` (bảng model trên Grafana), hoặc
   `SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py model` (đọc kỳ vọng từ registry).
-  Rollback: trong env file đặt `SOC_ML_BUNDLE_DIR=ml/bundle` và `SOC_ML_THRESHOLD_OVERRIDE=` (rỗng =
-  ngưỡng 0,85 trong metadata bundle) rồi `docker compose ... up -d`; registry đổi stage qua PR riêng.
+- **Ghép bundle với ngưỡng**: có `SOC_ML_THRESHOLD_OVERRIDE` thì backend chỉ phục vụ khi bundle đang
+  nạp khớp mục `ml/registry/models.v1.json` mà ngưỡng đó thuộc về (cùng `model_version`, cùng sha256
+  `manifest.json` nếu registry ghi `manifest_sha256`; image có sẵn registry). Không có override thì
+  dùng ngưỡng trong metadata bundle; bundle không có ngưỡng (như DEC04) mà override rỗng cũng bị chặn.
+  Bị chặn: `/ready` 503 với `reasons.ml_adapter_loaded` là `THRESHOLD_OVERRIDE_REGISTRY_MISMATCH`,
+  `THRESHOLD_NOT_CONFIGURED` hoặc `THRESHOLD_OVERRIDE_REGISTRY_UNAVAILABLE`, log có cảnh báo, event gửi
+  vào thành `Unscored` (không chấm bằng ngưỡng của model khác). Chi tiết (model_version, ngưỡng, mục
+  registry khớp ngưỡng) ở `/api/v1/status` trường `ml_serving` (token reader).
+- **Rollback** về `v0.2.0_f2_optimized` (stage shadow): sửa CẢ hai biến trong env file, không xóa
+  dòng, vì compose dùng bundle DEC04 khi biến vắng mặt:
+
+  ```sh
+  SOC_ML_BUNDLE_DIR=ml/bundle
+  SOC_ML_THRESHOLD_OVERRIDE=        # trống = ngưỡng 0,85 trong metadata bundle (ghi 0.85 cũng được)
+  ```
+
+  rồi `docker compose ... up -d` (hoặc restart `run_server.sh`). Kiểm:
+  `SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py model --stage shadow`
+  (`/ready` 200, `model_version` `v0.2.0_f2_optimized`, ngưỡng 0,85). Chỉ đổi bundle mà giữ ngưỡng
+  DEC04 thì bị chặn như trên. Registry đổi stage qua PR riêng (B).
 - **Volume**: SQLite ở `/data/soc_app.db` trên named volume `soc-data`, giữ qua restart/rebuild.
   Backup/restore: `docker compose ... stop`, rồi chạy `deployment/db.sh` trên bản sao file DB lấy
   ra từ volume (ví dụ `docker cp`). Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
