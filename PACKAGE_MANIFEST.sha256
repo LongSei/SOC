@@ -390,6 +390,11 @@ d30c4b3093c3f026f7975bac1aa862708d7023b7e513c9149fc4d16ec694fbd9  llm/lab/report
 7c22cf9b944f83c70b06addaa671ae1b29af168d820df8ec41f28c91c20a8411  llm/lab/reports/diag-gen-r9-20261210/rescore-R0.md
 1f1fd05f674f5a9a7c28eea49fd1c1fbe932801f43163b1d208d2a9540b40ed9  llm/lab/reports/diag-gen-r9-20261210/rescore.json
 d2f04dc7bddfdbf0dc69ea12827eabcd9ba1ea069d21d5e2ef8f8d184dfbf57a  llm/lab/reports/diag-gen-r9-20261210/rescore.md
+a4b886211f9a96451680b9d462f843eeca53d19f17a49953002b9bc7af7ba09b  llm/lab/reports/eval-stats-v1/README.md
+7a289a893c5ea300bcf1ff889fe5cb50ab2956961b98217449a40b6d40f08b76  llm/lab/reports/eval-stats-v1/compare.json
+c6dbe7f573a34bcc4221baad9ce788bac97e00a3dae3cc92d70a6acedfdce312  llm/lab/reports/eval-stats-v1/compare.md
+dac967660f9e84d9cdbe1bf1b88a8ea7259101e3458d3c3bdaa341bbfea07285  llm/lab/reports/eval-stats-v1/comparisons.json
+8e011e802669234e11eb9c9c67c67ad5cfaea3b71dd894496da0d07fdee3d15e  llm/lab/reports/eval-stats-v1/summary.json
 0d47fcda5d042885310d6cf52f4f2b939c3d87862af7ce8ed6533cb12f6ec739  llm/lab/reports/guard-v3-rescore/README.md
 f913eefde2c923c4ca122ba597e6ece8a50dc620f74c5722c439304aeb31c6ac  llm/lab/reports/guard-v3-rescore/diag-R0.json
 0441b92e5653eb5006525aeea3d22233f20e139d9781fd8f4d8ac17b486c3a10  llm/lab/reports/guard-v3-rescore/diag-R0.md

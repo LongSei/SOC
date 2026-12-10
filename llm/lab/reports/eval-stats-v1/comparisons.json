@@ -1,0 +1,230 @@
+{
+  "note": "Đường dẫn tương đối với thư mục dữ liệu ngoài repo (--root). generation_input: generation-input.json của CI run 48361919724, sha256 773d64ca...; rescore dùng kb.json sha256 ac76ad19...",
+  "generation_input": "eval-stats-v1/generation-input.json",
+  "comparisons": [
+    {
+      "name": "pair1 R9 vs R0",
+      "guard": "v1",
+      "kind": "so sánh",
+      "base": {
+        "report": "rag-confirm-runs/gemini-20261210/R0/report.json",
+        "briefs": "rag-confirm-runs/gemini-20261210/R0/briefs.jsonl"
+      },
+      "cand": {
+        "report": "rag-confirm-runs/gemini-20261210/R9/report.json",
+        "briefs": "rag-confirm-runs/gemini-20261210/R9/briefs.jsonl"
+      },
+      "old_conclusion": "confirmation.v3: R9 không đạt (claim_kept_rate -5,49 điểm, luật điểm ước lượng)"
+    },
+    {
+      "name": "pair2 R9 vs R0",
+      "guard": "v1",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/diag-R0/report-v1.json",
+        "briefs": "eval-stats-v1/rescore/diag-R0/briefs-v1.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/diag-R9/report-v1.json",
+        "briefs": "eval-stats-v1/rescore/diag-R9/briefs-v1.jsonl"
+      },
+      "old_conclusion": "diag README: chấp nhận được (-3,28 điểm)"
+    },
+    {
+      "name": "pair2 R9 vs R0",
+      "guard": "v2",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/diag-R0/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/diag-R0/briefs-v2.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/diag-R9/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/diag-R9/briefs-v2.jsonl"
+      },
+      "old_conclusion": "diag README: chấp nhận được (-2,68 điểm)"
+    },
+    {
+      "name": "pair2 R9 vs R0",
+      "guard": "v3",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/diag-R0/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/diag-R0/briefs-v3.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/diag-R9/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/diag-R9/briefs-v3.jsonl"
+      },
+      "old_conclusion": "guard-v3-rescore: chỉ liệt kê số claim, không kết luận R9 so với R0"
+    },
+    {
+      "name": "A/A R9 pair2 vs pair1",
+      "guard": "v1",
+      "kind": "A/A",
+      "base": {
+        "report": "rag-confirm-runs/gemini-20261210/R9/report.json",
+        "briefs": "rag-confirm-runs/gemini-20261210/R9/briefs.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/diag-R9/report-v1.json",
+        "briefs": "eval-stats-v1/rescore/diag-R9/briefs-v1.jsonl"
+      },
+      "old_conclusion": "cùng cấu hình; -5,49 rồi -3,28 điểm so với R0"
+    },
+    {
+      "name": "A/A R0 pair2 vs pair1",
+      "guard": "v1",
+      "kind": "A/A",
+      "base": {
+        "report": "rag-confirm-runs/gemini-20261210/R0/report.json",
+        "briefs": "rag-confirm-runs/gemini-20261210/R0/briefs.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/diag-R0/report-v1.json",
+        "briefs": "eval-stats-v1/rescore/diag-R0/briefs-v1.jsonl"
+      },
+      "old_conclusion": "cùng cấu hình"
+    },
+    {
+      "name": "dev it1 vs it0",
+      "guard": "v2",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/it0/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/it0/briefs-v2.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/it1/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/it1/briefs-v2.jsonl"
+      },
+      "old_conclusion": "loop-gen-v1: không chọn (drop 6,09% so với 3,65%)"
+    },
+    {
+      "name": "dev it2 vs it0",
+      "guard": "v2",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/it0/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/it0/briefs-v2.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/it2/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/it2/briefs-v2.jsonl"
+      },
+      "old_conclusion": "loop-gen-v1: bản tốt nhất (drop 0,47% so với 3,65%, -3,18 điểm)"
+    },
+    {
+      "name": "dev it3 vs it0",
+      "guard": "v2",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/it0/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/it0/briefs-v2.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/it3/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/it3/briefs-v2.jsonl"
+      },
+      "old_conclusion": "loop-gen-v1: chạy lại v3, drop 0,96%"
+    },
+    {
+      "name": "A/A dev it3 vs it2",
+      "guard": "v2",
+      "kind": "A/A",
+      "base": {
+        "report": "eval-stats-v1/rescore/it2/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/it2/briefs-v2.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/it3/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/it3/briefs-v2.jsonl"
+      },
+      "old_conclusion": "loop-gen-v1: nhiễu giữa hai lần chạy 0,49 điểm"
+    },
+    {
+      "name": "held-out final-R9-v3 vs final-R9-v1",
+      "guard": "v2",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/final-R9-v1/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/final-R9-v1/briefs-v2.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/final-R9-v3/report-v2.json",
+        "briefs": "eval-stats-v1/rescore/final-R9-v3/briefs-v2.jsonl"
+      },
+      "old_conclusion": "loop-gen-v1: v3 xác nhận (drop 0,51% so với 5,78%, -5,27 điểm)"
+    },
+    {
+      "name": "dev it1 vs it0",
+      "guard": "v3",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/it0/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/it0/briefs-v3.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/it1/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/it1/briefs-v3.jsonl"
+      },
+      "old_conclusion": "guard-v3-rescore: 184/197 so với 168/192"
+    },
+    {
+      "name": "dev it2 vs it0",
+      "guard": "v3",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/it0/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/it0/briefs-v3.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/it2/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/it2/briefs-v3.jsonl"
+      },
+      "old_conclusion": "guard-v3-rescore: 186/212 so với 168/192"
+    },
+    {
+      "name": "dev it3 vs it0",
+      "guard": "v3",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/it0/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/it0/briefs-v3.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/it3/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/it3/briefs-v3.jsonl"
+      },
+      "old_conclusion": "guard-v3-rescore: 183/209 so với 168/192"
+    },
+    {
+      "name": "A/A dev it3 vs it2",
+      "guard": "v3",
+      "kind": "A/A",
+      "base": {
+        "report": "eval-stats-v1/rescore/it2/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/it2/briefs-v3.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/it3/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/it3/briefs-v3.jsonl"
+      },
+      "old_conclusion": "cùng cấu hình"
+    },
+    {
+      "name": "held-out final-R9-v3 vs final-R9-v1",
+      "guard": "v3",
+      "kind": "so sánh",
+      "base": {
+        "report": "eval-stats-v1/rescore/final-R9-v1/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/final-R9-v1/briefs-v3.jsonl"
+      },
+      "cand": {
+        "report": "eval-stats-v1/rescore/final-R9-v3/report-v3.json",
+        "briefs": "eval-stats-v1/rescore/final-R9-v3/briefs-v3.jsonl"
+      },
+      "old_conclusion": "guard-v3-rescore: prompt v3 vẫn hơn (88,9% so với 84,4%)"
+    }
+  ]
+}
