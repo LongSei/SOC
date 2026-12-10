@@ -380,6 +380,7 @@ bffe3946f47e8f35d4a09e3073a17ad5bb90b9e8a19fe5dcea1b8bc4c44a14e8  llm/lab/prompt
 86fa1680ca7b2c53d9bec6e4fd0fc3c6ccade21f5c4f1e302a93d79a94e79cd7  llm/lab/protocol.v2.json
 7f9d40a5dd726c27750ffa28c3ca12cebec4484207530c850d0f560b41ac1f9f  llm/lab/protocol.v3.json
 447b9459d317c03f62d5734b3b8fb503be4566147b358c5aedaa2f9b483830c1  llm/lab/protocol.v4.json
+4ecc09bbbf248c37afaefd93eaadfdc154e03b74dd886693e6e8fca1db12ef65  llm/lab/protocol.v6.json
 8e721e5362cc020f255352b1c281ad4bf575b1f2747b690cb95b609c90c40a92  llm/lab/queries.py
 386585545d626ffb1894e07b01b7ab46ce19ad45a7b36baeb577a6ec41179895  llm/lab/reports/diag-gen-r9-20261210/README.md
 c253ae89ede20fd15967af1dabf167abcb5ad7a3d310df7b57c47c1ad2c2bad9  llm/lab/reports/diag-gen-r9-20261210/pair2-generation-eval-v1.json
