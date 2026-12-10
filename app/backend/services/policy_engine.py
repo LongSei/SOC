@@ -18,6 +18,7 @@ from app.backend.models.contracts import PredictionResult, PriorityLevel
 POLICY_MODES = {
     "mock-score-bands": "mock-score-bands-v0.1-dev",
     "binary-review": "binary-review-v1-dev",
+    "calibrated-bands": "calibrated-bands-v1-dev",
 }
 
 NOT_FLAGGED = "Not flagged"
@@ -46,6 +47,9 @@ class PolicyEngine:
 
         if self.mode == "binary-review":
             return PriorityLevel.MEDIUM if prediction.binary_prediction == 1 else None
+
+        if self.mode == "calibrated-bands" and prediction.binary_prediction == 0:
+            return None
 
         score = prediction.score
         if score >= settings.threshold_critical:
