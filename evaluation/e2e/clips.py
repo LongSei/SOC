@@ -1,4 +1,4 @@
-"""Clip e2e có chú thích trên màn hình cho bản xem trước tích hợp (v1.0.0-A, S01-S11).
+"""Clip e2e có chú thích trên màn hình cho bản xem trước tích hợp (v1.0.0-A, S01-S12).
 
 Mỗi kịch bản quay MỘT clip (một context trình duyệt; S10 ghép 3 đoạn vì phải chờ luật ``for:``),
 có overlay tiếng Việt ở đầu mỗi bước (đang làm gì, kỳ vọng gì) và kiểm bất biến tự động. Dùng lại
@@ -12,9 +12,11 @@ nhiên, log được che token/đường dẫn).
 - Server dùng cấu hình production đề xuất của #132 (seed 42, ngưỡng t_R, binary-review), trừ khi ghi khác;
   S01 đối chiếu với stage production trong ``ml/registry/models.v1.json``. S10 dùng mặc định compose của #165.
 - S05 kiểm popup brief lỗi của #145 (mã lỗi, nút Xem alert) và nút "Xem chi tiết flow" trong panel lỗi (#137).
+- S12 (``evaluation/e2e/s12.py``): luồng liên tục trên compose monitoring, một clip có tua nhanh đoạn chờ.
 
     python -m evaluation.e2e.clips --output-dir artifacts/clips/run-1
     python -m evaluation.e2e.clips --output-dir artifacts/clips/run-g --only S10   # cần compose monitoring
+    python -m evaluation.e2e.clips --output-dir artifacts/clips/run-s12 --only S12  # compose + evaluation/e2e/compose.s12.yml
 """
 from __future__ import annotations
 
@@ -73,6 +75,9 @@ CLIPS: Dict[str, tuple] = {
             "Bảng model ghi DEC04 và t_R đủ chữ số; bình thường -> degraded (SocTTLDriftDegraded firing) -> thiếu file (SocMonitorStale).", "#130 #133 #162 #163 #165"),
     "S11": ("rollback-bundle", "Rollback bundle production -> shadow bằng biến môi trường",
             "Đổi bundle không mất alert cũ; event mới chấm bằng bundle shadow.", "#132 #149"),
+    "S12": ("luong-lien-tuc", "Luồng liên tục: alert và brief stub hiện dần, lỗi LLM 503 ngắn, analyst, TTL lệch, Grafana",
+            "Hệ thống chạy như thật trên compose: không mất alert khi LLM lỗi, mọi event có kết quả, kênh ttl_drift báo "
+            "đúng đoạn lệch, banner suy giảm hiện, Grafana thấy cả phiên.", "#125 #130 #133 #137 #145 #162 #163 #165 #172"),
 }
 DEFAULT_ORDER = ("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S11")
 
@@ -101,11 +106,17 @@ class Clip(Scenario):
         self.started = utc_now()
         self.error = None
         self.notes: List[str] = []
+        self.skips: List[Dict[str, str]] = []
         self.step_no = 0
+
+    def skip(self, name: str, reason: str) -> None:
+        """Bất biến không kiểm được trong lần chạy này (không tính đạt/không đạt), ghi rõ lý do."""
+        self.skips.append({"name": name, "reason": reason})
+        print(f"[{self.sid}] BỎ QUA {name} :: {reason}", flush=True)
 
     def result(self) -> Dict[str, Any]:
         out = super().result()
-        out.update(slug=self.slug, goal=self.goal, prs=self.prs, notes=self.notes)
+        out.update(slug=self.slug, goal=self.goal, prs=self.prs, notes=self.notes, skipped=self.skips)
         return out
 
 
@@ -190,7 +201,8 @@ def outro(page: Any, sc: Clip) -> None:
     lines += [f"Không đạt: {n}" for n in failed[:6]]
     if not failed:
         lines.append("Không có bất biến nào sai.")
-    card(page, f"{sc.sid} · Kết quả", lines, ms=4500, tone="ok" if not failed else "bad")
+    lines += [f"Bỏ qua (không tính): {k['name']}" for k in getattr(sc, "skips", [])]
+    card(page, f"{sc.sid} · Kết quả", lines, ms=6000 if failed else 4500, tone="ok" if not failed else "bad")
 
 
 # --------------------------------------------------------------------------- server / browser
@@ -1181,7 +1193,7 @@ def S10(h: Harness) -> None:
 
 CLIP_FUNCS: Dict[str, Callable[[Harness], None]] = {
     "S01": S01, "S02": S02, "S03": S03, "S04": S04, "S05": S05, "S06": S06, "S07": S07, "S08": S08, "S09": S09,
-    "S10": S10, "S11": S11,
+    "S10": S10, "S11": S11, "S12": lambda h: __import__("evaluation.e2e.s12", fromlist=["run"]).run(h),
 }
 
 
@@ -1198,6 +1210,8 @@ def summary_markdown(run: Dict[str, Any]) -> str:
         lines += ["", f"## {r['id']}: {r['title']}", "", f"- Mục tiêu: {r['goal']}", f"- PR: {r['prs']}"]
         for c in r["checks"]:
             lines.append(f"- {'Đạt' if c['ok'] else '**Không đạt**'}: {c['name']}" + ("" if c["ok"] else f" (`{base.clip(c['detail'], 300)}`)"))
+        for k in r.get("skipped", []):
+            lines.append(f"- Bỏ qua (không tính): {k['name']}: {k['reason']}")
         for o in r["observations"]:
             lines.append(f"- Quan sát: {o['name']}: `{base.clip(o['value'], 300)}`")
         for n in r.get("notes", []):
@@ -1212,7 +1226,7 @@ def summary_markdown(run: Dict[str, Any]) -> str:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--only", default="", help="ví dụ S01,S05 (mặc định S01-S09, S11; S10 cần compose)")
+    parser.add_argument("--only", default="", help="ví dụ S01,S05 (mặc định S01-S09, S11; S10, S12 cần compose)")
     parser.add_argument("--slow-mo", type=int, default=200)
     args = parser.parse_args(argv)
     selected = [s.strip().upper() for s in args.only.split(",") if s.strip()] or list(DEFAULT_ORDER)
@@ -1226,7 +1240,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     from playwright.sync_api import sync_playwright
 
     _expect().set_options(timeout=20_000)
-    tokens = make_tokens()
+    # S12 dùng backend compose: token do workflow sinh ngẫu nhiên và truyền qua E2E_TOKENS_JSON (đã mask trong log CI).
+    tokens = json.loads(os.environ["E2E_TOKENS_JSON"]) if os.environ.get("E2E_TOKENS_JSON") else make_tokens()
     secrets_to_mask = {str(ROOT): "<repo>", str(Path.home()): "<home>"}
     if os.environ.get("GRAFANA_ADMIN_PASSWORD"):
         secrets_to_mask[os.environ["GRAFANA_ADMIN_PASSWORD"]] = "<grafana-password>"

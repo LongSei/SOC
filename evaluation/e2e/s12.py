@@ -1,0 +1,760 @@
+"""S12: luồng liên tục trên stack compose (backend + Prometheus + Grafana), quay thành MỘT clip có tua nhanh.
+
+Mô phỏng hệ thống chạy như thật: simulator phát event validation theo nhịp cố định, alert và brief stub hiện dần,
+giữa luồng có một đoạn lỗi LLM giả lập (503) ngắn, analyst xử lý một alert, rồi một đoạn TTL lệch -1 hop để monitor
+theo lô báo ``ttl_drift`` trên chính traffic của phiên. Cuối phiên xem Grafana (tải alert, fallback brief, chờ brief).
+
+Mọi thông số của phiên khai báo ở đầu file này (trước khi chạy), không chỉnh theo kết quả:
+
+- Dữ liệu: hai fixture validation đã commit, phát theo thứ tự, giữ nguyên thứ tự và tỷ lệ benign/attack của từng
+  cửa sổ: ``unsw-v2-demo-val`` (1.000 event liên tiếp, đợt 18/02) rồi ``unsw-v2-monitor/shift`` (2.000 event: đầu đợt
+  P1 rồi giữa đợt P2). Không dùng test split, không gửi nhãn (``evaluator/`` không được đọc). ``run_id`` mới cho phiên,
+  ``event_id`` thêm tiền tố nguồn (``dv-``, ``ms-``) vì hai fixture cùng đánh số ``evt-xxxxx``; feature và
+  ``replay_timestamp`` giữ nguyên.
+- Nhịp: ``RATE`` event/giây (simulator A, ``simulator.http_replay.simulate``).
+- Lỗi LLM: file bật lỗi tồn tại trong khoảng thời gian ứng với event ``FAULT_EVENTS`` theo nhịp danh nghĩa; generator
+  stub ném ``ERR_LLM_HTTP_503`` (``llm_fault_launcher``), không gọi provider thật.
+- TTL lệch: ``sttl``/``dttl`` cộng ``TTL_SHIFT`` (kẹp 0-255) cho event có chỉ số trong ``TTL_SEGMENT``, sửa phía
+  simulator trước khi gửi, giống run ``ttl_shift`` của workflow online-monitor.
+- Monitor: ``evaluation.monitor_live.LiveMonitor`` (reference 500 event not_flagged đầu run, cửa sổ 250 event,
+  ngưỡng v3 và ttl-drift.v1 đã khóa, không chỉnh) đọc event qua ``GET /api/v1/runs/{run_id}/events`` mỗi
+  ``MONITOR_EVERY_S`` giây, ghi ``monitor-status.json`` (``evaluation.monitor_status``) vào thư mục mount của compose.
+
+Chạy trong CI (job ``s12`` của ``.github/workflows/e2e-clips.yml``):
+    python -m evaluation.e2e.clips --only S12 --output-dir OUT
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import threading
+import time
+import urllib.parse
+from collections import Counter
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
+
+from evaluation import monitor_calibration as mc
+from evaluation import monitor_live as ml
+from evaluation import monitor_status as ms
+from evaluation import monitor_ttl_drift as mtd
+from evaluation import online_monitor as om
+from evaluation.e2e import clips as C
+from evaluation.e2e.scenarios import _expect, git_commit, http, ui_action, ui_row
+
+ROOT = C.ROOT
+SOURCES = (("dv", ROOT / "data/fixtures/unsw-v2-demo-val/runtime/replay.jsonl"),
+           ("ms", ROOT / "data/fixtures/unsw-v2-monitor/shift/runtime/replay.jsonl"))
+RATE = 10.0                    # event/giây
+FAULT_EVENTS = (300, 400)      # đoạn lỗi LLM: thời gian ứng với event 300-399 theo nhịp danh nghĩa (10 giây)
+TTL_SEGMENT = (1500, 2500)     # đoạn TTL lệch: event 1500-2499
+TTL_SHIFT = -1
+MONITOR_EVERY_S = 15           # chu kỳ chạy monitor theo lô
+PROM_SAMPLE_S = 5
+POPUP_GRACE_S = 15             # popup phải hiện trong đoạn lỗi hoặc tối đa 15 giây sau (polling UI 5 giây)
+PAGE = 500
+DASH_WINDOW = "15m"            # giá trị nhỏ nhất của biến $window trên dashboard
+FAULT_NAME = "llm503"
+BADGE = "Brief: stub xác định, không gọi LLM thật · lỗi 503 là giả lập"
+ALLOWED_STATES = {"not_flagged", "brief_ready", "brief_failed", "brief_pending", "brief_not_requested", "unscored"}
+MODEL_ROW = C.MODEL_ROW
+DEGRADED_TEXT, CLEAR_TEXT = "Detector suy giảm: rủi ro bỏ sót tăng", "Kênh TTL không báo"
+
+
+class Remote:
+    """Backend chạy trong compose (không do harness khởi động); chỉ cần ``base`` cho ``Harness.api``."""
+
+    def __init__(self, base: str):
+        self.base = base.rstrip("/")
+
+
+def _rel(path: Path) -> str:
+    return Path(path).resolve().relative_to(ROOT.resolve()).as_posix()
+
+
+def percentile(values: List[float], q: float) -> Optional[float]:
+    """Phân vị kiểu nearest-rank (không nội suy)."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return round(ordered[max(0, math.ceil(q * len(ordered)) - 1)], 4)
+
+
+# --------------------------------------------------------------------------- dữ liệu phiên
+def build_session_replay(out_dir: Path, run_id: str) -> Dict[str, Any]:
+    from simulator.events import canonical_bytes, file_sha256, load_replay, validate_event
+
+    events: List[Dict[str, Any]] = []
+    sources, schema_path, base_manifest = [], None, None
+    for prefix, path in SOURCES:
+        rows, manifest, schema = load_replay(path)
+        start = len(events)
+        for event in rows:
+            event = json.loads(json.dumps(event))
+            event["run_id"], event["event_id"] = run_id, f"{prefix}-{event['event_id']}"
+            events.append(event)
+        sources.append({"replay": _rel(path), "replay_sha256": file_sha256(path), "original_run_id": manifest["run_id"],
+                        "source_split": manifest.get("source_split", "validation"), "events": len(rows),
+                        "session_index": [start, len(events) - 1]})
+        schema_path = schema_path or path.parent / manifest["schema_file"]
+        base_manifest = base_manifest or manifest
+    shifted = 0
+    for index, event in enumerate(events):
+        if TTL_SEGMENT[0] <= index < TTL_SEGMENT[1]:
+            for column in ("sttl", "dttl"):
+                value = event["features"].get(column)
+                if type(value) in (int, float):
+                    event["features"][column] = int(min(mtd.TTL_MAX, max(mtd.TTL_MIN, value + TTL_SHIFT)))
+            shifted += 1
+        validate_event(event, schema)
+    runtime = out_dir / "runtime"
+    runtime.mkdir(parents=True)
+    (runtime / "replay.jsonl").write_bytes(b"\n".join(canonical_bytes(e) for e in events) + b"\n")
+    (runtime / "event.schema.json").write_bytes(schema_path.read_bytes())
+    manifest = {"purpose": "e2e_s12_continuous_stream_not_benchmark", "dataset_version": base_manifest["dataset_version"],
+                "schema_file": "event.schema.json", "schema_status": base_manifest["schema_status"], "run_id": run_id,
+                "event_count": len(events), "sources": sources,
+                "transform": f"sttl/dttl {TTL_SHIFT:+d} (kẹp {mtd.TTL_MIN}-{mtd.TTL_MAX}) cho event {TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1}",
+                "ttl_segment": list(TTL_SEGMENT), "ttl_shifted_events": shifted,
+                "schema_sha256": file_sha256(runtime / "event.schema.json"),
+                "replay_sha256": file_sha256(runtime / "replay.jsonl")}
+    (runtime / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {"replay": runtime / "replay.jsonl", "manifest": manifest,
+            "index_of": {e["event_id"]: i for i, e in enumerate(events)}}
+
+
+# --------------------------------------------------------------------------- monitor theo lô + Prometheus
+class BatchMonitor(threading.Thread):
+    """Mỗi ``MONITOR_EVERY_S`` giây đọc event mới của run qua API, đưa vào LiveMonitor, ghi file trạng thái."""
+
+    def __init__(self, base: str, token: str, run_id: str, status_dir: Path, model: Dict[str, Any], t_stream: float):
+        super().__init__(daemon=True)
+        columns = list(json.loads((ROOT / "data/reports/unsw-nb15-dataset-v2/split_manifest.json")
+                                  .read_text(encoding="utf-8-sig"))["feature_columns"])
+        self.monitor = ml.LiveMonitor(columns, thresholds=mc.load_thresholds(), ttl=mtd.load_live_config())
+        self.v3_doc, self.ttl_doc = ms.load_threshold_doc(mc.THRESHOLDS), ms.load_threshold_doc(mtd.THRESHOLDS)
+        self.protocol = {"id": _rel(ml.PROTOCOL), "sha256": om.sha256(ml.PROTOCOL)}
+        self.base, self.token, self.run_id, self.status_dir, self.model = base, token, run_id, status_dir, model
+        self.t_stream = t_stream
+        self.cursor: Optional[str] = None
+        self.seen: set = set()
+        self.order: List[str] = []
+        self.batches: List[Dict[str, Any]] = []
+        self.stop_after: Optional[int] = None   # dừng khi đã đọc đủ số event này
+        self.stop = threading.Event()
+        self.error: Optional[str] = None
+
+    def batch(self) -> int:
+        fed = 0
+        while True:
+            query = f"limit={PAGE}" + (f"&cursor={urllib.parse.quote(self.cursor)}" if self.cursor else "")
+            status, body = http("GET", f"{self.base}/api/v1/runs/{urllib.parse.quote(self.run_id)}/events?{query}",
+                                token=self.token, timeout=30)
+            if status != 200 or not isinstance(body, dict):
+                raise RuntimeError(f"GET /runs/<run>/events trả {status}")
+            blocked = False
+            for item in body["items"]:
+                if item["event_id"] in self.seen:
+                    continue
+                if item.get("state") == "processing":  # ingest chưa xong: đọc lại ở lô sau, giữ thứ tự
+                    blocked = True
+                    break
+                self.seen.add(item["event_id"])
+                self.order.append(item["event_id"])
+                self.monitor.feed(item)
+                fed += 1
+            if body.get("next_cursor") and not blocked:
+                self.cursor = body["next_cursor"]
+                continue
+            return fed
+
+    def write_status(self) -> Dict[str, Any]:
+        doc = ms.build_status(self.monitor.summary(), run_id=self.run_id, run_finished_at=time.time(),
+                              commit=git_commit(), monitor_protocol=self.protocol, model=self.model,
+                              v3_doc=self.v3_doc, ttl_doc=self.ttl_doc)
+        ms.write_status_atomic(doc, self.status_dir / "monitor-status.json")
+        return doc
+
+    def run(self) -> None:
+        after_stop = 0
+        try:
+            while True:
+                fed = self.batch()
+                doc = self.write_status() if self.order else None
+                self.batches.append({"t_s": round(time.monotonic() - self.t_stream, 1), "fed": fed,
+                                     "events_seen": len(self.order), "windows": len(self.monitor.windows),
+                                     "degraded": None if doc is None else doc["degraded"]})
+                if self.stop.is_set():
+                    # Lô cuối: đọc tới khi đủ event của phiên (event invalid không được lưu nên có giới hạn lần thử).
+                    after_stop += 1
+                    if self.stop_after is None or len(self.order) >= self.stop_after or after_stop >= 5:
+                        break
+                    time.sleep(2)
+                    continue
+                self.stop.wait(MONITOR_EVERY_S)
+        except Exception as exc:  # ghi lại, kịch bản chính kiểm và báo
+            self.error = f"{type(exc).__name__}: {exc}"[:400]
+
+    def windows_in_stream_index(self, index_of: Dict[str, int]) -> List[Dict[str, Any]]:
+        out = []
+        for w in self.monitor.windows:
+            ids = self.order[w["start_index"]:w["end_index"] + 1]
+            idx = [index_of[i] for i in ids if i in index_of]
+            ttl = w.get("ttl_drift") or {}
+            out.append({"window": w["window"], "stream_first": min(idx), "stream_last": max(idx),
+                        "ttl_alarm": bool(ttl.get("alarm")), "ttl_features": ttl.get("features", []),
+                        "v3_drift": bool((w.get("v3") or {}).get("drift_alarm")),
+                        "v3_capture_trace": bool((w.get("v3") or {}).get("capture_trace_alarm"))})
+        return out
+
+
+class PromSampler(threading.Thread):
+    def __init__(self, prom: str, t_stream: float):
+        super().__init__(daemon=True)
+        self.prom, self.t_stream = prom, t_stream
+        self.samples: List[Dict[str, Any]] = []
+        self.stop = threading.Event()
+
+    def run(self) -> None:
+        while not self.stop.is_set():
+            self.samples.append({"t_s": round(time.monotonic() - self.t_stream, 1),
+                                 "degraded": C._prom_value(self.prom, "soc_monitor_degraded"),
+                                 "available": C._prom_value(self.prom, "soc_monitor_status_available"),
+                                 "ttl_alert": C._prom_alert_state(self.prom, "SocTTLDriftDegraded")})
+            self.stop.wait(PROM_SAMPLE_S)
+
+
+# --------------------------------------------------------------------------- video timeline
+class Timeline:
+    """Mốc tốc độ phát của clip (giây tính từ lúc trang bắt đầu quay). ``encode_clips`` đọc ``timeline.json``."""
+
+    def __init__(self, t0: float):
+        self.t0 = t0
+        self.marks: List[Dict[str, Any]] = [{"t": 0.0, "speed": 1, "label": ""}]
+
+    def set(self, speed: int, label: str = "") -> None:
+        t = round(time.monotonic() - self.t0, 2)
+        if self.marks[-1]["speed"] == speed and self.marks[-1]["label"] == label:
+            return
+        if t - self.marks[-1]["t"] < 0.05:
+            self.marks[-1] = {"t": self.marks[-1]["t"], "speed": speed, "label": label}
+        else:
+            self.marks.append({"t": t, "speed": speed, "label": label})
+
+    def write(self, path: Path) -> None:
+        path.write_text(json.dumps({"schema": "soc-e2e-timeline-v1", "badge": BADGE, "marks": self.marks},
+                                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def wait_ff(page: Any, tl: Timeline, sc: Any, speed: int, label: str, until: Callable[[], bool], timeout: float,
+            tick_ms: int = 1000, on_tick: Optional[Callable[[], None]] = None) -> bool:
+    """Chờ tới khi ``until()`` đúng; đoạn này được tua nhanh ``speed`` lần trong clip (ghi mốc + chú thích)."""
+    sc.step(f"Chờ (tua nhanh x{speed} trong clip): {label}")
+    C._overlay(page, "caption", f"{sc.sid} · Đang chờ: {label}", [f"Đoạn này tua nhanh x{speed} trong clip"], "warn", "top")
+    tl.set(speed, label)
+    end = time.monotonic() + timeout
+    ok = bool(until())
+    while not ok and time.monotonic() < end:
+        page.wait_for_timeout(tick_ms)
+        if on_tick:
+            on_tick()
+        ok = bool(until())
+    tl.set(1)
+    return ok
+
+
+# --------------------------------------------------------------------------- Grafana helpers
+def show_prom_alerts(page: Any, prom: str, name: str) -> None:
+    page.goto(prom + "/alerts")
+    page.wait_for_timeout(2500)
+    try:
+        rule = page.get_by_text(name, exact=True).first
+        rule.scroll_into_view_if_needed(timeout=5000)
+        rule.click(timeout=5000)  # mở chi tiết luật: expr, for, trạng thái
+    except Exception:
+        pass
+    page.wait_for_timeout(3500)
+
+
+def show_row(page: Any, title: str, hold_ms: int = 5000) -> str:
+    row = page.get_by_text(title, exact=True).first
+    try:
+        row.wait_for(timeout=15000)
+        row.evaluate("e => e.scrollIntoView({block: 'start'})")
+    except Exception:
+        page.mouse.move(C.VIEW["width"] / 2, C.VIEW["height"] / 2)
+        page.mouse.wheel(0, 2400)
+    page.wait_for_timeout(hold_ms)
+    return page.inner_text("body")
+
+
+def prom_start_epoch(prom: str) -> Optional[float]:
+    from datetime import datetime
+
+    status, body = http("GET", prom + "/api/v1/status/runtimeinfo")
+    try:
+        text = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)", body["data"]["startTime"]).group(1)
+        return datetime.fromisoformat(text + "+00:00").timestamp()
+    except (TypeError, KeyError, AttributeError, ValueError):
+        return None
+
+
+# --------------------------------------------------------------------------- kịch bản
+def run(h: Any) -> None:
+    sc = h.sc
+    need = ("E2E_BACKEND_URL", "E2E_GRAFANA_URL", "E2E_PROMETHEUS_URL", "E2E_MONITOR_STATUS_DIR", "E2E_FAULT_DIR",
+            "GRAFANA_ADMIN_PASSWORD")
+    missing = [k for k in need if not os.environ.get(k)]
+    if missing:
+        raise RuntimeError(f"S12 cần biến môi trường: {missing}")
+    srv = Remote(os.environ["E2E_BACKEND_URL"])
+    graf, prom = os.environ["E2E_GRAFANA_URL"].rstrip("/"), os.environ["E2E_PROMETHEUS_URL"].rstrip("/")
+    status_dir, fault = Path(os.environ["E2E_MONITOR_STATUS_DIR"]), Path(os.environ["E2E_FAULT_DIR"]) / FAULT_NAME
+    fault.unlink(missing_ok=True)
+    run_id = "s12-" + (os.environ.get("GITHUB_RUN_ID") or time.strftime("%Y%m%dT%H%M%S"))
+    session = build_session_replay(sc.dir / "replay", run_id)
+    index_of, n_events = session["index_of"], session["manifest"]["event_count"]
+    t_fault = (FAULT_EVENTS[0] / RATE, FAULT_EVENTS[1] / RATE)
+    t_ttl = (TTL_SEGMENT[0] / RATE, TTL_SEGMENT[1] / RATE)
+    sc.observe("phiên: run_id, nguồn, nhịp, đoạn lỗi, đoạn TTL", {
+        "run_id": run_id, "events": n_events, "rate_per_s": RATE, "sources": session["manifest"]["sources"],
+        "fault_events": list(FAULT_EVENTS), "fault_seconds": list(t_fault), "ttl_segment": list(TTL_SEGMENT),
+        "ttl_seconds": list(t_ttl), "ttl_shift": TTL_SHIFT, "monitor_every_s": MONITOR_EVERY_S})
+    sc.notes += [
+        f"Luồng {n_events} event validation: demo-val (1.000) rồi monitor-shift (2.000), giữ thứ tự và tỷ lệ attack của từng "
+        f"cửa sổ; run_id {run_id}; event_id thêm tiền tố dv-/ms-. Không gửi nhãn, không dùng test split.",
+        f"Nhịp {RATE:g} event/giây (khai báo trước). Brief thành công là stub xác định (không gọi LLM).",
+        f"Lỗi LLM: generator stub ném ERR_LLM_HTTP_503 trong {t_fault[1] - t_fault[0]:g} giây ứng với event "
+        f"{FAULT_EVENTS[0]}-{FAULT_EVENTS[1] - 1} (giả lập, không có provider thật).",
+        f"TTL lệch {TTL_SHIFT:+d} hop cho event {TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1} (sửa phía simulator).",
+        f"Monitor theo lô mỗi {MONITOR_EVERY_S} giây trên chính traffic của phiên (API events theo run), ngưỡng đã khóa.",
+    ]
+    prod = C.registry_production()
+    code, st = h.api(srv, "GET", "/api/v1/status", "reader-1", label="status (model đang chạy)")
+    st = st if isinstance(st, dict) else {}
+    model = {"model_version": st.get("model_version"),
+             "bundle_manifest_sha256": om.sha256(ROOT / prod["bundle_dir"] / "manifest.json"),
+             "source": "ml/registry/models.v1.json stage production; model_version theo /api/v1/status"}
+    p_start = prom_start_epoch(prom)
+    h.banner_before = None
+
+    # ---- trang duy nhất: UI, Grafana, Prometheus (một video liên tục)
+    ctx = h.browser.new_context(viewport=C.VIEW, record_video_dir=str(sc.dir / "_video" / "clip"),
+                                record_video_size=C.VIEW, locale="vi-VN")
+    reply = ctx.request.post(graf + "/login", data={"user": "admin", "password": os.environ["GRAFANA_ADMIN_PASSWORD"]})
+    sc.observe("đăng nhập Grafana qua API (không gõ mật khẩu trên video)", reply.status)
+    page = ctx.new_page()
+    tl = Timeline(time.monotonic())
+    h.contexts["clip"] = {"ctx": ctx, "page": page, "trace": False}
+    page.on("console", lambda m: sc.console.append({"actor": "clip", "type": m.type, "text": sc.masker(m.text)[:500]})
+            if m.type == "error" else None)
+    page.on("dialog", lambda d: (sc.dialogs.append({"actor": "clip", "type": d.type, "message": d.message}), d.accept()))
+    page.goto(srv.base + "/")
+    C.intro(page, sc, [f"Luồng {n_events} event validation, {RATE:g} event/giây, run {run_id}.",
+                       "Brief thành công: stub xác định (không gọi LLM). Lỗi 503: giả lập.",
+                       f"Đoạn lỗi LLM ứng với event {FAULT_EVENTS[0]}-{FAULT_EVENTS[1] - 1}; TTL lệch {TTL_SHIFT:+d} hop ở event "
+                       f"{TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1}.", "Đoạn chờ được tua nhanh; tốc độ ghi ở dải chữ dưới khung hình."])
+    C.login(page, sc, h.tokens["analyst-a"], "analyst-a")
+    hdr = C.header_text(page)
+    C.chk(page, sc, f"/api/v1/status và header: model production {C.PROD_MODEL} (DEC04 seed 42), binary-review",
+          code == 200 and st.get("model_version") == prod["model_version"] == C.PROD_MODEL
+          and st.get("policy_mode") == "binary-review" and C.PROD_MODEL in hdr,
+          {"status": code, "model_version": st.get("model_version"), "policy_mode": st.get("policy_mode")})
+
+    from simulator.http_replay import simulate
+
+    sim: Dict[str, Any] = {}
+    t_stream = time.monotonic()
+    wall_stream = time.time()
+    sender = threading.Thread(daemon=True, target=lambda: sim.update(report=simulate(
+        session["replay"], srv.base + "/api/v1/events", sc.dir / "simulator", rate=RATE, timeout=10, retries=2,
+        api_key=h.tokens["sim-ingest"])))
+    monitor = BatchMonitor(srv.base, h.tokens["reader-1"], run_id, status_dir, model, t_stream)
+    sampler = PromSampler(prom, t_stream)
+    fault_log: Dict[str, Any] = {}
+
+    def director() -> None:
+        time.sleep(max(0.0, t_stream + t_fault[0] - time.monotonic()))
+        fault.write_text("on\n", encoding="utf-8")
+        fault_log["on_wall"] = time.time()
+        time.sleep(max(0.0, t_stream + t_fault[1] - time.monotonic()))
+        fault.unlink(missing_ok=True)
+        fault_log["off_wall"] = time.time()
+
+    fault_thread = threading.Thread(target=director, daemon=True)
+    for thread in (sender, monitor, sampler, fault_thread):
+        thread.start()
+    elapsed = lambda: time.monotonic() - t_stream
+    try:
+        _session(h, page, tl, srv, graf, prom, sc, run_id, n_events, index_of, prod, t_stream, wall_stream, t_fault,
+                 t_ttl, fault_log, monitor, sampler, sender, sim, p_start, elapsed)
+    finally:
+        fault.unlink(missing_ok=True)
+        monitor.stop.set()
+        sampler.stop.set()
+        tl.write(sc.dir / "timeline.json")
+        (sc.dir / "monitor-batches.json").write_text(json.dumps(
+            {"batches": monitor.batches, "windows": monitor.windows_in_stream_index(index_of) if monitor.order else [],
+             "prometheus_samples": sampler.samples, "error": monitor.error}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+
+
+def _session(h, page, tl, srv, graf, prom, sc, run_id, n_events, index_of, prod, t_stream, wall_stream, t_fault,
+             t_ttl, fault_log, monitor, sampler, sender, sim, p_start, elapsed) -> None:
+    dash = (graf + f"/d/soc-operations?orgId=1&refresh=10s&var-window={DASH_WINDOW}"
+            f"&from={int((wall_stream - 120) * 1000)}&to=now&kiosk")
+
+    # ---- Đoạn 1: alert xuất hiện dần
+    C.say(page, sc, f"Simulator bắt đầu phát {RATE:g} event/giây (chạy nền tới hết phiên)",
+          "alert hiện dần trên dashboard (polling 5 giây), brief stub chuyển từ Đang tạo sang Xem Brief", ms=2500)
+    wait_ff(page, tl, sc, 2, "alert và brief stub xuất hiện dần", lambda: elapsed() >= t_fault[0] - 4, t_fault[0] + 30)
+    api_now = h.alerts(srv)
+    sc.observe("số alert API ngay trước đoạn lỗi", len(api_now))
+
+    # ---- Đoạn 2: lỗi LLM giả lập
+    C.say(page, sc, f"Bật lỗi giả lập LLM 503 trong {t_fault[1] - t_fault[0]:g} giây",
+          "brief của alert mới chuyển failed, popup góc phải dưới báo lỗi; alert vẫn được lưu", ms=1500, pos="top")
+    toast = page.get_by_test_id("brief-failure-toast")
+    first_seen, toast_text, toast_kind = None, "", None
+    while elapsed() < t_fault[1] + POPUP_GRACE_S + 5:
+        page.wait_for_timeout(500)
+        if first_seen is not None and time.time() - first_seen >= 7:
+            break
+        if first_seen is None and toast.count() and toast.first.is_visible():
+            first_seen = time.time()
+            toast_text, toast_kind = toast.first.inner_text(), toast.first.get_attribute("data-kind")
+            try:
+                toast.first.hover()
+            except Exception:
+                pass
+            sc.shot(page, "popup-brief-loi-503")
+    on, off = fault_log.get("on_wall"), fault_log.get("off_wall")
+    delay = None if (first_seen is None or on is None) else round(first_seen - on, 1)
+    sc.observe("popup brief lỗi: giây sau khi bật lỗi, loại, nội dung", {"delay_s": delay, "kind": toast_kind,
+                                                                     "text": toast_text[:300]})
+    C.chk(page, sc, f"popup báo brief lỗi xuất hiện trong đoạn lỗi (tối đa {POPUP_GRACE_S} giây sau khi tắt lỗi)",
+          first_seen is not None and on is not None and off is not None and on <= first_seen <= off + POPUP_GRACE_S,
+          {"delay_s": delay, "fault_s": round((off or 0) - (on or 0), 1)}, pos="top")
+    C.dismiss_toasts(page)
+    C.say(page, sc, "Đã tắt lỗi: alert mới lại có brief stub ready", "luồng không dừng, alert vẫn vào đều", ms=1500)
+    off_ms = int((off or time.time()) * 1000)
+    recovered = wait_ff(page, tl, sc, 2, "brief ready lại cho alert tạo sau đoạn lỗi",
+                        lambda: any(a["created_at_ms"] > off_ms and a["brief_status"] == "ready" for a in h.alerts(srv)), 90,
+                        tick_ms=2000)
+    C.chk(page, sc, "sau đoạn lỗi, alert mới lại có brief ready (worker không kẹt)", recovered)
+    C.dismiss_toasts(page)
+
+    # ---- Đoạn 3: analyst
+    analyst(h, page, sc, srv)
+
+    # ---- Đoạn 4: Grafana, TTL lệch
+    page.goto(dash)
+    page.wait_for_timeout(3000)
+    C.say(page, sc, "Chuyển sang Grafana: hàng 'Sức khỏe model' trước đoạn TTL lệch",
+          "monitor theo lô đã chạy trên traffic của phiên; kênh TTL không báo", ms=1500, pos="top")
+    text = show_row(page, MODEL_ROW, 4000)
+    before = {"elapsed_s": round(elapsed(), 1), "windows": len(monitor.monitor.windows),
+              "clear_text": CLEAR_TEXT in text, "degraded_text": DEGRADED_TEXT in text}
+    sc.shot(page, "suc-khoe-truoc-doan-lech")
+    sc.observe("hàng Sức khỏe model trước đoạn lệch", before)
+    if elapsed() < t_ttl[0]:
+        wait_ff(page, tl, sc, 4, f"tới đoạn TTL lệch (event {TTL_SEGMENT[0]})", lambda: elapsed() >= t_ttl[0], t_ttl[0] + 5)
+        text = show_row(page, MODEL_ROW, 1500)
+        before.update(at_segment_start_clear=CLEAR_TEXT in text, at_segment_start_degraded=DEGRADED_TEXT in text)
+    C.say(page, sc, f"Bắt đầu đoạn TTL lệch {TTL_SHIFT:+d} hop (event {TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1})",
+          "monitor lô sau báo ttl_drift; Prometheus soc_monitor_degraded = 1 rồi SocTTLDriftDegraded firing", ms=2000, pos="top")
+    became = wait_ff(page, tl, sc, 3, "monitor theo lô báo ttl_drift, Prometheus thấy degraded = 1",
+                     lambda: C._prom_value(prom, "soc_monitor_degraded") == 1.0, t_ttl[1] - elapsed() + 180, tick_ms=2000)
+    t_degraded = round(elapsed(), 1)
+    page.reload()
+    text = show_row(page, MODEL_ROW, 6000)
+    sc.shot(page, "suc-khoe-degraded")
+    C.chk(page, sc, "Prometheus: soc_monitor_degraded = 1 trong/sau đoạn lệch", became, {"t_s": t_degraded}, pos="top")
+    C.chk(page, sc, f"Grafana hàng Sức khỏe model chuyển sang '{DEGRADED_TEXT}'",
+          DEGRADED_TEXT in text and not before["degraded_text"],
+          {"truoc": before, "sau_co_chu_suy_giam": DEGRADED_TEXT in text}, pos="top")
+    firing = wait_ff(page, tl, sc, 3, "SocTTLDriftDegraded qua for: 1m rồi firing",
+                     lambda: C._prom_alert_state(prom, "SocTTLDriftDegraded") == "firing", 300, tick_ms=2000)
+    t_firing = round(elapsed(), 1)
+    C.say(page, sc, "Mở trang Alerts của Prometheus", "SocTTLDriftDegraded firing", ms=800, pos="top")
+    show_prom_alerts(page, prom, "SocTTLDriftDegraded")
+    sc.shot(page, "prometheus-ttl-firing")
+    C.chk(page, sc, "Prometheus: SocTTLDriftDegraded firing", firing, {"t_s": t_firing}, pos="top")
+    # Banner UI của #172 (đọc detector_health trong /api/v1/status, UI poll 5 giây).
+    page.goto(srv.base + "/")
+    _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
+    banner = page.get_by_test_id("detector-degraded-banner")
+    C.say(page, sc, "Quay lại dashboard SOC khi monitor báo suy giảm", "banner cố định 'Detector suy giảm' ở đầu trang (#172)",
+          ms=1500, pos="bottom")
+    try:
+        _expect()(banner).to_be_visible(timeout=20_000)
+    except Exception:
+        pass
+    shown = banner.count() > 0 and banner.first.is_visible()
+    banner_text = banner.first.inner_text() if shown else ""
+    page.wait_for_timeout(3000)
+    sc.shot(page, "ui-banner-suy-giam")
+    C.chk(page, sc, f"banner UI '{DEGRADED_TEXT}' hiện khi monitor báo degraded, không hiện trước đoạn lệch",
+          shown and DEGRADED_TEXT in banner_text and h.banner_before == 0,
+          {"hien": shown, "chu": banner_text[:200], "banner_truoc_doan_lech": h.banner_before})
+    page.goto(dash)
+    page.wait_for_timeout(2500)
+    show_row(page, MODEL_ROW, 1000)
+    sender_done = lambda: not sender.is_alive()
+    recovered_ttl = wait_ff(page, tl, sc, 4, "hết đoạn lệch: monitor lô sau có cửa sổ bình thường, luồng chạy nốt",
+                            lambda: sender_done() and C._prom_value(prom, "soc_monitor_degraded") == 0.0,
+                            max(60.0, n_events / RATE - elapsed()) + 150, tick_ms=2000)
+    text = show_row(page, MODEL_ROW, 4000)
+    sc.shot(page, "suc-khoe-sau-doan-lech")
+    sc.observe("sau đoạn lệch: Prometheus degraded = 0 và Grafana về 'Kênh TTL không báo'",
+               {"prom_degraded_0": recovered_ttl, "grafana_clear": CLEAR_TEXT in text, "t_s": round(elapsed(), 1)})
+    sender.join(timeout=max(5.0, n_events / RATE - elapsed() + 60))
+
+    # ---- Đoạn 5: kết thúc luồng, đếm
+    monitor.stop_after = len(index_of)
+    monitor.stop.set()
+    monitor.join(timeout=120)
+    final = account(h, page, tl, sc, srv, run_id, n_events, index_of, prod, monitor, sampler, sim, fault_log, t_ttl,
+                    t_degraded, t_firing)
+
+    # ---- Đoạn 6: Grafana cả phiên
+    target = (p_start + 15 * 60 + 30) if p_start else time.time()
+    wait_s = max(0.0, target - time.time())
+    if wait_s > 0:
+        page.goto(dash)
+        page.wait_for_timeout(2000)
+        speed = int(min(60, max(8, math.ceil(wait_s / 30))))
+        wait_ff(page, tl, sc, speed, f"Prometheus đủ {DASH_WINDOW} dữ liệu để panel '$window' bao trọn phiên",
+                lambda: time.time() >= target, wait_s + 30, tick_ms=2000)
+    page.goto(dash)
+    page.wait_for_timeout(5000)
+    C.say(page, sc, f"Grafana cả phiên ($window = {DASH_WINDOW}): tải alert",
+          "alert mới theo priority (binary-review chỉ Medium) và mẫu số event", ms=1500, pos="top")
+    show_row(page, "Tải alert", 6000)
+    sc.shot(page, "grafana-tai-alert")
+    C.say(page, sc, "Brief LLM và fallback", "tỉ lệ fallback = brief failed / (ready + failed), có mẫu số", ms=1500, pos="top")
+    show_row(page, "Brief LLM và fallback", 7000)
+    sc.shot(page, "grafana-fallback")
+    page.mouse.wheel(0, 700)
+    C.say(page, sc, "Chờ brief: job active lâu nhất và độ sâu hàng đợi",
+          "dashboard chưa có metric độ trễ alert; P95 độ trễ alert lấy từ log simulator", ms=1500, pos="top")
+    page.wait_for_timeout(5000)
+    sc.shot(page, "grafana-cho-brief")
+    prom_session = {
+        "alerts_15m": C._prom_value(prom, f"round(sum(increase(soc_alerts_total[{DASH_WINDOW}])))"),
+        "events_15m": C._prom_value(prom, f"round(sum(increase(soc_events_total[{DASH_WINDOW}])))"),
+        "ready_15m": C._prom_value(prom, f'sum(soc_alerts_by_brief_status{{brief_status="ready"}}) - '
+                                         f'sum(soc_alerts_by_brief_status{{brief_status="ready"}} offset {DASH_WINDOW})'),
+        "failed_15m": C._prom_value(prom, f'sum(soc_alerts_by_brief_status{{brief_status="failed"}}) - '
+                                          f'sum(soc_alerts_by_brief_status{{brief_status="failed"}} offset {DASH_WINDOW})'),
+    }
+    sc.observe("Prometheus trong cửa sổ dashboard (để đối chiếu với API, không phải bất biến)", prom_session)
+    lat = final["latency"]
+    C.card(page, f"{sc.sid} · Số liệu cả phiên", [
+        f"Event: {final['events']['sent']} gửi; alert {final['alerts']}; Not flagged {final['states'].get('not_flagged', 0)}; "
+        f"Invalid {final['events']['invalid']}; Unscored {final['states'].get('unscored', 0)}.",
+        f"Brief: ready {final['brief'].get('ready', 0)}, failed {final['brief'].get('failed', 0)} trên mẫu số {final['alerts']} alert; "
+        f"fallback {final['fallback_rate_text']}.",
+        f"Độ trễ alert (gửi tới khi có alert, log simulator): P50 {lat['p50_s']} s, P95 {lat['p95_s']} s, n = {lat['n']}.",
+        f"ttl_drift: cửa sổ trước đoạn lệch báo {final['ttl']['pre_alarm']}/{final['ttl']['pre_windows']}; "
+        f"trong/sau báo {final['ttl']['post_alarm']}/{final['ttl']['post_windows']}.",
+        "Brief stub, lỗi 503 giả lập; không phải benchmark."], ms=7000)
+    C.outro(page, sc)
+
+
+def analyst(h: Any, page: Any, sc: Any, srv: Remote) -> None:
+    page.goto(srv.base + "/")
+    _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
+    page.wait_for_timeout(6000)  # một chu kỳ poll /api/v1/status
+    h.banner_before = page.get_by_test_id("detector-degraded-banner").count()
+    C.dismiss_toasts(page)
+    aid = None
+    for a in h.alerts(srv):
+        if a["brief_status"] == "ready" and a["case_status"] == "open" and ui_row(page, a["alert_id"]).count():
+            aid = a["alert_id"]
+            break
+    if not C.chk(page, sc, "analyst tìm được alert có brief ready trên dashboard", aid is not None):
+        return
+    C.say(page, sc, f"Analyst mở chi tiết flow của alert {aid[:18]}...", "biểu đồ feature lệch so với dải p10-p90 của train")
+    status, dev = h.api(srv, "GET", f"/api/v1/alerts/{aid}/feature-deviation?top=5", "reader-1", label="feature deviation")
+    ui_row(page, aid).get_by_title("Xem chi tiết flow").click()
+    chart = page.get_by_test_id("feature-deviation")
+    _expect()(chart).to_be_visible()
+    chart.scroll_into_view_if_needed()
+    page.wait_for_timeout(3000)
+    sc.shot(page, "analyst-bieu-do-feature-lech")
+    ui_features = [r.get_attribute("data-testid").removeprefix("deviation-row-")
+                   for r in page.locator("[data-testid^='deviation-row-']").all()]
+    api_features = [r.get("feature") for r in (dev or {}).get("top", [])] if isinstance(dev, dict) else []
+    C.chk(page, sc, "biểu đồ feature lệch khớp API, không có cột định danh",
+          status == 200 and ui_features == api_features and bool(ui_features) and not set(ui_features) & set(C.EXCLUDED_DEVIATION),
+          {"ui": ui_features, "api": api_features})
+    page.locator("div.fixed").filter(has_text="Chi Tiết Network Flow").get_by_role("button", name="Đóng", exact=True).click()
+    C.say(page, sc, "Mở Incident Brief (stub)", "huy hiệu MOCK / STUB; bấm claim để xem nguồn được cite")
+    C.dismiss_toasts(page)
+    ui_row(page, aid).get_by_role("button", name="Xem Brief").click()
+    dialog = C.brief_dialog(page)
+    _expect()(dialog).to_be_visible()
+    page.wait_for_timeout(1500)
+    origin = dialog.get_by_test_id("brief-origin")
+    C.chk(page, sc, "huy hiệu nguồn sinh brief là MOCK / STUB",
+          origin.count() == 1 and origin.get_attribute("data-origin") == "mock" and "MOCK / STUB" in origin.inner_text())
+    claims = dialog.locator("[data-claim-id][role='button']")
+    ok_claim, detail = False, {"claims": claims.count()}
+    if claims.count():
+        claim = claims.first
+        claim.scroll_into_view_if_needed()
+        claim.click()
+        panel = dialog.get_by_test_id("claim-evidence")
+        _expect()(panel).to_be_visible()
+        panel.scroll_into_view_if_needed()
+        page.wait_for_timeout(3000)
+        sc.shot(page, "analyst-claim-nguon")
+        cited = re.findall(r"\[([^\]]+)\]", claim.inner_text())
+        ids = [x.inner_text() for x in panel.get_by_test_id("citation-id").all()]
+        ok_claim = bool(ids) and (not cited or bool(set(ids) & set(cited)))
+        detail.update(claim=cited, panel=ids)
+    C.chk(page, sc, "bấm claim thấy thẻ nguồn khớp citation của claim", ok_claim, detail)
+    dialog.get_by_role("button", name="Đóng Incident Brief").click()
+    note = "S12: đã xem flow, feature lệch và nguồn của brief stub; đóng hồ sơ trong phiên luồng liên tục"
+    C.say(page, sc, "Analyst đóng case kèm ghi chú", "case closed; audit ghi action close với ghi chú")
+    C.dismiss_toasts(page)
+    ui_action(page, aid, "Đóng", note)
+    page.wait_for_timeout(1500)
+    alert = h.alert(srv, aid)
+    acts = h.audit_actions(srv, aid)
+    closes = [a for a in acts if (a.get("details") or {}).get("action_type") == "close"]
+    C.chk(page, sc, "audit có bản ghi đóng case (close, analyst-a, đúng ghi chú), alert closed",
+          alert["case_status"] == "closed" and len(closes) == 1 and closes[0].get("user_id") == "analyst-a"
+          and (closes[0].get("details") or {}).get("reason") == note,
+          [(a.get("user_id"), a.get("details")) for a in acts])
+
+
+def all_alerts(h: Any, srv: Remote) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    while True:
+        status, reply = h.api(srv, "GET", f"/api/v1/alerts?limit=500&offset={len(out)}", "reader-1", label="đọc alert (trang)")
+        if status != 200 or not isinstance(reply, list):
+            raise RuntimeError(f"GET /alerts lỗi: {status}")
+        out += reply
+        if len(reply) < 500:
+            return out
+
+
+def run_events(srv: Remote, token: str, run_id: str) -> List[Dict[str, Any]]:
+    items, cursor = [], None
+    while True:
+        query = f"limit={PAGE}" + (f"&cursor={cursor}" if cursor else "")
+        status, body = http("GET", f"{srv.base}/api/v1/runs/{urllib.parse.quote(run_id)}/events?{query}", token=token,
+                            timeout=30)
+        if status != 200:
+            raise RuntimeError(f"GET /runs/<run>/events lỗi: {status}")
+        items += body["items"]
+        cursor = body.get("next_cursor")
+        if not cursor:
+            return items
+
+
+def account(h, page, tl, sc, srv, run_id, n_events, index_of, prod, monitor, sampler, sim, fault_log, t_ttl,
+            t_degraded, t_firing) -> Dict[str, Any]:
+    report = sim.get("report") or {}
+    attempts_path = sc.dir / "simulator" / "attempts.jsonl"
+    attempts = [json.loads(x) for x in attempts_path.read_text().splitlines()] if attempts_path.exists() else []
+    finished = [a for a in attempts if a.get("phase") == "finished"]
+    events = report.get("events", [])
+    by_outcome = Counter(e["outcome"] for e in events)
+    invalid = sum(1 for e in events if e.get("http_status") == 422)
+    sc.observe("simulator: kết quả theo event", {"sent": len(events), **dict(by_outcome), "invalid_422": invalid,
+                                                 "rate_actual": round(report.get("rate_actual_logical_per_second", 0), 2),
+                                                 "elapsed_s": round(report.get("elapsed_seconds", 0), 1)})
+    # Chờ hàng đợi brief xong (đếm đủ mẫu số).
+    drained = wait_ff(page, tl, sc, 4, "hàng đợi brief xử lý nốt",
+                      lambda: not any(a["brief_status"] == "pending" for a in all_alerts(h, srv)), 180, tick_ms=3000)
+    alerts = [a for a in all_alerts(h, srv) if a["run_id"] == run_id]
+    items = run_events(srv, h.tokens["reader-1"], run_id)
+    states = Counter(i["state"] for i in items)
+    returned = {e["alert_id"] for e in events if e.get("outcome") == "alert_returned"}
+    api_ids = {a["alert_id"] for a in alerts}
+    on_ms, off_ms = int(fault_log.get("on_wall", 0) * 1000), int(fault_log.get("off_wall", 0) * 1000)
+    in_fault = [a for a in alerts if on_ms <= a["created_at_ms"] <= off_ms]
+    failed = [a for a in alerts if a["brief_status"] == "failed"]
+    codes = Counter()
+    for a in failed:
+        _, b = h.api(srv, "GET", f"/api/v1/alerts/{a['alert_id']}/brief", "reader-1", label="mã lỗi brief")
+        codes[(b or {}).get("error_code") if isinstance(b, dict) else None] += 1
+    brief = Counter(a["brief_status"] for a in alerts)
+    sc.observe("brief theo trạng thái (mẫu số = mọi alert của phiên)", {"alerts": len(alerts), **dict(brief)})
+    sc.observe("brief failed theo error_code", dict(codes))
+    sc.observe("alert tạo trong đoạn lỗi: số lượng và trạng thái brief", {
+        "n": len(in_fault), **dict(Counter(a["brief_status"] for a in in_fault))})
+    sc.observe("event theo trạng thái (API events theo run)", dict(states))
+
+    C.chk(None, sc, "không mất alert khi LLM lỗi: mọi alert ingest trả về có trong API, alert brief failed vẫn còn "
+                    "score/priority",
+          returned == api_ids and bool(failed) and all(a["score"] is not None and a["priority"] == "Medium" for a in failed)
+          and all(a["alert_id"] in api_ids for a in in_fault),
+          {"ingest_tra_alert": len(returned), "api": len(api_ids), "thieu": sorted(returned - api_ids)[:5],
+           "brief_failed": len(failed), "tao_trong_doan_loi": len(in_fault)})
+    accepted = sum(1 for e in events if e.get("http_status") in (200, 201))
+    bad_states = {k: v for k, v in states.items() if k not in ALLOWED_STATES}
+    normal_like = [i["event_id"] for i in items if str(i.get("priority") or "").lower() in ("normal", "low", "safe")
+                   or (i["state"] == "not_flagged" and (i.get("prediction") or {}).get("status") != "success")
+                   or (i["state"] == "unscored" and (i.get("prediction") or {}).get("score") is not None)]
+    alert_states = sum(v for k, v in states.items() if k.startswith("brief_"))
+    C.chk(None, sc, "mọi event có kết quả (alert / Not flagged / Invalid / Unscored), không có Normal giả",
+          len(events) == n_events and accepted + invalid == n_events and len(items) == accepted and not bad_states
+          and not normal_like and alert_states == len(alerts) and by_outcome.get("failed", 0) == 0,
+          {"gui": len(events), "nhan_200_201": accepted, "invalid_422": invalid, "api_events": len(items),
+           "trang_thai_la": bad_states, "normal_gia": normal_like[:5], "alert_states": alert_states, "alerts": len(alerts)})
+    versions = Counter((i.get("prediction") or {}).get("model_version") for i in items if i.get("prediction"))
+    C.chk(None, sc, f"model_version {prod['model_version']} (DEC04) trên mọi Prediction",
+          set(versions) == {prod["model_version"]} and sum(versions.values()) == len(items), dict(versions))
+    C.chk(None, sc, "brief ready/failed đếm đủ mẫu số: ready + failed = số alert, không còn pending",
+          drained and brief.get("ready", 0) + brief.get("failed", 0) == len(alerts) and len(alerts) > 0,
+          {"alerts": len(alerts), **dict(brief)})
+
+    # Bất biến kênh ttl_drift theo chỉ số event của phiên.
+    windows = monitor.windows_in_stream_index(index_of) if monitor.order else []
+    pre = [w for w in windows if w["stream_last"] < TTL_SEGMENT[0]]
+    post = [w for w in windows if w["stream_last"] >= TTL_SEGMENT[0]]
+    first_alarm = next((w for w in windows if w["ttl_alarm"]), None)
+    ttl = {"pre_windows": len(pre), "pre_alarm": sum(w["ttl_alarm"] for w in pre), "post_windows": len(post),
+           "post_alarm": sum(w["ttl_alarm"] for w in post), "first_alarm_window": first_alarm,
+           "monitor_error": monitor.error, "events_read": len(monitor.order)}
+    sc.observe("cửa sổ monitor theo chỉ số event của phiên", windows)
+    C.chk(None, sc, "kênh ttl_drift KHÔNG báo trước đoạn lệch và báo trong hoặc sau đoạn lệch",
+          monitor.error is None and len(pre) >= 1 and ttl["pre_alarm"] == 0 and ttl["post_alarm"] >= 1, ttl)
+    prom_pre = [s for s in sampler.samples if s["t_s"] < t_ttl[0]]
+    C.chk(None, sc, "Prometheus: soc_monitor_degraded không bằng 1 trước đoạn lệch",
+          bool(prom_pre) and all(s["degraded"] != 1.0 for s in prom_pre),
+          {"mau_truoc_doan": len(prom_pre), "degraded_1": sum(s["degraded"] == 1.0 for s in prom_pre)})
+    # Độ trễ alert: từ lúc gửi tới khi nhận phản hồi 201 có alert (ingest đồng bộ), lấy từ log simulator.
+    alert_lat = [a["elapsed_seconds"] for a in finished if a.get("http_status") == 201]
+    all_lat = [a["elapsed_seconds"] for a in finished if a.get("http_status") in (200, 201)]
+    latency = {"n": len(alert_lat), "p50_s": percentile(alert_lat, 0.5), "p95_s": percentile(alert_lat, 0.95),
+               "max_s": percentile(alert_lat, 1.0), "all_events_p95_s": percentile(all_lat, 0.95)}
+    sc.observe("độ trễ alert (giây, gửi tới khi có alert; báo số, không đặt ngưỡng)", latency)
+    # UI so với API (cuối phiên).
+    page.goto(srv.base + "/")
+    _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
+    page.wait_for_timeout(6000)
+    C.dismiss_toasts(page)
+    C.say(page, sc, "Cuối luồng: so số alert trên dashboard với API", f"API có {len(alerts)} alert của phiên", ms=1500)
+    counter = page.get_by_text(re.compile(r"/ \d+ cảnh báo")).first
+    shown = counter.inner_text() if counter.count() else ""
+    m = re.search(r"/\s*(\d+)\s*cảnh báo", shown)
+    ui_total = int(m.group(1)) if m else None
+    rows = page.locator("tbody tr").count()
+    sc.observe("banner suy giảm còn hiện ở cuối phiên (monitor lô cuối)", page.get_by_test_id("detector-degraded-banner").count() > 0)
+    sc.shot(page, "ui-cuoi-phien")
+    C.chk(page, sc, "số alert API = số alert UI", ui_total == len(alerts),
+          {"api": len(alerts), "ui_tong": ui_total, "ui_hang": rows, "chu_tren_ui": shown,
+           "ghi_chu": "UI gọi GET /alerts?limit=200 (app/ui/App.tsx)" if ui_total != len(alerts) else None})
+    ready_n, failed_n = brief.get("ready", 0), brief.get("failed", 0)
+    denom = ready_n + failed_n
+    return {"events": {"sent": len(events), "accepted": accepted, "invalid": invalid}, "alerts": len(alerts),
+            "states": dict(states), "brief": dict(brief), "latency": latency, "ttl": ttl,
+            "fallback_rate_text": f"{failed_n}/{denom}" + (f" = {failed_n / denom:.3f}" if denom else ""),
+            "t_degraded_s": t_degraded, "t_firing_s": t_firing}

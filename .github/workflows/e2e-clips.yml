@@ -1,4 +1,4 @@
-# Clip e2e có chú thích cho bản xem trước tích hợp (evaluation/e2e/clips.py, S01-S11).
+# Clip e2e có chú thích cho bản xem trước tích hợp (evaluation/e2e/clips.py, S01-S12).
 # Chỉ chạy trên branch v1.0/a-integration-preview hoặc bấm tay. Không gọi LLM thật, không cần secret:
 # brief thành công là stub xác định, lỗi 503/429 là giả lập trong process server.
 # Artifact: video webm gốc, mp4 đã ghép/đổi, khung hình trích để xem kiểm, trace, log bất biến, ảnh.
@@ -8,6 +8,12 @@ on:
   push:
     branches: ["v1.0/a-integration-preview"]
   workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Job cần chạy khi bấm tay: all hoặc s12"
+        type: choice
+        options: ["all", "s12"]
+        default: "all"
 
 permissions:
   contents: read
@@ -18,6 +24,7 @@ concurrency:
 
 jobs:
   clips:
+    if: github.event_name == 'push' || inputs.jobs == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -71,6 +78,7 @@ jobs:
 
   # S11 (phần không quay): test cổng phát hành của #149 (chaos LLM, rollback, tải), lưu log.
   release-gate:
+    if: github.event_name == 'push' || inputs.jobs == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -117,6 +125,7 @@ jobs:
   # S10: compose profile monitoring (backend + Prometheus + Grafana) như job monitoring-smoke.
   # Mọi token/mật khẩu dưới đây là DEV-ONLY, chỉ sống trong job.
   grafana:
+    if: github.event_name == 'push' || inputs.jobs == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -205,6 +214,121 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker compose -f deployment/docker-compose.yml --profile monitoring down -v --remove-orphans
+      - name: Fail if invariants failed
+        if: steps.clip.outcome != 'success'
+        run: exit 1
+
+  # S12: luồng liên tục trên compose profile monitoring (evaluation/e2e/s12.py), một clip có tua nhanh.
+  # Backend chạy qua launcher e2e (evaluation/e2e/compose.s12.yml) để bật/tắt lỗi LLM giả lập; brief là stub.
+  # Token sinh ngẫu nhiên trong job và được mask; mật khẩu Grafana là DEV-ONLY.
+  # Artifact e2e-clips-s12-<run>: mp4, khung hình, summary.md, run.json (dùng để lưu trữ, không có trace/log thô).
+  # Artifact e2e-clips-s12-debug-<run>: log compose, log API, report monitor theo lô, video webm gốc.
+  s12:
+    if: github.event_name == 'push' || inputs.jobs == 'all' || inputs.jobs == 's12'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      COMPOSE_PROJECT_NAME: soc-s12-ci
+      GRAFANA_ADMIN_PASSWORD: dev-only-ci-grafana-password-not-a-secret
+      GEMINI_API_KEY: ""
+      PYTHONDONTWRITEBYTECODE: "1"
+      OUT: artifacts/clips/s12-${{ github.run_id }}
+      E2E_BACKEND_URL: http://127.0.0.1:30100
+      E2E_GRAFANA_URL: http://127.0.0.1:3000
+      E2E_PROMETHEUS_URL: http://127.0.0.1:9090
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11.15"
+          cache: pip
+          cache-dependency-path: |
+            prototype/requirements.lock.txt
+            evaluation/e2e/requirements.txt
+      - name: Install dependencies (simulator, monitor, Playwright, ffmpeg)
+        run: |
+          python -m pip install -r prototype/requirements.lock.txt -r evaluation/e2e/requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - name: Random tokens, monitor-status dir, fault dir, compose env
+        run: |
+          python - <<'PY' > "$RUNNER_TEMP/tokens.json"
+          import json, secrets
+          print(json.dumps({u: secrets.token_urlsafe(24) for u in ("analyst-a", "analyst-b", "reader-1", "sim-ingest")}))
+          PY
+          for user in analyst-a analyst-b reader-1 sim-ingest; do
+            echo "::add-mask::$(python -c "import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$RUNNER_TEMP/tokens.json" "$user")"
+          done
+          spec=$(python -c "import json,sys; t=json.load(open(sys.argv[1])); r={'analyst-a':'analyst','analyst-b':'analyst','reader-1':'reader','sim-ingest':'ingest'}; print(','.join(f'{r[u]}:{u}:{v}' for u,v in t.items()))" "$RUNNER_TEMP/tokens.json")
+          token_file="$RUNNER_TEMP/prometheus_reader_token"
+          python -c "import json,sys; sys.stdout.write(json.load(open(sys.argv[1]))['reader-1'])" "$RUNNER_TEMP/tokens.json" > "$token_file"
+          chmod 644 "$token_file"
+          status_dir="$RUNNER_TEMP/monitor-status"; fault_dir="$RUNNER_TEMP/e2e-fault"
+          mkdir -p "$status_dir" "$fault_dir"
+          chmod 755 "$status_dir" "$fault_dir"
+          {
+            echo "SOC_PROMETHEUS_READER_TOKEN_FILE=$token_file"
+            echo "SOC_AUTH_TOKENS=$spec"
+            echo "SOC_MONITOR_STATUS_DIR=$status_dir"
+            echo "E2E_MONITOR_STATUS_DIR=$status_dir"
+            echo "E2E_FAULT_DIR=$fault_dir"
+            echo "E2E_TOKENS_JSON=$(cat "$RUNNER_TEMP/tokens.json")"
+          } >> "$GITHUB_ENV"
+          rm -f "$RUNNER_TEMP/tokens.json"
+      - name: Compose up (monitoring profile + launcher e2e)
+        run: docker compose -f deployment/docker-compose.yml -f evaluation/e2e/compose.s12.yml --profile monitoring up -d --build
+      - name: Wait for backend healthy (/ready)
+        run: |
+          cid=$(docker compose -f deployment/docker-compose.yml -f evaluation/e2e/compose.s12.yml ps -q backend)
+          for i in $(seq 1 40); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$cid" 2>/dev/null || echo missing)
+            echo "health=$status"
+            [ "$status" = "healthy" ] && exit 0
+            sleep 3
+          done
+          exit 1
+      - name: Run clip S12
+        id: clip
+        continue-on-error: true
+        run: python -m evaluation.e2e.clips --only S12 --output-dir "$OUT"
+      - name: Encode mp4 (timeline, tua nhanh) and extract frames
+        if: always()
+        run: python -m evaluation.e2e.encode_clips --run-dir "$OUT" --out-dir "$OUT/clips"
+      - name: Summary
+        if: always()
+        run: cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Compose logs
+        if: always()
+        run: |
+          mkdir -p "$OUT/compose"
+          for service in backend prometheus grafana; do
+            docker compose -f deployment/docker-compose.yml -f evaluation/e2e/compose.s12.yml --profile monitoring \
+              logs --no-color --tail 400 "$service" > "$OUT/compose/$service.log" 2>&1 || true
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: e2e-clips-s12-${{ github.run_id }}
+          path: |
+            ${{ env.OUT }}/clips/*.mp4
+            ${{ env.OUT }}/clips/clips.json
+            ${{ env.OUT }}/clips/frames
+            ${{ env.OUT }}/summary.md
+            ${{ env.OUT }}/run.json
+          retention-days: 30
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: e2e-clips-s12-debug-${{ github.run_id }}
+          path: |
+            ${{ env.OUT }}/S12
+            ${{ env.OUT }}/compose
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Cleanup
+        if: always()
+        run: docker compose -f deployment/docker-compose.yml -f evaluation/e2e/compose.s12.yml --profile monitoring down -v --remove-orphans
       - name: Fail if invariants failed
         if: steps.clip.outcome != 'success'
         run: exit 1

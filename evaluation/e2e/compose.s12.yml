@@ -1,0 +1,25 @@
+# Override compose CHỈ cho clip e2e S12 (luồng liên tục), dùng chồng lên deployment/docker-compose.yml:
+#   docker compose -f deployment/docker-compose.yml -f evaluation/e2e/compose.s12.yml --profile monitoring up -d --build
+# Đường dẫn tương đối tính từ deployment/ (thư mục của file compose đầu tiên).
+#
+# - Backend chạy qua launcher e2e (evaluation/e2e/llm_fault_launcher.py), mount chỉ đọc từ checkout; image,
+#   biến môi trường production (DEC04 seed 42, t_R, binary-review, worker stub) giữ nguyên như compose gốc.
+# - Lỗi LLM giả lập: khi file llm503 có trong thư mục E2E_FAULT_DIR, generator stub ném ERR_LLM_HTTP_503
+#   (không gọi provider thật). Kịch bản tạo/xóa file để bật/tắt một đoạn lỗi ngắn giữa luồng.
+# Không dùng cho triển khai.
+services:
+  backend:
+    command: ["python", "-m", "evaluation.e2e.llm_fault_launcher", "app.backend.main:app",
+              "--host", "0.0.0.0", "--port", "30100"]
+    environment:
+      E2E_STUB_FAULT_FILE: /e2e-fault/llm503
+      E2E_STUB_FAULT_CODE: "503"
+    volumes:
+      - type: bind
+        source: ../evaluation
+        target: /app/evaluation
+        read_only: true
+      - type: bind
+        source: ${E2E_FAULT_DIR:?E2E_FAULT_DIR là thư mục chứa file bật lỗi giả lập}
+        target: /e2e-fault
+        read_only: true
