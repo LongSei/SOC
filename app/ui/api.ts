@@ -50,18 +50,48 @@ export async function fetchHealth(): Promise<SystemHealth> {
   return res.json();
 }
 
-export async function fetchAlerts(params?: {
+export interface AlertQuery {
   priority?: PriorityLevel;
   case_status?: CaseStatus;
   limit?: number;
-}): Promise<Alert[]> {
+  offset?: number;
+}
+
+function alertQueryString(params?: AlertQuery): string {
   const query = new URLSearchParams();
   if (params?.priority) query.set("priority", params.priority);
   if (params?.case_status) query.set("case_status", params.case_status);
   if (params?.limit) query.set("limit", params.limit.toString());
+  if (params?.offset) query.set("offset", params.offset.toString());
+  return query.toString();
+}
 
-  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts?${query.toString()}`));
+export async function fetchAlerts(params?: AlertQuery): Promise<Alert[]> {
+  return (await fetchAlertsPage(params)).items;
+}
+
+// Một trang alert kèm tổng số khớp bộ lọc (header X-Total-Count) để UI biết danh sách bị cắt.
+export async function fetchAlertsPage(
+  params?: AlertQuery
+): Promise<{ items: Alert[]; total: number | null }> {
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts?${alertQueryString(params)}`));
   if (!res.ok) throw new Error("Failed to fetch alerts");
+  const header = res.headers.get("X-Total-Count");
+  const parsed = header === null ? NaN : Number.parseInt(header, 10);
+  return { items: await res.json(), total: Number.isFinite(parsed) ? parsed : null };
+}
+
+export interface AlertCounts {
+  total: number;
+  by_priority: Record<string, number>;
+  by_case_status: Record<string, number>;
+  by_brief_status: Record<string, number>;
+}
+
+// Số đếm thật từ backend cho thẻ tổng số (không dùng độ dài một trang danh sách).
+export async function fetchAlertCounts(): Promise<AlertCounts> {
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts/count`));
+  if (!res.ok) throw new Error("Failed to fetch alert counts");
   return res.json();
 }
 
