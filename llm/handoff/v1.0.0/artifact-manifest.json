@@ -690,11 +690,11 @@
     },
     {
       "path": "llm/providers.py",
-      "sha256": "9a49f2599002911967e7f804a3fe1f69d99b0deb90a112aa2998583b732a6ab5"
+      "sha256": "96d438413c4f6bd1137f77209f53468ebf2041467e6f30c06ca62226749aa14c"
     },
     {
       "path": "tests/llm/test_openrouter.py",
-      "sha256": "edd02325a36f67161b9ef7c7e68bef507014a7ae82daf3d9cf8bce6aff0e4f64"
+      "sha256": "cbdb98f39da52340d0b8df7eef809222b517626e6a71de14b6c34cdcfea66bc0"
     }
   ],
   "runtime_profile": {

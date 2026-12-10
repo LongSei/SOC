@@ -337,3 +337,133 @@ def test_worker_with_fallback_success_and_failure(opener):
     gen.begin_job()
     result = worker.process(load_job(FIXTURE))
     assert result.status == "failure" and result.error_code == "ERR_LLM_HTTP_503"
+
+
+# ---------------------------------------------------------------- deadline sau backoff (review #166 P1)
+class FakeClock:
+    """Đồng hồ giả: chỉ tiến khi sleep; dùng cho time.monotonic và time.perf_counter."""
+
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+
+class ClockOpener(RoutingOpener):
+    """Ghi thêm thời điểm (đồng hồ giả) của mỗi request."""
+
+    def __init__(self, clock, **outcomes):
+        super().__init__(**outcomes)
+        self.clock = clock
+        self.times = []
+
+    def open(self, req, timeout):
+        self.times.append(self.clock())
+        return super().open(req, timeout)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    fake = FakeClock()
+    monkeypatch.setattr("time.monotonic", fake)
+    monkeypatch.setattr("time.perf_counter", fake)
+    return fake
+
+
+def clock_fallback(monkeypatch, clock, *, wake_at=None, **outcomes):
+    """Gemini 503 -> backoff đúng 1 s (jitter cố định). wake_at: oversleep tới thời điểm này."""
+    fake = ClockOpener(clock, **outcomes)
+    monkeypatch.setattr("urllib.request.build_opener", lambda *args: fake)
+    sleeps = []
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        clock.now = wake_at if wake_at is not None else clock.now + seconds
+
+    gen = FallbackGenerator(GeminiGenerator(Settings("g-fake-secret")), or_gen(), sleep=sleep,
+                            jitter=lambda low, high: 1.0)
+    gen.begin_job()
+    return gen, fake, sleeps
+
+
+def test_deadline_exceeded_during_backoff_skips_secondary(monkeypatch, clock):
+    # t0=0, remaining=3 s, Gemini 503, backoff 1 s nhưng tiến trình bị dừng tới t=11.
+    gen, fake, sleeps = clock_fallback(monkeypatch, clock, wake_at=11.0,
+                                       gemini=[http_error(503)], openrouter=[chat()])
+    with pytest.raises(GenerationError, match="ERR_LLM_DEADLINE_EXCEEDED"):
+        gen.generate_with_context("{}", remaining_seconds=3.0)
+    assert sleeps == [1.0]
+    assert fake.hosts() == ["generativelanguage.googleapis.com"]  # không có HTTP phụ sau deadline
+    metrics = gen.get_last_call_metrics()
+    assert metrics["provider_status"] == "HTTP_503>openrouter:SKIPPED_DEADLINE_AFTER_BACKOFF"
+    assert metrics["provider"] == "gemini" and metrics["attempts"] == 1
+    assert metrics["fallback_from"] == "ERR_LLM_HTTP_503" and metrics["skipped_provider"] == "openrouter"
+    assert gen.model_version == "gemini-3.1-flash-lite"  # provider HTTP cuối có attempt thật
+
+
+def test_deadline_below_minimum_after_backoff_skips_secondary(monkeypatch, clock):
+    # Còn 0,5 s sau khi thức dậy (< mức tối thiểu 1 s cho provider phụ): không gọi.
+    gen, fake, _ = clock_fallback(monkeypatch, clock, wake_at=2.5,
+                                  gemini=[http_error(503)], openrouter=[chat()])
+    with pytest.raises(GenerationError, match="ERR_LLM_DEADLINE_EXCEEDED"):
+        gen.generate_with_context("{}", remaining_seconds=3.0)
+    assert fake.hosts() == ["generativelanguage.googleapis.com"]
+
+
+def test_secondary_timeout_uses_real_remaining_time_after_backoff(monkeypatch, clock):
+    # Sleep đúng 1 s: HTTP phụ tại t=1, timeout = min(30 s cấu hình, 3 - 1 = 2 s còn lại thật).
+    gen, fake, sleeps = clock_fallback(monkeypatch, clock, gemini=[http_error(503)], openrouter=[chat()])
+    assert gen.generate_with_context("{}", remaining_seconds=3.0) == VALID_BRIEF
+    assert fake.hosts() == ["generativelanguage.googleapis.com", "openrouter.ai"]
+    assert fake.times == [0.0, 1.0]
+    assert fake.calls[1][2] == pytest.approx(2.0)
+    assert gen.model_version == "openrouter:google/gemini-3.1-flash-lite"
+
+
+def test_secondary_timeout_capped_by_configured_timeout(monkeypatch, clock):
+    # Còn nhiều thời gian: timeout phụ là timeout cấu hình của OpenRouter (30 s), không phải phần còn lại.
+    gen, fake, _ = clock_fallback(monkeypatch, clock, gemini=[http_error(503)], openrouter=[chat()])
+    assert gen.generate_with_context("{}", remaining_seconds=100.0) == VALID_BRIEF
+    assert fake.calls[1][2] == pytest.approx(30.0)
+
+
+# ---------------------------------------------------------------- model_version khi provider phụ bị skip (P2)
+def test_budget_blocks_secondary_keeps_primary_model_version(opener):
+    # max_calls=1: Gemini dùng hết lượt, OpenRouter bị budget skip (không có request).
+    fake = opener(gemini=[http_error(503)], openrouter=[chat()])
+    tracker = BudgetTracker(BudgetPolicy(max_calls=1))
+    gen, _ = fallback()
+    gen.begin_job()
+    with pytest.raises(GenerationError, match="ERR_LLM_BUDGET_EXCEEDED"):
+        gen.generate_with_context("{}", budget_tracker=tracker)
+    assert fake.hosts() == ["generativelanguage.googleapis.com"]
+    assert gen.model_version == "gemini-3.1-flash-lite"
+    metrics = gen.get_last_call_metrics()
+    assert metrics["provider_status"] == "HTTP_503>openrouter:SKIPPED_BUDGET_EXCEEDED"
+    assert metrics["provider"] == "gemini" and metrics["attempts"] == 1
+    assert metrics["skipped_provider"] == "openrouter"
+
+
+def test_budget_blocks_secondary_worker_records_primary_model(opener):
+    opener(gemini=[http_error(503)], openrouter=[chat()])
+    gen, _ = fallback()
+    gen.begin_job()
+    worker = BriefWorker(Retriever(DEFAULT_CORPUS), gen, budget_tracker=BudgetTracker(BudgetPolicy(max_calls=1)))
+    result = worker.process(load_job(FIXTURE))
+    assert result.status == "failure" and result.error_code == "ERR_LLM_BUDGET_EXCEEDED"
+    record = worker.last_telemetry
+    assert record.model_version == "gemini-3.1-flash-lite" and record.attempts == 1
+    assert record.provider_status == "HTTP_503>openrouter:SKIPPED_BUDGET_EXCEEDED"
+
+
+def test_both_providers_attempted_model_version_is_secondary(opener):
+    # Cả hai có attempt thật: thành công hoặc thất bại đều ghi provider phụ (HTTP cuối).
+    opener(gemini=[http_error(503)], openrouter=[http_error(502)])
+    gen, _ = fallback()
+    gen.begin_job()
+    with pytest.raises(GenerationError, match="ERR_LLM_HTTP_502"):
+        gen.generate_with_context("{}")
+    assert gen.model_version == "openrouter:google/gemini-3.1-flash-lite"
+    assert gen.get_last_call_metrics()["provider"] == "openrouter"
+    assert "skipped_provider" not in gen.get_last_call_metrics()

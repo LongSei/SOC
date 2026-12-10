@@ -5,6 +5,7 @@ thiếu key -> ERR_LLM_CONFIG và /ready 503, BriefResult.model_version là mode
 """
 import io
 import json
+from pathlib import Path
 from urllib import error
 
 import pytest
@@ -177,3 +178,92 @@ def test_ready_ignores_llm_check_for_stub_mode(ready_app, override_settings):
     finally:
         reset_brief_runner()
     assert r.status_code == 200 and r.json()["checks"]["brief_llm_configured"] is True
+
+
+# ------------------------------------------- deadline sau backoff và model_version khi skip (review #166)
+JOB_FIXTURE = Path(__file__).resolve().parents[1] / "llm" / "fixtures" / "brief_job.dev.json"
+FALLBACK_ENV = "LLM_PROVIDER=gemini_then_openrouter\nGEMINI_API_KEY=g\nOPENROUTER_API_KEY=o\n"
+
+
+class _Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def clocked_runner(monkeypatch, llm_env):
+    """BriefRunner đầy đủ (worker D + FallbackGenerator) với đồng hồ giả và deadline tổng 3,5 s."""
+    from llm.input_validation import load_job
+    from llm.providers import FallbackGenerator
+
+    clock = _Clock()
+    monkeypatch.setattr("time.monotonic", clock)
+    monkeypatch.setattr("time.perf_counter", clock)
+    monkeypatch.setattr(FallbackGenerator, "total_deadline_seconds", property(lambda self: 3.5))
+
+    def build(wake_at=None, max_calls=None, **outcomes):
+        opener = llm_env(FALLBACK_ENV, **outcomes)
+        original = opener.open
+        opener.times, opener.timeouts = [], []
+
+        def open_(req, timeout):
+            opener.times.append(clock())
+            opener.timeouts.append(timeout)
+            return original(req, timeout)
+
+        opener.open = open_
+        runner = brief_worker.BriefRunner("gemini", max_calls=max_calls)
+
+        def sleep(seconds):
+            clock.now = wake_at if wake_at is not None else clock.now + seconds
+
+        runner.generator._sleep = sleep
+        runner.generator._jitter = lambda low, high: 1.0
+        return runner, opener, load_job(JOB_FIXTURE)
+
+    return build
+
+
+def test_runner_oversleep_past_deadline_sends_no_secondary_request(clocked_runner):
+    runner, opener, job = clocked_runner(wake_at=11.0, gemini=[503], openrouter=["ok"])
+    result = runner.run(job)
+    assert opener.calls == ["generativelanguage.googleapis.com"]  # không có HTTP phụ tại t=11
+    assert result.status == "failure" and result.error_code == "ERR_LLM_DEADLINE_EXCEEDED"
+    assert result.model_version == "gemini-3.1-flash-lite"
+    record = runner.worker.last_telemetry
+    assert record.provider_status == "HTTP_503>openrouter:SKIPPED_DEADLINE_AFTER_BACKOFF"
+    assert record.attempts == 1 and record.model_version == "gemini-3.1-flash-lite"
+
+
+def test_runner_normal_backoff_secondary_gets_real_remaining_timeout(clocked_runner):
+    runner, opener, job = clocked_runner(gemini=[503], openrouter=["ok"])
+    result = runner.run(job)
+    assert opener.calls == ["generativelanguage.googleapis.com", "openrouter.ai"]
+    assert opener.times == [0.0, 1.0]
+    assert opener.timeouts[1] == pytest.approx(2.5)  # 3,5 s - 1 s backoff, dưới timeout cấu hình
+    assert result.status == "success" and result.model_version == OR_MODEL
+
+
+def test_runner_budget_blocks_secondary_records_primary_model(clocked_runner):
+    runner, opener, job = clocked_runner(max_calls=1, gemini=[503], openrouter=["ok"])
+    result = runner.run(job)
+    assert opener.calls == ["generativelanguage.googleapis.com"]
+    assert result.status == "failure" and result.error_code == "ERR_LLM_BUDGET_EXCEEDED"
+    assert result.model_version == "gemini-3.1-flash-lite"  # OpenRouter không có request
+    assert runner.worker.last_telemetry.provider_status == "HTTP_503>openrouter:SKIPPED_BUDGET_EXCEEDED"
+    assert runner.budget_tracker.snapshot()["calls_used"] == 1
+
+
+def test_status_reports_llm_provider_under_brief_worker(ready_app, llm_env):
+    # Provider LLM chỉ nằm ở brief_worker.provider/provider_chain. Cấp ngoài không có khóa
+    # "provider" (jq .provider -> null vì khóa vắng mặt); model_version cấp ngoài là của ML.
+    llm_env(FALLBACK_ENV)
+    with TestClient(create_app()) as c:
+        body = c.get("/api/v1/status", headers={"Authorization": "Bearer " + TOKENS["reader"]}).json()
+    assert body["brief_worker"]["provider"] == "gemini_then_openrouter"
+    assert body["brief_worker"]["provider_chain"] == ["gemini-3.1-flash-lite", OR_MODEL]
+    assert "provider" not in body
+    assert body["model_version"] != body["brief_worker"]["generator"]

@@ -9,8 +9,9 @@ Chế độ (``SOC_BRIEF_WORKER``):
   (``llm.providers``): ``gemini`` (mặc định, ``GeminiGenerator`` như trước), ``openrouter`` hoặc
   ``gemini_then_openrouter`` (Gemini lỗi 429/5xx/timeout -> thử OpenRouter một lần). Thiếu
   key/cấu hình của provider cần dùng -> BriefResult failure ``ERR_LLM_CONFIG``; KHÔNG tự chuyển
-  sang stub. BriefResult.model_version ghi model thực tế đã dùng (``openrouter:<id>`` khi qua
-  OpenRouter).
+  sang stub. BriefResult.model_version ghi model của provider HTTP cuối có attempt thật
+  (``openrouter:<id>`` khi đã gửi request tới OpenRouter; OpenRouter bị skip vì budget/deadline
+  thì giữ model Gemini, provider bị skip ghi trong telemetry ``provider_status``).
 - ``disabled``: không tạo BriefJob; alert vẫn được lưu.
 
 Bất biến: C là writer duy nhất của state. D chỉ trả BriefResult; mọi lỗi worker được đổi
@@ -180,8 +181,9 @@ class BriefRunner:
             return self._failure(job, "ERR_WORKER_ID_MISMATCH")
         served = getattr(generator, "model_version", None)
         if callable(begin_job) and isinstance(served, str) and served != result.model_version:
-            # Worker D đọc model_version trước khi gọi provider; ghi lại model thực tế đã sinh
-            # brief (hoặc provider cuối cùng đã thử khi failure). Contract BriefResult không đổi.
+            # Worker D đọc model_version trước khi gọi provider; ghi lại model của provider HTTP
+            # cuối có attempt thật (success: model đã sinh brief; failure: request cuối đã gửi tới
+            # đâu, provider bị skip trước request không tính). Contract BriefResult không đổi.
             result = BriefResultInput.model_validate({**result.model_dump(), "model_version": served})
             log.info("Brief job %s: model thực tế %s (provider dự phòng)", job.job_id, served)
         return result

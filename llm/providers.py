@@ -4,8 +4,10 @@
 - ``openrouter``: chỉ OpenRouter (``llm.openrouter``).
 - ``gemini_then_openrouter``: Gemini trước (retry hiện có của Gemini); nếu lỗi khả dụng
   (429/5xx/timeout/mạng/hết deadline riêng của Gemini) thì chờ backoff có jitter rồi thử
-  OpenRouter đúng một lần. Vẫn lỗi -> GenerationError như cũ, worker trả BriefResult failure,
-  alert giữ nguyên. Lỗi chất lượng/schema/citation không kích hoạt dự phòng.
+  OpenRouter đúng một lần, trong cùng deadline tuyệt đối (tính lại sau backoff; hết hạn thì không
+  gọi OpenRouter và trả ERR_LLM_DEADLINE_EXCEEDED). Vẫn lỗi -> GenerationError như cũ, worker trả
+  BriefResult failure, alert giữ nguyên. Lỗi chất lượng/schema/citation không kích hoạt dự phòng.
+  ``model_version``: provider HTTP cuối có attempt thật (xem ``FallbackGenerator``).
 
 Thiếu key của provider cần dùng -> ValueError khi dựng generator; C đổi thành ERR_LLM_CONFIG.
 Prompt, payload, schema output và guard của worker không đổi theo provider. Đây là thay đổi
@@ -57,13 +59,30 @@ def build_generator(env_path: Path = ROOT / ".env", mode: str | None = None):
 
 
 class FallbackGenerator:
-    """Primary rồi secondary một lần; ``model_version`` là model thực tế đã dùng trên thread này.
+    """Primary rồi secondary một lần, trong cùng một deadline tuyệt đối (``time.monotonic``).
+
+    Deadline: ``remaining_seconds`` đổi thành mốc tuyệt đối khi bắt đầu. Trước backoff, nếu phần
+    còn lại trừ backoff dự kiến dưới ``MIN_SECONDARY_SECONDS`` thì không chờ và trả lỗi của
+    primary (``openrouter:SKIPPED_DEADLINE``). Sau backoff, thời gian còn lại được TÍNH LẠI theo
+    đồng hồ thật (sleep có thể dài hơn dự kiến); nếu dưới ``MIN_SECONDARY_SECONDS`` thì không phát
+    HTTP tới secondary, trả ``ERR_LLM_DEADLINE_EXCEEDED`` và telemetry ghi
+    ``openrouter:SKIPPED_DEADLINE_AFTER_BACKOFF``. Timeout của secondary =
+    min(timeout cấu hình, thời gian còn lại thật).
+
+    ``model_version`` (định nghĩa, cần D+C chốt): model của provider HTTP cuối cùng CÓ attempt
+    thật trong job này (attempts > 0). Secondary bị skip trước request (budget, deadline, lỗi dựng
+    request) thì giữ model của primary; tên provider bị skip ghi ở ``provider_status`` và
+    ``skipped_provider`` của metrics. Nếu không provider nào có attempt, giá trị là model của
+    primary (provider được cấu hình đầu chuỗi). Trường này không chứng minh model đó đã sinh brief:
+    với failure, nó chỉ cho biết request cuối cùng đã gửi tới đâu.
 
     Worker D đọc ``model_version`` trước khi gọi provider, nên C gọi ``begin_job()`` trước và
-    đọc lại ``model_version`` sau ``process`` để BriefResult ghi đúng model đã sinh brief.
+    đọc lại ``model_version`` sau ``process`` để BriefResult ghi đúng định nghĩa trên.
     """
 
     manages_call_budget = True
+    # Thời gian tối thiểu còn lại để đáng gửi một request tới secondary.
+    MIN_SECONDARY_SECONDS = 1.0
 
     def __init__(self, primary, secondary, *, backoff_seconds: float = 1.0, sleep=time.sleep, jitter=random.uniform):
         if not 0 <= backoff_seconds <= 5:
@@ -99,8 +118,17 @@ class FallbackGenerator:
     def generate(self, payload: str) -> str:
         return self.generate_with_context(payload)
 
+    def _skip_secondary(self, first: dict, first_status: str, first_code: str, reason: str, code: str):
+        # Secondary không có request: model_version giữ primary, metrics là của primary.
+        self._local.served = self.primary.model_version
+        self._local.metrics = {**first, "provider": "gemini",
+                               "provider_status": first_status + ">openrouter:" + reason,
+                               "fallback_from": first_code, "skipped_provider": "openrouter"}
+        raise GenerationError(code)
+
     def generate_with_context(self, payload, *, budget_tracker=None, remaining_seconds=None):
         start = time.monotonic()
+        deadline = None if remaining_seconds is None else start + remaining_seconds
         self._local.served = self.primary.model_version
         primary_limit = self.primary.total_deadline_seconds
         if remaining_seconds is not None:
@@ -118,18 +146,23 @@ class FallbackGenerator:
                 raise
         first_status = str(first.get("provider_status", first_code))
         delay = self.backoff_seconds * self._jitter(0.5, 1.5)
-        left = None if remaining_seconds is None else remaining_seconds - (time.monotonic() - start)
-        if left is not None and left - delay < 1.0:
-            self._local.metrics = {**first, "provider": "gemini",
-                                   "provider_status": first_status + ">openrouter:SKIPPED_DEADLINE"}
+        if deadline is not None and deadline - time.monotonic() - delay < self.MIN_SECONDARY_SECONDS:
             log.warning("Gemini lỗi %s; không đủ thời gian cho OpenRouter", first_code)
-            raise GenerationError(first_code)
+            self._skip_secondary(first, first_status, first_code, "SKIPPED_DEADLINE", first_code)
         log.warning("Gemini lỗi %s; thử OpenRouter một lần sau backoff", first_code)
         self._sleep(delay)
-        self._local.served = self.secondary.model_version
+        # Tính lại sau sleep theo đồng hồ thật: sleep/pause có thể vượt delay dự kiến.
+        left = None if deadline is None else deadline - time.monotonic()
+        if left is not None and left < self.MIN_SECONDARY_SECONDS:
+            log.warning("Hết deadline trong backoff sau Gemini %s; không gọi OpenRouter", first_code)
+            self._skip_secondary(first, first_status, first_code, "SKIPPED_DEADLINE_AFTER_BACKOFF",
+                                 "ERR_LLM_DEADLINE_EXCEEDED")
+        secondary_limit = self.secondary.total_deadline_seconds
+        if left is not None:
+            secondary_limit = min(secondary_limit, left)
         try:
             text = generate_with_context(self.secondary, payload, budget_tracker=budget_tracker,
-                                         remaining_seconds=None if left is None else left - delay)
+                                         remaining_seconds=secondary_limit)
             log.info("OpenRouter dự phòng thành công sau Gemini %s", first_code)
             return text
         except GenerationError as exc:
@@ -137,14 +170,23 @@ class FallbackGenerator:
             raise
         finally:
             second = dict(last_call_metrics(self.secondary) or {})
-            self._local.metrics = dict(
-                attempts=int(first.get("attempts", 0)) + int(second.get("attempts", 0)),
-                provider_status=first_status + ">openrouter:" + str(second.get("provider_status", "NOT_CALLED")),
-                prompt_tokens=int(second.get("prompt_tokens", 0)),
-                completion_tokens=int(second.get("completion_tokens", 0)),
-                total_tokens=int(second.get("total_tokens", 0)),
-                usage_available=bool(second.get("usage_available", False)),
-                provider_model_version=second.get("provider_model_version"),
-                api_ms=round((time.monotonic() - start) * 1000.0, 3),
-                provider="openrouter", fallback_from=first_code,
-            )
+            second_status = str(second.get("provider_status", "NOT_CALLED"))
+            if int(second.get("attempts", 0)) > 0:
+                self._local.served = self.secondary.model_version
+                self._local.metrics = dict(
+                    attempts=int(first.get("attempts", 0)) + int(second.get("attempts", 0)),
+                    provider_status=first_status + ">openrouter:" + second_status,
+                    prompt_tokens=int(second.get("prompt_tokens", 0)),
+                    completion_tokens=int(second.get("completion_tokens", 0)),
+                    total_tokens=int(second.get("total_tokens", 0)),
+                    usage_available=bool(second.get("usage_available", False)),
+                    provider_model_version=second.get("provider_model_version"),
+                    api_ms=round((time.monotonic() - start) * 1000.0, 3),
+                    provider="openrouter", fallback_from=first_code,
+                )
+            else:
+                # Secondary dừng trước request (budget, deadline riêng, lỗi dựng request).
+                self._local.served = self.primary.model_version
+                self._local.metrics = {**first, "provider": "gemini",
+                                       "provider_status": first_status + ">openrouter:" + second_status,
+                                       "fallback_from": first_code, "skipped_provider": "openrouter"}
