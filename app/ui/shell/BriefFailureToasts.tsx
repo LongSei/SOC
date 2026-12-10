@@ -81,6 +81,9 @@ const ToastItem: React.FC<{ toast: BriefToast } & Omit<BriefFailureToastsProps, 
           <X className="w-4 h-4" />
         </button>
       </div>
+      {toast.kind === "single" && toast.viewError && (
+        <p data-testid="brief-toast-view-error" className="mt-2 text-xs text-bad break-words">{toast.viewError}</p>
+      )}
       {toast.kind === "single" && (
         <div className="mt-2 flex justify-end">
           <button type="button" onClick={() => onViewAlert(toast.alertId, toast.id)}

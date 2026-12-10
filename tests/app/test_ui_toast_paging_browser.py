@@ -20,20 +20,21 @@ pytestmark = pytest.mark.skipif(os.getenv("SOC_TEST_BRIEF_UI") != "1",
                                 reason="Opt-in sau khi build app/ui: SOC_TEST_BRIEF_UI=1")
 
 POLL_MS = 5000  # chu kỳ polling của App.tsx
+SERVER_MS = 10_000_000  # đồng hồ backend giả (timestamp_ms của /api/v1/status), tách khỏi đồng hồ trình duyệt
 TOTAL = 450
 FAILED_EVERY = 10  # 45 alert failed trên toàn bộ, 20 trong 200 alert đầu
 # Toast "vừa lỗi" (lẻ) và "N brief lỗi gần đây" (gộp); khác toast tổng lúc mở trang (initial).
 NEW_FAILURE_TOASTS = "[data-testid=brief-failure-toast][data-kind=single], [data-testid=brief-failure-toast][data-kind=group]"
 
 
-def alert_n(i, status, updated_at_ms=1):
+def alert_n(i, status, updated_at_ms=1, created_at_ms=1):
     return dict(alert_id=f"alt-{i:012d}", run_id="synthetic-run", event_id=f"synthetic-event-{i}", priority="Medium",
                 score=0.8123, policy_version="synthetic-policy", case_status="open", brief_status=status,
-                created_at_ms=1, updated_at_ms=updated_at_ms)
+                created_at_ms=created_at_ms, updated_at_ms=updated_at_ms)
 
 
 def initial_alerts():
-    # updated_at_ms=1: các alert đã failed từ lâu trước khi mở trang (như clip S12, ~278 s trước).
+    # created_at_ms=1: các alert đã failed từ lâu trước khi mở trang (như clip S12, ~278 s trước).
     return [alert_n(i, "failed" if i % FAILED_EVERY == 0 else "ready") for i in range(TOTAL)]
 
 
@@ -53,10 +54,20 @@ def counts_of(alerts):
 
 
 def paged_apis(page, state, briefs, counts_ok=True):
-    """API fixture có phân trang offset/limit và X-Total-Count; state["alerts"] đổi được giữa các lần polling."""
+    """API fixture có phân trang offset/limit và X-Total-Count; state["alerts"] đổi được giữa các lần polling.
+
+    /api/v1/status trả timestamp_ms = state["server_ms"] (đồng hồ backend giả); state["status_ok"] = False thì trả 500.
+    """
+    state.setdefault("server_ms", SERVER_MS)
     page.route("**/api/v1/session", lambda route: route.fulfill(
         json=dict(user_id="synthetic-reader", roles=["reader"], auth_mode="fixture")))
-    page.route("**/api/v1/status", lambda route: route.fulfill(json={"status": "ok", "service": "fixture", "version": "test"}))
+
+    def status(route):
+        if state.get("status_ok", True):
+            route.fulfill(json={"status": "ok", "service": "fixture", "version": "test", "timestamp_ms": state["server_ms"]})
+        else:
+            route.fulfill(status=500, json={"detail": "fixture"})
+    page.route("**/api/v1/status", status)
 
     def alerts(route):
         query = parse_qs(urlsplit(route.request.url).query)
@@ -170,6 +181,11 @@ def test_load_more_does_not_toast_old_failures_and_summary_uses_backend_count(br
     # Toast lúc mở trang đang hiện: nút Tải thêm vẫn bấm được, không bị che khi cuộn tới cuối.
     scroll_to_bottom(page)
     assert_load_more_not_covered(page)
+    # Analyst vừa đổi case_status các alert failed cũ ở trang 2 (updated_at_ms mới theo đồng hồ backend,
+    # created_at_ms vẫn cũ): không phải lỗi brief mới.
+    state["server_ms"] += 1000
+    for i in range(200, 400, FAILED_EVERY):
+        state["alerts"][i] = {**state["alerts"][i], "case_status": "acknowledged", "updated_at_ms": state["server_ms"]}
     page.get_by_role("button", name="Tải thêm").click()
     expect(page.get_by_test_id("alert-truncation")).to_contain_text("Đang hiện 400/450 alert")
     page.clock.run_for(POLL_MS + 100)
@@ -216,13 +232,60 @@ def test_transition_after_paging_toasts_and_view_alert_opens_right_alert(browser
     expect(row).to_contain_text("Medium")
     expect(page.get_by_role("row").filter(has_text="0.8123")).to_have_count(400)
 
-    # Alert mới lần đầu thấy đã failed với updated_at sau lần polling trước: là lỗi mới, có toast.
-    now_ms = page.evaluate("Date.now()")
-    fresh = alert_n(9001, "failed", updated_at_ms=now_ms)
+    # Alert mới (tạo sau lần polling trước theo đồng hồ backend) lần đầu thấy đã failed: là lỗi mới, có toast.
+    # Lần polling này /api/v1/status lỗi: UI giữ mốc backend cũ, không thay bằng đồng hồ trình duyệt.
+    state["status_ok"] = False
+    created = state["server_ms"] + POLL_MS
+    fresh = alert_n(9001, "failed", updated_at_ms=created, created_at_ms=created)
     briefs[fresh["alert_id"]] = failure(fresh["alert_id"], "ERR_LLM_HTTP_429")
     state["alerts"] = [fresh, *state["alerts"]]
     page.clock.run_for(POLL_MS + 100)
     expect(toasts.filter(has_text="ERR_LLM_HTTP_429")).to_have_count(1)
+
+
+def test_view_alert_failure_keeps_toast_with_error_and_401_returns_to_login(browser, ui_url):
+    from playwright.sync_api import expect
+    page = new_page(browser)
+    state = {"alerts": initial_alerts()}
+    target = state["alerts"][321]
+    state["alerts"][321] = {**target, "brief_status": "pending"}
+    paged_apis(page, state, {target["alert_id"]: failure(target["alert_id"], "ERR_LLM_HTTP_503")})
+    page.clock.install()
+    page.goto(ui_url)
+    toasts = page.get_by_test_id("brief-failure-toast")
+    expect(toasts).to_have_count(1)
+    toasts.first.get_by_role("button", name="Đóng thông báo").click()
+    scroll_to_bottom(page)
+    page.get_by_role("button", name="Tải thêm").click()
+    expect(page.get_by_role("row").filter(has_text="synthetic-event-321")).to_contain_text("Đang tạo")
+    state["alerts"][321] = {**target, "brief_status": "failed"}
+    page.clock.run_for(POLL_MS + 100)
+    expect(toasts).to_have_count(1)
+    # Alert rời cửa sổ đã tải (về cuối danh sách): "Xem alert" phải gọi GET /alerts/{id}.
+    moved = state["alerts"].pop(321)
+    state["alerts"].append(moved)
+    page.clock.run_for(POLL_MS + 100)
+    expect(page.get_by_role("row").filter(has_text="synthetic-event-321")).to_have_count(0)
+    expect(toasts).to_have_count(1)
+
+    seen = []
+
+    def one_fails(route):
+        seen.append(urlsplit(route.request.url).path)
+        route.fulfill(status=500, json={"detail": "fixture"})
+    page.route("**/api/v1/alerts/alt-*", one_fails)
+    toasts.first.get_by_role("button", name="Xem alert").click()
+    # Lỗi khác 401: toast vẫn còn, có lỗi ngắn; không mở brief.
+    expect(toasts.first.get_by_test_id("brief-toast-view-error")).to_contain_text("Không mở được alert này")
+    expect(toasts).to_have_count(1)
+    expect(page.get_by_role("dialog", name="Incident Brief", exact=True)).to_have_count(0)
+    assert seen == [f"/api/v1/alerts/{target['alert_id']}"]
+
+    # 401: về màn đăng nhập như các view khác.
+    page.route("**/api/v1/alerts/alt-*", lambda route: route.fulfill(status=401, json={"detail": "fixture"}))
+    toasts.first.get_by_role("button", name="Xem alert").click()
+    expect(page.get_by_label("Token truy cập")).to_be_visible()
+    expect(page.get_by_role("button", name="Đăng nhập")).to_be_visible()
 
 
 def test_summary_without_count_endpoint_says_loaded_only(browser, ui_url):

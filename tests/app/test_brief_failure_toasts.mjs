@@ -29,11 +29,11 @@ test("lần tải đầu chỉ đếm alert đã failed, không coi là chuyển
   assert.equal(m.addInitialSummary(m.EMPTY_TOAST_STATE, 0, 1, CFG), m.EMPTY_TOAST_STATE);
 });
 
-test("chỉ alert đã biết chuyển sang failed, hoặc lần đầu thấy và lỗi sau lần polling trước, là lỗi mới", () => {
+test("chỉ alert đã biết chuyển sang failed, hoặc lần đầu thấy và được tạo sau lần polling trước, là lỗi mới", () => {
   const prev = m.snapshotStatuses([a("old", "failed"), a("p", "pending"), a("r", "ready"), a("n", "not_requested")]);
   const next = m.detectFailedTransitions(prev, [
     a("old", "failed"), a("p", "failed"), a("r", "ready"), a("n", "pending"),
-    { ...a("new", "failed"), updated_at_ms: 50_000 },
+    { ...a("new", "failed"), created_at_ms: 50_000, updated_at_ms: 50_000 },
   ], { sinceMs: 45_000 });
   assert.equal(next.initialFailed, null);
   assert.deepEqual(plain(next.newlyFailed), ["p", "new"]);
@@ -45,8 +45,9 @@ test("chỉ alert đã biết chuyển sang failed, hoặc lần đầu thấy v
 });
 
 // Tình huống clip S12 v2: 200 alert đầu có 29 failed (API đếm 45); "Tải thêm" lấy trang 2 có 8 alert đã failed từ ~278 s trước.
-const page = (from, count, failedEvery, updatedAt) => Array.from({ length: count }, (_, i) => ({
-  alert_id: `alt-${from + i}`, brief_status: (i % failedEvery === 0) ? "failed" : "ready", updated_at_ms: updatedAt,
+const page = (from, count, failedEvery, createdAt, updatedAt = createdAt) => Array.from({ length: count }, (_, i) => ({
+  alert_id: `alt-${from + i}`, brief_status: (i % failedEvery === 0) ? "failed" : "ready",
+  created_at_ms: createdAt, updated_at_ms: updatedAt,
 }));
 
 test("alert lần đầu thấy qua Tải thêm đã failed từ trước không bật toast; vẫn được ghi nhận", () => {
@@ -61,7 +62,7 @@ test("alert lần đầu thấy qua Tải thêm đã failed từ trước không
   // Không sinh toast nào từ lần tải thêm.
   const state = m.addFailures(m.EMPTY_TOAST_STATE, more.newlyFailed.map(alertId => ({ alertId, errorCode: null })), now);
   assert.deepEqual(plain(state.toasts), []);
-  // Alert của trang 2 nay đã biết: polling sau không báo lại, kể cả khi mốc polling cũ hơn updated_at.
+  // Alert của trang 2 nay đã biết: polling sau không báo lại, kể cả khi mốc polling cũ hơn created_at.
   const later = m.detectFailedTransitions(more.snapshot, [...first, ...second], { sinceMs: now - 600_000 });
   assert.deepEqual(plain(later.newlyFailed), []);
   assert.deepEqual(plain(later.firstSeenFailed), []);
@@ -72,16 +73,16 @@ test("alert đã biết ở trạng thái khác failed: chuyển failed vẫn b�
   // x rời cửa sổ đã tải (alert mới đẩy xuống trang sau): không mất trạng thái đã biết.
   const gone = m.detectFailedTransitions(open.snapshot, [a("y", "ready")], { sinceMs: 10_000 });
   assert.equal(gone.snapshot.x, "pending");
-  // x quay lại (qua Tải thêm) đã failed với updated_at cũ: vẫn là chuyển trạng thái so với lần thấy trước.
-  const back = m.detectFailedTransitions(gone.snapshot, [a("y", "ready"), { ...a("x", "failed"), updated_at_ms: 1 }],
+  // x quay lại (qua Tải thêm) đã failed, tạo từ lâu: vẫn là chuyển trạng thái so với lần thấy trước.
+  const back = m.detectFailedTransitions(gone.snapshot, [a("y", "ready"), { ...a("x", "failed"), created_at_ms: 1 }],
     { sinceMs: 20_000 });
   assert.deepEqual(plain(back.newlyFailed), ["x"]);
 });
 
-test("alert lần đầu thấy: lỗi sau mốc polling trước (trừ độ lệch) mới bật toast; thiếu mốc hoặc updated_at thì không", () => {
+test("alert lần đầu thấy: tạo sau mốc polling trước (trừ độ lệch) mới bật toast; thiếu mốc hoặc created_at thì không", () => {
   const prev = m.snapshotStatuses([a("k", "ready")]);
   const slack = m.BRIEF_TOAST_CONFIG.firstSeenSlackMs;
-  const at = (id, t) => ({ ...a(id, "failed"), updated_at_ms: t });
+  const at = (id, t) => ({ ...a(id, "failed"), created_at_ms: t });
   const r = m.detectFailedTransitions(prev, [at("in", 100_000), at("edge", 100_000 - slack), at("old", 100_000 - slack - 1),
     a("no-ts", "failed")], { sinceMs: 100_000 });
   assert.deepEqual(plain(r.newlyFailed), ["in", "edge"]);
@@ -89,6 +90,59 @@ test("alert lần đầu thấy: lỗi sau mốc polling trước (trừ độ l
   const noSince = m.detectFailedTransitions(prev, [at("in", 100_000)]);
   assert.deepEqual(plain(noSince.newlyFailed), []);
   assert.deepEqual(plain(noSince.firstSeenFailed), ["in"]);
+});
+
+test("alert cũ lần đầu thấy qua Tải thêm với updated_at mới (vừa đổi case_status) không bật toast", () => {
+  // db.py: đổi case_status cũng cập nhật updated_at_ms. Alert đã failed từ lâu, analyst vừa acknowledge:
+  // updated_at_ms sau mốc polling nhưng created_at_ms cũ, nên không phải lỗi brief mới.
+  const now = 1_000_000;
+  const first = page(0, 200, 7, now - 400_000);
+  const open = m.detectFailedTransitions(null, first);
+  const second = page(200, 200, 25, now - 278_000, now - 500);
+  const more = m.detectFailedTransitions(open.snapshot, [...first, ...second], { sinceMs: now - 3_000 });
+  assert.deepEqual(plain(more.newlyFailed), []);
+  assert.equal(more.firstSeenFailed.length, 8);
+  // Chỉ có updated_at_ms (không có created_at_ms): không đủ căn cứ, không bật toast.
+  const onlyUpdated = m.detectFailedTransitions(m.snapshotStatuses([a("k", "ready")]),
+    [{ ...a("u", "failed"), updated_at_ms: now }], { sinceMs: now - 3_000 });
+  assert.deepEqual(plain(onlyUpdated.newlyFailed), []);
+  assert.deepEqual(plain(onlyUpdated.firstSeenFailed), ["u"]);
+});
+
+test("mốc polling chỉ lấy từ timestamp_ms của backend; thiếu hoặc lỗi thì giữ mốc cũ, không dùng đồng hồ client", () => {
+  assert.equal(m.backendPollMs({ timestamp_ms: 123_456 }), 123_456);
+  assert.equal(m.backendPollMs({ status: "ok" }), null);
+  assert.equal(m.backendPollMs({ timestamp_ms: "123" }), null);
+  assert.equal(m.backendPollMs({ timestamp_ms: Number.NaN }), null);
+  assert.equal(m.backendPollMs(null), null);
+  assert.equal(m.backendPollMs(undefined), null);
+  assert.equal(m.nextPollMark(100_000, 105_000), 105_000);
+  assert.equal(m.nextPollMark(100_000, null), 100_000);
+  assert.equal(m.nextPollMark(null, null), null);
+  // Status lỗi ở lần polling này: so với mốc backend cũ; alert tạo sau mốc đó vẫn là lỗi mới, alert cũ thì không.
+  const since = m.nextPollMark(100_000, m.backendPollMs(null));
+  const prev = m.snapshotStatuses([a("k", "ready")]);
+  const r = m.detectFailedTransitions(prev, [{ ...a("fresh", "failed"), created_at_ms: 103_000 },
+    { ...a("old", "failed"), created_at_ms: 1, updated_at_ms: 104_000 }], { sinceMs: since });
+  assert.deepEqual(plain(r.newlyFailed), ["fresh"]);
+  assert.deepEqual(plain(r.firstSeenFailed), ["old"]);
+});
+
+test("Xem alert không mở được: giữ toast và ghi lỗi ngắn trên toast, không đổi toast khác", () => {
+  let s = m.addInitialSummary(m.EMPTY_TOAST_STATE, 2, 0, CFG);
+  s = m.addFailures(s, fail("alt-a", "alt-b"), 1000, CFG);
+  const target = s.toasts.find(t => t.kind === "single" && t.alertId === "alt-a");
+  const marked = m.markViewError(s, target.id, m.VIEW_ALERT_ERROR, 4000);
+  assert.equal(marked.toasts.length, s.toasts.length);
+  const after = marked.toasts.find(t => t.id === target.id);
+  assert.equal(after.viewError, m.VIEW_ALERT_ERROR);
+  assert.equal(after.updatedAt, 4000, "hẹn giờ ẩn chạy lại từ đầu để người dùng kịp đọc lỗi");
+  assert.ok(marked.toasts.filter(t => t.id !== target.id).every(t => !("viewError" in t)));
+  // Không áp cho toast tổng/gộp và id không tồn tại.
+  const initialId = s.toasts.find(t => t.kind === "initial").id;
+  assert.equal(m.markViewError(s, initialId, "x", 5000), s);
+  assert.equal(m.markViewError(s, "missing", "x", 5000), s);
+  assert.ok(!/thử lại|retry|an toàn|safe/i.test(m.VIEW_ALERT_ERROR));
 });
 
 test("số tổng lúc mở trang dùng số đếm backend khi có, không thì ghi rõ trong các alert đã tải", () => {

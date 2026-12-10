@@ -1,6 +1,7 @@
 // Logic thuần cho thông báo (toast) khi brief LLM lỗi. Không gọi mạng, không retry, không đổi alert.
 // Phát hiện alert chuyển brief_status sang failed giữa hai lần polling và gộp khi lỗi dồn dập.
-// Có phân trang ("Tải thêm"): alert lần đầu thấy qua trang mới không phải "vừa lỗi" trừ khi lỗi sau lần polling trước.
+// Có phân trang ("Tải thêm"): alert lần đầu thấy qua trang mới không phải "vừa lỗi" trừ khi alert được tạo sau
+// lần polling trước. Dùng created_at_ms (không đổi) thay vì updated_at_ms: đổi case_status cũng cập nhật updated_at_ms.
 
 export const BRIEF_TOAST_CONFIG = {
   /** Toast tự ẩn sau khoảng này (ms), trừ khi đang hover hoặc focus. */
@@ -12,7 +13,7 @@ export const BRIEF_TOAST_CONFIG = {
   /** Số toast hiện cùng lúc tối đa; bỏ toast cũ nhất khi vượt. */
   maxVisible: 4,
   /**
-   * Alert lần đầu thấy đã failed chỉ là lỗi mới khi updated_at_ms >= (mốc lần polling trước - khoảng này).
+   * Alert lần đầu thấy đã failed chỉ là lỗi mới khi created_at_ms >= (mốc lần polling trước - khoảng này).
    * Bù độ lệch giữa lúc backend đọc danh sách alert và lúc lấy mốc thời gian của cùng lần polling.
    */
   firstSeenSlackMs: 2_000,
@@ -25,8 +26,11 @@ export type BriefStatusSnapshot = Record<string, string>;
 export interface AlertBriefState {
   alert_id: string;
   brief_status: string;
-  /** Thời điểm backend cập nhật alert gần nhất (ms, đồng hồ backend). */
-  updated_at_ms?: number;
+  /**
+   * Thời điểm backend tạo alert (ms, đồng hồ backend). Không đổi theo case_status hay brief_status, nên alert cũ
+   * vừa được analyst đổi case_status rồi hiện ra qua "Tải thêm" không bị coi là vừa lỗi.
+   */
+  created_at_ms?: number;
 }
 
 export interface FailureTransition {
@@ -34,7 +38,7 @@ export interface FailureTransition {
   initialFailed: number | null;
   /**
    * Lỗi mới kể từ lần polling trước: alert đã biết ở trạng thái khác failed nay failed, hoặc alert lần đầu
-   * thấy đã failed với updated_at_ms sau mốc lần polling trước.
+   * thấy đã failed và được tạo sau mốc lần polling trước (created_at_ms).
    */
   newlyFailed: string[];
   /** Alert lần đầu thấy (thường qua "Tải thêm" hoặc trượt vào cửa sổ đã tải) đã failed từ trước: không bật toast. */
@@ -50,6 +54,20 @@ export interface TransitionOptions {
   sinceMs?: number | null;
 }
 
+/**
+ * Mốc polling theo đồng hồ backend: timestamp_ms của /api/v1/status khi có và là số hữu hạn; không thì null
+ * (status lỗi hoặc thiếu trường). Người gọi giữ mốc cũ khi nhận null, không thay bằng đồng hồ client.
+ */
+export function backendPollMs(status: { timestamp_ms?: unknown } | null | undefined): number | null {
+  const value = status?.timestamp_ms;
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/** Mốc dùng cho lần polling sau: mốc mới nếu có, không thì giữ mốc cũ. */
+export function nextPollMark(previous: number | null, current: number | null): number | null {
+  return current ?? previous;
+}
+
 export function snapshotStatuses(alerts: readonly AlertBriefState[]): BriefStatusSnapshot {
   const snapshot: BriefStatusSnapshot = {};
   for (const alert of alerts) snapshot[alert.alert_id] = alert.brief_status;
@@ -60,8 +78,10 @@ export function snapshotStatuses(alerts: readonly AlertBriefState[]): BriefStatu
  * So trạng thái brief giữa hai lần polling. Lần đầu (prev = null) chỉ đếm số alert đã failed sẵn,
  * không coi là chuyển trạng thái. Sau đó lỗi mới chỉ gồm:
  * - alert đã biết với trạng thái khác failed nay failed;
- * - alert lần đầu thấy đã failed và updated_at_ms >= sinceMs - firstSeenSlackMs (lỗi sau lần polling trước).
- * Alert lần đầu thấy đã failed từ trước (ví dụ trang 2 sau "Tải thêm") chỉ được ghi nhận, không bật toast.
+ * - alert lần đầu thấy đã failed và created_at_ms >= sinceMs - firstSeenSlackMs (alert sinh ra sau lần polling
+ *   trước, nên lỗi chắc chắn xảy ra sau mốc đó).
+ * Alert lần đầu thấy được tạo từ trước (ví dụ trang 2 sau "Tải thêm") chỉ được ghi nhận, không bật toast, kể cả
+ * khi updated_at_ms mới (đổi case_status cũng cập nhật updated_at_ms nên không dùng được làm mốc lỗi brief).
  */
 export function detectFailedTransitions(prev: BriefStatusSnapshot | null,
                                         alerts: readonly AlertBriefState[],
@@ -83,9 +103,9 @@ export function detectFailedTransitions(prev: BriefStatusSnapshot | null,
       if (prev[alert.alert_id] !== "failed") newlyFailed.push(alert.alert_id);
       continue;
     }
-    const updated = alert.updated_at_ms;
-    const failedSincePoll = since !== null && typeof updated === "number" && Number.isFinite(updated)
-      && updated >= since - config.firstSeenSlackMs;
+    const created = alert.created_at_ms;
+    const failedSincePoll = since !== null && typeof created === "number" && Number.isFinite(created)
+      && created >= since - config.firstSeenSlackMs;
     (failedSincePoll ? newlyFailed : firstSeenFailed).push(alert.alert_id);
   }
   return { initialFailed: null, newlyFailed, firstSeenFailed, snapshot: { ...prev, ...current } };
@@ -113,7 +133,7 @@ export function initialFailedSummary(loadedFailed: number, backendFailed: number
 }
 
 export type BriefToast =
-  | { id: string; kind: "single"; alertId: string; errorCode: string | null; updatedAt: number }
+  | { id: string; kind: "single"; alertId: string; errorCode: string | null; updatedAt: number; viewError?: string }
   | { id: string; kind: "group"; count: number; updatedAt: number }
   | { id: string; kind: "initial"; count: number; scope?: InitialSummaryScope; loaded?: number; updatedAt: number };
 
@@ -188,6 +208,21 @@ export function dismissToast(state: BriefToastState, id: string, now: number,
   const groupMutedUntil = target.kind === "group" ? now + config.burstWindowMs : state.groupMutedUntil;
   return { ...state, groupMutedUntil, toasts: state.toasts.filter(t => t.id !== id) };
 }
+
+/**
+ * Nút "Xem alert" không mở được alert (lỗi mạng hoặc không tìm thấy): giữ toast và ghi lỗi ngắn trên toast đó,
+ * thay vì đóng toast rồi im lặng. Cập nhật updatedAt để toast hẹn giờ ẩn lại từ đầu.
+ */
+export function markViewError(state: BriefToastState, id: string, message: string, now: number): BriefToastState {
+  if (!state.toasts.some(t => t.id === id && t.kind === "single")) return state;
+  return {
+    ...state,
+    toasts: state.toasts.map(t => (t.id === id && t.kind === "single" ? { ...t, viewError: message, updatedAt: now } : t)),
+  };
+}
+
+/** Lỗi ngắn hiển thị trên toast khi không mở được alert. */
+export const VIEW_ALERT_ERROR = "Không mở được alert này; tìm alert trên bảng hoặc tải lại trang.";
 
 /** Ẩn khỏi danh sách khi hết giờ, khác đóng tay: không chặn toast gộp sau đó. */
 export function expireToast(state: BriefToastState, id: string): BriefToastState {

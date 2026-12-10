@@ -96,7 +96,7 @@ export async function fetchAlertCounts(): Promise<AlertCounts> {
 }
 
 export async function fetchAlert(alertId: string): Promise<Alert> {
-  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts/${alertId}`));
+  const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts/${encodeURIComponent(alertId)}`));
   if (!res.ok) throw new Error(`Failed to fetch alert ${alertId}`);
   return res.json();
 }

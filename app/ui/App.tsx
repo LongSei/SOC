@@ -14,10 +14,14 @@ import {
   EMPTY_TOAST_STATE,
   addFailures,
   addInitialSummary,
+  backendPollMs,
   detectFailedTransitions,
   dismissToast,
   expireToast,
   initialFailedSummary,
+  markViewError,
+  nextPollMark,
+  VIEW_ALERT_ERROR,
   type BriefStatusSnapshot,
   type BriefToastState,
 } from "./shell/briefToastModel";
@@ -67,17 +71,19 @@ export function App() {
   // Toast brief lỗi: so brief_status giữa các lần polling. Chỉ đọc; không retry, không đổi alert.
   const [toastState, setToastState] = useState<BriefToastState>(EMPTY_TOAST_STATE);
   const briefSnapshot = useRef<BriefStatusSnapshot | null>(null);
-  // Mốc thời gian (đồng hồ backend nếu có) của lần polling trước: alert lần đầu thấy đã failed chỉ bật toast
-  // khi lỗi sau mốc này, nên alert cũ hiện ra qua "Tải thêm" không bị coi là vừa lỗi.
+  // Mốc thời gian theo đồng hồ backend (timestamp_ms của /api/v1/status) của lần polling trước: alert lần đầu
+  // thấy đã failed chỉ bật toast khi được tạo sau mốc này, nên alert cũ hiện ra qua "Tải thêm" không bị coi là
+  // vừa lỗi. Không trộn đồng hồ client với created_at_ms của backend.
   const lastPollMs = useRef<number | null>(null);
   const alertsRef = useRef<Alert[]>([]);
   // Vùng an toàn cuối trang bằng chiều cao chồng toast, để nút "Tải thêm" cuộn được lên trên toast.
   const [toastSafeArea, setToastSafeArea] = useState(0);
   const prevSafeArea = useRef(0);
 
-  const notifyBriefFailures = async (alertsData: Alert[], counts: AlertCounts | null, pollMs: number) => {
+  const notifyBriefFailures = async (alertsData: Alert[], counts: AlertCounts | null, pollMs: number | null) => {
     const sinceMs = lastPollMs.current;
-    lastPollMs.current = pollMs;
+    // Lần polling này không có mốc backend (status lỗi hoặc thiếu timestamp_ms): giữ nguyên mốc cũ.
+    lastPollMs.current = nextPollMark(sinceMs, pollMs);
     const change = detectFailedTransitions(briefSnapshot.current, alertsData, { sinceMs });
     briefSnapshot.current = change.snapshot;
     if (change.initialFailed !== null) {
@@ -97,7 +103,6 @@ export function App() {
   };
 
   const loadData = async () => {
-    const requestedAt = Date.now();
     try {
       const [page, counts, healthData] = await Promise.all([
         loadAlertWindow(
@@ -113,8 +118,7 @@ export function App() {
       setAlertTotal(page.total);
       setAlertCounts(counts);
       if (healthData) setHealth(healthData);
-      const pollMs = typeof healthData?.timestamp_ms === "number" ? healthData.timestamp_ms : requestedAt;
-      notifyBriefFailures(alertsData, counts, pollMs).catch((err) => console.error("Error checking brief failures:", err));
+      notifyBriefFailures(alertsData, counts, backendPollMs(healthData)).catch((err) => console.error("Error checking brief failures:", err));
     } catch (err) {
       if (err instanceof AuthRequiredError) {
         setSession(null);
@@ -208,11 +212,25 @@ export function App() {
   };
 
   const handleToastViewAlert = async (alertId: string, toastId: string) => {
-    setToastState((state) => dismissToast(state, toastId, Date.now()));
     // Alert có thể đã rời cửa sổ đã tải (alert mới đẩy xuống trang sau): đọc lại đúng alert theo ID.
-    const target = alertsRef.current.find((a) => a.alert_id === alertId)
-      ?? (await fetchAlert(alertId).catch(() => null));
-    if (target) handleOpenBrief(target);
+    let target = alertsRef.current.find((a) => a.alert_id === alertId) ?? null;
+    if (!target) {
+      try {
+        target = await fetchAlert(alertId);
+      } catch (err) {
+        if (err instanceof AuthRequiredError) {
+          setSession(null);
+          return;
+        }
+        console.error("Error loading alert from toast:", err);
+        // Giữ toast và báo ngắn trên toast, không đóng rồi im lặng.
+        setToastState((state) => markViewError(state, toastId, VIEW_ALERT_ERROR, Date.now()));
+        return;
+      }
+    }
+    // Chỉ đóng toast khi đã có alert để mở.
+    setToastState((state) => dismissToast(state, toastId, Date.now()));
+    handleOpenBrief(target);
   };
 
   // Khi vùng an toàn tăng lúc người dùng đang ở cuối trang (ví dụ vừa cuộn tới nút "Tải thêm"),
