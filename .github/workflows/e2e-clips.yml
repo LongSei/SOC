@@ -291,9 +291,9 @@ jobs:
         id: clip
         continue-on-error: true
         run: python -m evaluation.e2e.clips --only S12 --output-dir "$OUT"
-      - name: Encode mp4 (timeline, tua nhanh) and extract frames
+      - name: Encode mp4 (timeline, tua nhanh, tối đa 6,9 MB) and extract frames
         if: always()
-        run: python -m evaluation.e2e.encode_clips --run-dir "$OUT" --out-dir "$OUT/clips"
+        run: python -m evaluation.e2e.encode_clips --run-dir "$OUT" --out-dir "$OUT/clips" --max-mb 6.9
       - name: Summary
         if: always()
         run: cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY" || true

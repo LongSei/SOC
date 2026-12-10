@@ -76,8 +76,10 @@ CLIPS: Dict[str, tuple] = {
     "S11": ("rollback-bundle", "Rollback bundle production -> shadow bằng biến môi trường",
             "Đổi bundle không mất alert cũ; event mới chấm bằng bundle shadow.", "#132 #149"),
     "S12": ("luong-lien-tuc", "Luồng liên tục: alert và brief stub hiện dần, lỗi LLM 503 ngắn, analyst, TTL lệch, Grafana",
-            "Hệ thống chạy như thật trên compose: không mất alert khi LLM lỗi, mọi event có kết quả, kênh ttl_drift báo "
-            "đúng đoạn lệch, banner suy giảm hiện, Grafana thấy cả phiên.", "#125 #130 #133 #137 #145 #162 #163 #165 #172"),
+            "Hệ thống chạy như thật trên compose với luồng cùng đợt ghi (kiểm trước khi phát): không mất alert khi LLM "
+            "lỗi, mọi event có kết quả, ttl_drift báo đúng đoạn lệch, capture_trace không báo trước đoạn lệch, banner "
+            "suy giảm hiện, UI phân trang khớp API, Grafana thấy cả phiên.",
+            "#125 #130 #133 #137 #145 #162 #163 #165 #172 #176 #177"),
 }
 DEFAULT_ORDER = ("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S11")
 

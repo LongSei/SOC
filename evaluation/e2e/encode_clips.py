@@ -8,15 +8,20 @@ Clip có nhiều đoạn (S10) được ghép theo thứ tự tên file. Clip c�
 đoạn chờ phát nhanh ``xK`` bằng ``setpts``, thêm một dải chữ dưới khung hình ghi tốc độ của đoạn (``Tốc độ thật (x1)``
 hoặc ``TUA NHANH xK: ...``) và nhãn brief stub. Ghi ``clips.json``: tên file, thời lượng, số đoạn, số khung trích,
 kết quả bất biến lấy từ ``run.json``.
+
+``--max-mb N``: clip lớn hơn N MB (10^6 byte) được mã hóa lại hai lượt với bitrate tính từ thời lượng để vừa N MB
+(chừa 4%). Nếu bitrate thấp hơn ``MIN_KBPS_FULL`` thì thu về rộng 1280 px để chữ trên UI vẫn đọc được.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+MIN_KBPS_FULL = 150   # dưới mức này thì thu về 1280 px (khung gốc 1440 px + dải chữ)
 FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
 BAR = 48
 
@@ -106,6 +111,39 @@ def encode_timeline(part: Path, timeline: Dict[str, Any], target: Path, work: Pa
             "source_seconds_before_last_mark": round(real, 1)}
 
 
+def fit_size(target: Path, max_bytes: int, work: Path) -> Optional[Dict[str, Any]]:
+    """Mã hóa lại hai lượt nếu ``target`` lớn hơn ``max_bytes``; trả thông số đã dùng (None nếu không cần)."""
+    before = target.stat().st_size
+    if before <= max_bytes:
+        return None
+    work.mkdir(parents=True, exist_ok=True)
+    src = work / f"{target.stem}-src.mp4"
+    target.replace(src)
+    dur = max(1.0, duration_s(src))
+    kbps = int(max_bytes * 8 * 0.96 / dur / 1000)
+    info: Dict[str, Any] = {"bytes_before": before, "duration_s": dur, "attempts": []}
+    for _ in range(3):
+        scale = kbps < MIN_KBPS_FULL
+        vf = ["-vf", "scale=1280:-2:flags=lanczos"] if scale else []
+        log = (work / "pass").as_posix()
+        common = ["-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-pix_fmt", "yuv420p", "-r", "25",
+                  "-passlogfile", log, "-an"]
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), *vf, *common, "-pass", "1", "-f", "mp4",
+                        os.devnull], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), *vf, *common, "-pass", "2",
+                        "-movflags", "+faststart", str(target)], check=True)
+        size = target.stat().st_size
+        info["attempts"].append({"kbps": kbps, "scaled_1280": scale, "bytes": size})
+        if size <= max_bytes:
+            break
+        kbps = int(kbps * max_bytes / size * 0.95)
+    for x in work.glob("pass*"):
+        x.unlink(missing_ok=True)
+    src.unlink(missing_ok=True)
+    info["bytes_after"] = target.stat().st_size
+    return info
+
+
 def frames(video: Path, out_dir: Path, every_s: int) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-vf", f"fps=1/{every_s},scale=960:-2",
@@ -118,6 +156,7 @@ def main() -> int:
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--frame-every", type=int, default=6)
+    parser.add_argument("--max-mb", type=float, default=0.0, help="giới hạn kích thước mỗi mp4 (MB); 0 = không giới hạn")
     args = parser.parse_args()
     run = json.loads((args.run_dir / "run.json").read_text(encoding="utf-8"))
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -136,7 +175,11 @@ def main() -> int:
                                                     args.out_dir / f"_timeline-{sc['id']}")
             else:
                 encode(parts, target)
-            entry.update(file=name, duration_s=duration_s(target),
+            if args.max_mb > 0:
+                fitted = fit_size(target, int(args.max_mb * 1_000_000), args.out_dir / f"_fit-{sc['id']}")
+                if fitted:
+                    entry["size_fit"] = fitted
+            entry.update(bytes=target.stat().st_size, file=name, duration_s=duration_s(target),
                          frames=frames(target, args.out_dir / "frames", args.frame_every))
         index.append(entry)
         print(json.dumps(entry, ensure_ascii=False))

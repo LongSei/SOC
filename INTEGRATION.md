@@ -43,6 +43,16 @@ lại lịch sử. Thứ tự: dashboard (#133) trước compose (#165), rồi U
 | 21 | #166 | `v1.0/d-llm-openrouter-fallback` (mặc định tắt) | `6c4295d` | PACKAGE_MANIFEST, `llm/handoff/v1.0.0/artifact-manifest.json` |
 | 22 | #172 | `v1.0/c-ui-degraded-banner` (banner Detector suy giảm, CI xanh) | `0ec3704` | PACKAGE_MANIFEST, `app/ui/App.tsx` |
 
+### Đợt 4 (2026-12-10, sau CI run 48550711039 của S12)
+
+Merge theo hai phát hiện của S12. #177 xếp chồng #162; chuỗi #153 -> #160 -> #162 (head `814d2ec`) đã có trong bản này
+từ đợt 1 nên chỉ merge head của #177. #176 có CI xanh (job `python` và `ui`, run 48556716216 và 48557038138).
+
+| Thứ tự | PR | Branch | Head đã merge | Xung đột |
+|---:|---|---|---|---|
+| 23 | #177 | `v1.0/a-monitor-capture-trace-fix` (kiểm luồng ghép trước khi phát) | `48c35e7` | không |
+| 24 | #176 | `v1.0/c-ui-alert-paging` (phân trang alert, `X-Total-Count`, `/alerts/count`) | `ada97f5` | PACKAGE_MANIFEST, `App.tsx`, `AlertTable.tsx`, `StatCards.tsx` |
+
 PR có mặt vì là base của stack ở trên (merge head của PR trên cùng kéo theo các commit này, không merge riêng):
 #115 `v1.0/a-demo-cohort-encoding` `6ee80be`, #124 `v1.0/c-container` `833f814`, #129 `v1.0/a-monitor-v2` `4948bc6`,
 #130 `v1.0/c-monitoring-stack` `5c2bd22`, #133 `v1.0/c-ops-dashboard` `0f4efb1`, #153 `v1.0/a-monitor-psi-recal` `4f487f7`,
@@ -87,6 +97,21 @@ Ngoài phạm vi theo yêu cầu: #131 và các PR base `v1.0/d-rag-lab` (RAG la
 - **Đợt 3, #172 `app/ui/App.tsx`**: hai khối import khác nhau ở đầu file (popup brief lỗi của #145 và banner
   `DetectorDegradedBanner` của #172). Giữ cả hai; phần render tự merge. PACKAGE_MANIFEST tính lại như trên.
   Test `tests/app/test_detector_health_status.py`, `tests/app/test_monitor_status_metrics.py`: 28 passed.
+- **Đợt 4, #176** (ba file UI, base của #176 là `main` nên chưa có prop `policyVersion` của #145 và state toast của
+  #145): hai phía sửa cùng chỗ nhưng ý nghĩa độc lập (#145: nhãn binary-review; #176: nguồn số đếm và phân trang).
+  Giữ cả hai, không bỏ hành vi nào:
+  - `App.tsx`: nhận trang từ `loadAlertWindow` (#176), rồi `setAlerts`, `alertsRef` và `notifyBriefFailures` (#145) chạy
+    trên các alert đã tải; truyền cả `policyVersion` (#145) và `total`/`onLoadMore`/`isLoadingMore` (#176).
+  - `AlertTable.tsx`: props gộp; giữ `binaryReview`, `SCORE_HINT` (#145) và nhãn "Đang hiện X/Y", nút "Tải thêm" (#176).
+  - `StatCards.tsx`: số đếm lấy từ `/alerts/count` (#176). Thẻ thứ hai giữ quy tắc của #145: ở binary-review đếm
+    `by_priority.Medium`, ngược lại Critical + High. Nhận diện binary-review vẫn theo `policyVersion` hoặc alert đã tải.
+    Không đổi priority, score hay thứ tự.
+  - Giới hạn đã biết: toast brief lỗi của #145 so trạng thái trên các alert đã tải; alert failed lần đầu được tải qua
+    "Tải thêm" có thể sinh toast như một lần chuyển failed mới (giống hành vi cũ khi alert lọt vào top 200). Ghi cho C,
+    không sửa ở đây.
+  - Kiểm: `tsc --noEmit` và `vite build` đạt; `node --test app/ui/alerts/paging.test.mjs` 5 pass;
+    `pytest tests/app tests/evaluation/test_monitor_stream_check.py` 316 passed, 1 failed là XPASS(strict) đã biết của
+    `test_release_gate_chaos.py` (ghi ở mục cổng phát hành bên dưới), 28 skipped.
 - Kiểm thêm: 7 entry của `artifact-manifest.json` (báo cáo D v0.3/v0.5, fixture `brief_job.uc0*.json`) lệch
   hash so với file; lệch y hệt trên `main` `f17c793`, không do bản tích hợp.
 
@@ -131,6 +156,25 @@ không đổi ô "Đang tạo" thành nút, nên commit này được giữ (kh�
   - `evaluation/e2e/clips.py`: thêm S12, mục "Bỏ qua (không tính)"; workflow thêm job `s12` (`workflow_dispatch`
     với `jobs=s12` chỉ chạy job này).
   - Merge #172 (banner) trước khi quay vì CI của #172 xanh; bất biến banner được kiểm thật, không bỏ qua.
+
+- Đợt 4, S12 sửa theo #177 và #176:
+  - `evaluation/e2e/s12.py`: nguồn là ba lát cùng đợt ghi P2: demo-val (`dv-`), `unsw-v2-monitor/shift` event
+    1000-1999 (`ms-`), demo-val lặp lại (`dv2-`); vẫn 3.000 event, lỗi LLM ở event 300-399, TTL -1 ở event 1500-2499.
+    Lát ghi trong `sources[].slice` của manifest phiên. Trước khi mở trình duyệt, kịch bản chạy
+    `monitor_stream_check.capture_trace_preflight` trên luồng đã ghép; `ok` sai thì dừng, không phát
+    (`stream-preflight.json`). Bất biến mới: kênh capture_trace không báo cửa sổ nào trước đoạn TTL (ghi số cửa sổ báo
+    trong/sau). Bất biến "API = UI" viết lại cho phân trang của #176: tổng phải > 200; trang đầu có thẻ Tổng Cảnh Báo =
+    API = `/alerts/count`, nhãn "Đang hiện 200/Y" với Y = API, nút "Tải thêm"; bấm "Tải thêm" tới khi bảng đủ Y hàng
+    và nhãn, nút biến mất. Các bất biến cũ giữ nguyên. Không chỉnh ngưỡng monitor.
+  - `evaluation/e2e/s12_local.py`: nguồn cùng đợt P2 (demo-val 0-299 rồi shift 1000-1899, 1.200 event, ước tính khoảng
+    184 alert), TTL -1 ở event 900-1199, cùng kiểm luồng trước khi phát và bất biến capture_trace; khai báo trước khi
+    chạy, chưa chạy (không gọi LLM ở đợt này).
+  - `evaluation/e2e/llm_fault_launcher.py`: lỗi provider giả lập áp cả host OpenRouter; thêm
+    `E2E_PROVIDER_FAULT_FILE` (bật/tắt theo file, 503/429 trong process, không rời máy, không tốn token) để bản local
+    có đoạn lỗi LLM. `s12_local.py` dùng nếu có biến này, không có thì bất biến popup ghi bỏ qua như trước.
+  - `evaluation/e2e/encode_clips.py`: `--max-mb`; job `s12` dùng 6,9 MB (mã hóa lại hai lượt theo thời lượng).
+  - Test: `tests/evaluation/test_e2e_clips.py` thêm kiểm ba lát cùng đợt, luồng cũ bị chặn ở cửa sổ chứa event 1000,
+    tách capture_trace theo đoạn TTL, lỗi OpenRouter theo file không gọi mạng.
 
 ## S12L: bản local với brief LLM thật (commit `61013ae`, chạy local một lần, không phải CI)
 

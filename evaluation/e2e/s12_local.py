@@ -6,15 +6,21 @@ Khác S12 bản CI (``evaluation/e2e/s12.py``):
   (do script khởi động ngoài repo dựng, giống cách CI dựng compose), UI build do backend phục vụ.
 - Brief do worker thật sinh: ``SOC_BRIEF_WORKER=gemini``, ``LLM_PROVIDER=openrouter``. Harness KHÔNG đọc key; key chỉ
   nằm trong env của process server. Trần số lời gọi đặt ở server (``SOC_LLM_MAX_CALLS``).
-- Không có đoạn lỗi LLM giả lập: cơ chế sẵn có của ``llm_fault_launcher`` chỉ áp cho host Gemini hoặc generator stub,
-  không áp được cho ``OpenRouterGenerator``. Bất biến popup ghi "bỏ qua" có lý do. Brief failed tự nhiên (nếu có) vẫn đếm.
+- Lỗi LLM giả lập (tùy chọn): nếu server chạy qua ``llm_fault_launcher`` với ``E2E_PROVIDER_FAULT_FILE`` và harness có
+  ``E2E_PROVIDER_FAULT_FILE`` cùng đường dẫn, kịch bản bật file trong thời gian ứng với event ``FAULT_EVENTS`` (như S12):
+  request tới OpenRouter nhận 503 ngay trong process (không rời máy, không tốn token), brief của alert trong đoạn đó
+  thành failed và popup phải hiện. Không đặt biến thì đoạn lỗi và bất biến popup ghi "bỏ qua" có lý do. Brief failed
+  tự nhiên (nếu có) vẫn đếm.
 - Không tua nhanh (không có ffmpeg): video webm của Playwright ở tốc độ x1, có nhãn cố định trên trang (DOM).
-- Phiên nhỏ hơn để số alert vừa ngân sách (ước tính từ log simulator của run CI 48546362293, cùng model, trước khi chạy):
-  phần đầu liên tiếp của hai fixture validation như S12, giữ thứ tự và tỷ lệ benign/attack của từng cửa sổ:
-  ``unsw-v2-demo-val`` 300 event đầu (dự kiến 86 alert) rồi ``unsw-v2-monitor/shift`` 900 event đầu (dự kiến 0 alert).
-  Không dùng test split, không gửi nhãn.
-- Đoạn TTL lệch -1 hop đặt ở event 836-1199: reference của monitor là 500 event not_flagged đầu run (dự kiến hết ở
-  event 585), cửa sổ 0 (586-835) sạch, cửa sổ 1 (836-1085) nằm trọn trong đoạn lệch. Ngưỡng monitor đã khóa, không chỉnh.
+- Phiên nhỏ hơn để số alert vừa ngân sách. Nguồn cùng đợt ghi P2 như S12 (#177), giữ thứ tự và tỷ lệ benign/attack của
+  từng lát: ``unsw-v2-demo-val`` 300 event đầu rồi ``unsw-v2-monitor/shift`` event 1000-1899 (phần P2). Không dùng phần
+  P1 (event 0-999) của fixture shift: ghép P2 với P1 làm kênh capture_trace báo đúng một lần đổi đợt ghi (#177). Ước
+  tính trước khi chạy từ log simulator của run CI 48546362293 (cùng model, mỗi event một kết quả): khoảng 184 alert
+  (86 + 98), tức khoảng gấp đôi bản trước (86 alert); trần lời gọi và trần chi phí đặt ở server như cũ. Không dùng test
+  split, không gửi nhãn.
+- Đoạn TTL lệch -1 hop đặt ở event 900-1199: ước tính cùng cách cho thấy reference của monitor (500 event not_flagged
+  đầu run) hết ở event 611, cửa sổ 0 (612-861) sạch, cửa sổ 1 (862-1111) gần như nằm trọn trong đoạn lệch. Ngưỡng
+  monitor đã khóa, không chỉnh. Luồng được kiểm trước khi phát (``monitor_stream_check``); hỏng thì dừng.
 
 Mọi thông số khai báo dưới đây trước khi chạy, không chỉnh theo kết quả.
 
@@ -37,7 +43,6 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from evaluation import monitor_ttl_drift as mtd
 from evaluation import online_monitor as om
 from evaluation.e2e import clips as C
 from evaluation.e2e import s12 as S
@@ -45,10 +50,11 @@ from evaluation.e2e.scenarios import Harness, Masker, _expect, git_commit, http,
 
 ROOT = C.ROOT
 SID = "S12L"
-SOURCES = (("dv", ROOT / "data/fixtures/unsw-v2-demo-val/runtime/replay.jsonl", 300),
-           ("ms", ROOT / "data/fixtures/unsw-v2-monitor/shift/runtime/replay.jsonl", 900))
+# (tiền tố, replay, lát [start, end)); cả hai lát thuộc đợt P2 (#177).
+SOURCES = (("dv", S.DEMO_VAL, None, 300), ("ms", S.MONITOR_SHIFT, 1000, 1900))
 RATE = 10.0                    # event/giây, như S12
-TTL_SEGMENT = (836, 1200)
+FAULT_EVENTS = (300, 400)      # đoạn lỗi provider giả lập (chỉ khi có E2E_PROVIDER_FAULT_FILE), như S12
+TTL_SEGMENT = (900, 1200)
 TTL_SHIFT = -1
 PROGRESS_EVERY_S = 5
 FRAME_EVERY_S = 15
@@ -82,46 +88,7 @@ def percentile(values: List[float], q: float) -> Optional[float]:
 
 
 def build_session_replay(out_dir: Path, run_id: str) -> Dict[str, Any]:
-    from simulator.events import canonical_bytes, file_sha256, load_replay, validate_event
-
-    events: List[Dict[str, Any]] = []
-    sources, schema_path, base_manifest = [], None, None
-    for prefix, path, take in SOURCES:
-        rows, manifest, schema = load_replay(path)
-        rows = rows[:take]
-        start = len(events)
-        for event in rows:
-            event = json.loads(json.dumps(event))
-            event["run_id"], event["event_id"] = run_id, f"{prefix}-{event['event_id']}"
-            events.append(event)
-        sources.append({"replay": S._rel(path), "replay_sha256": file_sha256(path), "original_run_id": manifest["run_id"],
-                        "source_split": manifest.get("source_split", "validation"), "events_taken": len(rows),
-                        "taken": f"{len(rows)} event đầu, liên tiếp", "session_index": [start, len(events) - 1]})
-        schema_path = schema_path or path.parent / manifest["schema_file"]
-        base_manifest = base_manifest or manifest
-    shifted = 0
-    for index, event in enumerate(events):
-        if TTL_SEGMENT[0] <= index < TTL_SEGMENT[1]:
-            for column in ("sttl", "dttl"):
-                value = event["features"].get(column)
-                if type(value) in (int, float):
-                    event["features"][column] = int(min(mtd.TTL_MAX, max(mtd.TTL_MIN, value + TTL_SHIFT)))
-            shifted += 1
-        validate_event(event, schema)
-    runtime = out_dir / "runtime"
-    runtime.mkdir(parents=True)
-    (runtime / "replay.jsonl").write_bytes(b"\n".join(canonical_bytes(e) for e in events) + b"\n")
-    (runtime / "event.schema.json").write_bytes(schema_path.read_bytes())
-    manifest = {"purpose": "e2e_s12_local_llm_stream_not_benchmark", "dataset_version": base_manifest["dataset_version"],
-                "schema_file": "event.schema.json", "schema_status": base_manifest["schema_status"], "run_id": run_id,
-                "event_count": len(events), "sources": sources,
-                "transform": f"sttl/dttl {TTL_SHIFT:+d} (kẹp {mtd.TTL_MIN}-{mtd.TTL_MAX}) cho event {TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1}",
-                "ttl_segment": list(TTL_SEGMENT), "ttl_shifted_events": shifted,
-                "schema_sha256": file_sha256(runtime / "event.schema.json"),
-                "replay_sha256": file_sha256(runtime / "replay.jsonl")}
-    (runtime / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {"replay": runtime / "replay.jsonl", "manifest": manifest,
-            "index_of": {e["event_id"]: i for i, e in enumerate(events)}}
+    return S.build_session_replay(out_dir, run_id, SOURCES, TTL_SEGMENT, purpose="e2e_s12_local_llm_stream_not_benchmark")
 
 
 def read_telemetry(path: Path) -> List[Dict[str, Any]]:
@@ -165,23 +132,35 @@ def run(h: Any) -> None:
     max_calls, cost_cap = int(os.environ["E2E_LLM_MAX_CALLS"]), float(os.environ["E2E_COST_CAP_USD"])
     run_id = "s12l-" + time.strftime("%Y%m%dT%H%M%S")
     session = build_session_replay(sc.dir / "replay", run_id)
+    S.preflight_gate(sc, session)
     index_of, n_events = session["index_of"], session["manifest"]["event_count"]
+    fault_path = os.environ.get("E2E_PROVIDER_FAULT_FILE", "").strip()
+    fault = Path(fault_path) if fault_path else None
+    if fault is not None:
+        fault.unlink(missing_ok=True)
+    t_fault = (FAULT_EVENTS[0] / RATE, FAULT_EVENTS[1] / RATE)
     badge = f"LLM thật qua OpenRouter · model {llm_model} · tốc độ x1 · chạy local (không Grafana)"
     sc.observe("phiên: run_id, nguồn, nhịp, đoạn TTL", {
         "run_id": run_id, "events": n_events, "rate_per_s": RATE, "sources": session["manifest"]["sources"],
         "ttl_segment": list(TTL_SEGMENT), "ttl_shift": TTL_SHIFT, "monitor_every_s": S.MONITOR_EVERY_S,
-        "llm_max_calls": max_calls, "cost_cap_usd": cost_cap})
+        "llm_max_calls": max_calls, "cost_cap_usd": cost_cap,
+        "provider_fault": None if fault is None else {"events": list(FAULT_EVENTS), "seconds": list(t_fault), "code": 503}})
     sc.notes += [
-        f"Luồng {n_events} event validation: demo-val 300 event đầu rồi monitor-shift 900 event đầu, liên tiếp, giữ thứ tự; "
-        f"run_id {run_id}; event_id thêm tiền tố dv-/ms-. Không gửi nhãn, không dùng test split.",
+        f"Luồng {n_events} event validation cùng đợt ghi P2 (#177): demo-val 300 event đầu rồi monitor-shift event "
+        f"1000-1899, giữ thứ tự; run_id {run_id}; event_id thêm tiền tố dv-/ms-. Không gửi nhãn, không dùng test split.",
+        "Kiểm luồng trước khi phát (monitor_stream_check, ngưỡng capture_trace đã khóa): luồng hỏng thì dừng, không phát.",
         f"Brief do LLM thật sinh qua OpenRouter (model {llm_model}), prompt và guard production; nhịp {RATE:g} event/giây; "
         "video x1, chạy local.",
         f"TTL lệch {TTL_SHIFT:+d} hop cho event {TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1}; monitor theo lô mỗi "
         f"{S.MONITOR_EVERY_S} giây, ngưỡng đã khóa; file trạng thái ghi vào thư mục server đọc.",
     ]
-    sc.skip("popup báo brief lỗi trong đoạn lỗi LLM giả lập",
-            "cơ chế lỗi sẵn có (llm_fault_launcher) chỉ áp cho host Gemini hoặc generator stub, không áp cho "
-            "OpenRouterGenerator; không gọi lỗi thật để tránh tốn phí. Popup đã có trong clip CI S12.")
+    if fault is None:
+        sc.skip("popup báo brief lỗi trong đoạn lỗi LLM giả lập",
+                "không đặt E2E_PROVIDER_FAULT_FILE (server cần chạy qua llm_fault_launcher với cùng biến); không gọi "
+                "lỗi thật để tránh tốn phí. Popup đã có trong clip CI S12.")
+    else:
+        sc.notes.append(f"Lỗi provider giả lập: request tới OpenRouter nhận 503 trong process trong {t_fault[1] - t_fault[0]:g} "
+                        f"giây ứng với event {FAULT_EVENTS[0]}-{FAULT_EVENTS[1] - 1} (không rời máy, không tốn token).")
     sc.skip("Prometheus/Grafana (soc_monitor_degraded, SocTTLDriftDegraded, panel cả phiên)",
             "máy local không có Docker; đã kiểm trong clip CI S12.")
     prod = C.registry_production()
@@ -221,7 +200,9 @@ def run(h: Any) -> None:
     C.intro(page, sc, [f"Luồng {n_events} event validation, {RATE:g} event/giây, run {run_id}.",
                        f"Brief do LLM thật sinh qua OpenRouter, model {llm_model}; prompt source-brief-v8, guard production.",
                        f"Trần {max_calls} lời gọi LLM, trần chi phí {cost_cap:.2f} USD. Video tốc độ x1, chạy local.",
-                       f"TTL lệch {TTL_SHIFT:+d} hop ở event {TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1}. Không có lỗi LLM giả lập."])
+                       f"TTL lệch {TTL_SHIFT:+d} hop ở event {TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1}. " + (
+                           "Không có lỗi LLM giả lập." if fault is None else
+                           f"Lỗi OpenRouter 503 giả lập ở event {FAULT_EVENTS[0]}-{FAULT_EVENTS[1] - 1}.")])
     frame("intro", True)
     C.login(page, sc, h.tokens["analyst-a"], "analyst-a")
     hdr = C.header_text(page)
@@ -240,13 +221,26 @@ def run(h: Any) -> None:
         session["replay"], srv.base + "/api/v1/events", sc.dir / "simulator", rate=RATE, timeout=10, retries=2,
         api_key=h.tokens["sim-ingest"])))
     monitor = S.BatchMonitor(srv.base, h.tokens["reader-1"], run_id, status_dir, model, t_stream)
-    for thread in (sender, monitor):
+    fault_log: Dict[str, Any] = {}
+
+    def director() -> None:
+        time.sleep(max(0.0, t_stream + t_fault[0] - time.monotonic()))
+        fault.write_text("on\n", encoding="utf-8")
+        fault_log["on_wall"] = time.time()
+        time.sleep(max(0.0, t_stream + t_fault[1] - time.monotonic()))
+        fault.unlink(missing_ok=True)
+        fault_log["off_wall"] = time.time()
+
+    threads = [sender, monitor] + ([threading.Thread(target=director, daemon=True)] if fault is not None else [])
+    for thread in threads:
         thread.start()
     elapsed = lambda: time.monotonic() - t_stream
     try:
         _session(h, page, sc, srv, run_id, n_events, index_of, prod, monitor, sender, sim, elapsed, frame,
-                 telemetry_path, price_in, price_out, max_calls, cost_cap)
+                 telemetry_path, price_in, price_out, max_calls, cost_cap, fault, fault_log, t_fault)
     finally:
+        if fault is not None:
+            fault.unlink(missing_ok=True)
         monitor.stop.set()
         (sc.dir / "monitor-batches.json").write_text(json.dumps(
             {"batches": monitor.batches, "windows": monitor.windows_in_stream_index(index_of) if monitor.order else [],
@@ -276,8 +270,33 @@ def wait_live(page: Any, sc: Any, h: Any, srv: Any, run_id: str, label: str, unt
     return ok
 
 
+def watch_fault_popup(page: Any, sc: Any, elapsed, fault_log: Dict[str, Any], t_fault, frame) -> None:
+    """Đoạn lỗi provider giả lập: popup brief lỗi phải hiện trong đoạn lỗi (tối đa POPUP_GRACE_S giây sau khi tắt)."""
+    C.say(page, sc, f"Bật lỗi giả lập OpenRouter 503 trong {t_fault[1] - t_fault[0]:g} giây",
+          "brief của alert mới chuyển failed, popup góc phải dưới báo lỗi; alert vẫn được lưu", ms=1500, pos="top")
+    toast = page.get_by_test_id("brief-failure-toast")
+    first_seen, text, kind = None, "", None
+    while elapsed() < t_fault[1] + S.POPUP_GRACE_S + 30:
+        page.wait_for_timeout(500)
+        if first_seen is not None and time.time() - first_seen >= 7:
+            break
+        if first_seen is None and toast.count() and toast.first.is_visible():
+            first_seen = time.time()
+            text, kind = toast.first.inner_text(), toast.first.get_attribute("data-kind")
+            sc.shot(page, "popup-brief-loi-503-openrouter")
+            frame("popup-loi", True)
+    on, off = fault_log.get("on_wall"), fault_log.get("off_wall")
+    delay = None if (first_seen is None or on is None) else round(first_seen - on, 1)
+    sc.observe("popup brief lỗi (OpenRouter 503 giả lập): giây sau khi bật lỗi, loại, nội dung",
+               {"delay_s": delay, "kind": kind, "text": text[:300]})
+    C.chk(page, sc, f"popup báo brief lỗi xuất hiện trong đoạn lỗi (tối đa {S.POPUP_GRACE_S} giây sau khi tắt lỗi)",
+          first_seen is not None and on is not None and off is not None and on <= first_seen <= off + S.POPUP_GRACE_S,
+          {"delay_s": delay, "fault_s": round((off or 0) - (on or 0), 1)}, pos="top")
+    C.dismiss_toasts(page)
+
+
 def _session(h, page, sc, srv, run_id, n_events, index_of, prod, monitor, sender, sim, elapsed, frame,
-             telemetry_path, price_in, price_out, max_calls, cost_cap) -> None:
+             telemetry_path, price_in, price_out, max_calls, cost_cap, fault=None, fault_log=None, t_fault=None) -> None:
     C.say(page, sc, f"Simulator bắt đầu phát {RATE:g} event/giây (chạy nền tới hết phiên)",
           "alert hiện ngay khi event vào; brief LLM thật đến sau (Đang tạo -> Xem Brief)", ms=2500, pos="top")
     pending_seen: Dict[str, Any] = {}
@@ -293,6 +312,11 @@ def _session(h, page, sc, srv, run_id, n_events, index_of, prod, monitor, sender
 
     wait_live(page, sc, h, srv, run_id, "alert vào dần, brief LLM thật chuyển sang ready", some_ready, 120, frame, elapsed)
     sc.observe("alert hiện trên UI khi brief còn đang tạo (alert trước brief)", pending_seen or None)
+    if fault is not None:
+        if elapsed() < t_fault[0] - 2:
+            wait_live(page, sc, h, srv, run_id, f"tới đoạn lỗi provider giả lập (event {FAULT_EVENTS[0]})",
+                      lambda: elapsed() >= t_fault[0] - 2, t_fault[0] + 10, frame, elapsed)
+        watch_fault_popup(page, sc, elapsed, fault_log, t_fault, frame)
     toast = page.get_by_test_id("brief-failure-toast")
     if toast.count():
         sc.observe("popup brief lỗi tự nhiên (không giả lập) xuất hiện", toast.first.inner_text()[:300])
@@ -500,6 +524,13 @@ def account(h, page, sc, srv, run_id, n_events, index_of, prod, monitor, sim, fr
     sc.observe("cửa sổ monitor theo chỉ số event của phiên", windows)
     C.chk(None, sc, "kênh ttl_drift KHÔNG báo trước đoạn lệch và báo trong hoặc sau đoạn lệch",
           monitor.error is None and len(pre) >= 1 and ttl["pre_alarm"] == 0 and ttl["post_alarm"] >= 1, ttl)
+    pre_ct = [w for w in pre if w["v3_capture_trace"]]
+    capture = {"pre_windows": len(pre), "pre_alarm": len(pre_ct), "post_windows": len(post),
+               "post_alarm": sum(w["v3_capture_trace"] for w in post),
+               "alarm_windows": [w["window"] for w in windows if w["v3_capture_trace"]]}
+    C.chk(None, sc, "kênh capture_trace KHÔNG báo cửa sổ nào trước đoạn TTL (luồng cùng đợt P2, #177); "
+                    "số cửa sổ báo sau ghi lại",
+          monitor.error is None and len(pre) >= 1 and not pre_ct, capture)
 
     tel = telemetry_summary(read_telemetry(telemetry_path), price_in, price_out)
     sc.observe("telemetry LLM (token, chi phí ước tính theo giá công bố, độ trễ)", tel)
@@ -517,18 +548,28 @@ def account(h, page, sc, srv, run_id, n_events, index_of, prod, monitor, sim, fr
     sc.observe("độ trễ alert -> brief ready (giây, theo thời điểm lưu BriefResult; báo số, không đặt ngưỡng)",
                {"n": len(e2e), "p50_s": percentile(e2e, 0.5), "p95_s": percentile(e2e, 0.95), "max_s": percentile(e2e, 1.0)})
 
-    page.goto(srv.base + "/")
-    _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
-    page.wait_for_timeout(6000)
-    C.dismiss_toasts(page)
-    counter = page.get_by_text(re.compile(r"/ \d+ cảnh báo")).first
-    shown = counter.inner_text() if counter.count() else ""
-    m = re.search(r"/\s*(\d+)\s*cảnh báo", shown)
-    ui_total = int(m.group(1)) if m else None
-    sc.shot(page, "ui-cuoi-phien")
-    frame("cuoi-phien", True)
-    C.chk(page, sc, "số alert API = số alert UI (phiên dưới 200 alert nên không chạm giới hạn limit=200 của UI)",
-          ui_total == len(alerts), {"api": len(alerts), "ui_tong": ui_total, "chu_tren_ui": shown})
+    if len(S.all_alerts(h, srv)) > 200:
+        # Vượt một trang UI: kiểm thẻ tổng, "Đang hiện X/Y" và "Tải thêm" như S12 (#176).
+        S.ui_vs_api(h, page, sc, srv, len(alerts))
+        frame("cuoi-phien", True)
+    else:
+        page.goto(srv.base + "/")
+        _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
+        page.wait_for_timeout(6000)
+        C.dismiss_toasts(page)
+        counter = page.get_by_text(re.compile(r"/\s*\d+\s*cảnh báo")).first
+        shown = counter.inner_text() if counter.count() else ""
+        m = re.search(r"/\s*(\d+)\s*cảnh báo", shown)
+        ui_total = int(m.group(1)) if m else None
+        card = page.locator("div.rounded-inner").filter(has_text="Tổng Cảnh Báo").locator("div.text-2xl").first
+        card_total = S._int_or_none(card.inner_text()) if card.count() else None
+        truncated = page.get_by_test_id("alert-truncation").count()
+        sc.shot(page, "ui-cuoi-phien")
+        frame("cuoi-phien", True)
+        C.chk(page, sc, "số alert API = số alert UI (một trang UI đủ: bảng, thẻ tổng, không có nhãn bị cắt)",
+              ui_total == card_total == len(alerts) and truncated == 0,
+              {"api": len(alerts), "ui_tong": ui_total, "the_tong": card_total, "nhan_bi_cat": truncated,
+               "chu_tren_ui": shown})
     C.card(page, f"{sc.sid} · Số liệu cả phiên", [
         f"Event: {len(events)} gửi; alert {len(alerts)}; Not flagged {states.get('not_flagged', 0)}; Invalid {invalid}; "
         f"Unscored {states.get('unscored', 0)}.",
@@ -536,7 +577,8 @@ def account(h, page, sc, srv, run_id, n_events, index_of, prod, monitor, sim, fr
         f"Lời gọi LLM {tel['attempts_total']}; token {tel['prompt_tokens']} vào + {tel['completion_tokens']} ra; "
         f"chi phí ước tính {tel['estimated_cost_usd']:.4f} USD (giá công bố, chưa đối chiếu hóa đơn).",
         f"Độ trễ gọi LLM (brief ready): P50 {tel['api_ms_success']['p50']} ms, P95 {tel['api_ms_success']['p95']} ms.",
-        f"ttl_drift: trước đoạn lệch báo {ttl['pre_alarm']}/{ttl['pre_windows']}; trong/sau {ttl['post_alarm']}/{ttl['post_windows']}.",
+        f"ttl_drift: trước đoạn lệch báo {ttl['pre_alarm']}/{ttl['pre_windows']}; trong/sau {ttl['post_alarm']}/{ttl['post_windows']}. "
+        f"capture_trace: trước {capture['pre_alarm']}/{capture['pre_windows']}; trong/sau {capture['post_alarm']}/{capture['post_windows']}.",
         "Không phải đánh giá chất lượng brief, không phải benchmark."], ms=8000)
 
 
@@ -565,8 +607,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     masker = Masker(tokens, {str(ROOT): "<repo>", str(Path.home()): "<home>"})
     doc: Dict[str, Any] = {"schema": RUN_SCHEMA, "commit": git_commit(), "started_at_utc": utc_now(), "ci_run": None,
                            "playwright": version("playwright"), "python": sys.version.split()[0],
-                           "fixture": "data/fixtures/unsw-v2-demo-val + data/fixtures/unsw-v2-monitor/shift (phần đầu)",
-                           "fixture_events": sum(t for _, _, t in SOURCES), "selected": [SID], "scenarios": []}
+                           "fixture": "data/fixtures/unsw-v2-demo-val[0:300] + data/fixtures/unsw-v2-monitor/shift[1000:1900] (đợt P2)",
+                           "fixture_events": sum((b or 0) - (a or 0) for _, _, a, b in SOURCES), "selected": [SID], "scenarios": []}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, slow_mo=args.slow_mo)
         try:

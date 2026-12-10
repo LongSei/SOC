@@ -6,11 +6,15 @@ theo lô báo ``ttl_drift`` trên chính traffic của phiên. Cuối phiên xem
 
 Mọi thông số của phiên khai báo ở đầu file này (trước khi chạy), không chỉnh theo kết quả:
 
-- Dữ liệu: hai fixture validation đã commit, phát theo thứ tự, giữ nguyên thứ tự và tỷ lệ benign/attack của từng
-  cửa sổ: ``unsw-v2-demo-val`` (1.000 event liên tiếp, đợt 18/02) rồi ``unsw-v2-monitor/shift`` (2.000 event: đầu đợt
-  P1 rồi giữa đợt P2). Không dùng test split, không gửi nhãn (``evaluator/`` không được đọc). ``run_id`` mới cho phiên,
-  ``event_id`` thêm tiền tố nguồn (``dv-``, ``ms-``) vì hai fixture cùng đánh số ``evt-xxxxx``; feature và
-  ``replay_timestamp`` giữ nguyên.
+- Dữ liệu: ba lát fixture validation đã commit, cùng đợt ghi P2 (17-18/02) theo đề xuất của #177, phát theo thứ tự,
+  giữ nguyên thứ tự và tỷ lệ benign/attack của từng lát: ``unsw-v2-demo-val`` (1.000 event, ``dv-``), rồi
+  ``unsw-v2-monitor/shift`` event 1000-1999 (phần P2 của fixture, ``ms-``), rồi ``unsw-v2-demo-val`` lặp lại (``dv2-``).
+  Không dùng phần P1 (event 0-999) của fixture shift: ghép P2 với P1 tạo một dịch đợt ghi thật mà kênh capture_trace
+  báo đúng (#177). Phần cuối lặp lại demo-val nên feature trùng phần đầu (giới hạn của bản xem trước, không phải dữ
+  liệu mới). Không dùng test split, không gửi nhãn (``evaluator/`` không được đọc). ``run_id`` mới cho phiên,
+  ``event_id`` thêm tiền tố nguồn vì các fixture cùng đánh số ``evt-xxxxx``; feature và ``replay_timestamp`` giữ nguyên.
+- Kiểm luồng trước khi phát: ``evaluation.monitor_stream_check.capture_trace_preflight`` trên luồng đã ghép (sau khi
+  sửa TTL), ngưỡng capture_trace đã khóa. ``ok`` sai thì dừng kịch bản trước khi mở trình duyệt và phát event.
 - Nhịp: ``RATE`` event/giây (simulator A, ``simulator.http_replay.simulate``).
 - Lỗi LLM: file bật lỗi tồn tại trong khoảng thời gian ứng với event ``FAULT_EVENTS`` theo nhịp danh nghĩa; generator
   stub ném ``ERR_LLM_HTTP_503`` (``llm_fault_launcher``), không gọi provider thật.
@@ -38,6 +42,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from evaluation import monitor_calibration as mc
 from evaluation import monitor_live as ml
+from evaluation import monitor_stream_check as msc
 from evaluation import monitor_status as ms
 from evaluation import monitor_ttl_drift as mtd
 from evaluation import online_monitor as om
@@ -45,8 +50,10 @@ from evaluation.e2e import clips as C
 from evaluation.e2e.scenarios import _expect, git_commit, http, ui_action, ui_row
 
 ROOT = C.ROOT
-SOURCES = (("dv", ROOT / "data/fixtures/unsw-v2-demo-val/runtime/replay.jsonl"),
-           ("ms", ROOT / "data/fixtures/unsw-v2-monitor/shift/runtime/replay.jsonl"))
+DEMO_VAL = ROOT / "data/fixtures/unsw-v2-demo-val/runtime/replay.jsonl"
+MONITOR_SHIFT = ROOT / "data/fixtures/unsw-v2-monitor/shift/runtime/replay.jsonl"
+# (tiền tố, replay, lát [start, end) theo chỉ số trong fixture; None = hết). Cả ba lát thuộc đợt P2 (#177).
+SOURCES = (("dv", DEMO_VAL, None, None), ("ms", MONITOR_SHIFT, 1000, 2000), ("dv2", DEMO_VAL, None, None))
 RATE = 10.0                    # event/giây
 FAULT_EVENTS = (300, 400)      # đoạn lỗi LLM: thời gian ứng với event 300-399 theo nhịp danh nghĩa (10 giây)
 TTL_SEGMENT = (1500, 2500)     # đoạn TTL lệch: event 1500-2499
@@ -83,26 +90,32 @@ def percentile(values: List[float], q: float) -> Optional[float]:
 
 
 # --------------------------------------------------------------------------- dữ liệu phiên
-def build_session_replay(out_dir: Path, run_id: str) -> Dict[str, Any]:
+def build_session_replay(out_dir: Path, run_id: str, sources_spec=SOURCES, ttl_segment=TTL_SEGMENT,
+                         purpose: str = "e2e_s12_continuous_stream_not_benchmark") -> Dict[str, Any]:
+    """Ghép các lát fixture thành replay của phiên, sửa TTL trong ``ttl_segment``, rồi kiểm luồng (capture_trace)."""
     from simulator.events import canonical_bytes, file_sha256, load_replay, validate_event
 
     events: List[Dict[str, Any]] = []
     sources, schema_path, base_manifest = [], None, None
-    for prefix, path in SOURCES:
+    for prefix, path, first, end in sources_spec:
         rows, manifest, schema = load_replay(path)
+        total = len(rows)
+        rows = rows[first:end]
         start = len(events)
         for event in rows:
             event = json.loads(json.dumps(event))
             event["run_id"], event["event_id"] = run_id, f"{prefix}-{event['event_id']}"
             events.append(event)
-        sources.append({"replay": _rel(path), "replay_sha256": file_sha256(path), "original_run_id": manifest["run_id"],
-                        "source_split": manifest.get("source_split", "validation"), "events": len(rows),
+        lo = first or 0
+        sources.append({"prefix": prefix, "replay": _rel(path), "replay_sha256": file_sha256(path),
+                        "original_run_id": manifest["run_id"], "source_split": manifest.get("source_split", "validation"),
+                        "slice": [lo, lo + len(rows)], "fixture_events": total, "events": len(rows),
                         "session_index": [start, len(events) - 1]})
         schema_path = schema_path or path.parent / manifest["schema_file"]
         base_manifest = base_manifest or manifest
     shifted = 0
     for index, event in enumerate(events):
-        if TTL_SEGMENT[0] <= index < TTL_SEGMENT[1]:
+        if ttl_segment[0] <= index < ttl_segment[1]:
             for column in ("sttl", "dttl"):
                 value = event["features"].get(column)
                 if type(value) in (int, float):
@@ -113,16 +126,38 @@ def build_session_replay(out_dir: Path, run_id: str) -> Dict[str, Any]:
     runtime.mkdir(parents=True)
     (runtime / "replay.jsonl").write_bytes(b"\n".join(canonical_bytes(e) for e in events) + b"\n")
     (runtime / "event.schema.json").write_bytes(schema_path.read_bytes())
-    manifest = {"purpose": "e2e_s12_continuous_stream_not_benchmark", "dataset_version": base_manifest["dataset_version"],
+    # Kiểm luồng trước khi phát (#177): capture_trace theo luật cửa sổ của LiveMonitor, ngưỡng đã khóa, không trạng
+    # thái (coi mọi event là not_flagged). Dịch TTL không đụng ba cột FTP/HTTP nên không khai báo đoạn dịch nào.
+    preflight = msc.capture_trace_preflight([e["features"] for e in events])
+    (out_dir / "stream-preflight.json").write_text(json.dumps(preflight, ensure_ascii=False, indent=2) + "\n",
+                                                   encoding="utf-8")
+    manifest = {"purpose": purpose, "dataset_version": base_manifest["dataset_version"],
                 "schema_file": "event.schema.json", "schema_status": base_manifest["schema_status"], "run_id": run_id,
                 "event_count": len(events), "sources": sources,
-                "transform": f"sttl/dttl {TTL_SHIFT:+d} (kẹp {mtd.TTL_MIN}-{mtd.TTL_MAX}) cho event {TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1}",
-                "ttl_segment": list(TTL_SEGMENT), "ttl_shifted_events": shifted,
+                "transform": f"sttl/dttl {TTL_SHIFT:+d} (kẹp {mtd.TTL_MIN}-{mtd.TTL_MAX}) cho event {ttl_segment[0]}-{ttl_segment[1] - 1}",
+                "ttl_segment": list(ttl_segment), "ttl_shifted_events": shifted,
+                "stream_preflight": {"ok": preflight["ok"], "unexpected_alarm_windows": preflight["unexpected_alarm_windows"],
+                                     "threshold": preflight["threshold"], "windows": len(preflight["windows"])},
                 "schema_sha256": file_sha256(runtime / "event.schema.json"),
                 "replay_sha256": file_sha256(runtime / "replay.jsonl")}
     (runtime / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {"replay": runtime / "replay.jsonl", "manifest": manifest,
+    return {"replay": runtime / "replay.jsonl", "manifest": manifest, "preflight": preflight,
             "index_of": {e["event_id"]: i for i, e in enumerate(events)}}
+
+
+def preflight_gate(sc: Any, session: Dict[str, Any]) -> None:
+    """Ghi kết quả kiểm luồng vào run.json; luồng hỏng thì dừng trước khi mở trình duyệt và phát event."""
+    pf = session["preflight"]
+    sc.observe("kiểm luồng trước khi phát (capture_trace, không trạng thái, ngưỡng đã khóa)", {
+        "ok": pf["ok"], "threshold": pf["threshold"], "reference_end_index": pf.get("reference_end_index"),
+        "unexpected_alarm_windows": pf["unexpected_alarm_windows"],
+        "windows": [{"window": w["window"], "first": w["first"], "last": w["last"], "statistic": w["statistic"],
+                     "alarm": w["alarm"]} for w in pf["windows"]]})
+    C.chk(None, sc, "kiểm luồng trước khi phát: capture_trace không có cửa sổ báo ngoài đoạn khai báo (#177)",
+          pf["ok"], {"unexpected_alarm_windows": pf["unexpected_alarm_windows"], "threshold": pf["threshold"]})
+    if not pf["ok"]:
+        raise RuntimeError(f"luồng ghép hỏng (capture_trace báo ở cửa sổ {pf['unexpected_alarm_windows']}); "
+                           "dừng trước khi phát, xem stream-preflight.json")
 
 
 # --------------------------------------------------------------------------- monitor theo lô + Prometheus
@@ -315,6 +350,7 @@ def run(h: Any) -> None:
     fault.unlink(missing_ok=True)
     run_id = "s12-" + (os.environ.get("GITHUB_RUN_ID") or time.strftime("%Y%m%dT%H%M%S"))
     session = build_session_replay(sc.dir / "replay", run_id)
+    preflight_gate(sc, session)
     index_of, n_events = session["index_of"], session["manifest"]["event_count"]
     t_fault = (FAULT_EVENTS[0] / RATE, FAULT_EVENTS[1] / RATE)
     t_ttl = (TTL_SEGMENT[0] / RATE, TTL_SEGMENT[1] / RATE)
@@ -323,8 +359,10 @@ def run(h: Any) -> None:
         "fault_events": list(FAULT_EVENTS), "fault_seconds": list(t_fault), "ttl_segment": list(TTL_SEGMENT),
         "ttl_seconds": list(t_ttl), "ttl_shift": TTL_SHIFT, "monitor_every_s": MONITOR_EVERY_S})
     sc.notes += [
-        f"Luồng {n_events} event validation: demo-val (1.000) rồi monitor-shift (2.000), giữ thứ tự và tỷ lệ attack của từng "
-        f"cửa sổ; run_id {run_id}; event_id thêm tiền tố dv-/ms-. Không gửi nhãn, không dùng test split.",
+        f"Luồng {n_events} event validation cùng đợt ghi P2 (#177): demo-val (1.000), monitor-shift event 1000-1999, "
+        f"demo-val lặp lại; giữ thứ tự và tỷ lệ attack của từng lát; run_id {run_id}; event_id thêm tiền tố dv-/ms-/dv2-. "
+        "Phần cuối lặp lại demo-val (feature trùng phần đầu). Không gửi nhãn, không dùng test split.",
+        "Kiểm luồng trước khi phát (monitor_stream_check, ngưỡng capture_trace đã khóa): luồng hỏng thì dừng, không phát.",
         f"Nhịp {RATE:g} event/giây (khai báo trước). Brief thành công là stub xác định (không gọi LLM).",
         f"Lỗi LLM: generator stub ném ERR_LLM_HTTP_503 trong {t_fault[1] - t_fault[0]:g} giây ứng với event "
         f"{FAULT_EVENTS[0]}-{FAULT_EVENTS[1] - 1} (giả lập, không có provider thật).",
@@ -352,7 +390,7 @@ def run(h: Any) -> None:
             if m.type == "error" else None)
     page.on("dialog", lambda d: (sc.dialogs.append({"actor": "clip", "type": d.type, "message": d.message}), d.accept()))
     page.goto(srv.base + "/")
-    C.intro(page, sc, [f"Luồng {n_events} event validation, {RATE:g} event/giây, run {run_id}.",
+    C.intro(page, sc, [f"Luồng {n_events} event validation cùng đợt ghi P2, {RATE:g} event/giây, run {run_id}.",
                        "Brief thành công: stub xác định (không gọi LLM). Lỗi 503: giả lập.",
                        f"Đoạn lỗi LLM ứng với event {FAULT_EVENTS[0]}-{FAULT_EVENTS[1] - 1}; TTL lệch {TTL_SHIFT:+d} hop ở event "
                        f"{TTL_SEGMENT[0]}-{TTL_SEGMENT[1] - 1}.", "Đoạn chờ được tua nhanh; tốc độ ghi ở dải chữ dưới khung hình."])
@@ -559,8 +597,12 @@ def _session(h, page, tl, srv, graf, prom, sc, run_id, n_events, index_of, prod,
         f"fallback {final['fallback_rate_text']}.",
         f"Độ trễ alert (gửi tới khi có alert, log simulator): P50 {lat['p50_s']} s, P95 {lat['p95_s']} s, n = {lat['n']}.",
         f"ttl_drift: cửa sổ trước đoạn lệch báo {final['ttl']['pre_alarm']}/{final['ttl']['pre_windows']}; "
-        f"trong/sau báo {final['ttl']['post_alarm']}/{final['ttl']['post_windows']}.",
-        "Brief stub, lỗi 503 giả lập; không phải benchmark."], ms=7000)
+        f"trong/sau báo {final['ttl']['post_alarm']}/{final['ttl']['post_windows']}. capture_trace: trước đoạn lệch báo "
+        f"{final['ttl']['capture_trace']['pre_alarm']}/{final['ttl']['capture_trace']['pre_windows']}; trong/sau báo "
+        f"{final['ttl']['capture_trace']['post_alarm']}/{final['ttl']['capture_trace']['post_windows']}.",
+        f"UI: thẻ tổng {final['ui']['first_page']['the_tong']}, trang đầu {final['ui']['first_page']['nhan'] or '-'}; "
+        f"sau 'Tải thêm' bảng có {final['ui']['after_load_more']['hang']} hàng.",
+        "Brief stub, lỗi 503 giả lập; không phải benchmark."], ms=8000)
     C.outro(page, sc)
 
 
@@ -726,6 +768,10 @@ def account(h, page, tl, sc, srv, run_id, n_events, index_of, prod, monitor, sam
     sc.observe("cửa sổ monitor theo chỉ số event của phiên", windows)
     C.chk(None, sc, "kênh ttl_drift KHÔNG báo trước đoạn lệch và báo trong hoặc sau đoạn lệch",
           monitor.error is None and len(pre) >= 1 and ttl["pre_alarm"] == 0 and ttl["post_alarm"] >= 1, ttl)
+    ttl["capture_trace"] = capture = capture_trace_summary(windows)
+    C.chk(None, sc, "kênh capture_trace KHÔNG báo cửa sổ nào trước đoạn TTL (luồng cùng đợt P2, #177); "
+                    "số cửa sổ báo sau ghi lại",
+          monitor.error is None and capture["pre_windows"] >= 1 and capture["pre_alarm"] == 0, capture)
     prom_pre = [s for s in sampler.samples if s["t_s"] < t_ttl[0]]
     C.chk(None, sc, "Prometheus: soc_monitor_degraded không bằng 1 trước đoạn lệch",
           bool(prom_pre) and all(s["degraded"] != 1.0 for s in prom_pre),
@@ -736,25 +782,84 @@ def account(h, page, tl, sc, srv, run_id, n_events, index_of, prod, monitor, sam
     latency = {"n": len(alert_lat), "p50_s": percentile(alert_lat, 0.5), "p95_s": percentile(alert_lat, 0.95),
                "max_s": percentile(alert_lat, 1.0), "all_events_p95_s": percentile(all_lat, 0.95)}
     sc.observe("độ trễ alert (giây, gửi tới khi có alert; báo số, không đặt ngưỡng)", latency)
-    # UI so với API (cuối phiên).
-    page.goto(srv.base + "/")
-    _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
-    page.wait_for_timeout(6000)
-    C.dismiss_toasts(page)
-    C.say(page, sc, "Cuối luồng: so số alert trên dashboard với API", f"API có {len(alerts)} alert của phiên", ms=1500)
-    counter = page.get_by_text(re.compile(r"/ \d+ cảnh báo")).first
-    shown = counter.inner_text() if counter.count() else ""
-    m = re.search(r"/\s*(\d+)\s*cảnh báo", shown)
-    ui_total = int(m.group(1)) if m else None
-    rows = page.locator("tbody tr").count()
-    sc.observe("banner suy giảm còn hiện ở cuối phiên (monitor lô cuối)", page.get_by_test_id("detector-degraded-banner").count() > 0)
-    sc.shot(page, "ui-cuoi-phien")
-    C.chk(page, sc, "số alert API = số alert UI", ui_total == len(alerts),
-          {"api": len(alerts), "ui_tong": ui_total, "ui_hang": rows, "chu_tren_ui": shown,
-           "ghi_chu": "UI gọi GET /alerts?limit=200 (app/ui/App.tsx)" if ui_total != len(alerts) else None})
+    # UI so với API (cuối phiên): phân trang của #176 (thẻ tổng từ /alerts/count, "Đang hiện X/Y", nút "Tải thêm").
+    ui = ui_vs_api(h, page, sc, srv, len(alerts))
     ready_n, failed_n = brief.get("ready", 0), brief.get("failed", 0)
     denom = ready_n + failed_n
     return {"events": {"sent": len(events), "accepted": accepted, "invalid": invalid}, "alerts": len(alerts),
             "states": dict(states), "brief": dict(brief), "latency": latency, "ttl": ttl,
             "fallback_rate_text": f"{failed_n}/{denom}" + (f" = {failed_n / denom:.3f}" if denom else ""),
-            "t_degraded_s": t_degraded, "t_firing_s": t_firing}
+            "t_degraded_s": t_degraded, "t_firing_s": t_firing, "ui": ui}
+
+
+def capture_trace_summary(windows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Kênh capture_trace theo chỉ số event của phiên: trước đoạn TTL (bất biến) và trong/sau (ghi số)."""
+    pre = [w for w in windows if w["stream_last"] < TTL_SEGMENT[0]]
+    post = [w for w in windows if w["stream_last"] >= TTL_SEGMENT[0]]
+    return {"pre_windows": len(pre), "pre_alarm": sum(w["v3_capture_trace"] for w in pre),
+            "post_windows": len(post), "post_alarm": sum(w["v3_capture_trace"] for w in post),
+            "alarm_windows": [w["window"] for w in windows if w["v3_capture_trace"]]}
+
+
+def _int_or_none(text: str) -> Optional[int]:
+    digits = re.sub(r"[^0-9]", "", text or "")
+    return int(digits) if digits else None
+
+
+def ui_vs_api(h: Any, page: Any, sc: Any, srv: Remote, run_alerts: int) -> Dict[str, Any]:
+    """So số alert UI với API khi tổng vượt một trang UI (200): thẻ tổng, nhãn "Đang hiện X/Y", "Tải thêm" tới đủ."""
+    page.goto(srv.base + "/")
+    _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
+    page.wait_for_timeout(6000)
+    C.dismiss_toasts(page)
+    api_all = len(all_alerts(h, srv))
+    code, counts = h.api(srv, "GET", "/api/v1/alerts/count", "reader-1", label="đếm alert (thẻ tổng)")
+    count_total = counts.get("total") if code == 200 and isinstance(counts, dict) else None
+    C.say(page, sc, "Cuối luồng: so số alert trên dashboard với API",
+          f"API có {api_all} alert; thẻ Tổng Cảnh Báo = {api_all}; bảng tải trang 200, ghi 'Đang hiện 200/{api_all}'",
+          ms=1500)
+    card = page.locator("div.rounded-inner").filter(has_text="Tổng Cảnh Báo").locator("div.text-2xl").first
+    card_total = _int_or_none(card.inner_text()) if card.count() else None
+    trunc = page.get_by_test_id("alert-truncation")
+    trunc_text = trunc.first.inner_text() if trunc.count() else ""
+    m = re.search(r"Đang hiện\s*(\d+)\s*/\s*(\d+)", trunc_text)
+    shown_x, shown_y = (int(m.group(1)), int(m.group(2))) if m else (None, None)
+    rows_first = page.locator("tbody tr").count()
+    more = page.get_by_role("button", name="Tải thêm")
+    more_visible = more.count() > 0 and more.first.is_visible()
+    sc.observe("banner suy giảm còn hiện ở cuối phiên (monitor lô cuối)", page.get_by_test_id("detector-degraded-banner").count() > 0)
+    sc.shot(page, "ui-cuoi-phien-dang-hien")
+    first = {"api": api_all, "api_count_total": count_total, "alert_cua_phien": run_alerts, "the_tong": card_total,
+             "nhan": trunc_text, "x": shown_x, "y": shown_y, "hang": rows_first, "nut_tai_them": more_visible}
+    C.chk(page, sc, "trang đầu: thẻ Tổng Cảnh Báo = API, nhãn 'Đang hiện 200/Y' với Y = API, có nút 'Tải thêm' (tổng > 200)",
+          api_all > 200 and card_total == api_all == count_total == run_alerts and shown_y == api_all
+          and shown_x == rows_first == 200 and more_visible, first)
+    clicks: List[Dict[str, Any]] = []
+    for _ in range(12):
+        more = page.get_by_role("button", name="Tải thêm")
+        if not (more.count() and more.first.is_visible()):
+            break
+        before = page.locator("tbody tr").count()
+        more.first.scroll_into_view_if_needed()
+        page.wait_for_timeout(600)
+        more.first.click()
+        end = time.monotonic() + 20
+        while time.monotonic() < end and page.locator("tbody tr").count() <= before:
+            page.wait_for_timeout(300)
+        page.wait_for_timeout(700)
+        clicks.append({"truoc": before, "sau": page.locator("tbody tr").count()})
+    page.mouse.wheel(0, -100000)
+    page.wait_for_timeout(1500)
+    rows_all = page.locator("tbody tr").count()
+    counter = page.get_by_text(re.compile(r"/\s*\d+\s*cảnh báo đã tải")).first
+    counter_text = counter.inner_text() if counter.count() else ""
+    cm = re.search(r"(\d+)\s*/\s*(\d+)\s*cảnh báo", counter_text)
+    loaded = int(cm.group(2)) if cm else None
+    left = page.get_by_test_id("alert-truncation").count()
+    more_left = page.get_by_role("button", name="Tải thêm").count()
+    sc.shot(page, "ui-cuoi-phien-da-tai-het")
+    after = {"bam_tai_them": clicks, "hang": rows_all, "chu_dem": counter_text, "da_tai": loaded,
+             "con_nhan_dang_hien": left, "con_nut_tai_them": more_left}
+    C.chk(page, sc, "số alert API = số alert UI: bấm 'Tải thêm' tới khi bảng đủ Y hàng, nhãn và nút biến mất",
+          rows_all == loaded == api_all and left == 0 and more_left == 0 and len(clicks) >= 1, after)
+    return {"first_page": first, "after_load_more": after}
