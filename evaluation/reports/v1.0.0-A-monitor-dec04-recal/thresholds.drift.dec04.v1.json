@@ -1,0 +1,26 @@
+{
+  "protocol": "data/protocols/monitor-dec04-recal.v1.json",
+  "protocol_sha256": "da2d2a3424e58544eaec613b3681f5746acafc0e61d598af39df4fe5970c8d55",
+  "commit": "2efd6e9a54dc8f3e7e7e205c840f45a376fbc57c",
+  "reference_size": 500,
+  "window": 250,
+  "state_model": {
+    "source": "protocol monitor-dec04-recal.v1",
+    "registry": null,
+    "bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+    "manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+    "model_version": "v0.2.0-baseline-seed-42",
+    "threshold": 0.617296224162088,
+    "threshold_source": "DEC04 t_R",
+    "policy_mode": "binary-review"
+  },
+  "status": "khóa trên V_A trước khi tính V_B; dùng được chỉ khi report ghi adopt_new_thresholds = true",
+  "selected": {
+    "variant": "not_flagged/global",
+    "drift_threshold": 2.35,
+    "scales": null,
+    "missing_threshold": 0.15,
+    "dq_step": 0.2
+  },
+  "replaces_for_dec04": "evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json"
+}

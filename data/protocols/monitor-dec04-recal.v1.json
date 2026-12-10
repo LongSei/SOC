@@ -1,0 +1,103 @@
+{
+  "protocol_version": "soc-monitor-dec04-recal-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-10",
+  "motivation": "Ngưỡng của monitor v3 (thresholds.v3.json) và kênh ttl_drift (thresholds.ttl.v1.json) được chọn với trạng thái not_flagged/flagged từ model cũ ml/bundle (v0.2.0_f2_optimized, ngưỡng 0,85). Production v1.0.0 là DEC04 (HGB baseline seed 42, 43 feature, t_R = 0,617296224162088, binary-review). Protocol này chạy lại đúng luật chọn ngưỡng cũ, chỉ thay model chấm trạng thái bằng DEC04.",
+  "relation_to_other_protocols": "Protocol mới. Không sửa online-monitor.v1/v2/v3, ttl-drift.v1 hay file ngưỡng cũ. Ngưỡng cũ giữ nguyên trong repo; ngưỡng mới (nếu đạt) nằm ở file mới, phiên bản mới.",
+  "previous": {
+    "online-monitor.v3": {"protocol_sha256": "33ca864f50eaa54f014baa8db36a6f0fd8274d12ed7526007152b747e5eb704c",
+                          "thresholds": "evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json",
+                          "thresholds_sha256": "b2144a8650ac38a1e538e0e25077f63edf8d5da1485c680a6401606bc122226a",
+                          "report": "evaluation/reports/v1.0.0-A-monitor-psi-recal/calibration-report.json",
+                          "report_sha256": "c4322ec18fbb9ae7cdb95d1a8faf6330ef53963eba182bb23ef51bc916686523"},
+    "ttl-drift.v1": {"protocol_sha256": "e7a445820f859fa8e77e8c06c263eebba17f539f0dd883fb42e11e37ce974875",
+                     "thresholds": "evaluation/reports/v1.0.0-A-monitor-ttl-drift/thresholds.ttl.v1.json",
+                     "thresholds_sha256": "3b5e65ff76b9838b709e6b9112264781feeebaa43d98d460a16d94a50b41e1b0",
+                     "report": "evaluation/reports/v1.0.0-A-monitor-ttl-drift/ttl-drift-report.json",
+                     "report_sha256": "22a87820756f6174922f769fb83efb9c747abd0ae236655c0c1b511d669c5a2d"}
+  },
+  "tools": ["evaluation/monitor_dec04_recal.py", "evaluation/monitor_calibration.py", "evaluation/monitor_ttl_drift.py"],
+  "state_model": {
+    "model_version": "v0.2.0-baseline-seed-42",
+    "bundle_dir_in_registry": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+    "manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+    "threshold": 0.617296224162088,
+    "policy_mode": "binary-review",
+    "bytes": "Bundle phải đúng byte như manifest bundle (adapter tự kiểm checksum). Bản đúng byte có ở commit 5a1dc0d của branch tích hợp; base của nhánh này có hai JSON khác ký tự xuống dòng nên không dùng bản trong checkout. Công cụ từ chối chạy nếu sha256 của manifest.json, model_version hoặc ngưỡng khác giá trị trên.",
+    "states": "not_flagged = chấm thành công, điểm hữu hạn và < t_R; flagged = chấm thành công và điểm >= t_R; lỗi chấm không thuộc nhóm nào (không coi là bình thường). Với cửa sổ bị biến đổi, model chấm lại trên feature đã biến đổi."
+  },
+  "dependency_on_model_state": {
+    "rule": "Một ngưỡng phụ thuộc trạng thái model nếu giá trị được chọn từ thống kê có dùng trạng thái (trực tiếp) hoặc từ cửa sổ null mà vị trí/reference được dựng từ trạng thái (gián tiếp).",
+    "direct": {
+      "v3.drift (biến thể not_flagged/global đang chọn, T = 2,35)": "PSI chỉ trên event not_flagged của cửa sổ, so với reference not_flagged.",
+      "v3.variant_choice": "Chọn biến thể theo tỷ lệ phát hiện các dịch tổng hợp trên V_A, mà cửa sổ dịch được model chấm lại.",
+      "ttl.flagged_in_support (T = 0,75)": "Tính trên event flagged; cần ít nhất 10 event flagged."
+    },
+    "indirect_reference": {
+      "v3.capture_trace (T_miss = 0,15)": "Thống kê trên mọi event của cửa sổ nhưng so với tỷ lệ thiếu của reference = 500 event not_flagged đầu run.",
+      "v3.drift các biến thể all/*": "PSI mọi event của cửa sổ, reference not_flagged.",
+      "ttl.psi_sttl (T = 0,5), ttl.psi_dttl (T = 1,75)": "PSI so với reference not_flagged."
+    },
+    "window_placement_only": {
+      "ttl.oos_triple (T = 0,02), ttl.oos_state_triple (T = 0,02), ttl.hi_ttl_share (tắt)": "Thống kê của cửa sổ chỉ dùng feature và support train, không dùng trạng thái. Chỉ vị trí cửa sổ phụ thuộc trạng thái (cửa sổ bắt đầu sau event đóng reference)."
+    },
+    "independent": {
+      "v3.data_quality (0,20)": "Hằng số khai báo từ v2, không hiệu chỉnh. Không chọn lại; chỉ báo tỷ lệ alarm.",
+      "ttl-support.v1.json": "Đếm khóa TTL trên train, không dùng model. Dùng lại nguyên file (sha256 333869c5f96c8d6142aac1845bd800aae10cfce15844e3400ed83d5a7eed3f43), không dựng lại.",
+      "luật run/cửa sổ, lưới ngưỡng, định nghĩa biến đổi": "Giữ nguyên từ protocol cũ."
+    },
+    "decision": "Chạy lại toàn bộ luật chọn ngưỡng của v3 và ttl-drift.v1 với trạng thái DEC04, gồm cả các đặc trưng chỉ phụ thuộc vị trí cửa sổ, vì tỷ lệ báo động giả của cả kênh OR phải đo trên cửa sổ dựng theo DEC04. Báo riêng ngưỡng nào đổi, ngưỡng nào giữ nguyên. data_quality và support train không chọn lại."
+  },
+  "data": {
+    "source": "Dataset v2 dựng lại từ raw, phải khớp 12/12 hash của data/reports/unsw-nb15-dataset-v2/split_manifest.json.",
+    "loaded_splits": "Chỉ validation. Không nạp train (support train dùng lại file đã commit) và không nạp test. Dataset v2 không có split development.",
+    "calibration": "V_A = validation có int(sha256(record_id), 16) % 2 == 0 (phải đúng 103.124 dòng). Chỉ V_A dùng để chọn ngưỡng và biến thể.",
+    "held_out": "V_B = validation có parity 1 (phải đúng 102.817 dòng). Tách bạch với V_A theo record_id. Ngưỡng mới ghi ra file trước khi tính bất kỳ thống kê nào trên V_B; mọi luật chấp nhận đo trên V_B.",
+    "periods": "P1: stime trước 2015-02-01, P2: từ 2015-02-01; mỗi (tập, đợt) sắp theo (stime, record_id), như v3.",
+    "labels": "Không đọc nhãn, attack_cat hay ground truth ở bất kỳ bước nào."
+  },
+  "runs_and_windows": "Như online-monitor.v3: trong mỗi (tập, đợt), run = reference 500 event not_flagged đầu tiên (theo DEC04) rồi 4 cửa sổ 250 event liên tiếp (mọi trạng thái); run kế tiếp ngay sau, không chồng lấn; run thiếu ở cuối đợt bị bỏ và được đếm.",
+  "threshold_selection_on_V_A": {
+    "v3": "Đúng luật threshold_selection_on_V_A của online-monitor.v3: mỗi biến thể drift lấy T nhỏ nhất trên lưới có tỷ lệ drift alarm trên null V_A <= 0,03; T_miss nhỏ nhất trên lưới 0,05-0,50 có tỷ lệ D >= T_miss <= 0,01; data_quality giữ 0,20; chọn biến thể có trung bình phát hiện any_alarm qua S1-S4 trên V_A cao nhất, hòa khi chênh <= 0,01 theo thứ tự all/global, all/standardized, not_flagged/global, not_flagged/standardized.",
+    "ttl": "Đúng luật threshold_locking_on_V_A của ttl-drift.v1 (cực trị trên null V_A, biên 1,5 x E và sàn 0,02 / 0,5, hi_ttl_share theo E/2, flagged_in_support theo E - 0,25).",
+    "only_change": "Trạng thái model (DEC04 thay ml/bundle). Không đổi lưới, mục tiêu, kích thước reference/cửa sổ hay luật chọn biến thể."
+  },
+  "perturbations": {
+    "rule": "Áp lên 4 cửa sổ của mỗi run null liên tiếp, reference giữ nguyên, seed theo (tập, đợt, chỉ số run, tên biến đổi) như protocol cũ. Không tạo nhãn detection cho dữ liệu đã sửa.",
+    "v3_primary": ["S1_mix_other_period_50", "S2_bytes_x2", "S3_ftp_http_encoding_50", "S4_scale_noise_0.5"],
+    "v3_dose_descriptive": ["S1 10%/25%", "S2 x1,25/x1,5/x3", "S3 10%/25%", "S4 0,25/1,0"],
+    "real_period_shift": "P1->P2 thật (luật chấp nhận) và P2->P1 (mô tả), như v3.",
+    "ttl": "hop sttl/dttl k thuộc {-1, -2, -5} (như ttl-drift.v1), k = +1 mô tả, k = -10 mô tả (thêm mới, lấy từ ttl-perturbation.v1, không có số cũ để so); TTL benign sttl = 31, dttl = 29, ct_state_ttl = 0. Mỗi event bị biến đổi độc lập với xác suất p thuộc {1,0; 0,5; 0,2}."
+  },
+  "acceptance_declared_now": {
+    "R1": "v3, báo động giả: trên V_B, số cửa sổ null >= 20 và tỷ lệ any_alarm <= 0,05 (mức C1 của online-monitor.v3). Báo kèm Wilson 95% và bootstrap cụm run.",
+    "R2": "ttl_drift, báo động giả: trên V_B, số cửa sổ null >= 200 và tỷ lệ alarm <= 0,01 (mức T3 của ttl-drift.v1). Báo kèm Wilson 95% và bootstrap cụm run.",
+    "R3": "v3, mỗi dịch S1-S4 có tỷ lệ any_alarm trên V_B >= 0,80 (C2 cũ, giữ nguyên; protocol cũ không đạt vì S2 và S4).",
+    "R4": "v3, dịch P1->P2 thật có tỷ lệ any_alarm trên V_B >= 0,80 (C3 cũ).",
+    "R5": "ttl_drift, hop -1 với p = 1,0 có tỷ lệ alarm trên V_B >= 0,95 (T1 cũ).",
+    "R6": "ttl_drift, TTL benign 31/29/0 với p = 1,0 có tỷ lệ alarm trên V_B >= 0,95 (T2 cũ, giữ nguyên, không hạ; protocol cũ không đạt).",
+    "R7": "Độ nhạy không giảm quá 0,05 (điểm tuyệt đối, ước lượng điểm) so với kết quả cũ trên V_B ở từng trường hợp: v3 any_alarm cho S1-S4 và P1->P2; ttl_drift cho hop -1, -2, -5 và benign ở p = 1,0, 0,5, 0,2. Kết quả cũ đọc từ report cũ đã commit (sha256 ở mục previous). Một trường hợp vi phạm là R7 không đạt.",
+    "adoption": "Đề xuất dùng ngưỡng mới khi R1, R2, R4, R5 và R7 cùng đạt. R3 và R6 báo đúng kết quả theo luật cũ; không đạt thì ghi không đạt, không hạ mức và không chặn đề xuất vì ngưỡng cũ cũng không đạt hai luật này. Nếu điều kiện đề xuất không đạt: giữ ngưỡng cũ, ghi report không đạt, không chỉnh luật hay ngưỡng trong protocol này."
+  },
+  "descriptive_only": [
+    "Ngưỡng cũ áp lên cửa sổ V_B dựng theo DEC04 (cùng luật chấp nhận, chỉ để so; không dùng để chọn).",
+    "Tỷ lệ alarm từng kênh và từng đặc trưng TTL, theo đợt; phát hiện chỉ bằng kênh drift; dose-response; P2->P1; hop +1 và -10; tỷ lệ event flagged sau biến đổi; số cửa sổ insufficient.",
+    "Mọi số trên V_A ngoài bước chọn ngưỡng."
+  ],
+  "not_run": [
+    "Null trộn ngẫu nhiên và null trên train của v3/ttl-drift.v1 (chỉ mô tả ở protocol cũ; null train cần chấm 1,6 triệu dòng train).",
+    "Áp ngưỡng mới vào run live CI; việc này làm sau khi người review chấp nhận ngưỡng."
+  ],
+  "outputs": {
+    "report_dir": "evaluation/reports/v1.0.0-A-monitor-dec04-recal/",
+    "files": "summary.md (tiếng Việt), recal-report.json (nhỏ, không có bảng từng cửa sổ của biến đổi), null-windows.csv (cửa sổ null V_A/V_B).",
+    "proposed_thresholds_if_adopted": "thresholds.drift.dec04.v1.json (cùng cấu trúc thresholds.v3.json) và thresholds.ttl.dec04.v1.json (cùng cấu trúc thresholds.ttl.v1.json), có state_model DEC04. Không xóa hay sửa file ngưỡng cũ; nối vào monitor_live/monitor-status là PR sau."
+  },
+  "limits": [
+    "Như v3 và ttl-drift.v1: null liên tiếp trên V_A/V_B có mật độ 5% luồng gốc; validation đã dùng để chọn model và ngưỡng model, ở đây chỉ dùng cho monitor không nhãn; biến đổi tổng hợp do A chọn trước.",
+    "R7 so ước lượng điểm của hai lần dựng cửa sổ khác nhau (vị trí cửa sổ đổi theo trạng thái), không phải cặp cửa sổ trùng nhau.",
+    "Ngưỡng gắn với DEC04 tại t_R; production đổi model hoặc ngưỡng thì phải hiệu chỉnh lại."
+  ],
+  "compute": "Cần dựng lại dataset v2 từ raw (data.prepare_grouped, khoảng 3 phút trên 14 lõi) và chấm DEC04 trên validation cùng các cửa sổ biến đổi (khoảng 4 triệu dòng). Chạy trên máy được người dùng duyệt (máy thuê có trần chi phí hoặc CI có dữ liệu), không chạy trên máy cá nhân."
+}

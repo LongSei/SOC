@@ -246,10 +246,10 @@ def perturb(frame: pd.DataFrame, kind: str, level: float, fraction: float, rng: 
     return out
 
 
-def perturbations() -> List[Tuple[str, str, float, float]]:
+def perturbations(hops: Sequence[int] = HOP_SHIFTS) -> List[Tuple[str, str, float, float]]:
     items = []
     for p in FRACTIONS:
-        for k in HOP_SHIFTS:
+        for k in hops:
             items.append((f"hop_{k:+d}@{p:g}", "hop", float(k), p))
         items.append((f"benign_ttl@{p:g}", "benign", 0.0, p))
     return items
@@ -306,7 +306,9 @@ def score_states(scorer: "mc.StateScorer", frame: pd.DataFrame, columns: List[st
 # --- Chạy khóa ngưỡng và kiểm ------------------------------------------------------------------
 def run_split(blocks: Dict[str, pd.DataFrame], states: Dict[str, Tuple[np.ndarray, np.ndarray]], columns: List[str],
               split: str, support: Support, scorer: Optional["mc.StateScorer"], perturb_windows: bool,
-              v3: Optional[Dict[str, Any]], max_runs: Optional[int] = None) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+              v3: Optional[Dict[str, Any]], max_runs: Optional[int] = None,
+              items: Optional[List[Tuple[str, str, float, float]]] = None) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """``items`` thay danh sách nhiễu mặc định (``perturbations()``), dùng cho protocol sau như monitor-dec04-recal.v1."""
     records: List[Dict[str, Any]] = []
     meta: Dict[str, Any] = {}
     for period in ("P1", "P2"):
@@ -334,7 +336,7 @@ def run_split(blocks: Dict[str, pd.DataFrame], states: Dict[str, Tuple[np.ndarra
                 records.append(rec)
             if not perturb_windows:
                 continue
-            for name, kind, level, fraction in perturbations():
+            for name, kind, level, fraction in (perturbations() if items is None else items):
                 rng = np.random.default_rng(mc._seed(split, period, r_index, name))
                 for w_index, idx in enumerate(run["windows"]):
                     frame = block.iloc[idx][columns].reset_index(drop=True)
