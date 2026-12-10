@@ -41,6 +41,7 @@ lại lịch sử. Thứ tự: dashboard (#133) trước compose (#165), rồi U
 | 19 | #137 | `v1.0/d-ui-brief-sources` (nút flow trong panel lỗi) | `836e7b8` | PACKAGE_MANIFEST |
 | 20 | #145 | `v1.0/c-ui-safety-copy` (popup brief lỗi) | `98470d8` | PACKAGE_MANIFEST |
 | 21 | #166 | `v1.0/d-llm-openrouter-fallback` (mặc định tắt) | `6c4295d` | PACKAGE_MANIFEST, `llm/handoff/v1.0.0/artifact-manifest.json` |
+| 22 | #172 | `v1.0/c-ui-degraded-banner` (banner Detector suy giảm, CI xanh) | `0ec3704` | PACKAGE_MANIFEST, `app/ui/App.tsx` |
 
 PR có mặt vì là base của stack ở trên (merge head của PR trên cùng kéo theo các commit này, không merge riêng):
 #115 `v1.0/a-demo-cohort-encoding` `6ee80be`, #124 `v1.0/c-container` `833f814`, #129 `v1.0/a-monitor-v2` `4948bc6`,
@@ -83,6 +84,9 @@ Ngoài phạm vi theo yêu cầu: #131 và các PR base `v1.0/d-rag-lab` (RAG la
   lại: giữ queue/metric BriefResult của #125 #151 và chọn provider, `begin_job`, ghi `model_version` thực tế,
   check `/ready` `brief_llm_configured` của #166. Với `SOC_BRIEF_WORKER=gemini` thiếu key, `/ready` nay trả 503
   (hành vi mới của #166); alert vẫn được ghi.
+- **Đợt 3, #172 `app/ui/App.tsx`**: hai khối import khác nhau ở đầu file (popup brief lỗi của #145 và banner
+  `DetectorDegradedBanner` của #172). Giữ cả hai; phần render tự merge. PACKAGE_MANIFEST tính lại như trên.
+  Test `tests/app/test_detector_health_status.py`, `tests/app/test_monitor_status_metrics.py`: 28 passed.
 - Kiểm thêm: 7 entry của `artifact-manifest.json` (báo cáo D v0.3/v0.5, fixture `brief_job.uc0*.json`) lệch
   hash so với file; lệch y hệt trên `main` `f17c793`, không do bản tích hợp.
 
@@ -113,6 +117,32 @@ không đổi ô "Đang tạo" thành nút, nên commit này được giữ (kh�
   lỗi, nút "Xem alert" mở đúng alert), nút "Xem chi tiết flow" trong panel lỗi (#137) và `/ready` của #166; S10
   kiểm bảng model (DEC04, ngưỡng `0.617296224162088` đủ chữ số) và cuộn tới đúng tiêu đề hàng "Sức khỏe model",
   dừng để thấy trọn 3 panel. Job Grafana thêm bước `container_smoke.py model` (mặc định compose của #165).
+
+- Đợt 3, S12 "luồng liên tục" (một clip dài, đoạn chờ tua nhanh):
+  - `evaluation/e2e/s12.py`: ghép luồng 3.000 event validation (demo-val 1.000 rồi monitor-shift 2.000, tiền tố
+    `dv-`/`ms-`, run_id mới, không nhãn, không test split), 10 event/giây; lỗi LLM 503 giả lập ở event 300-399;
+    TTL -1 hop ở event 1500-2499 (sửa phía simulator); monitor theo lô mỗi 15 giây trên
+    `GET /api/v1/runs/{run_id}/events` bằng `monitor_live`/`monitor_status` với ngưỡng đã khóa, ghi file trạng thái
+    vào thư mục compose mount; analyst (biểu đồ feature, brief, claim, đóng case, audit); Grafana cả phiên.
+  - `evaluation/e2e/compose.s12.yml`: override chạy backend qua `llm_fault_launcher`, mount thư mục lỗi giả lập.
+  - `evaluation/e2e/llm_fault_launcher.py`: thêm lỗi cho generator stub khi có file (`E2E_STUB_FAULT_FILE`, 503/429).
+  - `evaluation/e2e/encode_clips.py`: mã hóa theo timeline (mỗi đoạn một tốc độ, dải chữ ghi tốc độ và "brief stub"),
+    mã hóa từng đoạn rồi ghép để không hết bộ nhớ.
+  - `evaluation/e2e/clips.py`: thêm S12, mục "Bỏ qua (không tính)"; workflow thêm job `s12` (`workflow_dispatch`
+    với `jobs=s12` chỉ chạy job này).
+  - Merge #172 (banner) trước khi quay vì CI của #172 xanh; bất biến banner được kiểm thật, không bỏ qua.
+
+## Kết quả CI S12 (đợt 3, commit `5a1dc0d`, run 48550711039)
+
+- 18/19 bất biến đạt, clip 5:26. Đạt: không mất alert khi LLM lỗi (390/390, 45 brief failed vẫn giữ
+  score/priority), mọi event có kết quả (2.610 not_flagged, 345 ready, 45 failed), popup trong đoạn lỗi, phục hồi,
+  analyst và audit đóng case, ttl_drift chỉ báo trong/sau đoạn lệch, `soc_monitor_degraded=1`,
+  `SocTTLDriftDegraded` firing, Grafana và banner đổi trạng thái, model DEC04 trên mọi Prediction, brief đủ mẫu số.
+  P95 độ trễ alert 0,0284 giây (log simulator, chỉ báo số).
+- **Phát hiện (vùng C)**: số alert UI khác API. UI gọi `GET /alerts?limit=200` nên bảng và thẻ "Tổng cảnh báo"
+  dừng ở 200 khi phiên có 390 alert, không phân trang và không báo danh sách bị cắt.
+- Lần trước (run 48546362293, `57735d4`) cùng kết quả 18/19; chỉ đổi tốc độ đoạn chờ cuối để clip đủ 5 phút.
+- Job `s12` báo failure do bước "Fail if invariants failed" (phát hiện trên), artifact vẫn đủ.
 
 ## Kết quả CI lần trước (đợt 1, commit `e591b5d`, run 48522144398)
 
