@@ -3,6 +3,10 @@
 # - status giữ not_released; reviewer, review_record, release_timestamp để null (người làm).
 # - Digest chỉ điền khi tính đúng được từ artefact trên main f17c7934ceeb3704dd29123f1f3660c5dca652ac;
 #   digest phụ thuộc PR chưa merge để null, lý do ở digest_notes và known_limitations.
+# - Cập nhật 2026-12-10: main đã tới fbd36e4ac7f0f54aa542640312d2248d74870afb sau khi merge #118, #125, #151,
+#   #145, #137, #176, #171. Từ f17c793 tới fbd36e4, catalog, shared policy, split_manifest và các file evidence
+#   ghi tại f17c793 không đổi, trừ llm/handoff/v1.0.0/artifact-manifest.json (#137, xem mốc v1.0.0-D).
+#   Digest ở trên vẫn ghi theo f17c793; chưa tính lại cho commit release.
 # - Trạng thái acceptance dùng passed/failed/not_assessed/blocked. Validator chỉ chấp nhận chuỗi "pass"
 #   khi status release là "released"; khi đó evidence của mỗi mốc phải là một bản ghi
 #   {path, sha256, code_commit_sha} trùng code_commit_sha của release, nên phải tính lại sau merge.
@@ -58,8 +62,8 @@ acceptance_results:
   -
     id: "v1.0.0-C"
     status: "blocked"
-    blocked_by: ["infra:real_llm", "unmerged_pr:#114", "unmerged_pr:#165", "open_bug:S05", "peer_review"]
-    result: "E2E hệ thống thật với brief stub 53/53 bất biến (CI 47977266662); clip bản xem trước tích hợp 103/106 (CI 48522144398), S05 FAIL 19/22: panel brief lỗi thiếu nút xem chi tiết flow, alert/priority/score giữ đúng. LLM thật chỉ chạy local một lần: 3/5 brief ready, 2/5 ERR_LLM_HTTP_503."
+    blocked_by: ["infra:real_llm", "unmerged_pr:#114", "unmerged_pr:#165", "rerun:S05_clip_on_main", "peer_review"]
+    result: "E2E hệ thống thật với brief stub 53/53 bất biến (CI 47977266662); clip bản xem trước tích hợp 103/106 (CI 48522144398), S05 FAIL 19/22: panel brief lỗi thiếu nút xem chi tiết flow, alert/priority/score giữ đúng. Bản sửa S05 (nút Xem chi tiết flow trong panel brief lỗi) đã merge vào main qua #137 ngày 2026-12-10, nhưng clip S05 chưa quay lại trên main; sửa toast brief lỗi khi có phân trang ở #178 (chưa merge). Hardening backend (#171) và phân trang alert (#176) đã merge 2026-12-10. LLM thật chỉ chạy local một lần: 3/5 brief ready, 2/5 ERR_LLM_HTTP_503; compose chạy LLM thật theo env ở #185 (draft, xếp chồng #165), chưa chạy end-to-end."
     evidence:
       path: "evaluation/reports/v1.0.0-A-e2e-scenarios/ci/summary.md"
       sha256: "4363be64afdd22a64e60ad6594be5e3910444e0f84c169ff536e302ee499b90f"
@@ -73,8 +77,8 @@ acceptance_results:
   -
     id: "v1.0.0-D"
     status: "blocked"
-    blocked_by: ["human_rating:claim_audit", "unmerged_pr:#137", "unmerged_pr:#146", "unmerged_pr:#147", "peer_review"]
-    result: "Nguồn có hash trong manifest D; liên kết claim với câu nguồn và copy an toàn chưa merge. Chưa có số đo độc lập về claim không căn cứ, chỉ dẫn remediation hay khẳng định xâm nhập: gói audit claim 21 brief / 150 claim, meets_minimum false (tối thiểu 40 event / 250 claim), chưa chấm."
+    blocked_by: ["human_rating:claim_audit", "unmerged_pr:#146", "unmerged_pr:#147", "peer_review"]
+    result: "Nguồn có hash trong manifest D. Liên kết claim với câu nguồn (#137) và copy hiển thị an toàn của C (#145) đã merge vào main ngày 2026-12-10; câu core brief cho Medium (#146) và audit an toàn hiển thị (#147) chưa merge. Chưa có số đo độc lập về claim không căn cứ, chỉ dẫn remediation hay khẳng định xâm nhập: gói audit claim lab 21 brief / 150 claim, meets_minimum false (tối thiểu 40 event / 250 claim), chưa chấm; gói audit claim v2 cấu hình production (#174, draft) 40/40 brief ready qua OpenRouter, 220 đơn vị, meets_minimum true theo khai báo v2, phiếu trống, chưa chấm."
     evidence:
       path: "llm/handoff/v1.0.0/artifact-manifest.json"
       sha256: "9f64336fac117ce0d7bd40815754162b607f113171990308ecf3e4895b552a5d"
@@ -82,6 +86,8 @@ acceptance_results:
     supporting_evidence:
       - {path: "llm/lab/claim-audit.v1.json", sha256: "210911bb91f36fdc2308ac81a361dd79b7d0baf4ad65ec3b97a194c85feac424", code_commit_sha: "fe61ad8384f1fda534a6a2bbf6be770289fc4711", pr: 144, on_main: false}
       - {path: "evaluation/reports/v1.0.0-A-ui-safety-audit/README.md", sha256: "26d245766295da34522e028ba1b9bc314c431dcd43ee77ec7b4d97c4425e82be", code_commit_sha: "d35c79c2e788556ae5f16b4ef0ee3d276cbe8d75", pr: 147, on_main: false}
+      - {path: "llm/handoff/v1.0.0/artifact-manifest.json", sha256: "ebdd49e4e295c9c021bb7be211ca7555b5dc5fd250407b88d39cb412000359ba", code_commit_sha: "fbd36e4ac7f0f54aa542640312d2248d74870afb", pr: 137, on_main: true}
+      - {path: "llm/lab/reports/claim-audit-v2-production/README.md", sha256: "762298ddb82c1e441fdf34bea764d0fd675cd0d547c39604d34817d9dfb1cc14", code_commit_sha: "a2982358e7b69bb41289b46ab5c82ec1123f54c6", pr: 174, on_main: false}
     peer_review_record: null
   -
     id: "v1.0.0-INTEGRATION"
@@ -117,7 +123,7 @@ acceptance_results:
     id: "v1.0.0-GUARDRAILS"
     status: "failed"
     blocked_by: ["human_rating:critical_brief_errors", "peer_review"]
-    result: "Không đạt: FPR@t_H trên test 0,262% / 0,268% / 0,276% (514 / 526 / 540 trên 195977 benign) > 0,25% ở cả 3 seed. Recall@t_R 99,80-99,86% và Recall@t_H 90,41-90,59% đạt. Không chọn lại ngưỡng sau khi xem test. Lỗi brief nghiêm trọng: not_assessed (chưa có người chấm; DEC06 open)."
+    result: "Không đạt: FPR@t_H trên test 0,262% / 0,268% / 0,276% (514 / 526 / 540 trên 195977 benign) > 0,25% ở cả 3 seed. Recall@t_R 99,80-99,86% và Recall@t_H 90,41-90,59% đạt. Không chọn lại ngưỡng sau khi xem test. Lỗi brief nghiêm trọng: not_assessed (chưa có người chấm; DEC06 open). Các lựa chọn xử lý mốc này nêu trong tài liệu quyết định #179 (draft), chưa quyết; không lựa chọn nào đổi kết quả failed."
     parts:
       fpr_with_recall: "failed"
       critical_brief_errors: "not_assessed"
@@ -175,11 +181,11 @@ release_timestamp: null
 known_limitations:
   - "Một testbed duy nhất: UNSW-NB15 (hai đợt ghi 22/01 và 17-18/02); không có dữ liệu thứ hai hay lưu lượng thật."
   - "TTL mong manh lúc suy luận (#158, V_B): dịch hop -1/-2/-5/-10 làm Recall@t_R rơi từ 99,84% xuống 79,41% (3984/5017), Exploits còn 40,1%; TTL 31/29/0 cho recall 0,22% (11/5017)."
-  - "Kênh drift TTL không cần nhãn (#160) chỉ bắt 44,7% (118/264) cửa sổ có TTL benign 31/29/0, Wilson [38,8%; 50,7%], không đạt luật >= 95%; kênh này chấm bằng ml/bundle, chưa chấm với DEC04."
+  - "Kênh drift TTL không cần nhãn (#160) chỉ bắt 44,7% (118/264) cửa sổ có TTL benign 31/29/0, Wilson [38,8%; 50,7%], không đạt luật >= 95%; kênh này chấm bằng ml/bundle, chưa chấm với DEC04. Hiệu chỉnh monitor theo DEC04 (#180, draft) mới có protocol khai báo trước, chưa chạy, chưa có ngưỡng mới."
   - "Sàn FP tập trung ở đợt ghi P2 (#138): FPR@t_R trên V_B P1 0,321% so với P2 2,506%; 1188/1350 FP của V_B ở P2."
   - "Base rate (#175, V_B, ngoại suy giữ TPR 99,84% và FPR 1,380% cố định): precision tại t_R là 78,8% ở tỷ lệ attack của validation (4,88%), 42,2% ở 1% (CI cụm K5 [38,5%; 46,5%]), 6,75% ở 0,1% ([5,85%; 7,94%]), 0,72% ở 0,01% ([0,62%; 0,85%]); khoảng 13 800 FP/ngày trên 1 triệu flow (CI cụm [11 586; 16 062] ở 0,1%); P2 nặng hơn P1 (ở 0,1%: 3,83% so với 23,7%). Mạng thật có FPR khác."
-  - "Đường tắt testbed (#158, #175): ngoài TTL, model dựa vào đặc điểm host của testbed. Tại t_R trên validation, toàn bộ 9952 TP và 2708/2709 FP có srcip là 4 máy tấn công trong 175.45.176.0/24; flow benign từ host khác chỉ 1/192185 bị gắn alert. FPR 1,38% vì vậy là đặc điểm của testbed, không phải FPR trên host benign; kết quả không chuyển sang mạng thật khi chưa có traffic thật."
-  - "Đơn vị alert là một flow, không phải host hay incident; Event v1 không có IP nên sản phẩm chưa gom được. Gom offline chỉ trong evaluator (#175): 12661 alert validation thành 658 nhóm theo srcip cửa sổ 5 phút hoặc 2018 nhóm theo cặp host cửa sổ 15 phút, nhưng lạc quan giả vì testbed chỉ có 4 IP tấn công; danh sách loại trừ theo host không tách được FP khỏi TP (bỏ top-10 cặp host: bỏ 41,3% FP, mất 2305/9952 TP). Đề xuất lớp 3 sau v1.0.0: khối context tùy chọn trong Event, cần một editor và review A/B/C/D."
+  - "Đường tắt testbed (#158, #175): ngoài TTL, model dựa vào đặc điểm host của testbed. Tại t_R trên validation, toàn bộ 9952 TP và 2708/2709 FP có srcip là 4 máy tấn công trong 175.45.176.0/24; flow benign từ host khác chỉ 1/192185 bị gắn alert. FPR 1,38% vì vậy là đặc điểm của testbed, không phải FPR trên host benign; kết quả không chuyển sang mạng thật khi chưa có traffic thật. So với luật đơn giản trên V_B (#182, draft, protocol khai báo trước): một luật sttl >= 62 đã bắt 99,84% attack; DEC04 hơn luật TTL tốt nhất ở FPR (1,380% so với 1,891-1,956%, khoảng 27% ít FP hơn) và AP (0,986 so với 0,721-0,777), nhưng không hơn ở recall (CI cụm của hiệu recall chứa 0) và không bền hơn khi lệch TTL (hop -1: DEC04 rơi 20,43 điểm recall, luật sttl rơi 20,51 điểm). Phần ML thêm vào trên testbed chủ yếu là lọc bớt flow benign từ host tấn công."
+  - "Đơn vị alert là một flow, không phải host hay incident; Event v1 không có IP nên sản phẩm chưa gom được. Gom offline chỉ trong evaluator (#175): 12661 alert validation thành 658 nhóm theo srcip cửa sổ 5 phút hoặc 2018 nhóm theo cặp host cửa sổ 15 phút, nhưng lạc quan giả vì testbed chỉ có 4 IP tấn công; danh sách loại trừ theo host không tách được FP khỏi TP (bỏ top-10 cặp host: bỏ 41,3% FP, mất 2305/9952 TP). Đề xuất lớp 3 sau v1.0.0: khối context tùy chọn trong Event, cần một editor và review A/B/C/D. Trên UI hiện chỉ có phân trang và tổng số alert (#176, đã merge 2026-12-10), không gom."
   - "Dịch theo thời gian (#126): train P1 chạy P2 thì recall 98,31%, FPR 2,301%, ngưỡng không mang sang được; ba cột FTP/HTTP có PSI 10-13 giữa hai đợt."
   - "FPR@t_H trên test 0,262-0,276% > 0,25% (không đạt); chính sách phục vụ đề xuất (#132) tắt t_H, chỉ binary-review tại t_R; Fuzzers Recall@t_H khoảng 60,5%."
   - "Score là predict_proba lớp 1 chưa hiệu chuẩn, không phải xác suất hay mức thiệt hại; Not flagged không chứng minh an toàn."
@@ -187,15 +193,20 @@ known_limitations:
   - "AP/PR-AUC gộp trên test chưa báo; candidate trên test chỉ có chỉ số xếp hạng."
   - "Novelty IsolationForest âm tính (#155): leave-out-Fuzzers recall 19,1%."
   - "RAG lab đóng băng ở A0 (R9 + prompt v3 + guard v3); v5 vô hiệu do 429, v6 không chạy được (canary 0/10 do 503); không kỹ thuật lab nào áp vào runtime."
-  - "Audit claim chưa chấm (21 brief / 150 claim, dưới tối thiểu 40 event / 250 claim); không có điểm chấm đôi rubric; L01-L06 hiện chỉ là số development chấm hỗ trợ bằng AI."
+  - "Audit claim chưa chấm: gói lab 21 brief / 150 claim, dưới tối thiểu 40 event / 250 claim; gói v2 cấu hình production (#174, draft) có 40 brief ready qua OpenRouter, 220 đơn vị, đạt tối thiểu theo khai báo v2 nhưng phiếu trống; không có điểm chấm đôi rubric; L01-L06 hiện chỉ là số development chấm hỗ trợ bằng AI."
   - "User study U01-U03 chưa chạy; DEC07 open; thời gian tới thao tác đầu (n=30) là analyst tổng hợp, không phải người."
-  - "Provider LLM ngoài có thể sập (429/503), API budget D hiện 0 request; brief latency với LLM thật chưa đo; brief lỗi giữ alert (chaos 40/40) nhưng panel lỗi trên UI thiếu nút xem chi tiết flow (clip S05)."
+  - "Provider LLM ngoài có thể sập (429/503), API budget D hiện 0 request; brief latency với LLM thật chưa đo; brief lỗi giữ alert (chaos 40/40). Clip S05 cho thấy panel lỗi trên UI thiếu nút xem chi tiết flow; bản sửa đã merge vào main qua #137 ngày 2026-12-10 nhưng clip S05 chưa quay lại trên main; toast brief lỗi khi có phân trang sửa ở #178 (chưa merge)."
   - "Compose (#124) chạy bundle cũ v0.2.0_f2_optimized ngưỡng 0,85 nếu #165 chưa merge; main hiện phục vụ bundle 37 feature này, không phải DEC04."
   - "Contract v1 chưa thực thi (DEC02 open), nên contract_gate schema_and_fixture_tests_required chưa đạt; DEC03, DEC05, DEC06, DEC07 open; shared policy còn 10 key null."
   - "Bundle B trên main lệch byte metadata.json (5/6 chưa sửa); evaluator chưa được thành viên khác A tái chạy độc lập."
   - "Đơn vị feature theo mô tả gốc UNSW-NB15, chưa kiểm độc lập."
   - "Toàn bộ e2e, clip và online monitor dùng brief stub; chỉ có một lần e2e với LLM thật chạy local (3/5 brief ready)."
-  - "Phần lớn bằng chứng v1.0.0 nằm trong PR chưa merge; sha256 và commit trong bản nháp này phải tính lại sau merge."
+  - "Monitor drift chưa chạy theo lịch trên traffic thật của backend: monitor_live chỉ chạy cohort CI trên server riêng; monitor_follow đọc run đang chạy (#183) và service monitor trong compose (#185) đều là draft, chưa merge. Báo động SocMonitorStale (#163) chỉ xem được trên Prometheus, chưa có người nhận thông báo (#160, #163)."
+  - "Chưa kiểm nhãn của các flow benign phát ra từ 4 máy tấn công, nơi tập trung gần như toàn bộ FP tại t_R (#175); chưa biết các flow này là traffic nền thật hay traffic phụ của tấn công."
+  - "UI thiếu action request_evidence (yêu cầu thêm bằng chứng, F3 trong báo cáo kiến trúc #173); action này chỉ có qua API."
+  - "Kiểm soát prompt injection mới có test tổng hợp (tests/llm/test_source_references.py); chưa có red-team hay đánh giá đối kháng."
+  - "Chưa có reviewer độc lập cho bất kỳ mốc nào; mọi peer_review_record là null; phân công người chấm và reviewer ở #179 mới là đề xuất."
+  - "Phần lớn bằng chứng v1.0.0 vẫn nằm trong PR chưa merge. Ngày 2026-12-10 đã merge vào main #118, #125, #151, #145, #137, #176, #171 (main fbd36e4); mọi PR khác được dẫn trong file này vẫn mở, chưa merge (kiểm bằng gh pr list ngày 2026-12-10). sha256 và commit trong bản nháp này phải tính lại sau merge."
 rule: "N/A chỉ dùng cho artifact trong allow_not_applicable của mốc, kèm lý do. Ghi actual results tại acceptance_results; mỗi criterion phải có status, evidence file/digest và code commit. Validator chỉ kiểm tra metadata/tính toàn vẹn, người review vẫn phải chấm nội dung."
 author: "A"
 review_record: null

@@ -6,8 +6,9 @@ duyệt trước khi ai đó chuyển release. Bản máy đọc được: `rele
 
 Nguyên tắc khi gom:
 
-- Base là `main` tại `f17c7934ceeb3704dd29123f1f3660c5dca652ac` (PR #100, 2026-12-04). `main` chưa đổi từ đó; phần
-  lớn bằng chứng v1.0.0 nằm trong PR mở. Mỗi dòng ghi rõ file, branch, commit và PR; dòng nào chưa trên `main` thì ghi
+- Base là `main` tại `f17c7934ceeb3704dd29123f1f3660c5dca652ac` (PR #100, 2026-12-04). Cập nhật 2026-12-10: `main`
+  đã tới `fbd36e4` sau khi merge #118, #125, #151, #145, #137, #176, #171; trong các file bằng chứng ghi tại `f17c793`
+  chỉ `llm/handoff/v1.0.0/artifact-manifest.json` đổi (#137). Phần lớn bằng chứng v1.0.0 vẫn nằm trong PR mở. Mỗi dòng ghi rõ file, branch, commit và PR; dòng nào chưa trên `main` thì ghi
   "chưa merge". Khi PR merge, sha256 phải tính lại trên commit sau merge.
 - Không chạy model, không train, không gọi LLM, không chạy benchmark mới. **Không mở lại final test**: mọi số test lấy
   từ `evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json` (chạy một lần ngày 03/12/2026, commit thêm report
@@ -25,8 +26,8 @@ PR chưa merge). Validator chỉ chấp nhận chuỗi `pass` khi release ở tr
 |---|---|---|---|---|---|
 | v1.0.0-A | A / B | blocked | chặn bởi người | `evaluation/rerun.py`, handoff reproducible-evaluator, split manifest (main) | Thành viên khác A tái chạy độc lập; peer review |
 | v1.0.0-B | B / A | blocked | chặn bởi người, PR chưa merge | export-manifest score test, selection.json (main); model card #158; feature parity #148 | #116 (bundle đúng byte), B xác nhận, review A |
-| v1.0.0-C | C / D | blocked | chặn bởi hạ tầng (LLM thật), PR chưa merge, người | e2e #114 CI 47977266662 53/53 (brief stub); clip CI 48522144398 103/106 | Demo LLM thật; sửa lỗi S05; merge; review D |
-| v1.0.0-D | D / C | blocked | chặn bởi người, PR chưa merge | manifest D có hash nguồn (main); #137/#145/#146/#147 | Chấm đôi audit claim; review C |
+| v1.0.0-C | C / D | blocked | chặn bởi hạ tầng (LLM thật), PR chưa merge, người | e2e #114 CI 47977266662 53/53 (brief stub); clip CI 48522144398 103/106 | Demo LLM thật; quay lại clip S05 trên main (bản sửa đã merge qua #137); merge; review D |
+| v1.0.0-D | D / C | blocked | chặn bởi người, PR chưa merge | manifest D có hash nguồn (main); #137/#145 (đã merge), #146/#147 (chưa merge); audit claim v2 #174 (chưa chấm) | Chấm đôi audit claim; review C |
 | INTEGRATION | C / D | blocked | chặn bởi người (DEC02), PR chưa merge | online-monitor CI 48046224061 (#121): đối chiếu cohort 2000/2000 | schema_fixture_test_report (contract chưa thực thi), peer_review_record |
 | OUTCOME | A / B | blocked | chỉ chặn bởi peer review | final-ml-report.json + protocol final-ml-tiered.v2 (main) | Peer review B |
 | GUARDRAILS | A / B | **failed** | không đạt (FPR@t_H); phần brief chặn bởi người | final-ml-report.json (main) | Không đổi target; chấm lỗi brief nghiêm trọng |
@@ -75,7 +76,8 @@ Tổng: 0 passed, 1 failed, 0 not_assessed, 9 blocked. Không mốc nào có `pe
 
 - `llm/handoff/v1.0.0/artifact-manifest.json` (main, `9f64336f...`): 170 file theo hash, 3 PDF nguồn có sha256, scope
   `review_candidate_not_release`, tự ghi "chưa có final evaluation và peer review".
-- Claim liên kết câu nguồn (#137), copy an toàn (#145, #146) và audit an toàn hiển thị (#147): chưa merge.
+- Claim liên kết câu nguồn (#137) và copy an toàn của C (#145): đã merge vào `main` ngày 2026-12-10. Câu core brief
+  (#146) và audit an toàn hiển thị (#147): chưa merge.
 - Chưa có số đo độc lập về claim không căn cứ, chỉ dẫn remediation hay khẳng định xâm nhập: gói audit claim có che
   (`llm/lab/claim-audit.v1.json`, #144) hiện có 21 brief / 150 claim, `meets_minimum: false` (tối thiểu 40 event / 250
   claim), chưa chấm.
@@ -199,9 +201,12 @@ kết luận "cả hai trục không đạt", giữ A0 (R9 + prompt v3 + guard v
 | GUARDRAILS | FPR/recall final (đủ, không đạt) | CI cụm #159; audit claim #144 (chưa chấm) |
 | SYSTEM_USER | load-smoke mock n = 50 | Alert latency #149; online monitor #121/#129; kit user study #150 |
 | ML | Final test, validation B, selection DEC04 | Slices #138, temporal shift #126, model card #158, parity #148, ablation #156, LOFO #155 |
-| LLM | Baseline D dev, retrieval dev, manifest D | Lab #131/#161/#164, fallback #117/#119, UI #137/#146 |
+| LLM | Baseline D dev, retrieval dev, manifest D | Lab #131/#161/#164, fallback #117/#119, UI #146 (UI #137 đã merge 2026-12-10) |
 
 ## 4. Giới hạn đã biết (đưa vào release.yaml)
+
+Danh sách dưới đây là bản đầu. Danh sách đầy đủ, gồm các mục thêm sau từ #175, #182 và đối chiếu FMEA của #184,
+nằm ở `known_limitations` trong `versions/v1.0.0/release.yaml`.
 
 1. Một testbed duy nhất: UNSW-NB15 (hai đợt ghi 22/01 và 17-18/02); không có CICIDS2017 hay lưu lượng thật.
 2. TTL mong manh lúc suy luận (#158, V_B): dịch hop -1/-2/-5/-10 làm Recall@t_R rơi từ 99,84% xuống 79,41%
@@ -220,8 +225,8 @@ kết luận "cả hai trục không đạt", giữ A0 (R9 + prompt v3 + guard v
 10. RAG lab đóng băng ở A0; v5 vô hiệu do 429, v6 không chạy được do 503; không kỹ thuật lab nào được áp vào runtime.
 11. Audit claim chưa chấm (21 brief / 150 claim, dưới tối thiểu 40 event / 250 claim); không có điểm chấm đôi rubric.
 12. User study U01-U03 chưa chạy; DEC07 open.
-13. Provider LLM ngoài có thể sập (429/503) và API budget D hiện 0 request; brief lỗi giữ alert (chaos 40/40) nhưng UI
-    panel lỗi thiếu nút xem chi tiết flow (S05).
+13. Provider LLM ngoài có thể sập (429/503) và API budget D hiện 0 request; brief lỗi giữ alert (chaos 40/40). Clip S05
+    cho thấy panel lỗi thiếu nút xem chi tiết flow; bản sửa đã merge qua #137, clip chưa quay lại trên `main`.
 14. Compose (#124) chạy bundle cũ nếu #165 chưa merge; `main` hiện phục vụ `v0.2.0_f2_optimized` (37 feature, 0,85),
     không phải DEC04.
 15. Contract v1 chưa thực thi (DEC02 open); DEC03, DEC05, DEC06, DEC07 open; shared policy còn 10 key null.

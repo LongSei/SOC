@@ -199,8 +199,8 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
-2a9e45a0c1a6cd8aa6caed069f5e26df99ab598bed2abd7183bae9a4265e5b58  evaluation/reports/v1.0.0-A-release-evidence/README.md
-41ca42089061cda7afb30361dd040b7539bdf9ce3af2436e3bc65e6a2596a4cd  evaluation/reports/v1.0.0-A-release-evidence/release-evidence.v1.json
+5ec37b6a884cdd4754c5a3818cf2a96ce4f2ab897fea83076933d69de8e0f058  evaluation/reports/v1.0.0-A-release-evidence/README.md
+dd8f8eb21692fb7c1e88946225503ece33f730ddbe0814bde22bd8643021b825  evaluation/reports/v1.0.0-A-release-evidence/release-evidence.v1.json
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
@@ -802,5 +802,5 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
 655b5ce62016cf60a09e977e44df952179959f192a665a42296c13d57d40bab9  versions/v1.0.0/implementation/tasks.yaml
-588e4082e936440409a94853fc7247115653f2d6231369577e7863492da0e6b0  versions/v1.0.0/release.yaml
+3c370e72c0ae5cb6a464e888a7f7a818966f89bd50470f5650e6d659b86ccaed  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml

@@ -176,7 +176,7 @@
       "blocked_on": [
         "Demo LLM thật: provider trả 429/503 (v6 canary 0/10), API budget D = 0 request.",
         "Merge #114, #116, #132, #165 (compose phục vụ DEC04) và các PR UI; bản xem trước không phải release candidate.",
-        "Sửa lỗi S05 (vùng C/D).",
+        "Quay lại clip S05 trên main (bản sửa đã merge qua #137 ngày 2026-12-10, vùng C/D).",
         "Peer review của D."
       ],
       "evidence": [
@@ -228,7 +228,7 @@
         "bi_chan_boi_nguoi",
         "phu_thuoc_pr_chua_merge"
       ],
-      "summary": "Nguồn có hash trong manifest D (3 PDF, sources.reviewed.v1); claim liên kết câu nguồn (#137) và copy an toàn (#145/#146/#147) chưa merge. Chưa có số đo độc lập về claim không có căn cứ hay lỗi an toàn (audit claim chưa chấm).",
+      "summary": "Nguồn có hash trong manifest D (3 PDF, sources.reviewed.v1); claim liên kết câu nguồn (#137) và copy an toàn của C (#145) đã merge vào main ngày 2026-12-10; #146 và #147 chưa merge. Chưa có số đo độc lập về claim không có căn cứ hay lỗi an toàn (audit claim chưa chấm).",
       "measured": {
         "claim_audit_packet": {
           "briefs": 21,
