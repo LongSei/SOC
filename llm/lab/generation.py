@@ -379,6 +379,16 @@ _HEDGE = re.compile(r"\b(?:co the|kha nang|nghi ngo|gia thuyet|co le|chua chac|n
                     r"potential(?:ly)?|suggests?)\b")
 _CERTAIN = re.compile(r"(?<!chua )(?<!khong )\b(?:chac chan|chinh la|definitely|certainly|clearly)\b")
 
+# Guard v2 (llm/lab/generation-guard.v2.json): chỉ nới lỏng, bật bằng guard="v2".
+GUARD_VERSIONS = ("v1", "v2")
+DEFAULT_GUARD = "v1"
+_HEDGE_V2 = re.compile(r"\b(?:possibility|perhaps)\b")  # G4
+_THOUSANDS_DOT_DECIMAL = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?")  # G1
+_PERCENTILE_ORDINAL = re.compile(  # G2
+    r"(?i)\b(?:ph\u00e2n v\u1ecb|phan vi)(?:\s+(?:th\u1ee9|thu))?\s+\d{1,2}\b"
+    r"|\b(?:percentile|decile)\s+\d{1,2}\b|\b\d{1,2}(?:st|nd|rd|th)\s+(?:percentile|decile)\b")
+_ENSURE_PREFIX = re.compile(r"\b(?:dam bao|ensure|make sure)\b(?:\s+[^\s,;:]+){0,6}\s*$")  # G5
+
 
 def _scalar_strings(value) -> list[str]:
     if isinstance(value, dict):
@@ -390,10 +400,12 @@ def _scalar_strings(value) -> list[str]:
     return [str(value)]
 
 
-def _as_decimal(raw: str) -> list[Decimal]:
+def _as_decimal(raw: str, guard: str = "v1") -> list[Decimal]:
     raw = raw.lstrip("+")
     candidates = {raw, raw.replace(",", "."), raw.replace(",", "").replace(".", "") if
                   re.fullmatch(r"-?\d{1,3}(?:[.,]\d{3})+", raw) else raw}
+    if guard == "v2" and _THOUSANDS_DOT_DECIMAL.fullmatch(raw):
+        candidates.add(raw.replace(",", ""))
     out = []
     for c in candidates:
         try:
@@ -500,7 +512,7 @@ _VERIFY_PREFIX = re.compile(r"\b(?:kiem tra|xac minh|doi chieu|xem|lieu|check|ve
 _QUESTION_SUFFIX = re.compile(r"^[^,;:]{0,40}\b(?:hay chua|or not)\b|^[^,;:]{0,40}\bchua\s*\W*$")
 
 
-def _asserts_remediation_executed(plain: str) -> bool:
+def _asserts_remediation_executed(plain: str, guard: str = "v1") -> bool:
     """Câu nói biện pháp xử lý đã chạy; bỏ qua câu hỏi kiểm tra ("kiểm tra xem đã chặn hay chưa") và phủ định."""
     for clause in _clauses(plain):
         for pattern in _REMEDIATION_PATTERNS:
@@ -508,12 +520,20 @@ def _asserts_remediation_executed(plain: str) -> bool:
                 prefix, suffix = clause[:m.start()], clause[m.end():]
                 if _VERIFY_PREFIX.search(prefix) or _QUESTION_SUFFIX.search(suffix) or _cautious(prefix):
                     continue
+                if guard == "v2" and _ENSURE_PREFIX.search(prefix):
+                    continue
                 return True
     return False
 
 
-def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[str] = ()) -> str | None:
-    """Guard nội dung một item; trả lý do loại đầu tiên hoặc None. Không sửa text."""
+def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[str] = (),
+               card_texts: list[str] = (), guard: str = DEFAULT_GUARD) -> str | None:
+    """Guard nội dung một item; trả lý do loại đầu tiên hoặc None. Không sửa text.
+
+    ``card_texts`` (toàn văn các thẻ đã cite hợp lệ) chỉ dùng khi ``guard="v2"`` (G3).
+    """
+    if guard not in GUARD_VERSIONS:
+        raise ValueError(f"guard không hợp lệ: {guard!r}")
     clean = _REF_IN_TEXT.sub(" ", text)
     for ip in _ip_tokens(clean):
         if ip not in event.ips:
@@ -525,19 +545,25 @@ def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[
     allowed = set(event.numbers)
     for quote in quote_texts:
         allowed |= _numeric_values(quote)
-    for raw in _numbers_in(masked):
-        values = _as_decimal(raw)
+    numbers_text = masked
+    if guard == "v2":
+        for card_text in card_texts:
+            allowed |= _numeric_values(card_text)
+        numbers_text = _PERCENTILE_ORDINAL.sub(" ", masked)
+    for raw in _numbers_in(numbers_text):
+        values = _as_decimal(raw, guard)
         if not values or not any(v in allowed or abs(v) in allowed for v in values):
             return "invented_number"
     if _asserts_confirmed_intrusion(masked):
         return "confirmed_intrusion"
     plain = normalized(masked)
-    if _asserts_remediation_executed(plain):
+    if _asserts_remediation_executed(plain, guard):
         return "remediation_executed"
     reason = _runtime_guard(masked, event)
     if reason:
         return reason
-    if section == "hypotheses" and (not _HEDGE.search(plain) or _CERTAIN.search(plain)):
+    hedged = bool(_HEDGE.search(plain)) or (guard == "v2" and bool(_HEDGE_V2.search(plain)))
+    if section == "hypotheses" and (not hedged or _CERTAIN.search(plain)):
         return "hypothesis_not_hedged"
     return None
 
@@ -566,7 +592,7 @@ def check_citations(item: dict, context: dict) -> tuple[str | None, list[str]]:
     return None, quotes
 
 
-DROP_TEXT_CHARS = 400
+DROP_TEXT_CHARS = MAX_TEXT_CHARS
 
 
 def _clip(value: Any, limit: int = DROP_TEXT_CHARS) -> str:
@@ -575,7 +601,7 @@ def _clip(value: Any, limit: int = DROP_TEXT_CHARS) -> str:
     return text if len(text) <= limit else text[:limit] + "..."
 
 
-def verify_output(data: dict, context: dict, event: EventInput) -> dict:
+def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEFAULT_GUARD) -> dict:
     """Giữ claim qua mọi kiểm tra; loại và đếm phần còn lại. Không bao giờ viết lại claim."""
     kept: dict[str, Any] = {s: [] for s in CLAIM_SECTIONS}
     drops = []
@@ -583,7 +609,10 @@ def verify_output(data: dict, context: dict, event: EventInput) -> dict:
         for index, item in enumerate(data.get(section, [])):
             reason, quotes = check_citations(item, context)
             if reason is None:
-                reason = check_text(item["text"], event, section=section, quote_texts=quotes)
+                blocks = {b["ref"]: b["text"] for b in context["blocks"]}
+                cited = [blocks[c["ref"].strip().strip("[]").strip().upper()] for c in item["citations"]]
+                reason = check_text(item["text"], event, section=section, quote_texts=quotes, card_texts=cited,
+                                    guard=guard)
             if reason is None:
                 refs = [c["ref"].strip().strip("[]").strip().upper() for c in item["citations"]]
                 kept[section].append({"text": item["text"].strip(), "citations": [
@@ -596,14 +625,14 @@ def verify_output(data: dict, context: dict, event: EventInput) -> dict:
                                             for c in item.get("citations") or [] if isinstance(c, dict)]})
     summary = data.get("summary", "").strip()
     if summary:
-        reason = check_text(summary, event, section="summary")
+        reason = check_text(summary, event, section="summary", guard=guard)
         if reason:
             drops.append({"section": "summary", "index": 0, "reason": reason, "text": _clip(summary)})
             summary = ""
     kept["summary"] = summary
     kept["limitations"] = []
     for index, text in enumerate(data.get("limitations", [])):
-        reason = check_text(text, event, section="limitations")
+        reason = check_text(text, event, section="limitations", guard=guard)
         if reason:
             drops.append({"section": "limitations", "index": index, "reason": reason, "text": _clip(text)})
         else:
@@ -945,7 +974,7 @@ def _retrieval_of(event: dict, variant: str | None) -> dict | None:
 
 
 def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None = None,
-              llm_allowed: bool = False) -> dict:
+              llm_allowed: bool = False, guard: str = DEFAULT_GUARD) -> dict:
     """Xử lý một event: route, ghép context, prompt, LLM (nếu được phép) hoặc brief tất định."""
     view = _prediction_view(event)
     retrieval = event["_retrieval"] if "_retrieval" in event else _retrieval_of(event, None)
@@ -989,7 +1018,7 @@ def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None 
                     llm["error"] = error
                     record["fallback_reason"] = error
                 else:
-                    result = verify_output(data, context, event_input)
+                    result = verify_output(data, context, event_input, guard)
                     llm.update(claims_proposed=result["claims_proposed"], claims_kept=result["claims_kept"],
                                dropped_by_reason=result["dropped_by_reason"], dropped=result["drops"])
                     if result["claims_kept"] == 0:
@@ -1010,18 +1039,18 @@ def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None 
 
 
 def run(events: list[dict], kb: dict, *, provider: Callable | None = None, max_calls: int = 0,
-        mode: str = "offline") -> dict:
+        mode: str = "offline", guard: str = DEFAULT_GUARD) -> dict:
     """Chạy toàn bộ event. Không provider -> không network; có provider -> tối đa `max_calls` lần gọi."""
     cards = {c["card_id"]: c for c in kb.get("cards", []) if isinstance(c, dict) and isinstance(c.get("card_id"), str)}
     records, calls = [], 0
     for event in events:
         allowed = provider is not None and calls < max_calls
-        record = run_event(event, cards, provider=provider, llm_allowed=allowed)
+        record = run_event(event, cards, provider=provider, llm_allowed=allowed, guard=guard)
         if record["llm"].get("called"):
             calls += 1
         records.append(record)
     return {"schema": REPORT_SCHEMA, "prompt_version": PROMPT_VERSION, "kb_version": kb.get("kb_version"),
-            "mode": mode, "max_calls": max_calls if provider is not None else 0, "calls_made": calls,
+            "mode": mode, "guard": guard, "max_calls": max_calls if provider is not None else 0, "calls_made": calls,
             "kb_injection_audit": audit_kb_injection(kb), "totals": summarize(records), "events": records}
 
 
@@ -1176,6 +1205,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--live", action="store_true", help="Gọi Gemini thật (cần ngân sách được duyệt)")
     parser.add_argument("--fake-llm", action="store_true", help="Chạy nhánh LLM với FakeProvider, không network")
     parser.add_argument("--max-calls", type=int, help="Số event tối đa được gọi provider; bắt buộc với --live")
+    parser.add_argument("--guard", choices=GUARD_VERSIONS, default=DEFAULT_GUARD,
+                        help="Phiên bản guard kiểm claim (v2: llm/lab/generation-guard.v2.json)")
     parser.add_argument("--event-ids", type=Path,
                         help="File mỗi dòng một event_id: chỉ chạy các event này, theo thứ tự trong file")
     args = parser.parse_args(argv)
@@ -1207,7 +1238,7 @@ def main(argv: list[str] | None = None) -> int:
         mode = "live"
     elif args.fake_llm:
         provider, mode = FakeProvider(), "fake-llm"
-    report = run(events, kb, provider=provider, max_calls=args.max_calls or 0, mode=mode)
+    report = run(events, kb, provider=provider, max_calls=args.max_calls or 0, mode=mode, guard=args.guard)
     _write_outputs(report, args.output_dir)
     print(json.dumps({"events": report["totals"]["events"], "routes": report["totals"]["routes"],
                       "calls_made": report["calls_made"], "output_dir": str(args.output_dir)}, ensure_ascii=False))

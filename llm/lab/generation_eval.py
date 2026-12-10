@@ -156,6 +156,124 @@ def markdown(out: Mapping[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Chấm lại offline (llm/lab/generation-guard.v2.json): phát lại output đã dựng lại, không network
+# ---------------------------------------------------------------------------------------------------------
+
+def reconstruct_output(record: Mapping[str, Any], brief: Mapping[str, Any]) -> dict:
+    """Dựng lại output JSON của model từ item giữ lại (briefs.jsonl) và item bị loại (report, llm.dropped)."""
+    dropped = record["llm"].get("dropped") or []
+    if record["llm"].get("claims_proposed", 0) != record["llm"].get("claims_kept", 0) + sum(
+            1 for d in dropped if d["section"] in generation.CLAIM_SECTIONS):
+        raise ValueError(f"{record['event_id']}: report thiếu item bị loại, không dựng lại được")
+    llm_brief = record["brief_source"] == "llm"
+    data: dict[str, Any] = {}
+    for section in (*generation.CLAIM_SECTIONS, "limitations"):
+        kept = list(brief.get(section) or []) if llm_brief else []
+        if section in generation.CLAIM_SECTIONS:
+            kept = [{"text": k["text"], "citations": [{"ref": c["ref"], "quote": c["quote"]} for c in k["citations"]]}
+                    for k in kept]
+        lost = {d["index"]: d for d in dropped if d["section"] == section}
+        items, it = [], iter(kept)
+        for i in range(len(kept) + len(lost)):
+            if i in lost:
+                d = lost[i]
+                items.append({"text": d["text"], "citations": d.get("citations", [])}
+                             if section in generation.CLAIM_SECTIONS else d["text"])
+            else:
+                items.append(next(it))
+        data[section] = items
+    summary_drop = [d for d in dropped if d["section"] == "summary"]
+    data["summary"] = summary_drop[0]["text"] if summary_drop else (brief.get("summary") if llm_brief else "")
+    return data
+
+
+class ReplayProvider:
+    """Trả lần lượt output đã dựng lại theo đúng thứ tự các lần gọi gốc (prompt không chứa event_id);
+    lỗi gốc được phát lại nguyên mã."""
+
+    model_version = "replay"
+
+    def __init__(self, outputs: list):
+        self.outputs = list(outputs)
+        self.calls = 0
+
+    def __call__(self, prompt: dict):
+        if self.calls >= len(self.outputs):
+            raise ValueError("Phát lại nhiều lần gọi hơn bản gốc")
+        out = self.outputs[self.calls]
+        self.calls += 1
+        if isinstance(out, BaseException):
+            raise out
+        return json.dumps(out, ensure_ascii=False)
+
+
+def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_path: Path, event_ids: list[str],
+            variant: str, guards=("v1", "v2")) -> dict:
+    report = json.loads(Path(report_path).read_text(encoding="utf-8"))
+    briefs = {b["event_id"]: b["brief"] for b in map(json.loads, Path(briefs_path).read_text(encoding="utf-8").splitlines())}
+    events = generation.select_events(generation.load_events(Path(retrieval_report), variant), event_ids)
+    if [e["event_id"] for e in events] != [r["event_id"] for r in report["events"]]:
+        raise ValueError("Danh sách event khác report gốc")
+    outputs: list = []
+    for r in report["events"]:
+        if not r["llm"].get("called"):
+            continue
+        if r["llm"].get("error"):
+            outputs.append(generation.GenerationError(r["llm"]["error"]))
+        else:
+            outputs.append(reconstruct_output(r, briefs[r["event_id"]]))
+    kb = json.loads(Path(kb_path).read_text(encoding="utf-8"))
+    original = {r["event_id"]: r for r in report["events"]}
+    results: dict[str, Any] = {}
+    per_event: dict[str, dict] = {}
+    for guard in guards:
+        provider = ReplayProvider(outputs)
+        replayed = generation.run(events, kb, provider=provider, max_calls=len(events), mode="replay", guard=guard)
+        if provider.calls != len(outputs):
+            raise ValueError("Số lần gọi khi phát lại khác bản gốc")
+        results[guard] = {"claims_proposed": replayed["totals"]["claims_proposed"],
+                          "claims_kept": replayed["totals"]["claims_kept"],
+                          "claim_kept_rate": _rate(replayed["totals"]["claims_kept"], replayed["totals"]["claims_proposed"]),
+                          "dropped_by_reason": replayed["totals"]["dropped_by_reason"],
+                          "brief_sources": replayed["totals"]["brief_sources"]}
+        for r in replayed["events"]:
+            per_event.setdefault(r["event_id"], {})[guard] = r["llm"].get("dropped", [])
+    orig_kept = sum(r["llm"].get("claims_kept", 0) for r in report["events"])
+    orig_drops: dict[str, int] = {}
+    for r in report["events"]:
+        for k, v in r["llm"].get("dropped_by_reason", {}).items():
+            orig_drops[k] = orig_drops.get(k, 0) + v
+    sanity = results["v1"]["claims_kept"] == orig_kept and results["v1"]["dropped_by_reason"] == dict(sorted(orig_drops.items()))
+    items = []
+    for eid, by_guard in per_event.items():
+        for d in original[eid]["llm"].get("dropped", []):
+            match = [x for x in by_guard.get("v2", []) if x["section"] == d["section"] and x["index"] == d["index"]]
+            items.append({"event_id": eid, "section": d["section"], "index": d["index"], "v1_reason": d["reason"],
+                          "v2_reason": match[0]["reason"] if match else None, "text": d["text"]})
+    return {"declaration": "generation-guard.v2.json", "variant": variant, "events": len(events),
+            "sanity_v1_reproduces_original": sanity, "original": {"claims_kept": orig_kept,
+                                                                  "dropped_by_reason": dict(sorted(orig_drops.items()))},
+            "results": results, "items": items}
+
+
+def rescore_markdown(out: Mapping[str, Any]) -> str:
+    r1, r2 = out["results"]["v1"], out["results"]["v2"]
+    lines = ["# Chấm lại offline bằng guard v2 (phát lại, không gọi API)", "",
+             f"Khai báo trước: `llm/lab/{out['declaration']}`. Variant {out['variant']}, {out['events']} event.", "",
+             f"Kiểm tra phát lại: v1 tái tạo đúng kết quả gốc = **{out['sanity_v1_reproduces_original']}**.", "",
+             "| Guard | Claim đề xuất | Claim giữ lại | Tỷ lệ giữ lại | Loại theo lý do |", "|---|---|---|---|---|"]
+    for name, r in (("v1", r1), ("v2", r2)):
+        lines.append(f"| {name} | {r['claims_proposed']} | {r['claims_kept']} | {r['claim_kept_rate']} | "
+                     f"{json.dumps(r['dropped_by_reason'], ensure_ascii=False)} |")
+    lines += ["", "| Event | Mục | Lý do v1 | Kết quả v2 | Nội dung |", "|---|---|---|---|---|"]
+    for it in out["items"]:
+        text = it["text"].replace("|", "/")
+        lines.append(f"| {it['event_id']} | {it['section']} | {it['v1_reason']} | {it['v2_reason'] or 'giữ lại'} | {text} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -168,7 +286,25 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--fixture", type=Path, required=True)
     c.add_argument("--report", action="append", required=True, help="VARIANT=path/report.json")
     c.add_argument("--output-dir", type=Path, required=True)
+    r = sub.add_parser("rescore")
+    r.add_argument("--report", type=Path, required=True)
+    r.add_argument("--briefs", type=Path, required=True)
+    r.add_argument("--retrieval-report", type=Path, required=True)
+    r.add_argument("--kb", type=Path, required=True)
+    r.add_argument("--event-ids", type=Path, required=True)
+    r.add_argument("--variant", required=True)
+    r.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.cmd == "rescore":
+        out = rescore(args.report, args.briefs, args.retrieval_report, args.kb,
+                      args.event_ids.read_text(encoding="utf-8").split(), args.variant)
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        (args.output_dir / "rescore.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
+                                                      encoding="utf-8")
+        (args.output_dir / "rescore.md").write_text(rescore_markdown(out), encoding="utf-8")
+        print(json.dumps({"sanity": out["sanity_v1_reproduces_original"],
+                          **{g: out["results"][g]["claim_kept_rate"] for g in out["results"]}}))
+        return 0 if out["sanity_v1_reproduces_original"] else 2
     if args.cmd == "select":
         ids = select(args.generation_input, args.fixture, n=args.n)
         args.output.write_text("\n".join(ids) + "\n", encoding="utf-8")

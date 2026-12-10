@@ -75,6 +75,8 @@ profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng m
 Nhận context đã ghép theo slot, dựng prompt, kiểm output: mỗi claim có `card_id` và `quote` nguyên văn phải là chuỗi
 con (sau chuẩn hóa khoảng trắng) của text card đó; claim không qua bị loại. Số liệu, priority, score do code điền.
 
+Guard kiểm claim có hai phiên bản, chọn bằng `--guard`. Mặc định là `v1`. `v2` (`llm/lab/generation-guard.v2.json`) chỉ nới lỏng 5 điểm guard bắt nhầm, đã tìm ra khi chẩn đoán R9. Report lưu cả nội dung từng item bị loại (`llm.dropped`).
+
 Brief tất định trong `generation.py` chỉ để so sánh trong lab. Fallback chính thức của D là PR #117 (Deterministic
 Fallback Brief); lab không thay thế nó.
 
@@ -99,7 +101,12 @@ Protocol khai báo trước:
 - `llm/lab/protocol.v3.json` (R0-R9): đo theo mục tiêu L01-L06 của D, không dùng category: card technique có căn cứ
   (nối được với observation có thật qua bảng khai báo), có technique có căn cứ khi bằng chứng cho phép, độ phủ feature
   lệch và quan sát, playbook giai đoạn phát hiện/phân tích. Thêm R8/R9 lọc căn cứ. Workflow CI chạy v3. L01/L03 trên
-  brief do LLM sinh chờ duyệt ngân sách Gemini.
+  brief do LLM sinh: xem `llm/lab/confirmation.v3.json` (cửa sổ 142).
+- `llm/lab/confirmation.v3.json`: xác nhận R2, R6, R9 trên `data/fixtures/unsw-v2-confirm-val` và chấm brief Gemini
+  R0 với R9 bằng `python -m llm.lab.generation_eval select|score`. Kết quả ở `llm/lab/reports/v3-confirm-48361919724/`.
+- `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
+  Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
+  `llm/lab/reports/diag-gen-r9-20261210/`.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.

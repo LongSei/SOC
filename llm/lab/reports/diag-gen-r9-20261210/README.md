@@ -36,3 +36,16 @@ Khai báo trước: `llm/lab/diagnostic.gen-r9.json` (commit `3ee21dc`). Code `f
 4. Từ commit `f67422c`, report đã lưu item bị loại. Có thể chấm lại luật mới offline trên lần chạy này, không cần gọi API. Lần chạy R0 cũ không lưu item bị loại, nên muốn so sánh công bằng vẫn cần chạy lại R0, khoảng $0,05.
 
 Brief, prompt và report thô lưu ngoài repo.
+
+## Chấm lại offline bằng guard v2 (khai báo trước: `llm/lab/generation-guard.v2.json`, commit `605e2ef`)
+`rescore.md`, `rescore.json`. Output của model được dựng lại từ item giữ lại và item bị loại, phát lại qua provider replay. Không gọi API.
+
+- Kiểm tra phát lại: guard v1 tái tạo đúng kết quả gốc (173/190 claim giữ lại, cùng lý do loại).
+- Guard v2: giữ lại 181/190 claim (95,3%).
+  - 8 item guard bắt nhầm nay được giữ: 6 `invented_number`, 1 `remediation_executed`, 1 `hypothesis_not_hedged`.
+  - 9 lỗi thật của model vẫn bị loại: 5 `quote_not_substring`, 4 `short_quote`.
+- Test cho thấy v2 chỉ nới lỏng: trên FakeProvider, v2 loại đúng các item v1 loại, và vẫn bắt mọi lỗi cài sẵn (IP lạ, số sai, quote bịa, xác nhận xâm nhập, remediation đã chạy...).
+
+Rủi ro của G3 cần D review: số trong thẻ được cite giờ được chấp nhận. Một claim có thể gán nhầm một phân vị trong thẻ thành giá trị feature của event mà guard không bắt. Đây là đánh đổi so với v1.
+
+Không kết luận R9 so với R0. Lần chạy R0 cũ không lưu item bị loại; muốn so sánh cần chạy lại R0 trên cùng 30 event, khoảng $0,05, cần duyệt riêng. Mặc định CLI/CI vẫn là v1.
