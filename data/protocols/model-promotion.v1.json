@@ -15,7 +15,7 @@
     "R1_registry": "Registry đúng schema: stage thuộc danh sách, model_version không trùng, đúng một production; candidate đang ở shadow.",
     "R2_bundle_integrity": "sha256 manifest.json của bundle candidate và production khớp registry; cả hai load qua ml.adapter.PredictionAdapter với ngưỡng trong registry.",
     "R3_offline_validation": "validation_evidence của candidate: file tồn tại, pointer trỏ tới metrics có threshold bằng ngưỡng registry (sai số 1e-12) và recall >= 0.995 (recall_target DEC04) trên tập xác nhận.",
-    "R4_shadow_operational": "online-report: candidate.model_version bằng candidate và status loaded; parity đạt ở mọi cohort; candidate_errors = 0 ở mọi cohort; không có prediction error nào ra Not flagged; mọi acceptance của monitor đạt.",
+    "R4_shadow_operational": "online-report: candidate.model_version bằng candidate và status loaded; bắt buộc có đủ cohort demo và shifted; mọi cohort có parity.passed = true, shadow.candidate_errors = 0 và kpis.prediction_error_but_not_flagged = 0; acceptance phải có đủ ba key shifted_all_windows_alarm_on_scaled_columns, parity_passed_all_cohorts và no_prediction_error_reported_as_not_flagged, tất cả phải đúng true; mọi acceptance key bổ sung nếu có cũng phải đúng true.",
     "R5_shadow_quality": "Trên cohort demo có nhãn (chỉ evaluator đọc nhãn): recall candidate >= recall production - 0.005; số alert candidate <= 1.10 x số alert production.",
     "R6_transition": "Nếu PR đổi production: model mới phải là candidate vừa qua gate với quyết định eligible, và production cũ phải chuyển sang retired hoặc shadow trong cùng PR."
   },

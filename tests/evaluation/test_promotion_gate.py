@@ -118,6 +118,32 @@ def test_shadow_gates_fail_on_bad_reports(mutate, gate, message):
     assert not result["passed"] and any(message in f for f in result["failures"])
 
 
+@pytest.mark.parametrize("cohort", ["demo", "shifted"])
+def test_shadow_operational_rejects_missing_required_cohort(cohort):
+    rep = report()
+    del rep["cohorts"][cohort]
+    result = pg.gate_shadow_operational(rep, CANDIDATE)
+    assert not result["passed"]
+    assert any(f"cohort bắt buộc" in f and cohort in f for f in result["failures"])
+
+
+@pytest.mark.parametrize("key", pg.REQUIRED_SHADOW_ACCEPTANCE)
+def test_shadow_operational_rejects_missing_required_acceptance_key(key):
+    rep = report()
+    del rep["acceptance"][key]
+    result = pg.gate_shadow_operational(rep, CANDIDATE)
+    assert not result["passed"]
+    assert any(f"Thiếu acceptance bắt buộc" in f and key in f for f in result["failures"])
+
+
+def test_shadow_operational_rejects_non_true_acceptance_values():
+    rep = report()
+    rep["acceptance"]["parity_passed_all_cohorts"] = 1
+    result = pg.gate_shadow_operational(rep, CANDIDATE)
+    assert not result["passed"]
+    assert any("parity_passed_all_cohorts" in f for f in result["failures"])
+
+
 def test_run_gate_end_to_end_is_eligible_and_never_writes_registry(tmp_path):
     before = BASE_REGISTRY.read_bytes()
     pinned = tmp_path / "seed-42"

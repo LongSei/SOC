@@ -83,7 +83,8 @@ class Settings:
     # Mock latency & flags
     auto_dispatch_brief: bool = os.getenv("SOC_AUTO_DISPATCH_BRIEF", "true").lower() in ("1", "true", "yes")
     # Worker brief: "mock" (mặc định, tests v0.1), "stub" (BriefWorker D + retrieval thật, generator
-    # xác định), "gemini" (BriefWorker D + Gemini; thiếu key -> failure, không fallback), "disabled".
+    # xác định), "gemini" (BriefWorker D + LLM thật; provider theo LLM_PROVIDER của D: gemini mặc định,
+    # openrouter, gemini_then_openrouter; thiếu key -> failure ERR_LLM_CONFIG, không fallback stub), "disabled".
     brief_worker: str = os.getenv("SOC_BRIEF_WORKER", "mock").strip().lower()
     # Chạy worker stub/gemini nền để request ingest không chờ LLM; tắt (false) chỉ cho tests.
     brief_async: bool = os.getenv("SOC_BRIEF_ASYNC", "true").lower() in ("1", "true", "yes")
@@ -95,6 +96,8 @@ class Settings:
     # thử + backoff trong D_LLM_TOTAL_DEADLINE_SECONDS (mặc định 60 s, llm/config.py chặn tối đa
     # 120 s); 240 s chừa biên cho retrieval/ghi kết quả. Lease ngắn hơn làm worker khác nhận lại job
     # và gọi LLM lần nữa.
+    # LLM_PROVIDER=gemini_then_openrouter: deadline Gemini (<= 120 s) + backoff (<= 1,5 s)
+    # + một lần OpenRouter (<= 60 s) <= 182 s, vẫn dưới lease mặc định.
     brief_lease_s: float = float(os.getenv("SOC_BRIEF_LEASE_S", "240"))
     brief_deadline_s: float = float(os.getenv("SOC_BRIEF_DEADLINE_S", "900"))
     brief_retry_backoff_s: float = float(os.getenv("SOC_BRIEF_RETRY_BACKOFF_S", "5"))
