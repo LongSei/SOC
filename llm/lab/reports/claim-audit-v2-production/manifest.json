@@ -1,0 +1,33 @@
+{
+  "protocol": "rag-claim-audit-v2-production",
+  "declaration": "claim-audit.v2.json",
+  "seed": 20261210,
+  "pool_sizes": {
+    "kept": 220
+  },
+  "sample_sizes": {
+    "kept": 220
+  },
+  "events_with_items": 40,
+  "meets_minimum": true,
+  "minimum": {
+    "min_total": 180,
+    "min_events_with_items": 35
+  },
+  "counts": {
+    "briefs": 40,
+    "success": 40,
+    "failure_or_other": 0,
+    "duplicates_removed": 4,
+    "checklist_items_not_rated": 153,
+    "units_by_section": {
+      "summary": 98,
+      "uncertainty": 122
+    }
+  },
+  "sha256": {
+    "sheet.csv": "5806e9d7a385829c950fc980198fbe32b55032945b8fcca32e421a31f9c03ff7",
+    "sheet.jsonl": "edbd257fe712106c91aae02b58d33a8e17318d48ef463413451bbd6fdc736fe7",
+    "key.json": "ef214ba7d06c07e1b137af564e2e0c91031e19067ed57de781a8cb8837bef44e"
+  }
+}
