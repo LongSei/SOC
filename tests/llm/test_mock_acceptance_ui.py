@@ -50,7 +50,7 @@ def test_mock_success_readable_with_all_ids(page, evidence):
     case, dialog = open_success(page, evidence)
     for value in case["ids"].values():
         expect(dialog).to_contain_text(value)
-    expect(dialog).to_contain_text("MOCK / STUB — chưa gọi LLM thật")
+    expect(dialog).to_contain_text("MOCK / STUB - chưa gọi LLM thật")
     expect(dialog).to_contain_text(case["brief"]["model_version"])
     expect(dialog).to_contain_text(case["brief"]["summary"])
     expect(dialog).to_contain_text(case["brief"]["uncertainty"])
@@ -75,7 +75,7 @@ def test_failure_alert_remains_in_dashboard(page, evidence):
 
 
 @pytest.mark.parametrize("version,label", [
-    ("gemini-fixture-only", "LLM — Gemini (theo model version)"),
+    ("gemini-fixture-only", "LLM - Gemini (theo model version)"),
     (None, "Chưa xác định nguồn sinh brief"),
 ])
 def test_generation_label_uses_result_version_not_server_mode(page, evidence, version, label):
@@ -87,7 +87,7 @@ def test_generation_label_uses_result_version_not_server_mode(page, evidence, ve
                lambda route: route.fulfill(json=payload))
     _, dialog = open_success(page, evidence)
     expect(dialog).to_contain_text(label)
-    expect(dialog).not_to_contain_text("MOCK / STUB — chưa gọi LLM thật")
+    expect(dialog).not_to_contain_text("MOCK / STUB - chưa gọi LLM thật")
 
 
 def test_failed_result_modal_has_error_and_no_checklist(page, evidence):
