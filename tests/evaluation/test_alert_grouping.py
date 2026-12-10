@@ -102,3 +102,8 @@ def test_analyse_output_has_no_ip_and_full_denominators():
     text = json.dumps(report) + ag.render_markdown(report)
     for ip in set(hosts.srcip) | set(hosts.dstip):
         assert ip not in text
+    post = {(r["src_side"], r["label"], r["period"]): (r["flows"], r["alerts"])
+            for r in report["post_hoc_srcip_prefix_breakdown"]["rows"]}
+    assert post[("S-atk", 1, "all")] == (2, 1)  # flow attack S-atk thứ hai có score 0.1
+    assert post[("S-atk", 1, "all")][0] + post[("other", 1, "all")][0] == 3
+    assert report["attack_side"]["fp_from_attack_prefix"] == 0

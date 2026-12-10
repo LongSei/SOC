@@ -159,6 +159,24 @@ def anonymized_top(ranking: pd.DataFrame, key: str, mapping: Dict[str, str], top
     return out
 
 
+def srcip_prefix_breakdown(frame: pd.DataFrame, threshold: float = T_R) -> Dict[str, Any]:
+    """Mô tả thêm sau khi xem kết quả (không khai báo trước): flow theo srcip trong/ngoài dải tấn công,
+    nhãn và đợt; số flow và số bị gắn alert. Chỉ evaluator."""
+    in_attack = frame.srcip.astype(str).str.startswith(ATTACK_PREFIX + ".").to_numpy()
+    alert = frame.score.to_numpy(dtype=float) >= threshold
+    labels, period = frame.label.to_numpy(dtype=int), frame.period.to_numpy(dtype=str)
+    rows = []
+    for side, side_mask in (("S-atk", in_attack), ("other", ~in_attack)):
+        for label in (0, 1):
+            for per in ("all", "P1", "P2"):
+                mask = side_mask & (labels == label) & ((period == per) if per != "all" else True)
+                n, flagged = int(mask.sum()), int((mask & alert).sum())
+                rows.append({"src_side": side, "label": label, "period": per, "flows": n, "alerts": flagged,
+                             "alert_rate": flagged / n if n else None})
+    return {"post_hoc": True, "note": "Thêm sau khi thấy FP gần như toàn bộ từ S-atk; không thuộc protocol v1.",
+            "rows": rows}
+
+
 def analyse(frame: pd.DataFrame, threshold: float = T_R) -> Dict[str, Any]:
     """frame: score, label, half, period, srcip, dstip, stime (một dòng mỗi flow validation)."""
     alerts = frame[frame.score.to_numpy(dtype=float) >= threshold].reset_index(drop=True)
@@ -195,9 +213,12 @@ def analyse(frame: pd.DataFrame, threshold: float = T_R) -> Dict[str, Any]:
         "tp_share_from_attack_prefix": float(np.mean(tp_src.str.startswith(ATTACK_PREFIX + "."))) if len(tp_src) else None,
         "tp_by_src_label": {mapping[k]: int(v) for k, v in tp_src.value_counts().items()},
         "fp_unique_srcip": int(alerts.srcip[labels == 0].nunique()),
-        "fp_share_from_attack_prefix": float(np.mean(alerts.srcip[labels == 0].astype(str).str.startswith(ATTACK_PREFIX + "."))),
+        "fp_share_from_attack_prefix": (float(np.mean(alerts.srcip[labels == 0].astype(str).str.startswith(
+            ATTACK_PREFIX + "."))) if np.any(labels == 0) else None),
+        "fp_from_attack_prefix": int(np.sum(alerts.srcip[labels == 0].astype(str).str.startswith(ATTACK_PREFIX + "."))),
     }
-    return {"denominators": {"validation_rows": int(len(frame)), "attacks": attacks_total,
+    return {"post_hoc_srcip_prefix_breakdown": srcip_prefix_breakdown(frame, threshold),
+            "denominators": {"validation_rows": int(len(frame)), "attacks": attacks_total,
                              "benign": int(np.sum(frame.label.to_numpy() == 0)), "alerts": int(len(alerts)),
                              "tp": int(np.sum(labels == 1)), "fp": int(np.sum(labels == 0)),
                              "unique_srcip": int(frame.srcip.nunique()), "unique_dstip": int(frame.dstip.nunique()),
@@ -243,6 +264,13 @@ def render_markdown(report: Dict[str, Any]) -> str:
               f"{a['tp_alerts']} TP đến từ {a['tp_unique_srcip']} srcip; phần từ S-atk (175.45.176.0/24): "
               f"{_pct(a['tp_share_from_attack_prefix'])}. FP đến từ {a['fp_unique_srcip']} srcip; phần từ S-atk: "
               f"{_pct(a['fp_share_from_attack_prefix'])}."]
+    post = report.get("post_hoc_srcip_prefix_breakdown")
+    if post:
+        lines += ["", "## Mô tả thêm sau khi xem kết quả (không khai báo trước)", "",
+                  "| srcip | Nhãn | Đợt | Flow | Alert | Tỷ lệ alert |", "|---|---|---|---|---|---|"]
+        for r in post["rows"]:
+            lines.append(f"| {r['src_side']} | {r['label']} | {r['period']} | {r['flows']} | {r['alerts']} | "
+                         f"{_pct(r['alert_rate'], 3)} |")
     return "\n".join(lines) + "\n"
 
 
