@@ -118,13 +118,13 @@ ALLOW = (
 
 # Vi phạm đã biết ở main f17c793, chờ PR sửa theo owner (mã phát hiện trong findings.json).
 PENDING = (
-    ("app/backend/services/brief_dispatcher.py", "C2-risk-score", "Điểm rủi ro ML", "M6 (C)"),
+    ("app/backend/services/brief_dispatcher.py", "C2-risk-score", "Điểm rủi ro ML", "M6 (C, PR #145)"),
 )
 
 # File render tầng priority phải nhận biết binary-review (C1). Chờ PR C.
 POLICY_AWARE_FILES = ("app/ui/alerts/PriorityBadge.tsx", "app/ui/alerts/AlertTable.tsx",
                       "app/ui/shell/StatCards.tsx", "app/ui/alerts/AlertRow.tsx")
-POLICY_AWARE_PENDING = {path: "M1-M4 (C)" for path in POLICY_AWARE_FILES}
+POLICY_AWARE_PENDING = {path: "M1-M4 (C, PR #145)" for path in POLICY_AWARE_FILES}
 POLICY_AWARE_MARKER = re.compile(r"binary-review|isBinaryReview")
 
 COMMENT = re.compile(r"^\s*(//|#|\*|/\*)")
@@ -249,7 +249,7 @@ def test_binary_review_core_statement_has_no_graded_tier():
     summary_context = pytest.importorskip("llm.worker").summary_context
     text = summary_context(_job(1, "Medium"))
     if "trung bình" in text:
-        pytest.xfail("M9 (D): chờ PR D đổi câu core cho Medium thành Review Required")
+        pytest.xfail("M9 (D): chờ PR #146 đổi câu core cho Medium thành Review Required")
     assert "cần xem xét" in text
 
 

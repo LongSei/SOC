@@ -207,7 +207,7 @@ d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/rep
 8984d3d64400331ac1812642c2ffb41736861157f9ff7af3e9f9f620a4a674a6  evaluation/reports/v1.0.0-A-rerun-development/pilot-forms.json
 e357cd249eec13fbacf314ef83808e042141c33ac8ab95e7759d4c399605694d  evaluation/reports/v1.0.0-A-rerun-development/pilot-rerun-receipt.json
 edce7d4fe401dc9d3a975ff842d5fc70cfc47b76ddbebc3bc7b47d193947ff3c  evaluation/reports/v1.0.0-A-rerun-development/verification.json
-2e24bcf0d29fd98aadd7c8e4f728ae163da31246d21788742b314f99c0999c41  evaluation/reports/v1.0.0-A-ui-safety-audit/README.md
+26d245766295da34522e028ba1b9bc314c431dcd43ee77ec7b4d97c4425e82be  evaluation/reports/v1.0.0-A-ui-safety-audit/README.md
 9122c577875f89d676cf54478fd2242f28eb8710c155f87da514ef82f5eb96b6  evaluation/reports/v1.0.0-A-ui-safety-audit/findings.json
 ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3  evaluation/rerun.py
 df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949  evaluation/terminal.py
@@ -267,6 +267,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
+368bd72149ff4666a782978188ec7f330e534a164cc344fe1d4be84cf51e790f  handoffs/v1.0.0/v1.0.0-A-ui-safety-audit-20261210.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 cc2831c5ef3e62610c81aeee0f1e297776a39b95859aa59cc5622513235cf966  handoffs/v1.0.0/v1.0.0-D-blind-relevance-20261203.md
@@ -666,7 +667,7 @@ a078f91d6cd9e6663f54efb7ddf3f81bc83ad4a44c7fd007d714c831501bd5a9  tests/evaluati
 800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50  tests/evaluation/test_paired_validation.py
 c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04  tests/evaluation/test_rerun.py
 2c360bb8698a709877cd9d3a50edb75fb2d6354e2d7add21369e8487fd6785bb  tests/evaluation/test_terminal.py
-316d240ab0f9ce2a3adc1e877c173c413f7777dfcc84a23cdd63b52377140573  tests/evaluation/test_ui_display_safety.py
+755e17ec98e7b1adde04b01e1202d18ef94832cd28e4081a651486d4f3004df2  tests/evaluation/test_ui_display_safety.py
 3c254e33050c67a9e099e6c5971b4eab5a85779a4c0f7bc517456335f2a3b19f  tests/integration/run_v03_closure.py
 f7a9f6c1f702152e9ec59ab3aafd1d4213a5a15050d9a00ac4a597c3d4e26bcf  tests/llm/conftest.py
 c57a8997406611d60d92d905df30ff49c405797a7713907dbcfabf95f9d91b77  tests/llm/fixtures/brief_job.dev.json

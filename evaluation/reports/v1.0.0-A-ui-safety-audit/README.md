@@ -66,8 +66,8 @@ Tổng ở main: 9 phát hiện, gồm 7 vi phạm (M1 high; M2, M4, M6, M7, M9 
 
 ### Sửa ở main (PR riêng theo owner, draft)
 
-- C: branch `v1.0/c-ui-safety-copy` sửa M1-M8 (nhãn và màu theo policy binary-review, chú thích score, chữ brief mock, trạng thái brief trong bảng).
-- D: branch `v1.0/d-brief-safety-copy` sửa M9 (câu core Medium -> "cần xem xét (Review Required)", cập nhật hash handoff D).
+- C: PR #145, branch `v1.0/c-ui-safety-copy` sửa M1-M8 (nhãn và màu theo policy binary-review, chú thích score, chữ brief mock, trạng thái brief trong bảng).
+- D: PR #146, branch `v1.0/d-brief-safety-copy` sửa M9 (câu core Medium -> "cần xem xét (Review Required)", cập nhật hash handoff D).
 
 ### Vi phạm trong PR đang mở (không push vào branch người khác; chuyển owner)
 
