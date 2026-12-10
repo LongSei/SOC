@@ -14,3 +14,6 @@ Branch này chỉ giữ ảnh PNG để nhúng vào comment PR, không merge và
 - Ảnh có tên `ghep` hoặc `ban-xem-truoc` của PR #137 dựng từ cây merge thử cục bộ của #145 và #137 (không push),
   để xem giao diện sau khi cả hai merge. Ảnh "bản xem trước" còn thêm 2 dòng nối tạm (chưa có trên branch nào),
   ghi rõ trong caption. Trạng thái pending được đặt thủ công trong DB SQLite tạm.
+- Ảnh `10-12` của PR #145 và `11-12` của PR #137 (toast brief lỗi, nút "Xem chi tiết flow" trong panel lỗi có
+  BriefResult) chụp trên cây merge thử cục bộ của #145 (`98470d8`) và #137 (`836e7b8`), không push; backend
+  local, worker `gemini` key trống (`ERR_LLM_CONFIG`), event gửi vào sau khi đã mở trang.
