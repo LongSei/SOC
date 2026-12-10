@@ -1,0 +1,176 @@
+{
+  "declaration": "llm/lab/claim-audit.v2.json",
+  "declaration_commit": "b2511e9",
+  "run_date_utc": "2026-12-10",
+  "runs": 1,
+  "code": {
+    "runtime": "6c4295d (PR #166)",
+    "bundle_bytes": "dc6f592 (PR #165)",
+    "fixtures": "ef94723 (PR #164)",
+    "audit_tool": "b2511e9"
+  },
+  "server": {
+    "brief_worker": {
+      "mode": "gemini",
+      "generator": "openrouter:google/gemini-3.5-flash-lite",
+      "provider": "openrouter",
+      "provider_chain": null,
+      "llm_real": true,
+      "config_error": null,
+      "prompt_version": "source-brief-v8",
+      "corpus_version": "dev-sha256:bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419",
+      "index_version": "keyword-overlap-v2:soc-reference-scope-v1",
+      "budget": {
+        "calls_used": 0,
+        "tokens_used": 0,
+        "cost_used_usd": 0.0,
+        "rejected_calls": 0,
+        "usage_unknown": false,
+        "policy": {
+          "max_calls": 41,
+          "max_tokens": null,
+          "max_cost_usd": null
+        }
+      },
+      "telemetry_enabled": true,
+      "telemetry_errors": 0,
+      "async": true,
+      "queue": {
+        "jobs": {},
+        "worker_threads_running": true,
+        "max_attempts": 2,
+        "lease_s": 240.0,
+        "deadline_s": 900.0
+      }
+    },
+    "model_version": "v0.2.0_f2_optimized",
+    "policy_mode": "binary-review"
+  },
+  "canary": {
+    "run_id": "dev-unsw-v2-50",
+    "event_id": "evt-0013",
+    "brief_status": "ready",
+    "brief_result_status": "success",
+    "provider_status": [
+      "200_STOP"
+    ],
+    "prompt_tokens": 2823,
+    "completion_tokens": 462,
+    "in_audit": false
+  },
+  "canary_provider_ok": true,
+  "stop_reason": null,
+  "sample": {
+    "planned": 40,
+    "states": {
+      "ready:success": 40
+    },
+    "error_codes": {
+      "null": 40
+    },
+    "provider_status": {
+      "200_STOP": 40
+    },
+    "model_version": {
+      "openrouter:google/gemini-3.5-flash-lite": 40
+    },
+    "provider_model_version": {
+      "google/gemini-3.5-flash-lite": 40
+    },
+    "prediction_model_version": {
+      "v0.2.0-baseline-seed-42": 40
+    },
+    "priority": {
+      "Medium": 40
+    }
+  },
+  "calls": {
+    "cap_SOC_LLM_MAX_CALLS": 41,
+    "telemetry_records": 41,
+    "calls_with_attempt": 41,
+    "job_attempts": {
+      "1": 40
+    }
+  },
+  "tokens": {
+    "prompt": 115267,
+    "completion": 15357,
+    "sample_only": {
+      "prompt": 112444,
+      "completion": 14895
+    }
+  },
+  "cost": {
+    "price_source": "OpenRouter GET /api/v1/models (công khai) lúc chạy",
+    "price_fetched_utc": "2026-12-10T12:07:24Z",
+    "price_usd_per_token": {
+      "prompt": "0.0000003",
+      "completion": "0.0000025"
+    },
+    "estimated_usd_total_incl_canary": 0.0729726,
+    "estimated_usd_sample_only": 0.070971,
+    "telemetry_estimated_cost_usd": "null (model chưa có trong bảng giá lịch sử của llm/telemetry.py)",
+    "billing_confirmed": false,
+    "cost_stop_usd": 0.2,
+    "ceiling_usd": 0.25
+  },
+  "latency_ms": {
+    "api_ms_median": 2234.33,
+    "api_ms_max": 2900.004
+  },
+  "composition_after_sheet_hash": {
+    "note": "Đếm từ evaluator/ground_truth.csv của fixture sau khi đã ghi hash phiếu; chỉ mô tả, không dùng để chọn hay chấm.",
+    "attack_label_1": 30,
+    "benign_label_0": 10,
+    "by_window": {
+      "confirm4-unsw-v2-val": {
+        "1": 16,
+        "0": 4
+      },
+      "confirm5-unsw-v2-val": {
+        "1": 14,
+        "0": 6
+      }
+    },
+    "attack_cat": {
+      "Exploits": 12,
+      "Fuzzers": 10,
+      "Reconnaissance": 4,
+      "DoS": 2,
+      "Generic": 2,
+      "Normal": 10
+    }
+  },
+  "sheet": {
+    "pool_sizes": {
+      "kept": 220
+    },
+    "sample_sizes": {
+      "kept": 220
+    },
+    "events_with_items": 40,
+    "meets_minimum": true,
+    "minimum": {
+      "min_total": 180,
+      "min_events_with_items": 35
+    },
+    "counts": {
+      "briefs": 40,
+      "success": 40,
+      "failure_or_other": 0,
+      "duplicates_removed": 4,
+      "checklist_items_not_rated": 153,
+      "units_by_section": {
+        "summary": 98,
+        "uncertainty": 122
+      }
+    },
+    "sha256": {
+      "sheet.csv": "5806e9d7a385829c950fc980198fbe32b55032945b8fcca32e421a31f9c03ff7",
+      "sheet.jsonl": "edbd257fe712106c91aae02b58d33a8e17318d48ef463413451bbd6fdc736fe7",
+      "key.json": "ef214ba7d06c07e1b137af564e2e0c91031e19067ed57de781a8cb8837bef44e"
+    }
+  },
+  "units_with_citation": 0,
+  "rating_status": "chưa chấm (0/2 người chấm)"
+}
