@@ -100,6 +100,7 @@ class StatusSemanticsTests(Base):
         for channel in doc["channels"].values():
             self.assertFalse(channel["available"])
             self.assertIn("reference chưa đủ: 0/500", channel["reason"])
+            self.assertTrue(channel["reason"].startswith("model_unknown:"))
             self.assertNotIn("alarm", channel)
         self.assertEqual(json.loads(out.strip())["output_written"], True)
 
@@ -252,6 +253,142 @@ class CursorTests(Base):
         self.assertEqual((code, self.status()["events_seen"]), (0, 50))
         self.assertIn("file ngưỡng đã đổi", err)
 
+
+
+def with_model(events, model, suffix=None):
+    """Bản sao event với model khác (và event_id khác nếu cần, để ghép nhiều đoạn vào một run)."""
+    out = []
+    for e in events:
+        x = json.loads(json.dumps(e))
+        x["prediction"]["model_version"] = model
+        if suffix:
+            x["event_id"] = f"{x['event_id']}-{suffix}"
+        out.append(x)
+    return out
+
+
+def unscored(events):
+    out = []
+    for e in events:
+        x = json.loads(json.dumps(e))
+        x["state"] = "unscored"
+        x["prediction"] = {"status": "error", "model_version": "unavailable"}
+        out.append(x)
+    return out
+
+
+class ModelTrackingTests(Base):
+    def comparable(self):
+        doc = self.status()
+        doc.pop("run_finished_at")
+        return doc
+
+    def single_model_status(self, events):
+        """Status của một run chỉ có các event này (state mới), để so: reset không trộn model."""
+        self.output.unlink()
+        mf.default_state_path(self.output).unlink()
+        self.run_once(FakeBackend({"run-live": events}))
+        return self.comparable()
+
+    def state(self):
+        return json.loads(mf.default_state_path(self.output).read_text(encoding="utf-8"))
+
+    def test_model_change_mid_run_resets_and_never_mixes(self):
+        old = with_model(demo_events()[:600], "model-a")
+        new = with_model(demo_events(ttl_shift_from=500), "model-b", suffix="b")
+        backend = FakeBackend({"run-live": old + new})
+        backend.visible["run-live"] = 1000  # 600 của model-a rồi 400 của model-b: reference model-b chưa đủ
+        code, out, err = self.run_once(backend)
+        self.assertEqual(code, 0)
+        doc = self.status()
+        self.assertEqual(doc["model"]["model_version"], "model-b")
+        self.assertEqual((doc["events_seen"], doc["reference_ready"], doc["windows_evaluated"]), (400, False, 0))
+        self.assertIsNone(doc["degraded"])
+        for channel in doc["channels"].values():
+            self.assertFalse(channel["available"])
+            self.assertIn("reference chưa đủ: 400/500 event not_flagged đầu model model-b", channel["reason"])
+            self.assertIn("reset model_changed", channel["reason"])
+            self.assertIn("model-a", channel["reason"])
+        self.assertIn('"model_reset"', err)
+        self.assertEqual(json.loads(out.strip())["model_resets"], 1)
+        reset = self.state()["model_resets"][0]
+        self.assertEqual((reset["from_model"], reset["to_model"], reset["reason"], reset["at_event"]),
+                         ("model-a", "model-b", "model_changed", 601))
+        self.assertEqual((reset["discarded_events_seen"], reset["discarded_reference_ready"]), (600, True))
+        # Đọc nốt: reference và cửa sổ chỉ từ event model-b, bằng đúng một run chỉ có model-b.
+        backend.visible["run-live"] = 1600
+        self.run_once(backend)
+        mixed = self.comparable()
+        self.assertEqual((mixed["reference_ready"], mixed["windows_evaluated"]), (True, 2))
+        self.assertIs(mixed["degraded"], True)
+        self.assertEqual(mixed, self.single_model_status(new))
+
+    def test_old_model_events_after_change_are_skipped_and_counted(self):
+        old = with_model(demo_events()[:520], "model-a")
+        new = with_model(demo_events(), "model-b", suffix="b")
+        stragglers = with_model(demo_events()[520:525], "model-a")
+        events = old + new[:10] + stragglers + new[10:]
+        backend = FakeBackend({"run-live": events})
+        seen = []
+        for visible in (532, 538, len(events)):  # dừng giữa các event lẫn: phần đang gom nằm trong state
+            backend.visible["run-live"] = visible
+            code, out, _ = self.run_once(backend)
+            self.assertEqual(code, 0)
+            seen.append(json.loads(out.strip()))
+        self.assertEqual([x["stale_model_pending"] for x in seen], [2, 0, 0])
+        self.assertEqual([x["stale_model_skipped"] for x in seen], [0, 5, 5])
+        self.assertEqual([x["model_resets"] for x in seen], [1, 1, 1])
+        state = self.state()
+        self.assertEqual(state["stale_model_skipped"], {"model-a": 5})
+        doc = self.comparable()
+        self.assertEqual((doc["model"]["model_version"], doc["events_seen"]), ("model-b", 1000))
+        self.assertEqual(doc, self.single_model_status(new))
+
+    def test_sustained_return_of_old_model_is_rollback(self):
+        a = with_model(demo_events()[:520], "model-a")
+        b = with_model(demo_events()[:30], "model-b", suffix="b")
+        back = with_model(demo_events()[520:520 + mf.ROLLBACK_CONFIRM + 10], "model-a")
+        backend = FakeBackend({"run-live": a + b + back})
+        code, _, err = self.run_once(backend)
+        self.assertEqual(code, 0)
+        doc = self.status()
+        self.assertEqual(doc["model"]["model_version"], "model-a")
+        self.assertEqual(doc["events_seen"], mf.ROLLBACK_CONFIRM + 10)  # event giữ tạm được đưa lại vào reference mới
+        self.assertEqual([r["reason"] for r in self.state()["model_resets"]], ["model_changed", "model_rollback"])
+        self.assertEqual(self.state()["stale_model_skipped"], {})
+        self.assertIn("rollback", doc["channels"]["drift"]["reason"])
+        self.assertEqual(err.count('"model_reset"'), 2)
+
+    def test_unknown_model_before_first_success_is_unavailable_with_reason(self):
+        head = unscored(demo_events()[:30])
+        backend = FakeBackend({"run-live": head + demo_events()[30:]})
+        backend.visible["run-live"] = 30
+        self.assertEqual(self.run_once(backend)[0], 0)
+        doc = self.status()
+        self.assertIsNone(doc["model"]["model_version"])
+        self.assertIsNone(doc["degraded"])
+        for channel in doc["channels"].values():
+            self.assertFalse(channel["available"])
+            self.assertTrue(channel["reason"].startswith("model_unknown:"), channel["reason"])
+            self.assertIn("30 event", channel["reason"])
+            self.assertNotIn("alarm", channel)
+        # Prediction thành công đầu tiên chỉ gán model, không reset; event unscored trước đó vẫn được đếm.
+        backend.visible["run-live"] = 1000
+        self.run_once(backend)
+        doc = self.status()
+        self.assertEqual((doc["model"]["model_version"], doc["events_seen"]), (MODEL, 1000))
+        self.assertEqual(self.state()["model_resets"], [])
+        self.assertTrue(doc["reference_ready"])
+
+    def test_reset_reason_fits_schema_with_long_model_names(self):
+        old = with_model(demo_events()[:3], "a" * 190)
+        new = with_model(demo_events()[:3], "b" * 190, suffix="b")
+        self.assertEqual(self.run_once(FakeBackend({"run-live": old + new}))[0], 0)
+        doc = self.status()
+        self.assertEqual(doc["model"]["model_version"], "b" * 190)
+        reason = doc["channels"]["drift"]["reason"]
+        self.assertLessEqual(len(reason), mf.REASON_MAX)
+        self.assertIn("reset model_changed", reason)
 
 class AtomicWriteTests(Base):
     def test_status_written_atomically_and_readable(self):

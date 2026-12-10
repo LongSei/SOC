@@ -145,16 +145,37 @@ python -m evaluation.monitor_follow --base-url URL --run-id ID [--run-id-file PA
   `.<tên output>.follow-state.json` cạnh file trạng thái (chmod 600, đổi bằng `--state`). Nhờ file này, `--once`
   đọc tiếp chứ không đọc lại, và event không bao giờ được tính hai lần. File state của run khác, protocol khác
   hoặc file ngưỡng khác thì bị bỏ và monitor đọc lại từ đầu run. Xóa file state cũng chỉ làm monitor đọc lại từ
-  đầu run.
+  đầu run. File state bản cũ (`monitor-follow-state.v1`, trước khi theo dõi model) cũng bị bỏ theo cách này.
 - **Chưa đủ dữ liệu**: chưa có event hoặc chưa đủ 500 event `not_flagged` thì file vẫn hợp lệ, với
   `reference_ready: false`, các kênh `available: false` kèm lý do (ví dụ `reference chưa đủ: 120/500 ...`) và
   `degraded: null`. Không có số giả.
+- **Model của reference**: mỗi reference và mỗi cửa sổ chỉ thuộc một model. `model.model_version` trong file
+  trạng thái là model của reference hiện tại (lấy từ `model_version` của prediction thành công), không phải model
+  của prediction mới nhất. Prediction lỗi không dùng để xác định model (backend có thể ghi `unavailable`).
+  - Đổi model giữa run (cùng run id): khi gặp prediction thành công của model khác, monitor bỏ reference và cửa sổ
+    cũ, dựng reference mới từ 500 event `not_flagged` đầu tiên của model mới. Lý do reset ghi ra stderr (dòng
+    `model_reset` có `from_model`, `to_model`, `at_event`), vào `model_resets` của file state và vào `reason` của
+    các kênh khi reference mới chưa đủ (ví dụ `reference chưa đủ: 120/500 ...; reset model_changed: ...`).
+    `events_seen` khi đó đếm từ lúc reset.
+  - Event của model cũ còn lẫn sau khi đổi (ví dụ prediction chạy song song quanh lúc đổi): bỏ qua, có đếm trong
+    `stale_model_skipped` của file state và dòng log mỗi lượt. Nếu model cũ quay lại liên tiếp 50 event thành
+    công mà không xen event nào của model hiện tại (rollback), monitor reset về model đó (`model_rollback`) và
+    đưa lại các event vừa giữ tạm vào reference mới.
+  - Trước prediction thành công đầu tiên của run (ví dụ toàn event `unscored`), `model.model_version` là `null`
+    và mọi kênh ghi `available: false` với lý do bắt đầu bằng `model_unknown`, `degraded: null`. Trong giai đoạn
+    này dashboard coi file là của model khác model đang phục vụ, nên `SocMonitorModelMismatch` có thể bắn. Đây là
+    đúng ngữ nghĩa (chưa biết model), không phải lỗi: chờ prediction thành công đầu tiên rồi kiểm lại.
+- **Ngưỡng DEC04 (chưa dùng)**: PR #180 có file ngưỡng DEC04 mới
+  (`evaluation/reports/v1.0.0-A-monitor-dec04-recal/thresholds.drift.dec04.v1.json` và
+  `thresholds.ttl.dec04.v1.json`). So với ngưỡng đang khóa, chỉ `psi_dttl` của `ttl_drift` đổi từ 1,75 sang 2,45.
+  `monitor_follow` vẫn dùng `thresholds.v3.json` và `thresholds.ttl.v1.json`. Chuyển sang ngưỡng DEC04 là bước
+  sau, cần B review, và đổi file ngưỡng sẽ làm file state tự reset.
 - **Giới hạn**:
   - Monitor theo dõi một run một lúc.
   - Run mới cần 500 event `not_flagged` trước khi có cửa sổ đầu tiên. Lệch TTL có từ trước khi reference đóng
     chỉ bắt được qua các đặc trưng theo support train.
-  - `model.bundle_manifest_sha256` để null vì monitor không đọc bundle. `model_version` lấy từ prediction thành
-    công gần nhất của run.
+  - `model.bundle_manifest_sha256` để null vì monitor không đọc bundle. `model_version` là model của reference
+    hiện tại (xem mục model ở trên).
   - Event còn `processing` chặn lượt đọc để giữ thứ tự. Nếu event đó kẹt quá 300 giây, monitor đưa nó vào như
     event không phải `not_flagged`.
   - `--window` chỉ nhận 250, vì ngưỡng đã khóa cho reference 500 và cửa sổ 250.

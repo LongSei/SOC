@@ -15,6 +15,13 @@ rồi ghi file ``monitor-status.v1`` (``evaluation/monitor_status.py``) ra ``--o
   tiếp chứ không đọc lại. File state không khớp run id, protocol hay file ngưỡng thì bỏ và đọc lại từ đầu run.
 - Chưa có event hoặc reference chưa đủ: vẫn ghi status hợp lệ với ``reference_ready: false``, các kênh
   ``available: false`` kèm lý do, ``degraded: null``. Không bịa số.
+- Model: mỗi reference và mỗi cửa sổ chỉ thuộc một model. ``model_version`` của status là model của reference
+  hiện tại (lấy từ prediction thành công), không phải prediction mới nhất. Event có prediction thành công của model
+  khác model hiện tại thì reset ``LiveMonitor`` (reference mới từ 500 event ``not_flagged`` đầu tiên của model mới,
+  lý do reset ghi vào stderr, file state và lý do của kênh). Event của model cũ còn lẫn sau khi đổi bị bỏ qua có
+  đếm; chỉ khi model cũ quay lại liên tiếp ``ROLLBACK_CONFIRM`` event (rollback) mới reset về model đó. Trước
+  prediction thành công đầu tiên ``model_version`` là null và mọi kênh ghi ``available: false`` lý do
+  ``model_unknown``.
 - Không đọc hay ghi nhãn; API không trả nhãn và ``LiveMonitor`` từ chối item có trường nhãn. Token đọc từ
   ``--token-file`` mỗi lượt (đổi token không cần khởi động lại), không bao giờ in ra log.
 
@@ -52,9 +59,12 @@ from evaluation import monitor_ttl_drift as mtd
 from evaluation import online_monitor as om
 
 ROOT = ml.ROOT
-STATE_VERSION = "monitor-follow-state.v1"
+STATE_VERSION = "monitor-follow-state.v2"  # v2: theo dõi model của reference
 PAGE = ml.PAGE
 PROCESSING_GRACE_S = 300
+# Số event thành công liên tiếp của một model đã thay (không xen event của model hiện tại) để coi là rollback.
+ROLLBACK_CONFIRM = 50
+REASON_MAX = 300  # maxLength của reason trong monitor-status.v1
 HTTP_TIMEOUT_S = 30
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,120}$")  # giao của schema monitor-status.v1 và path API (<= 120)
 COMMIT_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -239,34 +249,147 @@ def current_run_id(run_id: Optional[str], run_id_file: Optional[Path]) -> Option
 
 
 # --- Một run được theo dõi --------------------------------------------------------------------------------
+def item_model(item: Dict[str, Any]) -> Optional[str]:
+    """Model đã chấm event: ``model_version`` của prediction thành công, nếu không có thì None.
+
+    Prediction lỗi bị bỏ vì backend có thể ghi ``unavailable`` khi model chưa nạp được (không phải model thật).
+    """
+    prediction = item.get("prediction") or {}
+    if prediction.get("status") == "success" and prediction.get("model_version"):
+        return str(prediction["model_version"])
+    return None
+
+
+def _held(item: Dict[str, Any]) -> Dict[str, Any]:
+    """Phần của item cần để đưa lại vào monitor sau này (không giữ score hay trường khác vào file state)."""
+    prediction = item.get("prediction") or {}
+    return {"event_id": item["event_id"], "state": item.get("state"), "features": item.get("features") or {},
+            "prediction": {"status": prediction.get("status"), "model_version": prediction.get("model_version")}}
+
+
+def _short(text: Any, limit: int = 60) -> str:
+    text = str(text).replace("%", "")  # status cấm ký hiệu phần trăm
+    return text if len(text) <= limit else text[:limit - 3] + "..."
+
+
+def _reason(text: str) -> str:
+    return text if len(text) <= REASON_MAX else text[:REASON_MAX - 3] + "..."
+
+
 class Follower:
-    """Monitor của một run: reader + LiveMonitor + model đang chấm; lưu và dựng lại được từ file state."""
+    """Monitor của một run: reader + LiveMonitor + model của reference; lưu và dựng lại được từ file state.
+
+    Mỗi ``LiveMonitor`` chỉ nhận event của một model (``self.model_version``). Event không có prediction thành công
+    (unscored, processing quá hạn) không mang thông tin model nên được đưa vào monitor hiện tại như cũ.
+    """
 
     def __init__(self, config: Dict[str, Any], run_id: str, get_json: GetJson, state: Optional[Dict[str, Any]] = None):
         self.config, self.run_id = config, run_id
+        self.new_resets: List[Dict[str, Any]] = []
         if state is not None:
             self.monitor = ml.LiveMonitor.restore(state["monitor"], config["thresholds"], config["ttl"])
             self.reader = RunReader(get_json, run_id, state.get("cursor"), state.get("tail"))
             self.model_version = state.get("model_version")
+            self.events_read = int(state.get("events_read", 0))
+            self.retired_models = [str(m) for m in state.get("retired_models", [])]
+            self.stale_model_skipped = {str(k): int(v) for k, v in state.get("stale_model_skipped", {}).items()}
+            self.model_resets = list(state.get("model_resets", []))
+            self.pending_model = state.get("pending_model")
+            self.pending = list(state.get("pending", []))
         else:
-            self.monitor = ml.LiveMonitor(config["columns"], thresholds=config["thresholds"], ttl=config["ttl"])
+            self.monitor = self._new_monitor()
             self.reader = RunReader(get_json, run_id)
-            self.model_version = None
+            self.model_version: Optional[str] = None
+            self.events_read = 0
+            self.retired_models: List[str] = []
+            self.stale_model_skipped: Dict[str, int] = {}
+            self.model_resets: List[Dict[str, Any]] = []
+            self.pending_model: Optional[str] = None
+            self.pending: List[Dict[str, Any]] = []
+
+    def _new_monitor(self) -> ml.LiveMonitor:
+        return ml.LiveMonitor(self.config["columns"], thresholds=self.config["thresholds"], ttl=self.config["ttl"])
+
+    # Event của model đã thay: gom tạm (giữ thứ tự) cho tới khi biết là lẫn sau khi đổi hay rollback thật.
+    def _flush_pending(self) -> None:
+        """Model hiện tại xuất hiện lại: event model cũ đang gom là event lẫn, bỏ qua có đếm."""
+        for held in self.pending:
+            model = item_model(held)
+            if model is None:
+                self.monitor.feed(held)
+            else:
+                self.stale_model_skipped[model] = self.stale_model_skipped.get(model, 0) + 1
+        self.pending, self.pending_model = [], None
+
+    def _reset(self, new_model: str, kind: str) -> None:
+        old = self.model_version
+        summary = self.monitor.summary()
+        record = {"at_event": self.events_read, "from_model": old, "to_model": new_model, "reason": kind,
+                  "discarded_events_seen": summary["events_seen"],
+                  "discarded_windows": len(summary["windows"]),
+                  "discarded_reference_ready": summary["reference_ready"]}
+        self.model_resets.append(record)
+        self.new_resets.append(record)
+        if old is not None and old not in self.retired_models:
+            self.retired_models.append(old)
+        if new_model in self.retired_models:
+            self.retired_models.remove(new_model)
+        self.model_version = new_model
+        self.monitor = self._new_monitor()
+
+    def _feed(self, item: Dict[str, Any]) -> None:
+        self.events_read += 1
+        model = item_model(item)
+        if self.pending:
+            if model is None:
+                self.pending.append(_held(item))
+                return
+            if model == self.pending_model:
+                self.pending.append(_held(item))
+                if sum(item_model(x) == model for x in self.pending) >= ROLLBACK_CONFIRM:
+                    held, self.pending, self.pending_model = self.pending, [], None
+                    self._reset(model, "model_rollback")
+                    for x in held:
+                        self.monitor.feed(x)
+                return
+            self._flush_pending()
+        if model is None or model == self.model_version:
+            self.monitor.feed(item)
+            return
+        if self.model_version is None:
+            # Prediction thành công đầu tiên: event trước đó không có model (không phải not_flagged), giữ nguyên.
+            self.model_version = model
+            self.monitor.feed(item)
+            return
+        if model in self.retired_models:
+            self.pending, self.pending_model = [_held(item)], model
+            return
+        self._reset(model, "model_changed")
+        self.monitor.feed(item)
 
     def step(self) -> int:
+        self.new_resets = []
         items = self.reader.read_new()
         for item in items:
-            self.monitor.feed(item)
-            prediction = item.get("prediction") or {}
-            if prediction.get("status") == "success" and prediction.get("model_version"):
-                self.model_version = str(prediction["model_version"])
+            self._feed(item)
         self.monitor.features_by_event.clear()  # chỉ dùng cho parity của CI; không giữ feature trong bộ nhớ
         return len(items)
 
     def state(self) -> Dict[str, Any]:
         return {"state_version": STATE_VERSION, "run_id": self.run_id, "identity": self.config["identity"],
                 "cursor": self.reader.cursor, "tail": list(self.reader.tail), "model_version": self.model_version,
+                "events_read": self.events_read, "retired_models": list(self.retired_models),
+                "stale_model_skipped": dict(self.stale_model_skipped), "model_resets": list(self.model_resets),
+                "pending_model": self.pending_model, "pending": list(self.pending),
                 "monitor": self.monitor.snapshot()}
+
+    def reset_note(self) -> Optional[str]:
+        if not self.model_resets:
+            return None
+        last = self.model_resets[-1]
+        what = "rollback về" if last["reason"] == "model_rollback" else "model đổi sang"
+        return (f"reset {last['reason']}: {what} {_short(last['to_model'])} (trước đó {_short(last['from_model'])}) "
+                f"tại event thứ {last['at_event']} của run")
 
     def status(self, commit: str, now: Optional[float] = None) -> Dict[str, Any]:
         summary = self.monitor.summary()
@@ -274,11 +397,24 @@ class Follower:
                               commit=commit, monitor_protocol=self.config["protocol"],
                               model={"model_version": self.model_version, "bundle_manifest_sha256": None},
                               v3_doc=self.config["v3_doc"], ttl_doc=self.config["ttl_doc"])
+        if self.model_version is None:
+            # Chưa biết model chấm các event này: không xuất kênh nào (dashboard sẽ thấy model khác, đúng ngữ nghĩa).
+            got = len(self.monitor._ref_rows)
+            reason = _reason(f"model_unknown: chưa có prediction thành công nào trong {self.events_read} event đã đọc "
+                             "của run, chưa biết model đang chấm nên chưa chấm kênh nào"
+                             + ("" if doc["reference_ready"] else
+                                f"; reference chưa đủ: {got}/{self.monitor.reference_size} event not_flagged"))
+            doc["channels"] = {name: {"available": False, "reason": reason} for name in doc["channels"]}
+            doc["degraded"] = None
+            ms.validate_status(doc)
+            return doc
         if not doc["reference_ready"]:
             # Lý do cụ thể hơn cho kênh có ngưỡng nhưng chưa chấm được cửa sổ nào vì reference chưa đủ.
             got = len(self.monitor._ref_rows)
-            reason = (f"reference chưa đủ: {got}/{self.monitor.reference_size} event not_flagged đầu run, "
-                      "chưa có cửa sổ nào được chấm")
+            note = self.reset_note()
+            reason = _reason(f"reference chưa đủ: {got}/{self.monitor.reference_size} event not_flagged đầu "
+                             + (f"model {_short(self.model_version)}" if note else "run")
+                             + ", chưa có cửa sổ nào được chấm" + (f"; {note}" if note else ""))
             for channel in doc["channels"].values():
                 if not channel["available"] and str(channel.get("reason", "")).startswith("chưa có cửa sổ"):
                     channel["reason"] = reason
@@ -343,10 +479,15 @@ class App:
             return {"monitor_follow": "waiting_run_id", "output_written": False}
         follower = self._follower(run_id)
         fed = follower.step()
+        for record in follower.new_resets:
+            self.err(json.dumps({"monitor_follow": "model_reset", "run_id": run_id, **record}, ensure_ascii=False))
         doc = follower.status(self.commit)
         save_state(follower.state(), self.state_path)
         ms.write_status_atomic(doc, self.args.output)
         return {"monitor_follow": "ok", "run_id": run_id, "fed": fed, "events_seen": doc["events_seen"],
+                "model_version": follower.model_version, "model_resets": len(follower.model_resets),
+                "stale_model_skipped": sum(follower.stale_model_skipped.values()),
+                "stale_model_pending": sum(item_model(x) is not None for x in follower.pending),
                 "reference_ready": doc["reference_ready"], "windows_evaluated": doc["windows_evaluated"],
                 "blocked_processing": follower.reader.blocked_processing,
                 "alarms": {k: v.get("alarm") for k, v in doc["channels"].items()}, "degraded": doc["degraded"],
