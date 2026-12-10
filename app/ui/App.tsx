@@ -151,9 +151,10 @@ export function App() {
       />
 
       <Layout>
-        <StatCards alerts={alerts} />
+        <StatCards alerts={alerts} policyVersion={health?.policy_mode ?? health?.policy_version} />
         <AlertTable
           alerts={alerts}
+          policyVersion={health?.policy_mode ?? health?.policy_version}
           onViewFlow={(alert) => setSelectedFlowAlert(alert)}
           onViewBrief={handleOpenBrief}
           onAction={(alert, type) => {
