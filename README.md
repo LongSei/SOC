@@ -74,7 +74,7 @@ docker compose -f deployment/docker-compose.yml --env-file .env \
   --env-file deployment/monitoring/secrets/monitoring.env --profile monitoring up -d --build
 ```
 
-Grafana `http://127.0.0.1:3000` (user `admin`, mật khẩu trong `monitoring.env`), dashboard "SOC Copilot - Vận hành"; Prometheus `http://127.0.0.1:9090/alerts`. Service `monitor` chạy `python -m evaluation.monitor_follow` (PR #183 của A, `v1.0/a-monitor-follow`; mã thoát 2 = lỗi cấu hình như token sai, xem `docker compose logs monitor`); khi PR đó chưa merge, container `monitor` thoát lỗi thiếu module, backend/Prometheus/Grafana vẫn chạy và luật `SocMonitorStale` báo sau khoảng 15 phút.
+Grafana `http://127.0.0.1:3000` (user `admin`, mật khẩu trong `monitoring.env`), dashboard "SOC Copilot - Vận hành"; Prometheus `http://127.0.0.1:9090/alerts`. Service `monitor` chạy `python -m evaluation.monitor_follow` (PR #183 của A, RUNBOOK mục 9; mã thoát 2 = lỗi cấu hình như token sai, xem `docker compose logs monitor`). Chưa có lần ghi file trạng thái nào (ví dụ `SOC_MONITOR_RUN_ID` trống, monitor chờ) thì luật `SocMonitorUnavailable` báo (cố ý); quá 15 phút không có lần ghi mới thì `SocMonitorStale` báo.
 
 **Gửi event bằng simulator** (replay 1.000 event không nhãn của validation vào backend; `--run-id` trùng `SOC_MONITOR_RUN_ID` để monitor theo dõi đúng run):
 
@@ -93,10 +93,10 @@ SOC_INGEST_API_KEY="$INGEST" python3 -m simulator.http_replay \
 | Provider | Dòng thêm vào `.env` |
 |---|---|
 | Gemini | `SOC_BRIEF_WORKER=gemini`, `GEMINI_API_KEY=<key>` |
-| OpenRouter | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY=<key>` |
-| Gemini, lỗi 429/5xx/timeout thì OpenRouter một lần | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=gemini_then_openrouter`, cả hai key |
+| OpenRouter | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY=<key>`, `OPENROUTER_MODEL=<model>` |
+| Gemini, lỗi 429/5xx/timeout thì OpenRouter một lần | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=gemini_then_openrouter`, cả hai key, `OPENROUTER_MODEL=<model>` |
 
-Thiếu key của provider đã chọn thì `/ready` trả 503 với `brief_llm_configured=false`, brief lỗi `ERR_LLM_CONFIG`, alert vẫn ghi và xem được (không tự quay về stub). Kiểm provider đang chạy ở `GET /api/v1/status` (`brief_worker.llm_real`, `provider`). Nên đặt `SOC_LLM_MAX_CALLS` để chặn chi phí.
+Thiếu key của provider đã chọn thì `/ready` trả 503 với `brief_llm_configured=false`, brief lỗi `ERR_LLM_CONFIG`, alert vẫn ghi và xem được (không tự quay về stub). Healthcheck của compose và bước chờ trong CI dựa vào `/ready`, nên container thành `unhealthy`: đây là chủ ý fail closed. Kiểm provider đang chạy ở `GET /api/v1/status` (`brief_worker.llm_real`, `provider`). Nên đặt `SOC_LLM_MAX_CALLS` (trần chung của cả process; khi Gemini lỗi và chuỗi dự phòng bật, mỗi job tốn 2 lần gọi). `gemini_then_openrouter` cần đủ cả hai key; chi phí OpenRouter ghi `unknown` nên không dùng giới hạn `max_cost_usd` với provider này. Đặt `OPENROUTER_MODEL` tường minh khi dùng OpenRouter (lần chạy thật đã kiểm: `google/gemini-3.5-flash-lite`; mặc định trong code chưa được kiểm trên OpenRouter). Chuỗi dự phòng không bật mặc định. `model_version` của brief: thành công là model đã sinh output; lỗi là provider cuối cùng có attempt (mã lỗi gốc của Gemini chỉ có trong telemetry). Chi tiết: RUNBOOK mục 7.
 
 **Biến môi trường của compose** (đặt trong `.env`/env file hoặc shell; key và token không có giá trị mặc định):
 
@@ -107,11 +107,12 @@ Thiếu key của provider đã chọn thì `/ready` trả 503 với `brief_llm_
 | `SOC_CORS_ORIGINS` | trống | origin khác được gọi API từ trình duyệt |
 | `SOC_EXPOSE_API_DOCS` | `auto` | `/docs`, `/openapi.json`: `auto` chỉ bật khi `SOC_AUTH_MODE=dev-open` (compose dùng `keys` nên tắt); `true`/`false` (#171) |
 | `SOC_ML_BUNDLE_DIR`, `SOC_ML_THRESHOLD_OVERRIDE` | model production trong `ml/registry/models.v1.json` | đổi bundle/ngưỡng, dùng khi rollback model |
-| `SOC_BRIEF_WORKER` | `stub` | `stub` (không gọi LLM) hoặc `gemini` (LLM thật theo `LLM_PROVIDER`) |
-| `LLM_PROVIDER` | `gemini` | `gemini`, `openrouter`, `gemini_then_openrouter` |
+| `SOC_BRIEF_WORKER` | `stub` | `stub` (không gọi LLM) hoặc `gemini` (LLM thật theo `LLM_PROVIDER`); `gemini` mà thiếu key của provider cần dùng thì `/ready` 503 (`brief_llm_configured=false`), container `unhealthy`: chủ ý fail closed |
+| `LLM_PROVIDER` | `gemini` | `gemini`, `openrouter`, `gemini_then_openrouter` (Gemini lỗi thì OpenRouter một lần, cần đủ cả hai key; không bật mặc định) |
 | `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | trống | key provider, secret |
-| `GEMINI_MODEL`, `OPENROUTER_MODEL` | trống = model mặc định của D | model của từng provider |
-| `SOC_LLM_MAX_CALLS` | trống = không giới hạn | trần số lần gọi generator mỗi process (tính cả stub) |
+| `GEMINI_MODEL` | trống = model mặc định của D | model Gemini |
+| `OPENROUTER_MODEL` | trống = `google/<GEMINI_MODEL hoặc model mặc định của D>` | đặt tường minh khi dùng OpenRouter: lần chạy thật đã kiểm `google/gemini-3.5-flash-lite`, mặc định trong code chưa được kiểm trên OpenRouter. Chi phí OpenRouter là `unknown`, không dùng `max_cost_usd` |
+| `SOC_LLM_MAX_CALLS` | trống = không giới hạn | trần chung số lần gọi generator của cả process (mọi worker, tính cả stub, reset khi restart); Gemini lỗi và chuỗi dự phòng bật thì mỗi job tốn 2 lần gọi |
 | `SOC_LLM_TELEMETRY_PATH` | `artifacts/llm/brief-telemetry.jsonl` | telemetry brief đã sanitize trên volume `soc-artifacts`, phải nằm dưới `artifacts/`; đặt rỗng để tắt |
 | `D_RETRIEVAL_CONFIG` | `llm/runtime/legacy-development.v1.json` | profile retrieval của D |
 | `SOC_DEGRADED_RUNBOOK_URL` | mục "Sức khỏe model" của RUNBOOK trên GitHub | link trên banner "Detector suy giảm" |

@@ -239,12 +239,15 @@ jobs:
 
       - name: Monitor image (volume, token secret, imports)
         run: |
-          # Không chạy monitor_follow (PR riêng của A): chỉ kiểm image monitor có code/file cần thiết,
-          # ghi được volume monitor-status và đọc được token qua secret. Không in token.
+          # Không chạy vòng lặp monitor_follow: kiểm image monitor import được monitor_follow, nạp được cấu hình
+          # và ngưỡng đã khóa, ghi được volume monitor-status và đọc được token qua secret. Không in token.
           docker compose -f deployment/docker-compose.yml --profile monitoring run --rm --no-deps \
             --entrypoint python monitor -c "
           import os, pathlib
           import evaluation.online_monitor, ml.adapter, simulator.events
+          import evaluation.monitor_follow as mf
+          cfg = mf.locked_config()
+          assert cfg['thresholds'] and cfg['ttl'], 'thiếu file ngưỡng đã khóa trong image monitor'
           token = pathlib.Path('/run/secrets/soc_reader_token').read_text().strip()
           assert token, 'token reader rỗng'
           probe = pathlib.Path('/monitor-status/.write-probe')
@@ -252,7 +255,7 @@ jobs:
           for f in ['data/protocols', 'data/reports/unsw-nb15-dataset-v2/split_manifest.json', 'ml/registry/models.v1.json']:
               assert pathlib.Path(f).exists(), f
           assert not pathlib.Path('evaluation/fixtures').exists(), 'ground truth trong image monitor'
-          print('uid', os.getuid(), 'monitor_follow có:', pathlib.Path('evaluation/monitor_follow.py').exists())
+          print('uid', os.getuid(), 'monitor_follow: cấu hình đã khóa nạp được')
           "
           # Backend mount thư mục trạng thái chỉ đọc.
           if docker compose -f deployment/docker-compose.yml exec -T backend sh -c 'touch /monitor-status/x' 2>/dev/null; then

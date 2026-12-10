@@ -145,15 +145,35 @@ curl -s http://127.0.0.1:30100/ready
   | Provider | Biến cần đặt |
   |---|---|
   | Gemini | `SOC_BRIEF_WORKER=gemini`, `GEMINI_API_KEY=...` (tùy chọn `GEMINI_MODEL`) |
-  | OpenRouter | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY=...` (tùy chọn `OPENROUTER_MODEL`) |
-  | Gemini, lỗi 429/5xx/timeout thì OpenRouter một lần | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=gemini_then_openrouter`, cả hai key |
+  | OpenRouter | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY=...`, `OPENROUTER_MODEL=...` (đặt tường minh) |
+  | Gemini, lỗi 429/5xx/timeout thì OpenRouter một lần | `SOC_BRIEF_WORKER=gemini`, `LLM_PROVIDER=gemini_then_openrouter`, CẢ HAI key, `OPENROUTER_MODEL=...` (đặt tường minh) |
 
   Rồi `docker compose ... up -d` lại (không cần build lại). Kiểm: `/ready` 200 và
-  `GET /api/v1/status` → `brief_worker.llm_real=true`, `provider`. Chọn LLM thật mà thiếu key của
-  provider cần dùng thì `/ready` trả 503 với `brief_llm_configured=false`, brief failure
-  `ERR_LLM_CONFIG`; alert vẫn ghi và xem được (không tự chuyển sang stub). Đặt `SOC_LLM_MAX_CALLS`
-  để chặn chi phí (trần tính cả brief stub, theo process, reset khi restart). Quay về stub: bỏ
-  `SOC_BRIEF_WORKER` (hoặc đặt `stub`) rồi `up -d`.
+  `GET /api/v1/status` → `brief_worker.llm_real=true`, `provider`. Quay về stub: bỏ
+  `SOC_BRIEF_WORKER` (hoặc đặt `stub`) rồi `up -d`. Lưu ý:
+
+  - **Thiếu key là fail closed (chủ ý)**: `/ready` có kiểm `brief_llm_configured`. Chọn worker
+    `gemini` (provider `gemini`, `openrouter` hoặc `gemini_then_openrouter`) mà thiếu key của provider
+    cần dùng thì `/ready` trả 503 với `brief_llm_configured=false`, brief failure `ERR_LLM_CONFIG`.
+    `HEALTHCHECK` của image (compose dùng nó) và bước chờ trong CI đều dựa vào `/ready`, nên container
+    sẽ `unhealthy`. Đây là chủ ý, không phải lỗi cần lách: alert vẫn ghi và xem được, không tự chuyển
+    sang stub; sửa bằng cách thêm key hoặc quay về stub.
+  - **`SOC_LLM_MAX_CALLS`** là trần chung của cả process backend (mọi worker, tính cả brief stub, reset
+    khi restart), không phải trần mỗi job. Khi Gemini lỗi (429/5xx/timeout) và chuỗi dự phòng bật, mỗi
+    job tốn 2 lần gọi (Gemini rồi OpenRouter), nên trần hết nhanh gấp đôi trong lúc Gemini sự cố.
+  - **`gemini_then_openrouter`** cần đủ cả `GEMINI_API_KEY` và `OPENROUTER_API_KEY`; thiếu một key là
+    `brief_llm_configured=false` như trên. Chi phí của OpenRouter ghi `unknown` (`llm/telemetry.py` không
+    có đơn giá cho model `openrouter:*`), nên không dùng `BudgetPolicy.max_cost_usd` của D với provider
+    này: thiếu đơn giá thì trần đó từ chối mọi lần gọi. Backend/compose chỉ có trần số lần gọi
+    (`SOC_LLM_MAX_CALLS`).
+  - **`OPENROUTER_MODEL`**: đặt tường minh mỗi khi dùng OpenRouter. Lần chạy thật đã kiểm dùng
+    `google/gemini-3.5-flash-lite`; mặc định trong code (`google/<GEMINI_MODEL hoặc model mặc định của
+    D>`) chưa được kiểm trên OpenRouter. Compose không bật chuỗi dự phòng mặc định (`LLM_PROVIDER`
+    mặc định `gemini`) và không nên đổi mặc định đó.
+  - **`model_version` của BriefResult**: brief thành công ghi model đã sinh output (ví dụ
+    `openrouter:google/gemini-3.5-flash-lite` khi OpenRouter cứu job). Brief failure ghi model của
+    provider cuối cùng có attempt thật; mã lỗi gốc của Gemini trước khi chuyển sang OpenRouter chỉ nằm
+    trong telemetry (`SOC_LLM_TELEMETRY_PATH`), không nằm trong BriefResult.
 - **Model**: mặc định (Dockerfile `ENV` và compose) là model stage `production` trong
   `ml/registry/models.v1.json`: `v0.2.0-baseline-seed-42` (DEC04 seed 42) tại t_R
   `0.617296224162088`, chỉ `binary-review`, t_H không bật. Bundle này (~0,5 MB, đã commit) được COPY
@@ -314,8 +334,8 @@ trên dashboard.
   `.dockerignore` mở ngoại lệ; không có `evaluation/fixtures` (ground truth). Token role reader đọc từ
   docker secret `soc_reader_token` (file `SOC_MONITOR_READER_TOKEN_FILE`, mặc định dùng chung file của
   Prometheus; chmod 644 để uid 10001 đọc được). `SOC_MONITOR_RUN_ID` phải trùng `--run-id` của simulator.
-  `evaluation/monitor_follow.py` nằm ở PR #183 của A (`v1.0/a-monitor-follow`); trước khi PR đó merge,
-  container `monitor` thoát lỗi thiếu module, các service khác vẫn chạy và `SocMonitorStale` báo.
+  `evaluation/monitor_follow.py` đến từ PR #183 của A (chi tiết ở mục 9). `SOC_MONITOR_RUN_ID` trống thì
+  monitor chờ, không ghi file; cho tới lần ghi đầu tiên `SocMonitorUnavailable` báo (cố ý).
 - **Chạy theo lô** (ngoài compose, trên máy có checkout repo và môi trường Python theo lockfile; đặt
   `SOC_MONITOR_STATUS_DIR=./monitor-status`, không bật service `monitor`, đặt lại ngưỡng 26 giờ như bảng luật; vẫn muốn Prometheus/Grafana thì
   `docker compose ... --profile monitoring up -d backend prometheus grafana` để không chạy `monitor`):
@@ -348,8 +368,8 @@ trên dashboard.
 
   Khớp model: so `model.model_version` của file với `model_version` của backend (`soc_model_info`), và
   khi file có `model.bundle_manifest_sha256` thì so với sha256 của `manifest.json` trong
-  `SOC_ML_BUNDLE_DIR`. Producer theo traffic thật (`monitor_follow`, PR #183) để sha null và lấy
-  `model_version` từ prediction gần nhất, nên chỉ so version. Lệch model thì `soc_monitor_degraded`
+  `SOC_ML_BUNDLE_DIR`. Producer theo traffic thật (`monitor_follow`, PR #183) để sha null và ghi
+  `model_version` là model của reference hiện tại (mục 9), nên chỉ so version. Lệch model thì `soc_monitor_degraded`
   vẫn xuất đúng như file nhưng `SocTTLDriftDegraded` không báo, `SocMonitorModelMismatch` báo.
 
   Khi `available` = 0, các metric còn lại không có sample (không bịa số). Kênh thiếu file ngưỡng thì
@@ -370,7 +390,7 @@ trên dashboard.
   mở incident và kiểm hạ tầng (sensor, định tuyến, NAT/proxy, parser); thoát khi ít nhất 4 cửa sổ liên tiếp
   không báo và C xác nhận.
 - **Giới hạn**: số liệu là của lần chạy monitor gần nhất. `monitor_live` chạy cohort CI trên server riêng
-  của nó; chỉ `monitor_follow` (service `monitor`) đọc event của backend compose, và PR đó chưa merge.
+  của nó; chỉ `monitor_follow` (service `monitor`, mục 9) đọc event của backend compose.
   Ngưỡng 900 s của `SocMonitorStale` giả định `SOC_MONITOR_EVERY_S=300`; đổi chu kỳ thì đổi ngưỡng = 3 x chu
   kỳ (cả `alerts.yml`, panel tuổi trên dashboard vận hành và `SOC_MONITOR_STALE_AFTER_S`).
   Stack mới (hoặc deployment không chạy monitor) chưa có file: `SocMonitorUnavailable` báo thường trực

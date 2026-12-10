@@ -124,10 +124,10 @@ services:
   # Monitor drift chạy liên tục bên cạnh backend: đọc event của run SOC_MONITOR_RUN_ID qua API bằng token
   # role reader, mỗi SOC_MONITOR_EVERY_S giây ghi /monitor-status/monitor-status.json (ghi nguyên tử) và file
   # state `.monitor-status.json.follow-state.json` cùng thư mục (nên volume phải ghi được ở đây).
-  # Cần evaluation/monitor_follow.py (PR #183 của A, branch v1.0/a-monitor-follow) đã merge; trước đó
-  # container thoát lỗi "No module named evaluation.monitor_follow" nhưng backend, Prometheus, Grafana
-  # vẫn chạy. Mã thoát 2 = lỗi cấu hình (token sai/thiếu quyền reader, token rỗng, run id sai): Docker
-  # khởi động lại với thời gian chờ tăng dần, xem `docker compose logs monitor`. Không có cổng mở ra ngoài.
+  # Code: evaluation/monitor_follow.py (PR #183 của A, RUNBOOK mục 9). SOC_MONITOR_RUN_ID trống thì monitor
+  # chờ, không ghi file (SocMonitorUnavailable báo tới lần ghi đầu). Mã thoát 2 = lỗi cấu hình (token
+  # sai/thiếu quyền reader, token rỗng, run id sai): Docker khởi động lại với thời gian chờ tăng dần, xem
+  # `docker compose logs monitor`. Không có cổng mở ra ngoài.
   monitor:
     profiles: ["monitoring"]
     build:
