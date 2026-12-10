@@ -1,0 +1,28 @@
+{
+  "protocol": "llm/lab/protocol.v5.json",
+  "protocol_commit": "0477b26",
+  "code_commit": "1cfa4f75022809320d559ced62deb864b036c40f",
+  "ci_run": "https://github.com/LongSei/SOC/actions/runs/48481369029",
+  "ci_workflow": ".github/workflows/rag-lab.yml (job rag-lab, ubuntu-24.04, Python 3.11.15)",
+  "artifact": "rag-lab-48481369029 (retention 30 ngày)",
+  "kb": {
+    "kb.json": {"file_sha256": "ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12", "kb_sha256": "3f04805a1ea156a37a8af498dbb969900954f8ad1db5e4c56510a474bc0040b4", "note": "KB mặc định, trùng kb_sha256 của bản dựng trước v5"},
+    "kb-v5.json": {"file_sha256": "8232e7848eeb98eb2772eafe529f52dbb34da717311c66f7cc9c1036944f8d9f", "kb_sha256": "89c6fb7a6b14a92de0429c483682d456b95962e0c40104f3da1a277ec511ea2d", "note": "--edges-v2: card và graph như kb.json, thêm khóa edges_v2"}
+  },
+  "fixtures": {
+    "demo-197": {"path": "data/fixtures/unsw-v2-demo-val", "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087"},
+    "confirm-142": {"path": "data/fixtures/unsw-v2-confirm-val", "replay_sha256": "0773e7adfe3fd8a255c6b346e7de728d657a550ddfaa3be55ab6af6bf173abf9"}
+  },
+  "files_in_repo": {
+    "demo-197/rag-lab-report.json": "5c7e7d044e1d825e409eee36fccdfbdc4d57c97fd4e64c087ed0706473ea54d0",
+    "confirm-142/rag-lab-report.json": "70f808f260913d7d4e4cc2264fc10a05c2d42310bcd1cc0496333f975b5921fa",
+    "demo-197/summary.md": "copied unchanged from artifact v5/summary.md",
+    "confirm-142/summary.md": "copied unchanged from artifact v5-confirm/summary.md"
+  },
+  "files_not_committed": {
+    "v5/retrievals.jsonl": "28d24bd0b079ceb2769cbf91545b19807a49ace75abb53ea49f62e83503b1a5d",
+    "v5-confirm/retrievals.jsonl": "cfd5d2f48bd75dd2e63fdbd81ef531c2d9d3ca9c5274922a7d9f045b180c5038",
+    "note": "Ô retrieval theo event (không nhãn); chỉ giữ trong artifact CI và bản tải về ngoài repo."
+  },
+  "cost": "0 USD: CI GitHub, không gọi API trả phí, không dùng máy thuê"
+}
