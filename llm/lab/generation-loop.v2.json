@@ -1,0 +1,80 @@
+{
+  "name": "rag-lab-generation-loop-v2",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "proposal": "G3 trong llm/lab/reports/research-20261210/README.md mục 2",
+  "goal": "Kiểm tra prompt v4 (v3 + trường features mỗi claim + số viết dạng placeholder do code điền) có giảm lỗi số đúng nhưng gán sai feature so với prompt v3 hay không, mà không đánh đổi quá nhiều tỷ lệ claim giữ lại, số brief từ LLM hay số claim.",
+  "motivation": [
+    "llm/lab/reports/research-20261210/README.md mục 2: guard v2 giữ lại 'sttl là 62 ... (thường là 29)' trong khi 29 là mốc train của dttl, mốc của sttl là 31.",
+    "llm/lab/reports/loop-gen-v1/README.md: prompt v3 (cite mã câu) gần như hết lỗi quote; lỗi còn lại là số gán sai feature, cite sai thẻ feature (do retrieval, xử lý ở nhánh khác) và claim/event tăng."
+  ],
+  "inputs": {
+    "retrieval_report": "generation-input.json của CI run 48361919724, sha256 773d64cad634e0db92239e17eadaffb53940c4fb3124161a0e7cc6d4d685d761",
+    "kb": "kb.json của CI run 48361919724, sha256 ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+    "train_quantiles": "llm/lab/kb/train-quantiles.json, sha256 3998d3def9f724ce1a871447f067e275abe0a66832a500e5e575696d59d99ee0 (cùng hash với nguồn rag-lab-train-quantiles trong kb.json)",
+    "events": "llm/lab/reports/loop-gen-v1/dev-event-ids.txt (29 event dev của cửa sổ 142, đã dùng để chỉnh ở generation-loop.v1)",
+    "variant": "R9"
+  },
+  "provider": {
+    "model": "gemini-3.1-flash-lite",
+    "temperature": "mặc định của API (runtime llm/gemini.py khóa hash trong handoff v1.0.0 của D, không sửa)",
+    "run_location": "máy của A, key từ biến môi trường GEMINI_API_KEY, không chạy trong CI"
+  },
+  "prompt_v4": {
+    "file": "llm/lab/prompts/brief-lab-v4.txt",
+    "schema": "OUTPUT_SCHEMA_V4 trong llm/lab/generation.py: claim = {text, features, citations}; features là mảng tối đa 6 tên feature (enum 43 cột UNSW-NB15); v1-v3 giữ OUTPUT_SCHEMA cũ",
+    "context_change": "Thêm event.train_reference: với mỗi feature số của event có bins train, p10 = edges[0], p90 = edges[-1], p50 = edges[4] khi đủ 9 mốc hoặc bằng mốc duy nhất khi chỉ còn 1 mốc; định dạng số như thẻ feature của KB. Nguồn là train-quantiles của KB (chỉ train, không nhãn). Context thẻ giữ như v3 (câu đánh mã S1..Sn).",
+    "post_parse": [
+      "Quote là mã câu, code điền nguyên văn câu như v3.",
+      "Claim có tên trong features không thuộc event.features bị loại: feature_not_in_event.",
+      "Text (claim, summary, limitations) có chữ số ngoài placeholder và ref [Cn] (regex số của guard) bị loại: invented_number.",
+      "Placeholder {X} điền giá trị event.features[X]; {X.p10|p50|p90} điền mốc trong train_reference[X]. Không điền được (feature lạ, giá trị thiếu, mốc không có) bị loại: placeholder_invalid. Ở claim, X phải có trong features của claim, nếu không bị loại: placeholder_feature_undeclared.",
+      "Item còn lại (đã điền số thật) đi qua verify_output với guard v3 như mọi prompt; số đã điền từ placeholder được tính là số hợp lệ của event cho lần chấm đó."
+    ],
+    "not_changed": "check_text, verify_output, guard v1-v3, prompt v1-v3 và OUTPUT_SCHEMA giữ nguyên. Mặc định CLI vẫn là prompt v1, guard v1."
+  },
+  "runs": [
+    {"id": "v3-a", "config": "R9, prompt v3, guard v3"},
+    {"id": "v4-a", "config": "R9, prompt v4, guard v3"},
+    {"id": "v3-b", "config": "R9, prompt v3, guard v3 (lần 2, đo nhiễu)"},
+    {"id": "v4-b", "config": "R9, prompt v4, guard v3 (lần 2, đo nhiễu)"}
+  ],
+  "smoke": "Trước 4 lần chạy: 1 lần gọi R9 + v4 trên event dev đầu tiên để kiểm schema v4 được API chấp nhận và placeholder điền đúng; không tính vào chỉ số, có tính vào chi phí. Nếu lỗi schema thì sửa code (không sửa luật), ghi lại, rồi mới chạy.",
+  "run_order_note": "Chạy xen kẽ theo thứ tự trên để giảm ảnh hưởng của thay đổi phía provider theo thời gian.",
+  "metrics": {
+    "claim_drop_rate": "1 - claims_kept / claims_proposed (claim thuộc observations, hypotheses, recommended_checks), tính cả lý do loại của bước v4",
+    "event_drop_rate": "Số event có ít nhất một claim bị loại / số event mà LLM trả output đọc được (không lỗi provider, không malformed/schema_invalid)",
+    "feature_miscite_rate": "Số claim bị guard v3 loại vì feature_card_mismatch (C1) / số claim đề xuất có cite ít nhất một thẻ feature",
+    "claims_per_event": "claims_proposed / 29",
+    "llm_brief_rate": "Số event có brief_source = llm / 29",
+    "misattributed_claim_rate": "Số claim giữ lại (brief từ LLM) có ít nhất một số gán sai feature / số claim giữ lại. Định nghĩa tất định trong llm.lab.generation.number_attribution: mỗi số trong text (bỏ ref [Cn] và cụm phân vị thứ tự) được gán cho các feature được nhắc tên trước nó trong cùng đoạn (ngắt bởi ';', xuống dòng, hoặc '.', ',', ':' theo sau là khoảng trắng), không có thì cho feature được nhắc gần nhất trước nó, không có feature nào trước nó thì bỏ qua; giá trị của một feature là giá trị trong event và mọi mốc train của nó (sai số tương đối 1e-3); số gán sai khi không khớp giá trị nào của feature được gán nhưng khớp giá trị của feature khác. Tên trùng từ thông dụng (state, service, proto, rate) không làm mốc gán.",
+    "misattributed_numbers": "Số lượng số gán sai và số lượng số đã kiểm (mẫu số) trong claim giữ lại; báo thêm trên toàn bộ claim đề xuất",
+    "normal_fp_intrusion": "Số claim bị loại vì confirmed_intrusion trên flow Normal bị flag nhầm (nhãn chỉ đọc ở bước chấm, từ data/fixtures/unsw-v2-confirm-val)",
+    "cost": "Token prompt/completion từ usage của report.json x giá công bố $0,25 / $1,50 mỗi triệu token"
+  },
+  "selection_rule": {
+    "incumbent": "R9 + prompt v3",
+    "choose_v4_if_all": [
+      "(a) misattributed_claim_rate của mọi lần chạy v4 thấp hơn của mọi lần chạy v3 (max(v4-a, v4-b) < min(v3-a, v3-b)). Nếu không tách được như vậy thì ghi 'chưa phân định' (chênh lệch nằm trong nhiễu giữa hai lần chạy).",
+      "(b) claim_drop_rate trung bình hai lần của v4 không cao hơn của v3 quá 3 điểm phần trăm.",
+      "(c) llm_brief_rate trung bình của v4 không thấp hơn của v3 quá 10 điểm.",
+      "(d) claims_per_event trung bình của v4 không thấp hơn 80% của v3.",
+      "(e) feature_miscite_rate trung bình của v4 không cao hơn của v3 quá 5 điểm.",
+      "(f) Không có claim confirmed_intrusion trên flow Normal bị flag nhầm ở lần chạy v4 nào."
+    ],
+    "otherwise": "Giữ prompt v3. Hòa hoặc chưa phân định thì giữ v3 (đơn giản hơn).",
+    "baseline_reference": "Chấm offline bằng number_attribution trước khi khai báo (không gọi API): R9 + v3 ở vòng v1 trên chính 29 event này có 0/211 (it2) và 1/207 (it3) claim giữ lại chứa số gán sai; các lần chạy khác 0-1,5%. Với tỷ lệ nền thấp như vậy, (a) nhiều khả năng ra 'chưa phân định'; khi đó vẫn giữ v3 và báo đủ các chỉ số còn lại. Chỉ số có thể bắt nhầm (ví dụ số nhỏ như 0, 2 trùng giá trị của nhiều feature) và bỏ sót khi claim không nêu tên cột feature.",
+    "verdict_scope": "Kết quả trên 29 event dev đã dùng để chỉnh ở vòng v1, nên chỉ làm cho v4 thành ứng viên, không phải kết luận cuối."
+  },
+  "final_confirmation": {
+    "status": "chờ",
+    "plan": "Nếu v4 được chọn: chạy R9 + v4 và R9 + v3 một lần trên cửa sổ validation mới (chưa có, người khác dựng) với cùng luật (a)-(f), khai báo trong file mới trước khi chạy."
+  },
+  "budget": {
+    "max_cost_usd": 1.0,
+    "max_calls": 116,
+    "estimate": "khoảng $0,0024-0,003 mỗi lần gọi, 116 lần gọi khoảng $0,28-0,35",
+    "stop_rule": "Trước mỗi lần chạy: chi phí thật đã dùng (token x giá công bố) cộng 29 x chi phí mỗi lần gọi cao nhất đã thấy x 1,2 (lần đầu dùng $0,003) phải không vượt $1,00; nếu vượt thì bỏ lần chạy đó và ghi lại."
+  },
+  "kept_results": "Mọi lần chạy, kể cả không đạt, đều ghi vào llm/lab/reports/loop-gen-v2/. Prompt, brief thô và text claim lưu ngoài repo; report trong repo chỉ có số liệu tổng hợp."
+}
