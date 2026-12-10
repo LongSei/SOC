@@ -127,6 +127,9 @@ Protocol khai báo trước:
 - `llm/lab/generation-guard.v5.json` (`--guard v5`, tùy chọn): v3 + N1 với parser số-feature dùng chung
   (`bind_numbers`, cũng dùng cho chỉ số `number_attribution_v2`). Bộ hồi quy đạt; chấm lại 12 lần chạy (gỡ lỗi) ở
   `llm/lab/reports/guard-v5-rescore/`: N1 loại thêm 7 claim, 6 đúng. Quyết định áp dụng chờ cửa sổ 7.
+- `llm/lab/claim-audit.v1.json`: audit claim có che, 2 người chấm, đo false negative/false positive của guard
+  (`python -m llm.lab.claim_audit sample|score`, không LLM judge). Hướng dẫn người chấm và chạy khô (nhãn mô phỏng) ở
+  `llm/lab/reports/claim-audit-kit/`. Chấm thật làm sau khi R10, prompt v4, guard v4 vào nhánh này.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.
