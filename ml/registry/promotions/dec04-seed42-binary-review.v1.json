@@ -124,7 +124,7 @@
       "Tải alert vượt khả năng xử lý mà C xác nhận.",
       "Monitor báo FPR hoặc drift vượt ngưỡng cảnh báo đã khai báo."
     ],
-    "immediate": "Trong deployment/server.env bỏ (hoặc comment) SOC_ML_BUNDLE_DIR và SOC_ML_THRESHOLD_OVERRIDE, rồi restart server. Mặc định của config.py là ml/bundle với ngưỡng 0,85 trong metadata bundle; ml/bundle không bị xóa hay sửa.",
+    "immediate": "Chạy trực tiếp bằng deployment/run_server.sh: bỏ/comment SOC_ML_BUNDLE_DIR và SOC_ML_THRESHOLD_OVERRIDE rồi restart để config.py dùng ml/bundle với ngưỡng 0,85 trong metadata. Với Docker Compose: đặt SOC_ML_BUNDLE_DIR=ml/bundle và SOC_ML_THRESHOLD_OVERRIDE= (rỗng), sau đó recreate/restart service vì Compose mặc định bundle DEC04 khi biến đường dẫn vắng mặt. ml/bundle không bị xóa hay sửa.",
     "registry": "PR đổi stage ngược lại (v0.2.0_f2_optimized -> production, v0.2.0-baseline-seed-42 -> shadow hoặc retired), qua workflow model-promotion như mọi lần đổi production.",
     "data": "Alert đã tạo giữ nguyên model_version lúc chấm; không chấm lại lịch sử."
   },

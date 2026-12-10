@@ -18,7 +18,7 @@
         "pointer": "/metrics",
         "split": "validation (đầy đủ, không tách V_A/V_B)"
       },
-      "notes": "Production cũ, chuyển sang shadow để rollback theo đề xuất ml/registry/promotions/dec04-seed42-binary-review.v1.json. Bundle ml/bundle giữ nguyên byte. Recall validation 0,986 tại 0,85 (ngưỡng chọn in-sample theo F2 trên toàn validation, manifest ghi run hashes were not recorded), thấp hơn recall_target 0,995 của DEC04. Rollback: bỏ SOC_ML_BUNDLE_DIR và SOC_ML_THRESHOLD_OVERRIDE (mặc định ml/bundle, ngưỡng của bundle) rồi PR đổi stage ngược lại."
+      "notes": "Production cũ, chuyển sang shadow để rollback theo đề xuất ml/registry/promotions/dec04-seed42-binary-review.v1.json. Bundle ml/bundle giữ nguyên byte. Recall validation 0,986 tại 0,85 (ngưỡng chọn in-sample theo F2 trên toàn validation, manifest ghi run hashes were not recorded), thấp hơn recall_target 0,995 của DEC04. Rollback trực tiếp qua run_server.sh: bỏ/comment hai biến override rồi restart để dùng ml/bundle. Qua Docker Compose: đặt SOC_ML_BUNDLE_DIR=ml/bundle và SOC_ML_THRESHOLD_OVERRIDE= (rỗng), recreate/restart service. Sau đó tạo PR đổi stage registry ngược lại."
     },
     {
       "model_version": "v0.2.0-baseline-seed-42",

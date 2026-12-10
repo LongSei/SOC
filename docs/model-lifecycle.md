@@ -31,5 +31,5 @@ Tài liệu này nối các mảnh đã có thành một vòng: train, đăng k�
 
 - Bản ghi: `ml/registry/promotions/dec04-seed42-binary-review.v1.json` (phiếu tư vấn, số liệu, điều kiện, rollback).
 - Registry trong PR: `v0.2.0-baseline-seed-42` lên production, chỉ `binary-review` tại t_R, t_H tắt; `v0.2.0_f2_optimized` sang shadow để rollback. `ml/bundle` không bị xóa hay sửa.
-- Cấu hình runtime: `SOC_ML_BUNDLE_DIR` và `SOC_ML_THRESHOLD_OVERRIDE` trong `deployment/server.env.example`. Rollback: bỏ 2 biến này rồi restart, sau đó PR đổi stage ngược lại.
+- Cấu hình runtime: `SOC_ML_BUNDLE_DIR` và `SOC_ML_THRESHOLD_OVERRIDE` trong `deployment/server.env.example`. Rollback trực tiếp qua `run_server.sh`: bỏ/comment hai biến rồi restart; qua Docker Compose: đặt `SOC_ML_BUNDLE_DIR=ml/bundle` và `SOC_ML_THRESHOLD_OVERRIDE=` (rỗng), recreate/restart service. Sau đó tạo PR đổi stage registry ngược lại.
 - Thứ tự merge: #116, #121, #127, rồi PR đề xuất. Trạng thái trên chỉ đổi khi PR đề xuất được B và C duyệt và merge.
