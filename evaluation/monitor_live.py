@@ -8,6 +8,10 @@ Nếu có ``evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json`` (
 hiệu chỉnh theo cửa sổ null) thì mỗi cửa sổ có thêm khối ``v3`` với ba kênh tách riêng: drift (40 feature,
 không có ba cột FTP/HTTP), capture_trace (tỷ lệ thiếu ba cột FTP/HTTP) và data_quality. Các trường v2 giữ nguyên.
 
+Nếu có ``thresholds.ttl.v1.json`` và ``ttl-support.v1.json`` trong ``evaluation/reports/v1.0.0-A-monitor-ttl-drift/``
+(protocol ttl-drift.v1) thì mỗi cửa sổ có thêm khối ``ttl_drift`` riêng (kênh drift TTL không cần nhãn); khối v2/v3
+không đổi. Khi đó có thêm run mô tả ``ttl_shift``: bản sao cohort control với sttl/dttl -1 từ event index 1000.
+
 Chạy trong CI (dựng server, gửi cohort control và shift qua simulator, monitor poll song song):
     python -m evaluation.monitor_live --output-dir OUT
 """
@@ -28,6 +32,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional
 import pandas as pd
 
 from evaluation import monitor_calibration as mc
+from evaluation import monitor_ttl_drift as mtd
 from evaluation import online_monitor as om
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,16 +44,26 @@ MISSING_ALERT = 0.20
 DQ_STEP = 0.20
 PAGE = 500
 FTP_HTTP = om.MISSINGNESS
+TTL_SHIFT_RUN, TTL_SHIFT_START, TTL_SHIFT = "monitor-control-ttl-shift", 1000, -1
+
+
+def is_flagged(state: Any) -> bool:
+    """Event có alert từ prediction thành công (không gồm unscored/processing/not_flagged)."""
+    state = str(state or "")
+    return state.startswith(mtd.FLAGGED_STATES_PREFIX) or state == "internal_error"
 
 
 class LiveMonitor:
     """Nhận từng item của API theo thứ tự lưu; trả báo cáo cửa sổ khi đủ event."""
 
     def __init__(self, columns: List[str], reference_size: int = REFERENCE_SIZE, window: int = WINDOW,
-                 thresholds: Optional[Dict[str, Any]] = None):
+                 thresholds: Optional[Dict[str, Any]] = None, ttl: Optional[Dict[str, Any]] = None):
         self.columns = list(columns)
         self.thresholds = thresholds
+        self.ttl = ttl if ttl and all(c in self.columns for c in ("state", *mtd.TTL)) else None
+        self._ttl_reference: Optional[om.FrozenReference] = None
         self._buffer_states: List[bool] = []
+        self._buffer_flagged: List[bool] = []
         self.reference_size, self.window = reference_size, window
         self.seen = 0
         self.warmup_skipped: Dict[str, int] = {}
@@ -90,15 +105,18 @@ class LiveMonitor:
                 self.reference = om.FrozenReference.build(frame)
                 self.reference_missing = {c: float(frame[c].isna().mean()) for c in self.columns}
                 self.reference_end_index = index
+                if self.ttl:
+                    self._ttl_reference = mtd.ttl_reference(frame)
             return None
         if self._buffer_start is None:
             self._buffer_start = index
         self._buffer.append(row)
         self._buffer_states.append(item.get("state") == "not_flagged")
+        self._buffer_flagged.append(is_flagged(item.get("state")))
         if len(self._buffer) < self.window:
             return None
         report = self._evaluate(self._buffer, self._buffer_start)
-        self._buffer, self._buffer_start, self._buffer_states = [], None, []
+        self._buffer, self._buffer_start, self._buffer_states, self._buffer_flagged = [], None, [], []
         return report
 
     def _evaluate(self, rows: List[Dict[str, Any]], start: int) -> Dict[str, Any]:
@@ -128,6 +146,10 @@ class LiveMonitor:
             stats = mc.window_stats({"ref": self.reference, "missing": self.reference_missing}, frame,
                                     self._buffer_states[:len(rows)])
             report["v3"] = {**mc.evaluate(stats, self.thresholds), "not_flagged_events": stats["not_flagged_events"]}
+        if self.ttl and self._ttl_reference is not None:
+            feats = mtd.window_features(frame, self.ttl["support"], self._ttl_reference,
+                                        self._buffer_flagged[:len(rows)])
+            report["ttl_drift"] = mtd.evaluate(feats, self.ttl["thresholds"])
         self.windows.append(report)
         return report
 
@@ -237,6 +259,29 @@ def descriptive_v3(control: Dict[str, Any], shift: Dict[str, Any], switch_index:
             "shift_post_switch_capture_trace_alarm": count(after, "capture_trace_alarm")}
 
 
+def descriptive_ttl(runs: Dict[str, Any], switch_index: int, ttl: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Kênh ttl_drift (ttl-drift.v1) trên các run CI (mô tả; cohort trộn V_A và V_B)."""
+    if not ttl:
+        return None
+
+    def count(windows):
+        ws = [w for w in windows if "ttl_drift" in w]
+        return {"windows": len(ws), "alarm": sum(w["ttl_drift"]["alarm"] for w in ws),
+                "alarm_windows": [w["window"] for w in ws if w["ttl_drift"]["alarm"]]}
+
+    out: Dict[str, Any] = {"thresholds_file": ttl.get("thresholds_file"),
+                           "control": count(runs["control"]["monitor"]["windows"]),
+                           "shift_bytes_ftp_cohort": count(runs["shift"]["monitor"]["windows"])}
+    if "ttl_shift" in runs:
+        windows = runs["ttl_shift"]["monitor"]["windows"]
+        sw = runs["ttl_shift"]["switch_event_index"]
+        out["ttl_shift"] = {"switch_event_index": sw, "shift": TTL_SHIFT,
+                            "before": count([w for w in windows if w["end_index"] < sw]),
+                            "after": count([w for w in windows if w["start_index"] >= sw]),
+                            "straddle": count([w for w in windows if w["start_index"] < sw <= w["end_index"]])}
+    return out
+
+
 def summary_markdown(report: Dict[str, Any]) -> str:
     acc = report["acceptance"]
     lines = ["# Monitor online v2: chạy liên tục, reference từ luồng bình thường đầu run", "",
@@ -285,6 +330,30 @@ def summary_markdown(report: Dict[str, Any]) -> str:
                              f"{', '.join(x['drift_features'][:3]) or '-'} | {', '.join(x['capture_trace_columns']) or '-'} | "
                              f"{x['not_flagged_events']} |")
             lines.append("")
+    ttl = report.get("descriptive_ttl")
+    if ttl:
+        lines += ["## Kênh ttl_drift (ttl-drift.v1, mô tả)", "",
+                  f"Ngưỡng: `{ttl['thresholds_file']}`. Run control: {ttl['control']['alarm']}/{ttl['control']['windows']} "
+                  f"cửa sổ alarm. Run shift (bytes/FTP-HTTP): {ttl['shift_bytes_ftp_cohort']['alarm']}/"
+                  f"{ttl['shift_bytes_ftp_cohort']['windows']}."]
+        if "ttl_shift" in ttl:
+            t = ttl["ttl_shift"]
+            lines.append(f"Run ttl_shift (sttl/dttl {t['shift']:+d} từ event {t['switch_event_index']}): trước "
+                         f"{t['before']['alarm']}/{t['before']['windows']}, giáp {t['straddle']['alarm']}/"
+                         f"{t['straddle']['windows']}, sau {t['after']['alarm']}/{t['after']['windows']}.")
+        lines += ["", "| run: cửa sổ | Event | ttl_drift | Đặc trưng alarm | oos_triple | psi_sttl | flagged |",
+                  "|---|---|---|---|---:|---:|---:|"]
+        for name in ("control", "shift", "ttl_shift"):
+            if name not in report["runs"]:
+                continue
+            for w in report["runs"][name]["monitor"]["windows"]:
+                if "ttl_drift" not in w:
+                    continue
+                x = w["ttl_drift"]
+                lines.append(f"| {name}: {w['window']} | {w['start_index']}-{w['end_index']} | {x['alarm']} | "
+                             f"{', '.join(x['features']) or '-'} | {x['values'].get('oos_triple')} | "
+                             f"{x['values'].get('psi_sttl')} | {x['flagged_events']} |")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -300,6 +369,7 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
                               .read_text(encoding="utf-8-sig"))["feature_columns"])
     tokens = {u: secrets.token_urlsafe(24) for u in ("analyst-a", "reader-1", "sim-ingest")}
     thresholds = mc.load_thresholds()
+    ttl = mtd.load_live_config()
     models = op.resolve_models()
     prod_setup = op.production_setup(models)
     runs: Dict[str, Any] = {}
@@ -315,11 +385,15 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
         try:
             op.wait_ready(base, proc)
             api = op.Api(base, tokens)
-            for name in ("control", "shift"):
-                replay = COHORTS / name / "runtime/replay.jsonl"
+            plan = [(name, COHORTS / name / "runtime/replay.jsonl") for name in ("control", "shift")]
+            if ttl:
+                mtd.ttl_shift_cohort(COHORTS / "control/runtime/replay.jsonl", tmp / "ttl-shift", TTL_SHIFT_RUN,
+                                     TTL_SHIFT_START, TTL_SHIFT)
+                plan.append(("ttl_shift", tmp / "ttl-shift/runtime/replay.jsonl"))
+            for name, replay in plan:
                 events, manifest, _ = load_replay(replay)
                 run_id = events[0]["run_id"]
-                monitor = LiveMonitor(columns, thresholds=thresholds)
+                monitor = LiveMonitor(columns, thresholds=thresholds, ttl=ttl)
 
                 def get_page(cursor, run_id=run_id):
                     query = f"limit={PAGE}" + (f"&cursor={urllib.parse.quote(cursor)}" if cursor else "")
@@ -350,7 +424,7 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
     for token in tokens.values():
         server_log = server_log.replace(token, "***")
     switch = runs["shift"]["switch_event_index"]
-    parity_ok = all(runs[n]["feature_parity"]["passed"] for n in runs)
+    parity_ok = all(runs[n]["feature_parity"]["passed"] for n in ("control", "shift"))
     acc = acceptance(runs["control"]["monitor"], runs["shift"]["monitor"], switch, parity_ok)
     report = {"protocol": str(PROTOCOL.relative_to(ROOT)), "protocol_sha256": om.sha256(PROTOCOL), "commit": commit,
               "production": {"source": models["source"], "registry": models.get("registry"),
@@ -359,7 +433,8 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
               "thresholds_v3": (str(mc.THRESHOLDS.relative_to(ROOT)) if thresholds else None),
               "runs": runs, "acceptance": acc,
               "descriptive": descriptive(runs["control"]["monitor"], runs["shift"]["monitor"], switch),
-              "descriptive_v3": descriptive_v3(runs["control"]["monitor"], runs["shift"]["monitor"], switch, thresholds)}
+              "descriptive_v3": descriptive_v3(runs["control"]["monitor"], runs["shift"]["monitor"], switch, thresholds),
+              "descriptive_ttl": descriptive_ttl(runs, switch, ttl)}
     output_dir.mkdir(parents=True)
     (output_dir / "monitor-v2-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     (output_dir / "summary.md").write_text(summary_markdown(report))
