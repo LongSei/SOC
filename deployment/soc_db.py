@@ -243,9 +243,9 @@ def main(argv: List[str] | None = None) -> int:
         else:
             out = metrics(args.db)
     except (FileNotFoundError, FileExistsError, sqlite3.Error) as exc:
-        print(json.dumps({"ok": False, "error": type(exc).__name__, "detail": str(exc)}, ensure_ascii=False))
+        print(json.dumps({"ok": False, "error": type(exc).__name__, "detail": str(exc)}, ensure_ascii=True))
         return 2
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    print(json.dumps(out, ensure_ascii=True, indent=2))
     return 0 if out.get("ok") else 1
 
 
