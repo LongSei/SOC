@@ -1,0 +1,113 @@
+{
+  "protocol_id": "rag-lab-retrieval-v5",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-10",
+  "supersedes": "Không thay protocol v3 (llm/lab/protocol.v3.json giữ nguyên). v5 chỉ thêm ba variant so với R9.",
+  "purpose": "Kiểm hai sửa đổi tất định do review độc lập đề xuất (llm/lab/reports/research-20261210/README.md mục 1, R3 và R4): luật profiler v2 và bảng cạnh observation->technique v2. Đo theo chỉ số v3 (L01, L02, L04 ở mức retrieval) và tỷ lệ kích hoạt quan sát không dùng nhãn. Không chấm theo category tấn công.",
+  "design_disclosure": "Thiết kế v5 biết các con số review đã tính trên cửa sổ 142 và 197 (ví dụ high_rate_source 50/52 lần trùng single_packet_probe, http_large_body 95/101 flow HTTP, missing_ftp_http_fields 87,6% flow). Vì vậy cả hai fixture data/fixtures/unsw-v2-demo-val (cửa sổ 197) và data/fixtures/unsw-v2-confirm-val (cửa sổ 142) chỉ là dev cho v5. Verdict v5 cao nhất là 'ứng viên (dev)'; muốn đề xuất áp vào runtime phải chạy lại đúng luật này trên một cửa sổ validation mới chưa dùng (không phải 197, 142), việc đó cần máy thuê và duyệt chi phí riêng.",
+  "fixtures": [
+    {
+      "path": "data/fixtures/unsw-v2-demo-val",
+      "window": 197,
+      "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+      "role": "dev"
+    },
+    {
+      "path": "data/fixtures/unsw-v2-confirm-val",
+      "window": 142,
+      "replay_sha256": "0773e7adfe3fd8a255c6b346e7de728d657a550ddfaa3be55ab6af6bf173abf9",
+      "role": "dev (đã dùng cho xác nhận v3 và cho review)"
+    }
+  ],
+  "events": {
+    "scoring": "ml.adapter.PredictionAdapter(bundle_dir='ml/bundle'), ngưỡng production trong metadata bundle, không override (như v3)",
+    "keep": "Chỉ event được flag cho retrieval và chỉ số v3",
+    "firing_population": "Tỷ lệ kích hoạt quan sát tính trên MỌI event của replay (có features hợp lệ) và riêng trên event được flag theo split; chỉ dùng features, không dùng nhãn hay score"
+  },
+  "split": {
+    "rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out (như v3)",
+    "use": "Verdict tính trên held_out của từng fixture; dev ghi mô tả. Không có ngưỡng nào chọn trên dữ liệu."
+  },
+  "variant_order": ["R9", "R12", "R13", "R14"],
+  "variants": [
+    {"id": "R9", "extends": null, "technique": "gốc: graph expansion + lọc căn cứ (như v3), profiler v1, bảng cạnh v1"},
+    {"id": "R12", "extends": "R9", "technique": "R9 + luật profiler v2"},
+    {"id": "R13", "extends": "R9", "technique": "R9 + bảng cạnh v2 (llm/lab/kb/observation_techniques.v2.json)"},
+    {"id": "R14", "extends": "R9", "technique": "R9 + luật profiler v2 + bảng cạnh v2"}
+  ],
+  "profiler_rules_v2": {
+    "implementation": "llm/lab/profiler_v2.py: chạy profiler v1 rồi sửa đúng bốn luật dưới đây; deviating_features và mọi luật khác giữ nguyên.",
+    "high_rate_source": "Bật khi sload > p90 train (như v1) VÀ dur thuộc band khác '<=p10' và khác 'missing' VÀ spkts >= 3. Lý do: sload = bit/giây chia cho dur nên phình khi dur gần 0; 1-2 gói không đo được tốc độ (single_packet_probe đã mô tả trường hợp này). Evidence: sload, dur, spkts.",
+    "http_large_body": "Bật khi res_bdy_len > p90 train của dbytes (mốc cuối của bins dbytes trong llm/lab/kb/train-quantiles.json, 50996 byte). Lý do: p90 res_bdy_len trên train bằng 0 nên luật v1 bật cho gần mọi flow HTTP có body. Quantile train có điều kiện res_bdy_len > 0 KHÔNG có trong train-quantiles.json và máy làm việc không có split train dựng sẵn (chỉ có raw), nên dùng phương án tất định khai báo này: body HTTP lớn hơn tổng byte phía đích của 90% flow train. Tính quantile có điều kiện từ train là việc sau (cần dựng lại dataset trên máy thuê). Evidence: res_bdy_len.",
+    "missing_ftp_http_fields": "Không còn là observation. Chuyển sang profile['data_quality_flags'] (cùng điều kiện và evidence như v1). Lý do: mô tả độ phủ dữ liệu (đợt ghi P2 để trống ba cột), không phải hành vi.",
+    "incomplete_handshake": "Chỉ áp khi proto == 'tcp' (state INT/REQ/RST, hoặc CON với dpkts = 0, như v1). Lý do: bắt tay chỉ có nghĩa với TCP; UNSW ghi state INT/CON cho udp. Evidence thêm proto.",
+    "output": "profile v2 có thêm khóa 'rules_version': 'v2' và 'data_quality_flags'. profile v1 không đổi."
+  },
+  "edges_v2": {
+    "file": "llm/lab/kb/observation_techniques.v2.json",
+    "attack_version": "enterprise-attack-20.1 (bundle ghim trong llm/lab/kb/sources.lock.json); từng technique đã đối chiếu trang attack.mitre.org ngày 2026-12-10, link ghi trong file",
+    "keep": [
+      "single_packet_probe -> T1046 moderate, T1595 moderate",
+      "no_response -> T1046 moderate, T1595 weak",
+      "incomplete_handshake -> T1046 weak",
+      "repeated_dst_connections -> T1499 weak",
+      "http_activity -> T1190 weak; http_large_body -> T1190 weak (review không đề xuất đổi; T1190 nêu website/web server là đích thường gặp)"
+    ],
+    "changed": [
+      "high_rate_source: bỏ T1498 moderate và T1499 weak; thêm T1498.001 Direct Network Flood weak",
+      "repeated_service_connections: bỏ T1499 moderate và T1498 weak; thêm T1499.002 Service Exhaustion Flood weak",
+      "fanout_same_source: T1046 và T1595.001 hạ từ moderate xuống weak (ct_src_ltm, ct_src_dport_ltm đếm kết nối cùng nguồn, không đếm số đích khác nhau)"
+    ],
+    "unmapped_new": [
+      "same_ip_port (trang T1499 không nhắc land attack hay gói trùng địa chỉ/cổng nguồn-đích)",
+      "ftp_activity (T1210 là lateral movement bên trong mạng; trang không nhắc FTP; dùng FTP không phải dấu hiệu khai thác)",
+      "large_upload (T1570 là chuyển công cụ giữa các máy trong môi trường đã bị xâm nhập, phân biệt bằng ngữ cảnh host, không bằng thống kê byte của flow)"
+    ],
+    "unmapped_kept": ["dns_activity", "large_download", "missing_ftp_http_fields", "packet_loss", "short_flow", "ttl_anomaly"],
+    "kb": "KB mặc định không đổi. CI dựng thêm kb-v5.json bằng 'python -m llm.lab.kb.build --edges-v2': cùng card và graph với kb.json, thêm khóa 'edges_v2' gồm cạnh suggests v2, card technique cho đích mới (T1498.001, T1499.002, dựng từ bundle ghim) và cạnh mitigated_by của chúng tới card mitigation đã có. Card mới chỉ vào context qua graph expansion (không vào chỉ mục BM25), nên ô BM25 của R13/R14 giống R9.",
+    "grounding_semantics": "Như v3: card technique có căn cứ khi id là đích của cạnh suggests từ observation có thật của event, hoặc là technique cha của sub-technique như vậy. Card sub-technique KHÔNG có căn cứ nếu bảng chỉ có cạnh tới technique cha."
+  },
+  "feature_cards_v2": {
+    "status": "chuẩn bị, chưa bật trong v5",
+    "change": "Chín thẻ có câu 'all nine deciles p10 to p90 equal X' đổi thành câu nói rõ ít nhất 80% dòng train bằng X; thẻ sload/dload thêm câu phân biệt chiều nguồn->đích và đích->nguồn (bit/giây) và lưu ý giá trị cực lớn khi dur gần 0.",
+    "flag": "python -m llm.lab.kb.build --feature-cards v2 (mặc định v1, KB không đổi)",
+    "why_not_run": "Đổi text thẻ feature làm đổi BM25 của mọi variant; cần variant và luật riêng. v5 không dùng cờ này."
+  },
+  "metrics": {
+    "grounding_t1": "Năm chỉ số v3 (unsupported_technique_rate, supported_technique_recall, feature_coverage, observation_coverage, response_detection_analysis) tính với profile của chính variant và bảng cạnh v1.",
+    "grounding_t2": "Như grounding_t1 nhưng bảng cạnh v2 (cạnh suggests v2, tag observation của card technique theo bảng v2).",
+    "grounding_ref": "Mô tả: profile v1 + bảng v1, đúng định nghĩa v3 cho mọi variant (mốc cố định). Hướng lệch đã biết: variant dùng profile v2 bị tính thiếu ở các quan sát v2 coi là không hợp lệ.",
+    "false_technique_rate": "Như v3, dùng nhãn: flow Normal bị flag nhầm có ô technique khác rỗng. Chỉ làm điều kiện chặn.",
+    "latency_ms": "p50/p95 trên mỗi event của profile (v1 hoặc v2 theo variant) + retrieve, như v3.",
+    "firing_rates": "Mỗi observation: số event bật / mẫu số, profile v1 và v2, trên mọi event replay và trên event được flag theo split. Kèm data_quality_flags v2. Không dùng nhãn.",
+    "descriptive": "Tỷ lệ card technique thêm qua graph chỉ có cạnh weak; số technique có căn cứ trung bình trên event đủ điều kiện, theo bảng v1 và v2."
+  },
+  "firing_checks": {
+    "population": "Mọi event replay của fixture có features hợp lệ, profile v2",
+    "F1": "Số event có cả high_rate_source và single_packet_probe = 0",
+    "F2": "http_large_body bật ở <= 25% event có http_activity (nếu không có event http_activity: không áp dụng, ghi rõ)",
+    "F3": "missing_ftp_http_fields không còn trong observations (0 lần) VÀ số event có cờ data_quality missing_ftp_http_fields bằng số lần bật observation đó ở v1",
+    "F4": "Số event có incomplete_handshake với proto khác 'tcp' = 0",
+    "applies_to": ["R12", "R14"]
+  },
+  "adoption_rule": {
+    "version": 5,
+    "compare": "R12, R13, R14 so với R9 trên held_out của từng fixture",
+    "max_worsening_points": 5.0,
+    "max_p95_latency_ms": 500,
+    "latency_environment": "CI ubuntu-24.04 CPU",
+    "rule": "Ứng viên (dev) nếu: (1) với CẢ grounding_t1 VÀ grounding_t2, không chỉ số nào trong năm chỉ số v3 xấu đi quá 5 điểm so với R9 (unsupported_technique_rate tăng, các chỉ số còn lại giảm); (2) false_technique_rate không tăng quá 5 điểm so với R9; (3) p95 latency <= 500 ms; (4) với R12 và R14: F1-F4 đều đạt trên fixture đó. Không yêu cầu cải thiện 10 điểm như v3 vì mục tiêu là sửa tính đúng của quan sát và cạnh (căn cứ ngoài: review và trang ATT&CK), không phải tăng chỉ số; điều kiện (1) bắt buộc cả hai bảng để bảng v2 không tự chứng minh. Ngược lại: không đề xuất.",
+    "both_fixtures": "Ghi verdict riêng cho mỗi fixture. Chỉ nói 'ứng viên (dev) trên cả hai cửa sổ' khi cả hai đều đạt.",
+    "verdict_yes": "ứng viên (dev)",
+    "verdict_no": "không đề xuất",
+    "verdict_not_run": "chưa chạy"
+  },
+  "confirmation": "Không áp vào runtime từ kết quả này. Cần chạy lại cùng luật trên một cửa sổ validation mới (không phải 197, 142) và D review bảng cạnh v2.",
+  "limits": [
+    "Cả hai fixture là dev cho v5; số đo chỉ mô tả.",
+    "Event Normal bị flag nhầm ở held-out rất ít, false_technique_rate có mẫu số nhỏ.",
+    "Ngưỡng http_large_body v2 là proxy tất định (p90 dbytes train), không phải quantile có điều kiện của res_bdy_len.",
+    "Chỉ số căn cứ dựa trên bảng cạnh; báo theo cả bảng v1 và v2, nhưng cả hai đều là khai báo của dự án, chưa có người chấm độc lập (đề xuất R4 cần hai người chấm mù và kappa).",
+    "Latency đo trên runner CI dùng chung, có nhiễu."
+  ]
+}

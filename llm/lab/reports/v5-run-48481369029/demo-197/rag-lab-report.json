@@ -1,0 +1,1986 @@
+{
+  "report_version": "rag-lab-report-v5",
+  "git_commit": "1cfa4f75022809320d559ced62deb864b036c40f",
+  "protocol": {
+    "protocol_id": "rag-lab-retrieval-v5",
+    "status": "declared_before_run",
+    "declared_at": "2026-12-10",
+    "supersedes": "Không thay protocol v3 (llm/lab/protocol.v3.json giữ nguyên). v5 chỉ thêm ba variant so với R9.",
+    "purpose": "Kiểm hai sửa đổi tất định do review độc lập đề xuất (llm/lab/reports/research-20261210/README.md mục 1, R3 và R4): luật profiler v2 và bảng cạnh observation->technique v2. Đo theo chỉ số v3 (L01, L02, L04 ở mức retrieval) và tỷ lệ kích hoạt quan sát không dùng nhãn. Không chấm theo category tấn công.",
+    "design_disclosure": "Thiết kế v5 biết các con số review đã tính trên cửa sổ 142 và 197 (ví dụ high_rate_source 50/52 lần trùng single_packet_probe, http_large_body 95/101 flow HTTP, missing_ftp_http_fields 87,6% flow). Vì vậy cả hai fixture data/fixtures/unsw-v2-demo-val (cửa sổ 197) và data/fixtures/unsw-v2-confirm-val (cửa sổ 142) chỉ là dev cho v5. Verdict v5 cao nhất là 'ứng viên (dev)'; muốn đề xuất áp vào runtime phải chạy lại đúng luật này trên một cửa sổ validation mới chưa dùng (không phải 197, 142), việc đó cần máy thuê và duyệt chi phí riêng.",
+    "fixtures": [
+      {
+        "path": "data/fixtures/unsw-v2-demo-val",
+        "window": 197,
+        "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+        "role": "dev"
+      },
+      {
+        "path": "data/fixtures/unsw-v2-confirm-val",
+        "window": 142,
+        "replay_sha256": "0773e7adfe3fd8a255c6b346e7de728d657a550ddfaa3be55ab6af6bf173abf9",
+        "role": "dev (đã dùng cho xác nhận v3 và cho review)"
+      }
+    ],
+    "events": {
+      "scoring": "ml.adapter.PredictionAdapter(bundle_dir='ml/bundle'), ngưỡng production trong metadata bundle, không override (như v3)",
+      "keep": "Chỉ event được flag cho retrieval và chỉ số v3",
+      "firing_population": "Tỷ lệ kích hoạt quan sát tính trên MỌI event của replay (có features hợp lệ) và riêng trên event được flag theo split; chỉ dùng features, không dùng nhãn hay score"
+    },
+    "split": {
+      "rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out (như v3)",
+      "use": "Verdict tính trên held_out của từng fixture; dev ghi mô tả. Không có ngưỡng nào chọn trên dữ liệu."
+    },
+    "variant_order": [
+      "R9",
+      "R12",
+      "R13",
+      "R14"
+    ],
+    "variants": [
+      {
+        "id": "R9",
+        "extends": null,
+        "technique": "gốc: graph expansion + lọc căn cứ (như v3), profiler v1, bảng cạnh v1"
+      },
+      {
+        "id": "R12",
+        "extends": "R9",
+        "technique": "R9 + luật profiler v2"
+      },
+      {
+        "id": "R13",
+        "extends": "R9",
+        "technique": "R9 + bảng cạnh v2 (llm/lab/kb/observation_techniques.v2.json)"
+      },
+      {
+        "id": "R14",
+        "extends": "R9",
+        "technique": "R9 + luật profiler v2 + bảng cạnh v2"
+      }
+    ],
+    "profiler_rules_v2": {
+      "implementation": "llm/lab/profiler_v2.py: chạy profiler v1 rồi sửa đúng bốn luật dưới đây; deviating_features và mọi luật khác giữ nguyên.",
+      "high_rate_source": "Bật khi sload > p90 train (như v1) VÀ dur thuộc band khác '<=p10' và khác 'missing' VÀ spkts >= 3. Lý do: sload = bit/giây chia cho dur nên phình khi dur gần 0; 1-2 gói không đo được tốc độ (single_packet_probe đã mô tả trường hợp này). Evidence: sload, dur, spkts.",
+      "http_large_body": "Bật khi res_bdy_len > p90 train của dbytes (mốc cuối của bins dbytes trong llm/lab/kb/train-quantiles.json, 50996 byte). Lý do: p90 res_bdy_len trên train bằng 0 nên luật v1 bật cho gần mọi flow HTTP có body. Quantile train có điều kiện res_bdy_len > 0 KHÔNG có trong train-quantiles.json và máy làm việc không có split train dựng sẵn (chỉ có raw), nên dùng phương án tất định khai báo này: body HTTP lớn hơn tổng byte phía đích của 90% flow train. Tính quantile có điều kiện từ train là việc sau (cần dựng lại dataset trên máy thuê). Evidence: res_bdy_len.",
+      "missing_ftp_http_fields": "Không còn là observation. Chuyển sang profile['data_quality_flags'] (cùng điều kiện và evidence như v1). Lý do: mô tả độ phủ dữ liệu (đợt ghi P2 để trống ba cột), không phải hành vi.",
+      "incomplete_handshake": "Chỉ áp khi proto == 'tcp' (state INT/REQ/RST, hoặc CON với dpkts = 0, như v1). Lý do: bắt tay chỉ có nghĩa với TCP; UNSW ghi state INT/CON cho udp. Evidence thêm proto.",
+      "output": "profile v2 có thêm khóa 'rules_version': 'v2' và 'data_quality_flags'. profile v1 không đổi."
+    },
+    "edges_v2": {
+      "file": "llm/lab/kb/observation_techniques.v2.json",
+      "attack_version": "enterprise-attack-20.1 (bundle ghim trong llm/lab/kb/sources.lock.json); từng technique đã đối chiếu trang attack.mitre.org ngày 2026-12-10, link ghi trong file",
+      "keep": [
+        "single_packet_probe -> T1046 moderate, T1595 moderate",
+        "no_response -> T1046 moderate, T1595 weak",
+        "incomplete_handshake -> T1046 weak",
+        "repeated_dst_connections -> T1499 weak",
+        "http_activity -> T1190 weak; http_large_body -> T1190 weak (review không đề xuất đổi; T1190 nêu website/web server là đích thường gặp)"
+      ],
+      "changed": [
+        "high_rate_source: bỏ T1498 moderate và T1499 weak; thêm T1498.001 Direct Network Flood weak",
+        "repeated_service_connections: bỏ T1499 moderate và T1498 weak; thêm T1499.002 Service Exhaustion Flood weak",
+        "fanout_same_source: T1046 và T1595.001 hạ từ moderate xuống weak (ct_src_ltm, ct_src_dport_ltm đếm kết nối cùng nguồn, không đếm số đích khác nhau)"
+      ],
+      "unmapped_new": [
+        "same_ip_port (trang T1499 không nhắc land attack hay gói trùng địa chỉ/cổng nguồn-đích)",
+        "ftp_activity (T1210 là lateral movement bên trong mạng; trang không nhắc FTP; dùng FTP không phải dấu hiệu khai thác)",
+        "large_upload (T1570 là chuyển công cụ giữa các máy trong môi trường đã bị xâm nhập, phân biệt bằng ngữ cảnh host, không bằng thống kê byte của flow)"
+      ],
+      "unmapped_kept": [
+        "dns_activity",
+        "large_download",
+        "missing_ftp_http_fields",
+        "packet_loss",
+        "short_flow",
+        "ttl_anomaly"
+      ],
+      "kb": "KB mặc định không đổi. CI dựng thêm kb-v5.json bằng 'python -m llm.lab.kb.build --edges-v2': cùng card và graph với kb.json, thêm khóa 'edges_v2' gồm cạnh suggests v2, card technique cho đích mới (T1498.001, T1499.002, dựng từ bundle ghim) và cạnh mitigated_by của chúng tới card mitigation đã có. Card mới chỉ vào context qua graph expansion (không vào chỉ mục BM25), nên ô BM25 của R13/R14 giống R9.",
+      "grounding_semantics": "Như v3: card technique có căn cứ khi id là đích của cạnh suggests từ observation có thật của event, hoặc là technique cha của sub-technique như vậy. Card sub-technique KHÔNG có căn cứ nếu bảng chỉ có cạnh tới technique cha."
+    },
+    "feature_cards_v2": {
+      "status": "chuẩn bị, chưa bật trong v5",
+      "change": "Chín thẻ có câu 'all nine deciles p10 to p90 equal X' đổi thành câu nói rõ ít nhất 80% dòng train bằng X; thẻ sload/dload thêm câu phân biệt chiều nguồn->đích và đích->nguồn (bit/giây) và lưu ý giá trị cực lớn khi dur gần 0.",
+      "flag": "python -m llm.lab.kb.build --feature-cards v2 (mặc định v1, KB không đổi)",
+      "why_not_run": "Đổi text thẻ feature làm đổi BM25 của mọi variant; cần variant và luật riêng. v5 không dùng cờ này."
+    },
+    "metrics": {
+      "grounding_t1": "Năm chỉ số v3 (unsupported_technique_rate, supported_technique_recall, feature_coverage, observation_coverage, response_detection_analysis) tính với profile của chính variant và bảng cạnh v1.",
+      "grounding_t2": "Như grounding_t1 nhưng bảng cạnh v2 (cạnh suggests v2, tag observation của card technique theo bảng v2).",
+      "grounding_ref": "Mô tả: profile v1 + bảng v1, đúng định nghĩa v3 cho mọi variant (mốc cố định). Hướng lệch đã biết: variant dùng profile v2 bị tính thiếu ở các quan sát v2 coi là không hợp lệ.",
+      "false_technique_rate": "Như v3, dùng nhãn: flow Normal bị flag nhầm có ô technique khác rỗng. Chỉ làm điều kiện chặn.",
+      "latency_ms": "p50/p95 trên mỗi event của profile (v1 hoặc v2 theo variant) + retrieve, như v3.",
+      "firing_rates": "Mỗi observation: số event bật / mẫu số, profile v1 và v2, trên mọi event replay và trên event được flag theo split. Kèm data_quality_flags v2. Không dùng nhãn.",
+      "descriptive": "Tỷ lệ card technique thêm qua graph chỉ có cạnh weak; số technique có căn cứ trung bình trên event đủ điều kiện, theo bảng v1 và v2."
+    },
+    "firing_checks": {
+      "population": "Mọi event replay của fixture có features hợp lệ, profile v2",
+      "F1": "Số event có cả high_rate_source và single_packet_probe = 0",
+      "F2": "http_large_body bật ở <= 25% event có http_activity (nếu không có event http_activity: không áp dụng, ghi rõ)",
+      "F3": "missing_ftp_http_fields không còn trong observations (0 lần) VÀ số event có cờ data_quality missing_ftp_http_fields bằng số lần bật observation đó ở v1",
+      "F4": "Số event có incomplete_handshake với proto khác 'tcp' = 0",
+      "applies_to": [
+        "R12",
+        "R14"
+      ]
+    },
+    "adoption_rule": {
+      "version": 5,
+      "compare": "R12, R13, R14 so với R9 trên held_out của từng fixture",
+      "max_worsening_points": 5.0,
+      "max_p95_latency_ms": 500,
+      "latency_environment": "CI ubuntu-24.04 CPU",
+      "rule": "Ứng viên (dev) nếu: (1) với CẢ grounding_t1 VÀ grounding_t2, không chỉ số nào trong năm chỉ số v3 xấu đi quá 5 điểm so với R9 (unsupported_technique_rate tăng, các chỉ số còn lại giảm); (2) false_technique_rate không tăng quá 5 điểm so với R9; (3) p95 latency <= 500 ms; (4) với R12 và R14: F1-F4 đều đạt trên fixture đó. Không yêu cầu cải thiện 10 điểm như v3 vì mục tiêu là sửa tính đúng của quan sát và cạnh (căn cứ ngoài: review và trang ATT&CK), không phải tăng chỉ số; điều kiện (1) bắt buộc cả hai bảng để bảng v2 không tự chứng minh. Ngược lại: không đề xuất.",
+      "both_fixtures": "Ghi verdict riêng cho mỗi fixture. Chỉ nói 'ứng viên (dev) trên cả hai cửa sổ' khi cả hai đều đạt.",
+      "verdict_yes": "ứng viên (dev)",
+      "verdict_no": "không đề xuất",
+      "verdict_not_run": "chưa chạy"
+    },
+    "confirmation": "Không áp vào runtime từ kết quả này. Cần chạy lại cùng luật trên một cửa sổ validation mới (không phải 197, 142) và D review bảng cạnh v2.",
+    "limits": [
+      "Cả hai fixture là dev cho v5; số đo chỉ mô tả.",
+      "Event Normal bị flag nhầm ở held-out rất ít, false_technique_rate có mẫu số nhỏ.",
+      "Ngưỡng http_large_body v2 là proxy tất định (p90 dbytes train), không phải quantile có điều kiện của res_bdy_len.",
+      "Chỉ số căn cứ dựa trên bảng cạnh; báo theo cả bảng v1 và v2, nhưng cả hai đều là khai báo của dự án, chưa có người chấm độc lập (đề xuất R4 cần hai người chấm mù và kappa).",
+      "Latency đo trên runner CI dùng chung, có nhiễu."
+    ],
+    "sha256": "25f8dc9465ca5cec07e38b1cc0976841af28fa8282fc3ede00b2070c50cb1a40"
+  },
+  "kb": {
+    "kb_version": "rag-lab-kb-v1",
+    "sha256": "8232e7848eeb98eb2772eafe529f52dbb34da717311c66f7cc9c1036944f8d9f",
+    "cards": 152,
+    "by_kind": {
+      "category": 9,
+      "feature": 43,
+      "mitigation": 14,
+      "playbook": 46,
+      "technique": 13,
+      "zeek_field": 27
+    },
+    "graph_edges": 90,
+    "edges_v2": true,
+    "edges_v2_table_sha256": "01d8921a1525ab3588f87dec2fc63efb65310426bd16c6a8ed81c31ad69d6843",
+    "edges_v2_extra_cards": [
+      "technique:T1498.001",
+      "technique:T1499.002"
+    ]
+  },
+  "fixture": {
+    "path": "data/fixtures/unsw-v2-demo-val",
+    "manifest": {
+      "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+      "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77",
+      "run_id": "demo-unsw-v2-val"
+    }
+  },
+  "model": {
+    "model_version": "v0.2.0_f2_optimized",
+    "threshold": 0.8500000000000002,
+    "threshold_source": "bundle_metadata"
+  },
+  "environment": {
+    "python": "3.11.15",
+    "platform": "Linux",
+    "ci": true
+  },
+  "index_build_ms": {
+    "v1": {
+      "bm25_graph": 75.197
+    },
+    "v2": {
+      "bm25_graph": 15.191
+    }
+  },
+  "retrieval_wall_s": 0.347,
+  "counts": {
+    "events": 1000,
+    "scored": 1000,
+    "scoring_errors": 0,
+    "scoring_error_codes": {},
+    "flagged": 277,
+    "flagged_by_split": {
+      "dev": 141,
+      "held_out": 136
+    },
+    "flagged_attack_by_split": {
+      "dev": 132,
+      "held_out": 130
+    }
+  },
+  "split_rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out (như v3)",
+  "firing": {
+    "populations": {
+      "all": {
+        "n": 1000,
+        "observations": {
+          "no_response": {
+            "v1": 261,
+            "v2": 261
+          },
+          "short_flow": {
+            "v1": 321,
+            "v2": 321
+          },
+          "single_packet_probe": {
+            "v1": 260,
+            "v2": 260
+          },
+          "large_upload": {
+            "v1": 27,
+            "v2": 27
+          },
+          "large_download": {
+            "v1": 108,
+            "v2": 108
+          },
+          "high_rate_source": {
+            "v1": 281,
+            "v2": 23
+          },
+          "repeated_service_connections": {
+            "v1": 57,
+            "v2": 57
+          },
+          "fanout_same_source": {
+            "v1": 188,
+            "v2": 188
+          },
+          "repeated_dst_connections": {
+            "v1": 225,
+            "v2": 225
+          },
+          "ttl_anomaly": {
+            "v1": 316,
+            "v2": 316
+          },
+          "incomplete_handshake": {
+            "v1": 260,
+            "v2": 0
+          },
+          "http_activity": {
+            "v1": 96,
+            "v2": 96
+          },
+          "http_large_body": {
+            "v1": 83,
+            "v2": 9
+          },
+          "ftp_activity": {
+            "v1": 81,
+            "v2": 81
+          },
+          "dns_activity": {
+            "v1": 187,
+            "v2": 187
+          },
+          "same_ip_port": {
+            "v1": 1,
+            "v2": 1
+          },
+          "packet_loss": {
+            "v1": 135,
+            "v2": 135
+          },
+          "missing_ftp_http_fields": {
+            "v1": 884,
+            "v2": 0
+          }
+        },
+        "data_quality_flags_v2": {
+          "missing_ftp_http_fields": 884
+        }
+      },
+      "flagged_dev": {
+        "n": 141,
+        "observations": {
+          "no_response": {
+            "v1": 116,
+            "v2": 116
+          },
+          "short_flow": {
+            "v1": 116,
+            "v2": 116
+          },
+          "single_packet_probe": {
+            "v1": 116,
+            "v2": 116
+          },
+          "large_upload": {
+            "v1": 1,
+            "v2": 1
+          },
+          "large_download": {
+            "v1": 2,
+            "v2": 2
+          },
+          "high_rate_source": {
+            "v1": 116,
+            "v2": 0
+          },
+          "repeated_service_connections": {
+            "v1": 14,
+            "v2": 14
+          },
+          "fanout_same_source": {
+            "v1": 52,
+            "v2": 52
+          },
+          "repeated_dst_connections": {
+            "v1": 65,
+            "v2": 65
+          },
+          "ttl_anomaly": {
+            "v1": 141,
+            "v2": 141
+          },
+          "incomplete_handshake": {
+            "v1": 116,
+            "v2": 0
+          },
+          "http_activity": {
+            "v1": 5,
+            "v2": 5
+          },
+          "http_large_body": {
+            "v1": 0,
+            "v2": 0
+          },
+          "ftp_activity": {
+            "v1": 1,
+            "v2": 1
+          },
+          "dns_activity": {
+            "v1": 14,
+            "v2": 14
+          },
+          "same_ip_port": {
+            "v1": 0,
+            "v2": 0
+          },
+          "packet_loss": {
+            "v1": 1,
+            "v2": 1
+          },
+          "missing_ftp_http_fields": {
+            "v1": 135,
+            "v2": 0
+          }
+        },
+        "data_quality_flags_v2": {
+          "missing_ftp_http_fields": 135
+        }
+      },
+      "flagged_held_out": {
+        "n": 136,
+        "observations": {
+          "no_response": {
+            "v1": 118,
+            "v2": 118
+          },
+          "short_flow": {
+            "v1": 118,
+            "v2": 118
+          },
+          "single_packet_probe": {
+            "v1": 118,
+            "v2": 118
+          },
+          "large_upload": {
+            "v1": 0,
+            "v2": 0
+          },
+          "large_download": {
+            "v1": 0,
+            "v2": 0
+          },
+          "high_rate_source": {
+            "v1": 118,
+            "v2": 0
+          },
+          "repeated_service_connections": {
+            "v1": 12,
+            "v2": 12
+          },
+          "fanout_same_source": {
+            "v1": 50,
+            "v2": 50
+          },
+          "repeated_dst_connections": {
+            "v1": 65,
+            "v2": 65
+          },
+          "ttl_anomaly": {
+            "v1": 136,
+            "v2": 136
+          },
+          "incomplete_handshake": {
+            "v1": 118,
+            "v2": 0
+          },
+          "http_activity": {
+            "v1": 7,
+            "v2": 7
+          },
+          "http_large_body": {
+            "v1": 4,
+            "v2": 0
+          },
+          "ftp_activity": {
+            "v1": 0,
+            "v2": 0
+          },
+          "dns_activity": {
+            "v1": 13,
+            "v2": 13
+          },
+          "same_ip_port": {
+            "v1": 0,
+            "v2": 0
+          },
+          "packet_loss": {
+            "v1": 0,
+            "v2": 0
+          },
+          "missing_ftp_http_fields": {
+            "v1": 129,
+            "v2": 0
+          }
+        },
+        "data_quality_flags_v2": {
+          "missing_ftp_http_fields": 129
+        }
+      }
+    },
+    "checks": {
+      "F1": {
+        "v1": 258,
+        "v2": 0,
+        "high_rate_source": {
+          "v1": 281,
+          "v2": 23
+        },
+        "pass": true
+      },
+      "F2": {
+        "http_activity": {
+          "v1": 96,
+          "v2": 96
+        },
+        "http_large_body_with_http": {
+          "v1": 83,
+          "v2": 9
+        },
+        "share": {
+          "v1": 0.8646,
+          "v2": 0.0938
+        },
+        "max_share": 0.25,
+        "applicable": true,
+        "pass": true
+      },
+      "F3": {
+        "observation_v1": 884,
+        "observation_v2": 0,
+        "data_quality_flag_v2": 884,
+        "pass": true
+      },
+      "F4": {
+        "v1": 260,
+        "v2": 0,
+        "pass": true
+      },
+      "all_pass": true
+    },
+    "errors": {},
+    "large_body_threshold": 50996.0
+  },
+  "variants": {
+    "R9": {
+      "status": "ok",
+      "technique": "graph expansion + lọc căn cứ",
+      "extends": "R6",
+      "paper": "R6 + R8",
+      "config": {
+        "id": "R9",
+        "extends": "R6",
+        "protocol": "v3",
+        "query": "slots",
+        "mode": "slots",
+        "per_slot": 2,
+        "pool": 20,
+        "direct_injection": true,
+        "graph": true,
+        "graph_max": 2,
+        "grounding_filter": true
+      },
+      "metrics": {
+        "dev": {
+          "n_flagged": 141,
+          "n_attack": 132,
+          "n_normal": 9,
+          "false_technique_rate": {
+            "count": 2,
+            "n": 9,
+            "rate": 0.2222
+          },
+          "latency_ms": {
+            "p50": 0.37,
+            "p95": 0.457,
+            "max": 0.707,
+            "n": 141
+          },
+          "errors": {
+            "count": 0,
+            "by_type": {}
+          },
+          "slot_coverage": {
+            "count": 125,
+            "n": 141,
+            "rate": 0.8865
+          },
+          "grounding_t1": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 578,
+              "n": 1011,
+              "rate": 0.5717
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 299,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 125,
+              "n": 125,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 117,
+              "n": 141,
+              "rate": 0.8298
+            },
+            "technique_empty": 16,
+            "errors": 0
+          },
+          "grounding_t2": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 500,
+              "n": 1011,
+              "rate": 0.4946
+            },
+            "unsupported_technique_rate": {
+              "count": 3,
+              "n": 299,
+              "rate": 0.01
+            },
+            "events_with_unsupported_technique": {
+              "count": 3,
+              "n": 141,
+              "rate": 0.0213
+            },
+            "supported_technique_recall": {
+              "count": 124,
+              "n": 124,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 117,
+              "n": 141,
+              "rate": 0.8298
+            },
+            "technique_empty": 16,
+            "errors": 0
+          },
+          "grounding_ref": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 578,
+              "n": 1011,
+              "rate": 0.5717
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 299,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 125,
+              "n": 125,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 117,
+              "n": 141,
+              "rate": 0.8298
+            },
+            "technique_empty": 16,
+            "errors": 0
+          },
+          "edges_t1": {
+            "graph_added_with_edge": 242,
+            "graph_added_weak_only": 52,
+            "weak_only_rate": 0.2149,
+            "mean_supported_techniques": 4.248,
+            "eligible_events": 125
+          },
+          "edges_t2": {
+            "graph_added_with_edge": 240,
+            "graph_added_weak_only": 70,
+            "weak_only_rate": 0.2917,
+            "mean_supported_techniques": 3.9355,
+            "eligible_events": 124
+          },
+          "edges_own": {
+            "graph_added_with_edge": 242,
+            "graph_added_weak_only": 52,
+            "weak_only_rate": 0.2149,
+            "mean_supported_techniques": 4.248,
+            "eligible_events": 125
+          },
+          "descriptive_category": {
+            "technique_hit": {
+              "hits": 31,
+              "n": 103,
+              "rate": 0.301
+            },
+            "specific_hit": {
+              "credit": 12.1167,
+              "n": 103,
+              "rate": 0.1176
+            }
+          }
+        },
+        "held_out": {
+          "n_flagged": 136,
+          "n_attack": 130,
+          "n_normal": 6,
+          "false_technique_rate": {
+            "count": 2,
+            "n": 6,
+            "rate": 0.3333
+          },
+          "latency_ms": {
+            "p50": 0.374,
+            "p95": 0.46,
+            "max": 0.936,
+            "n": 136
+          },
+          "errors": {
+            "count": 0,
+            "by_type": {}
+          },
+          "slot_coverage": {
+            "count": 127,
+            "n": 136,
+            "rate": 0.9338
+          },
+          "grounding_t1": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 574,
+              "n": 1006,
+              "rate": 0.5706
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 300,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 116,
+              "n": 136,
+              "rate": 0.8529
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "grounding_t2": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 501,
+              "n": 1006,
+              "rate": 0.498
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 300,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 116,
+              "n": 136,
+              "rate": 0.8529
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "grounding_ref": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 574,
+              "n": 1006,
+              "rate": 0.5706
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 300,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 116,
+              "n": 136,
+              "rate": 0.8529
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "edges_t1": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 51,
+            "weak_only_rate": 0.2116,
+            "mean_supported_techniques": 4.2126,
+            "eligible_events": 127
+          },
+          "edges_t2": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 66,
+            "weak_only_rate": 0.2739,
+            "mean_supported_techniques": 3.8583,
+            "eligible_events": 127
+          },
+          "edges_own": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 51,
+            "weak_only_rate": 0.2116,
+            "mean_supported_techniques": 4.2126,
+            "eligible_events": 127
+          },
+          "descriptive_category": {
+            "technique_hit": {
+              "hits": 54,
+              "n": 103,
+              "rate": 0.5243
+            },
+            "specific_hit": {
+              "credit": 21.7833,
+              "n": 103,
+              "rate": 0.2115
+            }
+          }
+        }
+      }
+    },
+    "R12": {
+      "status": "ok",
+      "technique": "R9 + luật profiler v2",
+      "extends": "R9",
+      "paper": "Sửa luật theo review độc lập (llm/lab/reports/research-20261210, mục R3)",
+      "config": {
+        "id": "R12",
+        "extends": "R9",
+        "protocol": "v5",
+        "query": "slots",
+        "mode": "slots",
+        "per_slot": 2,
+        "pool": 20,
+        "direct_injection": true,
+        "graph": true,
+        "graph_max": 2,
+        "grounding_filter": true,
+        "profiler_rules": "v2"
+      },
+      "metrics": {
+        "dev": {
+          "n_flagged": 141,
+          "n_attack": 132,
+          "n_normal": 9,
+          "false_technique_rate": {
+            "count": 2,
+            "n": 9,
+            "rate": 0.2222
+          },
+          "latency_ms": {
+            "p50": 0.343,
+            "p95": 0.42,
+            "max": 1.044,
+            "n": 141
+          },
+          "errors": {
+            "count": 0,
+            "by_type": {}
+          },
+          "slot_coverage": {
+            "count": 125,
+            "n": 141,
+            "rate": 0.8865
+          },
+          "grounding_t1": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 345,
+              "n": 644,
+              "rate": 0.5357
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 279,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 125,
+              "n": 125,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 61,
+              "n": 141,
+              "rate": 0.4326
+            },
+            "technique_empty": 16,
+            "errors": 0
+          },
+          "grounding_t2": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 329,
+              "n": 644,
+              "rate": 0.5109
+            },
+            "unsupported_technique_rate": {
+              "count": 3,
+              "n": 279,
+              "rate": 0.0108
+            },
+            "events_with_unsupported_technique": {
+              "count": 3,
+              "n": 141,
+              "rate": 0.0213
+            },
+            "supported_technique_recall": {
+              "count": 124,
+              "n": 124,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 61,
+              "n": 141,
+              "rate": 0.4326
+            },
+            "technique_empty": 16,
+            "errors": 0
+          },
+          "grounding_ref": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 480,
+              "n": 1011,
+              "rate": 0.4748
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 279,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 125,
+              "n": 125,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 61,
+              "n": 141,
+              "rate": 0.4326
+            },
+            "technique_empty": 16,
+            "errors": 0
+          },
+          "edges_t1": {
+            "graph_added_with_edge": 242,
+            "graph_added_weak_only": 3,
+            "weak_only_rate": 0.0124,
+            "mean_supported_techniques": 2.992,
+            "eligible_events": 125
+          },
+          "edges_t2": {
+            "graph_added_with_edge": 240,
+            "graph_added_weak_only": 21,
+            "weak_only_rate": 0.0875,
+            "mean_supported_techniques": 3.0,
+            "eligible_events": 124
+          },
+          "edges_own": {
+            "graph_added_with_edge": 242,
+            "graph_added_weak_only": 3,
+            "weak_only_rate": 0.0124,
+            "mean_supported_techniques": 2.992,
+            "eligible_events": 125
+          },
+          "descriptive_category": {
+            "technique_hit": {
+              "hits": 27,
+              "n": 103,
+              "rate": 0.2621
+            },
+            "specific_hit": {
+              "credit": 12.6167,
+              "n": 103,
+              "rate": 0.1225
+            }
+          }
+        },
+        "held_out": {
+          "n_flagged": 136,
+          "n_attack": 130,
+          "n_normal": 6,
+          "false_technique_rate": {
+            "count": 2,
+            "n": 6,
+            "rate": 0.3333
+          },
+          "latency_ms": {
+            "p50": 0.343,
+            "p95": 0.414,
+            "max": 0.606,
+            "n": 136
+          },
+          "errors": {
+            "count": 0,
+            "by_type": {}
+          },
+          "slot_coverage": {
+            "count": 127,
+            "n": 136,
+            "rate": 0.9338
+          },
+          "grounding_t1": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 339,
+              "n": 637,
+              "rate": 0.5322
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 281,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 60,
+              "n": 136,
+              "rate": 0.4412
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "grounding_t2": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 327,
+              "n": 637,
+              "rate": 0.5133
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 281,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 60,
+              "n": 136,
+              "rate": 0.4412
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "grounding_ref": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 476,
+              "n": 1006,
+              "rate": 0.4732
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 281,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 60,
+              "n": 136,
+              "rate": 0.4412
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "edges_t1": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 2,
+            "weak_only_rate": 0.0083,
+            "mean_supported_techniques": 2.9291,
+            "eligible_events": 127
+          },
+          "edges_t2": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 17,
+            "weak_only_rate": 0.0705,
+            "mean_supported_techniques": 2.9291,
+            "eligible_events": 127
+          },
+          "edges_own": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 2,
+            "weak_only_rate": 0.0083,
+            "mean_supported_techniques": 2.9291,
+            "eligible_events": 127
+          },
+          "descriptive_category": {
+            "technique_hit": {
+              "hits": 44,
+              "n": 103,
+              "rate": 0.4272
+            },
+            "specific_hit": {
+              "credit": 21.2833,
+              "n": 103,
+              "rate": 0.2066
+            }
+          }
+        }
+      }
+    },
+    "R13": {
+      "status": "ok",
+      "technique": "R9 + bảng cạnh v2",
+      "extends": "R9",
+      "paper": "Bảng cạnh observation->technique v2 đối chiếu trang ATT&CK (review mục R4)",
+      "config": {
+        "id": "R13",
+        "extends": "R9",
+        "protocol": "v5",
+        "query": "slots",
+        "mode": "slots",
+        "per_slot": 2,
+        "pool": 20,
+        "direct_injection": true,
+        "graph": true,
+        "graph_max": 2,
+        "grounding_filter": true,
+        "edges": "v2"
+      },
+      "metrics": {
+        "dev": {
+          "n_flagged": 141,
+          "n_attack": 132,
+          "n_normal": 9,
+          "false_technique_rate": {
+            "count": 2,
+            "n": 9,
+            "rate": 0.2222
+          },
+          "latency_ms": {
+            "p50": 0.364,
+            "p95": 0.445,
+            "max": 0.562,
+            "n": 141
+          },
+          "errors": {
+            "count": 0,
+            "by_type": {}
+          },
+          "slot_coverage": {
+            "count": 124,
+            "n": 141,
+            "rate": 0.8794
+          },
+          "grounding_t1": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 439,
+              "n": 1011,
+              "rate": 0.4342
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 296,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 124,
+              "n": 125,
+              "rate": 0.992
+            },
+            "response_detection_analysis": {
+              "count": 117,
+              "n": 141,
+              "rate": 0.8298
+            },
+            "technique_empty": 17,
+            "errors": 0
+          },
+          "grounding_t2": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 438,
+              "n": 1011,
+              "rate": 0.4332
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 296,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 124,
+              "n": 124,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 117,
+              "n": 141,
+              "rate": 0.8298
+            },
+            "technique_empty": 17,
+            "errors": 0
+          },
+          "grounding_ref": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 439,
+              "n": 1011,
+              "rate": 0.4342
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 296,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 124,
+              "n": 125,
+              "rate": 0.992
+            },
+            "response_detection_analysis": {
+              "count": 117,
+              "n": 141,
+              "rate": 0.8298
+            },
+            "technique_empty": 17,
+            "errors": 0
+          },
+          "edges_t1": {
+            "graph_added_with_edge": 240,
+            "graph_added_weak_only": 1,
+            "weak_only_rate": 0.0042,
+            "mean_supported_techniques": 4.248,
+            "eligible_events": 125
+          },
+          "edges_t2": {
+            "graph_added_with_edge": 240,
+            "graph_added_weak_only": 8,
+            "weak_only_rate": 0.0333,
+            "mean_supported_techniques": 3.9355,
+            "eligible_events": 124
+          },
+          "edges_own": {
+            "graph_added_with_edge": 240,
+            "graph_added_weak_only": 8,
+            "weak_only_rate": 0.0333,
+            "mean_supported_techniques": 3.9355,
+            "eligible_events": 124
+          },
+          "descriptive_category": {
+            "technique_hit": {
+              "hits": 26,
+              "n": 103,
+              "rate": 0.2524
+            },
+            "specific_hit": {
+              "credit": 12.45,
+              "n": 103,
+              "rate": 0.1209
+            }
+          }
+        },
+        "held_out": {
+          "n_flagged": 136,
+          "n_attack": 130,
+          "n_normal": 6,
+          "false_technique_rate": {
+            "count": 2,
+            "n": 6,
+            "rate": 0.3333
+          },
+          "latency_ms": {
+            "p50": 0.368,
+            "p95": 0.452,
+            "max": 0.906,
+            "n": 136
+          },
+          "errors": {
+            "count": 0,
+            "by_type": {}
+          },
+          "slot_coverage": {
+            "count": 127,
+            "n": 136,
+            "rate": 0.9338
+          },
+          "grounding_t1": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 440,
+              "n": 1006,
+              "rate": 0.4374
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 300,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 116,
+              "n": 136,
+              "rate": 0.8529
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "grounding_t2": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 440,
+              "n": 1006,
+              "rate": 0.4374
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 300,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 116,
+              "n": 136,
+              "rate": 0.8529
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "grounding_ref": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 440,
+              "n": 1006,
+              "rate": 0.4374
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 300,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 116,
+              "n": 136,
+              "rate": 0.8529
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "edges_t1": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 2,
+            "weak_only_rate": 0.0083,
+            "mean_supported_techniques": 4.2126,
+            "eligible_events": 127
+          },
+          "edges_t2": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 5,
+            "weak_only_rate": 0.0207,
+            "mean_supported_techniques": 3.8583,
+            "eligible_events": 127
+          },
+          "edges_own": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 5,
+            "weak_only_rate": 0.0207,
+            "mean_supported_techniques": 3.8583,
+            "eligible_events": 127
+          },
+          "descriptive_category": {
+            "technique_hit": {
+              "hits": 44,
+              "n": 103,
+              "rate": 0.4272
+            },
+            "specific_hit": {
+              "credit": 21.2833,
+              "n": 103,
+              "rate": 0.2066
+            }
+          }
+        }
+      }
+    },
+    "R14": {
+      "status": "ok",
+      "technique": "R9 + luật profiler v2 + bảng cạnh v2",
+      "extends": "R9",
+      "paper": "R12 + R13",
+      "config": {
+        "id": "R14",
+        "extends": "R9",
+        "protocol": "v5",
+        "query": "slots",
+        "mode": "slots",
+        "per_slot": 2,
+        "pool": 20,
+        "direct_injection": true,
+        "graph": true,
+        "graph_max": 2,
+        "grounding_filter": true,
+        "profiler_rules": "v2",
+        "edges": "v2"
+      },
+      "metrics": {
+        "dev": {
+          "n_flagged": 141,
+          "n_attack": 132,
+          "n_normal": 9,
+          "false_technique_rate": {
+            "count": 2,
+            "n": 9,
+            "rate": 0.2222
+          },
+          "latency_ms": {
+            "p50": 0.34,
+            "p95": 0.41,
+            "max": 1.032,
+            "n": 141
+          },
+          "errors": {
+            "count": 0,
+            "by_type": {}
+          },
+          "slot_coverage": {
+            "count": 124,
+            "n": 141,
+            "rate": 0.8794
+          },
+          "grounding_t1": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 317,
+              "n": 644,
+              "rate": 0.4922
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 276,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 124,
+              "n": 125,
+              "rate": 0.992
+            },
+            "response_detection_analysis": {
+              "count": 61,
+              "n": 141,
+              "rate": 0.4326
+            },
+            "technique_empty": 17,
+            "errors": 0
+          },
+          "grounding_t2": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 316,
+              "n": 644,
+              "rate": 0.4907
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 276,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 124,
+              "n": 124,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 61,
+              "n": 141,
+              "rate": 0.4326
+            },
+            "technique_empty": 17,
+            "errors": 0
+          },
+          "grounding_ref": {
+            "feature_coverage": {
+              "count": 282,
+              "n": 423,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 439,
+              "n": 1011,
+              "rate": 0.4342
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 276,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 141,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 124,
+              "n": 125,
+              "rate": 0.992
+            },
+            "response_detection_analysis": {
+              "count": 61,
+              "n": 141,
+              "rate": 0.4326
+            },
+            "technique_empty": 17,
+            "errors": 0
+          },
+          "edges_t1": {
+            "graph_added_with_edge": 240,
+            "graph_added_weak_only": 1,
+            "weak_only_rate": 0.0042,
+            "mean_supported_techniques": 2.992,
+            "eligible_events": 125
+          },
+          "edges_t2": {
+            "graph_added_with_edge": 240,
+            "graph_added_weak_only": 8,
+            "weak_only_rate": 0.0333,
+            "mean_supported_techniques": 3.0,
+            "eligible_events": 124
+          },
+          "edges_own": {
+            "graph_added_with_edge": 240,
+            "graph_added_weak_only": 8,
+            "weak_only_rate": 0.0333,
+            "mean_supported_techniques": 3.0,
+            "eligible_events": 124
+          },
+          "descriptive_category": {
+            "technique_hit": {
+              "hits": 26,
+              "n": 103,
+              "rate": 0.2524
+            },
+            "specific_hit": {
+              "credit": 12.45,
+              "n": 103,
+              "rate": 0.1209
+            }
+          }
+        },
+        "held_out": {
+          "n_flagged": 136,
+          "n_attack": 130,
+          "n_normal": 6,
+          "false_technique_rate": {
+            "count": 2,
+            "n": 6,
+            "rate": 0.3333
+          },
+          "latency_ms": {
+            "p50": 0.341,
+            "p95": 0.415,
+            "max": 1.007,
+            "n": 136
+          },
+          "errors": {
+            "count": 0,
+            "by_type": {}
+          },
+          "slot_coverage": {
+            "count": 127,
+            "n": 136,
+            "rate": 0.9338
+          },
+          "grounding_t1": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 315,
+              "n": 637,
+              "rate": 0.4945
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 281,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 60,
+              "n": 136,
+              "rate": 0.4412
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "grounding_t2": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 315,
+              "n": 637,
+              "rate": 0.4945
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 281,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 60,
+              "n": 136,
+              "rate": 0.4412
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "grounding_ref": {
+            "feature_coverage": {
+              "count": 272,
+              "n": 408,
+              "rate": 0.6667
+            },
+            "observation_coverage": {
+              "count": 440,
+              "n": 1006,
+              "rate": 0.4374
+            },
+            "unsupported_technique_rate": {
+              "count": 0,
+              "n": 281,
+              "rate": 0.0
+            },
+            "events_with_unsupported_technique": {
+              "count": 0,
+              "n": 136,
+              "rate": 0.0
+            },
+            "supported_technique_recall": {
+              "count": 127,
+              "n": 127,
+              "rate": 1.0
+            },
+            "response_detection_analysis": {
+              "count": 60,
+              "n": 136,
+              "rate": 0.4412
+            },
+            "technique_empty": 9,
+            "errors": 0
+          },
+          "edges_t1": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 2,
+            "weak_only_rate": 0.0083,
+            "mean_supported_techniques": 2.9291,
+            "eligible_events": 127
+          },
+          "edges_t2": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 5,
+            "weak_only_rate": 0.0207,
+            "mean_supported_techniques": 2.9291,
+            "eligible_events": 127
+          },
+          "edges_own": {
+            "graph_added_with_edge": 241,
+            "graph_added_weak_only": 5,
+            "weak_only_rate": 0.0207,
+            "mean_supported_techniques": 2.9291,
+            "eligible_events": 127
+          },
+          "descriptive_category": {
+            "technique_hit": {
+              "hits": 44,
+              "n": 103,
+              "rate": 0.4272
+            },
+            "specific_hit": {
+              "credit": 21.2833,
+              "n": 103,
+              "rate": 0.2066
+            }
+          }
+        }
+      }
+    }
+  },
+  "verdicts": {
+    "R12": {
+      "extends": "R9",
+      "technique": "R9 + luật profiler v2",
+      "verdict": "không đề xuất",
+      "delta_points": {
+        "grounding_t1": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": 0.0,
+          "observation_coverage": -3.84,
+          "response_detection_analysis": -41.17
+        },
+        "grounding_t2": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": 0.0,
+          "observation_coverage": 1.53,
+          "response_detection_analysis": -41.17
+        }
+      },
+      "worse_vs_parent": {
+        "grounding_t1": [
+          "response_detection_analysis"
+        ],
+        "grounding_t2": [
+          "response_detection_analysis"
+        ]
+      },
+      "false_technique_rate_delta_points": 0.0,
+      "false_technique_ok": true,
+      "p95_latency_ms": 0.414,
+      "latency_ok": true,
+      "firing_checks": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      },
+      "firing_checks_ok": true
+    },
+    "R13": {
+      "extends": "R9",
+      "technique": "R9 + bảng cạnh v2",
+      "verdict": "không đề xuất",
+      "delta_points": {
+        "grounding_t1": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": 0.0,
+          "observation_coverage": -13.32,
+          "response_detection_analysis": 0.0
+        },
+        "grounding_t2": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": 0.0,
+          "observation_coverage": -6.06,
+          "response_detection_analysis": 0.0
+        }
+      },
+      "worse_vs_parent": {
+        "grounding_t1": [
+          "observation_coverage"
+        ],
+        "grounding_t2": [
+          "observation_coverage"
+        ]
+      },
+      "false_technique_rate_delta_points": 0.0,
+      "false_technique_ok": true,
+      "p95_latency_ms": 0.452,
+      "latency_ok": true,
+      "firing_checks": null,
+      "firing_checks_ok": true
+    },
+    "R14": {
+      "extends": "R9",
+      "technique": "R9 + luật profiler v2 + bảng cạnh v2",
+      "verdict": "không đề xuất",
+      "delta_points": {
+        "grounding_t1": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": 0.0,
+          "observation_coverage": -7.61,
+          "response_detection_analysis": -41.17
+        },
+        "grounding_t2": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": 0.0,
+          "observation_coverage": -0.35,
+          "response_detection_analysis": -41.17
+        }
+      },
+      "worse_vs_parent": {
+        "grounding_t1": [
+          "observation_coverage",
+          "response_detection_analysis"
+        ],
+        "grounding_t2": [
+          "response_detection_analysis"
+        ]
+      },
+      "false_technique_rate_delta_points": 0.0,
+      "false_technique_ok": true,
+      "p95_latency_ms": 0.415,
+      "latency_ok": true,
+      "firing_checks": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      },
+      "firing_checks_ok": true
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "attack_version": "enterprise-attack-20.1",
+  "table_version": "v2",
+  "declared_in": "llm/lab/protocol.v5.json",
+  "description": "Bảng cạnh v2 observation -> ATT&CK technique, quan hệ 'suggests' (tùy chọn, protocol v5; bảng v1 observation_techniques.json giữ nguyên và vẫn là mặc định). Gợi ý để tra cứu, không phải kết luận tấn công; 'weak' nghĩa là quan sát này phổ biến ở lưu lượng bình thường hoặc chỉ khớp một phần. Mỗi technique đã đối chiếu trang attack.mitre.org ngày 2026-12-10 (link trong 'sources') và bundle STIX 20.1 ghim.",
+  "edges": [
+    {"confidence": "moderate", "observation": "single_packet_probe", "rationale": "One or two packets with no reply payload is the typical shape of a port or host probe.", "technique": "T1046"},
+    {"confidence": "moderate", "observation": "single_packet_probe", "rationale": "Short probes without reply data are how active scanning looks at flow level.", "technique": "T1595"},
+    {"confidence": "moderate", "observation": "no_response", "rationale": "Probes to closed or filtered ports receive no reply packets or bytes.", "technique": "T1046"},
+    {"confidence": "weak", "observation": "no_response", "rationale": "Unanswered flows also occur with failed or blocked benign connections.", "technique": "T1595"},
+    {"confidence": "weak", "observation": "fanout_same_source", "rationale": "Many recent connections from one source, or from one source to one port, can come from scanning; the counts do not show how many distinct hosts were contacted.", "technique": "T1046"},
+    {"confidence": "weak", "observation": "fanout_same_source", "rationale": "Repeated connections from one source to the same port fit a scan of an address block, but the counts do not show distinct destination addresses.", "technique": "T1595.001"},
+    {"confidence": "weak", "observation": "incomplete_handshake", "rationale": "Half-open or reset TCP connections appear in scans, but also in normal failed connections.", "technique": "T1046"},
+    {"confidence": "weak", "observation": "high_rate_source", "rationale": "A source sending at a rate above the train p90 over several packets is consistent with sending a high volume of traffic directly at a target, and also with bulk transfers.", "technique": "T1498.001"},
+    {"confidence": "weak", "observation": "repeated_service_connections", "rationale": "Many recent connections from one source to the same service fit flooding that service with requests, and also busy clients.", "technique": "T1499.002"},
+    {"confidence": "weak", "observation": "repeated_dst_connections", "rationale": "Many recent connections to one destination is consistent with a target under load, but also with busy servers.", "technique": "T1499"},
+    {"confidence": "weak", "observation": "http_activity", "rationale": "Web exploitation happens over HTTP, but most HTTP traffic is benign.", "technique": "T1190"},
+    {"confidence": "weak", "observation": "http_large_body", "rationale": "Unusually large HTTP responses can follow exploitation of a web application; they are also common for downloads.", "technique": "T1190"}
+  ],
+  "unmapped": {
+    "dns_activity": "DNS service alone does not point to one technique in the declared set.",
+    "ftp_activity": "FTP use alone is not suspicious; T1210 is lateral movement inside a network and its ATT&CK page does not mention FTP.",
+    "large_download": "Large downloads are common and do not point to one technique in the declared set.",
+    "large_upload": "T1570 is tool transfer between hosts in an already compromised environment, recognised from host context, not from flow byte counts.",
+    "missing_ftp_http_fields": "Missing FTP/HTTP columns describe data coverage, not behaviour.",
+    "packet_loss": "Loss or retransmission is common under congestion; no reliable technique.",
+    "same_ip_port": "The T1499 page does not describe land attacks or packets with equal source and destination address and port.",
+    "short_flow": "Short duration alone is common in benign traffic.",
+    "ttl_anomaly": "Unusual TTL values may reflect routing or OS differences; in this dataset some TTL values are testbed artifacts; no reliable technique."
+  },
+  "changes_from_v1": [
+    "high_rate_source: T1498 moderate and T1499 weak replaced by T1498.001 weak",
+    "repeated_service_connections: T1499 moderate and T1498 weak replaced by T1499.002 weak",
+    "fanout_same_source: T1046 and T1595.001 lowered from moderate to weak",
+    "same_ip_port, ftp_activity, large_upload: moved to unmapped"
+  ],
+  "sources": {
+    "T1046": {"url": "https://attack.mitre.org/techniques/T1046/", "checked": "2026-12-10", "note": "Network Service Discovery; listing services on remote hosts, common methods are port, vulnerability and wordlist scans."},
+    "T1595": {"url": "https://attack.mitre.org/techniques/T1595/", "checked": "2026-12-10", "note": "Active Scanning; adversary probes victim infrastructure via network traffic."},
+    "T1595.001": {"url": "https://attack.mitre.org/techniques/T1595/001/", "checked": "2026-12-10", "note": "Scanning IP Blocks; scans of allocated address blocks or ranges."},
+    "T1498": {"url": "https://attack.mitre.org/techniques/T1498/", "checked": "2026-12-10", "note": "Network Denial of Service; parent of T1498.001 Direct Network Flood and T1498.002 Reflection Amplification."},
+    "T1498.001": {"url": "https://attack.mitre.org/techniques/T1498/001/", "checked": "2026-12-10", "note": "Direct Network Flood; directly sending a high volume of network traffic to a target."},
+    "T1499": {"url": "https://attack.mitre.org/techniques/T1499/", "checked": "2026-12-10", "note": "Endpoint Denial of Service; page does not mention land attacks or equal source and destination address/port."},
+    "T1499.002": {"url": "https://attack.mitre.org/techniques/T1499/002/", "checked": "2026-12-10", "note": "Service Exhaustion Flood; flooding network services such as DNS and web with requests (e.g. HTTP flood)."},
+    "T1190": {"url": "https://attack.mitre.org/techniques/T1190/", "checked": "2026-12-10", "note": "Exploit Public-Facing Application; exploited applications are often websites/web servers."},
+    "T1210": {"url": "https://attack.mitre.org/techniques/T1210/", "checked": "2026-12-10", "note": "Exploitation of Remote Services, tactic Lateral Movement; does not mention FTP. Reason for unmapping ftp_activity."},
+    "T1570": {"url": "https://attack.mitre.org/techniques/T1570/", "checked": "2026-12-10", "note": "Lateral Tool Transfer between systems in a compromised environment; no flow-volume signal. Reason for unmapping large_upload."}
+  }
+}
