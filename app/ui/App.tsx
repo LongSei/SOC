@@ -1,12 +1,25 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Layout } from "./shell/Layout";
 import { Header } from "./shell/Header";
 import { StatCards } from "./shell/StatCards";
 import { AlertTable } from "./alerts/AlertTable";
 import { FlowDetailsModal } from "./alerts/FlowDetailsModal";
+import { BriefFailedNotice } from "./alerts/BriefFailedNotice";
 import { ActionDialog } from "./actions/ActionDialog";
 import { IncidentBrief } from "./brief/IncidentBrief";
 import { LoginPanel } from "./shell/LoginPanel";
+import { BriefFailureToasts } from "./shell/BriefFailureToasts";
+import {
+  BRIEF_TOAST_CONFIG,
+  EMPTY_TOAST_STATE,
+  addFailures,
+  addInitialSummary,
+  detectFailedTransitions,
+  dismissToast,
+  expireToast,
+  type BriefStatusSnapshot,
+  type BriefToastState,
+} from "./shell/briefToastModel";
 import {
   AuthRequiredError,
   fetchSession,
@@ -41,6 +54,29 @@ export function App() {
   // undefined: đang kiểm tra phiên; null: cần đăng nhập.
   const [session, setSession] = useState<SessionInfo | null | undefined>(undefined);
 
+  // Toast brief lỗi: so brief_status giữa các lần polling. Chỉ đọc; không retry, không đổi alert.
+  const [toastState, setToastState] = useState<BriefToastState>(EMPTY_TOAST_STATE);
+  const briefSnapshot = useRef<BriefStatusSnapshot | null>(null);
+  const alertsRef = useRef<Alert[]>([]);
+
+  const notifyBriefFailures = async (alertsData: Alert[]) => {
+    const change = detectFailedTransitions(briefSnapshot.current, alertsData);
+    briefSnapshot.current = change.snapshot;
+    if (change.initialFailed !== null) {
+      const count = change.initialFailed;
+      setToastState((state) => addInitialSummary(state, count, Date.now()));
+      return;
+    }
+    if (change.newlyFailed.length === 0) return;
+    // Mã lỗi lấy từ BriefResult (chỉ đọc). Giới hạn số lần gọi; quá ngưỡng thì toast gộp không cần mã.
+    const lookup = change.newlyFailed.slice(0, BRIEF_TOAST_CONFIG.burstThreshold);
+    const codes = await Promise.all(
+      lookup.map((id) => fetchAlertBrief(id).then((b) => b?.error_code ?? null).catch(() => null))
+    );
+    const failures = change.newlyFailed.map((alertId, i) => ({ alertId, errorCode: codes[i] ?? null }));
+    setToastState((state) => addFailures(state, failures, Date.now()));
+  };
+
   const loadData = async () => {
     try {
       const [alertsData, healthData] = await Promise.all([
@@ -48,7 +84,9 @@ export function App() {
         fetchHealth().catch(() => null),
       ]);
       setAlerts(alertsData);
+      alertsRef.current = alertsData;
       if (healthData) setHealth(healthData);
+      notifyBriefFailures(alertsData).catch((err) => console.error("Error checking brief failures:", err));
     } catch (err) {
       if (err instanceof AuthRequiredError) {
         setSession(null);
@@ -66,6 +104,9 @@ export function App() {
 
   useEffect(() => {
     if (!session) return;
+    // Phiên mới: lần tải đầu chỉ hiện toast tổng cho alert đã failed sẵn.
+    briefSnapshot.current = null;
+    setToastState(EMPTY_TOAST_STATE);
     loadData();
     const timer = setInterval(loadData, 5000);
     return () => clearInterval(timer);
@@ -124,6 +165,22 @@ export function App() {
     }
   };
 
+  const handleToastViewAlert = (alertId: string, toastId: string) => {
+    setToastState((state) => dismissToast(state, toastId, Date.now()));
+    const target = alertsRef.current.find((a) => a.alert_id === alertId);
+    if (target) handleOpenBrief(target);
+  };
+
+  const closeBriefAndShowFlow = () => {
+    const target = briefAlert;
+    setBriefAlert(null);
+    setBriefData(null);
+    if (target) setSelectedFlowAlert(target);
+  };
+  // onShowFlow là prop tùy chọn của IncidentBrief ở PR #137 (vùng D). Truyền qua spread để branch này
+  // vẫn build khi #137 chưa merge; sau khi merge, TypeScript kiểm kiểu prop như bình thường.
+  const incidentBriefFlowProps = briefAlert ? { onShowFlow: closeBriefAndShowFlow } : {};
+
   if (session === undefined) {
     return <div className="min-h-screen bg-page" />;
   }
@@ -151,9 +208,10 @@ export function App() {
       />
 
       <Layout>
-        <StatCards alerts={alerts} />
+        <StatCards alerts={alerts} policyVersion={health?.policy_mode ?? health?.policy_version} />
         <AlertTable
           alerts={alerts}
+          policyVersion={health?.policy_mode ?? health?.policy_version}
           onViewFlow={(alert) => setSelectedFlowAlert(alert)}
           onViewBrief={handleOpenBrief}
           onAction={(alert, type) => {
@@ -189,6 +247,24 @@ export function App() {
           setBriefAlert(null);
           setBriefData(null);
         }}
+        {...incidentBriefFlowProps}
+      />
+
+      {/* Brief failed mà API không có BriefResult: vẫn mở panel, nêu trạng thái thật. */}
+      <BriefFailedNotice
+        alert={briefAlert?.brief_status === "failed" && !briefData && !isLoadingBrief ? briefAlert : null}
+        onViewFlow={(alert) => {
+          setBriefAlert(null);
+          setSelectedFlowAlert(alert);
+        }}
+        onClose={() => setBriefAlert(null)}
+      />
+
+      <BriefFailureToasts
+        toasts={toastState.toasts}
+        onViewAlert={handleToastViewAlert}
+        onDismiss={(id) => setToastState((state) => dismissToast(state, id, Date.now()))}
+        onExpire={(id) => setToastState((state) => expireToast(state, id))}
       />
     </div>
   );
