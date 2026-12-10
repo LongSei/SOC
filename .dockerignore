@@ -21,6 +21,7 @@
 deployment/server.env
 **/server.env
 deployment/monitoring/secrets
+deployment/monitor-status
 deployment/server.pid
 deployment/server.log
 *.pem

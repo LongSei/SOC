@@ -7,6 +7,7 @@ import { FlowDetailsModal } from "./alerts/FlowDetailsModal";
 import { ActionDialog } from "./actions/ActionDialog";
 import { IncidentBrief } from "./brief/IncidentBrief";
 import { LoginPanel } from "./shell/LoginPanel";
+import { DegradedBanner } from "./shell/DegradedBanner";
 import {
   AuthRequiredError,
   fetchSession,
@@ -134,6 +135,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-page text-ink font-sans">
+      <DegradedBanner health={health?.detector_health} />
       <div className="flex justify-end items-center gap-3 px-6 pt-2 text-xs text-muted">
         <span>
           {session.user_id} ({canAct ? "analyst" : "reader"}

@@ -44,8 +44,20 @@ services:
       SOC_INGEST_RATE_PER_S: "0"
       # Worker stub không cần key; để trống để không vô tình gọi LLM thật.
       GEMINI_API_KEY: ""
+      # File trạng thái monitor drift theo lô (monitor-status.v1) cho hàng "Sức khỏe model" của
+      # dashboard. Thiếu file thì /metrics chỉ có soc_monitor_status_available 0 (RUNBOOK mục 8).
+      SOC_MONITOR_STATUS_PATH: /monitor-status/monitor-status.json
     volumes:
       - soc-data:/data
+      # Mount cả THƯ MỤC, chỉ đọc. Không mount riêng file: monitor ghi nguyên tử (file tạm + rename),
+      # bind một file sẽ giữ inode cũ và container không thấy lần chạy mới. Thư mục chưa có thì
+      # compose tạo rỗng. Đổi vị trí bằng SOC_MONITOR_STATUS_DIR (tương đối tính từ deployment/).
+      - type: bind
+        source: ${SOC_MONITOR_STATUS_DIR:-./monitor-status}
+        target: /monitor-status
+        read_only: true
+        bind:
+          create_host_path: true
     restart: unless-stopped
 
   # ---- Giám sát (chỉ chạy khi bật profile `monitoring`, xem RUNBOOK mục 8) ----
