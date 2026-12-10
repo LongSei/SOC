@@ -242,7 +242,14 @@ c80736f47bb743b44361709f402e5fa62c4bd5577c5851cb701f69b3c46340bc  evaluation/rep
 74fec58e037415b9cd520ea32fe4a4d8b21d51862c70f452377668c3aa1a587b  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/same-period-chronological-no-ttl.json
 613e60fb916e022a3ade198c7df1cb2d57fc1f2712bb84e9aebbce647a6fff0a  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/same-period-no-ttl.json
 9de16b43fb71cbbf8f2680c8122cadb45faa34e2b92e1dae682ebf8f643d12db  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/same-period-ttl.json
-679199f92aec3e3cf2a8574f4b36715f1878676898b457477e5a4634d447dfd7  evaluation/reports/v1.0.0-A-monitor-dec04-recal/README.md
+225fa85e31a6d37cdfd146d99a710827e6bc8bbc2dad9f3dcb16eb0bc3950b88  evaluation/reports/v1.0.0-A-monitor-dec04-recal/README.md
+229ce2bb5ae4756084094a88f8f8939c17ab7cba679178160ff4a8e7740243c6  evaluation/reports/v1.0.0-A-monitor-dec04-recal/null-windows.csv
+7f5e28de86c88c84567a2bfa70dd8647bfd94d0fdf4bbb358fa353669dd9154b  evaluation/reports/v1.0.0-A-monitor-dec04-recal/rebuild-hash-check.json
+23a23770700fdf26ff7c6b4d68175576c59abbf82a354618ed978ede568ccd04  evaluation/reports/v1.0.0-A-monitor-dec04-recal/recal-report.json
+7dd8befdee39c43e9043840de3517cd9de98a3efd753b6374986a4af6bd124c5  evaluation/reports/v1.0.0-A-monitor-dec04-recal/run-log.txt
+d2483579e9fb6dfdc5892152d4aba9d0175497e227b77729d093ed44f4aaa920  evaluation/reports/v1.0.0-A-monitor-dec04-recal/summary.md
+b4c48ff0163512ad4cf2a85e856676a16245f1ba38a131d1fdd508004fde4d06  evaluation/reports/v1.0.0-A-monitor-dec04-recal/thresholds.drift.dec04.v1.json
+8471926c550ba6d0fcc258cc4d30453355274892512768662727e978a827042d  evaluation/reports/v1.0.0-A-monitor-dec04-recal/thresholds.ttl.dec04.v1.json
 6c7708f0855be49781e7eb241500b1e9b763ce0738d9ba7eace826fc4997c1c3  evaluation/reports/v1.0.0-A-monitor-psi-recal/README.md
 c4322ec18fbb9ae7cdb95d1a8faf6330ef53963eba182bb23ef51bc916686523  evaluation/reports/v1.0.0-A-monitor-psi-recal/calibration-report.json
 6d594a82adce1513c19bfc726eb75fa5693e4dd86e5009356d438280d23acd59  evaluation/reports/v1.0.0-A-monitor-psi-recal/null-windows.csv
@@ -340,7 +347,7 @@ e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 80e41552915d809cfd663ef02d0dde4c401c179d14e02f62891dddd4fbffc2cb  handoffs/v1.0.0/v1.0.0-A-monitor-capture-trace-fix-20261210.md
-572a0c5ef5887ab1ef0a876ee1b27152c93017bbfc4ae38d9df10a9520bd10b5  handoffs/v1.0.0/v1.0.0-A-monitor-dec04-recal-20261210.md
+0c8d474264b060cc8ffb10f45fe1d14d977293d6549eb3d95f7ac4d0d9b0d2de  handoffs/v1.0.0/v1.0.0-A-monitor-dec04-recal-20261210.md
 e54a99d310851543461ff8bbeec0ad2d85cdc1a44c1fe00ca75b5bb0208f4f48  handoffs/v1.0.0/v1.0.0-A-monitor-psi-recal-20261210.md
 2b1ad95d2dc9e4343fa34db825e56e7003d38135d70e8f974206e65ac2076883  handoffs/v1.0.0/v1.0.0-A-monitor-status-export-20261210.md
 fb124f555e2a410ed6f21a445600afd7b900ecc2871c8a784617dc3e834c380d  handoffs/v1.0.0/v1.0.0-A-monitor-ttl-drift-20261210.md

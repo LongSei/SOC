@@ -1,0 +1,29 @@
+start_utc 2026-12-10T16:44:46Z
+commit 2efd6e9a54dc8f3e7e7e205c840f45a376fbc57c
+nproc 32
+Python 3.11.18
+prepare_start 2026-12-10T16:45:23Z
+prepare_end 2026-12-10T16:46:41Z
+test_files_removed 0
+{
+  "train_features.csv": "match",
+  "train_ground_truth.csv": "match",
+  "train_ids.csv": "match",
+  "train_metadata.csv": "match",
+  "validation_features.csv": "match",
+  "validation_ground_truth.csv": "match",
+  "validation_ids.csv": "match",
+  "validation_metadata.csv": "match",
+  "checked": 8,
+  "test_files": "không hash, đã xóa sau khi dựng",
+  "all_match": true
+}
+bundle_manifest_sha256 0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa
+pytest_evaluation_exit 0
+........................................................................ [ 81%]
+................................................                         [100%]
+264 passed in 12.65s
+recal_start 2026-12-10T16:46:55Z
+{"locked": {"v3": {"variant": "not_flagged/global", "drift_threshold": 2.35, "scales": null, "missing_threshold": 0.15, "dq_step": 0.2}, "ttl": {"hi_ttl_share": null, "oos_triple": 0.02, "oos_state_triple": 0.02, "psi_sttl": 0.5, "psi_dttl": 2.45, "flagged_in_support": 0.75}}}
+{"R1_v3_null_any_alarm_le_0.05": true, "R2_ttl_null_alarm_le_0.01": true, "R3_v3_S1_S4_detect_ge_0.80": false, "R4_v3_real_P1_to_P2_ge_0.80": true, "R5_ttl_hop_minus1_full_ge_0.95": true, "R6_ttl_benign_full_ge_0.95": false, "R7_sensitivity_drop_le_0.05": true, "adopt_new_thresholds": true}
+finish_utc 2026-12-10T16:52:23Z
