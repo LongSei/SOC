@@ -892,3 +892,13 @@ a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.
 d5fdf0eba0c189b8cb0f602e082cbb16b0e9e6edcb7839806426599e32d2429c  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rescore-validation.json
 a56c7353bb31d5bbf3c69e08da10619790d9df0dcf17728aeb9e301c338ef9a2  ml/reports/v1.0.0-B-feature-parity/vast-20261210/run-log.txt
 5a57303189f4ace3de21ac0b7e0282f9be15c0e818110bd8dff63f704ce4cc73  tests/ml/test_feature_parity.py
+7024b5d7f2c8b032616a236340982fa27bd8908c39fdd19db6747cf2564cf0a0  data/protocols/ttl-perturbation.v1.json
+98d1f5426ae1aa5b0fc6003c19b53e5d215ecfe84f00b5c601a4166338bf3fe1  handoffs/v1.0.0/v1.0.0-B-model-card-ttl-perturbation-20261210.md
+c0072befa5d57a46cfae136da289cef0de3ec8591b84b473ca9cb76f183937c2  ml/MODEL_CARD-v0.2.0-baseline-seed-42.md
+5000096c7fd4bf85e8cfa66d45234b91deeecf7a17dc3098d1b0871868c3d147  ml/experiments/ttl_perturbation.py
+4a5fd053c8756f14428f0f1e5d9232fe885e047e1b6ef6c61d3446c552f2e71f  ml/reports/v1.0.0-B-ttl-perturbation/README.md
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.0.0-B-ttl-perturbation/rebuild-hash-check.json
+9ca11e80d356428a464e3cf929df3320c288cd483e8797f306aa877df5041aa2  ml/reports/v1.0.0-B-ttl-perturbation/run-log.txt
+9972540080e9699518d5e41ff1c386b71a033b476a55c6161685585b7bec92e0  ml/reports/v1.0.0-B-ttl-perturbation/summary.md
+bda6fe154f402d7754c9641d0bb911f4aed4e26c7cfaea3c73ae7e32c0efcf02  ml/reports/v1.0.0-B-ttl-perturbation/ttl-perturbation.json
+e4366d2ec0c7f82418401a14067ae5045e96dcb832b33ea3e674989a776897fb  tests/ml/test_ttl_perturbation.py
