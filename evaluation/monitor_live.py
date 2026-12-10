@@ -12,6 +12,9 @@ Nếu có ``thresholds.ttl.v1.json`` và ``ttl-support.v1.json`` trong ``evaluat
 (protocol ttl-drift.v1) thì mỗi cửa sổ có thêm khối ``ttl_drift`` riêng (kênh drift TTL không cần nhãn); khối v2/v3
 không đổi. Khi đó có thêm run mô tả ``ttl_shift``: bản sao cohort control với sttl/dttl -1 từ event index 1000.
 
+Sau khi chạy, mỗi run có thêm file trạng thái ``status/monitor-status.<run>.json`` (schema monitor-status.v1,
+``evaluation/monitor_status.py``) để dashboard đọc.
+
 Chạy trong CI (dựng server, gửi cohort control và shift qua simulator, monitor poll song song):
     python -m evaluation.monitor_live --output-dir OUT
 """
@@ -32,6 +35,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional
 import pandas as pd
 
 from evaluation import monitor_calibration as mc
+from evaluation import monitor_status as ms
 from evaluation import monitor_ttl_drift as mtd
 from evaluation import online_monitor as om
 
@@ -158,6 +162,12 @@ class LiveMonitor:
                 "reference_ready": self.reference is not None, "reference_end_index": self.reference_end_index,
                 "warmup_skipped_by_state": self.warmup_skipped,
                 "trailing_events_not_in_window": len(self._buffer), "windows": self.windows}
+
+
+def manifest_sha256(prod_setup: Dict[str, Any]) -> Optional[str]:
+    """sha256 của manifest.json của bundle production (None nếu bundle không có manifest)."""
+    manifest = Path(prod_setup.get("load_dir") or ROOT / "ml/bundle") / "manifest.json"
+    return om.sha256(manifest) if manifest.is_file() else None
 
 
 def poll_run(get_page: Callable[[Optional[str]], Dict[str, Any]], monitor: LiveMonitor, expected: int,
@@ -412,6 +422,7 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
                 accepted = om.accepted_events(events, sim_result["report"])
                 parity = feature_parity(accepted, monitor.features_by_event)
                 runs[name] = {"run_id": run_id, "sent": len(events), "accepted": len(accepted),
+                              "finished_at": ms.utc_timestamp(),
                               "switch_event_index": manifest.get("switch_event_index"), "poll": poll,
                               "feature_parity": parity, "monitor": monitor.summary()}
         finally:
@@ -429,7 +440,8 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
     report = {"protocol": str(PROTOCOL.relative_to(ROOT)), "protocol_sha256": om.sha256(PROTOCOL), "commit": commit,
               "production": {"source": models["source"], "registry": models.get("registry"),
                              "bundle": prod_setup.get("bundle_dir") or "ml/bundle",
-                             "model_version": prod_setup.get("model_version"), "threshold": prod_setup.get("threshold")},
+                             "model_version": prod_setup.get("model_version"), "threshold": prod_setup.get("threshold"),
+                             "manifest_sha256": manifest_sha256(prod_setup)},
               "thresholds_v3": (str(mc.THRESHOLDS.relative_to(ROOT)) if thresholds else None),
               "runs": runs, "acceptance": acc,
               "descriptive": descriptive(runs["control"]["monitor"], runs["shift"]["monitor"], switch),
@@ -439,6 +451,9 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
     (output_dir / "monitor-v2-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     (output_dir / "summary.md").write_text(summary_markdown(report))
     (output_dir / "server.log").write_text(server_log)
+    # File trạng thái monitor-status.v1 cho dashboard, một file cho mỗi run (ghi nguyên tử).
+    for name in runs:
+        ms.write_status_atomic(ms.from_report(report, name), output_dir / "status" / f"monitor-status.{name}.json")
     ok = all(v for k, v in acc.items() if k != "details")
     print(json.dumps({k: v for k, v in acc.items() if k != "details"}, ensure_ascii=False))
     return 0 if ok else 1
