@@ -16,6 +16,11 @@ DDL_STATEMENTS = [
         PRIMARY KEY (run_id, event_id)
     );
     """,
+    # Danh sách event theo run (issue #120): entry của index SQLite xếp theo (run_id, rowid),
+    # nên trang "run_id = ? AND rowid > ? ORDER BY rowid" không phải quét/sắp lại cả run.
+    """
+    CREATE INDEX IF NOT EXISTS idx_events_run_order ON events (run_id);
+    """,
 
     # 2. Predictions Table
     """
