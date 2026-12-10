@@ -6,7 +6,8 @@ Chạy sau `docker compose --profile monitoring up -d` và `container_smoke.py s
 
 Mật khẩu Grafana đọc từ biến môi trường, không in ra. Kiểm:
 - Prometheus /-/ready; `up{job="soc-backend"} == 1` (scrape /metrics bằng token reader thành công);
-  `soc_events_total >= 1`; mọi luật trong EXPECTED_ALERTS đã nạp (/api/v1/rules) và health ok;
+  `soc_events_total >= 1`; `soc_model_info` khớp model stage production trong
+  ml/registry/models.v1.json (model_version, threshold, policy, đúng giá trị Grafana hiển thị); mọi luật trong EXPECTED_ALERTS đã nạp (/api/v1/rules) và health ok;
 - Grafana /api/health database ok; API không đăng nhập bị từ chối (anonymous tắt); datasource
   Prometheus provision sẵn truy vấn được; dashboard DASHBOARD_UID có trong /api/search.
 """
@@ -23,7 +24,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from container_smoke import SmokeError, as_json, check
+from container_smoke import REGISTRY, SmokeError, as_json, check, model_info_matches, production_model
 
 # Khớp deployment/monitoring/alerts.yml và grafana/dashboards/soc-overview.json (test tĩnh kiểm).
 EXPECTED_ALERTS = (
@@ -77,7 +78,7 @@ def basic_auth(user, password):
     return {"Authorization": "Basic " + base64.b64encode(f"{user}:{password}".encode("utf-8")).decode("ascii")}
 
 
-def check_prometheus(prom, deadline_s, report):
+def check_prometheus(prom, deadline_s, report, expected):
     ready = poll(lambda: get(f"{prom}/-/ready")[0] == 200, deadline_s)
     check(ready, "Prometheus /-/ready 200")
 
@@ -98,6 +99,18 @@ def check_prometheus(prom, deadline_s, report):
     events = poll(events_seen, deadline_s)
     check(events is not None, f"soc_events_total = {events} (>= 1 sau phase seed)")
     report.append(("`soc_events_total` qua Prometheus", f"{events:.0f}"))
+
+    def model_info():
+        series = [item.get("metric", {}) for item in prom_query(prom, "soc_model_info")]
+        return series if len(series) == 1 and model_info_matches(series[0], expected) else None
+
+    series = poll(model_info, deadline_s) or [item.get("metric", {}) for item in prom_query(prom, "soc_model_info")]
+    check(len(series) == 1 and model_info_matches(series[0], expected),
+          f"soc_model_info qua Prometheus khớp registry production ({expected['model_version']}, "
+          f"threshold={expected['threshold']!r}, policy {expected['policy_mode']}), thấy {series}")
+    report.append(("`soc_model_info` (bảng model trên Grafana)",
+                   f"`{series[0].get('model_version')}`, ngưỡng {series[0].get('threshold')}, "
+                   f"{series[0].get('policy_version')}"))
 
     def alert_rules():
         code, text = get(f"{prom}/api/v1/rules?type=alert")
@@ -163,6 +176,8 @@ def main(argv=None):
     parser.add_argument("--grafana-url", default=os.environ.get("SMOKE_GRAFANA_URL", "http://127.0.0.1:3000"))
     parser.add_argument("--deadline-s", type=float, default=120.0, help="hạn chờ cho mỗi bước poll")
     parser.add_argument("--summary-file", type=Path, help="nối bảng tóm tắt Markdown vào file này")
+    parser.add_argument("--registry", type=Path, default=REGISTRY,
+                        help="registry model B; soc_model_info phải khớp model stage production")
     args = parser.parse_args(argv)
     report = []
     try:
@@ -170,7 +185,7 @@ def main(argv=None):
         if not password:
             raise SmokeError("Thiếu biến môi trường GRAFANA_ADMIN_PASSWORD")
         user = os.environ.get("GRAFANA_ADMIN_USER", "admin")
-        check_prometheus(args.prometheus_url.rstrip("/"), args.deadline_s, report)
+        check_prometheus(args.prometheus_url.rstrip("/"), args.deadline_s, report, production_model(args.registry))
         check_grafana(args.grafana_url.rstrip("/"), user, password, args.deadline_s, report)
     except (SmokeError, OSError, ValueError, KeyError) as exc:
         print(f"FAIL {exc}", file=sys.stderr)

@@ -127,8 +127,18 @@ curl -s http://127.0.0.1:30100/ready
 - **Env**: compose đặt cấu hình CI-safe `SOC_ML_ADAPTER=bundle`, `SOC_POLICY_MODE=binary-review`,
   `SOC_BRIEF_WORKER=stub`, `SOC_BRIEF_ASYNC=true`,
   `D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json`. Chỉ `SOC_AUTH_TOKENS`,
-  `SOC_CORS_ORIGINS` (và `SOC_PUBLISH_PORT`, mặc định 30100) lấy từ env file/shell. Thiếu token thì
-  API 401 và `/ready` 503 (fail closed).
+  `SOC_CORS_ORIGINS`, `SOC_ML_BUNDLE_DIR`, `SOC_ML_THRESHOLD_OVERRIDE` (và `SOC_PUBLISH_PORT`, mặc
+  định 30100) lấy từ env file/shell. `--env-file` chỉ dùng để thế `${...}` trong compose, không tự
+  đưa mọi biến của `server.env` vào container. Thiếu token thì API 401 và `/ready` 503 (fail closed).
+- **Model**: mặc định (Dockerfile `ENV` và compose) là model stage `production` trong
+  `ml/registry/models.v1.json`: `v0.2.0-baseline-seed-42` (DEC04 seed 42) tại t_R
+  `0.617296224162088`, chỉ `binary-review`, t_H không bật. Bundle này (~0,5 MB, đã commit) được COPY
+  vào image cùng `ml/bundle` (stage shadow, để rollback); adapter B kiểm sha256 artifact theo
+  `manifest.json` của bundle lúc nạp, lỗi thì `/ready` 503. Kiểm: `/api/v1/status` (`model_version`,
+  `policy_mode`) và `/metrics` `soc_model_info` (bảng model trên Grafana), hoặc
+  `SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py model` (đọc kỳ vọng từ registry).
+  Rollback: trong env file đặt `SOC_ML_BUNDLE_DIR=ml/bundle` và `SOC_ML_THRESHOLD_OVERRIDE=` (rỗng =
+  ngưỡng 0,85 trong metadata bundle) rồi `docker compose ... up -d`; registry đổi stage qua PR riêng.
 - **Volume**: SQLite ở `/data/soc_app.db` trên named volume `soc-data`, giữ qua restart/rebuild.
   Backup/restore: `docker compose ... stop`, rồi chạy `deployment/db.sh` trên bản sao file DB lấy
   ra từ volume (ví dụ `docker cp`). Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.

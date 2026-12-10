@@ -96,6 +96,10 @@ jobs:
           done
           python3 deployment/container_smoke.py persisted --event-id "$(cat "$RUNNER_TEMP/alert_event_id")"
 
+      - name: Image serves registry production model (status + metrics)
+        # Không truyền SOC_ML_BUNDLE_DIR/SOC_ML_THRESHOLD_OVERRIDE ở bước run: kiểm mặc định của image.
+        run: python3 deployment/container_smoke.py model
+
       - name: Image summary
         if: always()
         run: |
@@ -180,6 +184,9 @@ jobs:
 
       - name: Seed events (ingest -> alert -> brief stub)
         run: python3 deployment/container_smoke.py seed
+
+      - name: Compose serves registry production model (status + metrics)
+        run: python3 deployment/container_smoke.py model
 
       - name: Prometheus and Grafana smoke
         run: python3 deployment/monitoring_smoke.py --summary-file "$GITHUB_STEP_SUMMARY"

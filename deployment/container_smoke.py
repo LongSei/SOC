@@ -11,14 +11,20 @@ Token đọc từ biến môi trường, không in ra. Phase `seed`:
 - gửi lần lượt event từ fixture replay của A tới khi có alert (201), gửi lại event đó phải là
   duplicate; poll /api/v1/runs/{run_id}/events/{event_id} tới khi Prediction success, có alert,
   job brief `done` (worker stub + retrieval thật trong image);
-- /api/v1/metrics có alert và event đã ghi.
+- /api/v1/metrics có alert và event đã ghi;
+- model đang chạy là model stage production trong ml/registry/models.v1.json: /api/v1/status
+  (model_version, policy_mode), Prediction.model_version và /metrics `soc_model_info`
+  (model_version, threshold, policy_version) khớp registry; registry ghi t_H tắt thì không có
+  alert High/Critical.
 Phase `persisted` (sau `docker restart`): trace của event đó vẫn còn (SQLite nằm trên volume).
+Phase `model`: chỉ kiểm model production theo registry (/api/v1/status và /metrics), cần token reader.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -27,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "data/fixtures/unsw-v2-development/runtime/replay.jsonl"
+REGISTRY = ROOT / "ml/registry/models.v1.json"
 
 
 class SmokeError(RuntimeError):
@@ -69,6 +76,62 @@ def token(name):
     return value
 
 
+def production_model(registry_path=REGISTRY):
+    """Model stage production duy nhất trong registry B (#127); smoke không sửa registry."""
+    data = json.loads(Path(registry_path).read_text(encoding="utf-8"))
+    rows = [m for m in data.get("models", []) if m.get("stage") == "production"]
+    if len(rows) != 1:
+        raise SmokeError(f"registry cần đúng 1 model production, có {len(rows)}")
+    row = rows[0]
+    return {"model_version": row["model_version"], "threshold": float(row["threshold"]),
+            "policy_mode": row.get("policy_mode", "binary-review"), "high_tier": row.get("high_tier")}
+
+
+def metric_samples(text, name):
+    """[(labels, value)] của metric ``name`` trong text Prometheus do backend xuất."""
+    out = []
+    for line in text.splitlines():
+        if not line.startswith(name + "{") and not line.startswith(name + " "):
+            continue
+        head, _, value = line.rpartition(" ")
+        body = head[len(name) + 1:-1] if head.startswith(name + "{") else ""
+        labels = {k: re.sub(r'\\(.)', r'\1', v) for k, v in re.findall(r'(\w+)="((?:[^"\\]|\\.)*)"', body)}
+        out.append((labels, float(value)))
+    return out
+
+
+def model_info_matches(info, expected):
+    """True khi labels ``soc_model_info`` khớp model production của registry."""
+    try:
+        threshold = float(info.get("threshold", ""))
+    except ValueError:
+        return False
+    return (info.get("ml_adapter") == "bundle" and info.get("model_version") == expected["model_version"]
+            and threshold == expected["threshold"]
+            and info.get("policy_version", "").startswith(expected["policy_mode"]))
+
+
+def check_production_model(base, reader, expected):
+    code, text = request(base, "GET", "/api/v1/status", reader)
+    status = as_json(text) or {}
+    check(code == 200 and status.get("ml_adapter") == "bundle"
+          and status.get("model_version") == expected["model_version"],
+          f"/api/v1/status model_version={status.get('model_version')} "
+          f"(registry production: {expected['model_version']})")
+    check(status.get("policy_mode") == expected["policy_mode"],
+          f"/api/v1/status policy_mode={status.get('policy_mode')} (registry: {expected['policy_mode']})")
+    code, text = request(base, "GET", "/metrics", reader)
+    check(code == 200, f"GET /metrics bằng token reader -> {code}")
+    infos = [labels for labels, value in metric_samples(text, "soc_model_info") if value == 1]
+    check(len(infos) == 1 and model_info_matches(infos[0], expected),
+          f"/metrics soc_model_info={infos} khớp registry (model_version={expected['model_version']}, "
+          f"threshold={expected['threshold']!r}, policy {expected['policy_mode']})")
+    if expected["high_tier"] == "disabled":
+        high = sum(value for labels, value in metric_samples(text, "soc_alerts_total")
+                   if labels.get("priority") in ("High", "Critical"))
+        check(high == 0, f"t_H tắt theo registry: alert High/Critical = {high:.0f}")
+
+
 def poll_trace(base, reader, run_id, event_id, deadline_s):
     end = time.monotonic() + deadline_s
     trace = None
@@ -81,7 +144,7 @@ def poll_trace(base, reader, run_id, event_id, deadline_s):
     return trace
 
 
-def seed(base, brief_deadline_s):
+def seed(base, brief_deadline_s, expected):
     ingest, reader = token("SMOKE_INGEST_TOKEN"), token("SMOKE_READER_TOKEN")
 
     code, text = request(base, "GET", "/health")
@@ -116,8 +179,10 @@ def seed(base, brief_deadline_s):
     trace = poll_trace(base, reader, run_id, event_id, brief_deadline_s)
     check(trace is not None, f"trace {run_id}/{event_id} tồn tại")
     prediction = trace.get("prediction") or {}
-    check(prediction.get("status") == "success" and prediction.get("model_version"),
-          f"prediction success, model_version={prediction.get('model_version')}")
+    check(prediction.get("status") == "success"
+          and prediction.get("model_version") == expected["model_version"],
+          f"prediction success, model_version={prediction.get('model_version')} "
+          f"(registry production: {expected['model_version']})")
     check(bool(trace.get("alert_id")) and bool(trace.get("job_id")), f"alert {trace.get('alert_id')} có job brief")
     check(trace.get("job_status") == "done", f"brief job done (worker stub), state={trace.get('state')}")
 
@@ -125,6 +190,7 @@ def seed(base, brief_deadline_s):
     durable = (as_json(text) or {}).get("durable", {})
     check(code == 200 and durable.get("alerts_total", 0) >= 1 and durable.get("events_total", 0) >= 1,
           f"/api/v1/metrics events_total={durable.get('events_total')} alerts_total={durable.get('alerts_total')}")
+    check_production_model(base, reader, expected)
     print(json.dumps({"run_id": run_id, "event_id": event_id, "alert_id": trace.get("alert_id")}))
     return event_id
 
@@ -140,24 +206,28 @@ def persisted(base, run_id, event_id):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("phase", choices=("seed", "persisted"))
+    parser.add_argument("phase", choices=("seed", "persisted", "model"))
     parser.add_argument("--base-url", default=os.environ.get("SMOKE_BASE_URL", "http://127.0.0.1:30100"))
     parser.add_argument("--run-id", default="dev-unsw-v2-50")
     parser.add_argument("--event-id")
     parser.add_argument("--brief-deadline-s", type=float, default=90.0)
     parser.add_argument("--event-id-file", type=Path, help="phase seed: ghi event_id tạo alert vào file này")
+    parser.add_argument("--registry", type=Path, default=REGISTRY,
+                        help="registry model B; phase seed kiểm server chạy đúng model stage production")
     args = parser.parse_args(argv)
     base = args.base_url.rstrip("/")
     try:
         if args.phase == "seed":
-            event_id = seed(base, args.brief_deadline_s)
+            event_id = seed(base, args.brief_deadline_s, production_model(args.registry))
             if args.event_id_file:
                 args.event_id_file.write_text(event_id + "\n", encoding="utf-8")
+        elif args.phase == "model":
+            check_production_model(base, token("SMOKE_READER_TOKEN"), production_model(args.registry))
         else:
             if not args.event_id:
                 raise SmokeError("phase persisted cần --event-id")
             persisted(base, args.run_id, args.event_id)
-    except (SmokeError, OSError) as exc:
+    except (SmokeError, OSError, ValueError, KeyError) as exc:
         print(f"FAIL {exc}", file=sys.stderr)
         return 1
     return 0
