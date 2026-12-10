@@ -1,0 +1,3938 @@
+{
+  "run_id": 48480883927,
+  "workflow": "rag-lab",
+  "note": "Hai report gốc của artifact, không sửa nội dung; khóa theo cửa sổ.",
+  "window_197_unsw-v2-demo-val": {
+    "report_version": "rag-lab-report-v4",
+    "git_commit": "ab10157887a3cf3586fb96d53dfa941da39550d2",
+    "protocol": {
+      "protocol_id": "rag-lab-retrieval-v4",
+      "status": "declared_before_run",
+      "declared_at": "2026-12-10",
+      "extends": "rag-lab-retrieval-v3 (giữ nguyên file v1-v3, kết quả và luật của chúng)",
+      "purpose": "Sửa nguyên nhân cite sai thẻ feature ở bước retrieval: đưa thẻ feature làm bằng chứng của quan sát đã kích hoạt vào context một cách tất định, rồi đo bằng chỉ số tất định không dùng nhãn. Mục tiêu vẫn là L01-L06 (claim có căn cứ, citation đúng), không chấm theo category tấn công.",
+      "why_v4": "Guard v3 chấm lại 8 lần chạy (llm/lab/reports/guard-v3-rescore/): 159/159 claim cite sai thẻ feature là do thẻ đúng không có trong context. Ô explain của R1-R9 chỉ có 2 thẻ (per_slot=2), chọn theo _deviation_strength của profiler (khoảng cách log so với mốc train, phụ thuộc thang: dload=0 với p10=11435 được 9,3 điểm, sload=5,1e8 với p90=2,4e6 chỉ 5,4). feature_coverage v3 vì thế tối đa 66,7%. 55/110 event flag ở cửa sổ 142 có ô explain {dbytes, dload} cùng nghĩa; thẻ feature evidence của quan sát gần như không vào context (high_rate_source 3/50, short_flow 0/50). Chi tiết: llm/lab/reports/research-20261210/README.md.",
+      "design_disclosure": "Cửa sổ 197 (data/fixtures/unsw-v2-demo-val) và 142 (data/fixtures/unsw-v2-confirm-val) đã dùng để chẩn đoán lỗi và thiết kế R10/R11, gồm cả số đếm theo quan sát nêu ở why_v4. Kết quả v4 trên hai cửa sổ này chỉ là kết quả dev, không phải bằng chứng xác nhận. evidence_card_recall chưa từng được tính trên fixture nào trước khi khai báo file này.",
+      "fixtures": {
+        "dev": [
+          {
+            "window": 197,
+            "path": "data/fixtures/unsw-v2-demo-val",
+            "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+            "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77"
+          },
+          {
+            "window": 142,
+            "path": "data/fixtures/unsw-v2-confirm-val",
+            "replay_sha256": "0773e7adfe3fd8a255c6b346e7de728d657a550ddfaa3be55ab6af6bf173abf9",
+            "ground_truth_sha256": "f92f49dd6b7e2aac687cf6ef0ab97e1678b180eb411c912007ede426edc418bb"
+          }
+        ],
+        "confirmation": {
+          "path": "data/fixtures/unsw-v2-confirm2-val",
+          "status": "chưa có; người khác dựng trên cửa sổ validation v2 mới, loại trừ 197 và 142",
+          "rule": "Chạy lại đúng protocol này (không đổi variant, công thức, ngưỡng) trên fixture xác nhận. Chỉ variant đạt luật trên fixture xác nhận mới được đề xuất áp vào runtime (PR riêng, D quyết định)."
+        }
+      },
+      "events": {
+        "scoring": "ml.adapter.PredictionAdapter(bundle_dir='ml/bundle'), ngưỡng production trong metadata bundle, không override",
+        "keep": "Chỉ event được flag (status success và score >= threshold), vì brief chỉ tồn tại cho alert",
+        "scoring_errors": "Đếm và báo; không coi là Normal và không đưa vào retrieval"
+      },
+      "label_isolation": "evidence_card_recall, số từ context và mọi chỉ số căn cứ/độ phủ v3 tính từ kết quả retrieval, profile và KB, không đọc nhãn. Nhãn chỉ dùng cho false_technique_rate (điều kiện chặn kế thừa v3) và các mốc mô tả kế thừa v2.",
+      "split": {
+        "rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out",
+        "use": "Verdict tính trên held_out của từng fixture (giữ cách làm của v3 để so được với lần xác nhận v3). Số dev được báo kèm, không dùng chọn gì vì v4 không có tham số chọn trên dữ liệu."
+      },
+      "variant_order": [
+        "R9",
+        "R10",
+        "R11"
+      ],
+      "variants": [
+        {
+          "id": "R9",
+          "extends": "R6",
+          "technique": "graph expansion + lọc căn cứ (v3, không đổi); mốc so sánh của v4"
+        },
+        {
+          "id": "R10",
+          "extends": "R9",
+          "technique": "R9 + ô bằng chứng tất định trong ô explain"
+        },
+        {
+          "id": "R11",
+          "extends": "R10",
+          "technique": "R10 + điểm lệch không phụ thuộc thang (độ hiếm theo đuôi phân vị train) + gộp feature cùng nghĩa"
+        }
+      ],
+      "evidence_slot": {
+        "applies_to": [
+          "R10",
+          "R11"
+        ],
+        "explain_max": 6,
+        "skip_observations": [
+          "missing_ftp_http_fields"
+        ],
+        "skip_reason": "missing_ftp_http_fields là cờ chất lượng dữ liệu (bật ở khoảng 87,6% flow), không phải hành vi của flow, nên không lấy thẻ và không tính vào evidence_card_recall.",
+        "step_1_evidence": "Duyệt quan sát đã kích hoạt theo thứ tự profiler, bỏ skip_observations. Với mỗi quan sát lấy 1 thẻ: thẻ feature:<x> đầu tiên theo thứ tự evidence của quan sát (thứ tự khai báo trong profiler) mà KB có và chưa có trong ô. Nếu mọi thẻ evidence của quan sát đã có trong ô thì quan sát đó không thêm thẻ (khử trùng). Dừng khi đủ explain_max.",
+        "step_2_fill": "Còn chỗ thì lấy thẻ feature của feature lệch theo thứ tự xếp hạng của variant (R10: thứ tự deviating_features của profiler, tức _deviation_strength; R11: tail_rarity giảm dần, hòa theo tên feature), bỏ thẻ đã có, đến khi đủ explain_max.",
+        "step_3_retrieval": "Nếu ô explain còn ít hơn per_slot=2 thẻ thì truy hồi BM25 bổ sung như R9. Ô technique và response giữ nguyên R9 (lọc căn cứ, mở rộng đồ thị)."
+      },
+      "tail_rarity": {
+        "applies_to": [
+          "R11"
+        ],
+        "definition": "Với feature lệch có band '>p90' hoặc '>max_edge': t = mốc trên cùng của bins train (p90), m = mốc p50 (bins đủ 9 mốc: mốc thứ 5; ít hơn: edges[(n-1)//2] như profiler), d = v - t. Với band '<=p10': t = mốc đầu (p10), d = t - v. Độ trải s = |t - m| nếu khác 0, ngược lại max(|t|, 1). tail_rarity = ln(10) + ln(5) * max(d, 0) / s.",
+        "meaning": "-ln của xác suất đuôi ước lượng khi coi đuôi là hàm mũ khớp với hai mốc train: xác suất đuôi 0,5 tại p50 và 0,1 tại p10/p90 (tỷ số 5). Không có đơn vị nên không phụ thuộc thang đo của feature. Ví dụ theo bins train hiện có: dload=0 được khoảng 2,33; sload=5,1e8 được khoảng 450.",
+        "profile": "Profiler chỉ thêm khóa tail_rarity vào mỗi phần tử deviating_features khi được yêu cầu (with_tail_rarity=True); thứ tự deviating_features và mọi trường khác không đổi, nên chỉ số v3 và R0-R9 không đổi."
+      },
+      "merge_same_meaning": {
+        "applies_to": [
+          "R11"
+        ],
+        "rule": "Ở step_2_fill, bỏ feature lệch x nếu (a) x cùng nhóm cùng nghĩa với một feature đã có thẻ trong ô, hoặc (b) x nằm trong evidence của một quan sát đã kích hoạt (trừ skip_observations) mà một feature evidence khác của quan sát đó đã có thẻ trong ô.",
+        "groups": {
+          "dst_volume": [
+            "dbytes",
+            "dpkts",
+            "dload",
+            "dmeansz"
+          ],
+          "src_volume": [
+            "sbytes",
+            "spkts",
+            "sload",
+            "smeansz"
+          ],
+          "tcp_rtt": [
+            "tcprtt",
+            "synack",
+            "ackdat"
+          ]
+        },
+        "note": "Gộp làm giảm số thẻ feature evidence phụ (ví dụ dpkts khi đã có dbytes cho no_response), nên evidence_card_recall của R11 có thể thấp hơn R10 theo cách dựng."
+      },
+      "metrics": {
+        "evidence_card_recall": "Chỉ số chính mới, tất định, không dùng nhãn. Với mỗi event, tập E = hợp các feature trong evidence của mọi quan sát đã kích hoạt, trừ skip_observations, mà KB có thẻ feature:<x> (khử trùng trong event). evidence_card_recall = tổng số cặp (event, x thuộc E) có thẻ feature:<x> trong context (mọi ô, sau lọc và mở rộng) chia tổng |E|. Feature evidence không có thẻ trong KB được đếm riêng (evidence_no_card), không vào mẫu số.",
+        "evidence_card_recall_by_observation": "Mô tả: cùng tỷ lệ tách theo tên quan sát (một feature có thể thuộc nhiều quan sát).",
+        "context_words": "Số từ context mỗi event: tổng số token tách theo khoảng trắng của title + xuống dòng + text của mọi thẻ khác nhau trong context. Báo trung bình và p95.",
+        "explain_cards": "Mô tả: số thẻ trung bình trong ô explain.",
+        "feature_coverage_tail": "Mô tả, không vào verdict: như feature_coverage v3 nhưng 3 feature lệch đầu lấy theo tail_rarity giảm dần thay cho thứ tự profiler.",
+        "v3_metrics": "Giữ đủ unsupported_technique_rate, events_with_unsupported_technique, supported_technique_recall, feature_coverage (định nghĩa v3: 3 feature lệch đầu theo thứ tự profiler), observation_coverage, response_detection_analysis, false_technique_rate và latency_ms như protocol v3.",
+        "latency_ms": "Như v3: p50/p95 mỗi event của profile + retrieve, chạy lạnh; gồm cả tính tail_rarity khi bật."
+      },
+      "abstention_threshold_rule": {
+        "variants": [],
+        "per_variant": true,
+        "mode": "grounding",
+        "note": "Không variant nào của v4 dùng abstention; giữ khóa để code chạy cùng đường v3."
+      },
+      "adoption_rule": {
+        "version": 4,
+        "compare": "Mỗi variant R10, R11 so với R9 trên held_out của từng fixture",
+        "baseline": "R9",
+        "evidence_gain_points": 10.0,
+        "max_worsening_points": 5.0,
+        "worsening_metrics": [
+          "unsupported_technique_rate",
+          "supported_technique_recall",
+          "feature_coverage",
+          "observation_coverage",
+          "response_detection_analysis",
+          "false_technique_rate"
+        ],
+        "unsupported_not_worse_than_baseline": true,
+        "max_p95_latency_ms": 5.0,
+        "latency_environment": "CI ubuntu-24.04 CPU",
+        "max_context_words_increase": 350,
+        "context_words_rationale": "Ô explain tăng từ 2 lên tối đa 6 thẻ feature. KB rag-lab-kb-v1 có 43 thẻ feature, trung bình 65 từ, dài nhất 106 từ, nên 4 thẻ thêm khoảng 260 từ; ngưỡng 350 từ cho biên khoảng 35% và chặn trường hợp ô explain kéo thêm thẻ dài khác (zeek_field, mở rộng đồ thị). Tính trên trung bình context_words held_out so với R9.",
+        "rule": "Đạt luật nếu evidence_card_recall tăng >= 10 điểm so với R9 VÀ không chỉ số nào trong worsening_metrics xấu đi quá 5 điểm so với R9 (unsupported_technique_rate, false_technique_rate: tăng là xấu; còn lại: giảm là xấu) VÀ unsupported_technique_rate không cao hơn R9 VÀ p95 latency <= 5 ms VÀ context_words trung bình tăng không quá 350 từ so với R9.",
+        "dev_decision": "Trên hai cửa sổ dev, variant chỉ được ghi là 'đạt luật trên dev' khi đạt luật trên held_out của CẢ 197 và 142; đó vẫn chưa phải đề xuất áp dụng.",
+        "verdict_yes": "đạt luật",
+        "verdict_no": "không đạt",
+        "verdict_not_run": "chưa chạy"
+      },
+      "generation": "Generation offline tất định (không LLM) cho R9, R10, R11 chỉ kiểm đường ống. L01/L03 trên brief Gemini (claim giữ lại, cite đúng thẻ theo guard v3) chưa chạy: cần duyệt số lần gọi và chi phí riêng, và chỉ chạy sau khi R10/R11 qua lần xác nhận.",
+      "limits": [
+        "Cửa sổ 197 và 142 đã dùng để thiết kế; kết quả trên đó là dev. Xác nhận cần data/fixtures/unsw-v2-confirm2-val (chưa có).",
+        "evidence_card_recall đo thẻ có mặt trong context, không đo model có cite đúng thẻ hay không; cận trên ước tính trên claim cũ là 94% ca cite sai có thẻ đúng trong context.",
+        "R10/R11 đưa thẻ evidence theo cách dựng nên evidence_card_recall của chúng cao theo cấu tạo; ý nghĩa nằm ở chỗ R9 thiếu bao nhiêu và các chỉ số v3 có xấu đi không.",
+        "feature_coverage v3 dùng thứ tự profiler cũ (_deviation_strength), nên có thể bất lợi cho R11 vốn xếp theo tail_rarity; feature_coverage_tail chỉ mô tả.",
+        "tail_rarity chỉ dựa trên 9 mốc decile train; với bins bị gộp (sttl, dttl, trans_depth, ...) độ trải là ước lượng thô.",
+        "Latency đo trên runner CI dùng chung, có nhiễu."
+      ],
+      "sha256": "447b9459d317c03f62d5734b3b8fb503be4566147b358c5aedaa2f9b483830c1"
+    },
+    "kb": {
+      "kb_version": "rag-lab-kb-v1",
+      "sha256": "ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+      "cards": 152,
+      "by_kind": {
+        "category": 9,
+        "feature": 43,
+        "mitigation": 14,
+        "playbook": 46,
+        "technique": 13,
+        "zeek_field": 27
+      },
+      "graph_edges": 90,
+      "category_map": {
+        "Analysis": [
+          "T1046",
+          "T1595"
+        ],
+        "Backdoor": [
+          "T1071",
+          "T1571",
+          "T1219"
+        ],
+        "DoS": [
+          "T1498",
+          "T1499"
+        ],
+        "Exploits": [
+          "T1190",
+          "T1210"
+        ],
+        "Fuzzers": [
+          "T1595.002",
+          "T1190"
+        ],
+        "Generic": [],
+        "Reconnaissance": [
+          "T1595",
+          "T1595.001",
+          "T1595.002",
+          "T1046"
+        ],
+        "Shellcode": [
+          "T1203",
+          "T1210"
+        ],
+        "Worms": [
+          "T1210",
+          "T1570"
+        ]
+      }
+    },
+    "fixture": {
+      "path": "data/fixtures/unsw-v2-demo-val",
+      "manifest": {
+        "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+        "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77",
+        "run_id": "demo-unsw-v2-val"
+      }
+    },
+    "model": {
+      "model_version": "v0.2.0_f2_optimized",
+      "threshold": 0.8500000000000002,
+      "threshold_source": "bundle_metadata"
+    },
+    "dense": {
+      "embedder": null,
+      "reranker": null
+    },
+    "environment": {
+      "python": "3.11.15",
+      "platform": "Linux",
+      "ci": true
+    },
+    "index_build_ms": {
+      "bm25_graph": 67.222
+    },
+    "retrieval_wall_s": 0.32,
+    "counts": {
+      "events": 1000,
+      "scored": 1000,
+      "scoring_errors": 0,
+      "scoring_error_codes": {},
+      "flagged": 277,
+      "flagged_by_split": {
+        "dev": 141,
+        "held_out": 136
+      },
+      "flagged_attack_by_split": {
+        "dev": 132,
+        "held_out": 130
+      }
+    },
+    "split_rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out",
+    "abstention": {
+      "per_variant": {}
+    },
+    "reference": {
+      "dev": {
+        "ceilings": {
+          "n": 103,
+          "constant": 0.233,
+          "constant_answer": [
+            "category:Exploits"
+          ],
+          "profile_oracle": 0.4078,
+          "profile_groups": 30
+        },
+        "feature_conflicts": {
+          "eligible_attacks": 103,
+          "identical_vector_other_category": 86,
+          "rate": 0.835,
+          "by_category": {
+            "Analysis": 10,
+            "Backdoor": 18,
+            "DoS": 15,
+            "Exploits": 17,
+            "Fuzzers": 15,
+            "Reconnaissance": 11
+          }
+        }
+      },
+      "held_out": {
+        "ceilings": {
+          "n": 103,
+          "constant": 0.2136,
+          "constant_answer": [
+            "category:Reconnaissance"
+          ],
+          "profile_oracle": 0.4078,
+          "profile_groups": 28
+        },
+        "feature_conflicts": {
+          "eligible_attacks": 103,
+          "identical_vector_other_category": 87,
+          "rate": 0.8447,
+          "by_category": {
+            "Analysis": 19,
+            "Backdoor": 11,
+            "DoS": 14,
+            "Exploits": 11,
+            "Fuzzers": 14,
+            "Reconnaissance": 18
+          }
+        }
+      },
+      "all_flagged_feature_conflicts": {
+        "eligible_attacks": 206,
+        "identical_vector_other_category": 174,
+        "rate": 0.8447,
+        "by_category": {
+          "Analysis": 29,
+          "Backdoor": 29,
+          "DoS": 29,
+          "Exploits": 29,
+          "Fuzzers": 29,
+          "Reconnaissance": 29
+        }
+      }
+    },
+    "variants": {
+      "R9": {
+        "technique": "graph expansion + lọc căn cứ",
+        "extends": "R6",
+        "paper": "R6 + R8",
+        "config": {
+          "id": "R9",
+          "extends": "R6",
+          "protocol": "v3",
+          "query": "slots",
+          "mode": "slots",
+          "per_slot": 2,
+          "pool": 20,
+          "direct_injection": true,
+          "graph": true,
+          "graph_max": 2,
+          "grounding_filter": true
+        },
+        "status": "ok",
+        "metrics": {
+          "dev": {
+            "n_flagged": 141,
+            "n_attack": 132,
+            "n_normal": 9,
+            "technique_hit": {
+              "hits": 31,
+              "n": 103,
+              "rate": 0.301
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 10,
+                "n": 10,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 18,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 4,
+                "n": 15,
+                "rate": 0.2667
+              },
+              "Exploits": {
+                "hits": 2,
+                "n": 24,
+                "rate": 0.0833
+              },
+              "Fuzzers": {
+                "hits": 3,
+                "n": 21,
+                "rate": 0.1429
+              },
+              "Reconnaissance": {
+                "hits": 12,
+                "n": 13,
+                "rate": 0.9231
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "Worms": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 12.1167,
+              "n": 103,
+              "rate": 0.1176
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 4.3333,
+                "n": 10,
+                "rate": 0.4333
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 18,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 1.3333,
+                "n": 15,
+                "rate": 0.0889
+              },
+              "Exploits": {
+                "credit": 0.5833,
+                "n": 24,
+                "rate": 0.0243
+              },
+              "Fuzzers": {
+                "credit": 1.0333,
+                "n": 21,
+                "rate": 0.0492
+              },
+              "Reconnaissance": {
+                "credit": 4.8333,
+                "n": 13,
+                "rate": 0.3718
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "Worms": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 29,
+              "by_category": {
+                "Generic": 29
+              }
+            },
+            "false_technique_rate": {
+              "count": 2,
+              "n": 9,
+              "rate": 0.2222
+            },
+            "slot_coverage": {
+              "count": 125,
+              "n": 141,
+              "rate": 0.8865
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.6809,
+              "pairs": 132
+            },
+            "latency_ms": {
+              "p50": 0.401,
+              "p95": 0.494,
+              "max": 43.194,
+              "n": 141
+            },
+            "abstained": {
+              "attack": 9,
+              "normal": 7
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 282,
+                "n": 423,
+                "rate": 0.6667
+              },
+              "observation_coverage": {
+                "count": 578,
+                "n": 1011,
+                "rate": 0.5717
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 299,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 141,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 125,
+                "n": 125,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 117,
+                "n": 141,
+                "rate": 0.8298
+              },
+              "technique_empty": 16,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 158,
+                "n": 1167,
+                "rate": 0.1354
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "dns_activity": {
+                  "count": 0,
+                  "n": 14,
+                  "rate": 0.0
+                },
+                "fanout_same_source": {
+                  "count": 0,
+                  "n": 60,
+                  "rate": 0.0
+                },
+                "ftp_activity": {
+                  "count": 0,
+                  "n": 3,
+                  "rate": 0.0
+                },
+                "high_rate_source": {
+                  "count": 6,
+                  "n": 116,
+                  "rate": 0.0517
+                },
+                "http_activity": {
+                  "count": 0,
+                  "n": 15,
+                  "rate": 0.0
+                },
+                "incomplete_handshake": {
+                  "count": 0,
+                  "n": 116,
+                  "rate": 0.0
+                },
+                "large_download": {
+                  "count": 0,
+                  "n": 4,
+                  "rate": 0.0
+                },
+                "large_upload": {
+                  "count": 0,
+                  "n": 2,
+                  "rate": 0.0
+                },
+                "no_response": {
+                  "count": 110,
+                  "n": 232,
+                  "rate": 0.4741
+                },
+                "packet_loss": {
+                  "count": 0,
+                  "n": 1,
+                  "rate": 0.0
+                },
+                "repeated_dst_connections": {
+                  "count": 0,
+                  "n": 76,
+                  "rate": 0.0
+                },
+                "repeated_service_connections": {
+                  "count": 0,
+                  "n": 14,
+                  "rate": 0.0
+                },
+                "short_flow": {
+                  "count": 0,
+                  "n": 116,
+                  "rate": 0.0
+                },
+                "single_packet_probe": {
+                  "count": 110,
+                  "n": 232,
+                  "rate": 0.4741
+                },
+                "ttl_anomaly": {
+                  "count": 42,
+                  "n": 282,
+                  "rate": 0.1489
+                }
+              },
+              "context_words": {
+                "mean": 2111.23,
+                "p95": 2567.0,
+                "n": 141
+              },
+              "context_cards_mean": 7.887,
+              "explain_cards_mean": 2.0,
+              "feature_coverage_tail": {
+                "count": 6,
+                "n": 423,
+                "rate": 0.0142
+              }
+            }
+          },
+          "held_out": {
+            "n_flagged": 136,
+            "n_attack": 130,
+            "n_normal": 6,
+            "technique_hit": {
+              "hits": 54,
+              "n": 103,
+              "rate": 0.5243
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 19,
+                "n": 19,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 11,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 11,
+                "n": 17,
+                "rate": 0.6471
+              },
+              "Exploits": {
+                "hits": 2,
+                "n": 17,
+                "rate": 0.1176
+              },
+              "Fuzzers": {
+                "hits": 1,
+                "n": 17,
+                "rate": 0.0588
+              },
+              "Reconnaissance": {
+                "hits": 21,
+                "n": 22,
+                "rate": 0.9545
+              }
+            },
+            "specific_hit": {
+              "credit": 21.7833,
+              "n": 103,
+              "rate": 0.2115
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 7.8333,
+                "n": 19,
+                "rate": 0.4123
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 11,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 3.6667,
+                "n": 17,
+                "rate": 0.2157
+              },
+              "Exploits": {
+                "credit": 1.0,
+                "n": 17,
+                "rate": 0.0588
+              },
+              "Fuzzers": {
+                "credit": 0.2,
+                "n": 17,
+                "rate": 0.0118
+              },
+              "Reconnaissance": {
+                "credit": 9.0833,
+                "n": 22,
+                "rate": 0.4129
+              }
+            },
+            "generic_excluded": {
+              "count": 27,
+              "by_category": {
+                "Generic": 27
+              }
+            },
+            "false_technique_rate": {
+              "count": 2,
+              "n": 6,
+              "rate": 0.3333
+            },
+            "slot_coverage": {
+              "count": 127,
+              "n": 136,
+              "rate": 0.9338
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.6718,
+              "pairs": 130
+            },
+            "latency_ms": {
+              "p50": 0.402,
+              "p95": 0.488,
+              "max": 1.231,
+              "n": 136
+            },
+            "abstained": {
+              "attack": 5,
+              "normal": 4
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 272,
+                "n": 408,
+                "rate": 0.6667
+              },
+              "observation_coverage": {
+                "count": 574,
+                "n": 1006,
+                "rate": 0.5706
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 300,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 136,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 127,
+                "n": 127,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 116,
+                "n": 136,
+                "rate": 0.8529
+              },
+              "technique_empty": 9,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 153,
+                "n": 1172,
+                "rate": 0.1305
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "dns_activity": {
+                  "count": 0,
+                  "n": 13,
+                  "rate": 0.0
+                },
+                "fanout_same_source": {
+                  "count": 0,
+                  "n": 61,
+                  "rate": 0.0
+                },
+                "high_rate_source": {
+                  "count": 3,
+                  "n": 118,
+                  "rate": 0.0254
+                },
+                "http_activity": {
+                  "count": 0,
+                  "n": 21,
+                  "rate": 0.0
+                },
+                "http_large_body": {
+                  "count": 4,
+                  "n": 4,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 0,
+                  "n": 118,
+                  "rate": 0.0
+                },
+                "no_response": {
+                  "count": 115,
+                  "n": 236,
+                  "rate": 0.4873
+                },
+                "repeated_dst_connections": {
+                  "count": 0,
+                  "n": 81,
+                  "rate": 0.0
+                },
+                "repeated_service_connections": {
+                  "count": 0,
+                  "n": 12,
+                  "rate": 0.0
+                },
+                "short_flow": {
+                  "count": 0,
+                  "n": 118,
+                  "rate": 0.0
+                },
+                "single_packet_probe": {
+                  "count": 115,
+                  "n": 236,
+                  "rate": 0.4873
+                },
+                "ttl_anomaly": {
+                  "count": 31,
+                  "n": 272,
+                  "rate": 0.114
+                }
+              },
+              "context_words": {
+                "mean": 2181.35,
+                "p95": 2567.0,
+                "n": 136
+              },
+              "context_cards_mean": 8.059,
+              "explain_cards_mean": 2.0,
+              "feature_coverage_tail": {
+                "count": 3,
+                "n": 408,
+                "rate": 0.0074
+              }
+            }
+          }
+        }
+      },
+      "R10": {
+        "technique": "R9 + ô bằng chứng tất định",
+        "extends": "R9",
+        "paper": "Attribution/ALCE (Gao et al. 2023) và Attribute First (Slobodkin et al. 2024): đưa nguồn bằng chứng của từng nhận định vào context trước khi sinh; eX-NIDS (Houssel et al. 2025) cho thẻ feature",
+        "config": {
+          "id": "R10",
+          "extends": "R9",
+          "protocol": "v4",
+          "query": "slots",
+          "mode": "slots",
+          "per_slot": 2,
+          "pool": 20,
+          "direct_injection": true,
+          "graph": true,
+          "graph_max": 2,
+          "grounding_filter": true,
+          "evidence_slot": true,
+          "explain_max": 6,
+          "evidence_skip_observations": [
+            "missing_ftp_http_fields"
+          ]
+        },
+        "status": "ok",
+        "metrics": {
+          "dev": {
+            "n_flagged": 141,
+            "n_attack": 132,
+            "n_normal": 9,
+            "technique_hit": {
+              "hits": 31,
+              "n": 103,
+              "rate": 0.301
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 10,
+                "n": 10,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 18,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 4,
+                "n": 15,
+                "rate": 0.2667
+              },
+              "Exploits": {
+                "hits": 2,
+                "n": 24,
+                "rate": 0.0833
+              },
+              "Fuzzers": {
+                "hits": 3,
+                "n": 21,
+                "rate": 0.1429
+              },
+              "Reconnaissance": {
+                "hits": 12,
+                "n": 13,
+                "rate": 0.9231
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "Worms": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 12.1167,
+              "n": 103,
+              "rate": 0.1176
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 4.3333,
+                "n": 10,
+                "rate": 0.4333
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 18,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 1.3333,
+                "n": 15,
+                "rate": 0.0889
+              },
+              "Exploits": {
+                "credit": 0.5833,
+                "n": 24,
+                "rate": 0.0243
+              },
+              "Fuzzers": {
+                "credit": 1.0333,
+                "n": 21,
+                "rate": 0.0492
+              },
+              "Reconnaissance": {
+                "credit": 4.8333,
+                "n": 13,
+                "rate": 0.3718
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "Worms": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 29,
+              "by_category": {
+                "Generic": 29
+              }
+            },
+            "false_technique_rate": {
+              "count": 2,
+              "n": 9,
+              "rate": 0.2222
+            },
+            "slot_coverage": {
+              "count": 125,
+              "n": 141,
+              "rate": 0.8865
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.6464,
+              "pairs": 132
+            },
+            "latency_ms": {
+              "p50": 0.398,
+              "p95": 0.479,
+              "max": 0.497,
+              "n": 141
+            },
+            "abstained": {
+              "attack": 9,
+              "normal": 7
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 218,
+                "n": 423,
+                "rate": 0.5154
+              },
+              "observation_coverage": {
+                "count": 822,
+                "n": 1011,
+                "rate": 0.8131
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 299,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 141,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 125,
+                "n": 125,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 117,
+                "n": 141,
+                "rate": 0.8298
+              },
+              "technique_empty": 16,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 765,
+                "n": 1167,
+                "rate": 0.6555
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "dns_activity": {
+                  "count": 0,
+                  "n": 14,
+                  "rate": 0.0
+                },
+                "fanout_same_source": {
+                  "count": 52,
+                  "n": 60,
+                  "rate": 0.8667
+                },
+                "ftp_activity": {
+                  "count": 1,
+                  "n": 3,
+                  "rate": 0.3333
+                },
+                "high_rate_source": {
+                  "count": 116,
+                  "n": 116,
+                  "rate": 1.0
+                },
+                "http_activity": {
+                  "count": 7,
+                  "n": 15,
+                  "rate": 0.4667
+                },
+                "incomplete_handshake": {
+                  "count": 46,
+                  "n": 116,
+                  "rate": 0.3966
+                },
+                "large_download": {
+                  "count": 2,
+                  "n": 4,
+                  "rate": 0.5
+                },
+                "large_upload": {
+                  "count": 1,
+                  "n": 2,
+                  "rate": 0.5
+                },
+                "no_response": {
+                  "count": 116,
+                  "n": 232,
+                  "rate": 0.5
+                },
+                "packet_loss": {
+                  "count": 1,
+                  "n": 1,
+                  "rate": 1.0
+                },
+                "repeated_dst_connections": {
+                  "count": 52,
+                  "n": 76,
+                  "rate": 0.6842
+                },
+                "repeated_service_connections": {
+                  "count": 14,
+                  "n": 14,
+                  "rate": 1.0
+                },
+                "short_flow": {
+                  "count": 116,
+                  "n": 116,
+                  "rate": 1.0
+                },
+                "single_packet_probe": {
+                  "count": 232,
+                  "n": 232,
+                  "rate": 1.0
+                },
+                "ttl_anomaly": {
+                  "count": 125,
+                  "n": 282,
+                  "rate": 0.4433
+                }
+              },
+              "context_words": {
+                "mean": 2421.74,
+                "p95": 2935.0,
+                "n": 141
+              },
+              "context_cards_mean": 11.887,
+              "explain_cards_mean": 6.0,
+              "feature_coverage_tail": {
+                "count": 192,
+                "n": 423,
+                "rate": 0.4539
+              }
+            }
+          },
+          "held_out": {
+            "n_flagged": 136,
+            "n_attack": 130,
+            "n_normal": 6,
+            "technique_hit": {
+              "hits": 54,
+              "n": 103,
+              "rate": 0.5243
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 19,
+                "n": 19,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 11,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 11,
+                "n": 17,
+                "rate": 0.6471
+              },
+              "Exploits": {
+                "hits": 2,
+                "n": 17,
+                "rate": 0.1176
+              },
+              "Fuzzers": {
+                "hits": 1,
+                "n": 17,
+                "rate": 0.0588
+              },
+              "Reconnaissance": {
+                "hits": 21,
+                "n": 22,
+                "rate": 0.9545
+              }
+            },
+            "specific_hit": {
+              "credit": 21.7833,
+              "n": 103,
+              "rate": 0.2115
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 7.8333,
+                "n": 19,
+                "rate": 0.4123
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 11,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 3.6667,
+                "n": 17,
+                "rate": 0.2157
+              },
+              "Exploits": {
+                "credit": 1.0,
+                "n": 17,
+                "rate": 0.0588
+              },
+              "Fuzzers": {
+                "credit": 0.2,
+                "n": 17,
+                "rate": 0.0118
+              },
+              "Reconnaissance": {
+                "credit": 9.0833,
+                "n": 22,
+                "rate": 0.4129
+              }
+            },
+            "generic_excluded": {
+              "count": 27,
+              "by_category": {
+                "Generic": 27
+              }
+            },
+            "false_technique_rate": {
+              "count": 2,
+              "n": 6,
+              "rate": 0.3333
+            },
+            "slot_coverage": {
+              "count": 127,
+              "n": 136,
+              "rate": 0.9338
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.6162,
+              "pairs": 130
+            },
+            "latency_ms": {
+              "p50": 0.398,
+              "p95": 0.486,
+              "max": 1.173,
+              "n": 136
+            },
+            "abstained": {
+              "attack": 5,
+              "normal": 4
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 192,
+                "n": 408,
+                "rate": 0.4706
+              },
+              "observation_coverage": {
+                "count": 823,
+                "n": 1006,
+                "rate": 0.8181
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 300,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 136,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 127,
+                "n": 127,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 116,
+                "n": 136,
+                "rate": 0.8529
+              },
+              "technique_empty": 9,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 762,
+                "n": 1172,
+                "rate": 0.6502
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "dns_activity": {
+                  "count": 0,
+                  "n": 13,
+                  "rate": 0.0
+                },
+                "fanout_same_source": {
+                  "count": 50,
+                  "n": 61,
+                  "rate": 0.8197
+                },
+                "high_rate_source": {
+                  "count": 118,
+                  "n": 118,
+                  "rate": 1.0
+                },
+                "http_activity": {
+                  "count": 8,
+                  "n": 21,
+                  "rate": 0.381
+                },
+                "http_large_body": {
+                  "count": 4,
+                  "n": 4,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 50,
+                  "n": 118,
+                  "rate": 0.4237
+                },
+                "no_response": {
+                  "count": 118,
+                  "n": 236,
+                  "rate": 0.5
+                },
+                "repeated_dst_connections": {
+                  "count": 53,
+                  "n": 81,
+                  "rate": 0.6543
+                },
+                "repeated_service_connections": {
+                  "count": 12,
+                  "n": 12,
+                  "rate": 1.0
+                },
+                "short_flow": {
+                  "count": 118,
+                  "n": 118,
+                  "rate": 1.0
+                },
+                "single_packet_probe": {
+                  "count": 236,
+                  "n": 236,
+                  "rate": 1.0
+                },
+                "ttl_anomaly": {
+                  "count": 113,
+                  "n": 272,
+                  "rate": 0.4154
+                }
+              },
+              "context_words": {
+                "mean": 2493.8,
+                "p95": 2932.0,
+                "n": 136
+              },
+              "context_cards_mean": 12.059,
+              "explain_cards_mean": 6.0,
+              "feature_coverage_tail": {
+                "count": 195,
+                "n": 408,
+                "rate": 0.4779
+              }
+            }
+          }
+        }
+      },
+      "R11": {
+        "technique": "R10 + điểm lệch theo đuôi phân vị train + gộp feature cùng nghĩa",
+        "extends": "R10",
+        "paper": "R10 + xếp hạng theo xác suất đuôi ước lượng từ phân vị train (không phụ thuộc thang đo)",
+        "config": {
+          "id": "R11",
+          "extends": "R10",
+          "protocol": "v4",
+          "query": "slots",
+          "mode": "slots",
+          "per_slot": 2,
+          "pool": 20,
+          "direct_injection": true,
+          "graph": true,
+          "graph_max": 2,
+          "grounding_filter": true,
+          "evidence_slot": true,
+          "explain_max": 6,
+          "evidence_skip_observations": [
+            "missing_ftp_http_fields"
+          ],
+          "deviation_score": "tail",
+          "merge_same_meaning": true
+        },
+        "status": "ok",
+        "metrics": {
+          "dev": {
+            "n_flagged": 141,
+            "n_attack": 132,
+            "n_normal": 9,
+            "technique_hit": {
+              "hits": 31,
+              "n": 103,
+              "rate": 0.301
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 10,
+                "n": 10,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 18,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 4,
+                "n": 15,
+                "rate": 0.2667
+              },
+              "Exploits": {
+                "hits": 2,
+                "n": 24,
+                "rate": 0.0833
+              },
+              "Fuzzers": {
+                "hits": 3,
+                "n": 21,
+                "rate": 0.1429
+              },
+              "Reconnaissance": {
+                "hits": 12,
+                "n": 13,
+                "rate": 0.9231
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "Worms": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 12.1167,
+              "n": 103,
+              "rate": 0.1176
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 4.3333,
+                "n": 10,
+                "rate": 0.4333
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 18,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 1.3333,
+                "n": 15,
+                "rate": 0.0889
+              },
+              "Exploits": {
+                "credit": 0.5833,
+                "n": 24,
+                "rate": 0.0243
+              },
+              "Fuzzers": {
+                "credit": 1.0333,
+                "n": 21,
+                "rate": 0.0492
+              },
+              "Reconnaissance": {
+                "credit": 4.8333,
+                "n": 13,
+                "rate": 0.3718
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "Worms": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 29,
+              "by_category": {
+                "Generic": 29
+              }
+            },
+            "false_technique_rate": {
+              "count": 2,
+              "n": 9,
+              "rate": 0.2222
+            },
+            "slot_coverage": {
+              "count": 125,
+              "n": 141,
+              "rate": 0.8865
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.6453,
+              "pairs": 132
+            },
+            "latency_ms": {
+              "p50": 0.404,
+              "p95": 0.488,
+              "max": 0.58,
+              "n": 141
+            },
+            "abstained": {
+              "attack": 9,
+              "normal": 7
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 168,
+                "n": 423,
+                "rate": 0.3972
+              },
+              "observation_coverage": {
+                "count": 822,
+                "n": 1011,
+                "rate": 0.8131
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 299,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 141,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 125,
+                "n": 125,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 117,
+                "n": 141,
+                "rate": 0.8298
+              },
+              "technique_empty": 16,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 739,
+                "n": 1167,
+                "rate": 0.6332
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "dns_activity": {
+                  "count": 0,
+                  "n": 14,
+                  "rate": 0.0
+                },
+                "fanout_same_source": {
+                  "count": 52,
+                  "n": 60,
+                  "rate": 0.8667
+                },
+                "ftp_activity": {
+                  "count": 1,
+                  "n": 3,
+                  "rate": 0.3333
+                },
+                "high_rate_source": {
+                  "count": 116,
+                  "n": 116,
+                  "rate": 1.0
+                },
+                "http_activity": {
+                  "count": 5,
+                  "n": 15,
+                  "rate": 0.3333
+                },
+                "incomplete_handshake": {
+                  "count": 46,
+                  "n": 116,
+                  "rate": 0.3966
+                },
+                "large_download": {
+                  "count": 2,
+                  "n": 4,
+                  "rate": 0.5
+                },
+                "large_upload": {
+                  "count": 1,
+                  "n": 2,
+                  "rate": 0.5
+                },
+                "no_response": {
+                  "count": 116,
+                  "n": 232,
+                  "rate": 0.5
+                },
+                "packet_loss": {
+                  "count": 1,
+                  "n": 1,
+                  "rate": 1.0
+                },
+                "repeated_dst_connections": {
+                  "count": 52,
+                  "n": 76,
+                  "rate": 0.6842
+                },
+                "repeated_service_connections": {
+                  "count": 14,
+                  "n": 14,
+                  "rate": 1.0
+                },
+                "short_flow": {
+                  "count": 116,
+                  "n": 116,
+                  "rate": 1.0
+                },
+                "single_packet_probe": {
+                  "count": 232,
+                  "n": 232,
+                  "rate": 1.0
+                },
+                "ttl_anomaly": {
+                  "count": 101,
+                  "n": 282,
+                  "rate": 0.3582
+                }
+              },
+              "context_words": {
+                "mean": 2418.99,
+                "p95": 2935.0,
+                "n": 141
+              },
+              "context_cards_mean": 11.879,
+              "explain_cards_mean": 5.993,
+              "feature_coverage_tail": {
+                "count": 217,
+                "n": 423,
+                "rate": 0.513
+              }
+            }
+          },
+          "held_out": {
+            "n_flagged": 136,
+            "n_attack": 130,
+            "n_normal": 6,
+            "technique_hit": {
+              "hits": 54,
+              "n": 103,
+              "rate": 0.5243
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 19,
+                "n": 19,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 11,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 11,
+                "n": 17,
+                "rate": 0.6471
+              },
+              "Exploits": {
+                "hits": 2,
+                "n": 17,
+                "rate": 0.1176
+              },
+              "Fuzzers": {
+                "hits": 1,
+                "n": 17,
+                "rate": 0.0588
+              },
+              "Reconnaissance": {
+                "hits": 21,
+                "n": 22,
+                "rate": 0.9545
+              }
+            },
+            "specific_hit": {
+              "credit": 21.7833,
+              "n": 103,
+              "rate": 0.2115
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 7.8333,
+                "n": 19,
+                "rate": 0.4123
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 11,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 3.6667,
+                "n": 17,
+                "rate": 0.2157
+              },
+              "Exploits": {
+                "credit": 1.0,
+                "n": 17,
+                "rate": 0.0588
+              },
+              "Fuzzers": {
+                "credit": 0.2,
+                "n": 17,
+                "rate": 0.0118
+              },
+              "Reconnaissance": {
+                "credit": 9.0833,
+                "n": 22,
+                "rate": 0.4129
+              }
+            },
+            "generic_excluded": {
+              "count": 27,
+              "by_category": {
+                "Generic": 27
+              }
+            },
+            "false_technique_rate": {
+              "count": 2,
+              "n": 6,
+              "rate": 0.3333
+            },
+            "slot_coverage": {
+              "count": 127,
+              "n": 136,
+              "rate": 0.9338
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.6158,
+              "pairs": 130
+            },
+            "latency_ms": {
+              "p50": 0.408,
+              "p95": 0.483,
+              "max": 1.167,
+              "n": 136
+            },
+            "abstained": {
+              "attack": 5,
+              "normal": 4
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 160,
+                "n": 408,
+                "rate": 0.3922
+              },
+              "observation_coverage": {
+                "count": 823,
+                "n": 1006,
+                "rate": 0.8181
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 300,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 136,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 127,
+                "n": 127,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 116,
+                "n": 136,
+                "rate": 0.8529
+              },
+              "technique_empty": 9,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 743,
+                "n": 1172,
+                "rate": 0.634
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "dns_activity": {
+                  "count": 0,
+                  "n": 13,
+                  "rate": 0.0
+                },
+                "fanout_same_source": {
+                  "count": 50,
+                  "n": 61,
+                  "rate": 0.8197
+                },
+                "high_rate_source": {
+                  "count": 118,
+                  "n": 118,
+                  "rate": 1.0
+                },
+                "http_activity": {
+                  "count": 7,
+                  "n": 21,
+                  "rate": 0.3333
+                },
+                "http_large_body": {
+                  "count": 4,
+                  "n": 4,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 50,
+                  "n": 118,
+                  "rate": 0.4237
+                },
+                "no_response": {
+                  "count": 118,
+                  "n": 236,
+                  "rate": 0.5
+                },
+                "repeated_dst_connections": {
+                  "count": 53,
+                  "n": 81,
+                  "rate": 0.6543
+                },
+                "repeated_service_connections": {
+                  "count": 12,
+                  "n": 12,
+                  "rate": 1.0
+                },
+                "short_flow": {
+                  "count": 118,
+                  "n": 118,
+                  "rate": 1.0
+                },
+                "single_packet_probe": {
+                  "count": 236,
+                  "n": 236,
+                  "rate": 1.0
+                },
+                "ttl_anomaly": {
+                  "count": 95,
+                  "n": 272,
+                  "rate": 0.3493
+                }
+              },
+              "context_words": {
+                "mean": 2491.61,
+                "p95": 2932.0,
+                "n": 136
+              },
+              "context_cards_mean": 12.051,
+              "explain_cards_mean": 5.993,
+              "feature_coverage_tail": {
+                "count": 213,
+                "n": 408,
+                "rate": 0.5221
+              }
+            }
+          }
+        }
+      }
+    },
+    "verdicts": {
+      "R10": {
+        "extends": "R9",
+        "compared_with": "R9",
+        "technique": "R9 + ô bằng chứng tất định",
+        "verdict": "không đạt",
+        "delta_evidence_card_recall_points": 51.97,
+        "evidence_gain": true,
+        "delta_points": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": -19.61,
+          "observation_coverage": 24.75,
+          "response_detection_analysis": 0.0,
+          "false_technique_rate": 0.0
+        },
+        "worse_vs_baseline": [
+          "feature_coverage"
+        ],
+        "unsupported_ok": true,
+        "p95_latency_ms": 0.486,
+        "latency_ok": true,
+        "delta_context_words": 312.45,
+        "context_words_ok": true
+      },
+      "R11": {
+        "extends": "R10",
+        "compared_with": "R9",
+        "technique": "R10 + điểm lệch theo đuôi phân vị train + gộp feature cùng nghĩa",
+        "verdict": "không đạt",
+        "delta_evidence_card_recall_points": 50.35,
+        "evidence_gain": true,
+        "delta_points": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": -27.45,
+          "observation_coverage": 24.75,
+          "response_detection_analysis": 0.0,
+          "false_technique_rate": 0.0
+        },
+        "worse_vs_baseline": [
+          "feature_coverage"
+        ],
+        "unsupported_ok": true,
+        "p95_latency_ms": 0.483,
+        "latency_ok": true,
+        "delta_context_words": 310.26,
+        "context_words_ok": true
+      }
+    }
+  },
+  "window_142_unsw-v2-confirm-val": {
+    "report_version": "rag-lab-report-v4",
+    "git_commit": "ab10157887a3cf3586fb96d53dfa941da39550d2",
+    "protocol": {
+      "protocol_id": "rag-lab-retrieval-v4",
+      "status": "declared_before_run",
+      "declared_at": "2026-12-10",
+      "extends": "rag-lab-retrieval-v3 (giữ nguyên file v1-v3, kết quả và luật của chúng)",
+      "purpose": "Sửa nguyên nhân cite sai thẻ feature ở bước retrieval: đưa thẻ feature làm bằng chứng của quan sát đã kích hoạt vào context một cách tất định, rồi đo bằng chỉ số tất định không dùng nhãn. Mục tiêu vẫn là L01-L06 (claim có căn cứ, citation đúng), không chấm theo category tấn công.",
+      "why_v4": "Guard v3 chấm lại 8 lần chạy (llm/lab/reports/guard-v3-rescore/): 159/159 claim cite sai thẻ feature là do thẻ đúng không có trong context. Ô explain của R1-R9 chỉ có 2 thẻ (per_slot=2), chọn theo _deviation_strength của profiler (khoảng cách log so với mốc train, phụ thuộc thang: dload=0 với p10=11435 được 9,3 điểm, sload=5,1e8 với p90=2,4e6 chỉ 5,4). feature_coverage v3 vì thế tối đa 66,7%. 55/110 event flag ở cửa sổ 142 có ô explain {dbytes, dload} cùng nghĩa; thẻ feature evidence của quan sát gần như không vào context (high_rate_source 3/50, short_flow 0/50). Chi tiết: llm/lab/reports/research-20261210/README.md.",
+      "design_disclosure": "Cửa sổ 197 (data/fixtures/unsw-v2-demo-val) và 142 (data/fixtures/unsw-v2-confirm-val) đã dùng để chẩn đoán lỗi và thiết kế R10/R11, gồm cả số đếm theo quan sát nêu ở why_v4. Kết quả v4 trên hai cửa sổ này chỉ là kết quả dev, không phải bằng chứng xác nhận. evidence_card_recall chưa từng được tính trên fixture nào trước khi khai báo file này.",
+      "fixtures": {
+        "dev": [
+          {
+            "window": 197,
+            "path": "data/fixtures/unsw-v2-demo-val",
+            "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+            "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77"
+          },
+          {
+            "window": 142,
+            "path": "data/fixtures/unsw-v2-confirm-val",
+            "replay_sha256": "0773e7adfe3fd8a255c6b346e7de728d657a550ddfaa3be55ab6af6bf173abf9",
+            "ground_truth_sha256": "f92f49dd6b7e2aac687cf6ef0ab97e1678b180eb411c912007ede426edc418bb"
+          }
+        ],
+        "confirmation": {
+          "path": "data/fixtures/unsw-v2-confirm2-val",
+          "status": "chưa có; người khác dựng trên cửa sổ validation v2 mới, loại trừ 197 và 142",
+          "rule": "Chạy lại đúng protocol này (không đổi variant, công thức, ngưỡng) trên fixture xác nhận. Chỉ variant đạt luật trên fixture xác nhận mới được đề xuất áp vào runtime (PR riêng, D quyết định)."
+        }
+      },
+      "events": {
+        "scoring": "ml.adapter.PredictionAdapter(bundle_dir='ml/bundle'), ngưỡng production trong metadata bundle, không override",
+        "keep": "Chỉ event được flag (status success và score >= threshold), vì brief chỉ tồn tại cho alert",
+        "scoring_errors": "Đếm và báo; không coi là Normal và không đưa vào retrieval"
+      },
+      "label_isolation": "evidence_card_recall, số từ context và mọi chỉ số căn cứ/độ phủ v3 tính từ kết quả retrieval, profile và KB, không đọc nhãn. Nhãn chỉ dùng cho false_technique_rate (điều kiện chặn kế thừa v3) và các mốc mô tả kế thừa v2.",
+      "split": {
+        "rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out",
+        "use": "Verdict tính trên held_out của từng fixture (giữ cách làm của v3 để so được với lần xác nhận v3). Số dev được báo kèm, không dùng chọn gì vì v4 không có tham số chọn trên dữ liệu."
+      },
+      "variant_order": [
+        "R9",
+        "R10",
+        "R11"
+      ],
+      "variants": [
+        {
+          "id": "R9",
+          "extends": "R6",
+          "technique": "graph expansion + lọc căn cứ (v3, không đổi); mốc so sánh của v4"
+        },
+        {
+          "id": "R10",
+          "extends": "R9",
+          "technique": "R9 + ô bằng chứng tất định trong ô explain"
+        },
+        {
+          "id": "R11",
+          "extends": "R10",
+          "technique": "R10 + điểm lệch không phụ thuộc thang (độ hiếm theo đuôi phân vị train) + gộp feature cùng nghĩa"
+        }
+      ],
+      "evidence_slot": {
+        "applies_to": [
+          "R10",
+          "R11"
+        ],
+        "explain_max": 6,
+        "skip_observations": [
+          "missing_ftp_http_fields"
+        ],
+        "skip_reason": "missing_ftp_http_fields là cờ chất lượng dữ liệu (bật ở khoảng 87,6% flow), không phải hành vi của flow, nên không lấy thẻ và không tính vào evidence_card_recall.",
+        "step_1_evidence": "Duyệt quan sát đã kích hoạt theo thứ tự profiler, bỏ skip_observations. Với mỗi quan sát lấy 1 thẻ: thẻ feature:<x> đầu tiên theo thứ tự evidence của quan sát (thứ tự khai báo trong profiler) mà KB có và chưa có trong ô. Nếu mọi thẻ evidence của quan sát đã có trong ô thì quan sát đó không thêm thẻ (khử trùng). Dừng khi đủ explain_max.",
+        "step_2_fill": "Còn chỗ thì lấy thẻ feature của feature lệch theo thứ tự xếp hạng của variant (R10: thứ tự deviating_features của profiler, tức _deviation_strength; R11: tail_rarity giảm dần, hòa theo tên feature), bỏ thẻ đã có, đến khi đủ explain_max.",
+        "step_3_retrieval": "Nếu ô explain còn ít hơn per_slot=2 thẻ thì truy hồi BM25 bổ sung như R9. Ô technique và response giữ nguyên R9 (lọc căn cứ, mở rộng đồ thị)."
+      },
+      "tail_rarity": {
+        "applies_to": [
+          "R11"
+        ],
+        "definition": "Với feature lệch có band '>p90' hoặc '>max_edge': t = mốc trên cùng của bins train (p90), m = mốc p50 (bins đủ 9 mốc: mốc thứ 5; ít hơn: edges[(n-1)//2] như profiler), d = v - t. Với band '<=p10': t = mốc đầu (p10), d = t - v. Độ trải s = |t - m| nếu khác 0, ngược lại max(|t|, 1). tail_rarity = ln(10) + ln(5) * max(d, 0) / s.",
+        "meaning": "-ln của xác suất đuôi ước lượng khi coi đuôi là hàm mũ khớp với hai mốc train: xác suất đuôi 0,5 tại p50 và 0,1 tại p10/p90 (tỷ số 5). Không có đơn vị nên không phụ thuộc thang đo của feature. Ví dụ theo bins train hiện có: dload=0 được khoảng 2,33; sload=5,1e8 được khoảng 450.",
+        "profile": "Profiler chỉ thêm khóa tail_rarity vào mỗi phần tử deviating_features khi được yêu cầu (with_tail_rarity=True); thứ tự deviating_features và mọi trường khác không đổi, nên chỉ số v3 và R0-R9 không đổi."
+      },
+      "merge_same_meaning": {
+        "applies_to": [
+          "R11"
+        ],
+        "rule": "Ở step_2_fill, bỏ feature lệch x nếu (a) x cùng nhóm cùng nghĩa với một feature đã có thẻ trong ô, hoặc (b) x nằm trong evidence của một quan sát đã kích hoạt (trừ skip_observations) mà một feature evidence khác của quan sát đó đã có thẻ trong ô.",
+        "groups": {
+          "dst_volume": [
+            "dbytes",
+            "dpkts",
+            "dload",
+            "dmeansz"
+          ],
+          "src_volume": [
+            "sbytes",
+            "spkts",
+            "sload",
+            "smeansz"
+          ],
+          "tcp_rtt": [
+            "tcprtt",
+            "synack",
+            "ackdat"
+          ]
+        },
+        "note": "Gộp làm giảm số thẻ feature evidence phụ (ví dụ dpkts khi đã có dbytes cho no_response), nên evidence_card_recall của R11 có thể thấp hơn R10 theo cách dựng."
+      },
+      "metrics": {
+        "evidence_card_recall": "Chỉ số chính mới, tất định, không dùng nhãn. Với mỗi event, tập E = hợp các feature trong evidence của mọi quan sát đã kích hoạt, trừ skip_observations, mà KB có thẻ feature:<x> (khử trùng trong event). evidence_card_recall = tổng số cặp (event, x thuộc E) có thẻ feature:<x> trong context (mọi ô, sau lọc và mở rộng) chia tổng |E|. Feature evidence không có thẻ trong KB được đếm riêng (evidence_no_card), không vào mẫu số.",
+        "evidence_card_recall_by_observation": "Mô tả: cùng tỷ lệ tách theo tên quan sát (một feature có thể thuộc nhiều quan sát).",
+        "context_words": "Số từ context mỗi event: tổng số token tách theo khoảng trắng của title + xuống dòng + text của mọi thẻ khác nhau trong context. Báo trung bình và p95.",
+        "explain_cards": "Mô tả: số thẻ trung bình trong ô explain.",
+        "feature_coverage_tail": "Mô tả, không vào verdict: như feature_coverage v3 nhưng 3 feature lệch đầu lấy theo tail_rarity giảm dần thay cho thứ tự profiler.",
+        "v3_metrics": "Giữ đủ unsupported_technique_rate, events_with_unsupported_technique, supported_technique_recall, feature_coverage (định nghĩa v3: 3 feature lệch đầu theo thứ tự profiler), observation_coverage, response_detection_analysis, false_technique_rate và latency_ms như protocol v3.",
+        "latency_ms": "Như v3: p50/p95 mỗi event của profile + retrieve, chạy lạnh; gồm cả tính tail_rarity khi bật."
+      },
+      "abstention_threshold_rule": {
+        "variants": [],
+        "per_variant": true,
+        "mode": "grounding",
+        "note": "Không variant nào của v4 dùng abstention; giữ khóa để code chạy cùng đường v3."
+      },
+      "adoption_rule": {
+        "version": 4,
+        "compare": "Mỗi variant R10, R11 so với R9 trên held_out của từng fixture",
+        "baseline": "R9",
+        "evidence_gain_points": 10.0,
+        "max_worsening_points": 5.0,
+        "worsening_metrics": [
+          "unsupported_technique_rate",
+          "supported_technique_recall",
+          "feature_coverage",
+          "observation_coverage",
+          "response_detection_analysis",
+          "false_technique_rate"
+        ],
+        "unsupported_not_worse_than_baseline": true,
+        "max_p95_latency_ms": 5.0,
+        "latency_environment": "CI ubuntu-24.04 CPU",
+        "max_context_words_increase": 350,
+        "context_words_rationale": "Ô explain tăng từ 2 lên tối đa 6 thẻ feature. KB rag-lab-kb-v1 có 43 thẻ feature, trung bình 65 từ, dài nhất 106 từ, nên 4 thẻ thêm khoảng 260 từ; ngưỡng 350 từ cho biên khoảng 35% và chặn trường hợp ô explain kéo thêm thẻ dài khác (zeek_field, mở rộng đồ thị). Tính trên trung bình context_words held_out so với R9.",
+        "rule": "Đạt luật nếu evidence_card_recall tăng >= 10 điểm so với R9 VÀ không chỉ số nào trong worsening_metrics xấu đi quá 5 điểm so với R9 (unsupported_technique_rate, false_technique_rate: tăng là xấu; còn lại: giảm là xấu) VÀ unsupported_technique_rate không cao hơn R9 VÀ p95 latency <= 5 ms VÀ context_words trung bình tăng không quá 350 từ so với R9.",
+        "dev_decision": "Trên hai cửa sổ dev, variant chỉ được ghi là 'đạt luật trên dev' khi đạt luật trên held_out của CẢ 197 và 142; đó vẫn chưa phải đề xuất áp dụng.",
+        "verdict_yes": "đạt luật",
+        "verdict_no": "không đạt",
+        "verdict_not_run": "chưa chạy"
+      },
+      "generation": "Generation offline tất định (không LLM) cho R9, R10, R11 chỉ kiểm đường ống. L01/L03 trên brief Gemini (claim giữ lại, cite đúng thẻ theo guard v3) chưa chạy: cần duyệt số lần gọi và chi phí riêng, và chỉ chạy sau khi R10/R11 qua lần xác nhận.",
+      "limits": [
+        "Cửa sổ 197 và 142 đã dùng để thiết kế; kết quả trên đó là dev. Xác nhận cần data/fixtures/unsw-v2-confirm2-val (chưa có).",
+        "evidence_card_recall đo thẻ có mặt trong context, không đo model có cite đúng thẻ hay không; cận trên ước tính trên claim cũ là 94% ca cite sai có thẻ đúng trong context.",
+        "R10/R11 đưa thẻ evidence theo cách dựng nên evidence_card_recall của chúng cao theo cấu tạo; ý nghĩa nằm ở chỗ R9 thiếu bao nhiêu và các chỉ số v3 có xấu đi không.",
+        "feature_coverage v3 dùng thứ tự profiler cũ (_deviation_strength), nên có thể bất lợi cho R11 vốn xếp theo tail_rarity; feature_coverage_tail chỉ mô tả.",
+        "tail_rarity chỉ dựa trên 9 mốc decile train; với bins bị gộp (sttl, dttl, trans_depth, ...) độ trải là ước lượng thô.",
+        "Latency đo trên runner CI dùng chung, có nhiễu."
+      ],
+      "sha256": "447b9459d317c03f62d5734b3b8fb503be4566147b358c5aedaa2f9b483830c1"
+    },
+    "kb": {
+      "kb_version": "rag-lab-kb-v1",
+      "sha256": "ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+      "cards": 152,
+      "by_kind": {
+        "category": 9,
+        "feature": 43,
+        "mitigation": 14,
+        "playbook": 46,
+        "technique": 13,
+        "zeek_field": 27
+      },
+      "graph_edges": 90,
+      "category_map": {
+        "Analysis": [
+          "T1046",
+          "T1595"
+        ],
+        "Backdoor": [
+          "T1071",
+          "T1571",
+          "T1219"
+        ],
+        "DoS": [
+          "T1498",
+          "T1499"
+        ],
+        "Exploits": [
+          "T1190",
+          "T1210"
+        ],
+        "Fuzzers": [
+          "T1595.002",
+          "T1190"
+        ],
+        "Generic": [],
+        "Reconnaissance": [
+          "T1595",
+          "T1595.001",
+          "T1595.002",
+          "T1046"
+        ],
+        "Shellcode": [
+          "T1203",
+          "T1210"
+        ],
+        "Worms": [
+          "T1210",
+          "T1570"
+        ]
+      }
+    },
+    "fixture": {
+      "path": "data/fixtures/unsw-v2-confirm-val",
+      "manifest": {
+        "replay_sha256": "0773e7adfe3fd8a255c6b346e7de728d657a550ddfaa3be55ab6af6bf173abf9",
+        "ground_truth_sha256": "f92f49dd6b7e2aac687cf6ef0ab97e1678b180eb411c912007ede426edc418bb",
+        "run_id": "confirm-unsw-v2-val"
+      }
+    },
+    "model": {
+      "model_version": "v0.2.0_f2_optimized",
+      "threshold": 0.8500000000000002,
+      "threshold_source": "bundle_metadata"
+    },
+    "dense": {
+      "embedder": null,
+      "reranker": null
+    },
+    "environment": {
+      "python": "3.11.15",
+      "platform": "Linux",
+      "ci": true
+    },
+    "index_build_ms": {
+      "bm25_graph": 67.151
+    },
+    "retrieval_wall_s": 0.142,
+    "counts": {
+      "events": 1000,
+      "scored": 1000,
+      "scoring_errors": 0,
+      "scoring_error_codes": {},
+      "flagged": 110,
+      "flagged_by_split": {
+        "dev": 37,
+        "held_out": 73
+      },
+      "flagged_attack_by_split": {
+        "dev": 32,
+        "held_out": 66
+      }
+    },
+    "split_rule": "int(sha256(event_id UTF-8).hexdigest(), 16) % 2 == 0 -> dev, ngược lại held_out",
+    "abstention": {
+      "per_variant": {}
+    },
+    "reference": {
+      "dev": {
+        "ceilings": {
+          "n": 29,
+          "constant": 0.2759,
+          "constant_answer": [
+            "category:Exploits"
+          ],
+          "profile_oracle": 0.6552,
+          "profile_groups": 18
+        },
+        "feature_conflicts": {
+          "eligible_attacks": 29,
+          "identical_vector_other_category": 15,
+          "rate": 0.5172,
+          "by_category": {
+            "Analysis": 3,
+            "Backdoor": 1,
+            "DoS": 3,
+            "Exploits": 1,
+            "Fuzzers": 5,
+            "Reconnaissance": 2
+          }
+        }
+      },
+      "held_out": {
+        "ceilings": {
+          "n": 58,
+          "constant": 0.3793,
+          "constant_answer": [
+            "category:Exploits"
+          ],
+          "profile_oracle": 0.6897,
+          "profile_groups": 38
+        },
+        "feature_conflicts": {
+          "eligible_attacks": 58,
+          "identical_vector_other_category": 25,
+          "rate": 0.431,
+          "by_category": {
+            "Analysis": 4,
+            "Backdoor": 6,
+            "DoS": 3,
+            "Exploits": 6,
+            "Fuzzers": 2,
+            "Reconnaissance": 4
+          }
+        }
+      },
+      "all_flagged_feature_conflicts": {
+        "eligible_attacks": 87,
+        "identical_vector_other_category": 42,
+        "rate": 0.4828,
+        "by_category": {
+          "Analysis": 7,
+          "Backdoor": 7,
+          "DoS": 7,
+          "Exploits": 7,
+          "Fuzzers": 7,
+          "Reconnaissance": 7
+        }
+      }
+    },
+    "variants": {
+      "R9": {
+        "technique": "graph expansion + lọc căn cứ",
+        "extends": "R6",
+        "paper": "R6 + R8",
+        "config": {
+          "id": "R9",
+          "extends": "R6",
+          "protocol": "v3",
+          "query": "slots",
+          "mode": "slots",
+          "per_slot": 2,
+          "pool": 20,
+          "direct_injection": true,
+          "graph": true,
+          "graph_max": 2,
+          "grounding_filter": true
+        },
+        "status": "ok",
+        "metrics": {
+          "dev": {
+            "n_flagged": 37,
+            "n_attack": 32,
+            "n_normal": 5,
+            "technique_hit": {
+              "hits": 11,
+              "n": 29,
+              "rate": 0.3793
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 3,
+                "n": 3,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 2,
+                "n": 6,
+                "rate": 0.3333
+              },
+              "Exploits": {
+                "hits": 3,
+                "n": 8,
+                "rate": 0.375
+              },
+              "Fuzzers": {
+                "hits": 0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "Reconnaissance": {
+                "hits": 3,
+                "n": 4,
+                "rate": 0.75
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 4.0,
+              "n": 29,
+              "rate": 0.1379
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 1.0,
+                "n": 3,
+                "rate": 0.3333
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 0.6667,
+                "n": 6,
+                "rate": 0.1111
+              },
+              "Exploits": {
+                "credit": 1.3333,
+                "n": 8,
+                "rate": 0.1667
+              },
+              "Fuzzers": {
+                "credit": 0.0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "Reconnaissance": {
+                "credit": 1.0,
+                "n": 4,
+                "rate": 0.25
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 3,
+              "by_category": {
+                "Generic": 3
+              }
+            },
+            "false_technique_rate": {
+              "count": 1,
+              "n": 5,
+              "rate": 0.2
+            },
+            "slot_coverage": {
+              "count": 29,
+              "n": 37,
+              "rate": 0.7838
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.4455,
+              "pairs": 32
+            },
+            "latency_ms": {
+              "p50": 0.389,
+              "p95": 0.462,
+              "max": 0.463,
+              "n": 37
+            },
+            "abstained": {
+              "attack": 4,
+              "normal": 4
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 74,
+                "n": 111,
+                "rate": 0.6667
+              },
+              "observation_coverage": {
+                "count": 142,
+                "n": 225,
+                "rate": 0.6311
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 63,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 37,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 29,
+                "n": 29,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 29,
+                "n": 37,
+                "rate": 0.7838
+              },
+              "technique_empty": 8,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 48,
+                "n": 284,
+                "rate": 0.169
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "fanout_same_source": {
+                  "count": 0,
+                  "n": 21,
+                  "rate": 0.0
+                },
+                "ftp_activity": {
+                  "count": 0,
+                  "n": 3,
+                  "rate": 0.0
+                },
+                "high_rate_source": {
+                  "count": 2,
+                  "n": 21,
+                  "rate": 0.0952
+                },
+                "http_activity": {
+                  "count": 0,
+                  "n": 12,
+                  "rate": 0.0
+                },
+                "http_large_body": {
+                  "count": 3,
+                  "n": 3,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 0,
+                  "n": 23,
+                  "rate": 0.0
+                },
+                "large_download": {
+                  "count": 1,
+                  "n": 2,
+                  "rate": 0.5
+                },
+                "large_upload": {
+                  "count": 1,
+                  "n": 2,
+                  "rate": 0.5
+                },
+                "no_response": {
+                  "count": 21,
+                  "n": 46,
+                  "rate": 0.4565
+                },
+                "packet_loss": {
+                  "count": 2,
+                  "n": 2,
+                  "rate": 1.0
+                },
+                "repeated_dst_connections": {
+                  "count": 0,
+                  "n": 27,
+                  "rate": 0.0
+                },
+                "repeated_service_connections": {
+                  "count": 0,
+                  "n": 6,
+                  "rate": 0.0
+                },
+                "short_flow": {
+                  "count": 0,
+                  "n": 21,
+                  "rate": 0.0
+                },
+                "single_packet_probe": {
+                  "count": 19,
+                  "n": 42,
+                  "rate": 0.4524
+                },
+                "ttl_anomaly": {
+                  "count": 18,
+                  "n": 74,
+                  "rate": 0.2432
+                }
+              },
+              "context_words": {
+                "mean": 1927.16,
+                "p95": 2565.0,
+                "n": 37
+              },
+              "context_cards_mean": 7.216,
+              "explain_cards_mean": 2.0,
+              "feature_coverage_tail": {
+                "count": 3,
+                "n": 111,
+                "rate": 0.027
+              }
+            }
+          },
+          "held_out": {
+            "n_flagged": 73,
+            "n_attack": 66,
+            "n_normal": 7,
+            "technique_hit": {
+              "hits": 25,
+              "n": 58,
+              "rate": 0.431
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 4,
+                "n": 4,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 3,
+                "n": 4,
+                "rate": 0.75
+              },
+              "Exploits": {
+                "hits": 9,
+                "n": 22,
+                "rate": 0.4091
+              },
+              "Fuzzers": {
+                "hits": 2,
+                "n": 6,
+                "rate": 0.3333
+              },
+              "Reconnaissance": {
+                "hits": 7,
+                "n": 12,
+                "rate": 0.5833
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 3,
+                "rate": 0.0
+              },
+              "Worms": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 11.0,
+              "n": 58,
+              "rate": 0.1897
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 1.6667,
+                "n": 4,
+                "rate": 0.4167
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 1.0,
+                "n": 4,
+                "rate": 0.25
+              },
+              "Exploits": {
+                "credit": 4.1667,
+                "n": 22,
+                "rate": 0.1894
+              },
+              "Fuzzers": {
+                "credit": 1.0,
+                "n": 6,
+                "rate": 0.1667
+              },
+              "Reconnaissance": {
+                "credit": 3.1667,
+                "n": 12,
+                "rate": 0.2639
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 3,
+                "rate": 0.0
+              },
+              "Worms": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 8,
+              "by_category": {
+                "Generic": 8
+              }
+            },
+            "false_technique_rate": {
+              "count": 5,
+              "n": 7,
+              "rate": 0.7143
+            },
+            "slot_coverage": {
+              "count": 58,
+              "n": 73,
+              "rate": 0.7945
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.3437,
+              "pairs": 66
+            },
+            "latency_ms": {
+              "p50": 0.375,
+              "p95": 0.464,
+              "max": 0.978,
+              "n": 73
+            },
+            "abstained": {
+              "attack": 13,
+              "normal": 2
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 146,
+                "n": 219,
+                "rate": 0.6667
+              },
+              "observation_coverage": {
+                "count": 231,
+                "n": 372,
+                "rate": 0.621
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 113,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 73,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 58,
+                "n": 58,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 47,
+                "n": 73,
+                "rate": 0.6438
+              },
+              "technique_empty": 15,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 106,
+                "n": 482,
+                "rate": 0.2199
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "fanout_same_source": {
+                  "count": 0,
+                  "n": 30,
+                  "rate": 0.0
+                },
+                "ftp_activity": {
+                  "count": 1,
+                  "n": 3,
+                  "rate": 0.3333
+                },
+                "high_rate_source": {
+                  "count": 1,
+                  "n": 29,
+                  "rate": 0.0345
+                },
+                "http_activity": {
+                  "count": 0,
+                  "n": 45,
+                  "rate": 0.0
+                },
+                "http_large_body": {
+                  "count": 10,
+                  "n": 10,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 0,
+                  "n": 35,
+                  "rate": 0.0
+                },
+                "large_download": {
+                  "count": 1,
+                  "n": 6,
+                  "rate": 0.1667
+                },
+                "large_upload": {
+                  "count": 1,
+                  "n": 4,
+                  "rate": 0.25
+                },
+                "no_response": {
+                  "count": 34,
+                  "n": 70,
+                  "rate": 0.4857
+                },
+                "packet_loss": {
+                  "count": 0,
+                  "n": 2,
+                  "rate": 0.0
+                },
+                "repeated_dst_connections": {
+                  "count": 0,
+                  "n": 36,
+                  "rate": 0.0
+                },
+                "repeated_service_connections": {
+                  "count": 0,
+                  "n": 8,
+                  "rate": 0.0
+                },
+                "short_flow": {
+                  "count": 0,
+                  "n": 29,
+                  "rate": 0.0
+                },
+                "single_packet_probe": {
+                  "count": 28,
+                  "n": 58,
+                  "rate": 0.4828
+                },
+                "ttl_anomaly": {
+                  "count": 58,
+                  "n": 146,
+                  "rate": 0.3973
+                }
+              },
+              "context_words": {
+                "mean": 1888.89,
+                "p95": 2579.0,
+                "n": 73
+              },
+              "context_cards_mean": 7.055,
+              "explain_cards_mean": 2.0,
+              "feature_coverage_tail": {
+                "count": 8,
+                "n": 219,
+                "rate": 0.0365
+              }
+            }
+          }
+        }
+      },
+      "R10": {
+        "technique": "R9 + ô bằng chứng tất định",
+        "extends": "R9",
+        "paper": "Attribution/ALCE (Gao et al. 2023) và Attribute First (Slobodkin et al. 2024): đưa nguồn bằng chứng của từng nhận định vào context trước khi sinh; eX-NIDS (Houssel et al. 2025) cho thẻ feature",
+        "config": {
+          "id": "R10",
+          "extends": "R9",
+          "protocol": "v4",
+          "query": "slots",
+          "mode": "slots",
+          "per_slot": 2,
+          "pool": 20,
+          "direct_injection": true,
+          "graph": true,
+          "graph_max": 2,
+          "grounding_filter": true,
+          "evidence_slot": true,
+          "explain_max": 6,
+          "evidence_skip_observations": [
+            "missing_ftp_http_fields"
+          ]
+        },
+        "status": "ok",
+        "metrics": {
+          "dev": {
+            "n_flagged": 37,
+            "n_attack": 32,
+            "n_normal": 5,
+            "technique_hit": {
+              "hits": 11,
+              "n": 29,
+              "rate": 0.3793
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 3,
+                "n": 3,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 2,
+                "n": 6,
+                "rate": 0.3333
+              },
+              "Exploits": {
+                "hits": 3,
+                "n": 8,
+                "rate": 0.375
+              },
+              "Fuzzers": {
+                "hits": 0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "Reconnaissance": {
+                "hits": 3,
+                "n": 4,
+                "rate": 0.75
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 4.0,
+              "n": 29,
+              "rate": 0.1379
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 1.0,
+                "n": 3,
+                "rate": 0.3333
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 0.6667,
+                "n": 6,
+                "rate": 0.1111
+              },
+              "Exploits": {
+                "credit": 1.3333,
+                "n": 8,
+                "rate": 0.1667
+              },
+              "Fuzzers": {
+                "credit": 0.0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "Reconnaissance": {
+                "credit": 1.0,
+                "n": 4,
+                "rate": 0.25
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 3,
+              "by_category": {
+                "Generic": 3
+              }
+            },
+            "false_technique_rate": {
+              "count": 1,
+              "n": 5,
+              "rate": 0.2
+            },
+            "slot_coverage": {
+              "count": 29,
+              "n": 37,
+              "rate": 0.7838
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.3954,
+              "pairs": 32
+            },
+            "latency_ms": {
+              "p50": 0.392,
+              "p95": 0.448,
+              "max": 0.453,
+              "n": 37
+            },
+            "abstained": {
+              "attack": 4,
+              "normal": 4
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 77,
+                "n": 111,
+                "rate": 0.6937
+              },
+              "observation_coverage": {
+                "count": 177,
+                "n": 225,
+                "rate": 0.7867
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 63,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 37,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 29,
+                "n": 29,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 29,
+                "n": 37,
+                "rate": 0.7838
+              },
+              "technique_empty": 8,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 179,
+                "n": 284,
+                "rate": 0.6303
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "fanout_same_source": {
+                  "count": 11,
+                  "n": 21,
+                  "rate": 0.5238
+                },
+                "ftp_activity": {
+                  "count": 1,
+                  "n": 3,
+                  "rate": 0.3333
+                },
+                "high_rate_source": {
+                  "count": 21,
+                  "n": 21,
+                  "rate": 1.0
+                },
+                "http_activity": {
+                  "count": 7,
+                  "n": 12,
+                  "rate": 0.5833
+                },
+                "http_large_body": {
+                  "count": 3,
+                  "n": 3,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 7,
+                  "n": 23,
+                  "rate": 0.3043
+                },
+                "large_download": {
+                  "count": 1,
+                  "n": 2,
+                  "rate": 0.5
+                },
+                "large_upload": {
+                  "count": 1,
+                  "n": 2,
+                  "rate": 0.5
+                },
+                "no_response": {
+                  "count": 23,
+                  "n": 46,
+                  "rate": 0.5
+                },
+                "packet_loss": {
+                  "count": 2,
+                  "n": 2,
+                  "rate": 1.0
+                },
+                "repeated_dst_connections": {
+                  "count": 17,
+                  "n": 27,
+                  "rate": 0.6296
+                },
+                "repeated_service_connections": {
+                  "count": 6,
+                  "n": 6,
+                  "rate": 1.0
+                },
+                "short_flow": {
+                  "count": 21,
+                  "n": 21,
+                  "rate": 1.0
+                },
+                "single_packet_probe": {
+                  "count": 42,
+                  "n": 42,
+                  "rate": 1.0
+                },
+                "ttl_anomaly": {
+                  "count": 37,
+                  "n": 74,
+                  "rate": 0.5
+                }
+              },
+              "context_words": {
+                "mean": 2221.92,
+                "p95": 2922.0,
+                "n": 37
+              },
+              "context_cards_mean": 11.216,
+              "explain_cards_mean": 6.0,
+              "feature_coverage_tail": {
+                "count": 39,
+                "n": 111,
+                "rate": 0.3514
+              }
+            }
+          },
+          "held_out": {
+            "n_flagged": 73,
+            "n_attack": 66,
+            "n_normal": 7,
+            "technique_hit": {
+              "hits": 25,
+              "n": 58,
+              "rate": 0.431
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 4,
+                "n": 4,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 3,
+                "n": 4,
+                "rate": 0.75
+              },
+              "Exploits": {
+                "hits": 9,
+                "n": 22,
+                "rate": 0.4091
+              },
+              "Fuzzers": {
+                "hits": 2,
+                "n": 6,
+                "rate": 0.3333
+              },
+              "Reconnaissance": {
+                "hits": 7,
+                "n": 12,
+                "rate": 0.5833
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 3,
+                "rate": 0.0
+              },
+              "Worms": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 11.0,
+              "n": 58,
+              "rate": 0.1897
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 1.6667,
+                "n": 4,
+                "rate": 0.4167
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 1.0,
+                "n": 4,
+                "rate": 0.25
+              },
+              "Exploits": {
+                "credit": 4.1667,
+                "n": 22,
+                "rate": 0.1894
+              },
+              "Fuzzers": {
+                "credit": 1.0,
+                "n": 6,
+                "rate": 0.1667
+              },
+              "Reconnaissance": {
+                "credit": 3.1667,
+                "n": 12,
+                "rate": 0.2639
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 3,
+                "rate": 0.0
+              },
+              "Worms": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 8,
+              "by_category": {
+                "Generic": 8
+              }
+            },
+            "false_technique_rate": {
+              "count": 5,
+              "n": 7,
+              "rate": 0.7143
+            },
+            "slot_coverage": {
+              "count": 58,
+              "n": 73,
+              "rate": 0.7945
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.315,
+              "pairs": 66
+            },
+            "latency_ms": {
+              "p50": 0.372,
+              "p95": 0.462,
+              "max": 0.935,
+              "n": 73
+            },
+            "abstained": {
+              "attack": 13,
+              "normal": 2
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 164,
+                "n": 219,
+                "rate": 0.7489
+              },
+              "observation_coverage": {
+                "count": 302,
+                "n": 372,
+                "rate": 0.8118
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 113,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 73,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 58,
+                "n": 58,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 47,
+                "n": 73,
+                "rate": 0.6438
+              },
+              "technique_empty": 15,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 336,
+                "n": 482,
+                "rate": 0.6971
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "fanout_same_source": {
+                  "count": 19,
+                  "n": 30,
+                  "rate": 0.6333
+                },
+                "ftp_activity": {
+                  "count": 3,
+                  "n": 3,
+                  "rate": 1.0
+                },
+                "high_rate_source": {
+                  "count": 29,
+                  "n": 29,
+                  "rate": 1.0
+                },
+                "http_activity": {
+                  "count": 22,
+                  "n": 45,
+                  "rate": 0.4889
+                },
+                "http_large_body": {
+                  "count": 10,
+                  "n": 10,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 22,
+                  "n": 35,
+                  "rate": 0.6286
+                },
+                "large_download": {
+                  "count": 3,
+                  "n": 6,
+                  "rate": 0.5
+                },
+                "large_upload": {
+                  "count": 2,
+                  "n": 4,
+                  "rate": 0.5
+                },
+                "no_response": {
+                  "count": 35,
+                  "n": 70,
+                  "rate": 0.5
+                },
+                "packet_loss": {
+                  "count": 2,
+                  "n": 2,
+                  "rate": 1.0
+                },
+                "repeated_dst_connections": {
+                  "count": 25,
+                  "n": 36,
+                  "rate": 0.6944
+                },
+                "repeated_service_connections": {
+                  "count": 8,
+                  "n": 8,
+                  "rate": 1.0
+                },
+                "short_flow": {
+                  "count": 29,
+                  "n": 29,
+                  "rate": 1.0
+                },
+                "single_packet_probe": {
+                  "count": 58,
+                  "n": 58,
+                  "rate": 1.0
+                },
+                "ttl_anomaly": {
+                  "count": 98,
+                  "n": 146,
+                  "rate": 0.6712
+                }
+              },
+              "context_words": {
+                "mean": 2165.53,
+                "p95": 2970.0,
+                "n": 73
+              },
+              "context_cards_mean": 11.027,
+              "explain_cards_mean": 5.973,
+              "feature_coverage_tail": {
+                "count": 76,
+                "n": 219,
+                "rate": 0.347
+              }
+            }
+          }
+        }
+      },
+      "R11": {
+        "technique": "R10 + điểm lệch theo đuôi phân vị train + gộp feature cùng nghĩa",
+        "extends": "R10",
+        "paper": "R10 + xếp hạng theo xác suất đuôi ước lượng từ phân vị train (không phụ thuộc thang đo)",
+        "config": {
+          "id": "R11",
+          "extends": "R10",
+          "protocol": "v4",
+          "query": "slots",
+          "mode": "slots",
+          "per_slot": 2,
+          "pool": 20,
+          "direct_injection": true,
+          "graph": true,
+          "graph_max": 2,
+          "grounding_filter": true,
+          "evidence_slot": true,
+          "explain_max": 6,
+          "evidence_skip_observations": [
+            "missing_ftp_http_fields"
+          ],
+          "deviation_score": "tail",
+          "merge_same_meaning": true
+        },
+        "status": "ok",
+        "metrics": {
+          "dev": {
+            "n_flagged": 37,
+            "n_attack": 32,
+            "n_normal": 5,
+            "technique_hit": {
+              "hits": 11,
+              "n": 29,
+              "rate": 0.3793
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 3,
+                "n": 3,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 2,
+                "n": 6,
+                "rate": 0.3333
+              },
+              "Exploits": {
+                "hits": 3,
+                "n": 8,
+                "rate": 0.375
+              },
+              "Fuzzers": {
+                "hits": 0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "Reconnaissance": {
+                "hits": 3,
+                "n": 4,
+                "rate": 0.75
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 4.0,
+              "n": 29,
+              "rate": 0.1379
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 1.0,
+                "n": 3,
+                "rate": 0.3333
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 0.6667,
+                "n": 6,
+                "rate": 0.1111
+              },
+              "Exploits": {
+                "credit": 1.3333,
+                "n": 8,
+                "rate": 0.1667
+              },
+              "Fuzzers": {
+                "credit": 0.0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "Reconnaissance": {
+                "credit": 1.0,
+                "n": 4,
+                "rate": 0.25
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 3,
+              "by_category": {
+                "Generic": 3
+              }
+            },
+            "false_technique_rate": {
+              "count": 1,
+              "n": 5,
+              "rate": 0.2
+            },
+            "slot_coverage": {
+              "count": 29,
+              "n": 37,
+              "rate": 0.7838
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.395,
+              "pairs": 32
+            },
+            "latency_ms": {
+              "p50": 0.381,
+              "p95": 0.447,
+              "max": 0.457,
+              "n": 37
+            },
+            "abstained": {
+              "attack": 4,
+              "normal": 4
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 55,
+                "n": 111,
+                "rate": 0.4955
+              },
+              "observation_coverage": {
+                "count": 177,
+                "n": 225,
+                "rate": 0.7867
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 63,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 37,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 29,
+                "n": 29,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 29,
+                "n": 37,
+                "rate": 0.7838
+              },
+              "technique_empty": 8,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 161,
+                "n": 284,
+                "rate": 0.5669
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "fanout_same_source": {
+                  "count": 11,
+                  "n": 21,
+                  "rate": 0.5238
+                },
+                "ftp_activity": {
+                  "count": 1,
+                  "n": 3,
+                  "rate": 0.3333
+                },
+                "high_rate_source": {
+                  "count": 21,
+                  "n": 21,
+                  "rate": 1.0
+                },
+                "http_activity": {
+                  "count": 4,
+                  "n": 12,
+                  "rate": 0.3333
+                },
+                "http_large_body": {
+                  "count": 3,
+                  "n": 3,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 7,
+                  "n": 23,
+                  "rate": 0.3043
+                },
+                "large_download": {
+                  "count": 1,
+                  "n": 2,
+                  "rate": 0.5
+                },
+                "large_upload": {
+                  "count": 1,
+                  "n": 2,
+                  "rate": 0.5
+                },
+                "no_response": {
+                  "count": 23,
+                  "n": 46,
+                  "rate": 0.5
+                },
+                "packet_loss": {
+                  "count": 2,
+                  "n": 2,
+                  "rate": 1.0
+                },
+                "repeated_dst_connections": {
+                  "count": 17,
+                  "n": 27,
+                  "rate": 0.6296
+                },
+                "repeated_service_connections": {
+                  "count": 6,
+                  "n": 6,
+                  "rate": 1.0
+                },
+                "short_flow": {
+                  "count": 21,
+                  "n": 21,
+                  "rate": 1.0
+                },
+                "single_packet_probe": {
+                  "count": 42,
+                  "n": 42,
+                  "rate": 1.0
+                },
+                "ttl_anomaly": {
+                  "count": 22,
+                  "n": 74,
+                  "rate": 0.2973
+                }
+              },
+              "context_words": {
+                "mean": 2211.84,
+                "p95": 2922.0,
+                "n": 37
+              },
+              "context_cards_mean": 11.135,
+              "explain_cards_mean": 5.919,
+              "feature_coverage_tail": {
+                "count": 51,
+                "n": 111,
+                "rate": 0.4595
+              }
+            }
+          },
+          "held_out": {
+            "n_flagged": 73,
+            "n_attack": 66,
+            "n_normal": 7,
+            "technique_hit": {
+              "hits": 25,
+              "n": 58,
+              "rate": 0.431
+            },
+            "per_category_technique_hit": {
+              "Analysis": {
+                "hits": 4,
+                "n": 4,
+                "rate": 1.0
+              },
+              "Backdoor": {
+                "hits": 0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "DoS": {
+                "hits": 3,
+                "n": 4,
+                "rate": 0.75
+              },
+              "Exploits": {
+                "hits": 9,
+                "n": 22,
+                "rate": 0.4091
+              },
+              "Fuzzers": {
+                "hits": 2,
+                "n": 6,
+                "rate": 0.3333
+              },
+              "Reconnaissance": {
+                "hits": 7,
+                "n": 12,
+                "rate": 0.5833
+              },
+              "Shellcode": {
+                "hits": 0,
+                "n": 3,
+                "rate": 0.0
+              },
+              "Worms": {
+                "hits": 0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "specific_hit": {
+              "credit": 11.0,
+              "n": 58,
+              "rate": 0.1897
+            },
+            "per_category_specific_hit": {
+              "Analysis": {
+                "credit": 1.6667,
+                "n": 4,
+                "rate": 0.4167
+              },
+              "Backdoor": {
+                "credit": 0.0,
+                "n": 6,
+                "rate": 0.0
+              },
+              "DoS": {
+                "credit": 1.0,
+                "n": 4,
+                "rate": 0.25
+              },
+              "Exploits": {
+                "credit": 4.1667,
+                "n": 22,
+                "rate": 0.1894
+              },
+              "Fuzzers": {
+                "credit": 1.0,
+                "n": 6,
+                "rate": 0.1667
+              },
+              "Reconnaissance": {
+                "credit": 3.1667,
+                "n": 12,
+                "rate": 0.2639
+              },
+              "Shellcode": {
+                "credit": 0.0,
+                "n": 3,
+                "rate": 0.0
+              },
+              "Worms": {
+                "credit": 0.0,
+                "n": 1,
+                "rate": 0.0
+              }
+            },
+            "generic_excluded": {
+              "count": 8,
+              "by_category": {
+                "Generic": 8
+              }
+            },
+            "false_technique_rate": {
+              "count": 5,
+              "n": 7,
+              "rate": 0.7143
+            },
+            "slot_coverage": {
+              "count": 58,
+              "n": 73,
+              "rate": 0.7945
+            },
+            "sensitivity": {
+              "mean_jaccard": 0.3154,
+              "pairs": 66
+            },
+            "latency_ms": {
+              "p50": 0.372,
+              "p95": 0.472,
+              "max": 43.628,
+              "n": 73
+            },
+            "abstained": {
+              "attack": 13,
+              "normal": 2
+            },
+            "errors": {
+              "count": 0,
+              "by_type": {}
+            },
+            "grounding": {
+              "feature_coverage": {
+                "count": 108,
+                "n": 219,
+                "rate": 0.4932
+              },
+              "observation_coverage": {
+                "count": 302,
+                "n": 372,
+                "rate": 0.8118
+              },
+              "unsupported_technique_rate": {
+                "count": 0,
+                "n": 113,
+                "rate": 0.0
+              },
+              "events_with_unsupported_technique": {
+                "count": 0,
+                "n": 73,
+                "rate": 0.0
+              },
+              "supported_technique_recall": {
+                "count": 58,
+                "n": 58,
+                "rate": 1.0
+              },
+              "response_detection_analysis": {
+                "count": 47,
+                "n": 73,
+                "rate": 0.6438
+              },
+              "technique_empty": 15,
+              "errors": 0
+            },
+            "evidence": {
+              "evidence_card_recall": {
+                "count": 289,
+                "n": 482,
+                "rate": 0.5996
+              },
+              "evidence_no_card": 0,
+              "evidence_card_recall_by_observation": {
+                "fanout_same_source": {
+                  "count": 19,
+                  "n": 30,
+                  "rate": 0.6333
+                },
+                "ftp_activity": {
+                  "count": 1,
+                  "n": 3,
+                  "rate": 0.3333
+                },
+                "high_rate_source": {
+                  "count": 29,
+                  "n": 29,
+                  "rate": 1.0
+                },
+                "http_activity": {
+                  "count": 15,
+                  "n": 45,
+                  "rate": 0.3333
+                },
+                "http_large_body": {
+                  "count": 10,
+                  "n": 10,
+                  "rate": 1.0
+                },
+                "incomplete_handshake": {
+                  "count": 22,
+                  "n": 35,
+                  "rate": 0.6286
+                },
+                "large_download": {
+                  "count": 3,
+                  "n": 6,
+                  "rate": 0.5
+                },
+                "large_upload": {
+                  "count": 2,
+                  "n": 4,
+                  "rate": 0.5
+                },
+                "no_response": {
+                  "count": 35,
+                  "n": 70,
+                  "rate": 0.5
+                },
+                "packet_loss": {
+                  "count": 2,
+                  "n": 2,
+                  "rate": 1.0
+                },
+                "repeated_dst_connections": {
+                  "count": 25,
+                  "n": 36,
+                  "rate": 0.6944
+                },
+                "repeated_service_connections": {
+                  "count": 8,
+                  "n": 8,
+                  "rate": 1.0
+                },
+                "short_flow": {
+                  "count": 29,
+                  "n": 29,
+                  "rate": 1.0
+                },
+                "single_packet_probe": {
+                  "count": 58,
+                  "n": 58,
+                  "rate": 1.0
+                },
+                "ttl_anomaly": {
+                  "count": 60,
+                  "n": 146,
+                  "rate": 0.411
+                }
+              },
+              "context_words": {
+                "mean": 2153.1,
+                "p95": 2970.0,
+                "n": 73
+              },
+              "context_cards_mean": 10.863,
+              "explain_cards_mean": 5.808,
+              "feature_coverage_tail": {
+                "count": 103,
+                "n": 219,
+                "rate": 0.4703
+              }
+            }
+          }
+        }
+      }
+    },
+    "verdicts": {
+      "R10": {
+        "extends": "R9",
+        "compared_with": "R9",
+        "technique": "R9 + ô bằng chứng tất định",
+        "verdict": "đạt luật",
+        "delta_evidence_card_recall_points": 47.72,
+        "evidence_gain": true,
+        "delta_points": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": 8.22,
+          "observation_coverage": 19.08,
+          "response_detection_analysis": 0.0,
+          "false_technique_rate": 0.0
+        },
+        "worse_vs_baseline": [],
+        "unsupported_ok": true,
+        "p95_latency_ms": 0.462,
+        "latency_ok": true,
+        "delta_context_words": 276.64,
+        "context_words_ok": true
+      },
+      "R11": {
+        "extends": "R10",
+        "compared_with": "R9",
+        "technique": "R10 + điểm lệch theo đuôi phân vị train + gộp feature cùng nghĩa",
+        "verdict": "không đạt",
+        "delta_evidence_card_recall_points": 37.97,
+        "evidence_gain": true,
+        "delta_points": {
+          "unsupported_technique_rate": 0.0,
+          "supported_technique_recall": 0.0,
+          "feature_coverage": -17.35,
+          "observation_coverage": 19.08,
+          "response_detection_analysis": 0.0,
+          "false_technique_rate": 0.0
+        },
+        "worse_vs_baseline": [
+          "feature_coverage"
+        ],
+        "unsupported_ok": true,
+        "p95_latency_ms": 0.472,
+        "latency_ok": true,
+        "delta_context_words": 264.21,
+        "context_words_ok": true
+      }
+    }
+  }
+}

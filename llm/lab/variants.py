@@ -145,9 +145,32 @@ VARIANTS.update({
     },
 })
 
+# --- Protocol v4 (llm/lab/protocol.v4.json): ô bằng chứng tất định trong ô explain, so với R9.
+_EVIDENCE = {"evidence_slot": True, "explain_max": 6, "evidence_skip_observations": ["missing_ftp_http_fields"]}
+VARIANTS.update({
+    "R10": {
+        "id": "R10", "extends": "R9", "protocol": "v4", "technique": "R9 + ô bằng chứng tất định",
+        **_R_BASE, "graph": True, "graph_max": 2, "grounding_filter": True, **_EVIDENCE,
+        "paper": "Attribution/ALCE (Gao et al. 2023) và Attribute First (Slobodkin et al. 2024): đưa nguồn bằng chứng "
+                 "của từng nhận định vào context trước khi sinh; eX-NIDS (Houssel et al. 2025) cho thẻ feature",
+        "note": "Mỗi quan sát đã kích hoạt (trừ missing_ftp_http_fields) lấy 1 thẻ feature evidence, khử trùng; còn "
+                "chỗ thì lấy feature lệch theo thứ tự profiler; trần 6 thẻ ô explain.",
+    },
+    "R11": {
+        "id": "R11", "extends": "R10", "protocol": "v4",
+        "technique": "R10 + điểm lệch theo đuôi phân vị train + gộp feature cùng nghĩa",
+        **_R_BASE, "graph": True, "graph_max": 2, "grounding_filter": True, **_EVIDENCE,
+        "deviation_score": "tail", "merge_same_meaning": True,
+        "paper": "R10 + xếp hạng theo xác suất đuôi ước lượng từ phân vị train (không phụ thuộc thang đo)",
+        "note": "Feature lệch xếp theo tail_rarity; bỏ feature cùng nhóm nghĩa hoặc cùng evidence của quan sát đã có thẻ.",
+    },
+})
+
 DEFAULT_ORDER = ("V0", "V1", "V2", "V2d", "V3", "V4", "V5", "V6", "V7")
 V3_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9")
 V2_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7")
+V4_ORDER = ("R9", "R10", "R11")
+NEEDS_TAIL_RARITY = frozenset(v for v, c in VARIANTS.items() if c.get("deviation_score") == "tail")
 NEEDS_DENSE = frozenset(v for v, c in VARIANTS.items() if c.get("dense"))
 NEEDS_RERANK = frozenset(v for v, c in VARIANTS.items() if c.get("rerank"))
 

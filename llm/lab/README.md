@@ -42,6 +42,9 @@ profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng m
 
 `profile(features: dict, quantiles: dict) -> {"observations": [{"name", "evidence": {feature: value}, "percentile_band": {feature: band}}], "deviating_features": [{"feature", "value", "band"}]}`
 
+`profile(..., with_tail_rarity=True)` (protocol v4, R11) chỉ thêm `tail_rarity` vào mỗi feature lệch: -ln xác suất
+đuôi ước lượng từ phân vị train (không phụ thuộc thang đo); thứ tự và các trường khác không đổi.
+
 `band` thuộc {`missing`, `<=p10`, `p10-p50`, `p50-p90`, `>p90`, `>max_edge`} theo bins train. Nhãn quan sát tất định
 (ngưỡng bằng bins train hoặc giá trị tuyệt đối có lý do):
 
@@ -69,6 +72,11 @@ profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng m
 ### Retriever (`llm/lab/retrievers.py`)
 
 `retrieve(event_features, profile, kb, variant_config) -> {"slots": {"explain": [...], "technique": [...], "response": [...]}, "abstained": bool, "flat": [card_id...], "timings_ms": {...}}`
+
+R10/R11 (protocol v4) dùng ô bằng chứng tất định cho ô explain (`evidence_slot`): mỗi quan sát đã kích hoạt (trừ
+`missing_ftp_http_fields`) lấy 1 thẻ feature evidence chưa có trong ô, còn chỗ thì lấy feature lệch, trần 6 thẻ. R11 xếp
+feature lệch theo `tail_rarity` và bỏ feature cùng nhóm nghĩa (`SAME_MEANING_GROUPS`) hoặc cùng evidence của quan sát đã
+có thẻ. R0-R9 không đổi (test golden so với code trước v4).
 
 ### Generation (`llm/lab/generation.py`)
 
@@ -104,6 +112,12 @@ Protocol khai báo trước:
   brief do LLM sinh: xem `llm/lab/confirmation.v3.json` (cửa sổ 142).
 - `llm/lab/confirmation.v3.json`: xác nhận R2, R6, R9 trên `data/fixtures/unsw-v2-confirm-val` và chấm brief Gemini
   R0 với R9 bằng `python -m llm.lab.generation_eval select|score`. Kết quả ở `llm/lab/reports/v3-confirm-48361919724/`.
+- `llm/lab/protocol.v4.json` (R9, R10, R11): ô bằng chứng trong ô explain; chỉ số chính `evidence_card_recall` (tỷ lệ
+  cặp event, feature evidence của quan sát đã kích hoạt có thẻ trong context), giữ đủ chỉ số v3, thêm số từ context.
+  So với R9. Cửa sổ 197 và 142 đã dùng để thiết kế nên kết quả trên đó chỉ là dev; xác nhận cần
+  `data/fixtures/unsw-v2-confirm2-val`. Workflow CI chạy v4 vào `$OUT/v4`, `$OUT/v4-confirm` (và `$OUT/v4-confirm2` nếu
+  fixture đã có). Lần chạy dev CI 48480883927: R10 đạt luật ở 142 nhưng trượt ở 197 (feature_coverage), R11 trượt cả hai;
+  kết quả ở `llm/lab/reports/v4-run-48480883927/`.
 - `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
   Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
   `llm/lab/reports/diag-gen-r9-20261210/`.
