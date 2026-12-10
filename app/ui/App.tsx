@@ -187,6 +187,7 @@ export function App() {
       <IncidentBrief
         brief={briefData}
         isLoading={isLoadingBrief}
+        alert={briefAlert}
         onClose={() => {
           setBriefAlert(null);
           setBriefData(null);

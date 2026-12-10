@@ -67,7 +67,14 @@ export const AlertRow: React.FC<AlertRowProps> = ({ alert, onViewFlow, onViewBri
             <span>Failed</span>
           </button>
         ) : alert.brief_status === "pending" ? (
-          <span className="text-xs text-muted font-mono">Đang tạo</span>
+          // Bản xem trước tích hợp: mở panel để thấy huy hiệu "Đang tạo" (chưa có BriefResult).
+          <button
+            onClick={() => onViewBrief(alert)}
+            className="flex items-center gap-1 h-6 px-2 rounded-ctl text-[11px] font-mono bg-structure border border-line text-muted hover:text-ink transition"
+            title="Brief đang tạo. Alert đã lưu và xem được trước khi brief xong."
+          >
+            <span>Đang tạo</span>
+          </button>
         ) : (
           <span className="text-xs text-muted font-mono">None</span>
         )}
