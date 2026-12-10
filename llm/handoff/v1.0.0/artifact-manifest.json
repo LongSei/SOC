@@ -711,6 +711,18 @@
     {
       "path": "tests/llm/test_brief_claim_sources_ui.py",
       "sha256": "3a2ac82ccd8d3a8b85a4dc996c9f1a64c3c5b8ae1abdd91d9283fbcb9de9a91f"
+    },
+    {
+      "path": "llm/openrouter.py",
+      "sha256": "146aa91082ddcb0e5051fbe2de8d0cac4d1a7495df241405867e810fb3b8f56a"
+    },
+    {
+      "path": "llm/providers.py",
+      "sha256": "9a49f2599002911967e7f804a3fe1f69d99b0deb90a112aa2998583b732a6ab5"
+    },
+    {
+      "path": "tests/llm/test_openrouter.py",
+      "sha256": "edd02325a36f67161b9ef7c7e68bef507014a7ae82daf3d9cf8bce6aff0e4f64"
     }
   ],
   "runtime_profile": {
