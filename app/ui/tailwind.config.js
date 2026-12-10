@@ -8,6 +8,8 @@ export default {
     "./alerts/**/*.{js,ts,jsx,tsx}",
     "./actions/**/*.{js,ts,jsx,tsx}",
     "./brief/**/*.{js,ts,jsx,tsx}",
+    "./runs/**/*.{js,ts,jsx,tsx}",
+    "./monitoring/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
