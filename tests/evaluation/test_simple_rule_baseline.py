@@ -162,3 +162,11 @@ def test_restore_crlf_copy(tmp_path):
     (src / "model.joblib").write_bytes(b"other")
     with pytest.raises(ValueError):
         srb.restore_crlf_copy(src, tmp_path / "out2")
+
+
+def test_jsonable_handles_inf_and_numpy():
+    import json
+
+    out = srb.jsonable({"a": float("inf"), "b": np.float64(0.5), "c": [np.int64(3), np.bool_(True)]})
+    assert out == {"a": "inf", "b": 0.5, "c": [3, True]}
+    json.dumps(out, allow_nan=False)

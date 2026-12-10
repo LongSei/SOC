@@ -708,6 +708,22 @@ def robustness_rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
+def jsonable(obj: Any) -> Any:
+    """Đổi số không hữu hạn (vd ngưỡng tắt nhánh = inf) thành chuỗi để JSON hợp lệ chuẩn."""
+    if isinstance(obj, dict):
+        return {str(k): jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [jsonable(v) for v in obj]
+    if isinstance(obj, (np.floating, float)):
+        value = float(obj)
+        return value if math.isfinite(value) else str(value)
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.bool_):
+        return bool(obj)
+    return obj
+
+
 def write_csv(path: Path, rows: List[Dict[str, Any]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
@@ -835,7 +851,7 @@ def run(dataset_root: Path, output_dir: Path, n_boot: int = N_BOOT) -> Dict[str,
               "runtime_seconds": None, "analysis": analysis}
     report["runtime_seconds"] = round(time.time() - started, 1)
     (output_dir / "simple-rule-baseline.json").write_text(
-        json.dumps(report, indent=1, ensure_ascii=False, default=float) + "\n", encoding="utf-8")
+        json.dumps(jsonable(report), indent=1, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
     rows = []
     for op in ("train_recall998", "VA_recall998", "train_maxF1"):
         rows += comparison_rows(report, op, "V_B")
