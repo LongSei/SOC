@@ -2,15 +2,29 @@ import React, { useState } from "react";
 import { AlertRow } from "./AlertRow";
 import { Filter, Search } from "lucide-react";
 import type { Alert } from "../types";
+import { truncationLabel } from "./paging";
 
 interface AlertTableProps {
   alerts: Alert[];
+  // Tổng số alert theo backend (X-Total-Count); null nếu chưa biết.
+  total: number | null;
+  onLoadMore: () => void;
+  isLoadingMore: boolean;
   onViewFlow: (alert: Alert) => void;
   onViewBrief: (alert: Alert) => void;
   onAction: (alert: Alert, action: "acknowledge" | "escalate" | "false_positive" | "close") => void;
 }
 
-export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onViewBrief, onAction }) => {
+export const AlertTable: React.FC<AlertTableProps> = ({
+  alerts,
+  total,
+  onLoadMore,
+  isLoadingMore,
+  onViewFlow,
+  onViewBrief,
+  onAction,
+}) => {
+  const truncated = truncationLabel(alerts.length, total);
   const [searchTerm, setSearchTerm] = useState("");
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -77,8 +91,15 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onVi
             </div>
           </div>
 
-          <div className="text-xs text-muted">
-            Hiển thị <span className="font-mono font-semibold text-ink">{filtered.length}</span> / {alerts.length} cảnh báo
+          <div className="text-xs text-muted text-right">
+            <div>
+              Hiển thị <span className="font-mono font-semibold text-ink">{filtered.length}</span> / {alerts.length} cảnh báo đã tải
+            </div>
+            {truncated && (
+              <div data-testid="alert-truncation" className="text-warn font-semibold">
+                {truncated} (bộ lọc chỉ áp dụng trên alert đã tải)
+              </div>
+            )}
           </div>
         </div>
 
@@ -117,6 +138,20 @@ export const AlertTable: React.FC<AlertTableProps> = ({ alerts, onViewFlow, onVi
             </tbody>
           </table>
         </div>
+
+        {truncated && (
+          <div className="p-3 border-t border-line flex items-center justify-between text-xs text-muted">
+            <span>{truncated}</span>
+            <button
+              type="button"
+              onClick={onLoadMore}
+              disabled={isLoadingMore}
+              className="h-8 px-3 rounded-ctl border border-line bg-surface text-ink font-semibold hover:border-accent disabled:opacity-50"
+            >
+              {isLoadingMore ? "Đang tải..." : "Tải thêm"}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

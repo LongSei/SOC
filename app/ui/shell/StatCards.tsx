@@ -1,17 +1,18 @@
 import React from "react";
 import { AlertTriangle, Database, Activity, ShieldCheck } from "lucide-react";
-import type { Alert } from "../types";
+import type { AlertCounts } from "../api";
 
 interface StatCardsProps {
-  alerts: Alert[];
+  // Số đếm từ GET /api/v1/alerts/count; null khi chưa tải được (hiện "-", không đoán từ trang đang xem).
+  counts: AlertCounts | null;
 }
 
-export const StatCards: React.FC<StatCardsProps> = ({ alerts }) => {
-  const total = alerts.length;
-  const criticalHigh = alerts.filter(
-    (a) => a.priority === "Critical" || a.priority === "High"
-  ).length;
-  const readyBriefs = alerts.filter((a) => a.brief_status === "ready").length;
+export const StatCards: React.FC<StatCardsProps> = ({ counts }) => {
+  const total = counts ? counts.total : "-";
+  const criticalHigh = counts
+    ? (counts.by_priority["Critical"] ?? 0) + (counts.by_priority["High"] ?? 0)
+    : "-";
+  const readyBriefs = counts ? counts.by_brief_status["ready"] ?? 0 : "-";
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
