@@ -109,13 +109,16 @@ def score_events(events: list[dict], adapter) -> tuple[list[tuple[str, dict]], d
 
 
 def run_retrieval(items: list[tuple[str, dict]], variant_ids: Iterable[str], index: retrievers.LabIndex,
-                  quantiles: Mapping[str, Any], configs: Mapping[str, dict]) -> tuple[dict, dict]:
-    """event_id chỉ làm khóa kết quả; profile/retrieve chỉ nhận features và profile."""
+                  quantiles: Mapping[str, Any], configs: Mapping[str, dict], *,
+                  with_tail_rarity: bool = False) -> tuple[dict, dict]:
+    """event_id chỉ làm khóa kết quả; profile/retrieve chỉ nhận features và profile.
+
+    ``with_tail_rarity`` (protocol v4) chỉ thêm khóa ``tail_rarity`` vào feature lệch của profile."""
     results: dict[str, dict] = {v: {} for v in variant_ids}
     profiles = {}
     for event_id, features in items:
         started = time.perf_counter()
-        prof = profile(features, quantiles)
+        prof = profile(features, quantiles, with_tail_rarity=True) if with_tail_rarity else profile(features, quantiles)
         profile_ms = (time.perf_counter() - started) * 1000
         profiles[event_id] = prof
         for vid in variant_ids:
@@ -512,6 +515,121 @@ def verdict_v3(child: Mapping[str, Any] | None, parent: Mapping[str, Any] | None
             "worse_vs_baseline": worse_base, "p95_latency_ms": p95, "latency_ok": bool(latency_ok)}
 
 
+# --- protocol v4: ô bằng chứng ---------------------------------------------------------------------------------
+V4_WORSENING = ("unsupported_technique_rate", "supported_technique_recall", "feature_coverage", "observation_coverage",
+                "response_detection_analysis", "false_technique_rate")
+LOWER_BETTER = frozenset({"unsupported_technique_rate", "false_technique_rate"})
+DEFAULT_SKIP_OBSERVATIONS = ("missing_ftp_http_fields",)
+
+
+def card_words(index: retrievers.LabIndex) -> dict[str, int]:
+    """Số token tách theo khoảng trắng của title + xuống dòng + text mỗi thẻ (protocol v4, context_words)."""
+    if getattr(index, "_card_words", None) is None:
+        index._card_words = {c["card_id"]: len((c["title"] + "\n" + c["text"]).split()) for c in index.cards}
+    return index._card_words
+
+
+def evidence_event(result: Mapping[str, Any], prof: Mapping[str, Any], index: retrievers.LabIndex,
+                   skip: Iterable[str] = DEFAULT_SKIP_OBSERVATIONS) -> dict:
+    """Số đếm theo event cho protocol v4; chỉ dùng kết quả retrieval, profile và KB (không nhãn)."""
+    context = list(dict.fromkeys(result.get("flat") or [c for s in retrievers.SLOTS for c in result["slots"][s]]))
+    in_context = set(context)
+    pairs: dict[str, list[str]] = {}
+    no_card: set[str] = set()
+    for o in retrievers.evidence_observations(prof, skip):
+        for feature in o.get("evidence", {}) or {}:
+            if "feature:" + feature in index.by_id:
+                pairs.setdefault(feature, []).append(o["name"])
+            else:
+                no_card.add(feature)
+    covered = {f for f in pairs if "feature:" + f in in_context}
+    by_obs: dict[str, list[int]] = {}
+    for feature, names in pairs.items():
+        for name in dict.fromkeys(names):
+            item = by_obs.setdefault(name, [0, 0])
+            item[0] += feature in covered
+            item[1] += 1
+    words = card_words(index)
+    tail = sorted((d for d in prof.get("deviating_features", []) if "tail_rarity" in d),
+                  key=lambda d: (-float(d["tail_rarity"]), d["feature"]))
+    tail_facts = [d["feature"] for d in tail if "feature:" + d["feature"] in index.by_id][:FEATURE_FACTS]
+    return {
+        "evidence_pairs": len(pairs),
+        "evidence_covered": len(covered),
+        "evidence_no_card": len(no_card),
+        "by_observation": by_obs,
+        "context_words": sum(words.get(c, 0) for c in context),
+        "context_cards": len(context),
+        "explain_cards": len(result["slots"].get("explain", [])),
+        "tail_facts": len(tail_facts),
+        "tail_covered": sum(1 for f in tail_facts if "feature:" + f in in_context),
+        "tail_available": bool(tail) or not prof.get("deviating_features"),
+    }
+
+
+def compute_evidence(results: Mapping[str, dict], ids: list[str], profiles: Mapping[str, Mapping[str, Any]],
+                     index: retrievers.LabIndex, skip: Iterable[str] = DEFAULT_SKIP_OBSERVATIONS) -> dict:
+    rows = [evidence_event(results[e], profiles[e], index, skip) for e in ids]
+    num, den = sum(r["evidence_covered"] for r in rows), sum(r["evidence_pairs"] for r in rows)
+    by_obs: dict[str, list[int]] = {}
+    for r in rows:
+        for name, (c, n) in r["by_observation"].items():
+            item = by_obs.setdefault(name, [0, 0])
+            item[0] += c
+            item[1] += n
+    words = [r["context_words"] for r in rows]
+    tf, tc = sum(r["tail_facts"] for r in rows), sum(r["tail_covered"] for r in rows)
+    return {
+        "evidence_card_recall": {"count": num, "n": den, "rate": _rate(num, den)},
+        "evidence_no_card": sum(r["evidence_no_card"] for r in rows),
+        "evidence_card_recall_by_observation": {name: {"count": c, "n": n, "rate": _rate(c, n)}
+                                                for name, (c, n) in sorted(by_obs.items())},
+        "context_words": {"mean": round(float(np.mean(words)), 2) if words else None,
+                          "p95": round(float(np.percentile(words, 95)), 2) if words else None, "n": len(words)},
+        "context_cards_mean": round(float(np.mean([r["context_cards"] for r in rows])), 3) if rows else None,
+        "explain_cards_mean": round(float(np.mean([r["explain_cards"] for r in rows])), 3) if rows else None,
+        "feature_coverage_tail": ({"count": tc, "n": tf, "rate": _rate(tc, tf)}
+                                  if all(r["tail_available"] for r in rows) else None),
+    }
+
+
+def verdict_v4(child: Mapping[str, Any] | None, baseline: Mapping[str, Any] | None,
+               rule: Mapping[str, Any]) -> dict:
+    """Luật adoption_rule protocol v4: so với R9 trên held_out (``metrics`` có ``grounding`` và ``evidence``)."""
+    if not child or not baseline:
+        return {"verdict": rule["verdict_not_run"], "reason": "variant hoặc R9 chưa chạy"}
+
+    def rate(m, key):
+        if key == "false_technique_rate":
+            return m[key]["rate"]
+        if key == "evidence_card_recall":
+            return m["evidence"][key]["rate"]
+        return m["grounding"][key]["rate"]
+
+    def pts(key):
+        x, y = rate(child, key), rate(baseline, key)
+        return None if x is None or y is None else round((x - y) * 100, 2)
+
+    keys = tuple(rule.get("worsening_metrics", V4_WORSENING))
+    w = float(rule["max_worsening_points"])
+    d_ecr = pts("evidence_card_recall")
+    d = {k: pts(k) for k in keys}
+    gain = d_ecr is not None and d_ecr >= float(rule["evidence_gain_points"]) - 1e-9
+    worse = [k for k in keys if d[k] is not None and ((d[k] > w + 1e-9) if k in LOWER_BETTER else (d[k] < -w - 1e-9))]
+    cu, bu = rate(child, "unsupported_technique_rate"), rate(baseline, "unsupported_technique_rate")
+    unsup_ok = not rule.get("unsupported_not_worse_than_baseline", True) or cu is None or bu is None or cu <= bu + 1e-12
+    p95 = child["latency_ms"]["p95"]
+    latency_ok = p95 is not None and p95 <= float(rule["max_p95_latency_ms"])
+    cw, bw = child["evidence"]["context_words"]["mean"], baseline["evidence"]["context_words"]["mean"]
+    d_words = None if cw is None or bw is None else round(cw - bw, 2)
+    words_ok = d_words is not None and d_words <= float(rule["max_context_words_increase"]) + 1e-9
+    adopt = bool(gain and not worse and unsup_ok and latency_ok and words_ok)
+    return {"verdict": rule["verdict_yes"] if adopt else rule["verdict_no"],
+            "delta_evidence_card_recall_points": d_ecr, "evidence_gain": bool(gain), "delta_points": d,
+            "worse_vs_baseline": worse, "unsupported_ok": bool(unsup_ok), "p95_latency_ms": p95,
+            "latency_ok": bool(latency_ok), "delta_context_words": d_words, "context_words_ok": bool(words_ok)}
+
+
 # --- ghi báo cáo ------------------------------------------------------------------------------
 def _fmt(value, pct=False):
     if value is None:
@@ -589,7 +707,67 @@ def write_summary_v3(report: dict, path: Path) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def write_summary_v4(report: dict, path: Path) -> None:
+    c = report["counts"]
+    rule = report["protocol"]["adoption_rule"]
+    lines = [f"# RAG lab: ô bằng chứng R10/R11 ({report['protocol']['protocol_id']})", "",
+             f"- Commit: `{report['git_commit']}`; KB `{report['kb']['kb_version']}` ({report['kb']['cards']} card, "
+             f"sha256 `{report['kb']['sha256'][:12]}`); model `{report['model']['model_version']}` ngưỡng "
+             f"{report['model']['threshold']}.",
+             f"- Fixture `{report['fixture']['path']}` (run_id `{report['fixture']['manifest'].get('run_id')}`). Event: "
+             f"{c['events']}, chấm được {c['scored']}, lỗi chấm {c['scoring_errors']}, được flag {c['flagged']} "
+             f"(dev {c['flagged_by_split']['dev']}, held-out {c['flagged_by_split']['held_out']}).",
+             "- evidence_card_recall, số từ context và chỉ số căn cứ không dùng nhãn; false_technique_rate dùng nhãn, "
+             "chỉ làm điều kiện chặn.",
+             "- Cửa sổ 197 và 142 đã dùng để thiết kế v4: kết quả trên hai cửa sổ này chỉ là dev.", "",
+             "## Kết quả held-out theo variant", "",
+             "| Variant | evidence_card_recall | evidence_card_recall dev | Phủ feature lệch (v3) | Phủ feature theo đuôi "
+             "(mô tả) | Phủ quan sát | Card technique không căn cứ | Có technique có căn cứ | Playbook phát hiện/phân tích "
+             "| Technique trên Normal flag nhầm | Từ context TB (p95) | Thẻ explain TB | p50/p95 ms |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+
+    def cell(item):
+        return "-" if item is None else f"{_fmt(item['rate'], True)} ({item['count']}/{item['n']})"
+
+    for vid, v in report["variants"].items():
+        if v["status"] != "ok":
+            lines.append(f"| {vid} | {v['status']}: {v.get('reason', '')} |" + " |" * 12)
+            continue
+        h, dv = v["metrics"]["held_out"], v["metrics"]["dev"]
+        g, ev = h["grounding"], h["evidence"]
+        lines.append(f"| {vid} | {cell(ev['evidence_card_recall'])} | {cell(dv['evidence']['evidence_card_recall'])} "
+                     f"| {cell(g['feature_coverage'])} | {cell(ev['feature_coverage_tail'])} "
+                     f"| {cell(g['observation_coverage'])} | {cell(g['unsupported_technique_rate'])} "
+                     f"| {cell(g['supported_technique_recall'])} | {cell(g['response_detection_analysis'])} "
+                     f"| {h['false_technique_rate']['count']}/{h['false_technique_rate']['n']} "
+                     f"| {_fmt(ev['context_words']['mean'])} ({_fmt(ev['context_words']['p95'])}) "
+                     f"| {_fmt(ev['explain_cards_mean'])} | {_fmt(h['latency_ms']['p50'])}/{_fmt(h['latency_ms']['p95'])} |")
+    lines += ["", f"## Verdict so với {rule['baseline']} (luật khai báo trước, held-out)", "",
+              "| Variant | Δ evidence_card_recall (điểm) | Xấu đi > 5 điểm | Unsupported không tệ hơn | p95 ms "
+              "| Δ từ context TB | Kết luận |", "|---|---|---|---|---|---|---|"]
+    for vid, v in report["verdicts"].items():
+        lines.append(f"| {vid} | {_fmt(v.get('delta_evidence_card_recall_points'))} "
+                     f"| {', '.join(v.get('worse_vs_baseline', [])) or '-'} | {_fmt(v.get('unsupported_ok'))} "
+                     f"| {_fmt(v.get('p95_latency_ms'))} | {_fmt(v.get('delta_context_words'))} | {v['verdict']} |")
+    ok = [vid for vid, v in report["variants"].items() if v["status"] == "ok"]
+    names = sorted({n for vid in ok for n in report["variants"][vid]["metrics"]["held_out"]["evidence"]
+                    ["evidence_card_recall_by_observation"]})
+    lines += ["", "## evidence_card_recall held-out theo quan sát (mô tả)", "",
+              "| Quan sát | " + " | ".join(ok) + " |", "|---|" + "---|" * len(ok)]
+    for name in names:
+        row = []
+        for vid in ok:
+            item = report["variants"][vid]["metrics"]["held_out"]["evidence"]["evidence_card_recall_by_observation"].get(name)
+            row.append(cell(item))
+        lines.append(f"| {name} | " + " | ".join(row) + " |")
+    lines += ["", "## Giới hạn", ""] + [f"- {item}" for item in report["protocol"]["limits"]] + [""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def write_summary(report: dict, path: Path) -> None:
+    if report["protocol"].get("adoption_rule", {}).get("version") == 4:
+        write_summary_v4(report, path)
+        return
     if report["protocol"].get("adoption_rule", {}).get("version") == 3:
         write_summary_v3(report, path)
         return
@@ -734,7 +912,10 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
     if any(configs[v].get("rerank") for v in internal) and reranker is not None:
         reranker.score("warm up", ["warm up"])
     started = time.perf_counter()
-    results, profiles = run_retrieval(flagged, internal, index, quantiles, configs)
+    adoption = protocol["adoption_rule"]
+    v4 = adoption.get("version") == 4
+    tail = v4 or any(configs[v].get("deviation_score") == "tail" for v in internal)
+    results, profiles = run_retrieval(flagged, internal, index, quantiles, configs, with_tail_rarity=tail)
     retrieval_s = round(time.perf_counter() - started, 3)
 
     # Pha 3: nhãn chỉ đọc từ đây.
@@ -796,13 +977,25 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
             entry["metrics"] = {s: {**compute_metrics(results[vid], ids_by_split[s], labels, index),
                                     "grounding": compute_grounding(results[vid], ids_by_split[s], profiles, index)}
                                 for s in SPLITS}
+            if v4:
+                skip = protocol.get("evidence_slot", {}).get("skip_observations", DEFAULT_SKIP_OBSERVATIONS)
+                for s in SPLITS:
+                    entry["metrics"][s]["evidence"] = compute_evidence(results[vid], ids_by_split[s], profiles,
+                                                                       index, skip)
         report_variants[vid] = entry
 
-    adoption = protocol["adoption_rule"]
     baseline_id = adoption.get("baseline")
     verdicts = {}
     for vid in variant_ids:
         parent = configs[vid]["extends"]
+        if v4:
+            if vid == baseline_id:
+                continue
+            child_m = report_variants[vid].get("metrics", {}).get("held_out")
+            base_m = report_variants.get(baseline_id, {}).get("metrics", {}).get("held_out")
+            verdicts[vid] = {"extends": parent, "compared_with": baseline_id, "technique": configs[vid]["technique"],
+                             **verdict_v4(child_m, base_m, adoption)}
+            continue
         if parent is None:
             continue
         child_m = report_variants[vid].get("metrics", {}).get("held_out")

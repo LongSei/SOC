@@ -114,7 +114,26 @@ def _deviation_strength(value: float, edges: list[float], name: str) -> float:
     return log1p(edges[0]) - log1p(value)
 
 
-def profile(features: Mapping[str, Any], quantiles: Mapping[str, Any]) -> dict:
+def tail_rarity(value: float, edges: list[float], name: str) -> float:
+    """Độ hiếm không phụ thuộc thang (protocol v4, R11): -ln xác suất đuôi ước lượng.
+
+    Coi đuôi là hàm mũ khớp với hai mốc train: xác suất đuôi 0,5 tại p50 và 0,1 tại p10/p90 (tỷ số 5).
+    ``name`` là band: '>p90'/'>max_edge' dùng mốc trên cùng, '<=p10' dùng mốc đầu. p50 lấy như ``band``.
+    Độ trải s = |t - p50| nếu khác 0, ngược lại max(|t|, 1) (bins gộp về một mốc).
+    """
+    e = [float(x) for x in edges]
+    p50 = e[4] if len(e) >= FULL_EDGE_COUNT else e[(len(e) - 1) // 2]
+    if name in UPPER_BANDS:
+        t, d = e[-1], value - e[-1]
+    else:
+        t, d = e[0], e[0] - value
+    spread = abs(t - p50) or max(abs(t), 1.0)
+    return math.log(10.0) + math.log(5.0) * max(d, 0.0) / spread
+
+
+def profile(features: Mapping[str, Any], quantiles: Mapping[str, Any], *, with_tail_rarity: bool = False) -> dict:
+    """``with_tail_rarity`` (protocol v4) chỉ thêm khóa ``tail_rarity`` vào mỗi feature lệch; thứ tự và các trường
+    khác giữ nguyên nên R0-R9 và chỉ số v3 không đổi."""
     features = check_features(features)
     bins = _bins(quantiles)
     numeric = {name: spec for name, spec in bins.items()
@@ -190,7 +209,11 @@ def profile(features: Mapping[str, Any], quantiles: Mapping[str, Any]) -> dict:
         if name in NON_DEVIATING or b not in DEVIATING_BANDS:
             continue
         value = val(name)
-        strength = _deviation_strength(value, [float(x) for x in spec["edges"]], b)
-        deviating.append((-strength, name, {"feature": name, "value": features.get(name), "band": b}))
+        edges = [float(x) for x in spec["edges"]]
+        strength = _deviation_strength(value, edges, b)
+        item = {"feature": name, "value": features.get(name), "band": b}
+        if with_tail_rarity:
+            item["tail_rarity"] = round(tail_rarity(value, edges, b), 6)
+        deviating.append((-strength, name, item))
     deviating.sort(key=lambda item: (item[0], item[1]))
     return {"observations": observations, "deviating_features": [item[2] for item in deviating]}

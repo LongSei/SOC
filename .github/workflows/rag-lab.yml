@@ -1,6 +1,7 @@
 # RAG lab (thử nghiệm của D, chưa áp vào runtime): dựng KB từ nguồn ghim, chạy so sánh variant retrieval
-# trên fixture validation theo llm/lab/protocol.v3.json (v1, v2 đã chạy, kết quả trong llm/lab/reports/). Không gọi LLM,
-# không cần secret. Report nằm trong artifact.
+# trên fixture validation theo llm/lab/protocol.v3.json (v1, v2 đã chạy, kết quả trong llm/lab/reports/), rồi protocol v4
+# (R9/R10/R11, ô bằng chứng) trên hai cửa sổ dev và cửa sổ xác nhận nếu đã có. Không gọi LLM, không cần secret.
+# Report nằm trong artifact.
 name: rag-lab
 
 on:
@@ -77,6 +78,27 @@ jobs:
           done
           python -m llm.lab.generation_eval select --generation-input "$OUT/confirm/generation-input.json" \
             --fixture "$C" --output "$OUT/confirm/generation-event-ids.txt"
+      - name: Protocol v4 (llm/lab/protocol.v4.json, R9/R10/R11; windows 197 and 142 are dev only)
+        run: |
+          python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$FIXTURE" --output-dir "$OUT/v4" \
+            --protocol llm/lab/protocol.v4.json
+          python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture data/fixtures/unsw-v2-confirm-val \
+            --output-dir "$OUT/v4-confirm" --protocol llm/lab/protocol.v4.json
+          C2=data/fixtures/unsw-v2-confirm2-val
+          dirs="v4 v4-confirm"
+          if [ -f "$C2/runtime/replay.jsonl" ]; then
+            python -m llm.lab.evaluate --kb "$OUT/kb.json" --fixture "$C2" --output-dir "$OUT/v4-confirm2" \
+              --protocol llm/lab/protocol.v4.json
+            dirs="$dirs v4-confirm2"
+          else
+            echo "::notice::Chưa có fixture xác nhận $C2; v4 chỉ có kết quả dev"
+          fi
+          for d in $dirs; do
+            for v in R9 R10 R11; do
+              python -m llm.lab.generation --retrieval-report "$OUT/$d/generation-input.json" --kb "$OUT/kb.json" \
+                --variant "$v" --output-dir "$OUT/$d/generation-$v"
+            done
+          done
       - name: Offline generation (deterministic, no LLM)
         run: |
           for v in R0 R1 R8 R9; do
@@ -91,6 +113,18 @@ jobs:
             echo "## Xác nhận trên cửa sổ validation mới" >> "$GITHUB_STEP_SUMMARY"
             cat "$OUT/confirm/summary.md" >> "$GITHUB_STEP_SUMMARY"
           fi
+          for d in v4 v4-confirm v4-confirm2; do
+            if [ -f "$OUT/$d/summary.md" ]; then
+              echo "## Protocol v4: $d" >> "$GITHUB_STEP_SUMMARY"
+              cat "$OUT/$d/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            for v in R9 R10 R11; do
+              if [ -f "$OUT/$d/generation-$v/summary.md" ]; then
+                echo "### Generation offline $d $v" >> "$GITHUB_STEP_SUMMARY"
+                cat "$OUT/$d/generation-$v/summary.md" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            done
+          done
           for v in R0 R1 R8 R9; do
             if [ -f "$OUT/generation-$v/summary.md" ]; then
               echo "### Generation offline $v" >> "$GITHUB_STEP_SUMMARY"
