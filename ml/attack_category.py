@@ -19,6 +19,7 @@ from ml.features import transform_for_model
 SCORE_TYPE = "uncalibrated_predict_proba"
 EXPECTED_FEATURE_COUNT = 43
 FORBIDDEN_FEATURES = {"srcip", "dstip", "stime", "ltime", "label", "attack_cat"}
+REQUIRED_CHECKSUMMED_ARTIFACTS = ("model.joblib", "metadata.json")
 
 
 def sha256_file(path: str | Path) -> str:
@@ -124,13 +125,35 @@ def classification_metrics(y_true, y_pred, class_names: list[str]) -> dict[str, 
     }
 
 
+def _bundle_query_threshold(metadata: dict[str, Any], manifest: dict[str, Any]) -> float | None:
+    """Return the reviewed category query threshold frozen in the bundle, or None.
+
+    metadata.json and manifest.json must agree when both carry the key.
+    """
+    values = [doc["category_query_threshold"] for doc in (metadata, manifest)
+              if "category_query_threshold" in doc]
+    if not values or all(value is None for value in values):
+        return None
+    if any(value is None for value in values) or len({json.dumps(v) for v in values}) != 1:
+        raise ValueError("Tier-2 metadata and manifest disagree on category_query_threshold")
+    value = values[0]
+    if (
+        isinstance(value, bool) or not isinstance(value, (int, float))
+        or not np.isfinite(float(value)) or not 0 <= float(value) <= 1
+    ):
+        raise ValueError("category_query_threshold must be null or a finite number in [0, 1]")
+    return float(value)
+
+
 class AttackCategoryAdapter:
     """Tier-2 adapter that can only run when tier-1 has flagged an event.
 
     ``stage1_adapter`` must be the already configured frozen binary adapter.
-    ``min_score`` is deliberately unset until V_A selection and V_B confirmation
-    are reviewed; without it, predictions are returned for inspection but are
-    never marked eligible for RAG query augmentation.
+    The category query threshold is read only from the bundle
+    (``category_query_threshold`` in metadata/manifest). It stays ``null`` until
+    V_A selection and V_B confirmation are reviewed; while it is ``null``,
+    predictions are returned for inspection but are never marked eligible for
+    RAG query augmentation. Callers cannot supply their own threshold.
     """
 
     def __init__(self, bundle_dir: str | Path, stage1_adapter: Any):
@@ -143,14 +166,23 @@ class AttackCategoryAdapter:
                 raise FileNotFoundError(f"Missing tier-2 artifact: {path.name}")
 
         self.manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        self.metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-        for name, details in self.manifest.get("artifacts", {}).items():
+        artifacts = self.manifest.get("artifacts")
+        if not isinstance(artifacts, dict):
+            raise ValueError("Tier-2 manifest must list artifacts with sha256")
+        for required in REQUIRED_CHECKSUMMED_ARTIFACTS:
+            details = artifacts.get(required)
+            if not isinstance(details, dict) or not details.get("sha256"):
+                raise ValueError(f"Tier-2 manifest has no sha256 for {required}")
+        # Verify every listed artifact before metadata is parsed or the pickle is loaded.
+        for name, details in artifacts.items():
             artifact = self.bundle_dir / name
             if not artifact.is_file():
                 raise FileNotFoundError(f"Missing tier-2 artifact: {name}")
-            expected = details.get("sha256")
-            if expected and sha256_file(artifact) != expected:
+            expected = details.get("sha256") if isinstance(details, dict) else None
+            if not expected or sha256_file(artifact) != expected:
                 raise ValueError(f"Tier-2 bundle checksum mismatch: {name}")
+        self.metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        self.category_query_threshold = _bundle_query_threshold(self.metadata, self.manifest)
 
         dependency = self.manifest.get("tier1_dependency", {})
         stage1_bundle = Path(stage1_adapter.bundle_dir)
@@ -166,6 +198,28 @@ class AttackCategoryAdapter:
             raise ValueError("Tier-2 bundle expects a different tier-1 manifest")
         if dependency.get("preprocessor_sha256") != actual_preprocessor_sha:
             raise ValueError("Tier-2 bundle expects a different tier-1 preprocessor")
+
+        expected_tier1_threshold = dependency.get("threshold")
+        actual_tier1_threshold = getattr(stage1_adapter, "threshold", None)
+        if (
+            isinstance(expected_tier1_threshold, bool)
+            or not isinstance(expected_tier1_threshold, (int, float))
+            or not np.isfinite(float(expected_tier1_threshold))
+            or not 0.0 <= float(expected_tier1_threshold) <= 1.0
+        ):
+            raise ValueError("Tier-2 bundle has no valid Tier-1 threshold dependency")
+        if (
+            isinstance(actual_tier1_threshold, bool)
+            or not isinstance(actual_tier1_threshold, (int, float))
+            or not np.isfinite(float(actual_tier1_threshold))
+            or not np.isclose(
+                float(actual_tier1_threshold),
+                float(expected_tier1_threshold),
+                rtol=0.0,
+                atol=1e-12,
+            )
+        ):
+            raise ValueError("Tier-1 threshold differs from Tier-2 bundle dependency")
 
         self.model = joblib.load(model_path)
         self.stage1_adapter = stage1_adapter
@@ -191,43 +245,59 @@ class AttackCategoryAdapter:
         if self.classes != list(self.metadata.get("categories", [])):
             raise ValueError("Tier-2 classes do not match metadata")
 
-    def predict(
-        self,
-        features: dict[str, Any],
-        *,
-        tier1_binary_prediction: int | None,
-        min_score: float | None = None,
-    ) -> dict[str, Any]:
-        if isinstance(tier1_binary_prediction, bool) or tier1_binary_prediction not in (None, 0, 1):
-            raise ValueError("tier1_binary_prediction must be 0, 1 or null")
-        if tier1_binary_prediction != 1:
-            return {
-                "status": "not_run",
-                "attack_category": None,
-                "attack_category_score": None,
-                "score_type": self.score_type,
-                "model_version": self.model_version,
-                "query_eligible": False,
-                "query_status": "not_run",
-                "reason": "tier1_not_flagged" if tier1_binary_prediction == 0 else "tier1_unscored",
-            }
-        if min_score is not None and (
-            isinstance(min_score, bool) or not isinstance(min_score, (int, float))
-            or not np.isfinite(float(min_score)) or not 0 <= float(min_score) <= 1
-        ):
-            raise ValueError("min_score must be null or a finite number in [0, 1]")
+    def _not_run(self, reason: str) -> dict[str, Any]:
+        return {
+            "status": "not_run",
+            "attack_category": None,
+            "attack_category_score": None,
+            "score_type": self.score_type,
+            "model_version": self.model_version,
+            "query_eligible": False,
+            "query_status": "not_run",
+            "reason": reason,
+        }
+
+    def predict(self, features: dict[str, Any]) -> dict[str, Any]:
+        """Run Tier-2 only after the frozen Tier-1 adapter flags this same event.
+
+        The caller supplies event features only. It cannot assert the Tier-1
+        prediction or bypass the binary gate.
+        """
         if not isinstance(features, dict):
             raise TypeError("features must be a dictionary")
-        frame = pd.DataFrame([features])
-        missing = sorted(set(self.event_feature_columns) - set(frame.columns))
-        extra = sorted(set(frame.columns) - set(self.event_feature_columns))
+
+        missing = sorted(set(self.event_feature_columns) - set(features))
+        extra = sorted(set(features) - set(self.event_feature_columns))
         if missing or extra:
             raise ValueError(f"Tier-2 event schema mismatch; missing={missing}, extra={extra}")
+
+        ordered_features = {name: features[name] for name in self.event_feature_columns}
+        stage1_payload = {
+            "schema_version": self.stage1_adapter.event_schema_version,
+            "features": ordered_features,
+        }
+        try:
+            stage1_result = self.stage1_adapter.predict(stage1_payload)
+        except Exception:
+            # A Tier-1 exception is never interpreted as an attack or benign result.
+            return self._not_run("tier1_unscored")
+
+        if not isinstance(stage1_result, dict) or stage1_result.get("status") != "success":
+            return self._not_run("tier1_unscored")
+
+        tier1_prediction = stage1_result.get("binary_prediction")
+        if isinstance(tier1_prediction, bool) or tier1_prediction not in (0, 1):
+            return self._not_run("tier1_unscored")
+        if tier1_prediction == 0:
+            return self._not_run("tier1_not_flagged")
+
+        frame = pd.DataFrame([ordered_features])
         matrix = transform_for_model(
             self.stage1_adapter.preprocessor, frame, self.model_feature_columns
         )
         category, score = top1_predictions(self.model, matrix)
-        eligible = min_score is not None and float(score[0]) >= float(min_score)
+        min_score = self.category_query_threshold
+        eligible = min_score is not None and float(score[0]) >= min_score
         return {
             "status": "predicted",
             "attack_category": str(category[0]),

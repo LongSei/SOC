@@ -65,6 +65,21 @@ def git_value(args: list[str], fallback: str) -> str:
         return fallback
 
 
+def git_working_tree_status() -> tuple[str, list[str]]:
+    """Capture tracked and untracked source changes before creating run artifacts."""
+    try:
+        output = subprocess.check_output(
+            ["git", "status", "--porcelain=v1", "--untracked-files=all"],
+            cwd=ROOT,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+    except Exception:
+        return "unknown", []
+    changes = [line.rstrip() for line in output.splitlines() if line.strip()]
+    return ("dirty" if changes else "clean"), changes
+
+
 def package_versions() -> dict[str, str]:
     names = ("numpy", "pandas", "scikit-learn", "scipy", "joblib", "threadpoolctl")
     out = {"python": platform.python_version(), "platform": platform.platform()}
@@ -331,6 +346,8 @@ def run_experiment(
     seed: int = 42, max_iter: int = 100, tier1_threshold: float = DEFAULT_TIER1_THRESHOLD,
 ) -> Path:
     dataset_root, stage1_bundle_dir, output_root = map(Path, (dataset_root, stage1_bundle_dir, output_root))
+    # Snapshot provenance before the run directory and its artifacts are created.
+    working_tree_status, working_tree_changes = git_working_tree_status()
     if not np.isfinite(tier1_threshold) or not 0 <= tier1_threshold <= 1:
         raise ValueError("tier1_threshold must be finite and in [0, 1]")
     input_hashes, split_manifest = verify_training_data(dataset_root, stage1_bundle_dir)
@@ -486,7 +503,8 @@ def run_experiment(
         "tier1_dependency": stage1_dependency,
         "training_configuration": {
             "git_commit": git_value(["git", "rev-parse", "HEAD"], "unknown"),
-            "working_tree_status": "unknown",
+            "working_tree_status": working_tree_status,
+            "working_tree_changes": working_tree_changes,
             "random_seed": seed, "hyperparameters": metadata["model_config"],
             "class_weighting": "balanced", "environment": package_versions(),
             "source_sha256": source_hashes,

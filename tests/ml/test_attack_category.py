@@ -65,15 +65,14 @@ def test_classification_metrics_reject_unknown_category():
         classification_metrics(["Unknown"], ["Unknown"], ["Analysis", "Worms"])
 
 
-def test_attack_category_adapter_is_gated_and_defaults_to_abstain(tmp_path):
+def _tier2_fixture(tmp_path, *, threshold=None, artifact_names=("model.joblib", "metadata.json"),
+                   manifest_threshold="same", tier1_threshold=0.617296224162088):
     import hashlib
     import json
     from types import SimpleNamespace
 
     import joblib
     from sklearn.ensemble import HistGradientBoostingClassifier
-
-    from ml.attack_category import AttackCategoryAdapter
 
     class IdentityPreprocessor:
         def transform(self, frame):
@@ -86,7 +85,7 @@ def test_attack_category_adapter_is_gated_and_defaults_to_abstain(tmp_path):
     model = HistGradientBoostingClassifier(max_iter=5, random_state=42).fit(matrix, target)
 
     stage1_dir = tmp_path / "stage1"
-    stage1_dir.mkdir()
+    stage1_dir.mkdir(parents=True, exist_ok=True)
     (stage1_dir / "manifest.json").write_text("{\"tier1\":true}\n", encoding="utf-8")
     (stage1_dir / "preprocessor.joblib").write_bytes(b"frozen-stage1-preprocessor")
     def digest(path):
@@ -96,10 +95,21 @@ def test_attack_category_adapter_is_gated_and_defaults_to_abstain(tmp_path):
         model_version="frozen-tier1-seed-42",
         preprocessing_version="frozen-preproc",
         feature_schema_version="unsw-nb15-v2.0.0-43f",
+        event_schema_version="1.0.0",
         event_feature_columns=features,
         model_feature_columns=features,
         preprocessor=IdentityPreprocessor(),
+        threshold=tier1_threshold,
+        prediction={"status": "success", "binary_prediction": 1},
     )
+    def fake_stage1_predict(payload):
+        if payload.get("schema_version") != stage1.event_schema_version:
+            return {"status": "error", "binary_prediction": None}
+        raw = payload.get("features")
+        if not isinstance(raw, dict) or set(raw) != set(features):
+            return {"status": "error", "binary_prediction": None}
+        return dict(stage1.prediction)
+    stage1.predict = fake_stage1_predict
 
     bundle = tmp_path / "tier2"
     bundle.mkdir()
@@ -109,6 +119,7 @@ def test_attack_category_adapter_is_gated_and_defaults_to_abstain(tmp_path):
         "score_type": "uncalibrated_predict_proba",
         "categories": [str(x) for x in model.classes_],
         "feature_schema_version": stage1.feature_schema_version,
+        "category_query_threshold": threshold,
     }
     (bundle / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
     manifest = {
@@ -116,37 +127,126 @@ def test_attack_category_adapter_is_gated_and_defaults_to_abstain(tmp_path):
             "model_version": stage1.model_version,
             "manifest_sha256": digest(stage1_dir / "manifest.json"),
             "preprocessor_sha256": digest(stage1_dir / "preprocessor.joblib"),
+            "threshold": tier1_threshold,
         },
         "model_feature_columns": features,
         "event_feature_columns": features,
-        "artifacts": {
-            name: {"sha256": digest(bundle / name)}
-            for name in ("model.joblib", "metadata.json")
-        },
+        "category_query_threshold": threshold if manifest_threshold == "same" else manifest_threshold,
+        "artifacts": {name: {"sha256": digest(bundle / name)} for name in artifact_names},
     }
     (bundle / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-
-    adapter = AttackCategoryAdapter(bundle, stage1)
     event = {name: float(0.25) for name in features}
-    not_flagged = adapter.predict(event, tier1_binary_prediction=0, min_score=0.0)
+    return bundle, stage1, event
+
+
+def test_attack_category_adapter_is_gated_and_defaults_to_abstain(tmp_path):
+    from ml.attack_category import AttackCategoryAdapter
+
+    bundle, stage1, event = _tier2_fixture(tmp_path, threshold=None)
+    adapter = AttackCategoryAdapter(bundle, stage1)
+    assert adapter.category_query_threshold is None
+
+    # The actual Tier-1 result, not caller input, controls whether Tier-2 runs.
+    stage1.prediction = {"status": "success", "binary_prediction": 0}
+    not_flagged = adapter.predict(event)
     assert not_flagged["status"] == "not_run"
     assert not_flagged["attack_category"] is None
     assert not_flagged["query_eligible"] is False
+    assert not_flagged["reason"] == "tier1_not_flagged"
 
-    no_threshold = adapter.predict(event, tier1_binary_prediction=1)
+    stage1.prediction = {"status": "success", "binary_prediction": 1}
+    no_threshold = adapter.predict(event)
     assert no_threshold["status"] == "predicted"
     assert no_threshold["query_status"] == "abstained"
     assert no_threshold["query_eligible"] is False
     assert no_threshold["reason"] == "category_score_threshold_not_selected"
     with pytest.raises(ValueError, match="event schema mismatch"):
-        adapter.predict({}, tier1_binary_prediction=1, min_score=0.0)
-    with pytest.raises(ValueError, match="must be 0, 1 or null"):
-        adapter.predict(event, tier1_binary_prediction=True, min_score=0.0)
+        adapter.predict({})
 
-    accepted = adapter.predict(event, tier1_binary_prediction=1, min_score=0.0)
+
+def test_attack_category_adapter_rejects_caller_supplied_threshold(tmp_path):
+    from ml.attack_category import AttackCategoryAdapter
+
+    bundle, stage1, event = _tier2_fixture(tmp_path, threshold=None)
+    adapter = AttackCategoryAdapter(bundle, stage1)
+    with pytest.raises(TypeError):
+        adapter.predict(event, tier1_binary_prediction=1)
+
+
+def test_attack_category_adapter_uses_threshold_frozen_in_bundle(tmp_path):
+    from ml.attack_category import AttackCategoryAdapter
+
+    bundle, stage1, event = _tier2_fixture(tmp_path / "low", threshold=0.0)
+    accepted = AttackCategoryAdapter(bundle, stage1).predict(event)
     assert accepted["status"] == "predicted"
     assert accepted["attack_category"] in {"Analysis", "Worms"}
     assert accepted["query_eligible"] is True
+    assert accepted["query_status"] == "eligible"
+
+    bundle, stage1, event = _tier2_fixture(tmp_path / "high", threshold=1.0)
+    adapter = AttackCategoryAdapter(bundle, stage1)
+    blocked = adapter.predict(event)
+    if blocked["attack_category_score"] < 1.0:
+        assert blocked["query_eligible"] is False
+        assert blocked["reason"] == "score_below_v_a_selected_threshold"
+
+
+def test_attack_category_adapter_fails_closed_when_tier1_is_unscored(tmp_path):
+    from ml.attack_category import AttackCategoryAdapter
+
+    bundle, stage1, event = _tier2_fixture(tmp_path, threshold=0.0)
+    adapter = AttackCategoryAdapter(bundle, stage1)
+    stage1.prediction = {"status": "error", "binary_prediction": None}
+
+    result = adapter.predict(event)
+    assert result["status"] == "not_run"
+    assert result["query_eligible"] is False
+    assert result["reason"] == "tier1_unscored"
+
+
+def test_attack_category_adapter_rejects_tier1_threshold_dependency_mismatch(tmp_path):
+    from ml.attack_category import AttackCategoryAdapter
+
+    bundle, stage1, _ = _tier2_fixture(tmp_path)
+    stage1.threshold = 0.5
+    with pytest.raises(ValueError, match="Tier-1 threshold differs"):
+        AttackCategoryAdapter(bundle, stage1)
+
+
+@pytest.mark.parametrize("threshold, manifest_threshold, message", [
+    (1.5, "same", "finite number in"),
+    (True, "same", "finite number in"),
+    (0.5, None, "disagree"),
+    (0.5, 0.6, "disagree"),
+])
+def test_attack_category_adapter_rejects_invalid_bundle_threshold(tmp_path, threshold, manifest_threshold, message):
+    from ml.attack_category import AttackCategoryAdapter
+
+    bundle, stage1, _ = _tier2_fixture(tmp_path, threshold=threshold, manifest_threshold=manifest_threshold)
+    with pytest.raises(ValueError, match=message):
+        AttackCategoryAdapter(bundle, stage1)
+
+
+@pytest.mark.parametrize("artifact_names", [(), ("metadata.json",), ("model.joblib",)])
+def test_attack_category_adapter_requires_checksums_for_model_and_metadata(tmp_path, artifact_names):
+    from ml.attack_category import AttackCategoryAdapter
+
+    bundle, stage1, _ = _tier2_fixture(tmp_path, artifact_names=artifact_names)
+    with pytest.raises(ValueError, match="no sha256"):
+        AttackCategoryAdapter(bundle, stage1)
+
+
+def test_attack_category_adapter_rejects_tampered_model_before_loading(tmp_path, monkeypatch):
+    import ml.attack_category as module
+
+    bundle, stage1, _ = _tier2_fixture(tmp_path)
+    with (bundle / "model.joblib").open("ab") as stream:
+        stream.write(b"tampered")
+    def refuse_load(*args, **kwargs):
+        raise AssertionError("joblib.load must not run on an unverified artifact")
+    monkeypatch.setattr(module.joblib, "load", refuse_load)
+    with pytest.raises(ValueError, match="checksum mismatch: model.joblib"):
+        module.AttackCategoryAdapter(bundle, stage1)
 
 
 
@@ -290,7 +390,10 @@ def test_run_experiment_trains_only_attack_rows_and_never_loads_test(tmp_path, m
     )
     report = json.loads((run_dir / "validation-report.json").read_text(encoding="utf-8"))
     manifest = json.loads((run_dir / "bundle" / "manifest.json").read_text(encoding="utf-8"))
+    receipt = json.loads((run_dir / "bundle" / "training_receipt.json").read_text(encoding="utf-8"))
     loaded_model = joblib.load(run_dir / "bundle" / "model.joblib")
+    assert receipt["training_configuration"]["working_tree_status"] in {"clean", "dirty", "unknown"}
+    assert isinstance(receipt["training_configuration"]["working_tree_changes"], list)
     assert report["final_test_accessed"] is False
     assert report["selective_threshold_selection"]["selected_threshold"] is None
     assert manifest["model_feature_count"] == 43
