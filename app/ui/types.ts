@@ -74,3 +74,40 @@ export interface MetricsSnapshot {
     };
   };
 }
+
+export interface RunSummary {
+  run_id: string;
+  total_events: number;
+  alert_count: number;
+  unscored_count: number;
+  last_event_at_ms: number;
+}
+
+export interface RunEventPrediction {
+  status: string;
+  score: number | null;
+  binary_prediction: number | null;
+  model_version: string | null;
+  preprocessing_version?: string | null;
+  feature_schema_version?: string | null;
+  error_code: string | null;
+}
+
+export interface RunEventItem {
+  seq: number;
+  event_id: string;
+  received_at_ms: number;
+  schema_version: string;
+  state: string;
+  alert_id: string | null;
+  priority: PriorityLevel | null;
+  policy_version: string | null;
+  prediction: RunEventPrediction | null;
+  features: Record<string, unknown>;
+}
+
+export interface RunEventsResponse {
+  run_id: string;
+  items: RunEventItem[];
+  next_cursor: string | null;
+}

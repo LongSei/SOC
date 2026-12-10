@@ -7,12 +7,14 @@ import { FlowDetailsModal } from "./alerts/FlowDetailsModal";
 import { ActionDialog } from "./actions/ActionDialog";
 import { IncidentBrief } from "./brief/IncidentBrief";
 import { LoginPanel } from "./shell/LoginPanel";
+import { RunEventsPanel } from "./runs/RunEventsPanel";
 import {
   AuthRequiredError,
   fetchSession,
   login,
   logout,
   fetchAlerts,
+  fetchAlert,
   fetchHealth,
   fetchReady,
   fetchMetrics,
@@ -42,6 +44,7 @@ export function App() {
   const [isLoadingBrief, setIsLoadingBrief] = useState(false);
 
   const [isSimulating, setIsSimulating] = useState(false);
+  const [activeTab, setActiveTab] = useState<"alerts" | "runs">("alerts");
   // undefined: đang kiểm tra phiên; null: cần đăng nhập.
   const [session, setSession] = useState<SessionInfo | null | undefined>(undefined);
 
@@ -132,6 +135,20 @@ export function App() {
     }
   };
 
+  const handleOpenBriefByAlertId = async (alertId: string) => {
+    const existing = alerts.find((a) => a.alert_id === alertId);
+    if (existing) {
+      await handleOpenBrief(existing);
+      return;
+    }
+    try {
+      const fetched = await fetchAlert(alertId);
+      await handleOpenBrief(fetched);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   if (session === undefined) {
     return <div className="min-h-screen bg-page" />;
   }
@@ -160,19 +177,50 @@ export function App() {
       />
 
       <Layout>
-        <StatCards alerts={alerts} ready={ready} metrics={metrics} />
-        <AlertTable
-          alerts={alerts}
-          onViewFlow={(alert) => setSelectedFlowAlert(alert)}
-          onViewBrief={handleOpenBrief}
-          onAction={(alert, type) => {
-            if (!canAct) {
-              window.alert("Tài khoản reader không thực hiện action được.");
-              return;
-            }
-            handleOpenAction(alert, type);
-          }}
-        />
+        <div className="flex items-center gap-2 mb-5 border-b border-line">
+          <button
+            type="button"
+            onClick={() => setActiveTab("alerts")}
+            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+              activeTab === "alerts"
+                ? "border-ink text-ink"
+                : "border-transparent text-muted hover:text-ink"
+            }`}
+          >
+            Alert Triage (Top 50)
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("runs")}
+            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+              activeTab === "runs"
+                ? "border-ink text-ink"
+                : "border-transparent text-muted hover:text-ink"
+            }`}
+          >
+            Events theo Run ID
+          </button>
+        </div>
+
+        {activeTab === "alerts" ? (
+          <>
+            <StatCards alerts={alerts} ready={ready} metrics={metrics} />
+            <AlertTable
+              alerts={alerts}
+              onViewFlow={(alert) => setSelectedFlowAlert(alert)}
+              onViewBrief={handleOpenBrief}
+              onAction={(alert, type) => {
+                if (!canAct) {
+                  window.alert("Tài khoản reader không thực hiện action được.");
+                  return;
+                }
+                handleOpenAction(alert, type);
+              }}
+            />
+          </>
+        ) : (
+          <RunEventsPanel onOpenBriefByAlertId={handleOpenBriefByAlertId} />
+        )}
       </Layout>
 
       {/* Modals & Drawers */}
