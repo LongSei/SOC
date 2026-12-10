@@ -238,6 +238,15 @@ c4322ec18fbb9ae7cdb95d1a8faf6330ef53963eba182bb23ef51bc916686523  evaluation/rep
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-monitor-psi-recal/rebuild-hash-check.json
 79600dec774b79b2a6492472f65e8fd69cd9fa941a9fc574d39e85bfd20cb04f  evaluation/reports/v1.0.0-A-monitor-psi-recal/run-log.txt
 b2144a8650ac38a1e538e0e25077f63edf8d5da1485c680a6401606bc122226a  evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json
+b22fd94bf1e1446872b4019ba3976fa1d330f77fe4b9d41ef7e12b5b9e26b35b  evaluation/reports/v1.0.0-A-monitor-ttl-drift/README.md
+9c599b9f6ddf284f63b99fa0261b00cc8960a7d78ee2d9250200a31d284a8230  evaluation/reports/v1.0.0-A-monitor-ttl-drift/RUNBOOK-degraded-mode.md
+b3255951595c5ac52111d2efdc63a19e0d791fefd86e1206c67dc1a837bf323d  evaluation/reports/v1.0.0-A-monitor-ttl-drift/null-windows.csv
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-monitor-ttl-drift/rebuild-hash-check.json
+186521b48dc4965827275fd06c1e46fc41ed890202e6e5eda76acfdf3c66a894  evaluation/reports/v1.0.0-A-monitor-ttl-drift/run-log.txt
+3c872a72a0667382c4577b5c1ea7ccd1223ed15340961fe53c4556021bdcbd73  evaluation/reports/v1.0.0-A-monitor-ttl-drift/summary.md
+3b5e65ff76b9838b709e6b9112264781feeebaa43d98d460a16d94a50b41e1b0  evaluation/reports/v1.0.0-A-monitor-ttl-drift/thresholds.ttl.v1.json
+22a87820756f6174922f769fb83efb9c747abd0ae236655c0c1b511d669c5a2d  evaluation/reports/v1.0.0-A-monitor-ttl-drift/ttl-drift-report.json
+333869c5f96c8d6142aac1845bd800aae10cfce15844e3400ed83d5a7eed3f43  evaluation/reports/v1.0.0-A-monitor-ttl-drift/ttl-support.v1.json
 e106cce0ad5430edde2a2f02e562d13e58d4c31c66cbf7a23903f7559f2458a2  evaluation/reports/v1.0.0-A-monitor-v2/README.md
 d11db483ba295a398eeb035bb184c4966787a320aefeea56ec11f53ec127e815  evaluation/reports/v1.0.0-A-monitor-v2/cohort-build-log.txt
 e48689994f997f98215112404f075bf0f1a102d13f97790d7957fbc78a3574de  evaluation/reports/v1.0.0-A-monitor-v2/missing-by-period.json
@@ -315,6 +324,7 @@ e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 e54a99d310851543461ff8bbeec0ad2d85cdc1a44c1fe00ca75b5bb0208f4f48  handoffs/v1.0.0/v1.0.0-A-monitor-psi-recal-20261210.md
+5becaf5b5e1ba3f75b3ec2d91637b66e64aa82e82cc2044627cbdd101e416245  handoffs/v1.0.0/v1.0.0-A-monitor-ttl-drift-20261210.md
 003ce4769df31fe26892c7e1d30aec2a81899e9339b610ecf17d7f0ac3a60cdc  handoffs/v1.0.0/v1.0.0-A-monitor-v2-20261209.md
 57c8ec4253363921709a23dc4c600fb9179e30ba7c9f640b42a6726bcf6821ed  handoffs/v1.0.0/v1.0.0-A-online-monitor-shadow-20261208.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
