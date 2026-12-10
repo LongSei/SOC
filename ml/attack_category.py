@@ -15,6 +15,9 @@ import numpy as np
 import pandas as pd
 
 from ml.features import transform_for_model
+from ml.category_conformal import (
+    CONFORMAL_ARTIFACT, prediction_sets, validate_conformal_config,
+)
 
 SCORE_TYPE = "uncalibrated_predict_proba"
 EXPECTED_FEATURE_COUNT = 43
@@ -223,12 +226,47 @@ class AttackCategoryAdapter:
         if self.classes != list(self.metadata.get("categories", [])):
             raise ValueError("Tier-2 classes do not match metadata")
 
+        # Opt-in conformal sets: only when the manifest lists a checksummed conformal.json.
+        self.conformal = None
+        self.conformal_selected = None
+        if CONFORMAL_ARTIFACT in artifacts:
+            self.conformal = json.loads((self.bundle_dir / CONFORMAL_ARTIFACT).read_text(encoding="utf-8"))
+            self.conformal_selected = validate_conformal_config(
+                self.conformal, classes=self.classes,
+                model_sha256=artifacts["model.joblib"]["sha256"],
+                tier1_dependency=dependency,
+            )
+
+    def _model_matrix(self, features: dict[str, Any]) -> pd.DataFrame:
+        if not isinstance(features, dict):
+            raise TypeError("features must be a dictionary")
+        frame = pd.DataFrame([features])
+        missing = sorted(set(self.event_feature_columns) - set(frame.columns))
+        extra = sorted(set(frame.columns) - set(self.event_feature_columns))
+        if missing or extra:
+            raise ValueError(f"Tier-2 event schema mismatch; missing={missing}, extra={extra}")
+        return transform_for_model(
+            self.stage1_adapter.preprocessor, frame, self.model_feature_columns
+        )
+
     def predict(
         self,
         features: dict[str, Any],
         *,
         tier1_binary_prediction: int | None,
     ) -> dict[str, Any]:
+        """Top-1 attack category for a Tier-1 flagged event (secondary hypothesis only).
+
+        The category is a secondary hypothesis, never the primary conclusion; the
+        Tier-1 binary decision and priority stay primary. It is highly ambiguous: on
+        the dev split 174/206 Tier-1 flagged attacks (84%) have a feature vector
+        (ports included) identical to a flagged flow of another category (PR #131,
+        ``llm/lab/reports/v2-run-48348201937/README.md``). It is a model prediction,
+        not ground truth. ``attack_category_score`` is raw, uncalibrated
+        ``predict_proba``: do not display it as a percentage, probability or
+        "confidence". v1.0.0 review decision: Tier-2 output stays offline/report only
+        and is not shown on the UI.
+        """
         if isinstance(tier1_binary_prediction, bool) or tier1_binary_prediction not in (None, 0, 1):
             raise ValueError("tier1_binary_prediction must be 0, 1 or null")
         if tier1_binary_prediction != 1:
@@ -242,16 +280,7 @@ class AttackCategoryAdapter:
                 "query_status": "not_run",
                 "reason": "tier1_not_flagged" if tier1_binary_prediction == 0 else "tier1_unscored",
             }
-        if not isinstance(features, dict):
-            raise TypeError("features must be a dictionary")
-        frame = pd.DataFrame([features])
-        missing = sorted(set(self.event_feature_columns) - set(frame.columns))
-        extra = sorted(set(frame.columns) - set(self.event_feature_columns))
-        if missing or extra:
-            raise ValueError(f"Tier-2 event schema mismatch; missing={missing}, extra={extra}")
-        matrix = transform_for_model(
-            self.stage1_adapter.preprocessor, frame, self.model_feature_columns
-        )
+        matrix = self._model_matrix(features)
         category, score = top1_predictions(self.model, matrix)
         min_score = self.category_query_threshold
         eligible = min_score is not None and float(score[0]) >= min_score
@@ -268,3 +297,69 @@ class AttackCategoryAdapter:
                 else "category_score_threshold_not_selected"
             ),
         }
+
+    def predict_set(
+        self,
+        features: dict[str, Any],
+        *,
+        tier1_binary_prediction: int | None,
+    ) -> dict[str, Any]:
+        """Opt-in conformal category set; ``predict()`` is unchanged.
+
+        Method and alpha come only from the bundle's ``conformal.json``
+        ``selected`` entry. Coverage is marginal over Tier-1 flagged true
+        attacks in the calibration cohort; it is not per category and not a
+        statement about benign rows routed by a Tier-1 false positive.
+
+        Display limits (UI safety audit v1.0.0-A, P3/P4):
+
+        - The set is a secondary, highly ambiguous hypothesis, not a conclusion
+          (dev split: 174/206 flagged attacks, 84%, share an identical feature
+          vector with a flagged flow of another category).
+        - Coverage is marginal only: on V_B, LAC alpha=0.1 covers DoS 85% and
+          Reconnaissance 86%, below the 90% target.
+        - About 96% of benign flows wrongly flagged by Tier-1 still get a
+          single-category set, so a set (of any size) does not show the flow is
+          an attack.
+        - Never display ``target_coverage`` (or any category score) as a
+          percentage or as per-event "confidence"; it is a marginal property of
+          the calibration cohort, not of this event.
+        - v1.0.0 review decision: conformal sets are offline/report only and are
+          not wired to the UI.
+        """
+        if isinstance(tier1_binary_prediction, bool) or tier1_binary_prediction not in (None, 0, 1):
+            raise ValueError("tier1_binary_prediction must be 0, 1 or null")
+        selected = self.conformal_selected
+        base = {
+            "category_set": None,
+            "set_size": None,
+            "conformal_config": selected["key"] if selected else None,
+            "target_coverage": (1 - selected["alpha"]) if selected else None,
+            "coverage_scope": "marginal over Tier-1 flagged true attacks (calibration cohort V_A); not per category",
+            "model_version": self.model_version,
+            "query_eligible": False,
+        }
+        if tier1_binary_prediction != 1:
+            return {**base, "status": "not_run",
+                    "reason": "tier1_not_flagged" if tier1_binary_prediction == 0 else "tier1_unscored"}
+        if selected is None:
+            return {**base, "status": "not_configured",
+                    "reason": "no_conformal_artifact" if self.conformal is None else "conformal_config_not_selected"}
+        matrix = self._model_matrix(features)
+        probabilities = np.asarray(self.model.predict_proba(matrix), dtype=float)
+        if probabilities.shape != (1, len(self.classes)):
+            raise ValueError("predict_proba returned an unexpected shape")
+        membership = prediction_sets(probabilities, selected["method"], selected["q_hat"])[0]
+        # Most likely first so consumers can show the set in a stable order.
+        order = np.argsort(-probabilities[0], kind="stable")
+        category_set = [self.classes[j] for j in order if membership[j]]
+        size = len(category_set)
+        max_size = selected["max_answer_set_size"]
+        if size == 0:
+            status, reason = "abstained", "empty_set"
+        elif size > max_size:
+            status, reason = "abstained", "set_too_large"
+        else:
+            status, reason = "predicted_set", None
+        return {**base, "status": status, "reason": reason,
+                "category_set": category_set, "set_size": size}

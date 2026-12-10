@@ -65,3 +65,33 @@ C must approve optional fields for `PredictionResult` and the API/UI semantics. 
 category-aware retrieval query, using only a category explicitly marked `query_eligible`; query
 comparisons must hold the corpus, event cohort, K and rubric constant. Neither integration nor
 production deployment is enabled by this B experiment.
+
+## Opt-in conformal category sets (proposal, pending B review)
+
+`ml/fit_category_conformal.py` calibrates split conformal sets (LAC and deterministic APS) on V_A
+Tier-1 flagged true attacks and evaluates them on V_B, following the pre-declared protocol
+`ml/experiments/v1.0.0-B-tier2-conformal.prereg.json`. It writes a new bundle with the same model
+and metadata bytes plus a checksummed `conformal.json` bound to the model SHA-256, categories and
+Tier-1 dependency. `AttackCategoryAdapter.predict_set()` uses only the bundle's `selected` config
+(callers cannot choose alpha or method) and returns `not_configured` when there is no artifact or
+no selection. `predict()` is unchanged and `query_eligible` stays false for sets. Results:
+`ml/reports/v1.0.0-B-tier2-conformal/README.md`.
+
+## Giới hạn hiển thị và quyết định vòng review (v1.0.0)
+
+Theo audit an toàn hiển thị v1.0.0-A (PR #147, mục P3/P4):
+
+- Category (top-1 của `predict()` hay tập của `predict_set()`) chỉ là **giả thuyết phụ**, không
+  phải kết luận chính; quyết định Tier-1 và priority mới là kết quả chính. Category rất mơ hồ:
+  trên dev split, 174/206 attack được Tier-1 flag (84%) có vector feature, kể cả cổng, trùng hệt
+  một flow được flag thuộc category khác (PR #131, `llm/lab/reports/v2-run-48348201937/README.md`).
+- Coverage của tập conformal chỉ là **biên (marginal)** trên cohort calibration, không theo từng
+  category: với LAC alpha=0,1 trên V_B, DoS đạt 85% và Reconnaissance 86%, dưới mục tiêu 90%.
+- Khoảng 96% flow benign bị Tier-1 flag nhầm vẫn nhận tập một category, nên có tập (dù chỉ một
+  phần tử) không chứng minh flow là tấn công.
+- Không hiển thị `attack_category_score` hay `target_coverage` dưới dạng phần trăm hay "độ tin
+  cậy" cho từng event. `attack_category_score` là `predict_proba` thô chưa hiệu chỉnh;
+  `target_coverage` là tính chất biên của cohort calibration, không phải của event.
+- **Quyết định vòng review:** ở v1.0.0, Tier-2 và tập conformal chỉ dùng offline/report, không đưa
+  lên UI hay `PredictionResult`. Muốn hiển thị ở version sau phải kèm câu cảnh báo phụ/mơ hồ ở
+  trên và qua review của C (UI) và D (brief).

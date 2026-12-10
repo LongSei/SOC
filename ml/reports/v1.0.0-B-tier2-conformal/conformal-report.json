@@ -1,0 +1,2435 @@
+{
+  "status": "conformal_validation_experiment",
+  "created_at_utc": "2026-12-10T05:46:59.696823Z",
+  "protocol_id": "v1.0.0-B-tier2-conformal.prereg.v1",
+  "protocol_sha256": "dff0cd8becff38672027c9dc64f9eecc6e5ce5ac9021771eb1ae9e408d9507a7",
+  "dataset_version": "2.0.0",
+  "model_version": "v1.0.0-B-tier2-attack-category-seed-42",
+  "model_sha256": "b362250af92df7956e4abc0e59706b10e4c5af0bad524bb297f37f13867997f3",
+  "tier1_dependency": {
+    "model_version": "v0.2.0-baseline-seed-42",
+    "manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+    "preprocessor_sha256": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+    "threshold": 0.617296224162088,
+    "threshold_source": "frozen_DEC04_t_R_override; tier1 unchanged"
+  },
+  "categories": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "validation_cohort_rule": "int(sha256(record_id.encode('utf-8')).hexdigest(), 16) % 2; even=V_A (calibration); odd=V_B (evaluation)",
+  "population_sizes": {
+    "calibration_V_A_flagged_attacks": 4943,
+    "primary_V_B_flagged_attacks": 5009,
+    "secondary_V_B_all_attacks": 5017,
+    "descriptive_V_B_benign_routed": 1350
+  },
+  "calibration_category_counts": {
+    "Analysis": 111,
+    "Backdoor": 95,
+    "DoS": 316,
+    "Exploits": 1397,
+    "Fuzzers": 1030,
+    "Generic": 1243,
+    "Reconnaissance": 680,
+    "Shellcode": 57,
+    "Worms": 14
+  },
+  "max_answer_set_size": 3,
+  "primary_config": "LAC@alpha=0.1",
+  "results": {
+    "LAC@alpha=0.1": {
+      "method": "LAC",
+      "alpha": 0.1,
+      "q_hat": 0.8654421367296679,
+      "populations": {
+        "calibration_V_A_flagged_attacks": {
+          "samples": 4943,
+          "mean_set_size": {
+            "mean": 1.468541371636658,
+            "ci95": [
+              1.449685870655731,
+              1.487396872617585
+            ]
+          },
+          "set_size_histogram": {
+            "0": 0,
+            "1": 3132,
+            "2": 1316,
+            "3": 485,
+            "4": 10,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "singleton_count": 3132,
+          "singleton_rate": 0.6336233056848068,
+          "empty_count": 0,
+          "empty_rate": 0.0,
+          "too_large_count": 10,
+          "abstained_count": 10,
+          "abstain_rate": 0.0020230629172567267,
+          "answered_count": 4933,
+          "target_coverage": 0.9,
+          "covered": 4450,
+          "coverage": 0.9002629981792434,
+          "coverage_wilson_95": [
+            0.8915961904874757,
+            0.9083081591747292
+          ],
+          "coverage_among_answered": 0.9000608149199271,
+          "coverage_among_answered_wilson_95": [
+            0.8913775474082761,
+            0.9081214911820485
+          ],
+          "singleton_accuracy": 0.9821200510855683,
+          "singleton_accuracy_wilson_95": [
+            0.9768539324729054,
+            0.9862049592657546
+          ],
+          "top1_accuracy_same_population": 0.8045721221930002,
+          "top1_accuracy_wilson_95": [
+            0.7932831384186273,
+            0.8153880763483424
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 111,
+              "covered": 109,
+              "coverage": 0.9819819819819819,
+              "coverage_wilson_95": [
+                0.9366744471572399,
+                0.995044821291472
+              ],
+              "mean_set_size": 2.4504504504504503,
+              "singleton_rate": 0.11711711711711711,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 95,
+              "covered": 87,
+              "coverage": 0.9157894736842105,
+              "coverage_wilson_95": [
+                0.8425478687567327,
+                0.9567118846157054
+              ],
+              "mean_set_size": 2.2736842105263158,
+              "singleton_rate": 0.11578947368421053,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 316,
+              "covered": 267,
+              "coverage": 0.8449367088607594,
+              "coverage_wilson_95": [
+                0.8009094572116684,
+                0.8806782293996931
+              ],
+              "mean_set_size": 2.1297468354430378,
+              "singleton_rate": 0.12341772151898735,
+              "abstain_rate": 0.0,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1397,
+              "covered": 1262,
+              "coverage": 0.9033643521832498,
+              "coverage_wilson_95": [
+                0.8867464773495449,
+                0.9177699744613338
+              ],
+              "mean_set_size": 1.721546170365068,
+              "singleton_rate": 0.36649964209019326,
+              "abstain_rate": 0.005010737294201861,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1030,
+              "covered": 934,
+              "coverage": 0.9067961165048544,
+              "coverage_wilson_95": [
+                0.887499039029574,
+                0.9230701182142349
+              ],
+              "mean_set_size": 1.174757281553398,
+              "singleton_rate": 0.8932038834951457,
+              "abstain_rate": 0.001941747572815534,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1243,
+              "covered": 1133,
+              "coverage": 0.911504424778761,
+              "coverage_wilson_95": [
+                0.894421112131785,
+                0.9260520865759231
+              ],
+              "mean_set_size": 1.2067578439259856,
+              "singleton_rate": 0.8551890587288817,
+              "abstain_rate": 0.0008045052292839903,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 680,
+              "covered": 589,
+              "coverage": 0.8661764705882353,
+              "coverage_wilson_95": [
+                0.8385191132658056,
+                0.8897198572973664
+              ],
+              "mean_set_size": 1.3294117647058823,
+              "singleton_rate": 0.7485294117647059,
+              "abstain_rate": 0.0,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 57,
+              "covered": 56,
+              "coverage": 0.9824561403508771,
+              "coverage_wilson_95": [
+                0.9070925082143229,
+                0.9968963353485918
+              ],
+              "mean_set_size": 1.087719298245614,
+              "singleton_rate": 0.9298245614035088,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 14,
+              "covered": 13,
+              "coverage": 0.9285714285714286,
+              "coverage_wilson_95": [
+                0.6853129557584889,
+                0.9872777847521093
+              ],
+              "mean_set_size": 1.2142857142857142,
+              "singleton_rate": 0.8571428571428571,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            }
+          ]
+        },
+        "primary_V_B_flagged_attacks": {
+          "samples": 5009,
+          "mean_set_size": {
+            "mean": 1.4705530045917348,
+            "ci95": [
+              1.4516315730578973,
+              1.4894744361255723
+            ]
+          },
+          "set_size_histogram": {
+            "0": 0,
+            "1": 3187,
+            "2": 1296,
+            "3": 518,
+            "4": 7,
+            "5": 1,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "singleton_count": 3187,
+          "singleton_rate": 0.6362547414653623,
+          "empty_count": 0,
+          "empty_rate": 0.0,
+          "too_large_count": 8,
+          "abstained_count": 8,
+          "abstain_rate": 0.001597125174685566,
+          "answered_count": 5001,
+          "target_coverage": 0.9,
+          "covered": 4485,
+          "coverage": 0.8953883010580954,
+          "coverage_wilson_95": [
+            0.8866075773580132,
+            0.9035630339686519
+          ],
+          "coverage_among_answered": 0.8954209158168366,
+          "coverage_among_answered_wilson_95": [
+            0.886634067001092,
+            0.9036007551289037
+          ],
+          "singleton_accuracy": 0.9805459679949796,
+          "singleton_accuracy_wilson_95": [
+            0.975140450567726,
+            0.9847944253982072
+          ],
+          "top1_accuracy_same_population": 0.8007586344579757,
+          "top1_accuracy_wilson_95": [
+            0.7894685157371106,
+            0.8115877962869344
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 109,
+              "covered": 103,
+              "coverage": 0.944954128440367,
+              "coverage_wilson_95": [
+                0.885082725847891,
+                0.9745304076027645
+              ],
+              "mean_set_size": 2.220183486238532,
+              "singleton_rate": 0.21100917431192662,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 109,
+              "covered": 109,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9659570262486751,
+                1.0
+              ],
+              "mean_set_size": 2.4403669724770642,
+              "singleton_rate": 0.11926605504587157,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 295,
+              "covered": 251,
+              "coverage": 0.8508474576271187,
+              "coverage_wilson_95": [
+                0.8056969369680715,
+                0.8869780379730752
+              ],
+              "mean_set_size": 2.064406779661017,
+              "singleton_rate": 0.18305084745762712,
+              "abstain_rate": 0.0,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1393,
+              "covered": 1247,
+              "coverage": 0.8951902368987796,
+              "coverage_wilson_95": [
+                0.8780034615224591,
+                0.9102033840343279
+              ],
+              "mean_set_size": 1.732232591529074,
+              "singleton_rate": 0.3603732950466619,
+              "abstain_rate": 0.002871500358937545,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1096,
+              "covered": 983,
+              "coverage": 0.8968978102189781,
+              "coverage_wilson_95": [
+                0.8774864923712737,
+                0.9135366073879025
+              ],
+              "mean_set_size": 1.177919708029197,
+              "singleton_rate": 0.8868613138686131,
+              "abstain_rate": 0.0018248175182481751,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1271,
+              "covered": 1149,
+              "coverage": 0.9040125885129819,
+              "coverage_wilson_95": [
+                0.8865792589818647,
+                0.9190111090549872
+              ],
+              "mean_set_size": 1.2415420928402832,
+              "singleton_rate": 0.8347757671125098,
+              "abstain_rate": 0.0015735641227380016,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 661,
+              "covered": 569,
+              "coverage": 0.8608169440242057,
+              "coverage_wilson_95": [
+                0.8323386568976054,
+                0.8851256252578874
+              ],
+              "mean_set_size": 1.3328290468986383,
+              "singleton_rate": 0.7488653555219364,
+              "abstain_rate": 0.0,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 65,
+              "covered": 64,
+              "coverage": 0.9846153846153847,
+              "coverage_wilson_95": [
+                0.9178671527044854,
+                0.9972790553979766
+              ],
+              "mean_set_size": 1.1692307692307693,
+              "singleton_rate": 0.8769230769230769,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 10,
+              "covered": 10,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "mean_set_size": 1.0,
+              "singleton_rate": 1.0,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            }
+          ]
+        },
+        "secondary_V_B_all_attacks": {
+          "samples": 5017,
+          "mean_set_size": {
+            "mean": 1.4702013155272076,
+            "ci95": [
+              1.4512943547715096,
+              1.4891082762829055
+            ]
+          },
+          "set_size_histogram": {
+            "0": 0,
+            "1": 3194,
+            "2": 1296,
+            "3": 519,
+            "4": 7,
+            "5": 1,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "singleton_count": 3194,
+          "singleton_rate": 0.6366354395056807,
+          "empty_count": 0,
+          "empty_rate": 0.0,
+          "too_large_count": 8,
+          "abstained_count": 8,
+          "abstain_rate": 0.0015945784333266893,
+          "answered_count": 5009,
+          "target_coverage": 0.9,
+          "covered": 4492,
+          "coverage": 0.895355790312936,
+          "coverage_wilson_95": [
+            0.8865811796109948,
+            0.9035254255339875
+          ],
+          "coverage_among_answered": 0.8953883010580954,
+          "coverage_among_answered_wilson_95": [
+            0.8866075773580132,
+            0.9035630339686519
+          ],
+          "singleton_accuracy": 0.9805886036318097,
+          "singleton_accuracy_wilson_95": [
+            0.9751947644556117,
+            0.9848278131277562
+          ],
+          "top1_accuracy_same_population": 0.8008770181383297,
+          "top1_accuracy_wilson_95": [
+            0.7895984583742767,
+            0.8116951743286983
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 112,
+              "covered": 106,
+              "coverage": 0.9464285714285714,
+              "coverage_wilson_95": [
+                0.8880297362776991,
+                0.975219060983958
+              ],
+              "mean_set_size": 2.1875,
+              "singleton_rate": 0.23214285714285715,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 109,
+              "covered": 109,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9659570262486751,
+                1.0
+              ],
+              "mean_set_size": 2.4403669724770642,
+              "singleton_rate": 0.11926605504587157,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 295,
+              "covered": 251,
+              "coverage": 0.8508474576271187,
+              "coverage_wilson_95": [
+                0.8056969369680715,
+                0.8869780379730752
+              ],
+              "mean_set_size": 2.064406779661017,
+              "singleton_rate": 0.18305084745762712,
+              "abstain_rate": 0.0,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1393,
+              "covered": 1247,
+              "coverage": 0.8951902368987796,
+              "coverage_wilson_95": [
+                0.8780034615224591,
+                0.9102033840343279
+              ],
+              "mean_set_size": 1.732232591529074,
+              "singleton_rate": 0.3603732950466619,
+              "abstain_rate": 0.002871500358937545,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1100,
+              "covered": 987,
+              "coverage": 0.8972727272727272,
+              "coverage_wilson_95": [
+                0.8779267275430044,
+                0.9138536436470316
+              ],
+              "mean_set_size": 1.1772727272727272,
+              "singleton_rate": 0.8872727272727273,
+              "abstain_rate": 0.0018181818181818182,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1271,
+              "covered": 1149,
+              "coverage": 0.9040125885129819,
+              "coverage_wilson_95": [
+                0.8865792589818647,
+                0.9190111090549872
+              ],
+              "mean_set_size": 1.2415420928402832,
+              "singleton_rate": 0.8347757671125098,
+              "abstain_rate": 0.0015735641227380016,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 662,
+              "covered": 569,
+              "coverage": 0.8595166163141994,
+              "coverage_wilson_95": [
+                0.8309672495991842,
+                0.8839176433347402
+              ],
+              "mean_set_size": 1.3353474320241692,
+              "singleton_rate": 0.7477341389728097,
+              "abstain_rate": 0.0,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 65,
+              "covered": 64,
+              "coverage": 0.9846153846153847,
+              "coverage_wilson_95": [
+                0.9178671527044854,
+                0.9972790553979766
+              ],
+              "mean_set_size": 1.1692307692307693,
+              "singleton_rate": 0.8769230769230769,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 10,
+              "covered": 10,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "mean_set_size": 1.0,
+              "singleton_rate": 1.0,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            }
+          ]
+        },
+        "descriptive_V_B_benign_routed": {
+          "samples": 1350,
+          "mean_set_size": {
+            "mean": 1.0533333333333332,
+            "ci95": [
+              1.037680118938467,
+              1.0689865477281995
+            ]
+          },
+          "set_size_histogram": {
+            "0": 0,
+            "1": 1298,
+            "2": 35,
+            "3": 15,
+            "4": 1,
+            "5": 1,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "singleton_count": 1298,
+          "singleton_rate": 0.9614814814814815,
+          "empty_count": 0,
+          "empty_rate": 0.0,
+          "too_large_count": 2,
+          "abstained_count": 2,
+          "abstain_rate": 0.0014814814814814814,
+          "answered_count": 1348
+        }
+      },
+      "acceptance_on_primary": {
+        "A1_coverage": {
+          "passed": true,
+          "wilson_upper": 0.9035630339686519,
+          "target": 0.9
+        },
+        "A2_set_size": {
+          "passed": true,
+          "mean_set_size_upper95": 1.4894744361255723,
+          "limit": 4.5
+        },
+        "accepted": true,
+        "under_covered_categories": [
+          "DoS",
+          "Reconnaissance"
+        ]
+      }
+    },
+    "LAC@alpha=0.2": {
+      "method": "LAC",
+      "alpha": 0.2,
+      "q_hat": 0.5910344860811171,
+      "populations": {
+        "calibration_V_A_flagged_attacks": {
+          "samples": 4943,
+          "mean_set_size": {
+            "mean": 0.9384988873153955,
+            "ci95": [
+              0.9292217156655002,
+              0.9477760589652909
+            ]
+          },
+          "set_size_histogram": {
+            "0": 435,
+            "1": 4377,
+            "2": 131,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "singleton_count": 4377,
+          "singleton_rate": 0.8854946388832693,
+          "empty_count": 435,
+          "empty_rate": 0.08800323690066761,
+          "too_large_count": 0,
+          "abstained_count": 435,
+          "abstain_rate": 0.08800323690066761,
+          "answered_count": 4508,
+          "target_coverage": 0.8,
+          "covered": 3956,
+          "coverage": 0.8003236900667611,
+          "coverage_wilson_95": [
+            0.7889481613804502,
+            0.81123278735523
+          ],
+          "coverage_among_answered": 0.8775510204081632,
+          "coverage_among_answered_wilson_95": [
+            0.8676591675330376,
+            0.8867999665185693
+          ],
+          "singleton_accuracy": 0.875485492346356,
+          "singleton_accuracy_wilson_95": [
+            0.8653737366365848,
+            0.8849387389225851
+          ],
+          "top1_accuracy_same_population": 0.8045721221930002,
+          "top1_accuracy_wilson_95": [
+            0.7932831384186273,
+            0.8153880763483424
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 111,
+              "covered": 34,
+              "coverage": 0.3063063063063063,
+              "coverage_wilson_95": [
+                0.22823037642039917,
+                0.3973403848572213
+              ],
+              "mean_set_size": 0.42342342342342343,
+              "singleton_rate": 0.42342342342342343,
+              "abstain_rate": 0.5765765765765766,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 95,
+              "covered": 28,
+              "coverage": 0.29473684210526313,
+              "coverage_wilson_95": [
+                0.21247932282989435,
+                0.39294940651788923
+              ],
+              "mean_set_size": 0.43157894736842106,
+              "singleton_rate": 0.43157894736842106,
+              "abstain_rate": 0.5684210526315789,
+              "under_covered": true
+            },
+            {
+              "attack_category": "DoS",
+              "support": 316,
+              "covered": 139,
+              "coverage": 0.439873417721519,
+              "coverage_wilson_95": [
+                0.3861921829800906,
+                0.4949989542160941
+              ],
+              "mean_set_size": 0.8765822784810127,
+              "singleton_rate": 0.7056962025316456,
+              "abstain_rate": 0.2088607594936709,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1397,
+              "covered": 1074,
+              "coverage": 0.768790264853257,
+              "coverage_wilson_95": [
+                0.7459628298438625,
+                0.7901435191445758
+              ],
+              "mean_set_size": 1.0042949176807445,
+              "singleton_rate": 0.8754473872584109,
+              "abstain_rate": 0.06012884753042233,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1030,
+              "covered": 927,
+              "coverage": 0.9,
+              "coverage_wilson_95": [
+                0.8801664184724334,
+                0.916861010607398
+              ],
+              "mean_set_size": 0.945631067961165,
+              "singleton_rate": 0.9436893203883495,
+              "abstain_rate": 0.05533980582524272,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1243,
+              "covered": 1105,
+              "coverage": 0.8889782783588094,
+              "coverage_wilson_95": [
+                0.8703009088138561,
+                0.9052588010105366
+              ],
+              "mean_set_size": 0.9573612228479486,
+              "singleton_rate": 0.9477071600965407,
+              "abstain_rate": 0.04746580852775543,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 680,
+              "covered": 582,
+              "coverage": 0.8558823529411764,
+              "coverage_wilson_95": [
+                0.8274843514923703,
+                0.8802820375690256
+              ],
+              "mean_set_size": 0.9352941176470588,
+              "singleton_rate": 0.9147058823529411,
+              "abstain_rate": 0.075,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 57,
+              "covered": 55,
+              "coverage": 0.9649122807017544,
+              "coverage_wilson_95": [
+                0.8807921863237419,
+                0.9903243356550672
+              ],
+              "mean_set_size": 1.0,
+              "singleton_rate": 1.0,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 14,
+              "covered": 12,
+              "coverage": 0.8571428571428571,
+              "coverage_wilson_95": [
+                0.6005862050302965,
+                0.9599060787285351
+              ],
+              "mean_set_size": 1.0,
+              "singleton_rate": 1.0,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            }
+          ]
+        },
+        "primary_V_B_flagged_attacks": {
+          "samples": 5009,
+          "mean_set_size": {
+            "mean": 0.935715711718906,
+            "ci95": [
+              0.9265608176948301,
+              0.9448706057429819
+            ]
+          },
+          "set_size_histogram": {
+            "0": 445,
+            "1": 4441,
+            "2": 123,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "singleton_count": 4441,
+          "singleton_rate": 0.8866041125973249,
+          "empty_count": 445,
+          "empty_rate": 0.0888400878418846,
+          "too_large_count": 0,
+          "abstained_count": 445,
+          "abstain_rate": 0.0888400878418846,
+          "answered_count": 4564,
+          "target_coverage": 0.8,
+          "covered": 3993,
+          "coverage": 0.7971651028149331,
+          "coverage_wilson_95": [
+            0.7858036030542606,
+            0.8080711533000646
+          ],
+          "coverage_among_answered": 0.8748904469763366,
+          "coverage_among_answered_wilson_95": [
+            0.8649756632870566,
+            0.8841746806663165
+          ],
+          "singleton_accuracy": 0.8723260526908354,
+          "singleton_accuracy_wilson_95": [
+            0.8621880562429206,
+            0.8818204827877186
+          ],
+          "top1_accuracy_same_population": 0.8007586344579757,
+          "top1_accuracy_wilson_95": [
+            0.7894685157371106,
+            0.8115877962869344
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 109,
+              "covered": 38,
+              "coverage": 0.3486238532110092,
+              "coverage_wilson_95": [
+                0.26570209951260976,
+                0.4418521952928373
+              ],
+              "mean_set_size": 0.5045871559633027,
+              "singleton_rate": 0.5045871559633027,
+              "abstain_rate": 0.4954128440366973,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 109,
+              "covered": 39,
+              "coverage": 0.3577981651376147,
+              "coverage_wilson_95": [
+                0.2740627128789262,
+                0.45121556405952407
+              ],
+              "mean_set_size": 0.5137614678899083,
+              "singleton_rate": 0.5137614678899083,
+              "abstain_rate": 0.48623853211009177,
+              "under_covered": true
+            },
+            {
+              "attack_category": "DoS",
+              "support": 295,
+              "covered": 136,
+              "coverage": 0.4610169491525424,
+              "coverage_wilson_95": [
+                0.40499954249364584,
+                0.5180365714017825
+              ],
+              "mean_set_size": 0.888135593220339,
+              "singleton_rate": 0.6847457627118644,
+              "abstain_rate": 0.2135593220338983,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1393,
+              "covered": 1057,
+              "coverage": 0.7587939698492462,
+              "coverage_wilson_95": [
+                0.7356357425293356,
+                0.7805287766772433
+              ],
+              "mean_set_size": 1.0014357501794688,
+              "singleton_rate": 0.886575735821967,
+              "abstain_rate": 0.05599425699928212,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1096,
+              "covered": 979,
+              "coverage": 0.8932481751824818,
+              "coverage_wilson_95": [
+                0.8735733046112095,
+                0.9101760195179975
+              ],
+              "mean_set_size": 0.9343065693430657,
+              "singleton_rate": 0.9343065693430657,
+              "abstain_rate": 0.06569343065693431,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1271,
+              "covered": 1113,
+              "coverage": 0.8756884343036979,
+              "coverage_wilson_95": [
+                0.8564096935121432,
+                0.8927030635230988
+              ],
+              "mean_set_size": 0.953579858379229,
+              "singleton_rate": 0.9425649095200629,
+              "abstain_rate": 0.05192761605035405,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 661,
+              "covered": 560,
+              "coverage": 0.8472012102874432,
+              "coverage_wilson_95": [
+                0.8177725476260348,
+                0.8726176106745337
+              ],
+              "mean_set_size": 0.9198184568835098,
+              "singleton_rate": 0.9016641452344932,
+              "abstain_rate": 0.08925869894099848,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 65,
+              "covered": 61,
+              "coverage": 0.9384615384615385,
+              "coverage_wilson_95": [
+                0.852178481344768,
+                0.9758109450336497
+              ],
+              "mean_set_size": 1.0,
+              "singleton_rate": 1.0,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 10,
+              "covered": 10,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "mean_set_size": 1.0,
+              "singleton_rate": 1.0,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            }
+          ]
+        },
+        "secondary_V_B_all_attacks": {
+          "samples": 5017,
+          "mean_set_size": {
+            "mean": 0.9358182180586008,
+            "ci95": [
+              0.9266776480702589,
+              0.9449587880469427
+            ]
+          },
+          "set_size_histogram": {
+            "0": 445,
+            "1": 4449,
+            "2": 123,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "singleton_count": 4449,
+          "singleton_rate": 0.8867849312338051,
+          "empty_count": 445,
+          "empty_rate": 0.08869842535379709,
+          "too_large_count": 0,
+          "abstained_count": 445,
+          "abstain_rate": 0.08869842535379709,
+          "answered_count": 4572,
+          "target_coverage": 0.8,
+          "covered": 4000,
+          "coverage": 0.7972892166633446,
+          "coverage_wilson_95": [
+            0.7859393974982315,
+            0.8081841223271989
+          ],
+          "coverage_among_answered": 0.8748906386701663,
+          "coverage_among_answered_wilson_95": [
+            0.8649848164882662,
+            0.8841670129292415
+          ],
+          "singleton_accuracy": 0.8723308608676107,
+          "singleton_accuracy_wilson_95": [
+            0.862202427093074,
+            0.8818168762300284
+          ],
+          "top1_accuracy_same_population": 0.8008770181383297,
+          "top1_accuracy_wilson_95": [
+            0.7895984583742767,
+            0.8116951743286983
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 112,
+              "covered": 41,
+              "coverage": 0.36607142857142855,
+              "coverage_wilson_95": [
+                0.2826761790548729,
+                0.4583491817666298
+              ],
+              "mean_set_size": 0.5178571428571429,
+              "singleton_rate": 0.5178571428571429,
+              "abstain_rate": 0.48214285714285715,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 109,
+              "covered": 39,
+              "coverage": 0.3577981651376147,
+              "coverage_wilson_95": [
+                0.2740627128789262,
+                0.45121556405952407
+              ],
+              "mean_set_size": 0.5137614678899083,
+              "singleton_rate": 0.5137614678899083,
+              "abstain_rate": 0.48623853211009177,
+              "under_covered": true
+            },
+            {
+              "attack_category": "DoS",
+              "support": 295,
+              "covered": 136,
+              "coverage": 0.4610169491525424,
+              "coverage_wilson_95": [
+                0.40499954249364584,
+                0.5180365714017825
+              ],
+              "mean_set_size": 0.888135593220339,
+              "singleton_rate": 0.6847457627118644,
+              "abstain_rate": 0.2135593220338983,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1393,
+              "covered": 1057,
+              "coverage": 0.7587939698492462,
+              "coverage_wilson_95": [
+                0.7356357425293356,
+                0.7805287766772433
+              ],
+              "mean_set_size": 1.0014357501794688,
+              "singleton_rate": 0.886575735821967,
+              "abstain_rate": 0.05599425699928212,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1100,
+              "covered": 983,
+              "coverage": 0.8936363636363637,
+              "coverage_wilson_95": [
+                0.8740275123420519,
+                0.9105054412627206
+              ],
+              "mean_set_size": 0.9345454545454546,
+              "singleton_rate": 0.9345454545454546,
+              "abstain_rate": 0.06545454545454546,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1271,
+              "covered": 1113,
+              "coverage": 0.8756884343036979,
+              "coverage_wilson_95": [
+                0.8564096935121432,
+                0.8927030635230988
+              ],
+              "mean_set_size": 0.953579858379229,
+              "singleton_rate": 0.9425649095200629,
+              "abstain_rate": 0.05192761605035405,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 662,
+              "covered": 560,
+              "coverage": 0.8459214501510574,
+              "coverage_wilson_95": [
+                0.8164312093576922,
+                0.8714202212383948
+              ],
+              "mean_set_size": 0.9199395770392749,
+              "singleton_rate": 0.9018126888217523,
+              "abstain_rate": 0.0891238670694864,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 65,
+              "covered": 61,
+              "coverage": 0.9384615384615385,
+              "coverage_wilson_95": [
+                0.852178481344768,
+                0.9758109450336497
+              ],
+              "mean_set_size": 1.0,
+              "singleton_rate": 1.0,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 10,
+              "covered": 10,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "mean_set_size": 1.0,
+              "singleton_rate": 1.0,
+              "abstain_rate": 0.0,
+              "under_covered": false
+            }
+          ]
+        },
+        "descriptive_V_B_benign_routed": {
+          "samples": 1350,
+          "mean_set_size": {
+            "mean": 1.0014814814814814,
+            "ci95": [
+              0.997374338845444,
+              1.0055886241175187
+            ]
+          },
+          "set_size_histogram": {
+            "0": 3,
+            "1": 1342,
+            "2": 5,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "singleton_count": 1342,
+          "singleton_rate": 0.9940740740740741,
+          "empty_count": 3,
+          "empty_rate": 0.0022222222222222222,
+          "too_large_count": 0,
+          "abstained_count": 3,
+          "abstain_rate": 0.0022222222222222222,
+          "answered_count": 1347
+        }
+      },
+      "acceptance_on_primary": {
+        "A1_coverage": {
+          "passed": true,
+          "wilson_upper": 0.8080711533000646,
+          "target": 0.8
+        },
+        "A2_set_size": {
+          "passed": true,
+          "mean_set_size_upper95": 0.9448706057429819,
+          "limit": 4.5
+        },
+        "accepted": true,
+        "under_covered_categories": [
+          "Analysis",
+          "Backdoor",
+          "DoS",
+          "Exploits"
+        ]
+      }
+    },
+    "APS@alpha=0.1": {
+      "method": "APS",
+      "alpha": 0.1,
+      "q_hat": 0.9989542145865646,
+      "populations": {
+        "calibration_V_A_flagged_attacks": {
+          "samples": 4943,
+          "mean_set_size": {
+            "mean": 5.023062917256727,
+            "ci95": [
+              4.940920521154987,
+              5.105205313358467
+            ]
+          },
+          "set_size_histogram": {
+            "0": 464,
+            "1": 282,
+            "2": 435,
+            "3": 887,
+            "4": 185,
+            "5": 149,
+            "6": 133,
+            "7": 531,
+            "8": 1877,
+            "9": 0
+          },
+          "singleton_count": 282,
+          "singleton_rate": 0.05705037426663969,
+          "empty_count": 464,
+          "empty_rate": 0.09387011936071211,
+          "too_large_count": 2875,
+          "abstained_count": 3339,
+          "abstain_rate": 0.675500708072021,
+          "answered_count": 1604,
+          "target_coverage": 0.9,
+          "covered": 4479,
+          "coverage": 0.9061298806392879,
+          "coverage_wilson_95": [
+            0.8976811459704018,
+            0.9139478567826315
+          ],
+          "coverage_among_answered": 1.0,
+          "coverage_among_answered_wilson_95": [
+            0.9976107975076649,
+            1.0
+          ],
+          "singleton_accuracy": 1.0,
+          "singleton_accuracy_wilson_95": [
+            0.9865608759606008,
+            1.0
+          ],
+          "top1_accuracy_same_population": 0.8045721221930002,
+          "top1_accuracy_wilson_95": [
+            0.7932831384186273,
+            0.8153880763483424
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 111,
+              "covered": 111,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9665498953066078,
+                1.0
+              ],
+              "mean_set_size": 7.738738738738738,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 95,
+              "covered": 95,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9611351464605271,
+                1.0
+              ],
+              "mean_set_size": 7.757894736842105,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 316,
+              "covered": 316,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9879894906843592,
+                1.0
+              ],
+              "mean_set_size": 7.94620253164557,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1397,
+              "covered": 1397,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9972577490503971,
+                1.0
+              ],
+              "mean_set_size": 7.420901932712956,
+              "singleton_rate": 0.0007158196134574087,
+              "abstain_rate": 0.9713672154617037,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1030,
+              "covered": 1030,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9962842863497892,
+                1.0
+              ],
+              "mean_set_size": 4.3116504854368936,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.45922330097087377,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1243,
+              "covered": 779,
+              "coverage": 0.6267095736122285,
+              "coverage_wilson_95": [
+                0.5994691452408258,
+                0.6531692297278233
+              ],
+              "mean_set_size": 2.3169750603378922,
+              "singleton_rate": 0.22606596942880128,
+              "abstain_rate": 0.5961383748994369,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 680,
+              "covered": 680,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9943825300862589,
+                1.0
+              ],
+              "mean_set_size": 3.9676470588235295,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.28823529411764703,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 57,
+              "covered": 57,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9368611651470209,
+                0.9999999999999998
+              ],
+              "mean_set_size": 4.7368421052631575,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.7017543859649122,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 14,
+              "covered": 14,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7846891972623643,
+                1.0
+              ],
+              "mean_set_size": 4.714285714285714,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.7142857142857143,
+              "under_covered": false
+            }
+          ]
+        },
+        "primary_V_B_flagged_attacks": {
+          "samples": 5009,
+          "mean_set_size": {
+            "mean": 5.038929926132961,
+            "ci95": [
+              4.9579512094433715,
+              5.11990864282255
+            ]
+          },
+          "set_size_histogram": {
+            "0": 448,
+            "1": 282,
+            "2": 443,
+            "3": 897,
+            "4": 207,
+            "5": 165,
+            "6": 136,
+            "7": 536,
+            "8": 1895,
+            "9": 0
+          },
+          "singleton_count": 282,
+          "singleton_rate": 0.0562986624076662,
+          "empty_count": 448,
+          "empty_rate": 0.08943900978239169,
+          "too_large_count": 2939,
+          "abstained_count": 3387,
+          "abstain_rate": 0.6761828708325015,
+          "answered_count": 1622,
+          "target_coverage": 0.9,
+          "covered": 4561,
+          "coverage": 0.9105609902176083,
+          "coverage_wilson_95": [
+            0.9023401591383854,
+            0.9181525761270964
+          ],
+          "coverage_among_answered": 1.0,
+          "coverage_among_answered_wilson_95": [
+            0.9976372488228463,
+            1.0
+          ],
+          "singleton_accuracy": 1.0,
+          "singleton_accuracy_wilson_95": [
+            0.9865608759606008,
+            1.0
+          ],
+          "top1_accuracy_same_population": 0.8007586344579757,
+          "top1_accuracy_wilson_95": [
+            0.7894685157371106,
+            0.8115877962869344
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 109,
+              "covered": 109,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9659570262486751,
+                1.0
+              ],
+              "mean_set_size": 7.605504587155964,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 109,
+              "covered": 109,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9659570262486751,
+                1.0
+              ],
+              "mean_set_size": 7.743119266055046,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 295,
+              "covered": 295,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9871454956890737,
+                1.0
+              ],
+              "mean_set_size": 7.9491525423728815,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1393,
+              "covered": 1393,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9972498963311575,
+                0.9999999999999999
+              ],
+              "mean_set_size": 7.445800430725054,
+              "singleton_rate": 0.0014357501794687725,
+              "abstain_rate": 0.9705671213208902,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1096,
+              "covered": 1096,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9965072613058129,
+                0.9999999999999999
+              ],
+              "mean_set_size": 4.304744525547445,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.46806569343065696,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1271,
+              "covered": 823,
+              "coverage": 0.6475216365066876,
+              "coverage_wilson_95": [
+                0.6208484728821023,
+                0.6733057510846155
+              ],
+              "mean_set_size": 2.4933123524783634,
+              "singleton_rate": 0.22029897718332023,
+              "abstain_rate": 0.5963808025177026,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 661,
+              "covered": 661,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9942219926724966,
+                1.0
+              ],
+              "mean_set_size": 3.918305597579425,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.2874432677760968,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 65,
+              "covered": 65,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9441984686771432,
+                1.0
+              ],
+              "mean_set_size": 4.892307692307693,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.7846153846153846,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 10,
+              "covered": 10,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "mean_set_size": 5.5,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            }
+          ]
+        },
+        "secondary_V_B_all_attacks": {
+          "samples": 5017,
+          "mean_set_size": {
+            "mean": 5.038867849312338,
+            "ci95": [
+              4.957989944978648,
+              5.119745753646029
+            ]
+          },
+          "set_size_histogram": {
+            "0": 448,
+            "1": 282,
+            "2": 444,
+            "3": 899,
+            "4": 207,
+            "5": 165,
+            "6": 140,
+            "7": 536,
+            "8": 1896,
+            "9": 0
+          },
+          "singleton_count": 282,
+          "singleton_rate": 0.0562088897747658,
+          "empty_count": 448,
+          "empty_rate": 0.0892963922662946,
+          "too_large_count": 2944,
+          "abstained_count": 3392,
+          "abstain_rate": 0.6761012557305163,
+          "answered_count": 1625,
+          "target_coverage": 0.9,
+          "covered": 4569,
+          "coverage": 0.9107036077337054,
+          "coverage_wilson_95": [
+            0.9024951495715181,
+            0.9182836051051828
+          ],
+          "coverage_among_answered": 1.0,
+          "coverage_among_answered_wilson_95": [
+            0.9976416005376758,
+            1.0
+          ],
+          "singleton_accuracy": 1.0,
+          "singleton_accuracy_wilson_95": [
+            0.9865608759606008,
+            1.0
+          ],
+          "top1_accuracy_same_population": 0.8008770181383297,
+          "top1_accuracy_wilson_95": [
+            0.7895984583742767,
+            0.8116951743286983
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 112,
+              "covered": 112,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9668386529330562,
+                1.0
+              ],
+              "mean_set_size": 7.5625,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 109,
+              "covered": 109,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9659570262486751,
+                1.0
+              ],
+              "mean_set_size": 7.743119266055046,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 295,
+              "covered": 295,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9871454956890737,
+                1.0
+              ],
+              "mean_set_size": 7.9491525423728815,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1393,
+              "covered": 1393,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9972498963311575,
+                0.9999999999999999
+              ],
+              "mean_set_size": 7.445800430725054,
+              "singleton_rate": 0.0014357501794687725,
+              "abstain_rate": 0.9705671213208902,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1100,
+              "covered": 1100,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9965199179737294,
+                1.0
+              ],
+              "mean_set_size": 4.301818181818182,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.4672727272727273,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1271,
+              "covered": 823,
+              "coverage": 0.6475216365066876,
+              "coverage_wilson_95": [
+                0.6208484728821023,
+                0.6733057510846155
+              ],
+              "mean_set_size": 2.4933123524783634,
+              "singleton_rate": 0.22029897718332023,
+              "abstain_rate": 0.5963808025177026,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 662,
+              "covered": 662,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9942306704249119,
+                1.0
+              ],
+              "mean_set_size": 3.9244712990936557,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.28851963746223563,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 65,
+              "covered": 65,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9441984686771432,
+                1.0
+              ],
+              "mean_set_size": 4.892307692307693,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.7846153846153846,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 10,
+              "covered": 10,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "mean_set_size": 5.5,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            }
+          ]
+        },
+        "descriptive_V_B_benign_routed": {
+          "samples": 1350,
+          "mean_set_size": {
+            "mean": 3.966666666666667,
+            "ci95": [
+              3.8849784996111714,
+              4.048354833722162
+            ]
+          },
+          "set_size_histogram": {
+            "0": 0,
+            "1": 0,
+            "2": 26,
+            "3": 797,
+            "4": 178,
+            "5": 105,
+            "6": 97,
+            "7": 83,
+            "8": 64,
+            "9": 0
+          },
+          "singleton_count": 0,
+          "singleton_rate": 0.0,
+          "empty_count": 0,
+          "empty_rate": 0.0,
+          "too_large_count": 527,
+          "abstained_count": 527,
+          "abstain_rate": 0.39037037037037037,
+          "answered_count": 823
+        }
+      },
+      "acceptance_on_primary": {
+        "A1_coverage": {
+          "passed": true,
+          "wilson_upper": 0.9181525761270964,
+          "target": 0.9
+        },
+        "A2_set_size": {
+          "passed": false,
+          "mean_set_size_upper95": 5.11990864282255,
+          "limit": 4.5
+        },
+        "accepted": false,
+        "under_covered_categories": [
+          "Generic"
+        ]
+      }
+    },
+    "APS@alpha=0.2": {
+      "method": "APS",
+      "alpha": 0.2,
+      "q_hat": 0.9974333186103974,
+      "populations": {
+        "calibration_V_A_flagged_attacks": {
+          "samples": 4943,
+          "mean_set_size": {
+            "mean": 3.8678939915031356,
+            "ci95": [
+              3.7856546264446496,
+              3.9501333565616217
+            ]
+          },
+          "set_size_histogram": {
+            "0": 985,
+            "1": 658,
+            "2": 487,
+            "3": 277,
+            "4": 139,
+            "5": 254,
+            "6": 422,
+            "7": 1470,
+            "8": 251,
+            "9": 0
+          },
+          "singleton_count": 658,
+          "singleton_rate": 0.1331175399554926,
+          "empty_count": 985,
+          "empty_rate": 0.19927169734978759,
+          "too_large_count": 2536,
+          "abstained_count": 3521,
+          "abstain_rate": 0.7123204531660935,
+          "answered_count": 1422,
+          "target_coverage": 0.8,
+          "covered": 3956,
+          "coverage": 0.8003236900667611,
+          "coverage_wilson_95": [
+            0.7889481613804502,
+            0.81123278735523
+          ],
+          "coverage_among_answered": 0.9985935302390999,
+          "coverage_among_answered_wilson_95": [
+            0.9948862588497704,
+            0.9996142104891002
+          ],
+          "singleton_accuracy": 1.0,
+          "singleton_accuracy_wilson_95": [
+            0.9941958020769218,
+            1.0
+          ],
+          "top1_accuracy_same_population": 0.8045721221930002,
+          "top1_accuracy_wilson_95": [
+            0.7932831384186273,
+            0.8153880763483424
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 111,
+              "covered": 111,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9665498953066078,
+                1.0
+              ],
+              "mean_set_size": 6.675675675675675,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.9819819819819819,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 95,
+              "covered": 95,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9611351464605271,
+                1.0
+              ],
+              "mean_set_size": 6.652631578947369,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.968421052631579,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 316,
+              "covered": 316,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9879894906843592,
+                1.0
+              ],
+              "mean_set_size": 7.018987341772152,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1397,
+              "covered": 1396,
+              "coverage": 0.9992841803865425,
+              "coverage_wilson_95": [
+                0.9959564066537037,
+                0.9998736290838082
+              ],
+              "mean_set_size": 6.209019327129563,
+              "singleton_rate": 0.03221188260558339,
+              "abstain_rate": 0.9305654974946314,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1030,
+              "covered": 1029,
+              "coverage": 0.9990291262135922,
+              "coverage_wilson_95": [
+                0.9945211573812095,
+                0.9998285963737258
+              ],
+              "mean_set_size": 3.0330097087378642,
+              "singleton_rate": 0.1533980582524272,
+              "abstain_rate": 0.25922330097087376,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1243,
+              "covered": 434,
+              "coverage": 0.3491552695092518,
+              "coverage_wilson_95": [
+                0.32315589537748407,
+                0.3760841344217432
+              ],
+              "mean_set_size": 1.4746580852775544,
+              "singleton_rate": 0.1086082059533387,
+              "abstain_rate": 0.8399034593724859,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 680,
+              "covered": 504,
+              "coverage": 0.7411764705882353,
+              "coverage_wilson_95": [
+                0.7069665825752953,
+                0.7726767554663119
+              ],
+              "mean_set_size": 2.4544117647058825,
+              "singleton_rate": 0.45294117647058824,
+              "abstain_rate": 0.5455882352941176,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 57,
+              "covered": 57,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9368611651470209,
+                0.9999999999999998
+              ],
+              "mean_set_size": 3.192982456140351,
+              "singleton_rate": 0.21052631578947367,
+              "abstain_rate": 0.3333333333333333,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 14,
+              "covered": 14,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7846891972623643,
+                1.0
+              ],
+              "mean_set_size": 3.2857142857142856,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.21428571428571427,
+              "under_covered": false
+            }
+          ]
+        },
+        "primary_V_B_flagged_attacks": {
+          "samples": 5009,
+          "mean_set_size": {
+            "mean": 3.88081453383909,
+            "ci95": [
+              3.799612563657991,
+              3.9620165040201885
+            ]
+          },
+          "set_size_histogram": {
+            "0": 948,
+            "1": 684,
+            "2": 518,
+            "3": 287,
+            "4": 148,
+            "5": 295,
+            "6": 387,
+            "7": 1467,
+            "8": 275,
+            "9": 0
+          },
+          "singleton_count": 684,
+          "singleton_rate": 0.1365542024356159,
+          "empty_count": 948,
+          "empty_rate": 0.18925933320023958,
+          "too_large_count": 2572,
+          "abstained_count": 3520,
+          "abstain_rate": 0.702735076861649,
+          "answered_count": 1489,
+          "target_coverage": 0.8,
+          "covered": 4058,
+          "coverage": 0.8101417448592534,
+          "coverage_wilson_95": [
+            0.7990446868627609,
+            0.8207634649655525
+          ],
+          "coverage_among_answered": 0.9986568166554735,
+          "coverage_among_answered_wilson_95": [
+            0.9951157196071189,
+            0.9996315733660487
+          ],
+          "singleton_accuracy": 0.9985380116959064,
+          "singleton_accuracy_wilson_95": [
+            0.9917656740162106,
+            0.9997418765308164
+          ],
+          "top1_accuracy_same_population": 0.8007586344579757,
+          "top1_accuracy_wilson_95": [
+            0.7894685157371106,
+            0.8115877962869344
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 109,
+              "covered": 109,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9659570262486751,
+                1.0
+              ],
+              "mean_set_size": 6.504587155963303,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.981651376146789,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 109,
+              "covered": 109,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9659570262486751,
+                1.0
+              ],
+              "mean_set_size": 6.651376146788991,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.944954128440367,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 295,
+              "covered": 295,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9871454956890737,
+                1.0
+              ],
+              "mean_set_size": 7.016949152542373,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1393,
+              "covered": 1390,
+              "coverage": 0.9978463747307968,
+              "coverage_wilson_95": [
+                0.993687182489497,
+                0.9992673086887626
+              ],
+              "mean_set_size": 6.248384781048098,
+              "singleton_rate": 0.030868628858578606,
+              "abstain_rate": 0.9375448671931084,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1096,
+              "covered": 1094,
+              "coverage": 0.9981751824817519,
+              "coverage_wilson_95": [
+                0.9933709469960266,
+                0.9994994264948018
+              ],
+              "mean_set_size": 2.9844890510948905,
+              "singleton_rate": 0.16058394160583941,
+              "abstain_rate": 0.24817518248175183,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1271,
+              "covered": 485,
+              "coverage": 0.3815892997639654,
+              "coverage_wilson_95": [
+                0.3552777964348522,
+                0.4086144131278621
+              ],
+              "mean_set_size": 1.6309992132179387,
+              "singleton_rate": 0.11644374508261211,
+              "abstain_rate": 0.8371361132966169,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 661,
+              "covered": 502,
+              "coverage": 0.7594553706505295,
+              "coverage_wilson_95": [
+                0.7254325426826371,
+                0.7904799285528641
+              ],
+              "mean_set_size": 2.4689863842662634,
+              "singleton_rate": 0.4720121028744327,
+              "abstain_rate": 0.5264750378214826,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 65,
+              "covered": 64,
+              "coverage": 0.9846153846153847,
+              "coverage_wilson_95": [
+                0.9178671527044854,
+                0.9972790553979766
+              ],
+              "mean_set_size": 3.4,
+              "singleton_rate": 0.07692307692307693,
+              "abstain_rate": 0.3384615384615385,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 10,
+              "covered": 10,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "mean_set_size": 3.4,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.3,
+              "under_covered": false
+            }
+          ]
+        },
+        "secondary_V_B_all_attacks": {
+          "samples": 5017,
+          "mean_set_size": {
+            "mean": 3.880007972892167,
+            "ci95": [
+              3.7989073370237003,
+              3.9611086087606333
+            ]
+          },
+          "set_size_histogram": {
+            "0": 948,
+            "1": 686,
+            "2": 519,
+            "3": 287,
+            "4": 152,
+            "5": 295,
+            "6": 387,
+            "7": 1468,
+            "8": 275,
+            "9": 0
+          },
+          "singleton_count": 686,
+          "singleton_rate": 0.1367351006577636,
+          "empty_count": 948,
+          "empty_rate": 0.18895754434921266,
+          "too_large_count": 2577,
+          "abstained_count": 3525,
+          "abstain_rate": 0.7026111221845724,
+          "answered_count": 1492,
+          "target_coverage": 0.8,
+          "covered": 4066,
+          "coverage": 0.8104444887382898,
+          "coverage_wilson_95": [
+            0.79936285761018,
+            0.8210510760995805
+          ],
+          "coverage_among_answered": 0.9986595174262735,
+          "coverage_among_answered_wilson_95": [
+            0.9951255132675048,
+            0.9996323143254835
+          ],
+          "singleton_accuracy": 0.9985422740524781,
+          "singleton_accuracy_wilson_95": [
+            0.9917895427868221,
+            0.9997426292129875
+          ],
+          "top1_accuracy_same_population": 0.8008770181383297,
+          "top1_accuracy_wilson_95": [
+            0.7895984583742767,
+            0.8116951743286983
+          ],
+          "per_category": [
+            {
+              "attack_category": "Analysis",
+              "support": 112,
+              "covered": 112,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9668386529330562,
+                1.0
+              ],
+              "mean_set_size": 6.4375,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.9821428571428571,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Backdoor",
+              "support": 109,
+              "covered": 109,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9659570262486751,
+                1.0
+              ],
+              "mean_set_size": 6.651376146788991,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.944954128440367,
+              "under_covered": false
+            },
+            {
+              "attack_category": "DoS",
+              "support": 295,
+              "covered": 295,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.9871454956890737,
+                1.0
+              ],
+              "mean_set_size": 7.016949152542373,
+              "singleton_rate": 0.0,
+              "abstain_rate": 1.0,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Exploits",
+              "support": 1393,
+              "covered": 1390,
+              "coverage": 0.9978463747307968,
+              "coverage_wilson_95": [
+                0.993687182489497,
+                0.9992673086887626
+              ],
+              "mean_set_size": 6.248384781048098,
+              "singleton_rate": 0.030868628858578606,
+              "abstain_rate": 0.9375448671931084,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Fuzzers",
+              "support": 1100,
+              "covered": 1098,
+              "coverage": 0.9981818181818182,
+              "coverage_wilson_95": [
+                0.9933949619015962,
+                0.9995012472795016
+              ],
+              "mean_set_size": 2.980909090909091,
+              "singleton_rate": 0.1618181818181818,
+              "abstain_rate": 0.24818181818181817,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Generic",
+              "support": 1271,
+              "covered": 485,
+              "coverage": 0.3815892997639654,
+              "coverage_wilson_95": [
+                0.3552777964348522,
+                0.4086144131278621
+              ],
+              "mean_set_size": 1.6309992132179387,
+              "singleton_rate": 0.11644374508261211,
+              "abstain_rate": 0.8371361132966169,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Reconnaissance",
+              "support": 662,
+              "covered": 503,
+              "coverage": 0.7598187311178247,
+              "coverage_wilson_95": [
+                0.7258371977326253,
+                0.7908023047238243
+              ],
+              "mean_set_size": 2.47583081570997,
+              "singleton_rate": 0.47129909365558914,
+              "abstain_rate": 0.527190332326284,
+              "under_covered": true
+            },
+            {
+              "attack_category": "Shellcode",
+              "support": 65,
+              "covered": 64,
+              "coverage": 0.9846153846153847,
+              "coverage_wilson_95": [
+                0.9178671527044854,
+                0.9972790553979766
+              ],
+              "mean_set_size": 3.4,
+              "singleton_rate": 0.07692307692307693,
+              "abstain_rate": 0.3384615384615385,
+              "under_covered": false
+            },
+            {
+              "attack_category": "Worms",
+              "support": 10,
+              "covered": 10,
+              "coverage": 1.0,
+              "coverage_wilson_95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "mean_set_size": 3.4,
+              "singleton_rate": 0.0,
+              "abstain_rate": 0.3,
+              "under_covered": false
+            }
+          ]
+        },
+        "descriptive_V_B_benign_routed": {
+          "samples": 1350,
+          "mean_set_size": {
+            "mean": 2.6066666666666665,
+            "ci95": [
+              2.522754003368728,
+              2.690579329964605
+            ]
+          },
+          "set_size_histogram": {
+            "0": 1,
+            "1": 300,
+            "2": 532,
+            "3": 239,
+            "4": 119,
+            "5": 73,
+            "6": 32,
+            "7": 27,
+            "8": 27,
+            "9": 0
+          },
+          "singleton_count": 300,
+          "singleton_rate": 0.2222222222222222,
+          "empty_count": 1,
+          "empty_rate": 0.0007407407407407407,
+          "too_large_count": 278,
+          "abstained_count": 279,
+          "abstain_rate": 0.20666666666666667,
+          "answered_count": 1071
+        }
+      },
+      "acceptance_on_primary": {
+        "A1_coverage": {
+          "passed": true,
+          "wilson_upper": 0.8207634649655525,
+          "target": 0.8
+        },
+        "A2_set_size": {
+          "passed": true,
+          "mean_set_size_upper95": 3.9620165040201885,
+          "limit": 4.5
+        },
+        "accepted": true,
+        "under_covered_categories": [
+          "Generic",
+          "Reconnaissance"
+        ]
+      }
+    }
+  },
+  "selected": "LAC@alpha=0.1",
+  "runtime_consistency_check": {
+    "checked": 200,
+    "mismatches": 0,
+    "selected": "LAC@alpha=0.1"
+  },
+  "conformal_artifact_sha256": "2c5616c0c704aed7f56f2663e357cae28159c4ef82229f9b15ebaba2ab67495c",
+  "final_test_accessed": false,
+  "deployment_eligible": false
+}

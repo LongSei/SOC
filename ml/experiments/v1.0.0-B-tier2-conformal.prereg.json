@@ -1,0 +1,97 @@
+{
+  "protocol_id": "v1.0.0-B-tier2-conformal.prereg.v1",
+  "status": "declared_before_run",
+  "declared_on": "2026-12-10",
+  "owner": "B",
+  "executed_by": "A, làm thay B theo yêu cầu của người dùng; B review qua PR draft",
+  "reviewer": "B",
+  "question": "Tier-2 có thể trả TẬP attack category với bảo đảm coverage biên (split conformal) thay vì chỉ top-1, với kích thước tập đủ nhỏ để có ích, hay không?",
+  "motivation": [
+    "PR #122: recall Tier-2 top-1 thấp ở DoS (khoảng 40%) và Analysis (khoảng 54%).",
+    "Fixture demo: 84% attack được flag có vector 43 feature trùng hệt với flow thuộc category khác, nên top-1 có trần chính xác thấp; một tập category có bảo đảm coverage phản ánh đúng sự mơ hồ này."
+  ],
+  "model_under_test": {
+    "tier1": "bundle đóng băng ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42, t_R=0.617296224162088, không đổi",
+    "tier2": "HistGradientBoostingClassifier train lại bằng python -m ml.train_attack_category với tham số mặc định (seed 42, max_iter 100), chỉ dùng Train label==1; không đổi cấu hình hay feature",
+    "score_input": "predict_proba thô của Tier-2 trên 9 category (chưa hiệu chuẩn); conformal chỉ dùng thứ tự/giá trị score, không coi là xác suất"
+  },
+  "data": {
+    "dataset_version": "2.0.0 (dựng lại từ raw bằng data.prepare_grouped, kiểm hash với data/reports/unsw-nb15-dataset-v2/split_manifest.json)",
+    "validation_partition_rule": "int(sha256(record_id.encode('utf-8')).hexdigest(), 16) % 2; chẵn=V_A, lẻ=V_B (luật đã đóng băng trong ml/attack_category.validation_cohort)",
+    "calibration_cohort": "V_A",
+    "evaluation_cohort": "V_B",
+    "final_test_accessed": false,
+    "test_labels_permitted": false
+  },
+  "populations": {
+    "calibration": "V_A, label==1 VÀ tier1_score >= t_R (attack thật đã được Tier-1 chuyển sang Tier-2)",
+    "primary_evaluation": "V_B, label==1 VÀ tier1_score >= t_R (cùng phân phối với calibration)",
+    "secondary_evaluation": "V_B, mọi label==1 kể cả Tier-1 bỏ sót; chỉ mô tả, bảo đảm conformal không áp dụng chặt vì khác phân phối calibration",
+    "descriptive_benign_routed": "V_B, label==0 VÀ tier1_score >= t_R (benign bị flag nhầm): báo phân phối kích thước tập và tỷ lệ từ chối; coverage không xác định vì không có category thật"
+  },
+  "methods": {
+    "LAC": {
+      "nonconformity_score": "s(x, y) = 1 - p_y(x)",
+      "prediction_set": "C(x) = { j : 1 - p_j(x) <= q_hat }",
+      "reference": "Sadinle, Lei, Wasserman 2019 (least ambiguous set-valued classifier)"
+    },
+    "APS": {
+      "variant": "không ngẫu nhiên (deterministic), để runtime tái lập được",
+      "nonconformity_score": "s(x, y) = sum_{k: p_k(x) > p_y(x)} p_k(x) + p_y(x)",
+      "prediction_set": "C(x) = { j : s(x, j) <= q_hat }",
+      "reference": "Romano, Sesia, Candes 2020 (adaptive prediction sets), bản không ngẫu nhiên"
+    },
+    "quantile": "n = số mẫu calibration; k = ceil((n + 1) * (1 - alpha)); q_hat = score nhỏ thứ k trong calibration; nếu k > n thì q_hat = +inf (tập đầy đủ) và báo cáo",
+    "alphas": [0.1, 0.2],
+    "configs": ["LAC alpha=0.1", "LAC alpha=0.2", "APS alpha=0.1", "APS alpha=0.2"],
+    "primary_config": "LAC alpha=0.1",
+    "primary_config_reason": "khai báo trước, không chọn theo kết quả V_B; LAC được biết cho tập trung bình nhỏ nhất khi đạt coverage biên"
+  },
+  "abstention_rule": {
+    "max_answer_set_size": 3,
+    "answered": "1 <= |C(x)| <= 3",
+    "abstained_empty": "|C(x)| == 0 (lý do empty_set)",
+    "abstained_too_large": "|C(x)| > 3 (lý do set_too_large)",
+    "note": "Coverage chính tính trên tập C(x) đầy đủ, kể cả khi từ chối; tập vẫn được ghi để audit"
+  },
+  "metrics_on_each_population": [
+    "coverage tổng = tỷ lệ category thật nằm trong C(x), kèm Wilson 95%",
+    "coverage theo từng category kèm support và Wilson 95%, kích thước tập trung bình theo category",
+    "kích thước tập trung bình kèm khoảng tin cậy 95% (xấp xỉ chuẩn: mean +- 1.96 * sd / sqrt(n))",
+    "histogram kích thước tập (0..9)",
+    "tỷ lệ tập 1 phần tử, tỷ lệ tập rỗng, tỷ lệ từ chối (rỗng hoặc > 3)",
+    "coverage trong nhóm được trả lời; độ chính xác khi tập có 1 phần tử",
+    "đối chiếu: độ chính xác top-1 của Tier-2 trên cùng quần thể"
+  ],
+  "acceptance_rule": {
+    "applies_to": "primary_evaluation, từng config riêng",
+    "A1_coverage": "cận trên Wilson 95% của coverage tổng >= 1 - alpha (coverage thực tế không thấp hơn mục tiêu một cách có ý nghĩa)",
+    "A2_set_size": "cận trên khoảng tin cậy 95% của kích thước tập trung bình <= K / 2, K = số category của model (9, nên ngưỡng 4.5)",
+    "accepted": "A1 và A2 cùng đạt",
+    "per_category": "không là gate (bảo đảm chỉ là biên); category có cận trên Wilson < 1 - alpha được đánh dấu under_covered và nêu trong report",
+    "failure_handling": "config không đạt vẫn ghi đầy đủ trong report; không đổi alpha, phương pháp, quần thể hay ngưỡng sau khi thấy kết quả"
+  },
+  "bundle_output": {
+    "artifact": "conformal.json trong bundle Tier-2, liệt kê trong manifest.json mục artifacts với sha256; gắn với sha256 của model.joblib, danh sách category và tier1_dependency",
+    "contents": "q_hat cho cả 4 config, n calibration, alpha, phương pháp, max_answer_set_size, protocol_id",
+    "selected": "primary_config nếu đạt acceptance, ngược lại null; config khác chỉ được chọn khi có khai báo mới",
+    "selected_status": "proposed_pending_B_review",
+    "existing_files": "model.joblib, metadata.json, training_receipt.json chép nguyên byte; metadata.json không đổi"
+  },
+  "runtime": {
+    "default_behavior": "AttackCategoryAdapter.predict() không đổi",
+    "opt_in": "AttackCategoryAdapter.predict_set() chỉ chạy khi bundle có conformal.json đã checksum và có selected; caller không tự chọn alpha/phương pháp",
+    "query_eligible": "luôn false trong đề xuất này; tích hợp RAG/contract là việc của C và D"
+  },
+  "compute": {
+    "where": "Vast CPU, label soc-b-conformal, destroy ngay sau khi kéo kết quả",
+    "budget_usd_cap": 0.8,
+    "mac": "chỉ chạy unit test với dữ liệu giả"
+  },
+  "not_allowed": [
+    "dùng V_B để chọn alpha, phương pháp, max_answer_set_size hay ngưỡng",
+    "mở hoặc đọc final test",
+    "đổi Tier-1, t_R, cấu hình hay feature của Tier-2",
+    "sửa file khai báo này sau khi chạy; thay đổi phải ở file khai báo mới"
+  ]
+}
