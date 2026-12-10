@@ -141,7 +141,7 @@ const KIND_PREFIX: Record<string, [SourceKind, string, string | null]> = {
   playbook: ["playbook", "Thẻ playbook", null],
   zeek: ["zeek_field", "Thẻ trường Zeek", null],
   observation: ["observation", "Thẻ quan sát", null],
-  category: ["category", "Thẻ nhóm tấn công (category)", "Nhóm tấn công chỉ là nhãn tham chiếu của thẻ, không phải kết luận về luồng."],
+  category: ["category", "Thẻ nhóm tấn công (category)", "Nhóm tấn công chỉ là nhãn tham chiếu của thẻ, không phải kết luận về luồng. Nhóm tấn công rất mơ hồ: nhiều flow có feature trùng hệt flow thuộc nhóm khác."],
 };
 
 /** Loại thẻ suy từ chính source_id; không đoán khi id không có tiền tố đã biết. */

@@ -57,6 +57,7 @@ test("card kind and code come only from the source id", () => {
     assert.ok(d.kindLabel.length > 0);
   }
   assert.match(claims.describeSource("category:DoS").note, /không phải kết luận/);
+  assert.match(claims.describeSource("category:DoS").note, /mơ hồ/);
   assert.match(claims.describeSource("mitigation:M1031").note, /không có gì được tự động thực thi/);
 });
 

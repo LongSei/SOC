@@ -686,7 +686,7 @@
     },
     {
       "path": "app/ui/brief/briefClaims.ts",
-      "sha256": "00f679001dae3de3e7ed2f934a3d4ab53c6a532ce33ac66280990c714d345250"
+      "sha256": "937b6bcb367fe65ca0098f1a1750b39f31b6e6ee13087697424370634539a24e"
     },
     {
       "path": "app/ui/brief/briefStatus.ts",
@@ -706,7 +706,7 @@
     },
     {
       "path": "tests/llm/test_brief_claims.mjs",
-      "sha256": "8d6051fed4816734f7f9f96ea2d88043fe9299ff62901892b459003e5d3b6acc"
+      "sha256": "c96bb2f42ad1b82df86a8e2e661bc7787b7f73ca9c4b951c92e28b1b22b1ad23"
     },
     {
       "path": "tests/llm/test_brief_claim_sources_ui.py",
