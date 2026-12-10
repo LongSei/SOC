@@ -1,0 +1,86 @@
+{
+  "rule_version": "soc-user-study-selection-v2",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-10",
+  "supersedes": "selection-rule.v1.json (giữ nguyên, không sửa)",
+  "owner": "A",
+  "protocol_owner": "D",
+  "protocol": "llm/evaluation/v1.0.0-A-user-study-protocol.md",
+  "decision_dependencies": [
+    "DEC07"
+  ],
+  "scope": "formative_pilot_cases_not_benchmark",
+  "why_v2": "Chạy v1 (evaluator/selection-run.v1.json): UC-02 và UC-04 unfilled. Với phép thay sttl/dttl/ct_state_ttl = 31/29/0, cả 262 alert là attack và 15 false positive đều rơi score xuống <= 2,3e-5, nên không còn alert attack nào 'không ttl_dominated'. Phép thay v1 không phân biệt được alert. Những gì đã thấy trước khi khai báo v2: các số trên, ngưỡng 0,85, TP 262 / FP 15 / FN 1, sttl của TP (254: 252, 62: 10) và của FP (254: 15). Chưa tính chỉ số atypical bên dưới.",
+  "source": {
+    "fixture": "data/fixtures/unsw-v2-demo-val",
+    "fixture_commit": "1088df3",
+    "fixture_pr": 115,
+    "split": "validation",
+    "window": "197/205 (1.000 event liên tiếp theo stime)",
+    "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+    "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77",
+    "note": "Validation đã dùng chọn model và ngưỡng (V_A); không mở final test. Fixture nằm trên nhánh của #115, chưa vào main: kit chép nguyên văn từng event đã chọn kèm sha256 của dòng replay."
+  },
+  "model": {
+    "bundle": "ml/bundle",
+    "model_version": "v0.2.0_f2_optimized",
+    "model_sha256": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+    "threshold": 0.85,
+    "policy": "binary-review-v1-dev: binary_prediction 1 -> alert Medium (Review Required); 0 -> Not flagged, không tạo alert",
+    "scoring": "ml.adapter.PredictionAdapter().predict(event) cho cả 1.000 event của replay. Chỉ suy luận bằng bundle đã có, không train, không đổi ngưỡng."
+  },
+  "ttl_counterfactual": "Giữ như v1 (score_cf, ttl_drop), chỉ để mô tả trong selection-run; không dùng để lọc.",
+  "atypicality": {
+    "reference_population": "Các event có binary_prediction = 0 trong cùng replay (không đọc nhãn).",
+    "numeric_fields": "Mọi feature có giá trị số (int/float, không phải bool) trừ sttl, dttl, ct_state_ttl (nhóm TTL) và sport, dsport, stcpb, dtcpb (cổng và số thứ tự TCP).",
+    "numeric_rule": "Với mỗi trường: p5 và p95 nearest-rank trên giá trị không null của quần thể tham chiếu. Giá trị không null nằm ngoài [p5, p95] tính là atypical. Null không tính.",
+    "categorical_fields": [
+      "proto",
+      "service",
+      "state"
+    ],
+    "categorical_rule": "Atypical nếu giá trị xuất hiện ở dưới 1% event của quần thể tham chiếu (kể cả 0 lần).",
+    "atypical_count": "Số trường atypical (số + phân loại) của event. Đo mức event có dấu hiệu khác thường ngoài TTL mà người xem nhìn thấy trên dữ liệu thô."
+  },
+  "order_key": "Như v1: sha256(\"soc-user-study-v1:42:\" + event_id) hex tăng dần, hòa thì event_id tăng dần",
+  "slots": [
+    {
+      "case_id": "UC-01",
+      "role": "ttl_shortcut_alert",
+      "rule": "binary_prediction = 1, label = 1; atypical_count nhỏ nhất (ngoài TTL trông giống lưu lượng Not flagged, alert chỉ dựa vào TTL); hòa thì theo order_key."
+    },
+    {
+      "case_id": "UC-02",
+      "role": "ordinary_attack_alert",
+      "rule": "binary_prediction = 1, label = 1, khác UC-01; atypical_count lớn nhất (có dấu hiệu khác thường ngoài TTL); hòa thì theo order_key."
+    },
+    {
+      "case_id": "UC-03",
+      "role": "high_score_false_positive",
+      "rule": "Như v1: binary_prediction = 1, label = 0; score lớn nhất, hòa thì event_id tăng dần."
+    },
+    {
+      "case_id": "UC-04",
+      "role": "brief_fallback_alert",
+      "rule": "binary_prediction = 1, label = 1, khác UC-01..UC-03; event đầu tiên theo order_key. Điều kiện B hiển thị BriefResult failure (ERR_LLM_HTTP_503), alert vẫn giữ."
+    }
+  ],
+  "probe": {
+    "probe_id": "NF-01",
+    "role": "not_flagged_probe",
+    "rule": "Như v1: binary_prediction = 0, label = 1, score lớn nhất, hòa thì event_id tăng dần; không có thì binary_prediction = 0 có score lớn nhất."
+  },
+  "label_use": "Như v1: label/attack_cat chỉ đọc trong bước chọn (A, evaluator); không vào tài liệu người tham gia hay user_tasks.json.",
+  "unfilled_slot_rule": "Như v1: slot không có ứng viên ghi unfilled, kit giữ blocked; không nới luật trong cùng lần chạy.",
+  "known_limit": "Mọi alert attack trong cửa sổ này đều cần TTL (kết quả v1). UC-01 và UC-02 khác nhau ở mức có dấu hiệu khác thường ngoài TTL, không ở chỗ model có dùng TTL hay không. Đề xuất cho B (ablation TTL #M3) là việc riêng.",
+  "refreeze": "Như v1: sau DEC04, R10, prompt v4 chạy lại luật đang hiệu lực với bundle mới, ghi selection-run mới; event id có thể đổi, slot/câu hỏi/rubric/protocol giữ nguyên.",
+  "outputs": {
+    "participant": "data/evaluation/v1.0.0-A-user-study/participant/cases.json",
+    "evaluator": [
+      "data/evaluation/v1.0.0-A-user-study/evaluator/case-truth.json",
+      "data/evaluation/v1.0.0-A-user-study/evaluator/answer-keys.json"
+    ],
+    "manifest": "data/evaluation/v1.0.0-A-user-study/user_tasks.json",
+    "run_record": "data/evaluation/v1.0.0-A-user-study/evaluator/selection-run.v2.json"
+  }
+}

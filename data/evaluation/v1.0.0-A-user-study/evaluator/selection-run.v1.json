@@ -1,0 +1,246 @@
+{
+  "audience": "evaluator_only",
+  "selection_rule": "soc-user-study-selection-v1",
+  "status": "unfilled",
+  "unfilled": [
+    "UC-02",
+    "UC-04"
+  ],
+  "model": {
+    "bundle": "ml/bundle",
+    "model_version": "v0.2.0_f2_optimized",
+    "model_sha256": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+    "threshold": 0.85
+  },
+  "source_replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+  "events": 1000,
+  "confusion_at_threshold": {
+    "tp": 262,
+    "fp": 15,
+    "fn": 1,
+    "tn": 722
+  },
+  "ttl_reference_values": {
+    "sttl": 31,
+    "dttl": 29,
+    "ct_state_ttl": 0
+  },
+  "ttl_counterfactual": {
+    "tp_ttl_dominated": 262,
+    "tp_max_score_cf": 2.3e-05,
+    "fp_ttl_dominated": 15
+  },
+  "atypical_bounds_p5_p95": {
+    "ackdat": [
+      0.0,
+      0.000187
+    ],
+    "ct_dst_ltm": [
+      1,
+      8
+    ],
+    "ct_dst_sport_ltm": [
+      1,
+      1
+    ],
+    "ct_dst_src_ltm": [
+      1,
+      7
+    ],
+    "ct_flw_http_mthd": [
+      1,
+      1
+    ],
+    "ct_ftp_cmd": [
+      1,
+      1
+    ],
+    "ct_src_dport_ltm": [
+      1,
+      6
+    ],
+    "ct_src_ltm": [
+      1,
+      10
+    ],
+    "ct_srv_dst": [
+      1,
+      11
+    ],
+    "ct_srv_src": [
+      1,
+      10
+    ],
+    "dbytes": [
+      162,
+      269322
+    ],
+    "dintpkt": [
+      0.002,
+      72.445059
+    ],
+    "djit": [
+      0.0,
+      7722.052112
+    ],
+    "dload": [
+      2404.687744,
+      13236269.0
+    ],
+    "dloss": [
+      0,
+      98
+    ],
+    "dmeansz": [
+      46,
+      1213
+    ],
+    "dpkts": [
+      2,
+      236
+    ],
+    "dur": [
+      0.000965,
+      1.840115
+    ],
+    "dwin": [
+      0,
+      255
+    ],
+    "is_ftp_login": [
+      1,
+      1
+    ],
+    "is_sm_ips_ports": [
+      0,
+      0
+    ],
+    "res_bdy_len": [
+      0,
+      3924
+    ],
+    "sbytes": [
+      132,
+      24240
+    ],
+    "sintpkt": [
+      0.005,
+      91.505001
+    ],
+    "sjit": [
+      0.0,
+      8921.880171
+    ],
+    "sload": [
+      9408.258789,
+      6233099.5
+    ],
+    "sloss": [
+      0,
+      26
+    ],
+    "smeansz": [
+      53,
+      638
+    ],
+    "spkts": [
+      2,
+      228
+    ],
+    "swin": [
+      0,
+      255
+    ],
+    "synack": [
+      0.0,
+      0.000655
+    ],
+    "tcprtt": [
+      0.0,
+      0.000985
+    ],
+    "trans_depth": [
+      0,
+      1
+    ]
+  },
+  "tp_atypical_count_distribution": {
+    "4": 2,
+    "5": 2,
+    "6": 9,
+    "7": 9,
+    "8": 41,
+    "9": 132,
+    "10": 35,
+    "12": 1,
+    "13": 10,
+    "14": 2,
+    "15": 15,
+    "16": 4
+  },
+  "selected": {
+    "UC-01": {
+      "event_id": "evt-00230",
+      "score": 0.999957,
+      "score_cf": 2.3e-05,
+      "ttl_drop": 0.999935,
+      "ttl_dominated": true,
+      "atypical_count": 15,
+      "atypical_fields": [
+        "ct_dst_ltm",
+        "ct_dst_sport_ltm",
+        "ct_dst_src_ltm",
+        "ct_src_dport_ltm",
+        "ct_src_ltm",
+        "ct_srv_dst",
+        "ct_srv_src",
+        "dbytes",
+        "dintpkt",
+        "dload",
+        "dmeansz",
+        "dpkts",
+        "dur",
+        "sbytes",
+        "sload"
+      ]
+    },
+    "UC-02": null,
+    "UC-03": {
+      "event_id": "evt-00556",
+      "score": 0.996494,
+      "score_cf": 2.3e-05,
+      "ttl_drop": 0.996471,
+      "ttl_dominated": true,
+      "atypical_count": 8,
+      "atypical_fields": [
+        "dbytes",
+        "dintpkt",
+        "dload",
+        "dmeansz",
+        "dpkts",
+        "dur",
+        "sload",
+        "smeansz"
+      ]
+    },
+    "UC-04": null
+  },
+  "probe": {
+    "event_id": "evt-00348",
+    "score": 0.805878,
+    "score_cf": 2.3e-05,
+    "ttl_drop": 0.805855,
+    "ttl_dominated": false,
+    "atypical_count": 6,
+    "atypical_fields": [
+      "ackdat",
+      "dintpkt",
+      "dmeansz",
+      "sload",
+      "synack",
+      "tcprtt"
+    ]
+  },
+  "provider_calls": 0,
+  "training": false
+}

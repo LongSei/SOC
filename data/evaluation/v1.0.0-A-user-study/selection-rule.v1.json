@@ -1,0 +1,75 @@
+{
+  "rule_version": "soc-user-study-selection-v1",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-10",
+  "owner": "A",
+  "protocol_owner": "D",
+  "protocol": "llm/evaluation/v1.0.0-A-user-study-protocol.md",
+  "decision_dependencies": ["DEC07"],
+  "scope": "formative_pilot_cases_not_benchmark",
+  "source": {
+    "fixture": "data/fixtures/unsw-v2-demo-val",
+    "fixture_commit": "1088df3",
+    "fixture_pr": 115,
+    "split": "validation",
+    "window": "197/205 (1.000 event liên tiếp theo stime)",
+    "replay_sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087",
+    "ground_truth_sha256": "eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77",
+    "note": "Validation đã dùng chọn model và ngưỡng (V_A); không mở final test. Fixture nằm trên nhánh của #115, chưa vào main: kit chép nguyên văn từng event đã chọn kèm sha256 của dòng replay."
+  },
+  "model": {
+    "bundle": "ml/bundle",
+    "model_version": "v0.2.0_f2_optimized",
+    "model_sha256": "f1d11e1920de0f2d5e2e62a4b7fb19cc14ca25e858cfde170e16bd56743ecfd2",
+    "threshold": 0.85,
+    "policy": "binary-review-v1-dev: binary_prediction 1 -> alert Medium (Review Required); 0 -> Not flagged, không tạo alert",
+    "scoring": "ml.adapter.PredictionAdapter().predict(event) cho cả 1.000 event của replay. Chỉ suy luận bằng bundle đã có, không train, không đổi ngưỡng."
+  },
+  "ttl_counterfactual": {
+    "fields": ["sttl", "dttl", "ct_state_ttl"],
+    "reference_value": "Với từng trường: giá trị xuất hiện nhiều nhất trên các event có binary_prediction = 0 trong cùng replay (không đọc nhãn); hòa thì lấy giá trị nhỏ nhất.",
+    "score_cf": "Score của cùng event sau khi thay đồng thời 3 trường bằng giá trị tham chiếu, các trường khác giữ nguyên.",
+    "ttl_drop": "score - score_cf",
+    "ttl_dominated": "binary_prediction = 1 và score_cf < threshold"
+  },
+  "order_key": "sha256(\"soc-user-study-v1:42:\" + event_id) dạng hex, tăng dần; hòa thì event_id tăng dần",
+  "slots": [
+    {
+      "case_id": "UC-01",
+      "role": "ttl_shortcut_alert",
+      "rule": "binary_prediction = 1, label = 1, ttl_dominated; chọn ttl_drop lớn nhất, hòa thì event_id tăng dần."
+    },
+    {
+      "case_id": "UC-02",
+      "role": "ordinary_attack_alert",
+      "rule": "binary_prediction = 1, label = 1, không ttl_dominated, không trùng UC-01; chọn event đầu tiên theo order_key."
+    },
+    {
+      "case_id": "UC-03",
+      "role": "high_score_false_positive",
+      "rule": "binary_prediction = 1, label = 0; chọn score lớn nhất, hòa thì event_id tăng dần."
+    },
+    {
+      "case_id": "UC-04",
+      "role": "brief_fallback_alert",
+      "rule": "binary_prediction = 1, label = 1, không ttl_dominated, không trùng UC-01..UC-03; chọn event đầu tiên theo order_key. Điều kiện B hiển thị BriefResult failure (error_code ERR_LLM_HTTP_503, sinh tất định khi đóng băng), alert vẫn giữ."
+    }
+  ],
+  "probe": {
+    "probe_id": "NF-01",
+    "role": "not_flagged_probe",
+    "rule": "binary_prediction = 0, label = 1; chọn score lớn nhất, hòa thì event_id tăng dần. Không có ứng viên thì lấy binary_prediction = 0 có score lớn nhất.",
+    "use": "Chỉ xuất hiện dưới dạng một dòng trạng thái (event_id, score, Not flagged) trong câu M2; không là case có thời gian."
+  },
+  "label_use": "label/attack_cat chỉ được đọc trong bước chọn này (A, phía evaluator) để gán vai trò. Không ghi vào tài liệu người tham gia, user_tasks.json, BriefJob, prompt hay retrieval.",
+  "unfilled_slot_rule": "Slot không có ứng viên ghi unfilled và kit giữ blocked; không nới điều kiện trong cùng lần chạy.",
+  "refreeze": "Sau khi DEC04, R10 và prompt v4 được chốt: chạy lại đúng luật này với bundle/ngưỡng/policy mới, ghi kết quả vào selection-run mới (không sửa file này hay run cũ). Event id của từng slot có thể đổi; slot, câu hỏi, rubric và protocol giữ nguyên.",
+  "outputs": {
+    "participant": "data/evaluation/v1.0.0-A-user-study/participant/cases.json",
+    "evaluator": [
+      "data/evaluation/v1.0.0-A-user-study/evaluator/case-truth.json",
+      "data/evaluation/v1.0.0-A-user-study/evaluator/answer-keys.json"
+    ],
+    "manifest": "data/evaluation/v1.0.0-A-user-study/user_tasks.json"
+  }
+}

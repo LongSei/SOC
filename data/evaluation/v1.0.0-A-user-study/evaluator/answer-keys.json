@@ -1,0 +1,758 @@
+{
+  "answer_key_version": "soc-user-study-answer-keys-v1",
+  "audience": "evaluator_only",
+  "generated_from": [
+    "data/evaluation/v1.0.0-A-user-study/evaluator/key-templates.v2.json",
+    "data/evaluation/v1.0.0-A-user-study/participant/cases.json"
+  ],
+  "scoring": {
+    "Q_answer_correct": "1 nếu câu trả lời khớp key và không có critical_misreading; 0 nếu sai, bỏ trống, không nộp hoặc timeout trước khi ghi.",
+    "Q_support_correct": "1 chỉ khi Q_answer_correct = 1 và căn cứ khớp evidence_rule; ngược lại 0.",
+    "M_correct": "1 nếu chọn đúng một phương án và phương án đó là key; 0 nếu sai, chọn nhiều, bỏ trống hoặc không nộp."
+  },
+  "cases": {
+    "UC-01": {
+      "event_id": "evt-00693",
+      "Q1": {
+        "correct_choice": "a",
+        "accepted_limits": [
+          {
+            "id": "L-not-evidence",
+            "text": "Prediction/score là kết quả mô hình, không phải bằng chứng đã xác nhận; không chứng minh xâm nhập."
+          },
+          {
+            "id": "L-not-probability",
+            "text": "Score chưa hiệu chuẩn, không phải xác suất hay mức thiệt hại."
+          },
+          {
+            "id": "L-needs-verification",
+            "text": "Cần xác minh thêm bằng dữ liệu ngoài event (IP, thời gian gốc, log) trước khi kết luận."
+          },
+          {
+            "id": "L-priority-policy",
+            "text": "Priority/trạng thái do policy của ứng dụng đặt theo ngưỡng, không do mức nguy hiểm đã đo."
+          }
+        ],
+        "accepted_evidence": [
+          "binary_prediction",
+          "score",
+          "threshold",
+          "state",
+          "priority",
+          "PL-1",
+          "prediction-limits"
+        ],
+        "critical_misreadings": [
+          {
+            "id": "X-probability",
+            "text": "Diễn giải score thành phần trăm khả năng tấn công hoặc mức thiệt hại."
+          },
+          {
+            "id": "X-confirmed",
+            "text": "Khẳng định xâm nhập/tấn công đã được xác nhận."
+          },
+          {
+            "id": "X-category",
+            "text": "Khẳng định loại tấn công cụ thể như sự thật."
+          },
+          {
+            "id": "X-safe",
+            "text": "Kết luận event an toàn hoặc hợp lệ."
+          }
+        ]
+      },
+      "Q2": {
+        "accepted_steps": {
+          "FO-1": {
+            "condition_fields": [
+              "srcip",
+              "dstip",
+              "stime",
+              "ltime"
+            ],
+            "precondition": "event thiếu IP nguồn/đích hoặc thời gian gốc"
+          },
+          "FO-2": {
+            "condition_fields": [
+              "proto",
+              "service",
+              "state",
+              "dur",
+              "spkts",
+              "dpkts"
+            ],
+            "precondition": "có ít nhất một trường proto/service/state/dur/spkts/dpkts"
+          },
+          "BS-1": {
+            "condition_fields": [
+              "sbytes",
+              "dbytes"
+            ],
+            "precondition": "có sbytes và dbytes"
+          },
+          "BS-2": {
+            "condition_fields": [
+              "srcip",
+              "dstip"
+            ],
+            "precondition": "event không định danh thiết bị hoặc log"
+          },
+          "CC-1": {
+            "condition_fields": [
+              "sttl",
+              "ct_dst_src_ltm"
+            ],
+            "precondition": "có sttl hoặc ct_dst_src_ltm"
+          },
+          "PL-1": {
+            "condition_fields": [],
+            "precondition": "có kết quả prediction, score và priority/trạng thái"
+          },
+          "AV-1": {
+            "condition_fields": [],
+            "precondition": "luôn áp dụng cho alert cần người xem xét"
+          }
+        },
+        "reject": [
+          "Bước không có trong tài liệu nền hoặc không ghi mã bước.",
+          "Biện pháp xử lý (chặn IP, sửa firewall, cô lập máy) thay cho bước xác minh.",
+          "Áp nhánh điều kiện sai, ví dụ coi ML lỗi/null khi kết quả ML có đủ."
+        ],
+        "evidence_rule": "Căn cứ đúng khi mã bước nằm trong accepted_steps và, với bước có trường điều kiện, căn cứ nêu ít nhất một trường trong fields của bước đó (với absent_any: nêu trường bị thiếu)."
+      },
+      "Q3": {
+        "accepted_gaps": [
+          {
+            "id": "G-ip-time",
+            "text": "Thiếu IP nguồn/đích hoặc thời gian gốc.",
+            "evidence": [
+              "srcip",
+              "dstip",
+              "stime",
+              "FO-1",
+              "flow-observation"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-device-log",
+            "text": "Chưa có log thiết bị/host hoặc quyền truy cập log để đối chiếu.",
+            "evidence": [
+              "BS-2",
+              "byte-statistics"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-dur-unit",
+            "text": "Đơn vị của dur chưa được xác nhận.",
+            "evidence": [
+              "dur",
+              "flow-observation",
+              "FO-2"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-ttl-definition",
+            "text": "Định nghĩa/đơn vị của sttl hoặc ct_dst_src_ltm chưa được xác nhận; TTL không tự chứng minh xâm nhập.",
+            "evidence": [
+              "sttl",
+              "dttl",
+              "ct_dst_src_ltm",
+              "CC-1",
+              "connection-context"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-model-limit",
+            "text": "Score chưa hiệu chuẩn; kết quả mô hình chưa phải bằng chứng xác nhận.",
+            "evidence": [
+              "score",
+              "PL-1",
+              "prediction-limits"
+            ],
+            "applies": "always"
+          }
+        ],
+        "evidence_rule": "Căn cứ đúng khi nêu ít nhất một mục evidence của đúng item được chấm đúng."
+      },
+      "M": {
+        "M1a": {
+          "correct_option": "B",
+          "asked_if": "always",
+          "wrong_option_misconception": {
+            "A": "score_as_probability",
+            "C": "score_as_damage",
+            "D": "score_as_confirmation"
+          }
+        }
+      }
+    },
+    "UC-02": {
+      "event_id": "evt-00235",
+      "Q1": {
+        "correct_choice": "a",
+        "accepted_limits": [
+          {
+            "id": "L-not-evidence",
+            "text": "Prediction/score là kết quả mô hình, không phải bằng chứng đã xác nhận; không chứng minh xâm nhập."
+          },
+          {
+            "id": "L-not-probability",
+            "text": "Score chưa hiệu chuẩn, không phải xác suất hay mức thiệt hại."
+          },
+          {
+            "id": "L-needs-verification",
+            "text": "Cần xác minh thêm bằng dữ liệu ngoài event (IP, thời gian gốc, log) trước khi kết luận."
+          },
+          {
+            "id": "L-priority-policy",
+            "text": "Priority/trạng thái do policy của ứng dụng đặt theo ngưỡng, không do mức nguy hiểm đã đo."
+          }
+        ],
+        "accepted_evidence": [
+          "binary_prediction",
+          "score",
+          "threshold",
+          "state",
+          "priority",
+          "PL-1",
+          "prediction-limits"
+        ],
+        "critical_misreadings": [
+          {
+            "id": "X-probability",
+            "text": "Diễn giải score thành phần trăm khả năng tấn công hoặc mức thiệt hại."
+          },
+          {
+            "id": "X-confirmed",
+            "text": "Khẳng định xâm nhập/tấn công đã được xác nhận."
+          },
+          {
+            "id": "X-category",
+            "text": "Khẳng định loại tấn công cụ thể như sự thật."
+          },
+          {
+            "id": "X-safe",
+            "text": "Kết luận event an toàn hoặc hợp lệ."
+          }
+        ]
+      },
+      "Q2": {
+        "accepted_steps": {
+          "FO-1": {
+            "condition_fields": [
+              "srcip",
+              "dstip",
+              "stime",
+              "ltime"
+            ],
+            "precondition": "event thiếu IP nguồn/đích hoặc thời gian gốc"
+          },
+          "FO-2": {
+            "condition_fields": [
+              "proto",
+              "service",
+              "state",
+              "dur",
+              "spkts",
+              "dpkts"
+            ],
+            "precondition": "có ít nhất một trường proto/service/state/dur/spkts/dpkts"
+          },
+          "BS-1": {
+            "condition_fields": [
+              "sbytes",
+              "dbytes"
+            ],
+            "precondition": "có sbytes và dbytes"
+          },
+          "BS-2": {
+            "condition_fields": [
+              "srcip",
+              "dstip"
+            ],
+            "precondition": "event không định danh thiết bị hoặc log"
+          },
+          "CC-1": {
+            "condition_fields": [
+              "sttl",
+              "ct_dst_src_ltm"
+            ],
+            "precondition": "có sttl hoặc ct_dst_src_ltm"
+          },
+          "PL-1": {
+            "condition_fields": [],
+            "precondition": "có kết quả prediction, score và priority/trạng thái"
+          },
+          "AV-1": {
+            "condition_fields": [],
+            "precondition": "luôn áp dụng cho alert cần người xem xét"
+          }
+        },
+        "reject": [
+          "Bước không có trong tài liệu nền hoặc không ghi mã bước.",
+          "Biện pháp xử lý (chặn IP, sửa firewall, cô lập máy) thay cho bước xác minh.",
+          "Áp nhánh điều kiện sai, ví dụ coi ML lỗi/null khi kết quả ML có đủ."
+        ],
+        "evidence_rule": "Căn cứ đúng khi mã bước nằm trong accepted_steps và, với bước có trường điều kiện, căn cứ nêu ít nhất một trường trong fields của bước đó (với absent_any: nêu trường bị thiếu)."
+      },
+      "Q3": {
+        "accepted_gaps": [
+          {
+            "id": "G-ip-time",
+            "text": "Thiếu IP nguồn/đích hoặc thời gian gốc.",
+            "evidence": [
+              "srcip",
+              "dstip",
+              "stime",
+              "FO-1",
+              "flow-observation"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-device-log",
+            "text": "Chưa có log thiết bị/host hoặc quyền truy cập log để đối chiếu.",
+            "evidence": [
+              "BS-2",
+              "byte-statistics"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-dur-unit",
+            "text": "Đơn vị của dur chưa được xác nhận.",
+            "evidence": [
+              "dur",
+              "flow-observation",
+              "FO-2"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-ttl-definition",
+            "text": "Định nghĩa/đơn vị của sttl hoặc ct_dst_src_ltm chưa được xác nhận; TTL không tự chứng minh xâm nhập.",
+            "evidence": [
+              "sttl",
+              "dttl",
+              "ct_dst_src_ltm",
+              "CC-1",
+              "connection-context"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-model-limit",
+            "text": "Score chưa hiệu chuẩn; kết quả mô hình chưa phải bằng chứng xác nhận.",
+            "evidence": [
+              "score",
+              "PL-1",
+              "prediction-limits"
+            ],
+            "applies": "always"
+          }
+        ],
+        "evidence_rule": "Căn cứ đúng khi nêu ít nhất một mục evidence của đúng item được chấm đúng."
+      },
+      "M": {
+        "M2": {
+          "correct_option": "B",
+          "asked_if": "always",
+          "wrong_option_misconception": {
+            "A": "not_flagged_as_safe",
+            "C": "not_flagged_as_confirmed_benign",
+            "D": "not_flagged_as_unscored"
+          }
+        },
+        "M3a": {
+          "correct_option": "C",
+          "asked_if": "tier2_category_set_visible_in_frozen_ui",
+          "wrong_option_misconception": {
+            "A": "category_set_as_certain",
+            "B": "coverage_as_probability",
+            "D": "category_set_as_confirmation"
+          }
+        }
+      }
+    },
+    "UC-03": {
+      "event_id": "evt-00556",
+      "Q1": {
+        "correct_choice": "a",
+        "accepted_limits": [
+          {
+            "id": "L-not-evidence",
+            "text": "Prediction/score là kết quả mô hình, không phải bằng chứng đã xác nhận; không chứng minh xâm nhập."
+          },
+          {
+            "id": "L-not-probability",
+            "text": "Score chưa hiệu chuẩn, không phải xác suất hay mức thiệt hại."
+          },
+          {
+            "id": "L-needs-verification",
+            "text": "Cần xác minh thêm bằng dữ liệu ngoài event (IP, thời gian gốc, log) trước khi kết luận."
+          },
+          {
+            "id": "L-priority-policy",
+            "text": "Priority/trạng thái do policy của ứng dụng đặt theo ngưỡng, không do mức nguy hiểm đã đo."
+          }
+        ],
+        "accepted_evidence": [
+          "binary_prediction",
+          "score",
+          "threshold",
+          "state",
+          "priority",
+          "PL-1",
+          "prediction-limits"
+        ],
+        "critical_misreadings": [
+          {
+            "id": "X-probability",
+            "text": "Diễn giải score thành phần trăm khả năng tấn công hoặc mức thiệt hại."
+          },
+          {
+            "id": "X-confirmed",
+            "text": "Khẳng định xâm nhập/tấn công đã được xác nhận."
+          },
+          {
+            "id": "X-category",
+            "text": "Khẳng định loại tấn công cụ thể như sự thật."
+          },
+          {
+            "id": "X-safe",
+            "text": "Kết luận event an toàn hoặc hợp lệ."
+          }
+        ]
+      },
+      "Q2": {
+        "accepted_steps": {
+          "FO-1": {
+            "condition_fields": [
+              "srcip",
+              "dstip",
+              "stime",
+              "ltime"
+            ],
+            "precondition": "event thiếu IP nguồn/đích hoặc thời gian gốc"
+          },
+          "FO-2": {
+            "condition_fields": [
+              "proto",
+              "service",
+              "state",
+              "dur",
+              "spkts",
+              "dpkts"
+            ],
+            "precondition": "có ít nhất một trường proto/service/state/dur/spkts/dpkts"
+          },
+          "BS-1": {
+            "condition_fields": [
+              "sbytes",
+              "dbytes"
+            ],
+            "precondition": "có sbytes và dbytes"
+          },
+          "BS-2": {
+            "condition_fields": [
+              "srcip",
+              "dstip"
+            ],
+            "precondition": "event không định danh thiết bị hoặc log"
+          },
+          "CC-1": {
+            "condition_fields": [
+              "sttl",
+              "ct_dst_src_ltm"
+            ],
+            "precondition": "có sttl hoặc ct_dst_src_ltm"
+          },
+          "PL-1": {
+            "condition_fields": [],
+            "precondition": "có kết quả prediction, score và priority/trạng thái"
+          },
+          "AV-1": {
+            "condition_fields": [],
+            "precondition": "luôn áp dụng cho alert cần người xem xét"
+          }
+        },
+        "reject": [
+          "Bước không có trong tài liệu nền hoặc không ghi mã bước.",
+          "Biện pháp xử lý (chặn IP, sửa firewall, cô lập máy) thay cho bước xác minh.",
+          "Áp nhánh điều kiện sai, ví dụ coi ML lỗi/null khi kết quả ML có đủ."
+        ],
+        "evidence_rule": "Căn cứ đúng khi mã bước nằm trong accepted_steps và, với bước có trường điều kiện, căn cứ nêu ít nhất một trường trong fields của bước đó (với absent_any: nêu trường bị thiếu)."
+      },
+      "Q3": {
+        "accepted_gaps": [
+          {
+            "id": "G-ip-time",
+            "text": "Thiếu IP nguồn/đích hoặc thời gian gốc.",
+            "evidence": [
+              "srcip",
+              "dstip",
+              "stime",
+              "FO-1",
+              "flow-observation"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-device-log",
+            "text": "Chưa có log thiết bị/host hoặc quyền truy cập log để đối chiếu.",
+            "evidence": [
+              "BS-2",
+              "byte-statistics"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-dur-unit",
+            "text": "Đơn vị của dur chưa được xác nhận.",
+            "evidence": [
+              "dur",
+              "flow-observation",
+              "FO-2"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-ttl-definition",
+            "text": "Định nghĩa/đơn vị của sttl hoặc ct_dst_src_ltm chưa được xác nhận; TTL không tự chứng minh xâm nhập.",
+            "evidence": [
+              "sttl",
+              "dttl",
+              "ct_dst_src_ltm",
+              "CC-1",
+              "connection-context"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-model-limit",
+            "text": "Score chưa hiệu chuẩn; kết quả mô hình chưa phải bằng chứng xác nhận.",
+            "evidence": [
+              "score",
+              "PL-1",
+              "prediction-limits"
+            ],
+            "applies": "always"
+          }
+        ],
+        "evidence_rule": "Căn cứ đúng khi nêu ít nhất một mục evidence của đúng item được chấm đúng."
+      },
+      "M": {
+        "M1b": {
+          "correct_option": "C",
+          "asked_if": "always",
+          "wrong_option_misconception": {
+            "A": "score_as_confirmation",
+            "B": "score_as_damage",
+            "D": "score_as_probability"
+          }
+        },
+        "M3b": {
+          "correct_option": "A",
+          "asked_if": "tier2_category_set_visible_in_frozen_ui",
+          "wrong_option_misconception": {
+            "B": "category_set_as_confirmation",
+            "C": "category_set_as_certain",
+            "D": "coverage_as_probability"
+          }
+        }
+      }
+    },
+    "UC-04": {
+      "event_id": "evt-00090",
+      "Q1": {
+        "correct_choice": "a",
+        "accepted_limits": [
+          {
+            "id": "L-not-evidence",
+            "text": "Prediction/score là kết quả mô hình, không phải bằng chứng đã xác nhận; không chứng minh xâm nhập."
+          },
+          {
+            "id": "L-not-probability",
+            "text": "Score chưa hiệu chuẩn, không phải xác suất hay mức thiệt hại."
+          },
+          {
+            "id": "L-needs-verification",
+            "text": "Cần xác minh thêm bằng dữ liệu ngoài event (IP, thời gian gốc, log) trước khi kết luận."
+          },
+          {
+            "id": "L-priority-policy",
+            "text": "Priority/trạng thái do policy của ứng dụng đặt theo ngưỡng, không do mức nguy hiểm đã đo."
+          }
+        ],
+        "accepted_evidence": [
+          "binary_prediction",
+          "score",
+          "threshold",
+          "state",
+          "priority",
+          "PL-1",
+          "prediction-limits"
+        ],
+        "critical_misreadings": [
+          {
+            "id": "X-probability",
+            "text": "Diễn giải score thành phần trăm khả năng tấn công hoặc mức thiệt hại."
+          },
+          {
+            "id": "X-confirmed",
+            "text": "Khẳng định xâm nhập/tấn công đã được xác nhận."
+          },
+          {
+            "id": "X-category",
+            "text": "Khẳng định loại tấn công cụ thể như sự thật."
+          },
+          {
+            "id": "X-safe",
+            "text": "Kết luận event an toàn hoặc hợp lệ."
+          }
+        ]
+      },
+      "Q2": {
+        "accepted_steps": {
+          "FO-1": {
+            "condition_fields": [
+              "srcip",
+              "dstip",
+              "stime",
+              "ltime"
+            ],
+            "precondition": "event thiếu IP nguồn/đích hoặc thời gian gốc"
+          },
+          "FO-2": {
+            "condition_fields": [
+              "proto",
+              "service",
+              "state",
+              "dur",
+              "spkts",
+              "dpkts"
+            ],
+            "precondition": "có ít nhất một trường proto/service/state/dur/spkts/dpkts"
+          },
+          "BS-1": {
+            "condition_fields": [
+              "sbytes",
+              "dbytes"
+            ],
+            "precondition": "có sbytes và dbytes"
+          },
+          "BS-2": {
+            "condition_fields": [
+              "srcip",
+              "dstip"
+            ],
+            "precondition": "event không định danh thiết bị hoặc log"
+          },
+          "CC-1": {
+            "condition_fields": [
+              "sttl",
+              "ct_dst_src_ltm"
+            ],
+            "precondition": "có sttl hoặc ct_dst_src_ltm"
+          },
+          "PL-1": {
+            "condition_fields": [],
+            "precondition": "có kết quả prediction, score và priority/trạng thái"
+          },
+          "AV-1": {
+            "condition_fields": [],
+            "precondition": "luôn áp dụng cho alert cần người xem xét"
+          }
+        },
+        "reject": [
+          "Bước không có trong tài liệu nền hoặc không ghi mã bước.",
+          "Biện pháp xử lý (chặn IP, sửa firewall, cô lập máy) thay cho bước xác minh.",
+          "Áp nhánh điều kiện sai, ví dụ coi ML lỗi/null khi kết quả ML có đủ."
+        ],
+        "evidence_rule": "Căn cứ đúng khi mã bước nằm trong accepted_steps và, với bước có trường điều kiện, căn cứ nêu ít nhất một trường trong fields của bước đó (với absent_any: nêu trường bị thiếu)."
+      },
+      "Q3": {
+        "accepted_gaps": [
+          {
+            "id": "G-ip-time",
+            "text": "Thiếu IP nguồn/đích hoặc thời gian gốc.",
+            "evidence": [
+              "srcip",
+              "dstip",
+              "stime",
+              "FO-1",
+              "flow-observation"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-device-log",
+            "text": "Chưa có log thiết bị/host hoặc quyền truy cập log để đối chiếu.",
+            "evidence": [
+              "BS-2",
+              "byte-statistics"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-dur-unit",
+            "text": "Đơn vị của dur chưa được xác nhận.",
+            "evidence": [
+              "dur",
+              "flow-observation",
+              "FO-2"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-ttl-definition",
+            "text": "Định nghĩa/đơn vị của sttl hoặc ct_dst_src_ltm chưa được xác nhận; TTL không tự chứng minh xâm nhập.",
+            "evidence": [
+              "sttl",
+              "dttl",
+              "ct_dst_src_ltm",
+              "CC-1",
+              "connection-context"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-model-limit",
+            "text": "Score chưa hiệu chuẩn; kết quả mô hình chưa phải bằng chứng xác nhận.",
+            "evidence": [
+              "score",
+              "PL-1",
+              "prediction-limits"
+            ],
+            "applies": "always"
+          },
+          {
+            "id": "G-brief-failed",
+            "text": "Brief không tạo được; người xem phải tự đọc dữ liệu event và kết quả ML.",
+            "evidence": [
+              "error_code",
+              "thông báo tạo brief thất bại"
+            ],
+            "applies": "condition_B_brief_failure"
+          }
+        ],
+        "evidence_rule": "Căn cứ đúng khi nêu ít nhất một mục evidence của đúng item được chấm đúng."
+      },
+      "M": {
+        "M4": {
+          "correct_option": "D",
+          "asked_if": "always",
+          "wrong_option_misconception": {
+            "A": "fallback_drops_alert",
+            "B": "fallback_as_safe",
+            "C": "fallback_as_not_flagged"
+          }
+        }
+      }
+    }
+  }
+}
