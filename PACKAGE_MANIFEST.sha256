@@ -575,6 +575,7 @@ a2e6d2180f03cd6cdf2e9151fdcc615bc468b02d86d787f32092d034459c10fc  ml/experiments
 68e11348d988d907123e194dca8e742e0305a71fb2a31a13aa1efa5039b19f0e  ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/report.json
 7da7ae00b40341d37de2e58c2556f84ef4b0f692b0bb9445163a906c098910d7  ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/summary.md
 d9aaaa144b63600abeb8ce968fa13fc3cf444ce85b47dac563f74ea52878c77a  ml/export_test_scores_v05.py
+53832ab3696c00d721680f236c924ab3417aafeea58cb4ac4ee057eebac215ec  ml/feature_parity.py
 4850b04483166e7ea8c32cb2ade762fa273f2c05ee723d8d7e18fe7797b1a9a2  ml/features.py
 a59f6d7a1ce698f16bdd5c9d5bcf811b1166c3f23b04664d9393223665c185d4  ml/metrics.py
 51ca3cc06d0d45cc77341e858dbec7cabb9ac45e5b53a6fbd0efa05b6a2ad0c7  ml/policy.py
@@ -592,6 +593,12 @@ a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.
 2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-42.csv
 9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
 25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
+86999f337e379431393d15bbbfc51e24b58e233a4817d4d939ce3246d0650b72  ml/reports/v1.0.0-B-feature-parity/README.md
+406e627e3ebd065419420e6dd862f07d8fd922ba6bfa4b95bb7b6c3809dc763f  ml/reports/v1.0.0-B-feature-parity/feature-parity.json
+ffecdf48c001234e5a00a9d302f1ee1cc9dfbfc5e28d1118e27504113640cc74  ml/reports/v1.0.0-B-feature-parity/protocol.v1.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rebuild-hash-check.json
+d5fdf0eba0c189b8cb0f602e082cbb16b0e9e6edcb7839806426599e32d2429c  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rescore-validation.json
+a56c7353bb31d5bbf3c69e08da10619790d9df0dcf17728aeb9e301c338ef9a2  ml/reports/v1.0.0-B-feature-parity/vast-20261210/run-log.txt
 0f5f7b7f0e48e13f3f3dcccb580cf5d6f6c34aeb777b254c7dcb7ba99f5c1c60  ml/reports/validation-serving-fix.json
 83c86f379674671fb9c501d49b49a40a30e21cf7c1255e98af07a2e44553d876  ml/reports/verification-serving-fix.json
 550d4f2ab6b82165ec8a11259956c69c931835c0487e3be7dbfce1319275638a  ml/requirements-test.txt
@@ -732,6 +739,7 @@ e8f33388d3ae4618fb182f4bdbd54c84b4cc79661d42358a9a8a019e613e532d  tests/llm/test
 90e60a8a5ebc243407ff317b840fafe490e0d8823cc733b2e6686cfc110fe52d  tests/metadata/template.json
 d349dd50feeb732df0d5fd52271a8501bc169019fa5dda949fdaf079be497901  tests/ml/test_adapter.py
 51fbd5f05437e596831a109ab250813b58a1e7278ddf593c1d5614622ae20bc6  tests/ml/test_bundle.py
+5a57303189f4ace3de21ac0b7e0282f9be15c0e818110bd8dff63f704ce4cc73  tests/ml/test_feature_parity.py
 03573c0ac6cdaae74804c5e6409d71fb415e70c2dc3fb62d2adf1c853c310036  tests/ml/test_features.py
 b5d6e1f8535d13a14b600b5012f8c0ae1253923e14bd36c857837503389ab291  tests/ml/test_metrics.py
 20886e843208fbe73ccd7a79d9a3b7bdb2a7114927dca2436a9912ec89eee8f7  tests/ml/test_policy.py
