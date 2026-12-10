@@ -40,3 +40,16 @@ def test_failed_brief_is_openable_and_points_to_flow_data():
     for text in (brief, notice):
         assert "Alert vẫn được giữ" in text and "dữ liệu flow" in text
     assert "BriefFailedNotice" in (ROOT / "app/ui/App.tsx").read_text(encoding="utf-8")
+
+
+def test_brief_failure_toast_is_polite_status_and_read_only():
+    toast = (ROOT / "app/ui/shell/BriefFailureToasts.tsx").read_text(encoding="utf-8")
+    assert 'role="status"' in toast and 'aria-live="polite"' in toast
+    model = (ROOT / "app/ui/shell/briefToastModel.ts").read_text(encoding="utf-8")
+    assert "Alert vẫn được lưu; xem trực tiếp dữ liệu flow." in model
+    assert "%" not in model.split("export function toastMessage", 1)[1]
+    app = (ROOT / "app/ui/App.tsx").read_text(encoding="utf-8")
+    assert "<BriefFailureToasts" in app and "detectFailedTransitions" in app
+    # Toast chỉ đọc: không gọi action/retry từ luồng thông báo.
+    notify = app.split("const notifyBriefFailures", 1)[1].split("const loadData", 1)[0]
+    assert "submitAnalystAction" not in notify and "retry" not in notify.casefold()
