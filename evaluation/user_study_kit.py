@@ -10,6 +10,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import re
 from collections import Counter
 from pathlib import Path
@@ -17,13 +18,16 @@ from pathlib import Path
 from evaluation.cohort_plans import DECISIONS, SETTINGS, build as build_plans, no_labels
 
 KIT = "data/evaluation/v1.0.0-A-user-study"
-RULE = KIT + "/selection-rule.v1.json"
+RULE_V1 = KIT + "/selection-rule.v1.json"
+RULE_V2 = KIT + "/selection-rule.v2.json"
+RULE = RULE_V2  # luật đang hiệu lực; v1 giữ nguyên để tái lập kết quả unfilled
+V1, V2 = "soc-user-study-selection-v1", "soc-user-study-selection-v2"
 QUESTIONS = KIT + "/participant/questions.v1.json"
 CASES = KIT + "/participant/cases.json"
 KEY_TEMPLATES = KIT + "/evaluator/key-templates.v1.json"
 ANSWER_KEYS = KIT + "/evaluator/answer-keys.json"
 CASE_TRUTH = KIT + "/evaluator/case-truth.json"
-SELECTION_RUN = KIT + "/evaluator/selection-run.v1.json"
+SELECTION_RUN = KIT + "/evaluator/selection-run.v2.json"
 RUBRIC = KIT + "/evaluator/rubric.v1.md"
 ACCEPTANCE = KIT + "/evaluator/acceptance-record.v1.json"
 USER_TASKS = KIT + "/user_tasks.json"
@@ -32,6 +36,8 @@ PARTICIPANT_FILES = ("instructions.md", "reference-steps.md", "questions.v1.json
 
 SLOTS = ("UC-01", "UC-02", "UC-03", "UC-04")
 TTL_FIELDS = ("sttl", "dttl", "ct_state_ttl")
+ATYPICAL_EXCLUDE = set(TTL_FIELDS) | {"sport", "dsport", "stcpb", "dtcpb"}
+CATEGORICAL = ("proto", "service", "state")
 ORDER_SALT = "soc-user-study-v1:42:"
 FAILURE_SLOT = "UC-04"
 FAILURE_CODE = "ERR_LLM_HTTP_503"
@@ -102,13 +108,65 @@ def choose(rows, threshold):
         return {p["event_id"] for p in picks.values() if p}
 
     picks["UC-02"] = next((r for r in robust if r["event_id"] not in used()), None)
-    fp = sorted((r for r in rows if r["binary"] == 1 and r["label"] == 0), key=lambda r: (-r["score"], r["event_id"]))
-    picks["UC-03"] = next((r for r in fp if r["event_id"] not in used()), None)
+    picks["UC-03"] = _top_false_positive(rows, used())
     picks["UC-04"] = next((r for r in robust if r["event_id"] not in used()), None)
+    return picks, _probe(rows)
+
+
+def _top_false_positive(rows, used):
+    fp = sorted((r for r in rows if r["binary"] == 1 and r["label"] == 0), key=lambda r: (-r["score"], r["event_id"]))
+    return next((r for r in fp if r["event_id"] not in used), None)
+
+
+def _probe(rows):
     nf = sorted((r for r in rows if r["binary"] == 0 and r["label"] == 1), key=lambda r: (-r["score"], r["event_id"]))
     if not nf:
         nf = sorted((r for r in rows if r["binary"] == 0), key=lambda r: (-r["score"], r["event_id"]))
-    return picks, (nf[0] if nf else None)
+    return nf[0] if nf else None
+
+
+def _nearest_rank(values, q):
+    return values[max(math.ceil(q * len(values)) - 1, 0)]
+
+
+def atypical_fields(events, binary_by_id):
+    """Luật v2: trường khác thường so với event Not flagged (p5-p95 cho số, tần suất < 1% cho phân loại)."""
+    ref = [e["features"] for e in events if binary_by_id[e["event_id"]] == 0]
+    if not ref:
+        raise ValueError("Không có event Not flagged làm quần thể tham chiếu")
+    numeric = sorted({k for f in ref for k, v in f.items()
+                      if k not in ATYPICAL_EXCLUDE and k not in CATEGORICAL and type(v) in (int, float)})
+    bounds = {}
+    for k in numeric:
+        values = sorted(f[k] for f in ref if type(f.get(k)) in (int, float))
+        bounds[k] = (_nearest_rank(values, 0.05), _nearest_rank(values, 0.95))
+    freq = {k: Counter(f.get(k) for f in ref) for k in CATEGORICAL}
+    out = {}
+    for e in events:
+        f = e["features"]
+        flags = [k for k, (lo, hi) in bounds.items() if type(f.get(k)) in (int, float) and not lo <= f[k] <= hi]
+        flags += [k for k in CATEGORICAL if freq[k][f.get(k)] < 0.01 * len(ref)]
+        out[e["event_id"]] = flags
+    return out, bounds
+
+
+def choose_v2(rows, threshold):
+    """rows cần thêm atypical_count. UC-01 ít dấu hiệu ngoài TTL nhất, UC-02 nhiều nhất (luật v2)."""
+    for r in rows:
+        r["ttl_dominated"] = r["binary"] == 1 and r["score_cf"] < threshold
+        r["ttl_drop"] = r["score"] - r["score_cf"]
+    tp = [r for r in rows if r["binary"] == 1 and r["label"] == 1]
+    picks = {"UC-01": min(tp, key=lambda r: (r["atypical_count"], order_key(r["event_id"])), default=None)}
+
+    def used():
+        return {p["event_id"] for p in picks.values() if p}
+
+    picks["UC-02"] = min((r for r in tp if r["event_id"] not in used()),
+                         key=lambda r: (-r["atypical_count"], order_key(r["event_id"])), default=None)
+    picks["UC-03"] = _top_false_positive(rows, used())
+    picks["UC-04"] = min((r for r in tp if r["event_id"] not in used()), key=lambda r: order_key(r["event_id"]),
+                         default=None)
+    return picks, _probe(rows)
 
 
 def _render(text, values):
@@ -167,10 +225,16 @@ def render_keys(cases, templates, bank):
             "generated_from": [KEY_TEMPLATES, CASES], "scoring": templates["scoring"], "cases": out}
 
 
-def build_kit(root, events, truth, predict, threshold, model_info):
-    """predict(event) -> dict của ml.adapter. truth: event_id -> (label, attack_cat)."""
+def build_kit(root, events, truth, predict, threshold, model_info, rule_path=RULE):
+    """predict(event) -> dict của ml.adapter. truth: event_id -> (label, attack_cat).
+
+    Luôn ghi selection-run của luật được chạy; chỉ ghi tài liệu kit khi đủ 4 slot và probe.
+    """
     root = Path(root)
-    rule = read_json(root / RULE)
+    rule = read_json(root / rule_path)
+    version = rule["rule_version"]
+    if version not in (V1, V2):
+        raise ValueError("Luật chọn không hỗ trợ: " + version)
     bank = read_json(root / QUESTIONS)
     templates = read_json(root / KEY_TEMPLATES)
     by_id = {e["event_id"]: e for e in events}
@@ -181,15 +245,19 @@ def build_kit(root, events, truth, predict, threshold, model_info):
         raise ValueError("Có event không chấm được điểm; luật v1 không xử lý trường hợp này")
     binary = {i: p["binary_prediction"] for i, p in preds.items()}
     reference = ttl_reference(events, binary)
+    atypical, bounds = atypical_fields(events, binary)
     rows = []
     for e in events:
         cf = dict(e, features=dict(e["features"], **reference))
         rows.append({"event_id": e["event_id"], "score": preds[e["event_id"]]["score"],
                      "binary": binary[e["event_id"]], "score_cf": predict(cf)["score"],
-                     "label": truth[e["event_id"]][0]})
-    picks, probe = choose(rows, threshold)
-    if any(p is None for p in picks.values()) or probe is None:
-        raise ValueError("Có slot không có ứng viên: " + json.dumps({k: v is None for k, v in picks.items()}))
+                     "label": truth[e["event_id"]][0], "atypical": atypical[e["event_id"]],
+                     "atypical_count": len(atypical[e["event_id"]])})
+    picks, probe = (choose if version == V1 else choose_v2)(rows, threshold)
+    run = _run_record(rule, model_info, rows, reference, bounds, picks, probe)
+    dump_json(root / rule["outputs"].get("run_record", KIT + "/evaluator/selection-run.v1.json"), run)
+    if run["status"] != "filled":
+        return run
     probe_values = {"probe_event_id": probe["event_id"], "probe_score": _fmt(probe["score"])}
     cases = []
     for slot in SLOTS:
@@ -232,23 +300,6 @@ def build_kit(root, events, truth, predict, threshold, model_info):
         "probe": {"probe_id": "NF-01", "event_id": probe["event_id"], "role": rule["probe"]["role"],
                   "label": truth[probe["event_id"]][0], "attack_cat": truth[probe["event_id"]][1]}}
     dump_json(root / CASE_TRUTH, case_truth)
-    labels = Counter((r["binary"], r["label"]) for r in rows)
-
-    def brief_row(r):
-        return {"event_id": r["event_id"], "score": round(r["score"], 6), "score_cf": round(r["score_cf"], 6),
-                "ttl_drop": round(r["ttl_drop"], 6), "ttl_dominated": r["ttl_dominated"]}
-
-    run = {"audience": "evaluator_only", "selection_rule": rule["rule_version"], "model": model_info,
-           "source_replay_sha256": rule["source"]["replay_sha256"], "events": len(rows),
-           "confusion_at_threshold": {"tp": labels[(1, 1)], "fp": labels[(1, 0)], "fn": labels[(0, 1)],
-                                      "tn": labels[(0, 0)]},
-           "ttl_reference_values": reference,
-           "candidates": {"ttl_dominated_tp": sum(r["ttl_dominated"] and r["label"] == 1 for r in rows),
-                          "robust_tp": sum(r["binary"] == 1 and r["label"] == 1 and not r["ttl_dominated"] for r in rows),
-                          "fp": labels[(1, 0)], "fn": labels[(0, 1)]},
-           "selected": {slot: brief_row(picks[slot]) for slot in SLOTS}, "probe": brief_row(probe),
-           "provider_calls": 0, "training": False}
-    dump_json(root / SELECTION_RUN, run)
     plan = next(p for p in build_plans(root) if p["group"] == "user_tasks")
     plan.update(task_id="v1.0.0-A", selection_rule=rule["rule_version"], expected_N=len(cases),
                 sources=[{"path": rule["source"]["fixture"] + "/runtime/replay.jsonl",
@@ -259,6 +310,34 @@ def build_kit(root, events, truth, predict, threshold, model_info):
     plan["limitations"] = plan["limitations"] + LIMITATIONS
     dump_json(root / USER_TASKS, plan)
     return run
+
+
+def _run_record(rule, model_info, rows, reference, bounds, picks, probe):
+    labels = Counter((r["binary"], r["label"]) for r in rows)
+
+    def brief_row(r):
+        if r is None:
+            return None
+        return {"event_id": r["event_id"], "score": round(r["score"], 6), "score_cf": round(r["score_cf"], 6),
+                "ttl_drop": round(r["ttl_drop"], 6), "ttl_dominated": r["ttl_dominated"],
+                "atypical_count": r["atypical_count"], "atypical_fields": r["atypical"]}
+
+    tp = [r for r in rows if r["binary"] == 1 and r["label"] == 1]
+    unfilled = [slot for slot in SLOTS if picks[slot] is None] + ([] if probe else ["NF-01"])
+    return {"audience": "evaluator_only", "selection_rule": rule["rule_version"],
+            "status": "unfilled" if unfilled else "filled", "unfilled": unfilled, "model": model_info,
+            "source_replay_sha256": rule["source"]["replay_sha256"], "events": len(rows),
+            "confusion_at_threshold": {"tp": labels[(1, 1)], "fp": labels[(1, 0)], "fn": labels[(0, 1)],
+                                       "tn": labels[(0, 0)]},
+            "ttl_reference_values": reference,
+            "ttl_counterfactual": {"tp_ttl_dominated": sum(r["ttl_dominated"] for r in tp),
+                                   "tp_max_score_cf": round(max((r["score_cf"] for r in tp), default=0.0), 6),
+                                   "fp_ttl_dominated": sum(r["ttl_dominated"] for r in rows
+                                                           if r["binary"] == 1 and r["label"] == 0)},
+            "atypical_bounds_p5_p95": {k: list(v) for k, v in bounds.items()},
+            "tp_atypical_count_distribution": dict(sorted(Counter(r["atypical_count"] for r in tp).items())),
+            "selected": {slot: brief_row(picks[slot]) for slot in SLOTS}, "probe": brief_row(probe),
+            "provider_calls": 0, "training": False}
 
 
 EXPECTED_BEHAVIOR = ("Alert/kết quả ML xem được ở cả hai điều kiện; brief lỗi không làm mất alert; "
@@ -430,6 +509,12 @@ def check_kit(root):
                 rendered = q["text"] + " ".join(q["options"].values())
                 if key not in q["options"] or len(q["options"]) != 4 or re.search(r"\{\w+\}", rendered):
                     raise ValueError("Câu trắc nghiệm/đáp án không hợp lệ: " + q["qid"])
+    run = read_json(root / SELECTION_RUN)
+    if cases["selection_rule"] != rule["rule_version"] or run["selection_rule"] != rule["rule_version"] or \
+            run["status"] != "filled" or truth["selection_rule"] != rule["rule_version"]:
+        raise ValueError("Kit không sinh từ luật chọn đang hiệu lực")
+    if [run["selected"][s]["event_id"] for s in SLOTS] != [c["event"]["event_id"] for c in cases["cases"]]:
+        raise ValueError("selection-run không khớp case đã hiển thị")
     if render_keys(cases["cases"], templates, bank) != keys:
         raise ValueError("answer-keys.json không tái lập được từ key-templates và cases")
     check_user_tasks(read_json(root / USER_TASKS), root)
@@ -470,12 +555,13 @@ def main(argv=None):
     parser.add_argument("action", choices=("select", "check"))
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--fixture", type=Path, help="Thư mục fixture unsw-v2-demo-val (runtime/ và evaluator/)")
+    parser.add_argument("--rule", default=RULE, help="Đường dẫn luật chọn (mặc định luật đang hiệu lực)")
     args = parser.parse_args(argv)
     if args.action == "select":
         if not args.fixture:
             parser.error("select cần --fixture")
         from ml.adapter import PredictionAdapter
-        rule = read_json(args.root / RULE)
+        rule = read_json(args.root / args.rule)
         if sha256_file(args.fixture / "runtime/replay.jsonl") != rule["source"]["replay_sha256"] or \
                 sha256_file(args.fixture / "evaluator/ground_truth.csv") != rule["source"]["ground_truth_sha256"]:
             raise SystemExit("Fixture khác hash đã khai báo trong selection-rule.v1.json")
@@ -486,8 +572,10 @@ def main(argv=None):
         events, truth = load_fixture(args.fixture)
         run = build_kit(args.root, events, truth, adapter.predict, adapter.threshold,
                         {"bundle": rule["model"]["bundle"], "model_version": adapter.model_version,
-                         "model_sha256": rule["model"]["model_sha256"], "threshold": round(adapter.threshold, 4)})
-        print(json.dumps({k: run[k] for k in ("events", "confusion_at_threshold", "candidates", "provider_calls")}))
+                         "model_sha256": rule["model"]["model_sha256"], "threshold": round(adapter.threshold, 4)},
+                        rule_path=args.rule)
+        print(json.dumps({k: run[k] for k in ("selection_rule", "status", "unfilled", "events", "confusion_at_threshold",
+                                               "ttl_counterfactual", "provider_calls")}))
     else:
         print(json.dumps(check_kit(args.root), ensure_ascii=False))
     return 0

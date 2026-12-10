@@ -48,6 +48,38 @@ def test_choose_leaves_slot_unfilled_instead_of_relaxing():
     assert picks["UC-02"]["event_id"] == "e01" and probe["event_id"] == "e03"
 
 
+def test_choose_v2_uses_atypicality_extremes_and_order_key():
+    rows = [
+        dict(_row("e01", 0.99, 1, 0.0, 1), atypical_count=0),
+        dict(_row("e02", 0.99, 1, 0.0, 1), atypical_count=0),
+        dict(_row("e03", 0.97, 1, 0.0, 1), atypical_count=7),
+        dict(_row("e04", 0.93, 1, 0.0, 1), atypical_count=3),
+        dict(_row("e05", 0.92, 1, 0.0, 1), atypical_count=2),
+        dict(_row("e06", 0.98, 1, 0.0, 0), atypical_count=1),
+        dict(_row("e07", 0.60, 0, 0.6, 1), atypical_count=4),
+    ]
+    picks, probe = kit.choose_v2(rows, 0.85)
+    assert picks["UC-01"]["event_id"] == min(["e01", "e02"], key=kit.order_key)
+    assert picks["UC-02"]["event_id"] == "e03" and picks["UC-03"]["event_id"] == "e06"
+    rest = [e for e in ("e01", "e02", "e04", "e05") if e != picks["UC-01"]["event_id"]]
+    assert picks["UC-04"]["event_id"] == min(rest, key=kit.order_key)
+    assert probe["event_id"] == "e07"
+    picks, _ = kit.choose_v2(rows[:1] + rows[5:], 0.85)
+    assert picks["UC-02"] is None and picks["UC-04"] is None
+
+
+def test_atypical_fields_use_not_flagged_reference_and_skip_ttl_ports():
+    base = {"sbytes": 100, "sttl": 31, "sport": 1000, "proto": "tcp", "service": "-", "state": "FIN", "flag": True}
+    events = [{"event_id": f"n{i}", "features": dict(base, sbytes=100 + i)} for i in range(100)]
+    events.append({"event_id": "a1", "features": dict(base, sbytes=10 ** 6, sttl=254, sport=1, proto="ospf")})
+    binary = {e["event_id"]: 0 for e in events}
+    binary["a1"] = 1
+    flags, bounds = kit.atypical_fields(events, binary)
+    assert set(bounds) == {"sbytes"} and bounds["sbytes"] == (104, 194)
+    assert flags["a1"] == ["sbytes", "proto"]
+    assert flags["n50"] == [] and flags["n0"] == ["sbytes"]
+
+
 def test_ttl_reference_reads_only_not_flagged_and_breaks_ties_low():
     events = [{"event_id": f"e{i}", "features": {"sttl": s, "dttl": d, "ct_state_ttl": c}}
               for i, (s, d, c) in enumerate([(31, 29, 0), (31, 29, 0), (62, 252, 2), (254, 252, 2), (254, 252, 2), (254, 252, 2)])]
