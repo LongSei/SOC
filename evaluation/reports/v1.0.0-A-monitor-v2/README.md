@@ -14,8 +14,8 @@ Xem `data/fixtures/unsw-v2-monitor/README.md`. Cohort được dựng trên máy
 - 3 test của bộ dựng cohort chạy trên máy thuê đều qua (`cohort-build-log.txt`);
 - tỷ lệ ô trống theo đợt ghi ở `missing-by-period.json`.
 
-## Kết quả (CI run 48295764535 b865210fc82e5e457307febfd3d41153b6f2aa3b, commit ``)
-Artifact `monitor-v2-48295764535 b865210fc82e5e457307febfd3d41153b6f2aa3b` của workflow `online-monitor`.
+## Kết quả (CI run 48295764535, commit `b865210fc82e5e457307febfd3d41153b6f2aa3b`)
+Artifact `monitor-v2-48295764535` của workflow `online-monitor`.
 
 | Điều kiện khai báo trước | Kết quả |
 |---|---|
