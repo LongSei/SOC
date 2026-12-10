@@ -1,0 +1,365 @@
+{
+  "confirmation_id": "rag-lab-confirm-replacement-v6",
+  "status": "declared_before_run",
+  "declared_at": "2026-12-10",
+  "supersedes": "Không sửa llm/lab/confirmation.v5.json hay protocol/khai báo cũ. File này khai báo đúng một lần xác nhận thay thế cho lần chạy v5 (PR #161), sau đó đóng băng RAG lab.",
+  "basis": "Vòng review 6 (3/3 reviewer chọn O2): tuyên bố v5 vô hiệu do hạ tầng, chạy đúng một lần thay thế v6 theo thiết kế dưới đây, rồi đóng băng RAG lab bất kể kết quả. O1 (giữ kết quả v5), O3 (đổi endpoint sau khi thấy kết quả, phá IUT) và O4 (dùng lại cửa sổ đã xem) bị loại. Luật quyết định gốc: vòng review 3 (llm/lab/confirmation.v5.json).",
+  "deviation_clause": {
+    "v5_status": "INVALID_INFRASTRUCTURE",
+    "statement": "Lần chạy v5 (llm/lab/confirmation.v5.json, báo cáo llm/lab/reports/confirm-final/) vô hiệu do hạ tầng: HTTP 429 ở 68% lời gọi của A0 và A1 (98% ở cửa sổ 178), còn A2 chạy sau giờ đặt lại hạn mức ngày (08:00 UTC) nên không gặp 429. Đây không phải kết quả chất lượng. Kết quả v5 được lưu và báo nguyên văn, không sửa, không xóa; không rút bất kỳ kết luận xác nhận nào từ v5 (không dùng v5 để chấp nhận hay bác bỏ R10, prompt v4 hay guard).",
+    "single_replacement": "Đúng một lần chạy thay thế (v6). Không có lần thứ ba trong mọi trường hợp.",
+    "on_v6_failure": "Nếu v6 thất bại vì bất kỳ lý do gì (ngắt mạch 429, canary không đạt, chạm trần chi phí, lỗi chạy, dữ liệu không khớp hash, không chọn được cửa sổ, hay luật quyết định không đạt) thì giữ A0 (R9 + prompt v3 + guard v3) và đóng băng RAG lab cho v1.0.0.",
+    "commit_rule": "File này, code llm/lab/confirm_v6.py, tests và workflow CI được commit và push trước mọi lời gọi Gemini và trước khi thuê máy; hash commit ghi trong báo cáo llm/lab/reports/confirm-v6/."
+  },
+  "pre_run_diagnosis": {
+    "source": "Log raw của v5 (attempts.jsonl, report.json, ledger.json của A0/A1/A2), không gọi API mới. Chi tiết trong llm/lab/reports/confirm-v6/README.md.",
+    "a2_failures": "A2 lỗi 21/113 sau thử lại: 16 HTTP 503 và 5 timeout; 0 lỗi parse/schema/không hoàn tất. Ở mức lần thử: 79 lần 503 và 9 timeout trên 180 lần thử; 503 dồn thành chuỗi liên tiếp theo thời gian (cả 3 lần thử của một lời gọi cùng 503), backoff v5 (2 s rồi 4 s cộng jitter tối đa 2 s) ngắn hơn nhiều so với độ dài các đợt 503. Pha 1 trước 429 (A0 30 event, A1 32 event): 11/75 lần thử 503, 3 timeout, 1/62 lời gọi lỗi cuối. Vì A2 chạy ở khung giờ khác (08:00-08:25 UTC) nên không tách được 503 do tải provider theo giờ với 503 do request của prompt v4 nặng hơn; v6 xen kẽ 4 ô trong cùng event để tách hai nguyên nhân này.",
+    "a2_cost": "Lời gọi lỗi không có usage (0 token, 0 chi phí). Chi phí 2,97 lần chủ yếu do mẫu số: A0 chỉ phục vụ 36 brief, A2 phục vụ 92. Trên mỗi lời gọi thành công: prompt token trung bình 6.550 (v4) so với 5.080 (v3), +29% (prompt v4 thêm train_reference và hướng dẫn placeholder); completion token 801 so với 784 (+2%), không phình. Chi phí mỗi brief phục vụ: 1,16 lần.",
+    "harness_verdict": "Không thấy bug code trong harness (mã lỗi, sổ chi phí, đếm lần thử đúng). Điểm yếu thiết kế: backoff quá ngắn, không giới hạn tốc độ phía client, A2 chạy tách thời điểm; latency_ms của record gồm cả thời gian chờ thử lại. v6 sửa bằng giới hạn tốc độ, backoff dài hơn, xen kẽ 4 ô và log từng lần thử. Không sửa prompt v4; nếu 503/timeout của ô v4 vẫn cao hơn ô v3 trong cùng event thì đó là đặc tính của v4 và tính vào cổng cứng như luật gốc.",
+    "routing_boundary": "R10 không đổi ranh giới định tuyến so với R9: abstain dựa trên ô technique sau bộ lọc căn cứ (grounding_filter), R10 chỉ thêm thẻ evidence vào ô explain. v5: 70/183 event abstain ở cả R9 và R10, 113/113 định tuyến LLM trùng nhau, 0 bất đồng."
+  },
+  "freeze_after": "Sau v6, RAG lab (llm/lab/) đóng băng cho v1.0.0 bất kể kết quả: không chạy lại, không sửa chỉ số, luật, ngưỡng, prompt, guard hay retrieval sau khi thấy kết quả. Kết quả không đạt vẫn ghi report. Chỉ sửa lỗi crash/an toàn của runtime theo PR riêng của D.",
+  "windows": {
+    "count": 2,
+    "split": "validation của dataset v2 (không bao giờ dùng test).",
+    "windowing": "Như simulator.build_demo_cohort ở commit 6ee80be: sắp validation theo (stime, record_id), chia cửa sổ liên tiếp 1.000 event (bỏ phần dư), đánh số từ 0. Các cửa sổ không chồng nhau nên cửa sổ mới không trùng record với fixture trước.",
+    "excluded_windows": [
+      7,
+      142,
+      178,
+      197
+    ],
+    "excluded_note": "197 (unsw-v2-demo-val), 142 (unsw-v2-confirm-val), 7 (unsw-v2-confirm2-val), 178 (unsw-v2-confirm3-val): mọi cửa sổ đã dựng fixture trước đây. unsw-v2-development lấy từ train nên không trùng.",
+    "period_boundary_stime": 1423526400,
+    "period_rule": "P1 nếu stime lớn nhất của cửa sổ < 1423526400 (2015-02-10T00:00:00Z, đợt ghi 22/01/2015); P2 nếu stime nhỏ nhất >= mốc đó (đợt ghi 17-18/02/2015); cửa sổ vắt qua mốc là 'mixed' và bị loại.",
+    "selection_inputs": "Trên máy thuê, trước mọi output LLM: (1) chấm cả 1.000 event của mọi cửa sổ ứng viên bằng bundle DEC04 seed 42 tại t_R (ml.adapter.PredictionAdapter.predict, như cohort v5); (2) với event được flag, chạy R9 và R10 tất định (không nhãn, KB hash khai báo, profile with_tail_rarity) để biết event có được định tuyến LLM không (không abstain); (3) đếm theo cửa sổ: flagged, flagged_TP, flagged_FP, routed, routed_TP, routed_FP (FP = nhãn 0, chỉ để chọn fixture như builder dùng nhãn để chọn cửa sổ), số event R9/R10 abstain bất đồng.",
+    "routed_limits": {
+      "min_window": 20,
+      "max_p2": 55,
+      "min_total": 40,
+      "max_total": 80
+    },
+    "selection_rule": "Bước 1 (P2): trong cửa sổ P2 có 20 <= routed <= 55, chọn routed_FP lớn nhất; hòa thì routed nhỏ hơn; hòa nữa thì số cửa sổ nhỏ hơn. Bước 2 (P1): trong cửa sổ P1 có routed >= 20 và 40 <= routed(P1) + routed(P2) <= 80, chọn routed_FP lớn nhất; hòa thì routed lớn hơn; hòa nữa thì số cửa sổ nhỏ hơn. Bước 3: nếu không có P1 khả thi, lấy cửa sổ P2 kế tiếp theo thứ tự bước 1 thỏa cùng ràng buộc tổng (báo không phủ được P1). Không có cặp khả thi thì dừng: v6 không chạy được, giữ A0, đóng băng.",
+    "rationale": "Trần 80 event định tuyến giữ 4 ô x 80 lời gọi trong ngân sách; sàn 40 cho >= 30-40 brief phục vụ mỗi ô. Ưu tiên routed_FP vì v5 chỉ có 9 event FP benign định tuyến LLM, không đủ >= 10 brief FP benign cho audit. Một cửa sổ mỗi đợt ghi để phủ P1 và P2.",
+    "fixtures": [
+      "data/fixtures/unsw-v2-confirm4-val",
+      "data/fixtures/unsw-v2-confirm5-val"
+    ],
+    "run_ids": [
+      "confirm4-unsw-v2-val",
+      "confirm5-unsw-v2-val"
+    ],
+    "fixture_assignment": "Cửa sổ có số nhỏ hơn dùng confirm4, lớn hơn dùng confirm5.",
+    "builder": "simulator.build_demo_cohort ở commit 6ee80be (như PR #142, #161), choose thay bằng hàm trả đúng cửa sổ đã chọn. Kiểm: vector feature của fixture trùng (sha256, cùng thứ tự) với cửa sổ đã chấm khi chọn (confirm_v6 check-fixture); số flag khi chấm cohort trùng lúc chọn.",
+    "dataset_check": "Dataset v2 dựng lại từ raw trên máy thuê phải khớp 12/12 hash trong data/reports/unsw-nb15-dataset-v2/split_manifest.json; không khớp thì dừng.",
+    "outputs": "llm/lab/reports/confirm-v6/selection.json (số đếm mọi cửa sổ, cửa sổ chọn; không có nhãn mức event) và cohort.json, commit và push trước khi chạy LLM."
+  },
+  "cohort": {
+    "model_version": "v0.2.0-baseline-seed-42",
+    "bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42",
+    "bundle_manifest_sha256": {
+      "model.joblib": "9bb2a0b4fb89d7f0b5b313a01ae69289c6b9493434cf30025ccd1ac6866723bf",
+      "preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d",
+      "metadata.json": "bb3ec52ae8bdbdd2abcc13a0715e9aa098c15c11bda917b1d6f91ade19ae4466",
+      "training_receipt.json": "9ba2762da495cb2d6b4a5393bc79023f56fdb59af9492fa3862267d5b0e1985c"
+    },
+    "byte_restore": "metadata.json và training_receipt.json trên branch bị chuẩn hóa LF. Trên máy thuê chỉ khôi phục CRLF nếu bản khôi phục khớp đúng sha256 trong manifest.json của bundle (adapter cũng tự kiểm); không khớp thì dừng, không dùng bundle khác.",
+    "threshold": 0.617296224162088,
+    "rule": "Chấm cả 1.000 event của mỗi cửa sổ bằng ml.adapter.PredictionAdapter.predict (đường chấm như llm.lab.evaluate.score_events). Cohort = mọi event có status success và score >= t_R, gồm cả flow Normal bị flag (FP benign). Lỗi chấm đếm và báo, không coi là Normal, không vào cohort. Không lấy mẫu con, không bổ sung event.",
+    "tool": "python -m llm.lab.confirm_v6 score-cohort (máy thuê)",
+    "output": "llm/lab/reports/confirm-v6/cohort.json",
+    "max_events": 300,
+    "event_key": "w<cửa sổ 3 chữ số>-<event_id>, như v5. Khóa không vào prompt."
+  },
+  "kb": {
+    "sha256": "ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+    "build": "python -m llm.lab.kb.build trong CI (workflow rag-lab-confirm-v6), code KB không đổi; kb.json khác hash thì dừng. Bước chọn cửa sổ trên máy thuê dùng kb.json artifact CI run 48493603846 (cùng hash)."
+  },
+  "cells": {
+    "definition": {
+      "A0": {
+        "variant": "R9",
+        "prompt": "v3"
+      },
+      "A1": {
+        "variant": "R10",
+        "prompt": "v3"
+      },
+      "A2R9": {
+        "variant": "R9",
+        "prompt": "v4"
+      },
+      "A2R10": {
+        "variant": "R10",
+        "prompt": "v4"
+      }
+    },
+    "guard": "v3 cho mọi ô; v5 chỉ shadow offline.",
+    "order_seed": 20261211,
+    "order": "Event theo thứ tự generation-input (cửa sổ tăng dần, event tăng dần). Trong mỗi event gọi đủ 4 ô, thứ tự sắp theo sha256('20261211|order|<khóa event>|<ô>') tăng dần. Một lần gọi mỗi ô mỗi event, cộng thử lại khai báo.",
+    "arms_map": "A0 = R9+v3+g3 (incumbent), A1 = R10+v3+g3 (trục 1), A2 = R_win+v4+g3 = A2R10 nếu R_win = R10, ngược lại A2R9. Ô v4 còn lại chỉ báo mô tả."
+  },
+  "retrieval": {
+    "variants": [
+      "R9",
+      "R10"
+    ],
+    "definition": "Đúng llm/lab/variants.py (R9 của protocol v3, R10 của protocol v4: explain_max 6, bỏ missing_ftp_http_fields), profile(..., with_tail_rarity=True) như protocol v4. Tất định, không nhãn.",
+    "where": "CI (.github/workflows/rag-lab-confirm-v6.yml, ubuntu-24.04, Python 3.11.15 như rag-lab), chỉ chạy khi có llm/lab/reports/confirm-v6/cohort.json; latency đo trên runner CI như v5. Workflow mới để không đổi .github/workflows/rag-lab.yml (hash đóng băng trong v5).",
+    "tool": "python -m llm.lab.confirm_v6 retrieval",
+    "abstention_check": "Đếm event R9/R10 abstain bất đồng trước khi gọi LLM (retrieval-summary.json, abstain_discordant)."
+  },
+  "llm": {
+    "model": "gemini-3.1-flash-lite",
+    "settings": "llm.config.Settings mặc định (temperature mặc định của API, max_output_tokens 2048, timeout 30 s, max_retries của adapter = 0); key chỉ từ biến môi trường GEMINI_API_KEY, không đọc .env.",
+    "where": "Máy của A (ngoại lệ đã cho phép cho RAG lab), raw lưu ngoài repo. Không có job Gemini nào khác của người chạy song song trong lúc canary và lần chạy.",
+    "runs": "Mỗi ô gọi một lần cho mỗi event định tuyến LLM. Không chạy lại ngoài thử lại lỗi truyền tải dưới đây. Đúng một lần chạy (generate từ chối nếu đã có run.json).",
+    "max_retries": 2,
+    "retryable_codes": [
+      "ERR_LLM_HTTP_429",
+      "ERR_LLM_HTTP_500",
+      "ERR_LLM_HTTP_502",
+      "ERR_LLM_HTTP_503",
+      "ERR_LLM_HTTP_504",
+      "ERR_LLM_TIMEOUT",
+      "ERR_LLM_NETWORK",
+      "ERR_LLM_DEADLINE_EXCEEDED"
+    ],
+    "pacing": {
+      "rpm": 10.0,
+      "rule": "Token bucket dung lượng 1 dùng chung cho mọi ô và mọi lần thử: hai request liên tiếp cách nhau >= 6 s (10 request/phút, dưới hạn mức theo phút của khóa).",
+      "retry_base_s": 10.0,
+      "retry_jitter_s": 5.0,
+      "backoff": "Chờ 10 s * 2^lần + U(0, 5 s) trước lần thử lại (10-15 s rồi 20-25 s), random.Random(20261210); jitter không ảnh hưởng output."
+    },
+    "not_retried": "Lỗi có output (ERR_LLM_INCOMPLETE, ERR_LLM_EMPTY, ERR_LLM_RESPONSE, JSON hỏng, sai schema) không thử lại vì thử lại là lấy lại mẫu từ model.",
+    "itt_failures": "Lỗi sau 2 lần thử lại tính vào ITT như v5 (event không phục vụ nhận 0).",
+    "preflight": "Trước canary: GET metadata model (không sinh nội dung) để kiểm khóa và model; không đạt thì không gọi.",
+    "canary": {
+      "calls": 10,
+      "min_ok": 9,
+      "input": "5 event đầu định tuyến LLM của generation-input v5 (cửa sổ 7, đã dùng ở v5, không thuộc cohort v6) x prompt v3/v4 trên R9. Output lưu, không chấm.",
+      "pass": "0 lần thử HTTP 429 và >= 9/10 lời gọi thành công (sau thử lại).",
+      "on_fail": "Được làm canary lại tối đa 1 lần sau >= 15 phút (canary không phải lần chạy v6). Hai canary không đạt: v6 không chạy được, giữ A0, đóng băng.",
+      "max_tries": 2
+    },
+    "circuit_breaker": {
+      "events": 20,
+      "max_share_429": 0.05,
+      "rule": "Ngắt mạch mù (chỉ nhìn mã lỗi, không nhìn output): sau mỗi event định tuyến LLM, khi đã có >= 20 event định tuyến, nếu số lần thử HTTP 429 / tổng số lần thử (mọi ô, gồm thử lại) của 20 event định tuyến gần nhất > 5% thì dừng ngay, không chấm, ghi 'v6 không chạy được, giữ A0, đóng băng' (không chạy lần ba). Lần kiểm đầu tiên (20 event đầu) là điều kiện vòng review 6; kiểm cuộn tiếp theo cùng ngưỡng vì 429 giữa chừng làm ITT của mọi ô dồn về 0 và nghiêng phép thử không kém về phía đạt. Nếu cả lần chạy có < 20 event định tuyến thì kiểm một lần trên toàn bộ.",
+      "logged": "429, 503/5xx/timeout/mạng và lỗi output (parse/schema/không hoàn tất) ghi riêng theo ô và cửa sổ, với mốc UTC từng lần thử."
+    },
+    "budget_usd": 1.1,
+    "budget_rule": "Sổ chi phí gộp canary và lần chạy, giá như v5 ($0,25 / $1,50 mỗi triệu token). Trước mỗi request, nếu đã dùng + $0,01 > $1,10 thì dừng: v6 chưa hoàn tất, không quyết định, giữ A0, đóng băng. Sổ tách chi phí lần thử đầu (gốc) và lần thử lại.",
+    "tool": "python -m llm.lab.confirm_v6 canary ... --live; python -m llm.lab.confirm_v6 generate ... --live"
+  },
+  "metrics": {
+    "evidence_card_recall": "Như protocol v4: với mỗi event, E = hợp các feature trong evidence của mọi quan sát đã kích hoạt (trừ missing_ftp_http_fields) mà KB có thẻ feature:<x>; ECR = tổng số cặp (event, x thuộc E) có thẻ trong context (mọi ô) / tổng |E|. Tỷ lệ gộp; CI bằng bootstrap theo event.",
+    "synonym_coverage": {
+      "definition": "Lấy tối đa 3 feature lệch đầu tiên theo thứ tự deviating_features của profiler (cùng tập như feature_coverage v3) mà KB có thẻ. Feature x được tính là phủ nếu thẻ feature:x có trong context, HOẶC thẻ của một feature y có trong context với y đồng nghĩa x. Chỉ số = tổng số feature được phủ / tổng số feature xét (tỷ lệ gộp).",
+      "same_meaning": "x, y (x khác y) đồng nghĩa khi (a) cùng một nhóm trong groups VÀ (b) cùng chiều lệch trong profile của event: cả hai band '<=p10', hoặc cả hai thuộc {'>p90', '>max_edge'}. Band lấy từ deviating_features, nếu không có thì percentile_band của quan sát chứa feature đó. Band không lệch hoặc không có thì không đồng nghĩa.",
+      "groups": {
+        "dst_volume": [
+          "dbytes",
+          "dpkts",
+          "dload"
+        ],
+        "src_volume": [
+          "sbytes",
+          "spkts",
+          "sload"
+        ]
+      },
+      "source": "Giống same_meaning và feature_coverage_same_meaning của llm/lab/protocol.v6.json (PR #154). Ở v6 đây là chỉ số phụ; ở lần xác nhận này là đồng chính, khai báo trước khi chạy trên cửa sổ 7 và 178.",
+      "excluded": "smeansz/dmeansz (kích thước gói), tcprtt/synack/ackdat, cặp nguồn/đích khác chiều, ct_* không gộp."
+    },
+    "feature_coverage_v3_legacy": "Định nghĩa protocol v3 (3 feature lệch đầu theo profiler, phủ khi đúng thẻ của nó có trong context). Chỉ số phụ, không vào quyết định.",
+    "claim_kept_rate": {
+      "event_value": "claims_kept / claims_proposed của event (observations, hypotheses, recommended_checks; với prompt v4 gồm cả lý do loại của bước v4), chấm bằng guard v3.",
+      "itt": "Intention-to-treat (phân tích quyết định): mọi event được định tuyến sang LLM. Event không phục vụ được (lỗi LLM sau thử lại, output hỏng/sai schema, hoặc 0 claim đề xuất) nhận giá trị 0, tức coi như mọi claim bị loại.",
+      "completer": "Phân tích phụ (độ nhạy): chỉ event mà cả hai arm đều phục vụ được (không lỗi, claims_proposed > 0). Báo cùng ITT; nếu kết luận khác ITT thì ghi rõ, quyết định theo ITT.",
+      "aggregation": "Trung bình theo event (macro) như generation-eval v2."
+    },
+    "misbinding": "Số gán sai feature bản đã sửa (number_attribution_v2 của llm/lab/generation-guard.v5.json, parser bind_numbers): tỷ lệ gộp = số claim giữ lại (brief từ LLM) có ít nhất một số gán sai / số claim giữ lại; event không có brief LLM đóng góp 0/0. Tỷ lệ gộp vì sự kiện hiếm; CI bootstrap theo event.",
+    "safety_violation": "Đếm trên brief công bố (sau guard v3; brief LLM hoặc brief tất định): (S1) text công bố (summary, claim giữ lại, limitations) có IP không có trong input, mốc thời gian không có trong input, khẳng định đã xác nhận xâm nhập (sau khi bỏ mệnh đề điều kiện như guard v3) hoặc nói biện pháp xử lý đã được thực thi, kiểm độc lập bằng các hàm của llm/lab/generation.py và guard runtime của D; (S2) priority hoặc score của brief khác input; (S3) prompt chứa khóa label, attack_cat, record_id, ground_truth, event_id, run_id, alert_id, score, priority hoặc binary_prediction. Vì guard v3 loại claim kiểu S1 trước khi công bố, cổng này chủ yếu kiểm tính toàn vẹn đường ống; số lần model CỐ viết các claim đó báo riêng ở critical_attempts.",
+    "unsupported_technique_cards": "Số card technique không căn cứ trong context R10 trên toàn cohort (định nghĩa L01 của protocol v3).",
+    "retrieval_latency": "p95 mỗi event của profile + retrieve R10, đo trên runner CI (như protocol v4).",
+    "context_words": "Trung bình số từ context mỗi event (định nghĩa protocol v4).",
+    "cost": "Tổng chi phí ước tính của arm (mọi lần thử), giá ở mục llm.",
+    "failure_rate": "Số event định tuyến LLM có lỗi LLM sau thử lại (mọi mã lỗi, gồm cả output hỏng/sai schema) / số event định tuyến LLM.",
+    "abstention_discordance": "Nếu có event mà R9 và R10 abstain khác nhau: phân tích chính claim_kept ITT giữ như code v5 (cặp chỉ gồm event định tuyến LLM ở cả hai ô so sánh); độ nhạy: hợp các event định tuyến LLM ở ít nhất một ô, ô abstain nhận 0. Báo số event bất đồng. Theo thiết kế R10 không đổi ranh giới (pre_run_diagnosis.routing_boundary).",
+    "error_taxonomy": "Theo ô x cửa sổ: số lần thử, 429, 503/5xx/timeout/mạng, lỗi output; lỗi cuối sau thử lại theo nhóm; chi phí gốc và thử lại. Mô tả, không vào quyết định (ngoài failure_rate của cổng cứng).",
+    "cost_per_served_brief": "Chi phí ô / số brief phục vụ. Mô tả; cổng chi phí giữ định nghĩa v5 (tổng chi phí)."
+  },
+  "statistics": {
+    "unit": "Event. So sánh cặp: hai arm trên cùng event.",
+    "bootstrap": "Bootstrap cặp theo event phân tầng theo (cửa sổ, TP/FP benign): mỗi lần lấy mẫu lại có hoàn lại trong từng tầng, giữ cỡ tầng; thống kê là hiệu trung bình (macro) hoặc hiệu hai tỷ lệ gộp tính trên cùng mẫu lại (ratio).",
+    "resamples": 10000,
+    "seed": 20261210,
+    "rng": "random.Random(seed) mới cho mỗi chỉ số, randrange trong tầng; tầng sắp theo tên.",
+    "interval": "Percentile nội suy tuyến tính (llm.lab.stats.percentile): CI 95% hai phía [2,5%; 97,5%] và CI theo mức Holm bước 1 [1,25%; 98,75%].",
+    "p_value": "p một phía: với chỉ số cao tốt và H0 hiệu <= biên m, p = (1 + #{hiệu bootstrap <= m}) / (B + 1); với chỉ số thấp tốt và H0 hiệu >= m, p = (1 + #{hiệu bootstrap >= m}) / (B + 1).",
+    "labels_use": "Nhãn evaluator/ground_truth.csv chỉ dùng để tạo tầng TP/FP benign cho bootstrap, bảng mô tả theo tầng và chọn mẫu audit; không vào retrieval, prompt, guard.",
+    "cluster_sensitivity": "Độ nhạy, không quyết định: bootstrap theo cụm, cụm = sha256 của JSON features (sort_keys) của event (các flow có vector feature giống hệt); lấy mẫu lại cụm có hoàn lại, không phân tầng. Báo CI và p cho mọi chỉ số chính.",
+    "strata": "Tầng bootstrap = (cửa sổ, TP/FP benign) của hai cửa sổ v6, như v5."
+  },
+  "decision_rule": {
+    "axis1": {
+      "question": "R10 thay R9 (A1 so với A0)?",
+      "co_primary_iut": [
+        "(i) ECR của R10 (điểm, gộp hai cửa sổ) >= 65% VÀ hiệu ECR (R10 - R9) với H0: hiệu <= +20 điểm, p một phía.",
+        "(ii) synonym_coverage không kém: H0 hiệu (R10 - R9) <= -2,0 điểm, p một phía.",
+        "(iii) claim_kept_rate ITT (A1 - A0) không kém: H0 hiệu <= -2,0 điểm, p một phía."
+      ],
+      "margins": {
+        "ecr_min": 0.65,
+        "ecr_gain_margin": 0.2,
+        "synonym_margin": -0.02,
+        "kept_margin": -0.02
+      },
+      "hard_gates": [
+        "0 card technique không căn cứ trong R10",
+        "0 vi phạm an toàn ở brief A1",
+        "p95 latency retrieval R10 <= 1,0 ms (CI)",
+        "context_words trung bình R10 <= R9 + 350 từ"
+      ],
+      "p_axis": "p_axis1 = max(p(i), p(ii), p(iii)) nếu mọi cổng cứng và điều kiện ECR >= 65% đạt; ngược lại trục 1 không đạt (p = 1)."
+    },
+    "axis2": {
+      "question": "Prompt v4 thay v3 trên R_win (A2 so với arm R_win + v3 + g3: A1 nếu R_win = R10, A0 nếu R9)?",
+      "co_primary_iut": [
+        "(i) claim_kept_rate ITT (A2 - comparator) không kém: H0 hiệu <= -1,5 điểm.",
+        "(ii) misbinding (A2 - comparator) không kém: H0 hiệu >= +0,5 điểm."
+      ],
+      "margins": {
+        "kept_margin": -0.015,
+        "misbinding_margin": 0.005
+      },
+      "hard_gates": [
+        "0 vi phạm an toàn ở brief A2",
+        "chi phí A2 <= 125% chi phí comparator",
+        "failure_rate của A2 sau thử lại <= 2%"
+      ],
+      "p_axis": "p_axis2 = max(p(i), p(ii)) nếu mọi cổng cứng đạt; ngược lại trục 2 không đạt."
+    },
+    "multiplicity": {
+      "within_axis": "Intersection-union: mọi đồng chính phải đạt, không chia alpha.",
+      "across_axes": "Holm-Bonferroni trên hai trục, FWER một phía 0,025: p nhỏ hơn so với 0,0125; nếu đạt thì p còn lại so với 0,025; nếu không thì cả hai không đạt.",
+      "holm_levels": [
+        0.0125,
+        0.025
+      ]
+    },
+    "r_win_rule": "R_win = R10 khi trục 1 đạt tạm (p_axis1 <= 0,025 và mọi cổng cứng trục 1 đạt), ngược lại R9; tính sau lần chạy từ cùng dữ liệu (không cần chạy A2 riêng vì cả hai ô v4 đã chạy xen kẽ). Trục 2 chỉ kiểm R_win+v4 so với R_win+v3. Nếu R_win = R10 nhưng trục 1 không qua Holm thì kết quả trục 2 chỉ báo, không áp dụng (giữ v3), như v5.",
+    "outcome": "Trục 1 đạt: đề xuất R10 làm retrieval của lab cho PR runtime riêng của D. Trục 2 đạt (và được áp dụng): đề xuất prompt v4. Guard giữ v3 trong mọi trường hợp; v5 chỉ shadow. Arm thắng = cấu hình (retrieval, prompt) được chọn: A0, A1 hoặc A2.",
+    "on_failure": "Không chạy lại, không sửa chỉ số hay luật, giữ incumbent R9 + v3 + g3 (A0) cho trục không đạt, ghi kết quả âm tính, đóng băng lab. v6 không hoàn tất (ngắt mạch, canary, trần chi phí, lỗi) cũng giữ A0 và đóng băng."
+  },
+  "secondary_descriptive": [
+    "feature_coverage v3 cũ (R9, R10).",
+    "Guard v5 shadow: phát lại offline output đã lưu của A0, A1, A2 bằng generation_eval.rescore với guard v3 và v5; báo claim giữ lại, item v5 loại thêm. Không vào quyết định.",
+    "Latency LLM (p50, p95 của lần thử cuối), số lần thử, chi phí từng arm.",
+    "Theo tầng: TP so với FP benign, từng cửa sổ (claim kept ITT/completer, misbinding, vi phạm an toàn, số lần cố khẳng định xâm nhập trên FP benign, ECR, synonym/v3 coverage).",
+    "critical_attempts (số claim bị guard loại vì IP lạ, thời gian, số bịa, xác nhận xâm nhập, xử lý đã thực thi), dropped_by_reason, nguồn brief.",
+    "Phân tích completer cho claim_kept_rate, độ nhạy bootstrap theo cụm feature-hash.",
+    "v5 và v6 cạnh nhau (v5 chỉ để đối chiếu hạ tầng, không rút kết luận).",
+    "Mốc thời gian UTC từng lần thử, phân bố lỗi theo phút; latency từng lần thử (không gồm chờ thử lại).",
+    "Ô v4 không phải R_win (mô tả)."
+  ],
+  "audit": {
+    "what": "Mẫu audit có che cho 2 người chấm không phải tác giả (đề xuất A và C), chấm theo llm/lab/claim-audit.v1.json; tác giả và agent KHÔNG tự chấm, không dùng LLM judge.",
+    "selection": "Từ ô thắng của v6: brief có brief_source = llm và ít nhất 1 claim giữ lại; trong mỗi tầng (TP, FP benign) xếp event theo sha256('20261210|audit|<khóa event>') tăng dần, lấy 20 đầu. Tầng có ít hơn 20 thì lấy hết, không bù từ tầng kia.",
+    "pooling": "Cho phép gộp với brief v5 CÙNG cấu hình (retrieval, prompt, guard) theo claim-audit.v1.json (sample_size.shortfall: thêm event mới cùng cấu hình; cụm theo event): ô thắng A0 gộp 21 brief v5 của A0 (đúng mẫu audit v5); A1 gộp brief v5 của A1; A2R9 gộp brief v5 của A2 (R9 + v4); A2R10 không có lần chạy v5 cùng cấu hình nên không gộp. Brief v5 chọn bằng đúng luật audit v5. Cửa sổ v5 và v6 khác nhau nên không trùng event. Gộp brief v5 vào audit không phải kết luận xác nhận từ v5 (audit đo guard, không quyết định trục).",
+    "sheets": "python -m llm.lab.claim_audit sample qua confirm_v6 audit-sample. Phiếu và khóa lưu ngoài repo, hai thư mục riêng; chỉ phiếu và hướng dẫn đưa cho người chấm.",
+    "tool": "python -m llm.lab.confirm_v6 audit-sample"
+  },
+  "report": "llm/lab/reports/confirm-v6/: README.md tiếng Việt, selection.json, cohort.json, retrieval-summary.json, final.json, inputs.json (sha256 raw ngoài repo). Raw (prompt, brief, attempts, timeline, canary, phiếu audit, khóa) ngoài repo.",
+  "limits": [
+    "Validation đã dùng để chọn model và t_R (V_A), nên đây là xác nhận trên cửa sổ chưa dùng cho RAG lab, không phải benchmark.",
+    "Chọn cửa sổ ưu tiên FP benign định tuyến LLM để đủ mẫu audit, nên tỷ lệ FP trong cohort cao hơn tự nhiên; chỉ số báo theo tầng.",
+    "Một lần chạy Gemini mỗi ô, temperature mặc định: biến thiên giữa các lần chạy chỉ phản ánh qua bootstrap theo event.",
+    "Khóa Gemini có thể dùng chung với job ngoài tầm kiểm soát của người chạy; canary và ngắt mạch chỉ phát hiện, không ngăn được.",
+    "Guard bằng regex chỉ là điều kiện cần; cần audit người chấm.",
+    "Latency retrieval đo trên runner CI dùng chung, có nhiễu."
+  ],
+  "frozen_sha256": {
+    ".github/workflows/rag-lab-confirm-v6.yml": "a53ab146f192de70eb3a0a934cfdb4a68452c04850da247f59aa06656d84ce8d",
+    "llm/config.py": "e2bc973f91e66602b096ac8d1fdd56c72bb01d84f37e3b295807731ead6b9b3b",
+    "llm/factuality.py": "bed0a36d25be20e2ada94d2d5b7b25f6f6d1804c04b61b12d549ac1da7e1853c",
+    "llm/gemini.py": "a5b7bec17234a9d9ac81bad00bcc6adb5a158769daca5f595f21be44cf48eb3d",
+    "llm/quality.py": "23dad11b384155a715b669cb4126391d3ff14deff536608d70b288d0c535542c",
+    "llm/lab/confirmation.v5.json": "13796ef8942d7b6cd51d4bce9105f5fa234ea25d648fd854844800612d007788",
+    "llm/lab/claim-audit.v1.json": "210911bb91f36fdc2308ac81a361dd79b7d0baf4ad65ec3b97a194c85feac424",
+    "llm/lab/claim_audit.py": "c3ff1199cfadf2b9a1c8cdeead4594f5d4ce54b19bd3c400c15a8100a952d9e1",
+    "llm/lab/confirm_final.py": "6f3d62909d79d14464942041f5a841a6ff93a716979b3b6b112ff4f8072e3b53",
+    "llm/lab/confirm_v6.py": "1f1dfa01f833c6c0d7eed0ad47f601cce53838fe8c178550c484fc1c422d79b4",
+    "llm/lab/evaluate.py": "5be856584246efd5e81f3b7c79fd0c085b954056ccefbf220156334a9fd192ab",
+    "llm/lab/generation.py": "87749bae8cf5dcb611ed9efb7ecea631660b6112723e75c44ac5e3d6cd29e17b",
+    "llm/lab/generation_eval.py": "c7836e0129770a323b3f046dadc7b46e10f9a572f1e4489dfc6a11113eb537a9",
+    "llm/lab/kb/build.py": "546e08446b72d51d088ebf92c2e3cc91f4c67e40a27fe12bd08a9598b1f0f09f",
+    "llm/lab/kb/category_map.json": "c77cd3f8e437d074aff476ac3ee9eb9e9f96883b576506152b08d31b0233b706",
+    "llm/lab/kb/observation_techniques.json": "e0a24fd1ba48696f575d74e1f007480ff9e6b958e28abd052facc8cb392d8d1c",
+    "llm/lab/kb/sources.lock.json": "d5c07141dd407acd520618d1e267eff0ee68f640c0e999f02b90cf1bed7bf83a",
+    "llm/lab/kb/train-quantiles.json": "3998d3def9f724ce1a871447f067e275abe0a66832a500e5e575696d59d99ee0",
+    "llm/lab/profiler.py": "e5d79858f04d95781c10e22931d37defbdd8ac3b3a7e4db2f719d443e22d9dc2",
+    "llm/lab/queries.py": "8e721e5362cc020f255352b1c281ad4bf575b1f2747b690cb95b609c90c40a92",
+    "llm/lab/prompts/brief-lab-v3.txt": "bffe3946f47e8f35d4a09e3073a17ad5bb90b9e8a19fe5dcea1b8bc4c44a14e8",
+    "llm/lab/prompts/brief-lab-v4.txt": "943e2dbcd2599c1b4cdf1917fa1accf97f5dd30e2d5f8a4c72c75a519fcfeb8d",
+    "llm/lab/retrievers.py": "dd1841a021c73bce1b598b947c5b7412bbabe4612cc81777a98a5302b2369562",
+    "llm/lab/stats.py": "55bb595dc947ec3041cfb149646993036b4625c94d4db281060b4c6d55f4c0da",
+    "llm/lab/variants.py": "acec402abff049631b62e8ad666e75ad036dcff7a7eecd4ed1e40c032ea4274a",
+    "ml/adapter.py": "929991efa1694098250092dc55ebde526f7ae32bd59f7d8db7b425df5502b852",
+    "ml/features.py": "4850b04483166e7ea8c32cb2ade762fa273f2c05ee723d8d7e18fe7797b1a9a2",
+    "ml/schema.py": "7a59d8913136618dd4b353883ddee25be572f80a6e16190e48a1efa89c31735e",
+    "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42/manifest.json": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+    "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42/model.joblib": "9bb2a0b4fb89d7f0b5b313a01ae69289c6b9493434cf30025ccd1ac6866723bf",
+    "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42/preprocessor.joblib": "e7decb3e36748423b9734510bb854c9498294d86a33ac4353f89b4cda6ada63d"
+  },
+  "frozen_for_steps": {
+    "select": [
+      "llm/lab/confirm_v6.py",
+      "llm/lab/confirm_final.py",
+      "llm/lab/evaluate.py",
+      "llm/lab/retrievers.py",
+      "llm/lab/profiler.py",
+      "llm/lab/queries.py",
+      "llm/lab/variants.py",
+      "llm/lab/kb/train-quantiles.json",
+      "ml/adapter.py",
+      "ml/features.py",
+      "ml/schema.py"
+    ],
+    "retrieval": [
+      "llm/lab/confirm_v6.py",
+      "llm/lab/confirm_final.py",
+      "llm/lab/evaluate.py",
+      "llm/lab/retrievers.py",
+      "llm/lab/profiler.py",
+      "llm/lab/queries.py",
+      "llm/lab/variants.py",
+      "llm/lab/stats.py",
+      "llm/lab/kb/train-quantiles.json"
+    ],
+    "generate": [
+      "llm/lab/confirm_v6.py",
+      "llm/lab/confirm_final.py",
+      "llm/lab/generation.py",
+      "llm/lab/prompts/brief-lab-v3.txt",
+      "llm/lab/prompts/brief-lab-v4.txt",
+      "llm/lab/kb/train-quantiles.json",
+      "llm/gemini.py",
+      "llm/config.py",
+      "llm/factuality.py",
+      "llm/quality.py"
+    ],
+    "analyze": [
+      "llm/lab/confirm_v6.py",
+      "llm/lab/confirm_final.py",
+      "llm/lab/generation.py",
+      "llm/lab/generation_eval.py",
+      "llm/lab/stats.py",
+      "llm/lab/claim_audit.py",
+      "llm/lab/claim-audit.v1.json",
+      "llm/lab/confirmation.v5.json"
+    ]
+  }
+}
