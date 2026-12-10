@@ -11,3 +11,6 @@ Branch này chỉ giữ ảnh PNG để nhúng vào comment PR, không merge và
 - Ảnh có tên `fixture-test` của PR #137 lấy từ test Playwright của chính PR
   (`tests/llm/test_brief_claim_sources_ui.py`), dữ liệu API tổng hợp của test, không phải backend thật.
 - Không train, không benchmark. Commit của từng PR đã chụp ghi trong comment PR.
+- Ảnh có tên `ghep` hoặc `ban-xem-truoc` của PR #137 dựng từ cây merge thử cục bộ của #145 và #137 (không push),
+  để xem giao diện sau khi cả hai merge. Ảnh "bản xem trước" còn thêm 2 dòng nối tạm (chưa có trên branch nào),
+  ghi rõ trong caption. Trạng thái pending được đặt thủ công trong DB SQLite tạm.
