@@ -16,8 +16,11 @@ Cách tính lệch, không phụ thuộc thang đo của từng feature:
   (khoảng gấp đôi trên vùng log) tránh chia cho 0 khi p10 = p90 (dải suy biến).
 - ``u = (T(x) - T(p10)) / w``: vị trí của flow tính theo số "độ rộng dải"; dải train là [0, 1]
   (hoặc một điểm khi suy biến). Độ lệch ``deviation = max(0, -u, u - u_p90)``: bằng 0 nếu nằm
-  trong dải, tăng theo khoảng cách ra ngoài đuôi. Phía dưới p10 độ lệch bị chặn (không có phân vị
-  thấp hơn p10 để so), nên "dưới p10" nghĩa là nằm trong 10% thấp nhất của train.
+  trong dải, tăng theo khoảng cách ra ngoài đuôi. Code không cắt độ lệch ở phía nào. Phía dưới p10,
+  với feature không âm (x >= 0 nên T(x) >= 0) độ lệch tự có trần ``T(p10) / w``, đạt khi x = 0; khi
+  p10 = 0 thì không giá trị không âm nào nằm dưới p10. Bảng không có phân vị thấp hơn p10, nên "dưới
+  p10" chỉ nói flow thấp hơn mốc p10 của train (thuộc khoảng 10% thấp nhất), không nói thấp đến phân
+  vị nào. Cờ ``clipped`` chỉ là cắt khi vẽ trên trục chung (``AXIS_CAP``), không đổi ``deviation``.
 
 Giá trị thiếu hoặc không hợp lệ (None, chuỗi, bool, NaN, vô cực) KHÔNG được coi là 0: chúng được
 liệt kê riêng là "không có dữ liệu" / "không hợp lệ" và không được vẽ.

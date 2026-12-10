@@ -72,6 +72,25 @@ def test_deviation_is_in_band_widths_on_asinh_scale():
     assert row["u_p90"] == pytest.approx(1.0)
 
 
+def test_below_p10_is_not_capped_in_code_but_bounded_for_nonnegative_values():
+    # Docstring: code không cắt độ lệch; với x >= 0 độ lệch dưới p10 có trần T(p10) / w, đạt khi x = 0.
+    q = TABLE["features"]["sbytes"]
+    s = reference_scale(q)
+    width = max(math.asinh(q["p90"] / s) - math.asinh(q["p10"] / s), math.log(2.0))
+    bound = math.asinh(q["p10"] / s) / width
+    at_zero = _row(compute_deviation({"sbytes": 0}, TABLE), "sbytes")
+    assert at_zero["side"] == "below_p10"
+    assert at_zero["deviation"] == pytest.approx(bound, abs=1e-6)
+    near = _row(compute_deviation({"sbytes": 1}, TABLE), "sbytes")
+    assert 0 < near["deviation"] < bound
+    # Giá trị âm (nếu có) vượt trần đó: không có cắt ở phía dưới.
+    negative = _row(compute_deviation({"sbytes": -1000}, TABLE), "sbytes")
+    assert negative["deviation"] > bound
+    # p10 = 0: không giá trị không âm nào nằm dưới p10.
+    zero_p10 = {**TABLE, "features": {"x": {"p10": 0.0, "p50": 1.0, "p90": 5.0}}}
+    assert _row(compute_deviation({"x": 0}, zero_p10), "x")["side"] == "within"
+
+
 def test_small_valued_feature_near_zero_is_below_p10():
     # dur gần 0 phải hiện rõ là dưới p10 dù giá trị tuyệt đối rất nhỏ (thang không phụ thuộc đơn vị).
     row = _row(compute_deviation({"dur": 0.000011}, TABLE), "dur")

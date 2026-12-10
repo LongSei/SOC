@@ -1,5 +1,5 @@
-import React, { useEffect, useId, useState } from "react";
-import { fetchFeatureDeviation } from "../api";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { AuthRequiredError, fetchFeatureDeviation } from "../api";
 import type { DeviationSide, FeatureDeviation, FeatureDeviationRow } from "../types";
 
 // Biểu đồ "feature lệch so với phân vị train" (đề xuất v1.0.0-C). Mỗi hàng: dải p10-p90 của train,
@@ -39,13 +39,17 @@ function describeRow(r: FeatureDeviationRow): string {
 interface Props {
   alertId: string;
   top?: number;
+  /** Phiên hết hạn (401): App chuyển về màn đăng nhập như các view khác, không hiện lỗi inline. */
+  onAuthRequired?: () => void;
 }
 
-export const FeatureDeviationChart: React.FC<Props> = ({ alertId, top = 5 }) => {
+export const FeatureDeviationChart: React.FC<Props> = ({ alertId, top = 5, onAuthRequired }) => {
   const [data, setData] = useState<FeatureDeviation | null>(null);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
   const descId = useId();
+  const authRequired = useRef(onAuthRequired);
+  authRequired.current = onAuthRequired;
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +57,14 @@ export const FeatureDeviationChart: React.FC<Props> = ({ alertId, top = 5 }) => 
     setError(null);
     fetchFeatureDeviation(alertId, top)
       .then((d) => !cancelled && setData(d))
-      .catch((e: unknown) => !cancelled && setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        if (e instanceof AuthRequiredError && authRequired.current) {
+          authRequired.current();
+          return;
+        }
+        setError(e instanceof Error ? e.message : String(e));
+      });
     return () => {
       cancelled = true;
     };

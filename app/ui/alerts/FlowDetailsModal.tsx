@@ -7,9 +7,11 @@ import { SCORE_HINT } from "./policyDisplay";
 interface FlowDetailsModalProps {
   alert: Alert | null;
   onClose: () => void;
+  /** Gọi khi API trả 401 (phiên hết hạn) để App về màn đăng nhập. */
+  onAuthRequired?: () => void;
 }
 
-export const FlowDetailsModal: React.FC<FlowDetailsModalProps> = ({ alert, onClose }) => {
+export const FlowDetailsModal: React.FC<FlowDetailsModalProps> = ({ alert, onClose, onAuthRequired }) => {
   if (!alert) return null;
 
   const features = alert.flow_features || {};
@@ -51,7 +53,7 @@ export const FlowDetailsModal: React.FC<FlowDetailsModalProps> = ({ alert, onClo
               </div>
             </div>
 
-            <FeatureDeviationChart alertId={alert.alert_id} />
+            <FeatureDeviationChart alertId={alert.alert_id} onAuthRequired={onAuthRequired} />
 
             <h4 className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
               <Server className="w-3.5 h-3.5 text-accent" />
