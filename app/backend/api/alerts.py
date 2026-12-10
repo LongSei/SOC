@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.backend.core.security import require_reader
 from app.backend.models.contracts import AlertOutput, BriefStatus, CaseStatus, PriorityLevel
 from app.backend.repositories.db import SOCRepository
+from app.backend.services.feature_deviation import DEFAULT_TOP, MAX_TOP, compute_deviation, load_quantiles
 
 router = APIRouter(prefix="/api/v1", tags=["alerts"], dependencies=[Depends(require_reader)])
 
@@ -42,6 +43,23 @@ def get_alert(alert_id: str, repo: SOCRepository = Depends(get_repo)) -> AlertOu
     if not alert:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Alert {alert_id} not found")
     return alert
+
+
+@router.get("/alerts/{alert_id}/feature-deviation")
+def get_alert_feature_deviation(
+    alert_id: str,
+    top: int = Query(DEFAULT_TOP, ge=1, le=MAX_TOP),
+    repo: SOCRepository = Depends(get_repo),
+) -> Dict[str, Any]:
+    """Feature lệch nhất của flow so với dải p10-p90 của train (chỉ đọc, không đổi alert).
+
+    Mô tả vị trí so với phân bố train, không phải đóng góp của model hay ngưỡng tấn công.
+    """
+    alert = repo.get_alert(alert_id)
+    if not alert:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Alert {alert_id} not found")
+    result = compute_deviation(alert.flow_features, load_quantiles(), top=top)
+    return {"alert_id": alert.alert_id, "run_id": alert.run_id, "event_id": alert.event_id, **result}
 
 
 @router.get("/alerts/{alert_id}/brief")

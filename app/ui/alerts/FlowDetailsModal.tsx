@@ -1,6 +1,7 @@
 import React from "react";
 import { X, Network, Server } from "lucide-react";
 import type { Alert } from "../types";
+import { FeatureDeviationChart } from "./FeatureDeviationChart";
 
 interface FlowDetailsModalProps {
   alert: Alert | null;
@@ -48,6 +49,8 @@ export const FlowDetailsModal: React.FC<FlowDetailsModalProps> = ({ alert, onClo
                 <span className="text-good font-bold uppercase">{alert.case_status}</span>
               </div>
             </div>
+
+            <FeatureDeviationChart alertId={alert.alert_id} />
 
             <h4 className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
               <Server className="w-3.5 h-3.5 text-accent" />
