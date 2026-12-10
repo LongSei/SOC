@@ -1,0 +1,90 @@
+{
+  "protocol_version": "soc-lofo-novelty-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "audience": "Đề xuất cho B (owner ml/). A không đổi model, preprocessing, ngưỡng hay policy đang dùng; không đề xuất serving cho kNN.",
+  "declared_at": "2026-12-10",
+  "question": "Khi một họ tấn công (attack_cat) chưa từng có trong train, model HGB baseline DEC04 còn bắt được bao nhiêu flow của họ đó (điểm mù leave-one-family-out), tách theo flow có vector feature chỉ thuộc họ đó và flow có vector trùng hệt với họ khác? Một detector novelty chỉ dùng sklearn (IsolationForest fit trên Normal của train), thêm vào HGB bằng phép OR với ngân sách FPR nhỏ, có bắt thêm flow của họ chưa biết nhiều hơn việc chỉ hạ ngưỡng HGB cùng ngân sách FPR hay không?",
+  "motivation": [
+    "DEC04 chọn t_R theo recall attack đã biết trên V_A; chưa có số nào cho họ tấn công chưa thấy khi train.",
+    "Lần chạy 2 của RAG lab (nhánh v1.0/d-rag-lab, llm/lab/reports/v2-run-48348201937/README.md) cho thấy 84% attack được flag có vector feature giống hệt event thuộc họ khác, nên recall theo họ phải tách theo tầng trùng chéo.",
+    "Nhóm TTL (sttl, dttl, ct_state_ttl) đang được kiểm ở ablation M3 (data/protocols/ml-ablation-shortcut.v1.json, nhánh v1.0/a-ml-ablation); ở đây dùng lại đúng định nghĩa nhóm đó cho biến thể no_ttl."
+  ],
+  "tool": "evaluation/lofo_audit.py",
+  "inputs": {
+    "dataset": "data/processed/unsw-dataset-v2 dựng lại từ raw trên máy thuê bằng python -m data.prepare_grouped, 12/12 hash khớp data/reports/unsw-nb15-dataset-v2/split_manifest.json.",
+    "splits_used": ["train", "validation"],
+    "test_split": "Không mở test_* (features, ids, metadata, ground truth). Không dùng để chọn, so sánh hay báo cáo.",
+    "period_rule": "Như data/protocols/temporal-shift.v1.json (#126) và online-monitor.v2 (#129): ngày UTC của stime trong {split}_metadata.csv, trước 2015-02-01 là P1, từ 2015-02-01 là P2; stime trống hoặc không đọc được là unknown (loại khỏi phần theo đợt, vẫn tính trong số gộp, ghi số lượng).",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: sha256(record_id) mod 2, chẵn V_A, lẻ V_B. V_A chỉ dùng chọn ngưỡng; V_B chỉ dùng đo.",
+    "model_template": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 lấy từ commit 40b792c (#116), như ml-ablation-shortcut.v1. Load qua ml.adapter.PredictionAdapter có kiểm hash; chỉ lấy siêu tham số bằng sklearn.base.clone, đặt random_state = 42. Không dùng trọng số đã train.",
+    "preprocessing_hgb": "ml.preprocess.Preprocessor của B (không sửa), cùng forbidden_columns với preprocessor của bundle mẫu, fit chỉ trên train của fold (đã bỏ họ bị giữ lại); biến đổi bằng ml.features.transform_for_model.",
+    "preprocessing_novelty": "ml.preprocess.Preprocessor fit chỉ trên các dòng Normal của train (giống nhau ở mọi fold, không chứa attack nào nên không rò họ bị giữ lại). Cột categorical (CategoricalDtype sau transform) đổi sang mã số nguyên theo vocabulary của preprocessor; cột số giữ nguyên giá trị đã điền."
+  },
+  "families": {
+    "list": ["Generic", "Exploits", "Fuzzers", "DoS", "Reconnaissance", "Analysis", "Backdoor", "Shellcode", "Worms"],
+    "worms_rule": "Worms giữ fold riêng (train không có Worms vẫn rẻ). Không gộp với họ khác vì gộp sẽ trộn hai điểm mù. Nếu Worms không đủ điều kiện gộp macro (dưới 30 vector duy nhất ở tầng (a) trên V_B) thì chỉ báo mô tả, không vào luật chấp nhận.",
+    "fold_rule": "Fold F: train = toàn bộ train trừ các dòng attack_cat == F (Normal và 8 họ còn lại giữ nguyên). Không thêm, bớt hay cân bằng lại dòng nào khác.",
+    "reference_arm": "Thêm một model train trên toàn bộ train (không bỏ họ nào), cùng cấu hình và seed, ngưỡng t_R chọn trên V_A với mọi attack; chỉ để mô tả recall trong phân phối của từng họ (khoảng cách điểm mù), không vào luật chấp nhận."
+  },
+  "variants": {
+    "full": "43 feature của bundle mẫu, không đổi.",
+    "no_ttl": "Bỏ sttl, dttl, ct_state_ttl (40 feature), đúng cấu hình no_ttl của ml-ablation-shortcut.v1. Novelty của biến thể này cũng dùng 40 feature."
+  },
+  "thresholds": {
+    "t_R_fold": "Luật DEC04 của B (ml.experiments.threshold_sweep_b2.max_recall_threshold): ngưỡng lớn nhất giữ recall >= 0.998 trên V_A, tính trên Normal và attack của các họ đã biết (bỏ dòng của họ bị giữ lại khỏi V_A khi chọn). Một seed (42) nên t_R của fold là ngưỡng của seed đó. FPR là giá trị đạt được tại t_R (không chọn theo FPR). Không dùng t_H, không dùng final test.",
+    "budget": "Ngân sách FPR thêm: B_A = floor(0.001 x số Normal trong V_A), tức 0,10 điểm phần trăm FPR trên Normal V_A.",
+    "hgb_matched": "Baseline khớp FPR: hạ ngưỡng HGB xuống t_M = ngưỡng nhỏ nhất sao cho số FP trên Normal V_A <= FP(t_R) + B_A, cùng luật biên của B (min_fpr_threshold: nextafter của điểm Normal thứ cap+1 lớn nhất, cap = FP(t_R) + B_A). Nếu có điểm hòa ở biên thì số FP thêm có thể nhỏ hơn B_A.",
+    "novelty_or": "HGB OR novelty: flag nếu score HGB >= t_R hoặc score novelty >= u. u chọn trên Normal V_A chưa bị HGB flag tại t_R: u = nextafter của score novelty thứ B_A+1 lớn nhất trong nhóm đó, nên novelty thêm tối đa B_A FP trên V_A (<= 0,10 điểm FPR).",
+    "range_note": "Ngưỡng ngoài [0.5, 0.9999] vẫn dùng và được ghi cờ in_range=false (như ml-ablation-shortcut.v1)."
+  },
+  "novelty": {
+    "primary": "sklearn.ensemble.IsolationForest(n_estimators=100, max_samples='auto', contamination='auto', max_features=1.0, bootstrap=False, random_state=42, n_jobs=-1), fit trên toàn bộ Normal của train. Score novelty = -score_samples(x) (lớn hơn là bất thường hơn). Không đổi siêu tham số sau khi xem kết quả.",
+    "offline_comparator": "kNN chỉ để so, không đề xuất serving: chọn ngẫu nhiên 20.000 dòng Normal của train (numpy default_rng(42)); biểu diễn: cột số qua sign(x) * log1p(|x|) rồi chuẩn hóa theo trung bình/độ lệch chuẩn của mẫu 20.000 dòng (độ lệch 0 thay bằng 1), cột categorical one-hot theo vocabulary của preprocessor Normal; score = khoảng cách Euclid trung bình tới 5 láng giềng gần nhất (sklearn NearestNeighbors, algorithm='brute'). Kết hợp OR với HGB theo đúng cách chọn u ở trên. Không vào luật chấp nhận."
+  },
+  "strata": {
+    "vector_key": "Khóa vector = giá trị đã đọc của đủ 43 feature (cột số ép float64, ô trống là NaN và NaN bằng NaN; cột chuỗi giữ chuỗi), băm bằng pandas.util.hash_pandas_object trên train và validation ghép chung để kiểu dữ liệu thống nhất. Cùng khóa cho cả hai biến thể để so được với nhau.",
+    "literal_train_tier": "Định nghĩa gốc của brief cho tầng (b) là vector trùng hệt flow của họ khác còn trong train. Dataset v2 chia nhóm theo đúng 43 feature (data/reports/unsw-nb15-dataset-v2/verification.json: shared_feature_groups train-validation = 0), nên không dòng validation nào có vector trùng train. Tool vẫn đếm và báo số dòng V_B của họ bị giữ lại có khóa trùng một dòng train bất kỳ (kỳ vọng 0); nếu khác 0 thì dừng và báo lỗi dữ liệu.",
+    "tier_a_unique": "Tầng (a), vector chỉ thuộc họ: dòng V_B của họ F mà khóa vector không xuất hiện ở bất kỳ dòng attack nào thuộc họ khác trong train hoặc validation.",
+    "tier_b_cross": "Tầng (b), trùng chéo họ: dòng V_B của họ F mà khóa vector xuất hiện ở ít nhất một dòng attack thuộc họ khác trong train hoặc validation (do chia nhóm nên thực tế nằm trong validation). Với các flow này, không hàm nào của feature phân biệt được họ.",
+    "near_train_descriptive": "Mô tả phụ, không vào luật: khóa gần trùng = 43 feature bỏ sport, stcpb, dtcpb (cổng nguồn tạm thời và số thứ tự TCP ban đầu ngẫu nhiên). Đếm dòng V_B của họ F có khóa gần trùng với attack của họ khác trong train của fold, và recall của nhóm đó.",
+    "clusters": "Cụm cho bootstrap = các dòng có cùng khóa vector 43 feature (dòng trùng hệt nhận cùng score HGB và novelty nên không độc lập)."
+  },
+  "measures": [
+    "Mỗi biến thể x fold: số dòng/attack train của fold, t_R, t_M, u (IsolationForest và kNN), in_range, n_iter_ của HGB, thời gian fit.",
+    "V_A: FP và FPR tại t_R, t_M, HGB OR novelty (kiểm ngân sách); recall attack đã biết tại t_R.",
+    "V_B, họ bị giữ lại: recall theo tầng (gộp, (a), (b)) cho HGB@t_R, HGB@t_M, HGB OR IsolationForest, IsolationForest riêng tại u, HGB OR kNN; kèm số dòng, số vector duy nhất, Wilson 95% theo dòng.",
+    "V_B: FPR gộp, V_B ∩ P1, V_B ∩ P2 (Wilson 95%) cho cùng các detector; recall attack đã biết; mức tăng FPR so với HGB@t_R.",
+    "Model tham chiếu (không bỏ họ): recall theo họ và tầng trên V_B tại t_R của nó.",
+    "Mô tả phụ: tầng gần trùng train (khóa bỏ sport, stcpb, dtcpb).",
+    "Số dòng unknown theo đợt; số đếm họ theo split, V_A/V_B, tầng."
+  ],
+  "aggregation": {
+    "eligibility": "Họ đủ điều kiện gộp macro nếu tầng (a) trên V_B có >= 30 vector duy nhất. Điều kiện chỉ phụ thuộc nhãn và feature, xác định trước khi xem score.",
+    "macro_recall": "Trung bình không trọng số qua các họ đủ điều kiện của recall theo dòng ở tầng (a) trên V_B, mỗi họ lấy từ fold bỏ chính họ đó.",
+    "primary_difference": "D = macro(HGB OR IsolationForest) - macro(HGB@t_M), từng biến thể.",
+    "ci": "Bootstrap cụm 2.000 lần (numpy default_rng(42)): trong mỗi họ đủ điều kiện, lấy lại có hoàn lại các cụm vector của tầng (a) trên V_B, độc lập giữa các họ; tính lại recall theo dòng của cả hai detector trên cùng mẫu lấy lại (ghép cặp), rồi D. CI 95% = phân vị 2,5% và 97,5%. Cũng báo CI cho từng macro.",
+    "no_per_family_tests": "Không kiểm định từng họ riêng lẻ; recall từng họ chỉ báo mô tả với Wilson 95%.",
+    "fpr_aggregation": "Mức tăng FPR so với HGB@t_R trên V_B gộp và V_B ∩ P2: trung bình qua 9 fold (báo thêm min, max)."
+  },
+  "decision_rule_declared_now": {
+    "applies_to": "Từng biến thể riêng (full là cấu hình đang phục vụ; no_ttl để B tham khảo cùng M3).",
+    "recommend_novelty_if_all": [
+      "D >= 0.05 (5 điểm phần trăm) và cận dưới CI 95% bootstrap cụm của D > 0.",
+      "Mức tăng FPR V_B gộp của HGB OR IsolationForest so với HGB@t_R, trung bình qua fold, <= 0.0015 (0,15 điểm).",
+      "Trần P2: mức tăng FPR trên V_B ∩ P2 của HGB OR IsolationForest so với HGB@t_R, trung bình qua fold, <= 0.0025 (0,25 điểm, bằng alpha DEC04). Dùng trần tăng thêm vì FPR tuyệt đối của HGB trên P2 tại t_R đã vượt 0,25% ở #126."
+    ],
+    "otherwise": "Công bố kết quả âm tính kèm bảng điểm mù theo họ và tầng; không đề xuất novelty.",
+    "insufficient": "Nếu ít hơn 3 họ đủ điều kiện gộp thì ghi not_evaluable cho biến thể đó, vẫn báo bảng mô tả.",
+    "knn": "kNN chỉ báo mô tả; dù tốt hơn cũng không đề xuất serving trong lần này.",
+    "note": "Phát biểu mô tả và đề xuất cho B. Không đổi model, ngưỡng, feature list hay policy đang dùng; B quyết định."
+  },
+  "limitations_declared": [
+    "Một seed (42) theo brief; CI chỉ phản ánh biến thiên mẫu V_B, không phản ánh biến thiên khi train.",
+    "Mỗi họ chỉ có một fold, nên macro trộn 9 model khác nhau.",
+    "Ngân sách 0,10 điểm FPR chọn trên V_A; FPR trên V_B có thể lệch."
+  ],
+  "label_separation": "label/attack_cat chỉ dùng làm y khi train HGB, để bỏ họ khỏi train của fold, để chọn Normal fit novelty, để bỏ họ bị giữ lại khỏi V_A khi chọn t_R, và trong hàm chấm. Không là feature (Preprocessor loại srcip, dstip, stime, ltime, label, attack_cat; tool từ chối feature list chứa các cột này; có test).",
+  "compute": "Chạy trên máy thuê (Vast, CPU), không train trên máy cá nhân; trần chi phí 0,80 USD do người dùng duyệt. Hủy instance ngay khi xong.",
+  "outputs": "evaluation/reports/v1.0.0-A-lofo/: lofo.json, summary.md, README.md, rebuild-hash-check.json, run-log.txt. Không commit model hay điểm từng dòng; bản thô lưu ngoài repo."
+}
