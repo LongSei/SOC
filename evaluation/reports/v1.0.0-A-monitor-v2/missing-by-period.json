@@ -1,0 +1,24 @@
+{
+  "control": {
+    "P1": {
+      "n": 2000,
+      "ct_flw_http_mthd": 0.0,
+      "is_ftp_login": 0.0,
+      "ct_ftp_cmd": 0.0
+    }
+  },
+  "shift": {
+    "P1": {
+      "n": 1000,
+      "ct_flw_http_mthd": 0.0,
+      "is_ftp_login": 0.0,
+      "ct_ftp_cmd": 0.0
+    },
+    "P2": {
+      "n": 1000,
+      "ct_flw_http_mthd": 0.999,
+      "is_ftp_login": 0.981,
+      "ct_ftp_cmd": 0.981
+    }
+  }
+}
