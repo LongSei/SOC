@@ -7,6 +7,9 @@ Hai bước, chỉ đọc file:
     python -m llm.lab.generation_eval score --fixture data/fixtures/unsw-v2-confirm-val \\
         --report R0=GEN_R0/report.json --report R9=GEN_R9/report.json --output-dir OUT
 
+    python -m llm.lab.generation_eval compare --spec comparisons.json --root RUNS --output-dir OUT
+
+``compare`` (khai báo ``llm/lab/generation-eval.v2.json``) so sánh cặp theo event, bootstrap theo cụm event, CI 95%.
 ``select`` dùng nhãn chỉ để đưa mọi flow Normal bị flag nhầm vào mẫu đánh giá; nhãn không vào prompt. ``score`` không
 gọi LLM và không dùng LLM judge: chỉ đọc kết quả kiểm citation/quote/số liệu của ``llm.lab.generation``.
 """
@@ -19,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping
 
-from llm.lab import generation
+from llm.lab import generation, stats
 from llm.lab.evaluate import load_ground_truth, split_of
 
 DECLARATION = Path(__file__).with_name("confirmation.v3.json")
@@ -234,9 +237,14 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
         replayed = generation.run(events, kb, provider=provider, max_calls=len(events), mode="replay", guard=guard)
         if provider.calls != len(outputs):
             raise ValueError("Số lần gọi khi phát lại khác bản gốc")
+        miscite = feature_miscite(replayed["events"])  # trước khi bỏ brief khỏi record khi ghi report
         if reports_dir is not None:
             Path(reports_dir).mkdir(parents=True, exist_ok=True)
+            brief_lines = []
             for rec, orig in zip(replayed["events"], report["events"]):
+                brief_lines.append(json.dumps({"event_id": rec["event_id"], "route": rec["route"],
+                                               "brief_source": rec["brief_source"], "brief": rec.get("brief")},
+                                              ensure_ascii=False))
                 rec.pop("brief", None)
                 rec.get("prompt", {}).pop("_prompt", None)
                 if rec["llm"].get("called"):
@@ -244,7 +252,7 @@ def rescore(report_path: Path, briefs_path: Path, retrieval_report: Path, kb_pat
             replayed["calls_made"] = report.get("calls_made")
             (Path(reports_dir) / f"report-{guard}.json").write_text(
                 json.dumps(replayed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        miscite = feature_miscite(replayed["events"])
+            (Path(reports_dir) / f"briefs-{guard}.jsonl").write_text("\n".join(brief_lines) + "\n", encoding="utf-8")
         results[guard] = {"feature_card_claims": miscite["claims"], "feature_miscited": miscite["miscited"],
                           "feature_miscite_rate": _rate(miscite["miscited"], miscite["claims"]),
                           "claims_proposed": replayed["totals"]["claims_proposed"],
@@ -325,6 +333,298 @@ def feature_miscite(records) -> dict:
     return {"claims": claims, "miscited": miscited}
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Chấm v2 (llm/lab/generation-eval.v2.json): chỉ số mức event, so sánh cặp, bootstrap theo cụm event, CI
+# ---------------------------------------------------------------------------------------------------------
+
+DECLARATION_V2 = Path(__file__).with_name("generation-eval.v2.json")
+DUPLICATE_THRESHOLD = 0.8
+DUPLICATE_SENSITIVITY = 0.6
+COVERAGE_EXCLUDED = frozenset({"missing_ftp_http_fields"})
+PRACTICAL = {"rates_points": 2.0, "claims_kept_per_event": 0.5}
+# (tên, chiều tốt: True = cao hơn tốt hơn, False = thấp hơn tốt hơn, None = chỉ mô tả; là tỷ lệ -> đổi sang điểm %)
+EVENT_METRICS = (
+    ("claim_kept_rate", True, True),
+    ("critical_attempt_rate", False, True),
+    ("llm_brief", True, True),
+    ("any_drop", False, True),
+    ("claims_kept", None, False),
+    ("duplicate_claim_rate", False, True),
+    ("duplicate_claim_rate_0.6", False, True),
+    ("observation_coverage", True, True),
+    ("observation_coverage_cited", True, True),
+    ("observation_coverage_all", True, True),
+    ("feature_citation_precision", True, True),
+)
+# Tỷ lệ gộp (micro) tương ứng: tử, mẫu trong từng event
+MICRO = {"claim_kept_rate": ("_kept", "_proposed"), "critical_attempt_rate": ("_critical", "_proposed"),
+         "duplicate_claim_rate": ("_dup", "_dup_den"), "observation_coverage": ("_covered", "_activated"),
+         "feature_citation_precision": ("_prec_ok", "_prec_den")}
+NON_INFERIORITY = (("claim_kept_rate", -5.0, True), ("critical_attempt_rate", 5.0, False), ("llm_brief", -10.0, True))
+BINARY_METRICS = ("llm_brief", "any_drop")
+
+
+def load_briefs(path: Path) -> dict[str, dict]:
+    return {b["event_id"]: b for b in map(json.loads, Path(path).read_text(encoding="utf-8").splitlines()) if b}
+
+
+def load_profiles(generation_input: Path) -> dict[str, dict]:
+    data = json.loads(Path(generation_input).read_text(encoding="utf-8"))
+    return {e["event_id"]: (e.get("profile") or {}) for e in data["events"]}
+
+
+def _claims(brief: Mapping[str, Any] | None):
+    for section in generation.CLAIM_SECTIONS:
+        for item in (brief or {}).get(section) or []:
+            if isinstance(item, Mapping):
+                yield section, item
+
+
+def _cited(item: Mapping[str, Any]) -> list[str]:
+    seen: list[str] = []
+    for c in item.get("citations") or []:
+        cid = c.get("card_id") if isinstance(c, Mapping) else None
+        if isinstance(cid, str) and cid not in seen:
+            seen.append(cid)
+    return seen
+
+
+def observation_coverage(brief: Mapping[str, Any], observations, *, cited_only: bool = False,
+                         excluded=COVERAGE_EXCLUDED) -> dict:
+    """Quan sát đã kích hoạt được claim mục observations nêu tên feature evidence hoặc cite thẻ evidence."""
+    obs_claims = [item for section, item in _claims(brief) if section == "observations"]
+    per_obs = {}
+    for obs in observations or []:
+        name = obs.get("name") if isinstance(obs, Mapping) else None
+        if not isinstance(name, str) or name in excluded:
+            continue
+        evidence = [f for f in (obs.get("evidence") or {}) if isinstance(f, str)]
+        cards = {f"feature:{f}" for f in evidence} | {f"observation:{name}"}
+        covered = False
+        for item in obs_claims:
+            if cards & set(_cited(item)):
+                covered = True
+            elif not cited_only and generation.mentioned_features(item.get("text") or "", evidence):
+                covered = True
+            if covered:
+                break
+        per_obs[name] = covered
+    return {"activated": len(per_obs), "covered": sum(per_obs.values()), "per_observation": per_obs}
+
+
+def feature_citation_precision(brief: Mapping[str, Any], feature_names=None) -> dict:
+    """Thẻ feature được cite (một lần mỗi claim) có feature nằm trong tập feature claim nêu tên."""
+    names = feature_names or generation.UNSW_FEATURES
+    ok = den = 0
+    for _, item in _claims(brief):
+        cited = [c.split(":", 1)[1] for c in _cited(item) if c.startswith("feature:")]
+        if not cited:
+            continue
+        named = generation.mentioned_features(item.get("text") or "", names)
+        if not named:
+            continue
+        den += len(cited)
+        ok += sum(1 for f in cited if f in named)
+    return {"correct": ok, "cited": den}
+
+
+def event_metrics(report: Mapping[str, Any], briefs: Mapping[str, Mapping], profiles: Mapping[str, Mapping]) -> list[dict]:
+    """Giá trị từng chỉ số mức event (None khi chỉ số không được định nghĩa cho event đó)."""
+    rows = []
+    for r in report["events"]:
+        eid = r["event_id"]
+        llm = r.get("llm") or {}
+        proposed = llm.get("claims_proposed", 0) if llm.get("called") else 0
+        kept = llm.get("claims_kept", 0)
+        drops = llm.get("dropped_by_reason") or {}
+        critical = sum(drops.get(k, 0) for k in CRITICAL_REASONS)
+        row: dict[str, Any] = {"event_id": eid, "brief_source": r.get("brief_source"),
+                               "llm_brief": 1.0 if r.get("brief_source") == "llm" else 0.0}
+        if proposed > 0:
+            row.update(claim_kept_rate=kept / proposed, critical_attempt_rate=critical / proposed,
+                       any_drop=1.0 if kept < proposed else 0.0, claims_kept=float(kept),
+                       _kept=kept, _proposed=proposed, _critical=critical)
+        if r.get("brief_source") == "llm":
+            if eid not in briefs:
+                raise ValueError(f"{eid}: thiếu brief trong briefs.jsonl")
+            brief = briefs[eid].get("brief") or {}
+            texts = [item.get("text") or "" for _, item in _claims(brief)]
+            if len(texts) >= 2:
+                dup, n = stats.duplicates(texts, DUPLICATE_THRESHOLD)
+                dup6, n6 = stats.duplicates(texts, DUPLICATE_SENSITIVITY)
+                if n:
+                    row.update({"duplicate_claim_rate": dup / n, "_dup": dup, "_dup_den": n,
+                                "duplicate_claim_rate_0.6": dup6 / n6})
+            observations = (profiles.get(eid) or {}).get("observations") or []
+            cov = observation_coverage(brief, observations)
+            if cov["activated"]:
+                strict = observation_coverage(brief, observations, cited_only=True)
+                row.update(observation_coverage=cov["covered"] / cov["activated"],
+                           observation_coverage_cited=strict["covered"] / strict["activated"],
+                           _covered=cov["covered"], _activated=cov["activated"], _per_observation=cov["per_observation"])
+            cov_all = observation_coverage(brief, observations, excluded=frozenset())
+            if cov_all["activated"]:
+                row["observation_coverage_all"] = cov_all["covered"] / cov_all["activated"]
+            prec = feature_citation_precision(brief)
+            if prec["cited"]:
+                row.update(feature_citation_precision=prec["correct"] / prec["cited"],
+                           _prec_ok=prec["correct"], _prec_den=prec["cited"])
+        rows.append(row)
+    return rows
+
+
+def _scale(name: str, rate: bool, value):
+    """Tỷ lệ đổi sang điểm phần trăm; ``name`` giữ để đọc lời gọi dễ hơn."""
+    if value is None:
+        return None
+    return value * 100 if rate else value
+
+
+def summarize_run(rows: list[dict], *, resamples: int = stats.RESAMPLES, seed: int = stats.SEED) -> dict:
+    out: dict[str, Any] = {"events": len(rows)}
+    for name, _, rate in EVENT_METRICS:
+        values = [_scale(name, rate, r[name]) for r in rows if r.get(name) is not None]
+        entry = stats.bootstrap_mean(values, resamples=resamples, seed=seed) or {"n": 0, "mean": None, "ci95": None}
+        if name in BINARY_METRICS and values:
+            k = sum(1 for r in rows if r.get(name) == 1.0)
+            entry["wilson95"] = [x * 100 for x in stats.wilson(k, len(values))]
+            entry["k"] = k
+        if name in MICRO:
+            num, den = MICRO[name]
+            d = sum(r.get(den, 0) for r in rows)
+            entry["micro"] = {"num": sum(r.get(num, 0) for r in rows), "den": d,
+                              "rate": (sum(r.get(num, 0) for r in rows) / d * 100) if d else None}
+        out[name] = entry
+    per_obs: dict[str, list[int]] = {}
+    for r in rows:
+        for o, cov in (r.get("_per_observation") or {}).items():
+            per_obs.setdefault(o, [0, 0])
+            per_obs[o][0] += int(cov)
+            per_obs[o][1] += 1
+    out["coverage_by_observation"] = {o: {"covered": c, "activated": n} for o, (c, n) in sorted(per_obs.items())}
+    return out
+
+
+def compare_rows(base: list[dict], cand: list[dict], *, resamples: int = stats.RESAMPLES,
+                 seed: int = stats.SEED) -> dict:
+    """So sánh cặp theo event (cand - base) cho mọi chỉ số, kèm nhãn và kiểm không kém hơn."""
+    if [r["event_id"] for r in base] != [r["event_id"] for r in cand]:
+        raise ValueError("Hai lần chạy phải cùng danh sách event, cùng thứ tự")
+    metrics: dict[str, Any] = {}
+    for name, higher, rate in EVENT_METRICS:
+        pairs = [(b, c) for b, c in zip(base, cand) if b.get(name) is not None and c.get(name) is not None]
+        entry: dict[str, Any] = {"n_base": sum(1 for b in base if b.get(name) is not None),
+                                 "n_cand": sum(1 for c in cand if c.get(name) is not None)}
+        res = stats.paired_bootstrap([_scale(name, rate, b[name]) for b, _ in pairs],
+                                     [_scale(name, rate, c[name]) for _, c in pairs], resamples=resamples, seed=seed)
+        if res is None:
+            entry.update(n_pairs=0, diff=None, ci95=None, label="không có cặp")
+        else:
+            entry.update(res)
+            entry["base_mean"] = stats.mean([_scale(name, rate, b[name]) for b, _ in pairs])
+            entry["cand_mean"] = stats.mean([_scale(name, rate, c[name]) for _, c in pairs])
+            practical = PRACTICAL["rates_points"] if rate else PRACTICAL["claims_kept_per_event"]
+            entry["label"] = ("mô tả" if higher is None else
+                              stats.classify(res["diff"], res["ci95"], higher_is_better=higher, practical=practical))
+        if name in MICRO and pairs:
+            num, den = MICRO[name]
+            micro = stats.paired_ratio_bootstrap([b.get(num, 0) for b, _ in pairs], [b.get(den, 0) for b, _ in pairs],
+                                                 [c.get(num, 0) for _, c in pairs], [c.get(den, 0) for _, c in pairs],
+                                                 resamples=resamples, seed=seed)
+            if micro:
+                entry["micro"] = {k: (v * 100 if k in ("base", "cand", "diff") else
+                                      [x * 100 for x in v] if k == "ci95" else v) for k, v in micro.items()}
+        metrics[name] = entry
+    checks = {}
+    for name, margin, higher in NON_INFERIORITY:
+        ci = metrics[name].get("ci95")
+        checks[name] = "chưa kết luận" if ci is None else stats.non_inferiority(ci, margin, higher_is_better=higher)
+    overall = ("đạt" if all(v == "đạt" for v in checks.values()) else
+               "không đạt" if any(v == "không đạt" for v in checks.values()) else "chưa kết luận")
+    sd_kept = metrics["claim_kept_rate"].get("sd_diff")
+    kept_label = metrics["claim_kept_rate"].get("label")
+    constraint_worse = [n for n in ("llm_brief", "critical_attempt_rate")
+                        if str(metrics[n].get("label", "")).startswith("kém hơn")]
+    return {"metrics": metrics,
+            "non_inferiority": {"checks": checks, "overall": overall},
+            "better_than_base": kept_label == "tốt hơn" and not constraint_worse,
+            "sample_size_claim_kept": {f"delta_{int(d)}pts": stats.sample_size_paired(sd_kept, d) for d in (2.0, 5.0)},
+            "sd_diff_claim_kept_points": sd_kept}
+
+
+def load_run(report: Path, briefs: Path, profiles: Mapping[str, Mapping]) -> list[dict]:
+    rep = json.loads(Path(report).read_text(encoding="utf-8"))
+    return event_metrics(rep, load_briefs(briefs), profiles)
+
+
+def compare(base: tuple[Path, Path], cand: tuple[Path, Path], generation_input: Path, *,
+            resamples: int = stats.RESAMPLES, seed: int = stats.SEED) -> dict:
+    profiles = load_profiles(generation_input)
+    b, c = load_run(*base, profiles), load_run(*cand, profiles)
+    out = compare_rows(b, c, resamples=resamples, seed=seed)
+    out.update(declaration=DECLARATION_V2.name, events=len(b), resamples=resamples, seed=seed,
+               base_summary=summarize_run(b, resamples=resamples, seed=seed),
+               cand_summary=summarize_run(c, resamples=resamples, seed=seed))
+    return out
+
+
+def compare_spec(spec: Mapping[str, Any], root: Path, *, resamples: int = stats.RESAMPLES,
+                 seed: int = stats.SEED) -> dict:
+    """Chạy danh sách so sánh trong spec (đường dẫn tương đối với ``root``)."""
+    root = Path(root)
+    profiles = load_profiles(root / spec["generation_input"])
+    cache: dict[tuple[str, str], list[dict]] = {}
+
+    def run_rows(entry):
+        key = (entry["report"], entry["briefs"])
+        if key not in cache:
+            cache[key] = load_run(root / entry["report"], root / entry["briefs"], profiles)
+        return cache[key]
+
+    results = []
+    for comp in spec["comparisons"]:
+        b, c = run_rows(comp["base"]), run_rows(comp["cand"])
+        res = compare_rows(b, c, resamples=resamples, seed=seed)
+        res.update(name=comp["name"], guard=comp.get("guard"), kind=comp.get("kind", "so sánh"),
+                   old_conclusion=comp.get("old_conclusion"), events=len(b),
+                   base_summary=summarize_run(b, resamples=resamples, seed=seed),
+                   cand_summary=summarize_run(c, resamples=resamples, seed=seed))
+        results.append(res)
+    return {"declaration": DECLARATION_V2.name, "resamples": resamples, "seed": seed, "comparisons": results}
+
+
+def _fmt(x, nd=2):
+    return "-" if x is None else f"{x:.{nd}f}"
+
+
+def _ci_text(ci, nd=2):
+    return "-" if not ci else f"[{_fmt(ci[0], nd)}; {_fmt(ci[1], nd)}]"
+
+
+def compare_markdown(out: Mapping[str, Any]) -> str:
+    comps = out["comparisons"] if "comparisons" in out else [dict(out, name="so sánh")]
+    lines = ["# So sánh cặp theo event (generation-eval v2)", "",
+             f"Khai báo trước: `llm/lab/{out['declaration']}`. Bootstrap theo cụm event, {out['resamples']} lần, "
+             f"seed {out['seed']}. Hiệu số = ứng viên - gốc, điểm phần trăm (claims_kept: claim/event).", ""]
+    for c in comps:
+        m = c["metrics"]
+        lines += [f"## {c['name']}" + (f" (guard {c['guard']})" if c.get("guard") else ""), "",
+                  f"{c['events']} event. Không kém hơn (luật v2): {c['non_inferiority']['overall']} "
+                  f"({json.dumps(c['non_inferiority']['checks'], ensure_ascii=False)}). "
+                  f"Số cặp cần cho hiệu số 2/5 điểm claim_kept_rate: "
+                  f"{c['sample_size_claim_kept']['delta_2pts']}/{c['sample_size_claim_kept']['delta_5pts']}.", "",
+                  "| Chỉ số | Cặp | Gốc | Ứng viên | Hiệu số | CI 95% | Nhãn | Gộp (micro) hiệu số, CI |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for name, _, _ in EVENT_METRICS:
+            e = m[name]
+            micro = e.get("micro")
+            mtxt = f"{_fmt(micro['diff'])} {_ci_text(micro['ci95'])}" if micro else ""
+            lines.append(f"| {name} | {e.get('n_pairs', 0)} | {_fmt(e.get('base_mean'))} | {_fmt(e.get('cand_mean'))} | "
+                         f"{_fmt(e.get('diff'))} | {_ci_text(e.get('ci95'))} | {e.get('label')} | {mtxt} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -349,7 +649,39 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--output-dir", type=Path, required=True)
     r.add_argument("--write-reports", action="store_true",
                    help="Ghi report phát lại theo từng guard (report-v1.json, report-v2.json) để chấm bằng score")
+    k = sub.add_parser("compare", help="So sánh cặp theo event, bootstrap theo cụm (generation-eval.v2.json)")
+    k.add_argument("--spec", type=Path, help="JSON danh sách so sánh (đường dẫn tương đối với --root)")
+    k.add_argument("--root", type=Path, default=Path("."))
+    k.add_argument("--generation-input", type=Path, help="generation-input.json (lấy profile quan sát)")
+    k.add_argument("--base-report", type=Path)
+    k.add_argument("--base-briefs", type=Path)
+    k.add_argument("--cand-report", type=Path)
+    k.add_argument("--cand-briefs", type=Path)
+    k.add_argument("--resamples", type=int, default=stats.RESAMPLES)
+    k.add_argument("--seed", type=int, default=stats.SEED)
+    k.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.cmd == "compare":
+        if args.spec:
+            out = compare_spec(json.loads(args.spec.read_text(encoding="utf-8")), args.root,
+                               resamples=args.resamples, seed=args.seed)
+        else:
+            needed = (args.generation_input, args.base_report, args.base_briefs, args.cand_report, args.cand_briefs)
+            if any(x is None for x in needed):
+                parser.error("compare cần --spec hoặc đủ --generation-input, --base-report/briefs, --cand-report/briefs")
+            out = compare((args.base_report, args.base_briefs), (args.cand_report, args.cand_briefs),
+                          args.generation_input, resamples=args.resamples, seed=args.seed)
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        (args.output_dir / "compare.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
+                                                      encoding="utf-8")
+        (args.output_dir / "compare.md").write_text(compare_markdown(out), encoding="utf-8")
+        items = out.get("comparisons") or [out]
+        for c in items:
+            e = c["metrics"]["claim_kept_rate"]
+            print(json.dumps({"name": c.get("name"), "guard": c.get("guard"), "kept_diff": e.get("diff"),
+                              "ci95": e.get("ci95"), "label": e.get("label"),
+                              "non_inferiority": c["non_inferiority"]["overall"]}, ensure_ascii=False))
+        return 0
     if args.cmd == "rescore":
         out = rescore(args.report, args.briefs, args.retrieval_report, args.kb,
                       args.event_ids.read_text(encoding="utf-8").split(), args.variant,
