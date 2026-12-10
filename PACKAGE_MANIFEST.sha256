@@ -35,7 +35,7 @@ d124bea07b6827ff3f352f48e983fc21b01cb6ff54ee3cdc8df81564a5f0efb9  app/ui/App.tsx
 242a375ba514af69d48100f321d31332354337819663948836882944e159cb60  app/ui/api.ts
 cfa209d58672a98a3696ba79adc59ede5606d079f47cad4800fe82ea71c05dc1  app/ui/brief/BriefStatusBadge.tsx
 e59cdd556b0266c44868622b934244719d60047871b2c8c55d9762dd6d3a7aee  app/ui/brief/ClaimEvidence.tsx
-a740a2fac4b8681171e170ca300817f4fa01b94819ab320b64fd5ed81874b25c  app/ui/brief/IncidentBrief.tsx
+d893efd71ac91485bef2ec5ff44ba4c51d892aad084db890ab162f4509192ad0  app/ui/brief/IncidentBrief.tsx
 75bbc26f63406ff528806d079eb9cb2d0fad5b347f9af2fb1a1f8eda878dc851  app/ui/brief/SourceReference.tsx
 937b6bcb367fe65ca0098f1a1750b39f31b6e6ee13087697424370634539a24e  app/ui/brief/briefClaims.ts
 1a9dbe7f2062fe60e17fe2885b838d80b61881b950706a1d9ebfbaf045bcd7d6  app/ui/brief/briefPresentation.ts
@@ -338,7 +338,7 @@ b6d66c02edce5007618665c1cdf4f86681edc20e9a6dd44d608ed234e0df246a  llm/handoff/v1
 e254ebb37cdda7a8ddcdb49cda0761c89990c36d5b8c57ea17920cd0bba84857  llm/handoff/v1.0.0/README.md
 2ca8d4afcac9f6b8e8e953685d0dd2fd1c59e44edf4d4de2f8df8edfa0920fe3  llm/handoff/v1.0.0/acceptance-matrix.json
 2b6bcc457f56489c50c81feb8a6389aef3c6ea6b17b255057917f4391d0a82e3  llm/handoff/v1.0.0/artifact-manifest.historical-b256e21.json
-94b2c31b4ea741585a5205bd40521a7d43b212d906d00e3a06fb975ff2d5e39d  llm/handoff/v1.0.0/artifact-manifest.json
+8fbdcfe7063d2290c9c5a5f13dbc8590079ad6c51f3c17163b997904ba33ff8d  llm/handoff/v1.0.0/artifact-manifest.json
 6f873fca28e25c6995d696d44d9532d649ad0c03da36766f5eadb375d430d6e0  llm/handoff/v1.0.0/gallery.json
 f61fc2a179c2f16aef562cb68ef14c3b128dc04909ef710780e462e04494b0df  llm/handoff/v1.0.0/verification-offline-20261201.json
 17ab18cc0610936ddbe1724f67059e38ee4604ada3f2789d6705f3476224717d  llm/handoff/v1.0.0/verification.json

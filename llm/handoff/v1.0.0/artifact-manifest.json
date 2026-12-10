@@ -10,7 +10,7 @@
     },
     {
       "path": "app/ui/brief/IncidentBrief.tsx",
-      "sha256": "a740a2fac4b8681171e170ca300817f4fa01b94819ab320b64fd5ed81874b25c"
+      "sha256": "d893efd71ac91485bef2ec5ff44ba4c51d892aad084db890ab162f4509192ad0"
     },
     {
       "path": "app/ui/brief/SourceReference.tsx",
