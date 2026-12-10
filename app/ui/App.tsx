@@ -263,6 +263,11 @@ export function App() {
       <FlowDetailsModal
         alert={selectedFlowAlert}
         onClose={() => setSelectedFlowAlert(null)}
+        onAuthRequired={() => {
+          // Như loadData: 401 thì về màn đăng nhập; đóng modal để sau đăng nhập không mở lại view cũ.
+          setSelectedFlowAlert(null);
+          setSession(null);
+        }}
       />
 
       <ActionDialog
