@@ -1,0 +1,11 @@
+{
+  "excluded_windows": [
+    7,
+    142,
+    178,
+    197
+  ],
+  "chosen_window": 16,
+  "declaration": "llm/lab/confirmation.v6.json",
+  "rule": "windows.selection_rule"
+}

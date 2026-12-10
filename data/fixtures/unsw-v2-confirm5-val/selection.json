@@ -1,0 +1,2378 @@
+{
+  "rule": "max_distinct_attack_categories_then_max_attacks_then_earliest",
+  "split": "validation",
+  "window": 1000,
+  "candidate_windows": 205,
+  "chosen": {
+    "window": 154,
+    "start": 154000,
+    "attacks": 70,
+    "distinct_attack_categories": 6,
+    "categories": [
+      "DoS",
+      "Exploits",
+      "Fuzzers",
+      "Generic",
+      "Reconnaissance",
+      "Shellcode"
+    ]
+  },
+  "attacks": 70,
+  "prevalence": 0.07,
+  "attacks_by_category": {
+    "DoS": 3,
+    "Exploits": 28,
+    "Fuzzers": 26,
+    "Generic": 3,
+    "Reconnaissance": 8,
+    "Shellcode": 2
+  },
+  "stime_min": "1424241594",
+  "stime_max": "1424241992",
+  "all_windows": [
+    {
+      "window": 0,
+      "start": 0,
+      "attacks": 70,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 1,
+      "start": 1000,
+      "attacks": 79,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 2,
+      "start": 2000,
+      "attacks": 68,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 3,
+      "start": 3000,
+      "attacks": 48,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 4,
+      "start": 4000,
+      "attacks": 50,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 5,
+      "start": 5000,
+      "attacks": 58,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 6,
+      "start": 6000,
+      "attacks": 37,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 7,
+      "start": 7000,
+      "attacks": 80,
+      "distinct_attack_categories": 9,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 8,
+      "start": 8000,
+      "attacks": 174,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 9,
+      "start": 9000,
+      "attacks": 116,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 10,
+      "start": 10000,
+      "attacks": 89,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 11,
+      "start": 11000,
+      "attacks": 93,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 12,
+      "start": 12000,
+      "attacks": 107,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 13,
+      "start": 13000,
+      "attacks": 79,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 14,
+      "start": 14000,
+      "attacks": 80,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 15,
+      "start": 15000,
+      "attacks": 91,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 16,
+      "start": 16000,
+      "attacks": 65,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 17,
+      "start": 17000,
+      "attacks": 4,
+      "distinct_attack_categories": 1,
+      "categories": [
+        "Fuzzers"
+      ]
+    },
+    {
+      "window": 18,
+      "start": 18000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 19,
+      "start": 19000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 20,
+      "start": 20000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 21,
+      "start": 21000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 22,
+      "start": 22000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 23,
+      "start": 23000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 24,
+      "start": 24000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 25,
+      "start": 25000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 26,
+      "start": 26000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 27,
+      "start": 27000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 28,
+      "start": 28000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 29,
+      "start": 29000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 30,
+      "start": 30000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 31,
+      "start": 31000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 32,
+      "start": 32000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 33,
+      "start": 33000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 34,
+      "start": 34000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 35,
+      "start": 35000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 36,
+      "start": 36000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 37,
+      "start": 37000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 38,
+      "start": 38000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 39,
+      "start": 39000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 40,
+      "start": 40000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 41,
+      "start": 41000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 42,
+      "start": 42000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 43,
+      "start": 43000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 44,
+      "start": 44000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 45,
+      "start": 45000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 46,
+      "start": 46000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 47,
+      "start": 47000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 48,
+      "start": 48000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 49,
+      "start": 49000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 50,
+      "start": 50000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 51,
+      "start": 51000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 52,
+      "start": 52000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 53,
+      "start": 53000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 54,
+      "start": 54000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 55,
+      "start": 55000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 56,
+      "start": 56000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 57,
+      "start": 57000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 58,
+      "start": 58000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 59,
+      "start": 59000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 60,
+      "start": 60000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 61,
+      "start": 61000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 62,
+      "start": 62000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 63,
+      "start": 63000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 64,
+      "start": 64000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 65,
+      "start": 65000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 66,
+      "start": 66000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 67,
+      "start": 67000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 68,
+      "start": 68000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 69,
+      "start": 69000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 70,
+      "start": 70000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 71,
+      "start": 71000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 72,
+      "start": 72000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 73,
+      "start": 73000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 74,
+      "start": 74000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 75,
+      "start": 75000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 76,
+      "start": 76000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 77,
+      "start": 77000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 78,
+      "start": 78000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 79,
+      "start": 79000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 80,
+      "start": 80000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 81,
+      "start": 81000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 82,
+      "start": 82000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 83,
+      "start": 83000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 84,
+      "start": 84000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 85,
+      "start": 85000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 86,
+      "start": 86000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 87,
+      "start": 87000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 88,
+      "start": 88000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 89,
+      "start": 89000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 90,
+      "start": 90000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 91,
+      "start": 91000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 92,
+      "start": 92000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 93,
+      "start": 93000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 94,
+      "start": 94000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 95,
+      "start": 95000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 96,
+      "start": 96000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 97,
+      "start": 97000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 98,
+      "start": 98000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 99,
+      "start": 99000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 100,
+      "start": 100000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 101,
+      "start": 101000,
+      "attacks": 0,
+      "distinct_attack_categories": 0,
+      "categories": []
+    },
+    {
+      "window": 102,
+      "start": 102000,
+      "attacks": 20,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 103,
+      "start": 103000,
+      "attacks": 68,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 104,
+      "start": 104000,
+      "attacks": 59,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 105,
+      "start": 105000,
+      "attacks": 51,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 106,
+      "start": 106000,
+      "attacks": 46,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 107,
+      "start": 107000,
+      "attacks": 88,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 108,
+      "start": 108000,
+      "attacks": 175,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 109,
+      "start": 109000,
+      "attacks": 106,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 110,
+      "start": 110000,
+      "attacks": 86,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 111,
+      "start": 111000,
+      "attacks": 92,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 112,
+      "start": 112000,
+      "attacks": 109,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 113,
+      "start": 113000,
+      "attacks": 83,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 114,
+      "start": 114000,
+      "attacks": 82,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 115,
+      "start": 115000,
+      "attacks": 74,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Analysis",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 116,
+      "start": 116000,
+      "attacks": 74,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 117,
+      "start": 117000,
+      "attacks": 54,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 118,
+      "start": 118000,
+      "attacks": 84,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 119,
+      "start": 119000,
+      "attacks": 58,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 120,
+      "start": 120000,
+      "attacks": 93,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 121,
+      "start": 121000,
+      "attacks": 52,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 122,
+      "start": 122000,
+      "attacks": 50,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 123,
+      "start": 123000,
+      "attacks": 60,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 124,
+      "start": 124000,
+      "attacks": 43,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 125,
+      "start": 125000,
+      "attacks": 170,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 126,
+      "start": 126000,
+      "attacks": 143,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 127,
+      "start": 127000,
+      "attacks": 76,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 128,
+      "start": 128000,
+      "attacks": 88,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 129,
+      "start": 129000,
+      "attacks": 103,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 130,
+      "start": 130000,
+      "attacks": 94,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 131,
+      "start": 131000,
+      "attacks": 80,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 132,
+      "start": 132000,
+      "attacks": 89,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 133,
+      "start": 133000,
+      "attacks": 88,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Analysis",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 134,
+      "start": 134000,
+      "attacks": 100,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 135,
+      "start": 135000,
+      "attacks": 72,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 136,
+      "start": 136000,
+      "attacks": 89,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 137,
+      "start": 137000,
+      "attacks": 72,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 138,
+      "start": 138000,
+      "attacks": 49,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 139,
+      "start": 139000,
+      "attacks": 42,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 140,
+      "start": 140000,
+      "attacks": 54,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 141,
+      "start": 141000,
+      "attacks": 55,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 142,
+      "start": 142000,
+      "attacks": 98,
+      "distinct_attack_categories": 9,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 143,
+      "start": 143000,
+      "attacks": 261,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 144,
+      "start": 144000,
+      "attacks": 94,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 145,
+      "start": 145000,
+      "attacks": 98,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 146,
+      "start": 146000,
+      "attacks": 103,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 147,
+      "start": 147000,
+      "attacks": 125,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 148,
+      "start": 148000,
+      "attacks": 78,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 149,
+      "start": 149000,
+      "attacks": 77,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 150,
+      "start": 150000,
+      "attacks": 96,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 151,
+      "start": 151000,
+      "attacks": 96,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 152,
+      "start": 152000,
+      "attacks": 51,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 153,
+      "start": 153000,
+      "attacks": 68,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 154,
+      "start": 154000,
+      "attacks": 70,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 155,
+      "start": 155000,
+      "attacks": 50,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 156,
+      "start": 156000,
+      "attacks": 49,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 157,
+      "start": 157000,
+      "attacks": 48,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 158,
+      "start": 158000,
+      "attacks": 54,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 159,
+      "start": 159000,
+      "attacks": 56,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 160,
+      "start": 160000,
+      "attacks": 115,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 161,
+      "start": 161000,
+      "attacks": 127,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 162,
+      "start": 162000,
+      "attacks": 100,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 163,
+      "start": 163000,
+      "attacks": 66,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 164,
+      "start": 164000,
+      "attacks": 72,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 165,
+      "start": 165000,
+      "attacks": 100,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 166,
+      "start": 166000,
+      "attacks": 97,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 167,
+      "start": 167000,
+      "attacks": 66,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 168,
+      "start": 168000,
+      "attacks": 75,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 169,
+      "start": 169000,
+      "attacks": 78,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 170,
+      "start": 170000,
+      "attacks": 96,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 171,
+      "start": 171000,
+      "attacks": 76,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 172,
+      "start": 172000,
+      "attacks": 84,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 173,
+      "start": 173000,
+      "attacks": 50,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 174,
+      "start": 174000,
+      "attacks": 95,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 175,
+      "start": 175000,
+      "attacks": 51,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 176,
+      "start": 176000,
+      "attacks": 51,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 177,
+      "start": 177000,
+      "attacks": 42,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 178,
+      "start": 178000,
+      "attacks": 66,
+      "distinct_attack_categories": 9,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 179,
+      "start": 179000,
+      "attacks": 247,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 180,
+      "start": 180000,
+      "attacks": 104,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 181,
+      "start": 181000,
+      "attacks": 57,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 182,
+      "start": 182000,
+      "attacks": 96,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 183,
+      "start": 183000,
+      "attacks": 100,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 184,
+      "start": 184000,
+      "attacks": 70,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 185,
+      "start": 185000,
+      "attacks": 66,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 186,
+      "start": 186000,
+      "attacks": 72,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 187,
+      "start": 187000,
+      "attacks": 52,
+      "distinct_attack_categories": 4,
+      "categories": [
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 188,
+      "start": 188000,
+      "attacks": 70,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 189,
+      "start": 189000,
+      "attacks": 67,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 190,
+      "start": 190000,
+      "attacks": 65,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Worms"
+      ]
+    },
+    {
+      "window": 191,
+      "start": 191000,
+      "attacks": 61,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 192,
+      "start": 192000,
+      "attacks": 77,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 193,
+      "start": 193000,
+      "attacks": 67,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 194,
+      "start": 194000,
+      "attacks": 61,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 195,
+      "start": 195000,
+      "attacks": 41,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 196,
+      "start": 196000,
+      "attacks": 52,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 197,
+      "start": 197000,
+      "attacks": 263,
+      "distinct_attack_categories": 9,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode",
+        "Worms"
+      ]
+    },
+    {
+      "window": 198,
+      "start": 198000,
+      "attacks": 99,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 199,
+      "start": 199000,
+      "attacks": 72,
+      "distinct_attack_categories": 7,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 200,
+      "start": 200000,
+      "attacks": 76,
+      "distinct_attack_categories": 5,
+      "categories": [
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 201,
+      "start": 201000,
+      "attacks": 103,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 202,
+      "start": 202000,
+      "attacks": 85,
+      "distinct_attack_categories": 6,
+      "categories": [
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ]
+    },
+    {
+      "window": 203,
+      "start": 203000,
+      "attacks": 74,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    },
+    {
+      "window": 204,
+      "start": 204000,
+      "attacks": 70,
+      "distinct_attack_categories": 8,
+      "categories": [
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance",
+        "Shellcode"
+      ]
+    }
+  ]
+}
