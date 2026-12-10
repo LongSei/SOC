@@ -232,6 +232,17 @@ này vẫn giữ.
 - Giới hạn: nguồn event trộn đợt P2 (demo-val) với đợt P1 (shift 0-999) nên kênh `capture_trace` báo ở cả hai cửa
   sổ (do kịch bản, xem #177); không phải đánh giá chất lượng brief.
 
+## Kết quả CI S12 (đợt 5, commit `134e458`, run 48590674546)
+
+- 25/25 bất biến đạt ngay lần chạy đầu (22 cũ và 3 mới cho #178), clip 6:07, 6.727.358 byte. Phiên giống đợt 4: 674 alert,
+  2.326 not_flagged, 629 ready, 45 failed (`ERR_LLM_HTTP_503`), ttl_drift 0/2 trước, 5/6 trong/sau, capture_trace 0/2 và 0/6.
+- Popup tóm tắt lúc mở trang: "45 alert có brief lỗi (29 trong các alert đã tải; ...)", 45 = API = `/alerts/count`.
+- Ba lần "Tải thêm" tải lên 16 alert đã failed từ trước: không popup "vừa lỗi" nào.
+- Không đóng popup trước khi bấm: ở cuối trang nút "Tải thêm" ở y 652-684, đỉnh popup ở y 778 (khung 900); 2 lần bấm khi
+  popup còn hiện, không lần nào bị che.
+- Phát hiện vùng C của đợt 4 (popup cho alert cũ khi tải thêm, số tóm tắt theo alert đã tải, popup che nút) không còn
+  trên bản có #178.
+
 ## Kết quả CI S12 (đợt 4, commit `75c96b2`, run 48564267413)
 
 - 22/22 bất biến đạt, clip 5:49, 6.715.515 byte (mã hóa lại hai lượt, 151 kbps). Kiểm luồng trước khi phát: không
