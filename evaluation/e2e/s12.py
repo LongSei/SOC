@@ -494,7 +494,7 @@ def _session(h, page, tl, srv, graf, prom, sc, run_id, n_events, index_of, prod,
         pass
     shown = banner.count() > 0 and banner.first.is_visible()
     banner_text = banner.first.inner_text() if shown else ""
-    page.wait_for_timeout(3000)
+    page.wait_for_timeout(6000)
     sc.shot(page, "ui-banner-suy-giam")
     C.chk(page, sc, f"banner UI '{DEGRADED_TEXT}' hiện khi monitor báo degraded, không hiện trước đoạn lệch",
           shown and DEGRADED_TEXT in banner_text and h.banner_before == 0,
@@ -525,7 +525,7 @@ def _session(h, page, tl, srv, graf, prom, sc, run_id, n_events, index_of, prod,
     if wait_s > 0:
         page.goto(dash)
         page.wait_for_timeout(2000)
-        speed = int(min(60, max(8, math.ceil(wait_s / 30))))
+        speed = int(min(60, max(8, math.ceil(wait_s / 60))))
         wait_ff(page, tl, sc, speed, f"Prometheus đủ {DASH_WINDOW} dữ liệu để panel '$window' bao trọn phiên",
                 lambda: time.time() >= target, wait_s + 30, tick_ms=2000)
     page.goto(dash)
