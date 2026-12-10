@@ -25,6 +25,7 @@ from app.backend.models.contracts import (
     PredictionResult,
     PriorityLevel,
 )
+from app.backend.services.event_validation import FORBIDDEN_KEYS
 
 
 class ConflictError(Exception):
@@ -57,6 +58,35 @@ _BRIEF_COMPARE_FIELDS = (
     "alert_id", "run_id", "event_id", "status", "schema_version", "summary", "uncertainty",
     "error_code", "model_version", "prompt_version", "corpus_version", "index_version",
 )
+_TRACE_BRIEF_STATES = {"ready": "brief_ready", "failed": "brief_failed", "pending": "brief_pending",
+                       "not_requested": "brief_not_requested"}
+_TRACE_COLUMNS = (
+    "p.status AS pred_status, p.score, p.binary_prediction, p.model_version, p.preprocessing_version, "
+    "p.feature_schema_version, p.error_code, a.alert_id, a.priority, a.policy_version, a.brief_status "
+    "FROM events e LEFT JOIN predictions p ON p.run_id=e.run_id AND p.event_id=e.event_id "
+    "LEFT JOIN alerts a ON a.run_id=e.run_id AND a.event_id=e.event_id "
+)
+
+
+def _trace_state(pred_status: Optional[str], alert_id: Optional[str], brief_status: Optional[str],
+                 not_flagged: bool) -> str:
+    """Trạng thái event dùng chung cho event trace và danh sách event theo run."""
+    if pred_status is None:
+        return "processing"
+    if pred_status == "error":
+        return "unscored" if alert_id is not None else "processing"
+    if alert_id is None:
+        # A persisted prediction is not yet a policy verdict while ingest is in progress.
+        return "not_flagged" if not_flagged else "processing"
+    return _TRACE_BRIEF_STATES.get(brief_status, "internal_error")
+
+
+def _prediction_view(row) -> Optional[Dict[str, Any]]:
+    if row["pred_status"] is None:
+        return None
+    return {"status": row["pred_status"], "score": row["score"], "binary_prediction": row["binary_prediction"],
+            "model_version": row["model_version"], "preprocessing_version": row["preprocessing_version"],
+            "feature_schema_version": row["feature_schema_version"], "error_code": row["error_code"]}
 
 
 class SOCRepository:
@@ -73,7 +103,7 @@ class SOCRepository:
         - (True, "created") if newly inserted.
         - (False, "duplicate") if identical payload already exists (idempotent).
         Raises ConflictError if (run_id, event_id) exists with a different payload
-        (features, replay_timestamp hoặc schema_version) — fingerprint toàn Event.
+        (features, replay_timestamp hoặc schema_version): fingerprint toàn Event.
         """
         now_ms = int(time.time() * 1000)
         features_json = json.dumps(event.features, sort_keys=True)
@@ -119,12 +149,8 @@ class SOCRepository:
         """Reader projection for A reconciliation, including non-alert events; no raw features."""
         with db_transaction(self.db_path) as conn:
             row = conn.execute(
-                "SELECT e.run_id, e.event_id, p.status AS pred_status, p.score, p.binary_prediction, "
-                "p.model_version, p.preprocessing_version, p.feature_schema_version, p.error_code, "
-                "a.alert_id, a.priority, a.policy_version, a.brief_status "
-                "FROM events e LEFT JOIN predictions p ON p.run_id=e.run_id AND p.event_id=e.event_id "
-                "LEFT JOIN alerts a ON a.run_id=e.run_id AND a.event_id=e.event_id "
-                "WHERE e.run_id=? AND e.event_id=?", (run_id, event_id)).fetchone()
+                "SELECT e.run_id, e.event_id, " + _TRACE_COLUMNS + "WHERE e.run_id=? AND e.event_id=?",
+                (run_id, event_id)).fetchone()
             if row is None:
                 return None
             job = conn.execute(
@@ -142,25 +168,59 @@ class SOCRepository:
                     if isinstance(details, dict) and details.get("run_id") == run_id and details.get("event_id") == event_id:
                         not_flagged = True
                         break
-            if row["pred_status"] is None:
-                state = "processing"
-            elif row["pred_status"] == "error":
-                state = "unscored" if row["alert_id"] is not None else "processing"
-            elif row["alert_id"] is None:
-                # A persisted prediction is not yet a policy verdict while ingest is in progress.
-                state = "not_flagged" if not_flagged else "processing"
-            else:
-                state = {"ready": "brief_ready", "failed": "brief_failed", "pending": "brief_pending",
-                         "not_requested": "brief_not_requested"}.get(row["brief_status"], "internal_error")
-            prediction = None if row["pred_status"] is None else {
-                "status": row["pred_status"], "score": row["score"], "binary_prediction": row["binary_prediction"],
-                "model_version": row["model_version"], "preprocessing_version": row["preprocessing_version"],
-                "feature_schema_version": row["feature_schema_version"], "error_code": row["error_code"]}
+            state = _trace_state(row["pred_status"], row["alert_id"], row["brief_status"], not_flagged)
+            prediction = _prediction_view(row)
             return {"run_id": row["run_id"], "event_id": row["event_id"], "state": state,
                     "alert_id": row["alert_id"], "job_id": job["job_id"] if job else None,
                     "priority": row["priority"], "policy_version": row["policy_version"],
                     "prediction": prediction, "job_status": job["status"] if job else None,
                     "job_attempts": job["attempts"] if job else 0}
+
+    def list_run_events(self, run_id: str, limit: int = 100,
+                        after: int = 0) -> Tuple[List[Dict[str, Any]], Optional[int]]:
+        """Danh sách event của một run cho reader (issue #120), phân trang theo thứ tự nhận.
+
+        Thứ tự là ``rowid`` của bảng events: SQLite cấp rowid trong write lock (BEGIN IMMEDIATE
+        của ``save_event``), nên event commit sau luôn có rowid lớn hơn event đã trả; event không
+        bao giờ bị xóa nên rowid không bị dùng lại. ``created_at_ms`` không dùng làm khóa vì được
+        lấy trước khi giữ lock (hai request có thể commit ngược thứ tự thời gian).
+        Trả (items, seq cuối nếu còn trang sau, ngược lại None). ``features`` là feature đã lưu,
+        bỏ mọi khóa nhãn (label/attack_cat/ground_truth/target) dù ingest đã chặn từ trước.
+        """
+        with db_transaction(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT e.rowid AS seq, e.event_id, e.schema_version, e.features_json, e.created_at_ms, "
+                + _TRACE_COLUMNS + "WHERE e.run_id=? AND e.rowid>? ORDER BY e.rowid LIMIT ?",
+                (run_id, after, limit + 1)).fetchall()
+            has_more = len(rows) > limit
+            rows = rows[:limit]
+            candidates = [r["event_id"] for r in rows if r["alert_id"] is None and r["pred_status"] == "success"]
+            not_flagged = set()
+            if candidates:
+                audits = conn.execute(
+                    "SELECT entity_id, details_json FROM audit_logs WHERE event_type='EVENT_NOT_FLAGGED' "
+                    f"AND entity_id IN ({','.join('?' * len(candidates))})", candidates).fetchall()
+                for audit in audits:
+                    try:
+                        details = json.loads(audit["details_json"])
+                    except (ValueError, TypeError):
+                        continue
+                    if (isinstance(details, dict) and details.get("run_id") == run_id
+                            and details.get("event_id") == audit["entity_id"]):
+                        not_flagged.add(audit["entity_id"])
+            items = []
+            for r in rows:
+                features = json.loads(r["features_json"])
+                items.append({
+                    "event_id": r["event_id"], "received_at_ms": r["created_at_ms"],
+                    "schema_version": r["schema_version"],
+                    "state": _trace_state(r["pred_status"], r["alert_id"], r["brief_status"],
+                                          r["event_id"] in not_flagged),
+                    "prediction": _prediction_view(r), "alert_id": r["alert_id"], "priority": r["priority"],
+                    "policy_version": r["policy_version"], "brief_status": r["brief_status"],
+                    "features": {k: v for k, v in features.items() if str(k).lower() not in FORBIDDEN_KEYS},
+                })
+        return items, (rows[-1]["seq"] if has_more and rows else None)
 
     def get_event(self, run_id: str, event_id: str) -> Optional[Dict[str, Any]]:
         with db_transaction(self.db_path) as conn:
@@ -343,6 +403,58 @@ class SOCRepository:
                 return None
             return self.get_alert(row["alert_id"])
 
+    @staticmethod
+    def _alert_filter_clause(
+        priority: Optional[str], case_status: Optional[str], brief_status: Optional[str]
+    ) -> Tuple[str, List[Any]]:
+        """WHERE dùng chung cho list_alerts và count_alerts để tổng luôn khớp danh sách."""
+        clauses = []
+        params: List[Any] = []
+        if priority:
+            clauses.append("a.priority = ?")
+            params.append(priority)
+        if case_status:
+            clauses.append("a.case_status = ?")
+            params.append(case_status)
+        if brief_status:
+            clauses.append("a.brief_status = ?")
+            params.append(brief_status)
+        return (f"WHERE {' AND '.join(clauses)}" if clauses else ""), params
+
+    def count_alerts(
+        self,
+        priority: Optional[str] = None,
+        case_status: Optional[str] = None,
+        brief_status: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Đếm alert theo cùng bộ lọc với list_alerts, không phụ thuộc limit/offset.
+
+        Trả tổng và phân rã theo priority, case_status, brief_status (chỉ đếm, không đổi dữ liệu).
+        """
+        where_clause, params = self._alert_filter_clause(priority, case_status, brief_status)
+        by_priority = {p.value: 0 for p in PriorityLevel}
+        by_case_status = {c.value: 0 for c in CaseStatus}
+        by_brief_status = {b.value: 0 for b in BriefStatus}
+        total = 0
+        with db_transaction(self.db_path) as conn:
+            rows = conn.execute(
+                f"SELECT a.priority, a.case_status, a.brief_status, COUNT(*) AS n FROM alerts a "
+                f"{where_clause} GROUP BY a.priority, a.case_status, a.brief_status",
+                params,
+            ).fetchall()
+        for r in rows:
+            n = int(r["n"])
+            total += n
+            by_priority[r["priority"]] = by_priority.get(r["priority"], 0) + n
+            by_case_status[r["case_status"]] = by_case_status.get(r["case_status"], 0) + n
+            by_brief_status[r["brief_status"]] = by_brief_status.get(r["brief_status"], 0) + n
+        return {
+            "total": total,
+            "by_priority": by_priority,
+            "by_case_status": by_case_status,
+            "by_brief_status": by_brief_status,
+        }
+
     def list_alerts(
         self,
         priority: Optional[str] = None,
@@ -366,20 +478,7 @@ class SOCRepository:
             ELSE 6
         END ASC
         """
-        clauses = []
-        params: List[Any] = []
-
-        if priority:
-            clauses.append("a.priority = ?")
-            params.append(priority)
-        if case_status:
-            clauses.append("a.case_status = ?")
-            params.append(case_status)
-        if brief_status:
-            clauses.append("a.brief_status = ?")
-            params.append(brief_status)
-
-        where_clause = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        where_clause, params = self._alert_filter_clause(priority, case_status, brief_status)
         query = f"""
         SELECT a.*, e.features_json 
         FROM alerts a

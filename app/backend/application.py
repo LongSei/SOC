@@ -28,6 +28,7 @@ from app.backend.api.briefs import router as briefs_router
 from app.backend.api.health import router as health_router
 from app.backend.api.health import status_router
 from app.backend.api.ingest import router as ingest_router
+from app.backend.api.metrics import prometheus_router
 from app.backend.api.metrics import router as metrics_router
 from app.backend.api.event_trace import router as event_trace_router
 from app.backend.api.references import router as references_router
@@ -129,6 +130,7 @@ def create_app(*, reference_retriever=None) -> FastAPI:
             allow_credentials=False,
             allow_methods=["GET", "POST", "DELETE"],
             allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+            expose_headers=["X-Total-Count"],
         )
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     # Ngoài cùng: giới hạn body (413) + header an toàn cho mọi response.
@@ -140,6 +142,7 @@ def create_app(*, reference_retriever=None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(status_router)
     app.include_router(metrics_router)
+    app.include_router(prometheus_router)
     app.include_router(event_trace_router)
     app.include_router(ingest_router)
     app.include_router(alerts_router)
