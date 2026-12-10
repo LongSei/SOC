@@ -1,0 +1,40 @@
+\chapter{Implementation}
+
+Cả bốn thành phần đều đã hoàn thiện mã nguồn, vượt qua unit test và hợp nhất vào nhánh chính.
+
+\section{Dữ liệu, simulator và mô hình ML}
+
+Tập UNSW-NB15 được làm sạch thành phiên bản v2 bằng cách lọc trùng lặp trên 49 cột (giảm từ 2.540.047 xuống 2.059.414 dòng), chuẩn hóa port hex sang thập phân và chia split 80/10/10 phân tầng theo nhóm 43 feature với seed cố định để không overlap giữa các split (Bảng~3.1). Bên cạnh đó, simulator HTTP replay 50 event không nhãn kèm 18 ca biên về retry, xung đột và 14 dạng input sai; còn evaluator độc lập đo PSI drift và chạy final test một lần (Wilson 95\%, Recall@K theo batch).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Kích thước các split sau khi làm sạch và phân chia}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.275\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.161\linewidth}}
+\toprule
+\textbf{Split} & \textbf{Số dòng} & \textbf{Normal} & \textbf{Attack} \\
+\midrule
+Train & 1.647.531 & 1.567.817 & 79.714 \\
+Validation & 205.941 & 195.977 & 9.964 \\
+Test & 205.942 & 195.977 & 9.965 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Phần triển khai ML áp dụng quy trình kiểm chứng chéo chặt chẽ:
+
+\begin{itemize}
+\item Mô hình baseline và candidate đều dùng \texttt{HistGradientBoostingClassifier} \cite{pedregosa2011sklearn} cân bằng trọng số trên 43 feature qua ba seed (42, 43, 44); bản candidate tăng lên 200 vòng lặp, learning rate 0,05 và điều chuẩn L2 bằng 1.
+\item Preprocessing chỉ fit trên train (giá trị số thiếu điền median, cột phân loại dùng vocabulary kèm token cho giá trị thiếu và chưa thấy). Trên validation, $t_R = 0{,}6173$ giữ recall $\geq$ 99,8\%, còn $t_H = 0{,}9496$ giới hạn FPR 0,25\% trên phần chọn và tối đa 0,274\% trên phần xác nhận.
+\item Adapter đóng gói model, preprocessor, metadata và SHA-256; hỗ trợ cấu hình đường dẫn bundle và ngưỡng qua biến môi trường, từ chối load khi lệch checksum hoặc sai kiểu dữ liệu, đạt latency trung vị 18,9 ms và p95 39,0 ms (n = 500).
+\end{itemize}
+
+\section{Backend, giao diện và LLM/RAG}
+
+\begin{itemize}
+\item Backend FastAPI kiểm tra event bằng Pydantic và JSON Schema, gọi ML, áp policy rồi ghi đồng thời alert và BriefJob trong một transaction idempotent. Tầng lưu trữ (7 bảng) cấu hình qua biến môi trường \texttt{DATABASE\_URL} để kết nối tới PostgreSQL tách riêng ở môi trường production (môi trường phát triển hiện dùng tạm SQLite WAL). Hàng đợi quản lý lease, retry và deadline; kết quả quá hạn bị đánh dấu stale, khi queue đầy thì alert vẫn lưu.
+\item Cơ chế bảo mật áp dụng nguyên tắc fail-closed với bốn vai trò tách biệt, sử dụng token tối thiểu 16 ký tự được so khớp hằng thời gian, hỗ trợ đăng nhập qua cookie HttpOnly trên SPA (React/TypeScript/Tailwind) và ghi audit log cho mọi thao tác của analyst.
+\item Worker LLM lọc bỏ nhãn đáp án, dùng BM25 lấy ba chunk từ corpus 101 trang / 122 chunk (CISA \cite{cisa2021playbooks}, NIST SP 800-61r3 \cite{nist2025sp80061r3}, Zeek \cite{zeekconn}) và gọi Gemini Flash Lite (timeout 30 s, retry 429/5xx). LLM không được phép thay đổi kết quả phân loại ML hay priority của backend; guard khóa JSON bốn trường, bắt buộc citation khớp chunk, checklist bám nguyên văn và chặn tự gán priority hay bịa IP. Prompt v8 cùng UI nổi bật ý chính đã vào nhánh chính, còn cấu hình candidate tăng cường grounding đang được thử nghiệm riêng.
+\end{itemize}
