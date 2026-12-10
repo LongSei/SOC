@@ -1,0 +1,37 @@
+{
+  "purpose": "online_monitor_v2_fixture_not_benchmark",
+  "protocol": "data/protocols/online-monitor.v2.json",
+  "dataset_version": "2.0.0",
+  "source_split": "validation",
+  "source_dataset_manifest_sha256": "9a6a9def8cbfe1fb66af0380555cf1e7f4c8d16dd4759020b2dcf502e4d9b559",
+  "event_count": 2000,
+  "run_id": "monitor-control",
+  "schema_file": "event.schema.json",
+  "schema_status": "A_development_fixture_not_shared_contract_freeze",
+  "schema_sha256": "322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409",
+  "replay_sha256": "436f3440ddf41769f8bd2ffe066f2158dc00b43079458c06ea9075495a73f6c9",
+  "ground_truth_sha256": "5453e198a47286b93e3c22592f7a73f044328e53a49f3400b29e468edb5be19d",
+  "period_counts": {
+    "P1": 2000
+  },
+  "switch_event_index": null,
+  "attacks": 0,
+  "clock_note": "Virtual replay clock (1 event/second) keeps original stime order; not original traffic time",
+  "cohort": "control",
+  "selection": {
+    "rule": "middle_contiguous_block_per_period_no_labels",
+    "validation_rows": 205941,
+    "p1_rows": 102357,
+    "p2_rows": 103584,
+    "p1_block_start": 50178,
+    "p2_block_start": 51292,
+    "p1_stime_range": [
+      "1421948903",
+      "1421949797"
+    ],
+    "p2_stime_range": [
+      "1424241437",
+      "1424241847"
+    ]
+  }
+}

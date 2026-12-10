@@ -1,0 +1,34 @@
+{
+  "selection": {
+    "rule": "middle_contiguous_block_per_period_no_labels",
+    "validation_rows": 205941,
+    "p1_rows": 102357,
+    "p2_rows": 103584,
+    "p1_block_start": 50178,
+    "p2_block_start": 51292,
+    "p1_stime_range": [
+      "1421948903",
+      "1421949797"
+    ],
+    "p2_stime_range": [
+      "1424241437",
+      "1424241847"
+    ]
+  },
+  "control": {
+    "event_count": 2000,
+    "period_counts": {
+      "P1": 2000
+    },
+    "attacks": 0
+  },
+  "shift": {
+    "event_count": 2000,
+    "period_counts": {
+      "P1": 1000,
+      "P2": 1000
+    },
+    "attacks": 76,
+    "switch_event_index": 1000
+  }
+}

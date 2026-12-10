@@ -1,0 +1,61 @@
+{
+  "protocol": "data/protocols/ttl-drift.v1.json",
+  "protocol_sha256": "e7a445820f859fa8e77e8c06c263eebba17f539f0dd883fb42e11e37ce974875",
+  "commit": "448d4a144afbbcbb54fa0559dfe67f8b2963f397",
+  "selected": {
+    "features": {
+      "hi_ttl_share": {
+        "direction": "lower",
+        "null_windows_with_value": 264,
+        "threshold": null,
+        "null_extreme_V_A": 0.0,
+        "disabled_reason": "không có giá trị trên lưới thỏa luật biên"
+      },
+      "oos_triple": {
+        "direction": "upper",
+        "null_windows_with_value": 264,
+        "threshold": 0.02,
+        "null_extreme_V_A": 0.0
+      },
+      "oos_state_triple": {
+        "direction": "upper",
+        "null_windows_with_value": 264,
+        "threshold": 0.02,
+        "null_extreme_V_A": 0.004
+      },
+      "psi_sttl": {
+        "direction": "upper",
+        "null_windows_with_value": 264,
+        "threshold": 0.5,
+        "null_extreme_V_A": 0.080953
+      },
+      "psi_dttl": {
+        "direction": "upper",
+        "null_windows_with_value": 264,
+        "threshold": 1.75,
+        "null_extreme_V_A": 1.16381
+      },
+      "flagged_in_support": {
+        "direction": "lower",
+        "null_windows_with_value": 149,
+        "threshold": 0.75,
+        "null_extreme_V_A": 1.0
+      }
+    },
+    "channel": "OR các đặc trưng đang bật"
+  },
+  "reference_size": 500,
+  "window": 250,
+  "support_file": "ttl-support.v1.json",
+  "support_min_count": 10,
+  "state_model": {
+    "source": "default",
+    "registry": null,
+    "bundle": "ml/bundle",
+    "model_version": "v0.2.0_f2_optimized",
+    "threshold": 0.8500000000000002,
+    "threshold_source": "bundle_metadata"
+  },
+  "locked_on": "V_A null liên tiếp, 264 cửa sổ",
+  "locked_at_seconds": 49.7
+}

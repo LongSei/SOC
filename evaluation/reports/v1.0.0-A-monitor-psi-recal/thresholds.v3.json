@@ -1,0 +1,23 @@
+{
+  "protocol": "data/protocols/online-monitor.v3.json",
+  "protocol_sha256": "33ca864f50eaa54f014baa8db36a6f0fd8274d12ed7526007152b747e5eb704c",
+  "commit": "8d2966277737bbe29308479a0516e014fe849f68",
+  "selected": {
+    "variant": "not_flagged/global",
+    "drift_threshold": 2.35,
+    "scales": null,
+    "missing_threshold": 0.15,
+    "dq_step": 0.2
+  },
+  "reference_size": 500,
+  "window": 250,
+  "state_model": {
+    "source": "default",
+    "registry": null,
+    "bundle": "ml/bundle",
+    "model_version": "v0.2.0_f2_optimized",
+    "threshold": 0.8500000000000002,
+    "threshold_source": "bundle_metadata"
+  },
+  "note": "Ngưỡng chọn trên cửa sổ null liên tiếp V_A; xác nhận trên V_B (xem calibration-report.json)."
+}
