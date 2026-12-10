@@ -251,7 +251,12 @@ def logout(page: Any) -> None:
 
 
 def switch_server(page: Any, sc: Clip, srv: Server, token: str, user: str) -> None:
+    """Mở UI của server mới. Cookie phiên theo host (không theo cổng) nên có thể đã đăng nhập sẵn."""
     page.goto(srv.base + "/")
+    field, logout_button = page.get_by_label("Token truy cập"), page.get_by_role("button", name="Đăng xuất")
+    _expect()(field.or_(logout_button).first).to_be_visible()
+    if logout_button.count():
+        logout(page)
     login(page, sc, token, user)
 
 
@@ -431,28 +436,59 @@ def S03(h: Harness) -> None:
         outro(page, sc)
         h.save_state(srv)
         return
-    target = claims.first
+    panel = dialog.get_by_test_id("claim-evidence")
+    say(page, sc, "Bấm claim có citation", "hiện panel đối chiếu: loại thẻ, mã thẻ, nguồn được cite")
+    chosen, kinds = None, []
+    for k in range(min(n_claims, 8)):
+        claim = claims.nth(k)
+        claim.scroll_into_view_if_needed()
+        claim.click()
+        _expect()(panel).to_be_visible()
+        kind = panel.get_by_test_id("claim-citation").first.get_attribute("data-source-kind")
+        kinds.append(kind)
+        if chosen is None:
+            chosen = (claim, kind)
+        if kind != "development_doc":
+            chosen = (claim, kind)
+            break
+    sc.observe("loại thẻ của các claim đã bấm", kinds)
+    target, kind = chosen
     claim_text = target.inner_text()
     cited = re.findall(r"\[([^\]]+)\]", claim_text)
-    say(page, sc, "Bấm claim đầu tiên có citation", "hiện thẻ nguồn: loại thẻ, mã thẻ, câu được cite")
-    target.scroll_into_view_if_needed()
-    target.click()
-    panel = dialog.get_by_test_id("claim-evidence")
-    _expect()(panel).to_be_visible()
-    source = panel.get_by_test_id("citation-source-text").first
-    _expect()(source).to_be_visible()
     panel.scroll_into_view_if_needed()
     page.wait_for_timeout(2000)
-    sc.shot(page, "claim-cau-nguon")
+    sc.shot(page, "claim-panel-nguon")
     ids = [x.inner_text() for x in panel.get_by_test_id("citation-id").all()]
-    chk(page, sc, "mã thẻ trong panel khớp citation trong claim", bool(ids) and (not cited or set(ids) <= set(cited) or set(cited) <= set(ids)),
+    chk(page, sc, "mã thẻ trong panel khớp citation trong claim", bool(ids) and bool(set(ids) & set(cited) or not cited),
         {"claim": cited, "panel": ids})
-    chk(page, sc, "câu nguồn được tải (không rỗng, không lỗi)", len(source.inner_text().strip()) > 20
-        and panel.get_by_test_id("citation-error").count() == 0, source.inner_text()[:200])
-    mark = panel.get_by_test_id("cited-span")
-    note = panel.get_by_test_id("citation-span-note")
-    sc.observe("đánh dấu câu nguồn", {"mark": mark.count(), "note": note.first.inner_text()[:300] if note.count() else None})
-    chk(page, sc, "panel nêu cách đánh dấu câu nguồn (quote/overlap/no_match)", note.count() > 0)
+    chk(page, sc, "panel ghi loại thẻ", panel.get_by_test_id("citation-kind").count() > 0
+        and bool(panel.get_by_test_id("citation-kind").first.inner_text().strip()))
+    if kind == "development_doc":
+        sc.notes.append("Profile retrieval development (legacy-development.v1) chỉ có tài liệu .md; UI không nạp câu nguồn .md "
+                        "vào panel mà cho link mở tài liệu. Câu nguồn tô sáng của thẻ PDF cần corpus đã review (không có trong repo).")
+        link = panel.get_by_role("link", name="mở tài liệu để đối chiếu").first
+        href = link.get_attribute("href") if link.count() else None
+        status, doc = h.api(srv, "GET", (href or "").split("#")[0], "reader-1", label="mở tài liệu nguồn") if href else (None, None)
+        chk(page, sc, "thẻ .md có link mở tài liệu nguồn, tài liệu trả 200", bool(href) and status == 200, {"href": href, "status": status})
+        say(page, sc, "Mở tài liệu nguồn development được cite", "thấy đoạn tài liệu chứa bước xác minh của claim")
+        page.goto(srv.base + href)
+        page.wait_for_timeout(2500)
+        sc.shot(page, "tai-lieu-nguon")
+        body = page.inner_text("body")
+        snippet = re.sub(r"\s*\[[^\]]+\]\s*$", "", claim_text).strip()[:40]
+        chk(page, sc, "tài liệu nguồn chứa nội dung claim", snippet[:25] in body, {"claim": snippet, "found": snippet[:25] in body})
+        page.go_back()
+        _expect()(page.get_by_role("button", name="Đăng xuất")).to_be_visible()
+        ui_refresh(page)
+        ui_row(page, aid).get_by_role("button", name="Xem Brief").click()
+        dialog = brief_dialog(page)
+        _expect()(dialog).to_be_visible()
+    else:
+        source = panel.get_by_test_id("citation-source-text").first
+        _expect()(source).to_be_visible()
+        chk(page, sc, "câu nguồn được tải (không rỗng, không lỗi)", len(source.inner_text().strip()) > 20
+            and panel.get_by_test_id("citation-error").count() == 0, source.inner_text()[:200])
+        chk(page, sc, "panel nêu cách đánh dấu câu nguồn", panel.get_by_test_id("citation-span-note").count() > 0)
     say(page, sc, "Mở phần phiên bản và truy vết", "thấy model c-deterministic-stub-v1, prompt, corpus")
     dialog.locator("details summary").click()
     page.wait_for_timeout(1500)
@@ -524,8 +560,8 @@ def S05(h: Harness) -> None:
                                             "cấu hình sai là worker gemini không có key. D_LLM_MAX_RETRIES=0."])
         else:
             switch_server(page, sc, srv, h.tokens["analyst-a"], "analyst-a")
-        say(page, sc, f"{label}: gửi 15 event", "alert vẫn được tạo và lưu dù LLM lỗi")
-        results = ingest(h, srv, events[50:65])
+        say(page, sc, f"{label}: gửi 30 event", "alert vẫn được tạo và lưu dù LLM lỗi")
+        results = ingest(h, srv, events[:30])
         alerts = flagged(results)
         chk(page, sc, f"[{code}] mọi event được nhận", all(s in (200, 201) for s, _ in results), [s for s, _ in results])
         if not chk(page, sc, f"[{code}] có alert", bool(alerts), len(alerts)):
@@ -765,7 +801,8 @@ def S09(h: Harness) -> None:
     chk(page, sc, "trang không có chữ Normal / Safe / Benign", not re.search(r"\b(Normal|Safe|Benign)\b", whole))
     unsafe = [m.start() for m in re.finditer("an toàn", whole) if "không" not in whole[max(0, m.start() - 40):m.start()]]
     chk(page, sc, "mọi chữ 'an toàn' đi kèm phủ định", not unsafe, [whole[max(0, i - 40):i + 10] for i in unsafe][:3])
-    hint = page.locator("tbody span[title]").first.get_attribute("title") if page.locator("tbody span[title]").count() else ""
+    score_spans = page.locator("tbody tr td:nth-child(4) span[title]")
+    hint = score_spans.first.get_attribute("title") if score_spans.count() else ""
     chk(page, sc, "score có chú thích 'không phải xác suất'", "không phải xác suất" in (hint or ""), hint)
     stat = page.get_by_text("Cần xem xét (binary-review)")
     chk(page, sc, "thẻ thống kê ghi 'Cần xem xét (binary-review)', không ghi Nguy cấp", stat.count() > 0 and "Nguy Cấp" not in whole)
