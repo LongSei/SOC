@@ -35,12 +35,14 @@ def _route(row: Mapping[str, Any], variant: str) -> str:
     return generation.route_with_reason(generation._prediction_view(event), event["_retrieval"])[0]
 
 
-def select(generation_input: Path, fixture: Path, *, variants=("R0", "R9"), n: int = 30) -> list[str]:
+def select(generation_input: Path, fixture: Path, *, variants=("R0", "R9"), n: int = 30, split: str = "held_out",
+           exclude: set[str] = frozenset()) -> list[str]:
     data = json.loads(Path(generation_input).read_text(encoding="utf-8"))
     rows = data["events"]
     labels = load_ground_truth(Path(fixture))
     pool = [r["event_id"] for r in rows
-            if split_of(r["event_id"]) == "held_out" and all(_route(r, v) == "llm" for v in variants)]
+            if split_of(r["event_id"]) == split and r["event_id"] not in exclude
+            and all(_route(r, v) == "llm" for v in variants)]
 
     def order(e):
         return hashlib.sha256(f"gen|{e}".encode("utf-8")).hexdigest()
@@ -292,6 +294,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--fixture", type=Path, required=True)
     s.add_argument("--output", type=Path, required=True)
     s.add_argument("-n", type=int, default=30)
+    s.add_argument("--split", choices=("dev", "held_out"), default="held_out")
+    s.add_argument("--exclude", type=Path, help="File event_id cần loại khỏi mẫu (đã dùng trước đó)")
     c = sub.add_parser("score")
     c.add_argument("--fixture", type=Path, required=True)
     c.add_argument("--report", action="append", required=True, help="VARIANT=path/report.json")
@@ -319,7 +323,8 @@ def main(argv: list[str] | None = None) -> int:
                           **{g: out["results"][g]["claim_kept_rate"] for g in out["results"]}}))
         return 0 if out["sanity_v1_reproduces_original"] else 2
     if args.cmd == "select":
-        ids = select(args.generation_input, args.fixture, n=args.n)
+        exclude = set(args.exclude.read_text(encoding="utf-8").split()) if args.exclude else set()
+        ids = select(args.generation_input, args.fixture, n=args.n, split=args.split, exclude=exclude)
         args.output.write_text("\n".join(ids) + "\n", encoding="utf-8")
         print(f"{len(ids)} event")
         return 0

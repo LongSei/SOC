@@ -567,7 +567,8 @@ def test_cli_live_respects_max_calls(monkeypatch, tmp_path):
     gen.main(["--retrieval-report", str(path), "--kb", str(KB_PATH), "--output-dir", str(tmp_path / "out"),
               "--live", "--max-calls", "2"])
     report = json.loads((tmp_path / "out" / "report.json").read_text(encoding="utf-8"))
-    assert requested == {"live": True, "max_calls": 2}
+    assert requested == {"live": True, "max_calls": 2,
+                         "instruction": gen.load_system_prompt(gen.prompt_path("v1"))}
     assert fake.calls == 2 and report["calls_made"] == 2 and report["mode"] == "live"
     assert report["totals"]["fallback_reasons"] == {"budget_max_calls": 1}
     for record in report["events"][:2]:

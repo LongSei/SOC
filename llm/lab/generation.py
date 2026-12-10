@@ -29,6 +29,7 @@ Không dùng LLM judge để tự xác nhận chất lượng brief; rubric/ngư
 from __future__ import annotations
 
 import argparse
+import copy
 import dataclasses
 import ipaddress
 import json
@@ -49,6 +50,10 @@ from llm.quality import validate_priority_prose
 
 PROMPT_VERSION = "brief-lab-v1"
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "brief-lab-v1.txt"
+# Biến thể prompt cho vòng lặp sinh brief (llm/lab/generation-loop.v1.json). v1 là mặc định.
+PROMPT_VARIANTS = {"v1": "brief-lab-v1", "v2": "brief-lab-v2", "v3": "brief-lab-v3"}
+DEFAULT_PROMPT = "v1"
+SENTENCE_ID = re.compile(r"^\s*\[?\s*S(\d{1,3})\s*\]?\s*$", re.IGNORECASE)
 REPORT_SCHEMA = "rag-lab-generation-report-v1"
 
 # Giá trị priority đúng như app C (app/backend/models/contracts.py PriorityLevel) và policy binary-review
@@ -765,6 +770,54 @@ def load_system_prompt(path: Path = PROMPT_PATH) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def prompt_path(variant: str = DEFAULT_PROMPT) -> Path:
+    if variant not in PROMPT_VARIANTS:
+        raise ValueError(f"prompt không hợp lệ: {variant!r}")
+    return PROMPT_PATH.with_name(PROMPT_VARIANTS[variant] + ".txt")
+
+
+def card_sentences(text: str) -> list[str]:
+    """Tách text thẻ thành câu; câu dưới MIN_QUOTE_WORDS từ được ghép với câu sau để mọi câu đủ dài làm quote.
+
+    Mỗi câu là chuỗi con của text thẻ sau chuẩn hóa khoảng trắng (cùng chuẩn với check_citations).
+    """
+    words = " ".join(text.split())  # giữ chữ hoa cho model đọc; check_citations tự chuẩn hóa khi so khớp
+    parts = [p for p in re.split(r"(?<=[.!?;])\s+", words) if p]
+    out: list[str] = []
+    buf = ""
+    for part in parts:
+        buf = f"{buf} {part}".strip() if buf else part
+        if len(buf.split()) >= MIN_QUOTE_WORDS:
+            out.append(buf)
+            buf = ""
+    if buf:
+        if out:
+            out[-1] = f"{out[-1]} {buf}"
+        else:
+            out.append(buf)
+    return out
+
+
+def resolve_sentence_quotes(data: dict, context: dict) -> dict:
+    """Prompt v3: quote là mã câu "S<n>" của thẻ được cite; code thay bằng nguyên văn câu đó.
+
+    Mã không tồn tại giữ nguyên (sẽ bị loại vì quote không phải chuỗi con). Không sửa text claim.
+    """
+    texts = {b["ref"]: b["text"] for b in context["blocks"]}
+    out = copy.deepcopy(data)
+    for section in CLAIM_SECTIONS:
+        for item in out.get(section, []):
+            for cit in item.get("citations", []):
+                ref = cit["ref"].strip().strip("[]").strip().upper()
+                m = SENTENCE_ID.match(cit["quote"])
+                if m and ref in texts:
+                    sentences = card_sentences(texts[ref])
+                    i = int(m.group(1)) - 1
+                    if 0 <= i < len(sentences):
+                        cit["quote"] = sentences[i]
+    return out
+
+
 def filter_features(features: Any) -> dict:
     """Bỏ nhãn/ID tra đáp án và routing IDs khỏi mọi bước suy luận."""
     if not isinstance(features, dict):
@@ -779,7 +832,8 @@ def ml_state(prediction_view: dict) -> str:
     return "flagged" if prediction_view.get("binary_prediction") == 1 else "not_flagged"
 
 
-def build_prompt(event: EventInput, profile: dict | None, context: dict, prediction_view: dict) -> dict:
+def build_prompt(event: EventInput, profile: dict | None, context: dict, prediction_view: dict,
+                 prompt: str = DEFAULT_PROMPT) -> dict:
     """Prompt = system cố định (file) + user JSON. Không gửi score/priority/ID: code điền sau."""
     observations = []
     for obs in (profile or {}).get("observations", []) or []:
@@ -795,7 +849,11 @@ def build_prompt(event: EventInput, profile: dict | None, context: dict, predict
         "context": [{"ref": b["ref"], "slot": b["slot"], "title": b["title"], "text": b["text"]}
                     for b in context["blocks"]],
     }
-    return {"version": PROMPT_VERSION, "system": load_system_prompt(),
+    if prompt == "v3":
+        payload["context"] = [{"ref": b["ref"], "slot": b["slot"], "title": b["title"],
+                               "sentences": {f"S{i}": t for i, t in enumerate(card_sentences(b["text"]), 1)}}
+                              for b in context["blocks"]]
+    return {"version": PROMPT_VARIANTS[prompt], "system": load_system_prompt(prompt_path(prompt)),
             "user": json.dumps(payload, ensure_ascii=False, allow_nan=False, sort_keys=True),
             "schema": OUTPUT_SCHEMA}
 
@@ -974,7 +1032,7 @@ def _retrieval_of(event: dict, variant: str | None) -> dict | None:
 
 
 def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None = None,
-              llm_allowed: bool = False, guard: str = DEFAULT_GUARD) -> dict:
+              llm_allowed: bool = False, guard: str = DEFAULT_GUARD, prompt_variant: str = DEFAULT_PROMPT) -> dict:
     """Xử lý một event: route, ghép context, prompt, LLM (nếu được phép) hoặc brief tất định."""
     view = _prediction_view(event)
     retrieval = event["_retrieval"] if "_retrieval" in event else _retrieval_of(event, None)
@@ -1001,7 +1059,7 @@ def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None 
     profile = event.get("profile") if isinstance(event.get("profile"), dict) else {}
     verified = None
     if route_name == "llm":
-        prompt = build_prompt(event_input, profile, context, view)
+        prompt = build_prompt(event_input, profile, context, view, prompt_variant)
         record["prompt"] = {"chars": len(prompt["system"]) + len(prompt["user"]), "_prompt": prompt}
         if provider is None or not llm_allowed:
             record["fallback_reason"] = "offline_no_llm" if provider is None else "budget_max_calls"
@@ -1018,6 +1076,8 @@ def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None 
                     llm["error"] = error
                     record["fallback_reason"] = error
                 else:
+                    if prompt_variant == "v3":
+                        data = resolve_sentence_quotes(data, context)
                     result = verify_output(data, context, event_input, guard)
                     llm.update(claims_proposed=result["claims_proposed"], claims_kept=result["claims_kept"],
                                dropped_by_reason=result["dropped_by_reason"], dropped=result["drops"])
@@ -1033,23 +1093,26 @@ def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None 
         record["deterministic_self_check_drops"] = verified["dropped_by_reason"]
     brief = dict(verified["brief"])
     brief.update(system_summary=system_summary(view, route_name), priority=view.get("priority"),
-                 score=view.get("score"), ml_state=ml_state(view), status="ready", prompt_version=PROMPT_VERSION)
+                 score=view.get("score"), ml_state=ml_state(view), status="ready",
+                 prompt_version=PROMPT_VARIANTS[prompt_variant])
     record["brief"] = brief
     return record
 
 
 def run(events: list[dict], kb: dict, *, provider: Callable | None = None, max_calls: int = 0,
-        mode: str = "offline", guard: str = DEFAULT_GUARD) -> dict:
+        mode: str = "offline", guard: str = DEFAULT_GUARD, prompt_variant: str = DEFAULT_PROMPT) -> dict:
     """Chạy toàn bộ event. Không provider -> không network; có provider -> tối đa `max_calls` lần gọi."""
     cards = {c["card_id"]: c for c in kb.get("cards", []) if isinstance(c, dict) and isinstance(c.get("card_id"), str)}
     records, calls = [], 0
     for event in events:
         allowed = provider is not None and calls < max_calls
-        record = run_event(event, cards, provider=provider, llm_allowed=allowed, guard=guard)
+        record = run_event(event, cards, provider=provider, llm_allowed=allowed, guard=guard,
+                           prompt_variant=prompt_variant)
         if record["llm"].get("called"):
             calls += 1
         records.append(record)
-    return {"schema": REPORT_SCHEMA, "prompt_version": PROMPT_VERSION, "kb_version": kb.get("kb_version"),
+    return {"schema": REPORT_SCHEMA, "prompt_version": PROMPT_VARIANTS[prompt_variant],
+            "kb_version": kb.get("kb_version"),
             "mode": mode, "guard": guard, "max_calls": max_calls if provider is not None else 0, "calls_made": calls,
             "kb_injection_audit": audit_kb_injection(kb), "totals": summarize(records), "events": records}
 
@@ -1207,6 +1270,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-calls", type=int, help="Số event tối đa được gọi provider; bắt buộc với --live")
     parser.add_argument("--guard", choices=GUARD_VERSIONS, default=DEFAULT_GUARD,
                         help="Phiên bản guard kiểm claim (v2: llm/lab/generation-guard.v2.json)")
+    parser.add_argument("--prompt", choices=tuple(PROMPT_VARIANTS), default=DEFAULT_PROMPT,
+                        help="Biến thể prompt (v2/v3: llm/lab/generation-loop.v1.json)")
     parser.add_argument("--event-ids", type=Path,
                         help="File mỗi dòng một event_id: chỉ chạy các event này, theo thứ tự trong file")
     args = parser.parse_args(argv)
@@ -1231,14 +1296,16 @@ def main(argv: list[str] | None = None) -> int:
     provider, mode = None, "offline"
     if args.live:
         try:
-            provider = gemini_provider(live=True, max_calls=args.max_calls)
+            provider = gemini_provider(live=True, max_calls=args.max_calls,
+                                       instruction=load_system_prompt(prompt_path(args.prompt)))
         except ValueError:
             # Settings chỉ báo thiếu key/cấu hình sai; không in giá trị.
             parser.error("Không nạp được cấu hình Gemini từ biến môi trường (GEMINI_API_KEY/GEMINI_KEY).")
         mode = "live"
     elif args.fake_llm:
         provider, mode = FakeProvider(), "fake-llm"
-    report = run(events, kb, provider=provider, max_calls=args.max_calls or 0, mode=mode, guard=args.guard)
+    report = run(events, kb, provider=provider, max_calls=args.max_calls or 0, mode=mode, guard=args.guard,
+                 prompt_variant=args.prompt)
     _write_outputs(report, args.output_dir)
     print(json.dumps({"events": report["totals"]["events"], "routes": report["totals"]["routes"],
                       "calls_made": report["calls_made"], "output_dir": str(args.output_dir)}, ensure_ascii=False))
