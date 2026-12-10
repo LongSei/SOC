@@ -182,6 +182,27 @@ def test_guard_requires_matching_manifest_sha(tmp_path):
         guard.THRESHOLD_NOT_CONFIGURED
 
 
+@pytest.mark.parametrize("invalid_sha", ["<missing>", None, "", "not-a-sha256"])
+def test_guard_rejects_registry_entry_without_valid_manifest_sha(tmp_path, invalid_sha):
+    import hashlib
+
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    (bundle / "manifest.json").write_text('{"model_version": "m-prod"}', encoding="utf-8")
+    sha = hashlib.sha256((bundle / "manifest.json").read_bytes()).hexdigest()
+    registry = _fake_registry(tmp_path, sha)
+    data = json.loads(registry.read_text(encoding="utf-8"))
+    production = next(row for row in data["models"] if row["model_version"] == "m-prod")
+    if invalid_sha == "<missing>":
+        production.pop("manifest_sha256")
+    else:
+        production["manifest_sha256"] = invalid_sha
+    registry.write_text(json.dumps(data), encoding="utf-8")
+
+    result = guard.check_serving(FakeAdapter(bundle, "m-prod", 0.6), 0.6, registry)
+    assert not result.ok
+    assert result.code == guard.OVERRIDE_REGISTRY_MISMATCH
+
 def test_injected_adapter_skips_registry_check():
     wrapped = ml_adapter_module.BundlePredictionAdapter(adapter=FakeAdapter(None, "m", 0.5))
     assert wrapped.serving_check.ok

@@ -107,7 +107,14 @@ def check_serving(adapter: Any, threshold_override: Optional[float], registry_pa
         if entry.get("model_version") != model_version:
             continue
         expected_sha = entry.get("manifest_sha256")
-        if expected_sha and expected_sha != manifest_sha:
+        # Registry override chỉ được chấp nhận khi registry ghim một SHA-256 hợp lệ.
+        # Thiếu hash, hash rỗng/sai định dạng hoặc bundle không đọc được manifest đều fail closed.
+        if (
+            not isinstance(expected_sha, str)
+            or len(expected_sha) != 64
+            or any(char not in "0123456789abcdefABCDEF" for char in expected_sha)
+            or expected_sha.lower() != manifest_sha
+        ):
             continue
         if entry.get("stage") != "production":
             return ServingCheck(False, MODEL_NOT_PRODUCTION, {**detail, "registry_stage": entry.get("stage")})
