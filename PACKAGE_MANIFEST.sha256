@@ -592,6 +592,10 @@ a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.
 2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-42.csv
 9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
 25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
+55176a4987390426ff74ad965f4416398dba9f6eb9935b688a9890766798f450  ml/reports/v1.0.0-B-tier2-attack-category/README.md
+69eb29d33ec9a7a9bb178096e2d47ecf1f42c08829dec3b81addad4b3c11c42f  ml/reports/v1.0.0-B-tier2-attack-category/bundle-metadata/manifest.json
+8dd9d93c35dc183d77c5754f0e457838f03e2c8e497302ceeb1ef362a6fdbca9  ml/reports/v1.0.0-B-tier2-attack-category/bundle-metadata/metadata.json
+73c359e23f1c924f3e975e7c00ef0e4024072da1177f4866ad5d1238275632f8  ml/reports/v1.0.0-B-tier2-attack-category/validation-report.json
 0f5f7b7f0e48e13f3f3dcccb580cf5d6f6c34aeb777b254c7dcb7ba99f5c1c60  ml/reports/validation-serving-fix.json
 83c86f379674671fb9c501d49b49a40a30e21cf7c1255e98af07a2e44553d876  ml/reports/verification-serving-fix.json
 550d4f2ab6b82165ec8a11259956c69c931835c0487e3be7dbfce1319275638a  ml/requirements-test.txt
