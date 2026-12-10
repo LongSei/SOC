@@ -24,3 +24,7 @@ __pycache__/
 
 # Cấu hình chạy local của deployment/run_server.sh
 deployment/server.env
+# Token reader cho Prometheus và env giám sát local (profile compose monitoring)
+deployment/monitoring/secrets/
+# File trạng thái monitor theo lô mount chỉ đọc vào backend (dữ liệu runtime, không commit)
+deployment/monitor-status/

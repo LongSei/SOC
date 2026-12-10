@@ -1,0 +1,129 @@
+# Luật cảnh báo Prometheus cho backend SOC Copilot. Chỉ dùng metric có trong
+# app/backend/api/metrics.py (tiền tố soc_) và `up`. Không có Alertmanager: cảnh báo chỉ xem trên
+# giao diện Prometheus (/alerts) hoặc API /api/v1/alerts. Ngưỡng là giá trị development thận
+# trọng, chưa chốt theo DEC05.
+groups:
+  - name: soc-copilot
+    rules:
+      - alert: SocBackendDown
+        expr: up{job="soc-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus không scrape được backend SOC Copilot"
+          description: >-
+            Target {{ $labels.instance }} không trả /metrics hợp lệ trong 2 phút (up == 0).
+            Nguyên nhân thường gặp: backend dừng hoặc chưa ready, token reader trong file
+            credentials sai hoặc đã bị thu hồi (401). Kiểm tra /ready, log container và file token.
+
+      - alert: SocPredictionErrorsIncreasing
+        expr: increase(soc_predictions_total{status="error"}[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Có prediction lỗi mới (alert Unscored)"
+          description: >-
+            Khoảng {{ $value | printf "%.0f" }} prediction lỗi trong 15 phút qua. Alert vẫn được
+            ghi với priority Unscored, không bao giờ thành Normal. Xem soc_prediction_errors_total
+            theo error_code và /ready (ml_adapter_loaded).
+
+      - alert: SocBriefFailuresIncreasing
+        expr: sum(delta(soc_brief_jobs{status=~"failed|expired"}[15m])) >= 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Brief job lỗi kết thúc tăng"
+          description: >-
+            Khoảng {{ $value | printf "%.0f" }} brief job mới chuyển sang failed/expired trong 15
+            phút qua. Alert vẫn hiện, chỉ thiếu brief. Xem soc_brief_jobs_terminal_by_error theo
+            last_error (ví dụ ERR_QUEUE_FULL, lỗi LLM/quota/timeout).
+
+      # Tính theo brief_status của alert nên gồm cả BriefResult status failure (lỗi LLM/quota/timeout,
+      # job ghi done) mà SocBriefFailuresIncreasing (chỉ job failed/expired) không thấy. Cần ít nhất
+      # 10 brief kết thúc trong 30 phút để tỉ lệ không dao động vì mẫu số nhỏ.
+      - alert: SocBriefFallbackRateHigh
+        expr: >-
+          (
+            (sum(soc_alerts_by_brief_status{brief_status="failed"})
+              - sum(soc_alerts_by_brief_status{brief_status="failed"} offset 30m))
+            / (sum(soc_alerts_by_brief_status{brief_status=~"ready|failed"})
+              - sum(soc_alerts_by_brief_status{brief_status=~"ready|failed"} offset 30m))
+          ) > 0.2
+          and
+          (sum(soc_alerts_by_brief_status{brief_status=~"ready|failed"})
+            - sum(soc_alerts_by_brief_status{brief_status=~"ready|failed"} offset 30m)) >= 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tỉ lệ fallback brief cao"
+          description: >-
+            {{ $value | humanizePercentage }} brief kết thúc trong 30 phút qua là failed (fallback,
+            ngưỡng 20%, mẫu số tối thiểu 10). Alert vẫn hiện, chỉ thiếu brief. Xem dashboard "SOC
+            Copilot - Vận hành" (lý do fallback) và RUNBOOK mục 2 "LLM/Gemini lỗi".
+
+      - alert: SocBriefQueueBacklog
+        expr: soc_brief_queue_depth > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hàng đợi brief tồn đọng"
+          description: >-
+            {{ $value | printf "%.0f" }} brief job queued/leased liên tục trong 5 phút (ngưỡng
+            500, bằng một nửa SOC_BRIEF_QUEUE_MAX development). Khi hàng đợi đầy, alert mới vẫn
+            được ghi nhưng brief failed với ERR_QUEUE_FULL.
+
+      - alert: SocBriefQueueStale
+        expr: soc_brief_queue_oldest_active_age_seconds > 900
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Brief job chờ quá lâu"
+          description: >-
+            Job queued/leased lâu nhất đã chờ {{ $value | printf "%.0f" }} giây (ngưỡng 900 giây).
+            Worker brief có thể bị kẹt hoặc LLM chậm/hết quota. Kiểm tra /ready (worker nền) và log.
+
+      # Sức khỏe model từ file trạng thái monitor theo lô (monitor-status.v1, producer A). degraded = kênh
+      # ttl_drift (protocol ttl-drift.v1, ngưỡng khóa trên V_A) báo ở cửa sổ cuối của lần chạy gần nhất.
+      # Không tự tắt khi file cũ: SocMonitorStale báo riêng khi số đã quá hạn.
+      - alert: SocTTLDriftDegraded
+        expr: soc_monitor_degraded == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Detector suy giảm: rủi ro bỏ sót tăng (TTL lệch so với lúc train)"
+          description: >-
+            Lần chạy monitor theo lô gần nhất có kênh ttl_drift báo ở cửa sổ cuối. Model có thể
+            bỏ sót tấn công mà score vẫn trông bình thường; "Not flagged" lúc này không có nghĩa
+            là an toàn. Alert đã có giữ nguyên. Không đổi ngưỡng, model hay tắt kênh để hết báo.
+            Làm theo runbook chế độ suy giảm
+            evaluation/reports/v1.0.0-A-monitor-ttl-drift/RUNBOOK-degraded-mode.md và
+            deployment/RUNBOOK.md mục 8 "Sức khỏe model". Thoát khi ít nhất 4 cửa sổ liên tiếp
+            không báo và C xác nhận trong incident.
+
+      # Monitor chạy theo lô, đề xuất hằng ngày. Ngưỡng 26 giờ (93600 s) = chu kỳ 24 giờ + 2 giờ cho thời
+      # gian chạy và trễ lịch; đổi lịch thì đổi ngưỡng theo (chu kỳ + biên). available == 0: chưa cấu
+      # hình SOC_MONITOR_STATUS_PATH, file thiếu, hỏng hoặc sai schema (backend không bịa số).
+      - alert: SocMonitorStale
+        expr: >-
+          (time() - soc_monitor_last_run_timestamp_seconds > 93600)
+          or
+          (soc_monitor_status_available == 0)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Không có kết quả monitor drift mới (quá 26 giờ hoặc không đọc được file trạng thái)"
+          description: >-
+            Lần chạy monitor theo lô gần nhất đã quá 26 giờ, hoặc backend không đọc được file
+            trạng thái monitor-status.v1 (soc_monitor_status_available == 0). Hàng "Sức khỏe
+            model" trên dashboard đang hiện số cũ hoặc trống; không suy ra detector ổn. Kiểm
+            lịch chạy monitor, file trong thư mục SOC_MONITOR_STATUS_DIR và log backend (dòng
+            "Bỏ qua file trạng thái monitor"). Xem deployment/RUNBOOK.md mục 8 "Sức khỏe model"
+            và evaluation/reports/v1.0.0-A-monitor-ttl-drift/RUNBOOK-degraded-mode.md.

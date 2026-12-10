@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "monitor-status.v1",
+  "$comment": "Bản sao của evaluation/schemas/monitor-status.v1.schema.json (producer A, PR #162). Không sửa riêng ở đây: đổi schema thì đổi ở producer trước, rồi sao chép lại (test so sánh hai bản khi cả hai có trong checkout).",
+  "title": "Trạng thái monitor theo lô (monitor-status.v1)",
+  "description": "File trạng thái do evaluation/monitor_status.py ghi sau mỗi lần chạy monitor theo lô, để dashboard đọc. Chỉ chứa thống kê không cần nhãn và ngưỡng đã khóa. Không chứa nhãn, attack_cat, score hay tỷ lệ dạng phần trăm. alarm của kênh là alarm của cửa sổ cuối đã chấm; degraded bằng alarm của kênh ttl_drift (null khi kênh ttl_drift không có).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_finished_at",
+    "run_id",
+    "commit",
+    "monitor_protocol",
+    "model",
+    "events_seen",
+    "reference_ready",
+    "windows_evaluated",
+    "channels",
+    "degraded"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "monitor-status.v1"
+    },
+    "run_finished_at": {
+      "type": "string",
+      "description": "Thời điểm lần chạy kết thúc, UTC, dạng YYYY-MM-DDTHH:MM:SSZ.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "monitor_protocol": {
+      "$ref": "#/$defs/protocol"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_version",
+        "bundle_manifest_sha256"
+      ],
+      "properties": {
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "bundle_manifest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source": {
+          "enum": [
+            "default",
+            "registry"
+          ]
+        }
+      }
+    },
+    "events_seen": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reference_ready": {
+      "type": "boolean"
+    },
+    "windows_evaluated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drift",
+        "capture_trace",
+        "ttl_drift"
+      ],
+      "properties": {
+        "drift": {
+          "$ref": "#/$defs/channel"
+        },
+        "capture_trace": {
+          "$ref": "#/$defs/channel"
+        },
+        "ttl_drift": {
+          "$ref": "#/$defs/channel"
+        }
+      }
+    },
+    "degraded": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Bằng channels.ttl_drift.alarm. null khi kênh ttl_drift không có (không bịa trạng thái)."
+    }
+  },
+  "$defs": {
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^data/protocols/[A-Za-z0-9._-]+\\.json$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "statistic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "threshold",
+        "direction"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "maxLength": 64
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "null khi cửa sổ không đủ dữ liệu cho thống kê này."
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "upper",
+            "lower"
+          ]
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "protocol": {
+          "$ref": "#/$defs/protocol"
+        },
+        "thresholds_file": {
+          "type": "string",
+          "pattern": "^evaluation/reports/[A-Za-z0-9._/-]+\\.json$"
+        },
+        "windows_evaluated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alarm_windows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alarm": {
+          "type": "boolean"
+        },
+        "alarm_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 64
+          }
+        },
+        "statistics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statistic"
+          }
+        },
+        "disabled_statistics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 64
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "available": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "protocol",
+          "thresholds_file",
+          "windows_evaluated",
+          "alarm_windows",
+          "alarm",
+          "alarm_reasons",
+          "statistics"
+        ]
+      },
+      "else": {
+        "required": [
+          "reason"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "alarm"
+              ]
+            },
+            {
+              "required": [
+                "statistics"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+"""Smoke test cho container backend C (chỉ thư viện chuẩn, không gọi LLM).
+
+Dùng trong .github/workflows/container.yml và có thể chạy tay sau `docker compose up`:
+
+    SMOKE_INGEST_TOKEN=... SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py seed
+    SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py persisted --event-id evt-0013
+
+Token đọc từ biến môi trường, không in ra. Phase `seed`:
+- /health 200, /ready 200 với mọi check true; / phục vụ dashboard đã build;
+- POST /api/v1/events không token -> 401 (fail closed trong container);
+- gửi lần lượt event từ fixture replay của A tới khi có alert (201), gửi lại event đó phải là
+  duplicate; poll /api/v1/runs/{run_id}/events/{event_id} tới khi Prediction success, có alert,
+  job brief `done` (worker stub + retrieval thật trong image);
+- /api/v1/metrics có alert và event đã ghi.
+Phase `persisted` (sau `docker restart`): trace của event đó vẫn còn (SQLite nằm trên volume).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "data/fixtures/unsw-v2-development/runtime/replay.jsonl"
+
+
+class SmokeError(RuntimeError):
+    pass
+
+
+def request(base, method, path, token=None, body=None, timeout=15):
+    headers = {"Accept": "application/json"}
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(base + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, resp.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read().decode("utf-8", "replace")
+
+
+def as_json(text):
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
+
+
+def check(condition, message):
+    if not condition:
+        raise SmokeError(message)
+    print(f"OK  {message}")
+
+
+def token(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SmokeError(f"Thiếu biến môi trường {name}")
+    return value
+
+
+def poll_trace(base, reader, run_id, event_id, deadline_s):
+    end = time.monotonic() + deadline_s
+    trace = None
+    while time.monotonic() < end:
+        code, text = request(base, "GET", f"/api/v1/runs/{run_id}/events/{event_id}", reader)
+        trace = as_json(text) if code == 200 else None
+        if trace and trace.get("job_status") in ("done", "failed"):
+            return trace
+        time.sleep(1)
+    return trace
+
+
+def seed(base, brief_deadline_s):
+    ingest, reader = token("SMOKE_INGEST_TOKEN"), token("SMOKE_READER_TOKEN")
+
+    code, text = request(base, "GET", "/health")
+    check(code == 200 and (as_json(text) or {}).get("status") == "healthy", "/health 200 healthy")
+    code, text = request(base, "GET", "/ready")
+    ready = as_json(text) or {}
+    check(code == 200 and ready.get("ready") is True and all(ready.get("checks", {}).values()),
+          f"/ready 200, checks={ready.get('checks')}")
+    code, text = request(base, "GET", "/")
+    check(code == 200 and 'id="root"' in text and "/assets/" in text, "/ phục vụ dashboard React đã build")
+
+    events = [json.loads(line) for line in FIXTURE.read_text(encoding="utf-8").splitlines() if line.strip()]
+    check(len(events) > 0, f"fixture replay có {len(events)} event")
+    code, _ = request(base, "POST", "/api/v1/events", body=events[0])
+    check(code == 401, "POST /api/v1/events không token -> 401")
+    code, _ = request(base, "GET", "/api/v1/metrics")
+    check(code == 401, "GET /api/v1/metrics không token -> 401")
+
+    alert_event = None
+    for event in events:
+        code, text = request(base, "POST", "/api/v1/events", ingest, event)
+        check(code in (200, 201), f"ingest {event['event_id']} -> {code}")
+        if code == 201:
+            alert_event = event
+            break
+    check(alert_event is not None, "có ít nhất một event tạo alert")
+    run_id, event_id = alert_event["run_id"], alert_event["event_id"]
+
+    code, text = request(base, "POST", "/api/v1/events", ingest, alert_event)
+    check(code == 201 and (as_json(text) or {}).get("duplicate") is True, "gửi lại cùng event -> duplicate, không tạo alert mới")
+
+    trace = poll_trace(base, reader, run_id, event_id, brief_deadline_s)
+    check(trace is not None, f"trace {run_id}/{event_id} tồn tại")
+    prediction = trace.get("prediction") or {}
+    check(prediction.get("status") == "success" and prediction.get("model_version"),
+          f"prediction success, model_version={prediction.get('model_version')}")
+    check(bool(trace.get("alert_id")) and bool(trace.get("job_id")), f"alert {trace.get('alert_id')} có job brief")
+    check(trace.get("job_status") == "done", f"brief job done (worker stub), state={trace.get('state')}")
+
+    code, text = request(base, "GET", "/api/v1/metrics", reader)
+    durable = (as_json(text) or {}).get("durable", {})
+    check(code == 200 and durable.get("alerts_total", 0) >= 1 and durable.get("events_total", 0) >= 1,
+          f"/api/v1/metrics events_total={durable.get('events_total')} alerts_total={durable.get('alerts_total')}")
+    print(json.dumps({"run_id": run_id, "event_id": event_id, "alert_id": trace.get("alert_id")}))
+    return event_id
+
+
+def persisted(base, run_id, event_id):
+    reader = token("SMOKE_READER_TOKEN")
+    code, text = request(base, "GET", "/ready")
+    check(code == 200, "/ready 200 sau restart")
+    code, text = request(base, "GET", f"/api/v1/runs/{run_id}/events/{event_id}", reader)
+    trace = as_json(text) or {}
+    check(code == 200 and bool(trace.get("alert_id")), f"trace {run_id}/{event_id} còn sau restart (volume /data)")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("phase", choices=("seed", "persisted"))
+    parser.add_argument("--base-url", default=os.environ.get("SMOKE_BASE_URL", "http://127.0.0.1:30100"))
+    parser.add_argument("--run-id", default="dev-unsw-v2-50")
+    parser.add_argument("--event-id")
+    parser.add_argument("--brief-deadline-s", type=float, default=90.0)
+    parser.add_argument("--event-id-file", type=Path, help="phase seed: ghi event_id tạo alert vào file này")
+    args = parser.parse_args(argv)
+    base = args.base_url.rstrip("/")
+    try:
+        if args.phase == "seed":
+            event_id = seed(base, args.brief_deadline_s)
+            if args.event_id_file:
+                args.event_id_file.write_text(event_id + "\n", encoding="utf-8")
+        else:
+            if not args.event_id:
+                raise SmokeError("phase persisted cần --event-id")
+            persisted(base, args.run_id, args.event_id)
+    except (SmokeError, OSError) as exc:
+        print(f"FAIL {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
