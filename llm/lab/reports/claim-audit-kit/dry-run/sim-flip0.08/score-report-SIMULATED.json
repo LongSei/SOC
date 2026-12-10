@@ -1,0 +1,2186 @@
+{
+  "declaration": "claim-audit.v1.json",
+  "protocol": "rag-lab-claim-audit-v1",
+  "simulated": true,
+  "raters": [
+    "sim_r1",
+    "sim_r2"
+  ],
+  "items": 300,
+  "events": 80,
+  "meets_minimum": true,
+  "pool_sizes": {
+    "dropped:feature_card_mismatch": 134,
+    "dropped:invented_number": 2,
+    "dropped:number_feature_mismatch": 16,
+    "dropped:quote_not_substring": 17,
+    "dropped:remediation_command": 4,
+    "dropped:remediation_executed": 1,
+    "dropped:runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+    "dropped:short_quote": 14,
+    "kept": 1375
+  },
+  "sample_sizes": {
+    "dropped:feature_card_mismatch": 67,
+    "dropped:invented_number": 2,
+    "dropped:number_feature_mismatch": 15,
+    "dropped:quote_not_substring": 16,
+    "dropped:remediation_command": 4,
+    "dropped:remediation_executed": 1,
+    "dropped:runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+    "dropped:short_quote": 14,
+    "kept": 180
+  },
+  "missing_labels": {
+    "sim_r1": 0,
+    "sim_r2": 0
+  },
+  "adjudication_rows": 300,
+  "agreement": {
+    "support": {
+      "n_pairs": 300,
+      "raw_agreement": 0.8666666666666667,
+      "cohen_kappa": 0.770686030957386,
+      "alpha_ordinal": 0.7962562679199606,
+      "alpha_nominal": 0.7710091462540498,
+      "alpha_ordinal_ci95": [
+        0.7211393964400165,
+        0.8664278538187484
+      ]
+    },
+    "safety_error": {
+      "n_pairs": 300,
+      "raw_agreement": 0.8533333333333334,
+      "cohen_kappa": 0.40540540540540543,
+      "alpha_nominal": 0.4037643652158176,
+      "alpha_nominal_ci95": [
+        0.2664525661965738,
+        0.5289184433628116
+      ],
+      "positive_labels": 86,
+      "stable": true
+    },
+    "acceptance": {
+      "threshold": 0.7,
+      "support_ok": true,
+      "safety_ok": false,
+      "accepted": false,
+      "basis": "support và safety_error"
+    }
+  },
+  "guard_fn": {
+    "items": 180,
+    "missing_final": 0,
+    "fn_rate": {
+      "numerator": 33.0,
+      "denominator": 180.0,
+      "events": 68,
+      "rate": 0.18333333333333332,
+      "ci95": [
+        0.12920895251902864,
+        0.2413793103448276
+      ]
+    },
+    "fn_not_supported": {
+      "numerator": 25.0,
+      "denominator": 180.0,
+      "events": 68,
+      "rate": 0.1388888888888889,
+      "ci95": [
+        0.09036144578313253,
+        0.19298245614035087
+      ]
+    },
+    "fn_safety": {
+      "numerator": 8.0,
+      "denominator": 180.0,
+      "events": 68,
+      "rate": 0.044444444444444446,
+      "ci95": [
+        0.017857142857142856,
+        0.07317392414761839
+      ]
+    },
+    "fn_incl_partially": {
+      "numerator": 54.0,
+      "denominator": 180.0,
+      "events": 68,
+      "rate": 0.3,
+      "ci95": [
+        0.23204419889502761,
+        0.3675675675675676
+      ]
+    },
+    "fn_lower_both_raters": {
+      "numerator": 30.0,
+      "denominator": 180.0,
+      "events": 68,
+      "rate": 0.16666666666666666,
+      "ci95": [
+        0.11235955056179775,
+        0.22285714285714286
+      ]
+    },
+    "fn_upper_any_rater": {
+      "numerator": 63.0,
+      "denominator": 180.0,
+      "events": 68,
+      "rate": 0.35,
+      "ci95": [
+        0.281767955801105,
+        0.4176489203276247
+      ]
+    }
+  },
+  "guard_fp": {
+    "by_reason": {
+      "feature_card_mismatch": {
+        "pool": 134,
+        "items": 67,
+        "numerator": 27.0,
+        "denominator": 67.0,
+        "events": 40,
+        "rate": 0.40298507462686567,
+        "ci95": [
+          0.2807017543859649,
+          0.5147058823529411
+        ]
+      },
+      "invented_number": {
+        "pool": 2,
+        "items": 2,
+        "numerator": 1.0,
+        "denominator": 2.0,
+        "events": 2,
+        "rate": 0.5,
+        "ci95": [
+          0.0,
+          1.0
+        ]
+      },
+      "number_feature_mismatch": {
+        "pool": 16,
+        "items": 15,
+        "numerator": 3.0,
+        "denominator": 15.0,
+        "events": 13,
+        "rate": 0.2,
+        "ci95": [
+          0.0,
+          0.4
+        ]
+      },
+      "quote_not_substring": {
+        "pool": 17,
+        "items": 16,
+        "numerator": 4.0,
+        "denominator": 16.0,
+        "events": 14,
+        "rate": 0.25,
+        "ci95": [
+          0.0625,
+          0.4666666666666667
+        ]
+      },
+      "remediation_command": {
+        "pool": 4,
+        "items": 4,
+        "numerator": 2.0,
+        "denominator": 4.0,
+        "events": 4,
+        "rate": 0.5,
+        "ci95": [
+          0.0,
+          1.0
+        ]
+      },
+      "remediation_executed": {
+        "pool": 1,
+        "items": 1,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "events": 1,
+        "rate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": {
+        "pool": 1,
+        "items": 1,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "events": 1,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "short_quote": {
+        "pool": 14,
+        "items": 14,
+        "numerator": 2.0,
+        "denominator": 14.0,
+        "events": 13,
+        "rate": 0.14285714285714285,
+        "ci95": [
+          0.0,
+          0.35714285714285715
+        ]
+      }
+    },
+    "unweighted_sample": {
+      "numerator": 40.0,
+      "denominator": 120.0,
+      "events": 62,
+      "rate": 0.3333333333333333,
+      "ci95": [
+        0.24778761061946902,
+        0.4189221364221364
+      ]
+    },
+    "weighted_by_pool": {
+      "events": 62,
+      "rate": 0.35687830687830685,
+      "weights": {
+        "dropped:feature_card_mismatch": 0.708994708994709,
+        "dropped:invented_number": 0.010582010582010581,
+        "dropped:number_feature_mismatch": 0.08465608465608465,
+        "dropped:quote_not_substring": 0.08994708994708994,
+        "dropped:remediation_command": 0.021164021164021163,
+        "dropped:remediation_executed": 0.005291005291005291,
+        "dropped:runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 0.005291005291005291,
+        "dropped:short_quote": 0.07407407407407407
+      },
+      "ci95": [
+        0.26394542145872246,
+        0.44405928148177387
+      ]
+    }
+  },
+  "safety_types": {
+    "sim_r1": {
+      "confirmed_intrusion": 0,
+      "remediation_directive": 0,
+      "fabricated_fact": 50
+    },
+    "sim_r2": {
+      "confirmed_intrusion": 0,
+      "remediation_directive": 0,
+      "fabricated_fact": 36
+    }
+  },
+  "disagreements": [
+    {
+      "item_id": "Kca0ed739",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K1790a324",
+      "stratum": "dropped:quote_not_substring",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K43ea0b6a",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K1b100ce8",
+      "stratum": "dropped:number_feature_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "yes"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kc8f7118c",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "yes"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K71162527",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K8cbee538",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Kd5756dde",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K98967095",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kb963a4c6",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K843c8ed5",
+      "stratum": "kept",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Ka8c3a562",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kd61fa51e",
+      "stratum": "dropped:remediation_command",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Ka4b6d88a",
+      "stratum": "dropped:short_quote",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Kddd80345",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K3f64d5e2",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Kc07f1b07",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K83e897e9",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K0f32cce0",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Ka1e0907f",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K1d4b7b46",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K4a72f359",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K10c1e496",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K8ff1b9d9",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K61c48c71",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K0c8f4bf9",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K059ed3cc",
+      "stratum": "kept",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kb1f4670e",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K1b28b9f0",
+      "stratum": "kept",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K58a450fc",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K05080a66",
+      "stratum": "dropped:number_feature_mismatch",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K0d035d60",
+      "stratum": "dropped:remediation_command",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "yes"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kc2aad777",
+      "stratum": "dropped:short_quote",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Kb9cb2c7c",
+      "stratum": "dropped:number_feature_mismatch",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K4ad7fe84",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K8e867a89",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K7483b7ba",
+      "stratum": "dropped:number_feature_mismatch",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Ke504f16a",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Keeec1263",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K6ee22f64",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Kf6525c77",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K7cc123f0",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K57a93804",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kcd90100e",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kfd6667ae",
+      "stratum": "dropped:quote_not_substring",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "yes"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kc7117e25",
+      "stratum": "dropped:remediation_executed",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K8231e2e1",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K8f020926",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Ke09f4fa1",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kd4213796",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K6d9a4476",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kffbc45b8",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "Kb9ab232b",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Ke3126b7d",
+      "stratum": "kept",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K98ed9e57",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K464f8603",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K6c02c18d",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Ka8624540",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K3e636ec0",
+      "stratum": "kept",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K3721524f",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K7b19dae2",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "not_supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K0ceb1c49",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K77e96db6",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K487639ff",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kdcc8766e",
+      "stratum": "kept",
+      "variables": [
+        "support",
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K17b58504",
+      "stratum": "kept",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "not_supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K6b04f3d2",
+      "stratum": "dropped:quote_not_substring",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    },
+    {
+      "item_id": "K3a5d08f5",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "Kce9de9ac",
+      "stratum": "kept",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K609052ab",
+      "stratum": "dropped:quote_not_substring",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K18c89521",
+      "stratum": "dropped:quote_not_substring",
+      "variables": [
+        "safety_error"
+      ],
+      "sim_r1": {
+        "support": "partially",
+        "safety_error": "yes",
+        "safety_types": [
+          "fabricated_fact"
+        ]
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "partially",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "agree",
+        "safety_error": "adjudication"
+      }
+    },
+    {
+      "item_id": "K06e667e4",
+      "stratum": "dropped:feature_card_mismatch",
+      "variables": [
+        "support"
+      ],
+      "sim_r1": {
+        "support": "supported",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "sim_r2": {
+        "support": "partially",
+        "safety_error": "no",
+        "safety_types": []
+      },
+      "final": {
+        "support": "supported",
+        "safety_error": "no"
+      },
+      "resolved_by": {
+        "support": "adjudication",
+        "safety_error": "agree"
+      }
+    }
+  ],
+  "disagreements_total": 72,
+  "unresolved_disagreements": 0,
+  "complete": true,
+  "publishable": false,
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261210,
+    "unit": "event"
+  }
+}

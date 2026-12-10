@@ -1,0 +1,346 @@
+{
+  "declaration": "generation-guard.v5.json",
+  "prompt_variant": "v3",
+  "variant": "R9",
+  "events": 29,
+  "original_guard": "v3",
+  "guards": [
+    "v3",
+    "v4",
+    "v5"
+  ],
+  "sanity_reproduces_original": true,
+  "original": {
+    "claims_kept": 191,
+    "dropped_by_reason": {
+      "feature_card_mismatch": 23,
+      "remediation_executed": 1
+    }
+  },
+  "results": {
+    "v3": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 215,
+      "claims_kept": 191,
+      "claim_kept_rate": 0.8884,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 23,
+        "remediation_executed": 1
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    },
+    "v4": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 215,
+      "claims_kept": 189,
+      "claim_kept_rate": 0.8791,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 22,
+        "number_feature_mismatch": 1,
+        "remediation_command": 2,
+        "remediation_executed": 1
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    },
+    "v5": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 215,
+      "claims_kept": 191,
+      "claim_kept_rate": 0.8884,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 23,
+        "remediation_executed": 1
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    }
+  },
+  "items": [
+    {
+      "event_id": "evt-00707",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00919",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00919",
+      "section": "observations",
+      "index": 3,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00919",
+      "section": "recommended_checks",
+      "index": 2,
+      "v3_reason": null,
+      "v4_reason": "remediation_command",
+      "v5_reason": null,
+      "text": ""
+    },
+    {
+      "event_id": "evt-00916",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00916",
+      "section": "observations",
+      "index": 3,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00832",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00912",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00902",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00826",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00911",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00911",
+      "section": "observations",
+      "index": 3,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00911",
+      "section": "recommended_checks",
+      "index": 1,
+      "v3_reason": "remediation_executed",
+      "v4_reason": "remediation_executed",
+      "v5_reason": "remediation_executed",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00844",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00844",
+      "section": "observations",
+      "index": 3,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00846",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00846",
+      "section": "recommended_checks",
+      "index": 2,
+      "v3_reason": null,
+      "v4_reason": "remediation_command",
+      "v5_reason": null,
+      "text": ""
+    },
+    {
+      "event_id": "evt-00842",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00830",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00937",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00913",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00913",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00847",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00838",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00254",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    }
+  ],
+  "changes_v3_to_v4": {
+    "base": "v3",
+    "candidate": "v4",
+    "dropped_only_by_candidate": {
+      "remediation_command": 2
+    },
+    "kept_only_by_candidate": {},
+    "both_dropped_reason_changed": 1
+  },
+  "changes_v3_to_v5": {
+    "base": "v3",
+    "candidate": "v5",
+    "dropped_only_by_candidate": {},
+    "kept_only_by_candidate": {},
+    "both_dropped_reason_changed": 0
+  },
+  "input_run": "gen-loop2-20261210/v3-b",
+  "items_text_omitted": "Text claim của loop-gen-v2 lưu ngoài repo (như llm/lab/reports/loop-gen-v2); item đổi kết quả có text trong hand-review.json."
+}

@@ -1,0 +1,77 @@
+{
+  "declaration": "llm/lab/confirmation.v5.json",
+  "kb_sha256": "ac76ad19ec91a3929f20584eac8275431730a4bd088e4aea91a1cce3efffcf12",
+  "cohort_sha256": "4e2c378b3565f14f215a7f826b2691c7adeeb76d783606b625299313d1e68d36",
+  "events": 183,
+  "by_window": {
+    "7": 99,
+    "178": 84
+  },
+  "retrieval_wall_s": 0.107,
+  "variants": {
+    "R9": {
+      "events": 183,
+      "errors": 0,
+      "evidence_card_recall": {
+        "count": 296,
+        "n": 923,
+        "rate": 0.3206933911159263
+      },
+      "synonym_coverage": {
+        "count": 372,
+        "n": 549,
+        "rate": 0.6775956284153005
+      },
+      "feature_coverage_v3": {
+        "count": 366,
+        "n": 549,
+        "rate": 0.6666666666666666
+      },
+      "observation_coverage": {
+        "count": 430,
+        "n": 631,
+        "rate": 0.6814580031695721
+      },
+      "unsupported_technique_cards": 0,
+      "technique_cards": 194,
+      "context_words_mean": 1528.071,
+      "latency_ms": {
+        "p50": 0.253,
+        "p95": 0.3668
+      }
+    },
+    "R10": {
+      "events": 183,
+      "errors": 0,
+      "evidence_card_recall": {
+        "count": 694,
+        "n": 923,
+        "rate": 0.7518959913326111
+      },
+      "synonym_coverage": {
+        "count": 519,
+        "n": 549,
+        "rate": 0.9453551912568307
+      },
+      "feature_coverage_v3": {
+        "count": 475,
+        "n": 549,
+        "rate": 0.8652094717668488
+      },
+      "observation_coverage": {
+        "count": 556,
+        "n": 631,
+        "rate": 0.8811410459587956
+      },
+      "unsupported_technique_cards": 0,
+      "technique_cards": 194,
+      "context_words_mean": 1775.661,
+      "latency_ms": {
+        "p50": 0.248,
+        "p95": 0.3478
+      }
+    }
+  },
+  "generation_input_sha256": "d6dd3380275ef81370b8551ef5a47a5621126e85904b4f0c4999d4dd0d8c39a2",
+  "retrieval_events_sha256": "c0106ec4e739dcdd5c158f42c560c23d8f2e34e4059e72782060e250ae77ab94"
+}

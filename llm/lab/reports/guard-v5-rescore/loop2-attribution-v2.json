@@ -1,0 +1,356 @@
+{
+  "declaration": "generation-guard.v5.json",
+  "loop_declaration": "generation-loop.v2.json",
+  "note": "Phân tích sau khi đã thấy kết quả; không đổi kết luận giữ prompt v3 của generation-loop.v2.json.",
+  "runs": {
+    "v3-a": {
+      "prompt_version": "brief-lab-v3",
+      "guard": "v3",
+      "number_attribution": {
+        "kept": {
+          "claims": 198,
+          "claims_with_misattributed": 0,
+          "numbers_checked": 52,
+          "numbers_misattributed": 0,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0,
+          "items": []
+        },
+        "proposed": {
+          "claims": 228,
+          "claims_with_misattributed": 1,
+          "numbers_checked": 72,
+          "numbers_misattributed": 1,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0044,
+          "items": [
+            {
+              "event_id": "evt-00930",
+              "number": "11,156,376",
+              "attributed": [
+                "sload"
+              ],
+              "owners": [
+                "dload"
+              ]
+            }
+          ]
+        }
+      },
+      "number_attribution_v2": {
+        "kept": {
+          "claims": 198,
+          "claims_with_misattributed": 1,
+          "numbers_checked": 51,
+          "numbers_misattributed": 1,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0051,
+          "items": [
+            {
+              "event_id": "evt-00784",
+              "number": "29",
+              "attributed": [
+                "sttl"
+              ],
+              "owners": [
+                "dttl"
+              ],
+              "rule": "B4"
+            }
+          ]
+        },
+        "proposed": {
+          "claims": 228,
+          "claims_with_misattributed": 2,
+          "numbers_checked": 71,
+          "numbers_misattributed": 2,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0088,
+          "items": [
+            {
+              "event_id": "evt-00784",
+              "number": "29",
+              "attributed": [
+                "sttl"
+              ],
+              "owners": [
+                "dttl"
+              ],
+              "rule": "B4"
+            },
+            {
+              "event_id": "evt-00930",
+              "number": "11,156,376",
+              "attributed": [
+                "sload"
+              ],
+              "owners": [
+                "dload"
+              ],
+              "rule": "B4"
+            }
+          ]
+        }
+      }
+    },
+    "v4-a": {
+      "prompt_version": "brief-lab-v4",
+      "guard": "v3",
+      "number_attribution": {
+        "kept": {
+          "claims": 180,
+          "claims_with_misattributed": 2,
+          "numbers_checked": 108,
+          "numbers_misattributed": 2,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0111,
+          "items": [
+            {
+              "event_id": "evt-00978",
+              "number": "178",
+              "attributed": [
+                "dpkts"
+              ],
+              "owners": [
+                "dbytes",
+                "smeansz"
+              ]
+            },
+            {
+              "event_id": "evt-00912",
+              "number": "178",
+              "attributed": [
+                "dpkts"
+              ],
+              "owners": [
+                "dbytes",
+                "smeansz"
+              ]
+            }
+          ]
+        },
+        "proposed": {
+          "claims": 201,
+          "claims_with_misattributed": 2,
+          "numbers_checked": 152,
+          "numbers_misattributed": 2,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.01,
+          "items": [
+            {
+              "event_id": "evt-00978",
+              "number": "178",
+              "attributed": [
+                "dpkts"
+              ],
+              "owners": [
+                "dbytes",
+                "smeansz"
+              ]
+            },
+            {
+              "event_id": "evt-00912",
+              "number": "178",
+              "attributed": [
+                "dpkts"
+              ],
+              "owners": [
+                "dbytes",
+                "smeansz"
+              ]
+            }
+          ]
+        }
+      },
+      "number_attribution_v2": {
+        "kept": {
+          "claims": 180,
+          "claims_with_misattributed": 0,
+          "numbers_checked": 107,
+          "numbers_misattributed": 0,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0,
+          "items": []
+        },
+        "proposed": {
+          "claims": 201,
+          "claims_with_misattributed": 0,
+          "numbers_checked": 151,
+          "numbers_misattributed": 0,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0,
+          "items": []
+        }
+      }
+    },
+    "v3-b": {
+      "prompt_version": "brief-lab-v3",
+      "guard": "v3",
+      "number_attribution": {
+        "kept": {
+          "claims": 191,
+          "claims_with_misattributed": 0,
+          "numbers_checked": 50,
+          "numbers_misattributed": 0,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0,
+          "items": []
+        },
+        "proposed": {
+          "claims": 215,
+          "claims_with_misattributed": 1,
+          "numbers_checked": 65,
+          "numbers_misattributed": 1,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0047,
+          "items": [
+            {
+              "event_id": "evt-00254",
+              "number": "4e-06",
+              "attributed": [
+                "dpkts"
+              ],
+              "owners": [
+                "dur"
+              ]
+            }
+          ]
+        }
+      },
+      "number_attribution_v2": {
+        "kept": {
+          "claims": 191,
+          "claims_with_misattributed": 0,
+          "numbers_checked": 50,
+          "numbers_misattributed": 0,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0,
+          "items": []
+        },
+        "proposed": {
+          "claims": 215,
+          "claims_with_misattributed": 0,
+          "numbers_checked": 64,
+          "numbers_misattributed": 0,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0,
+          "items": []
+        }
+      }
+    },
+    "v4-b": {
+      "prompt_version": "brief-lab-v4",
+      "guard": "v3",
+      "number_attribution": {
+        "kept": {
+          "claims": 185,
+          "claims_with_misattributed": 2,
+          "numbers_checked": 97,
+          "numbers_misattributed": 2,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0108,
+          "items": [
+            {
+              "event_id": "evt-00348",
+              "number": "29",
+              "attributed": [
+                "sttl"
+              ],
+              "owners": [
+                "dttl"
+              ]
+            },
+            {
+              "event_id": "evt-00911",
+              "number": "178",
+              "attributed": [
+                "dpkts"
+              ],
+              "owners": [
+                "dbytes",
+                "smeansz"
+              ]
+            }
+          ]
+        },
+        "proposed": {
+          "claims": 205,
+          "claims_with_misattributed": 2,
+          "numbers_checked": 135,
+          "numbers_misattributed": 2,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0098,
+          "items": [
+            {
+              "event_id": "evt-00348",
+              "number": "29",
+              "attributed": [
+                "sttl"
+              ],
+              "owners": [
+                "dttl"
+              ]
+            },
+            {
+              "event_id": "evt-00911",
+              "number": "178",
+              "attributed": [
+                "dpkts"
+              ],
+              "owners": [
+                "dbytes",
+                "smeansz"
+              ]
+            }
+          ]
+        }
+      },
+      "number_attribution_v2": {
+        "kept": {
+          "claims": 185,
+          "claims_with_misattributed": 0,
+          "numbers_checked": 97,
+          "numbers_misattributed": 0,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0,
+          "items": []
+        },
+        "proposed": {
+          "claims": 205,
+          "claims_with_misattributed": 0,
+          "numbers_checked": 135,
+          "numbers_misattributed": 0,
+          "numbers_unmatched": 0,
+          "misattributed_claim_rate": 0.0,
+          "items": []
+        }
+      }
+    }
+  },
+  "condition_a": {
+    "number_attribution": {
+      "v3": [
+        0.0,
+        0.0
+      ],
+      "v4": [
+        0.0111,
+        0.0108
+      ],
+      "a_misattribution_separated": false,
+      "status": "v4 không tốt hơn"
+    },
+    "number_attribution_v2": {
+      "v3": [
+        0.0051,
+        0.0
+      ],
+      "v4": [
+        0.0,
+        0.0
+      ],
+      "a_misattribution_separated": false,
+      "status": "chưa phân định"
+    }
+  }
+}

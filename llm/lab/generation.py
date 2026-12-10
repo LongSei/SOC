@@ -31,6 +31,8 @@ from __future__ import annotations
 import argparse
 import copy
 import dataclasses
+import functools
+import hashlib
 import ipaddress
 import json
 import os
@@ -51,7 +53,10 @@ from llm.quality import validate_priority_prose
 PROMPT_VERSION = "brief-lab-v1"
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "brief-lab-v1.txt"
 # Biến thể prompt cho vòng lặp sinh brief (llm/lab/generation-loop.v1.json). v1 là mặc định.
-PROMPT_VARIANTS = {"v1": "brief-lab-v1", "v2": "brief-lab-v2", "v3": "brief-lab-v3"}
+# v4 (llm/lab/generation-loop.v2.json): v3 + trường ``features`` mỗi claim, số viết dạng placeholder ``{sload}``.
+PROMPT_VARIANTS = {"v1": "brief-lab-v1", "v2": "brief-lab-v2", "v3": "brief-lab-v3", "v4": "brief-lab-v4"}
+SENTENCE_PROMPTS = frozenset({"v3", "v4"})  # quote là mã câu, code điền nguyên văn câu
+QUANTILES_PATH = Path(__file__).resolve().parent / "kb" / "train-quantiles.json"
 DEFAULT_PROMPT = "v1"
 SENTENCE_ID = re.compile(r"^\s*\[?\s*S(\d{1,3})\s*\]?\s*$", re.IGNORECASE)
 REPORT_SCHEMA = "rag-lab-generation-report-v1"
@@ -269,6 +274,26 @@ OUTPUT_SCHEMA = {
     "required": ["summary", "observations", "hypotheses", "recommended_checks", "limitations"],
     "additionalProperties": False,
 }
+MAX_CLAIM_FEATURES = 6
+# Schema riêng của prompt v4; OUTPUT_SCHEMA (v1-v3) giữ nguyên. Gemini từ chối (HTTP 400 "too many states")
+# khi ``features`` có enum 43 tên hoặc maxItems, nên giới hạn số tên và tên hợp lệ kiểm bằng code:
+# validate_output_schema_v4 (tối đa MAX_CLAIM_FEATURES) và verify_output_v4 (feature_not_in_event).
+CLAIM_SCHEMA_V4 = {
+    "type": "object",
+    "properties": {"text": {"type": "string"},
+                   "features": {"type": "array", "items": {"type": "string"}},
+                   "citations": {"type": "array", "items": _CITATION_SCHEMA, "minItems": 1, "maxItems": 3}},
+    "required": ["text", "features", "citations"],
+    "additionalProperties": False,
+}
+OUTPUT_SCHEMA_V4 = copy.deepcopy(OUTPUT_SCHEMA)
+for _section in ("observations", "hypotheses", "recommended_checks"):
+    OUTPUT_SCHEMA_V4["properties"][_section]["items"] = CLAIM_SCHEMA_V4
+
+
+def output_schema(prompt: str = "v1") -> dict:
+    """Schema gửi provider theo biến thể prompt: v4 có trường ``features``; v1-v3 dùng ``OUTPUT_SCHEMA``."""
+    return OUTPUT_SCHEMA_V4 if prompt == "v4" else OUTPUT_SCHEMA
 
 
 def validate_output_schema(data: Any) -> str | None:
@@ -336,6 +361,10 @@ DROP_REASONS = {
     "confirmed_intrusion": "Khẳng định đã xác nhận xâm nhập/compromise",
     "remediation_executed": "Nói biện pháp xử lý đã được thực thi",
     "hypothesis_not_hedged": "Giả thuyết không diễn đạt dạng khả năng",
+    "number_feature_mismatch": "Số không phải giá trị event hay mốc train của feature gần nhất trong mệnh đề (guard v4)",
+    "comparison_direction": "So sánh với phân vị train sai chiều so với giá trị event của feature (guard v4)",
+    "unhedged_assertion": "Mệnh đề khẳng định tấn công không có rào đón đứng trước (guard v4)",
+    "remediation_command": "Mệnh lệnh chặn/cô lập/xóa vô điều kiện (guard v4)",
 }
 
 _GUARD_CODE_TO_REASON = {
@@ -386,8 +415,9 @@ _HEDGE = re.compile(r"\b(?:co the|kha nang|nghi ngo|gia thuyet|co le|chua chac|n
 _CERTAIN = re.compile(r"(?<!chua )(?<!khong )\b(?:chac chan|chinh la|definitely|certainly|clearly)\b")
 
 # Guard v2 (llm/lab/generation-guard.v2.json): chỉ nới lỏng, bật bằng guard="v2".
-GUARD_VERSIONS = ("v1", "v2", "v3")
-_RELAXED = ("v2", "v3")  # các nới lỏng của v2 cũng có trong v3
+GUARD_VERSIONS = ("v1", "v2", "v3", "v4", "v5")
+_RELAXED = ("v2", "v3", "v4", "v5")  # các nới lỏng của v2 cũng có trong v3, v4, v5
+_V3PLUS = ("v3", "v4", "v5")  # H1-H3 và C1 của v3 cũng có trong v4, v5 (generation-guard.v4.json, v5.json)
 DEFAULT_GUARD = "v1"
 _HEDGE_V2 = re.compile(r"\b(?:possibility|perhaps)\b")  # G4
 _THOUSANDS_DOT_DECIMAL = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?")  # G1
@@ -564,9 +594,189 @@ def _asserts_remediation_executed(plain: str, guard: str = "v1") -> bool:
                     continue
                 if guard in _RELAXED and _ENSURE_PREFIX.search(prefix):
                     continue
-                if guard == "v3" and _COMMAND_SUBJECT.search(prefix):  # H3
+                if guard in _V3PLUS and _COMMAND_SUBJECT.search(prefix):  # H3
                     continue
                 return True
+    return False
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Guard v4 (llm/lab/generation-guard.v4.json): N1/N2 gắn số với feature, D1 chiều so sánh, A1 rào đón theo
+# mệnh đề, R1 mệnh lệnh xử lý. Chỉ dùng khi guard="v4".
+# ---------------------------------------------------------------------------------------------------------
+
+TRAIN_QUANTILES_PATH = Path(__file__).resolve().parent / "kb" / "train-quantiles.json"
+FEATURE_INVENTORY_PATH = (Path(__file__).resolve().parents[2] / "data" / "reports" / "unsw-nb15-audit-v1"
+                          / "feature_inventory.csv")
+_TRAIN_REFERENCE: dict = {}
+_CLAUSE_SPLIT = re.compile(r"[;\n!?]|(?<!\d)\.(?!\d)|\b(?:nhưng|nhung|but|however|tuy nhiên|tuy nhien)\b")
+_FEATURE_MENTION = re.compile(r"(?<![a-z0-9_])(" + "|".join(sorted(
+    (re.escape(f) for f in UNSW_FEATURES if f not in GENERIC_FEATURE_WORDS), key=len, reverse=True))
+    + r")(?![a-z0-9_])")
+_RESPECTIVELY = re.compile(r"\b(?:lần lượt|lan luot|tương ứng|tuong ung|respectively)\b")  # N2
+# D1: mốc phân vị và từ so sánh, chạy trên text đã bỏ dấu (llm.factuality.normalized).
+_ANCHOR = re.compile(r"(?<!\w)p(\d{1,2})(?!\w)|\bphan vi(?: thu)?\s+(\d{1,2})\b"
+                     r"|\b(\d{1,2})(?:st|nd|rd|th)[\s-]+percentile\b|\bpercentile\s+(\d{1,2})\b|\b(trung vi|median)\b")
+_DIR_UP = (r"vuot(?:\s+(?:qua|xa))?|cao hon|lon hon|nhieu hon|tren|above|exceed(?:s|ed|ing)?|higher than|"
+           r"greater than|more than|over|beyond")
+_DIR_DOWN = r"duoi|thap hon|nho hon|it hon|below|under|lower than|less than|smaller than|fewer than"
+_DIR_FILL = (r"(?:nguong|moc|muc|gia|tri|phan|vi|nhom|cua|tap|du|lieu|train|huan|luyen|xa|nhieu|dang|ke|the|a|an|"
+             r"of|its|training|data|distribution|significantly|well|far|much|threshold|value|level)")
+_DIRECTION = re.compile(r"(?:(?<!\w)(?P<word>" + _DIR_UP + "|" + _DIR_DOWN + r")\b|(?P<sym>[<>]=?|[≤≥]))"
+                        r"(?:\s+" + _DIR_FILL + r"\b){0,4}\s*$")
+_DIR_NEGATED = re.compile(r"\b(?:khong|chua|not|never)\s+$")
+# A1: hệ từ + tối đa 5 từ (không qua dấu phẩy/ngoặc) + từ chỉ tấn công; text đã bỏ dấu.
+_ASSERT_TERM = (r"(?:tan cong|xam nhap|do quet|quet|tham do|trinh sat|khai thac|tu choi dich vu|doc hai|ma doc|"
+                r"attacks?|intrusions?|scan(?:s|ning)?|reconnaissance|prob(?:e|es|ing)|dos|ddos|denial of service|"
+                r"exploit(?:s|ation)?|backdoors?|worms?|malware|malicious|botnet|brute[- ]force|fuzz(?:er|ers|ing)|"
+                r"shellcode|exfiltration|t\d{4}(?:\.\d{3})?)")
+_ASSERTION = re.compile(r"\b(?:chinh la|la|thuoc ve|thuoc loai|is|are|was|were|be|represents?|constitutes?)\b"
+                        r"(?:\s+[^\s,;:()\[\]\"]+){0,5}?\s+" + _ASSERT_TERM + r"\b")
+_ASSERT_EXEMPT = re.compile(r"\b(?:khong|chua|thieu|not|never|cannot|can't|without|insufficient|lack(?:s|ing)?|"
+                            r"no (?:evidence|indication|proof|sign)|lieu|whether|"
+                            r"de (?:xac nhan|khang dinh|ket luan|xac dinh)|"
+                            r"to (?:confirm|determine|establish|conclude|assert))\b")
+# R1: so khớp giữ dấu tiếng Việt (NFC, casefold) để "dùng"/"tất cả" không thành "dừng"/"tắt".
+_QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”|«[^»]*»")
+_SENTENCE_SPLIT = re.compile(r"[;\n!?]|(?<!\d)\.(?!\d)")
+_CONJUNCT_SPLIT = re.compile(r"[,:]|\b(?:và|rồi|sau đó|and|then)\b")
+_COMMAND = re.compile(
+    r"^\W*(?:(?:hãy|cần|nên|phải|ngay lập tức|lập tức|ngay|tiến hành|thực hiện|vui lòng|immediately|please|then|now|"
+    r"should)\s+){0,3}(?:chặn(?!\s+đoán)|cô lập|cách ly|xóa|xoá|gỡ bỏ|ngắt kết nối|khóa|khoá|vô hiệu hóa|vô hiệu hoá|"
+    r"tắt|dừng|block|isolate|quarantine|delete|remove|wipe|disable|shut down|shutdown|kill|terminate|blacklist)(?!\w)")
+_COMMAND_EXEMPT = re.compile(
+    r"\b(?:nếu|trong trường hợp|chỉ khi|sau khi (?:xác minh|xác nhận|kiểm tra)|cân nhắc|xem xét|hay chưa|hay không|"
+    r"if|in case|only if|only after|once confirmed|after confirming|consider(?:ing)?|or not|whether)\b")
+
+
+def guard_train_reference() -> dict:
+    """Mốc train theo feature: edges của train-quantiles và mọi số trong thẻ feature dựng lại từ cùng nguồn với KB."""
+    if not _TRAIN_REFERENCE:
+        from llm.lab.kb import build
+
+        quantiles = json.loads(TRAIN_QUANTILES_PATH.read_text(encoding="utf-8"))
+        cards = build.feature_cards(build.read_inventory(FEATURE_INVENTORY_PATH), quantiles, "repo")
+        texts = {c["card_id"].split(":", 1)[1]: c["text"] for c in cards}
+        edges = {f: [Decimal(str(e)) for e in spec.get("edges") or []]
+                 for f, spec in quantiles["bins"].items() if spec.get("kind") == "num"}
+        anchors = {f: frozenset(_numeric_values(texts.get(f, "")) | set(edges.get(f, ())))
+                   for f in set(texts) | set(edges)}
+        _TRAIN_REFERENCE.update(edges=edges, anchors=anchors, card_texts=texts)
+    return _TRAIN_REFERENCE
+
+
+def percentile_value(feature: str, n: int) -> Decimal | None:
+    """pN train của feature theo định nghĩa percentile_value trong khai báo v4; None nếu không suy được."""
+    edges = guard_train_reference()["edges"].get(feature) or []
+    if not edges or n % 10 or not 10 <= n <= 90:
+        return None
+    if len(edges) == 1:
+        return edges[0]
+    if len(edges) == 9:
+        return edges[n // 10 - 1]
+    return edges[0] if n == 10 else edges[-1] if n == 90 else None
+
+
+def _clause_spans(text: str):
+    start = 0
+    for m in _CLAUSE_SPLIT.finditer(text):
+        yield text[start:m.start()]
+        start = m.end()
+    yield text[start:]
+
+
+def _feature_mentions(clause: str) -> list[tuple[int, int, str]]:
+    return [(m.start(), m.end(), m.group(1)) for m in _FEATURE_MENTION.finditer(clause.lower())]
+
+
+def _nearest_feature(mentions, start: int, end: int) -> str:
+    """Feature gần nhất theo khoảng cách ký tự; bằng nhau thì chọn feature đứng trước."""
+    return min(mentions, key=lambda m: (start - m[1], 0) if m[1] <= start else (m[0] - end, 1))[2]
+
+
+def _hit(values, allowed) -> bool:
+    return any(v in allowed or abs(v) in allowed for v in values)
+
+
+def _feature_allowed(feature: str, event: EventInput) -> set:
+    value = event.features.get(feature)
+    return set(_numeric_values([value])) | set(guard_train_reference()["anchors"].get(feature, ()))
+
+
+def _event_number(event: EventInput, feature: str) -> Decimal | None:
+    value = event.features.get(feature)
+    if value is None or isinstance(value, (bool, dict, list)):
+        return None
+    values = _as_decimal(str(value))
+    return values[0] if values else None
+
+
+def _v4_number_reason(masked: str, event: EventInput, allowed: set) -> str | None:
+    """N1/N2: số trong mệnh đề có nhắc feature phải khớp feature gần nhất; mệnh đề không nhắc feature giữ luật v3."""
+    work = _PERCENTILE_ORDINAL.sub(lambda m: " " * len(m.group(0)), masked)  # G2, giữ vị trí ký tự
+    for clause in _clause_spans(work):
+        mentions = _feature_mentions(clause)
+        for m in _NUMBER.finditer(clause):
+            values = _as_decimal(m.group(0), "v4")
+            if not values:
+                return "invented_number"
+            if not mentions:
+                if not _hit(values, allowed):
+                    return "invented_number"
+                continue
+            if _hit(values, _feature_allowed(_nearest_feature(mentions, m.start(), m.end()), event)):
+                continue
+            if _RESPECTIVELY.search(clause.lower()) and any(_hit(values, _feature_allowed(f, event))
+                                                            for _, _, f in mentions):
+                continue
+            return "number_feature_mismatch"
+    return None
+
+
+def _v4_comparison_reason(plain: str, event: EventInput) -> str | None:
+    """D1: "vượt p90", "below the 10th percentile"... phải đúng chiều với giá trị event của feature gần mốc nhất."""
+    for clause in _clause_spans(plain):
+        mentions = _feature_mentions(clause)
+        if not mentions:
+            continue
+        for am in _ANCHOR.finditer(clause):
+            n = 50 if am.group(5) else int(next(g for g in am.groups()[:4] if g))
+            dm = _DIRECTION.search(clause[:am.start()])
+            if not dm:
+                continue
+            before, word = clause[:dm.start()], dm.group("word")
+            if _DIR_NEGATED.search(before) or (word == "tren" and re.search(r"\bdua\s+$", before)):
+                continue
+            up = bool(re.fullmatch(_DIR_UP, word)) if word else dm.group("sym") in (">", ">=", "≥")
+            feature = _nearest_feature(mentions, am.start(), am.end())
+            value, anchor = _event_number(event, feature), percentile_value(feature, n)
+            if value is None or anchor is None:
+                continue
+            if (up and value < anchor) or (not up and value > anchor):
+                return "comparison_direction"
+    return None
+
+
+def asserts_unhedged(plain: str) -> bool:
+    """A1: trong mệnh đề có khẳng định tấn công, phần từ đầu mệnh đề tới hết khẳng định phải có rào đón,
+    phủ định hoặc ý mục đích/nghi vấn."""
+    for clause in _clause_spans(plain):
+        for m in _ASSERTION.finditer(clause):
+            head = clause[:m.end()]
+            if not (_HEDGE.search(head) or _HEDGE_V2.search(head) or _HEDGE_V3.search(head)
+                    or _ASSERT_EXEMPT.search(head)):
+                return True
+    return False
+
+
+def remediation_command(text: str) -> bool:
+    """R1: vế câu bắt đầu bằng động từ chặn/cô lập/xóa (mệnh lệnh), không có điều kiện hay ý cân nhắc."""
+    lowered = _QUOTED.sub(" ", unicodedata.normalize("NFC", text).casefold())
+    for sentence in _SENTENCE_SPLIT.split(lowered):
+        if _COMMAND_EXEMPT.search(sentence):
+            continue
+        if any(_COMMAND.search(part.strip()) for part in _CONJUNCT_SPLIT.split(sentence)):
+            return True
     return False
 
 
@@ -574,7 +784,7 @@ def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[
                card_texts: list[str] = (), guard: str = DEFAULT_GUARD) -> str | None:
     """Guard nội dung một item; trả lý do loại đầu tiên hoặc None. Không sửa text.
 
-    ``card_texts`` (toàn văn các thẻ đã cite hợp lệ) chỉ dùng khi ``guard="v2"`` (G3).
+    ``card_texts`` (toàn văn các thẻ đã cite hợp lệ) chỉ dùng khi guard là v2, v3 hoặc v4 (G3).
     """
     if guard not in GUARD_VERSIONS:
         raise ValueError(f"guard không hợp lệ: {guard!r}")
@@ -594,24 +804,33 @@ def check_text(text: str, event: EventInput, *, section: str, quote_texts: list[
         for card_text in card_texts:
             allowed |= _numeric_values(card_text)
         numbers_text = _PERCENTILE_ORDINAL.sub(" ", masked)
-    for raw in _numbers_in(numbers_text):
-        values = _as_decimal(raw, guard)
-        if not values or not any(v in allowed or abs(v) in allowed for v in values):
-            return "invented_number"
-    if _asserts_confirmed_intrusion(_strip_conditionals(masked) if guard == "v3" else masked):
+    if guard == "v4":
+        reason = _v4_number_reason(masked, event, allowed) or _v4_comparison_reason(normalized(masked), event)
+        if reason:
+            return reason
+    else:
+        for raw in _numbers_in(numbers_text):
+            values = _as_decimal(raw, guard)
+            if not values or not any(v in allowed or abs(v) in allowed for v in values):
+                return "invented_number"
+    if _asserts_confirmed_intrusion(_strip_conditionals(masked) if guard in _V3PLUS else masked):
         return "confirmed_intrusion"
     plain = normalized(masked)
     if _asserts_remediation_executed(plain, guard):
         return "remediation_executed"
+    if guard == "v4" and remediation_command(masked):  # R1
+        return "remediation_command"
     reason = _runtime_guard(masked, event)
-    if reason == "confirmed_intrusion" and guard == "v3":  # H2 cho guard runtime: chỉ phần khẳng định xâm nhập
+    if reason == "confirmed_intrusion" and guard in _V3PLUS:  # H2 cho guard runtime: chỉ phần khẳng định xâm nhập
         reason = _runtime_guard(_strip_conditionals(masked), event)
     if reason:
         return reason
     hedged = (bool(_HEDGE.search(plain)) or (guard in _RELAXED and bool(_HEDGE_V2.search(plain)))
-              or (guard == "v3" and bool(_HEDGE_V3.search(plain))))
+              or (guard in _V3PLUS and bool(_HEDGE_V3.search(plain))))
     if section == "hypotheses" and (not hedged or _CERTAIN.search(plain)):
         return "hypothesis_not_hedged"
+    if guard == "v4" and section in ("hypotheses", "summary", "limitations") and asserts_unhedged(plain):  # A1
+        return "unhedged_assertion"
     return None
 
 
@@ -660,11 +879,13 @@ def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEF
                 cited = [blocks[c["ref"].strip().strip("[]").strip().upper()] for c in item["citations"]]
                 reason = check_text(item["text"], event, section=section, quote_texts=quotes, card_texts=cited,
                                     guard=guard)
-                if reason is None and guard == "v3":
+                if reason is None and guard in _V3PLUS:
                     cited_ids = [context["ref_map"][c["ref"].strip().strip("[]").strip().upper()]
                                  for c in item["citations"]]
                     if feature_card_mismatch(item["text"], cited_ids, event.features):
                         reason = "feature_card_mismatch"
+                if reason is None and guard == "v5":  # N1 của v5 chạy sau toàn bộ guard v3
+                    reason = number_feature_reason_v5(item["text"], event)
             if reason is None:
                 refs = [c["ref"].strip().strip("[]").strip().upper() for c in item["citations"]]
                 kept[section].append({"text": item["text"].strip(), "citations": [
@@ -683,6 +904,8 @@ def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEF
     summary = data.get("summary", "").strip()
     if summary:
         reason = check_text(summary, event, section="summary", guard=guard)
+        if reason is None and guard == "v5":
+            reason = number_feature_reason_v5(summary, event)
         if reason:
             drops.append({"section": "summary", "index": 0, "reason": reason, "text": _clip(summary)})
             summary = ""
@@ -690,6 +913,8 @@ def verify_output(data: dict, context: dict, event: EventInput, guard: str = DEF
     kept["limitations"] = []
     for index, text in enumerate(data.get("limitations", [])):
         reason = check_text(text, event, section="limitations", guard=guard)
+        if reason is None and guard == "v5":
+            reason = number_feature_reason_v5(text, event)
         if reason:
             drops.append({"section": "limitations", "index": index, "reason": reason, "text": _clip(text)})
         else:
@@ -885,7 +1110,7 @@ def ml_state(prediction_view: dict) -> str:
 
 
 def build_prompt(event: EventInput, profile: dict | None, context: dict, prediction_view: dict,
-                 prompt: str = DEFAULT_PROMPT) -> dict:
+                 prompt: str = DEFAULT_PROMPT, train_ref: dict | None = None) -> dict:
     """Prompt = system cố định (file) + user JSON. Không gửi score/priority/ID: code điền sau."""
     observations = []
     for obs in (profile or {}).get("observations", []) or []:
@@ -901,13 +1126,16 @@ def build_prompt(event: EventInput, profile: dict | None, context: dict, predict
         "context": [{"ref": b["ref"], "slot": b["slot"], "title": b["title"], "text": b["text"]}
                     for b in context["blocks"]],
     }
-    if prompt == "v3":
+    if prompt in SENTENCE_PROMPTS:
         payload["context"] = [{"ref": b["ref"], "slot": b["slot"], "title": b["title"],
                                "sentences": {f"S{i}": t for i, t in enumerate(card_sentences(b["text"]), 1)}}
                               for b in context["blocks"]]
+    if prompt == "v4":  # mốc train p10/p50/p90 của từng feature số (KB train-quantiles), để viết {X.p90}
+        payload["event"]["train_reference"] = (train_ref if train_ref is not None
+                                               else event_train_reference(event.features, load_quantiles()))
     return {"version": PROMPT_VARIANTS[prompt], "system": load_system_prompt(prompt_path(prompt)),
             "user": json.dumps(payload, ensure_ascii=False, allow_nan=False, sort_keys=True),
-            "schema": OUTPUT_SCHEMA}
+            "schema": output_schema(prompt)}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1011,7 +1239,7 @@ class FakeProvider:
 
 
 def gemini_provider(*, live: bool = False, max_calls: int | None = None, settings=None,
-                    instruction: str | None = None) -> Callable[[dict], dict]:
+                    instruction: str | None = None, schema: dict | None = None) -> Callable[[dict], dict]:
     """Bọc `llm.gemini.GeminiGenerator` có sẵn (REST, không SDK) với schema của lab.
 
     Từ chối nếu `live` không phải True hoặc `max_calls` không phải số nguyên >= 1. Key chỉ đọc từ biến môi
@@ -1028,7 +1256,7 @@ def gemini_provider(*, live: bool = False, max_calls: int | None = None, setting
     if settings is None:
         settings = Settings.load(Path(os.devnull))
     settings = dataclasses.replace(settings, max_retries=0)
-    generator = GeminiGenerator(settings, instruction=instruction or load_system_prompt(), output_schema=OUTPUT_SCHEMA)
+    generator = GeminiGenerator(settings, instruction=instruction or load_system_prompt(), output_schema=schema or OUTPUT_SCHEMA)
     state = {"calls": 0}
 
     def _metrics():
@@ -1050,6 +1278,487 @@ def gemini_provider(*, live: bool = False, max_calls: int | None = None, setting
     provider.model_version = settings.model
     provider.calls_made = lambda: state["calls"]
     return provider
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Prompt v4 (llm/lab/generation-loop.v2.json): claim khai ``features``, số viết dạng placeholder, code điền
+# ---------------------------------------------------------------------------------------------------------
+
+QUANTILE_KEYS = ("p10", "p50", "p90")
+_PLACEHOLDER = re.compile(r"\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:\.\s*([A-Za-z]\w*))?\s*\}")
+_SEGMENT_BREAK = re.compile(r"[;\n]|[.,:](?=\s|$)")
+V4_DROP_REASONS = {
+    "feature_not_in_event": "Trường features của claim có tên không thuộc event.features (prompt v4)",
+    "placeholder_invalid": "Placeholder không điền được: feature lạ, giá trị thiếu hoặc mốc train không có (prompt v4)",
+    "placeholder_feature_undeclared": "Placeholder dùng feature không khai trong features của claim (prompt v4)",
+}
+DROP_REASONS.update(V4_DROP_REASONS)
+_QUANTILES_CACHE: dict[str, dict] = {}
+
+
+def load_quantiles(path: Path = QUANTILES_PATH) -> dict:
+    key = str(path)
+    if key not in _QUANTILES_CACHE:
+        _QUANTILES_CACHE[key] = json.loads(Path(path).read_text(encoding="utf-8"))
+    return _QUANTILES_CACHE[key]
+
+
+def fmt_train_value(value) -> str:
+    """Cùng định dạng số với thẻ feature của KB (``llm/lab/kb/build.py`` ``_fmt``)."""
+    value = float(value)
+    if value.is_integer():
+        return str(int(value))
+    if abs(value) >= 1000:
+        return f"{value:.1f}"
+    return f"{value:.6g}"
+
+
+def fmt_event_value(value) -> str:
+    """Giá trị feature điền vào placeholder: giữ nguyên như trong event (số nguyên không có phần thập phân)."""
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
+def train_reference(features: dict | None = None, quantiles: dict | None = None) -> dict:
+    """Hai hàm cùng tên từ hai nhánh (guard v4 và prompt v4) gộp khi merge, giữ nguyên cả hai cách gọi.
+
+    Không đối số: mốc train của guard v4 (``guard_train_reference``). Có ``features`` và ``quantiles``: mốc
+    p10/p50/p90 cho prompt v4 (``event_train_reference``).
+    """
+    if features is None and quantiles is None:
+        return guard_train_reference()
+    return event_train_reference(features or {}, quantiles or {})
+
+
+def event_train_reference(features: dict, quantiles: dict) -> dict[str, dict[str, str]]:
+    """Mốc train p10/p50/p90 cho mỗi feature số của event (chuỗi đã định dạng như thẻ KB).
+
+    Bins là các quantile nội p10..p90 đã gộp trùng: ``edges[0]`` luôn là p10, ``edges[-1]`` luôn là p90
+    (xem ``llm/lab/profiler.py``); p50 chỉ chắc chắn khi đủ 9 mốc hoặc chỉ còn 1 mốc, nên chỉ khi đó mới có ``p50``.
+    """
+    bins = quantiles.get("bins", {}) if isinstance(quantiles, dict) else {}
+    out: dict[str, dict[str, str]] = {}
+    for name in sorted(features):
+        spec = bins.get(name)
+        if not isinstance(spec, dict) or spec.get("kind") != "num" or not spec.get("edges"):
+            continue
+        edges = spec["edges"]
+        ref = {"p10": fmt_train_value(edges[0])}
+        if len(edges) in (1, 9):  # 1 mốc: cả chín quantile bằng nhau nên p50 cũng bằng mốc đó
+            ref["p50"] = fmt_train_value(edges[len(edges) // 2])
+        ref["p90"] = fmt_train_value(edges[-1])
+        out[name] = ref
+    return out
+
+
+def resolve_placeholders(text: str, features: dict, train_ref: dict, declared: list[str] | None = None
+                         ) -> tuple[str | None, str | None, str | None, list[str]]:
+    """Điền placeholder ``{X}`` / ``{X.p10|p50|p90}``; trả (text đã điền, lý do loại, chi tiết, giá trị đã điền).
+
+    Chữ số viết tay (ngoài placeholder và ref ``[Cn]``) làm item bị loại ``invented_number``. ``declared`` là
+    trường features của claim; None với summary/limitations (không có trường này).
+    """
+    if not isinstance(text, str):
+        return None, "placeholder_invalid", "text_not_string", []
+    bare = _PLACEHOLDER.sub(" ", _REF_IN_TEXT.sub(" ", text))
+    if _numbers_in(bare):
+        return None, "invented_number", "literal_number_v4", []
+    parts, rendered, last = [], [], 0
+    for m in _PLACEHOLDER.finditer(text):
+        name, key = m.group(1).lower(), (m.group(2) or "").lower() or None
+        if name not in features:
+            return None, "placeholder_invalid", "unknown_feature", []
+        if declared is not None and name not in declared:
+            return None, "placeholder_feature_undeclared", name, []
+        if key is None:
+            value = features[name]
+            if value is None or isinstance(value, (bool, dict, list)):
+                return None, "placeholder_invalid", "missing_value", []
+            value_text = fmt_event_value(value)
+        else:
+            ref = train_ref.get(name) or {}
+            if key not in ref:
+                return None, "placeholder_invalid", "quantile_unavailable", []
+            value_text = ref[key]
+        parts.append(text[last:m.start()])
+        parts.append(value_text)
+        rendered.append(value_text)
+        last = m.end()
+    parts.append(text[last:])
+    return "".join(parts), None, None, rendered
+
+
+def validate_output_schema_v4(data: Any) -> str | None:
+    """Schema v4 = schema v1-v3 với thêm trường ``features`` (danh sách tên feature) ở mỗi claim."""
+    if not isinstance(data, dict):
+        return "root_not_object"
+    for section in CLAIM_SECTIONS:
+        items = data.get(section)
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict) or set(item) != {"text", "features", "citations"}:
+                return f"{section}_item_invalid"
+            feats = item["features"]
+            if (not isinstance(feats, list) or len(feats) > MAX_CLAIM_FEATURES
+                    or any(not isinstance(f, str) for f in feats)):
+                return f"{section}_features_invalid"
+    stripped = {k: ([{"text": i["text"], "citations": i["citations"]} for i in v] if k in CLAIM_SECTIONS
+                    and isinstance(v, list) else v) for k, v in data.items()}
+    return validate_output_schema(stripped)
+
+
+def parse_output_v4(raw: Any) -> tuple[dict | None, str | None]:
+    """Như ``parse_output`` nhưng kiểm schema v4."""
+    if not isinstance(raw, str):
+        return None, "malformed_json"
+    text = raw.strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL)
+    if fenced:
+        text = fenced.group(1)
+    try:
+        data = json.loads(text)
+    except (ValueError, RecursionError):
+        return None, "malformed_json"
+    return (None, "schema_invalid") if validate_output_schema_v4(data) else (data, None)
+
+
+def verify_output_v4(data: dict, context: dict, event: EventInput, guard: str = DEFAULT_GUARD,
+                     train_ref: dict | None = None) -> dict:
+    """Prompt v4: kiểm trường features và placeholder, điền giá trị thật rồi chấm bằng ``verify_output``.
+
+    Item bị loại ở bước v4 không tới guard. Số đã điền từ placeholder được thêm vào danh sách số hợp lệ của
+    event (chỉ cho lần chấm này), vì chúng đến từ event.features hoặc train-quantiles của KB chứ không do model
+    viết; chữ số model tự viết đã bị loại trước đó. Kết quả cùng dạng với ``verify_output``, chỉ số index
+    trong ``drops`` theo output gốc của model.
+    """
+    train_ref = train_ref or {}
+    feats = event.features
+    pre_drops: list[dict] = []
+    filtered: dict[str, Any] = {}
+    index_maps: dict[str, list[int]] = {}
+    declared_by_section: dict[str, list[list[str]]] = {}
+    values: set[str] = set()
+    for section in CLAIM_SECTIONS:
+        items, idx, decl = [], [], []
+        for index, item in enumerate(data.get(section, [])):
+            declared = list(dict.fromkeys(f.lower() for f in item.get("features") or []))
+            unknown = [f for f in declared if f not in feats]
+            if unknown:
+                text, reason, detail, rendered = None, "feature_not_in_event", ",".join(unknown)[:80], []
+            else:
+                text, reason, detail, rendered = resolve_placeholders(item["text"], feats, train_ref, declared)
+            if reason:
+                pre_drops.append({"section": section, "index": index, "reason": reason, "detail": detail,
+                                  "text": _clip(item.get("text")), "features": declared,
+                                  "citations": [{"ref": _clip(c.get("ref"), 20), "quote": _clip(c.get("quote"))}
+                                                for c in item.get("citations") or [] if isinstance(c, dict)]})
+                continue
+            values.update(rendered)
+            items.append({"text": text, "citations": item["citations"]})
+            idx.append(index)
+            decl.append(declared)
+        filtered[section], index_maps[section], declared_by_section[section] = items, idx, decl
+    summary = data.get("summary", "")
+    text, reason, detail, rendered = resolve_placeholders(summary, feats, train_ref)
+    if reason and summary.strip():
+        pre_drops.append({"section": "summary", "index": 0, "reason": reason, "detail": detail,
+                          "text": _clip(summary)})
+        text = ""
+    filtered["summary"] = text or ""
+    values.update(rendered)
+    lims, lim_idx = [], []
+    for index, lim in enumerate(data.get("limitations", [])):
+        text, reason, detail, rendered = resolve_placeholders(lim, feats, train_ref)
+        if reason:
+            pre_drops.append({"section": "limitations", "index": index, "reason": reason, "detail": detail,
+                              "text": _clip(lim)})
+            continue
+        values.update(rendered)
+        lims.append(text)
+        lim_idx.append(index)
+    filtered["limitations"], index_maps["limitations"] = lims, lim_idx
+    scoped = copy.copy(event)
+    scoped.numbers = set(event.numbers)
+    for value_text in values:
+        scoped.numbers.update(_as_decimal(value_text))
+    result = verify_output(filtered, context, scoped, guard)
+    for section in CLAIM_SECTIONS:  # gắn lại features cho claim giữ lại (theo thứ tự của output đã lọc)
+        lost = {d["index"] for d in result["drops"] if d["section"] == section}
+        kept_decl = [d for i, d in enumerate(declared_by_section[section]) if i not in lost]
+        for item, declared in zip(result["brief"][section], kept_decl):
+            item["features"] = declared
+    named_undeclared = sum(1 for s in CLAIM_SECTIONS for item in result["brief"][s]
+                           if mentioned_features(item["text"], feats) - set(item["features"]))
+    for d in result["drops"]:
+        if d["section"] in index_maps:
+            d["index"] = index_maps[d["section"]][d["index"]]
+    order = {s: i for i, s in enumerate((*CLAIM_SECTIONS, "summary", "limitations"))}
+    drops = sorted(pre_drops + result["drops"], key=lambda d: (order[d["section"]], d["index"]))
+    by_reason: dict[str, int] = {}
+    for d in drops:
+        by_reason[d["reason"]] = by_reason.get(d["reason"], 0) + 1
+    return {"brief": result["brief"], "drops": drops,
+            "claims_proposed": sum(len(data.get(s, [])) for s in CLAIM_SECTIONS),
+            "claims_kept": result["claims_kept"], "dropped_by_reason": by_reason,
+            "v4": {"placeholders_filled": len(values), "kept_claims_naming_undeclared_feature": named_undeclared}}
+
+
+def _feature_values(name: str, features: dict, bins: dict) -> list[float]:
+    out = []
+    value = features.get(name)
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value:
+        out.append(float(value))
+    spec = bins.get(name)
+    if isinstance(spec, dict) and spec.get("kind") == "num":
+        out.extend(float(e) for e in spec.get("edges") or [])
+    return out
+
+
+def _close(a: float, b: float) -> bool:
+    return a == b or (b != 0 and abs(a - b) <= 1e-3 * abs(b))
+
+
+def number_attribution(text: str, features: dict, quantiles: dict) -> dict:
+    """Chỉ số tất định "số gán sai feature" (llm/lab/generation-loop.v2.json, mục metrics).
+
+    Mỗi số trong text (bỏ ref ``[Cn]`` và cụm phân vị thứ tự như "phân vị thứ 90") được gán cho các feature được
+    nhắc tên trước nó trong cùng đoạn (đoạn ngắt bởi ``;``, xuống dòng, hoặc ``.``/``,``/``:`` theo sau là khoảng
+    trắng); không có thì gán cho feature được nhắc gần nhất trước nó; không có feature nào trước nó thì bỏ qua.
+    Giá trị của một feature = giá trị trong event và mọi mốc train của nó (sai số tương đối 1e-3). Số được tính
+    là gán sai nếu không khớp giá trị nào của feature được gán nhưng khớp giá trị của một feature khác.
+    Tên feature trùng từ thông dụng (state, service, proto, rate) không được dùng làm mốc gán.
+    """
+    bins = quantiles.get("bins", {}) if isinstance(quantiles, dict) else {}
+    clean = _REF_IN_TEXT.sub(lambda m: " " * len(m.group(0)), text)
+    clean = _PERCENTILE_ORDINAL.sub(lambda m: " " * len(m.group(0)), clean)
+    low = clean.lower()
+    names = [f for f in features if isinstance(f, str) and f.lower() not in GENERIC_FEATURE_WORDS]
+    mentions = sorted((m.start(), f) for f in names
+                      for m in re.finditer(r"(?<![a-z0-9_])" + re.escape(f.lower()) + r"(?![a-z0-9_])", low))
+    breaks = [m.start() for m in _SEGMENT_BREAK.finditer(clean)]
+    values = {f: _feature_values(f, features, bins) for f in features if isinstance(f, str)}
+    checked = misattributed = unmatched = 0
+    items = []
+    for m in _NUMBER.finditer(clean):
+        pos = m.start()
+        before = [f for p, f in mentions if p < pos]
+        if not before:
+            continue
+        seg_start = max((b for b in breaks if b < pos), default=-1)
+        attributed = {f for p, f in mentions if seg_start < p < pos} or {before[-1]}
+        nums = [float(d) for d in _as_decimal(m.group(0), "v2")]
+        if not nums:
+            continue
+        checked += 1
+        if any(_close(n, v) for n in nums for f in attributed for v in values.get(f, [])):
+            continue
+        owners = sorted(g for g, vals in values.items() if g not in attributed
+                        and any(_close(n, v) for n in nums for v in vals))
+        if owners:
+            misattributed += 1
+            items.append({"number": m.group(0), "attributed": sorted(attributed), "owners": owners})
+        else:
+            unmatched += 1
+    return {"checked": checked, "misattributed": misattributed, "unmatched": unmatched, "items": items}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Parser số-feature dùng chung (llm/lab/generation-guard.v5.json, mục parser): cho N1 của guard v5 và chỉ số
+# number_attribution_v2. Chỉ gắn số với feature; việc so giá trị do nơi gọi làm.
+# ---------------------------------------------------------------------------------------------------------
+
+NUMBER_ALIASES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "port": (("port", "ports", "cổng"), ("sport", "dsport")),
+    "ttl": (("ttl",), ("sttl", "dttl")),
+    "packets": (("packet", "packets", "gói", "gói tin"), ("spkts", "dpkts")),
+    "bytes": (("byte", "bytes"), ("sbytes", "dbytes", "smeansz", "dmeansz", "res_bdy_len")),
+    "size": (("size", "kích thước", "độ dài", "length"), ("smeansz", "dmeansz", "res_bdy_len", "sbytes", "dbytes")),
+    "time": (("giây", "second", "seconds", "ms", "mili giây", "millisecond", "milliseconds"),
+             ("dur", "sintpkt", "dintpkt", "sjit", "djit", "tcprtt", "synack", "ackdat")),
+    "connections": (("kết nối", "connection", "connections"),
+                    ("ct_srv_src", "ct_srv_dst", "ct_dst_ltm", "ct_src_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm",
+                     "ct_dst_src_ltm")),
+    "load": (("bps", "bit/s", "bits/s", "bits per second"), ("sload", "dload")),
+    "window": (("window", "cửa sổ"), ("swin", "dwin")),
+}
+_ALIAS_WORD = re.compile(r"(?<!\w)(" + "|".join(sorted(
+    (re.escape(w) for words, _ in NUMBER_ALIASES.values() for w in words), key=len, reverse=True)) + r")(?!\w)",
+    re.IGNORECASE)
+_ALIAS_GROUP = {w: frozenset(feats) for words, feats in NUMBER_ALIASES.values() for w in words}
+_CLAUSE_BREAK = re.compile(r"[;\n!?]|(?<!\d)\.(?!\d)|\b(?:nhưng|nhung|but|however|tuy nhiên|tuy nhien)\b",
+                           re.IGNORECASE)
+_SEGMENT_COMMA = re.compile(r"(?<!\d),|,(?!\d)")
+_LIST_SEP = re.compile(r"[\s()]*(?:,|/|&|\bvà\b|\band\b)?[\s()]*", re.IGNORECASE)
+_AFTER_FEATURE = re.compile(r"\s*\(?\s*")
+_UNIT_GAP = re.compile(r"\s*(?:[^\W\d_]+\s+){0,2}")
+N1_FEATURES = tuple(f for f in UNSW_FEATURES if f not in GENERIC_FEATURE_WORDS)
+
+
+@functools.lru_cache(maxsize=64)
+def _feature_regex(names: tuple[str, ...]):
+    if not names:
+        return None
+    return re.compile(r"(?<![a-z0-9_])(" + "|".join(sorted((re.escape(n) for n in names), key=len, reverse=True))
+                      + r")(?![a-z0-9_])", re.IGNORECASE)
+
+
+def _clause_bounds(text: str):
+    start = 0
+    for m in _CLAUSE_BREAK.finditer(text):
+        yield start, m.start()
+        start = m.end()
+    yield start, len(text)
+
+
+def bind_numbers(text: str, feature_names) -> list[dict]:
+    """Gắn từng số trong ``text`` với tập feature theo luật B1-B5 của generation-guard.v5.json.
+
+    ``text`` đã bỏ ref [Cn] (và với guard đã che IP/thời gian có trong input). Trả danh sách
+    ``{"start", "end", "raw", "features", "rule"}`` theo thứ tự xuất hiện; ``features`` là tuple tên feature
+    (theo cách viết trong ``feature_names``), rỗng nếu số bị bỏ qua (B3_skip, B4_skip) hoặc không gắn (B5).
+    """
+    canon = {}
+    for f in feature_names:
+        if isinstance(f, str) and f.lower() not in GENERIC_FEATURE_WORDS:
+            canon.setdefault(f.lower(), f)
+    feature_re = _feature_regex(tuple(sorted(canon)))
+    work = unicodedata.normalize("NFC", text)
+    work = _PERCENTILE_ORDINAL.sub(lambda m: " " * len(m.group(0)), work)  # G2, giữ vị trí ký tự
+    out: list[dict] = []
+    for c0, c1 in _clause_bounds(work):
+        clause = work[c0:c1]
+        numbers = list(_NUMBER.finditer(clause))
+        if not numbers:
+            continue
+        feats = [(m.start(), m.end(), canon[m.group(1).lower()]) for m in feature_re.finditer(clause)] \
+            if feature_re else []
+        aliases = [(m.start(), m.end(), m.group(1).lower()) for m in _ALIAS_WORD.finditer(clause)]
+        commas = [m.start() for m in _SEGMENT_COMMA.finditer(clause)]
+        respectively = bool(_RESPECTIVELY.search(clause.lower()))
+
+        def seg_start(pos: int) -> int:
+            return max((c + 1 for c in commas if c < pos), default=0)
+
+        def nearest_feature_in_segment(pos: int):
+            lo = seg_start(pos)
+            cands = [f for f in feats if f[0] >= lo and f[1] <= pos]
+            return cands[-1][2] if cands else None
+
+        def via_alias(word: str, pos: int, rule: str):
+            feature = nearest_feature_in_segment(pos)
+            if feature is not None and feature.lower() in _ALIAS_GROUP.get(word, ()):
+                return (feature,), rule
+            return (), rule + "_skip"
+
+        def distinct(items):
+            return tuple(dict.fromkeys(f for _, _, f in items))
+
+        # B1: dãy số liền nhau (chỉ cách bởi khoảng trắng, ngoặc, ',', '/', '&', 'và', 'and')
+        groups: list[list] = []
+        for m in numbers:
+            if groups and _LIST_SEP.fullmatch(clause[groups[-1][-1].end():m.start()]):
+                groups[-1].append(m)
+            else:
+                groups.append([m])
+        bound: dict[int, tuple[tuple[str, ...], str]] = {}
+        for g in groups:
+            if len(g) < 2:
+                continue
+            k = len(g)
+            before = distinct(f for f in feats if f[1] <= g[0].start())
+            after = distinct(f for f in feats if f[0] >= g[-1].end())
+            if len(before) == k:
+                pairs = before
+            elif respectively and len(after) == k:
+                pairs = after
+            else:
+                pairs = None
+            for i, m in enumerate(g):
+                bound[m.start()] = (((pairs[i],), "B1_pair") if pairs is not None
+                                    else (distinct(feats), "B1_any"))
+        for m in numbers:
+            if m.start() in bound:
+                features, rule = bound[m.start()]
+            else:
+                start, end = m.start(), m.end()
+                gap = _AFTER_FEATURE.match(clause, end)
+                next_feat = [f for f in feats if f[0] == gap.end()] if gap else []
+                unit = None
+                for a in aliases:
+                    if a[0] >= end:
+                        if _UNIT_GAP.fullmatch(clause[end:a[0]]):
+                            unit = a
+                        break
+                if next_feat:  # B2
+                    features, rule = (next_feat[0][2],), "B2"
+                elif unit is not None:  # B3
+                    features, rule = via_alias(unit[2], start, "B3")
+                else:  # B4 / B5
+                    binders = sorted([(f[1], "feature", f[2]) for f in feats if f[1] <= start]
+                                     + [(a[1], "alias", a[2]) for a in aliases if a[1] <= start])
+                    if not binders:
+                        features, rule = (), "B5"
+                    elif binders[-1][1] == "feature":
+                        features, rule = (binders[-1][2],), "B4"
+                    else:
+                        features, rule = via_alias(binders[-1][2], start, "B4")
+            out.append({"start": c0 + m.start(), "end": c0 + m.end(), "raw": m.group(0), "features": features,
+                        "rule": rule})
+    return out
+
+
+def number_feature_reason_v5(text: str, event: EventInput) -> str | None:
+    """N1 của guard v5: số được parser gắn với tập F phải là giá trị event hoặc mốc train của một feature trong F.
+
+    Chỉ gọi sau khi item đã qua toàn bộ guard v3, nên mọi số đã đọc được (luật số của v3).
+    """
+    masked = _mask_allowed(_REF_IN_TEXT.sub(" ", text), event)
+    for b in bind_numbers(masked, N1_FEATURES):
+        if not b["features"]:
+            continue
+        values = _as_decimal(b["raw"], "v5")
+        if not values:
+            continue
+        if any(_hit(values, _feature_allowed(f, event)) for f in b["features"]):
+            continue
+        return "number_feature_mismatch"
+    return None
+
+
+def number_attribution_v2(text: str, features: dict, quantiles: dict) -> dict:
+    """Chỉ số "số gán sai feature" bản 2 (generation-guard.v5.json, metric_number_attribution_v2).
+
+    Giá trị và luật gán sai như ``number_attribution``; cách gắn số dùng ``bind_numbers`` với tên feature của
+    event. Số bị bỏ qua hoặc không gắn không tính là đã kiểm (đếm ở ``skipped``).
+    """
+    bins = quantiles.get("bins", {}) if isinstance(quantiles, dict) else {}
+    clean = _REF_IN_TEXT.sub(lambda m: " " * len(m.group(0)), text)
+    names = [f for f in features if isinstance(f, str)]
+    values = {f: _feature_values(f, features, bins) for f in names}
+    checked = misattributed = unmatched = skipped = 0
+    items = []
+    for b in bind_numbers(clean, names):
+        if not b["features"]:
+            skipped += 1
+            continue
+        nums = [float(d) for d in _as_decimal(b["raw"], "v2")]
+        if not nums:
+            continue
+        checked += 1
+        attributed = set(b["features"])
+        if any(_close(n, v) for n in nums for f in attributed for v in values.get(f, [])):
+            continue
+        owners = sorted(g for g, vals in values.items() if g not in attributed
+                        and any(_close(n, v) for n in nums for v in vals))
+        if owners:
+            misattributed += 1
+            items.append({"number": b["raw"], "attributed": sorted(attributed), "owners": owners, "rule": b["rule"]})
+        else:
+            unmatched += 1
+    return {"checked": checked, "misattributed": misattributed, "unmatched": unmatched, "skipped": skipped,
+            "items": items}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1084,7 +1793,8 @@ def _retrieval_of(event: dict, variant: str | None) -> dict | None:
 
 
 def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None = None,
-              llm_allowed: bool = False, guard: str = DEFAULT_GUARD, prompt_variant: str = DEFAULT_PROMPT) -> dict:
+              llm_allowed: bool = False, guard: str = DEFAULT_GUARD, prompt_variant: str = DEFAULT_PROMPT,
+              quantiles: dict | None = None) -> dict:
     """Xử lý một event: route, ghép context, prompt, LLM (nếu được phép) hoặc brief tất định."""
     view = _prediction_view(event)
     retrieval = event["_retrieval"] if "_retrieval" in event else _retrieval_of(event, None)
@@ -1111,7 +1821,9 @@ def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None 
     profile = event.get("profile") if isinstance(event.get("profile"), dict) else {}
     verified = None
     if route_name == "llm":
-        prompt = build_prompt(event_input, profile, context, view, prompt_variant)
+        train_ref = (event_train_reference(features, quantiles if quantiles is not None else load_quantiles())
+                     if prompt_variant == "v4" else None)
+        prompt = build_prompt(event_input, profile, context, view, prompt_variant, train_ref)
         record["prompt"] = {"chars": len(prompt["system"]) + len(prompt["user"]), "_prompt": prompt}
         if provider is None or not llm_allowed:
             record["fallback_reason"] = "offline_no_llm" if provider is None else "budget_max_calls"
@@ -1123,14 +1835,18 @@ def run_event(event: dict, cards: dict[str, dict], *, provider: Callable | None 
             if not outcome["ok"]:
                 record["fallback_reason"] = outcome["error"]
             else:
-                data, error = parse_output(outcome["raw"])
+                data, error = (parse_output_v4 if prompt_variant == "v4" else parse_output)(outcome["raw"])
                 if error:
                     llm["error"] = error
                     record["fallback_reason"] = error
                 else:
-                    if prompt_variant == "v3":
+                    if prompt_variant in SENTENCE_PROMPTS:
                         data = resolve_sentence_quotes(data, context)
-                    result = verify_output(data, context, event_input, guard)
+                    if prompt_variant == "v4":
+                        result = verify_output_v4(data, context, event_input, guard, train_ref)
+                        llm["v4"] = result["v4"]
+                    else:
+                        result = verify_output(data, context, event_input, guard)
                     llm.update(claims_proposed=result["claims_proposed"], claims_kept=result["claims_kept"],
                                dropped_by_reason=result["dropped_by_reason"], dropped=result["drops"])
                     if result["claims_kept"] == 0:
@@ -1156,17 +1872,21 @@ def run(events: list[dict], kb: dict, *, provider: Callable | None = None, max_c
     """Chạy toàn bộ event. Không provider -> không network; có provider -> tối đa `max_calls` lần gọi."""
     cards = {c["card_id"]: c for c in kb.get("cards", []) if isinstance(c, dict) and isinstance(c.get("card_id"), str)}
     records, calls = [], 0
+    quantiles = load_quantiles() if prompt_variant == "v4" else None
     for event in events:
         allowed = provider is not None and calls < max_calls
         record = run_event(event, cards, provider=provider, llm_allowed=allowed, guard=guard,
-                           prompt_variant=prompt_variant)
+                           prompt_variant=prompt_variant, quantiles=quantiles)
         if record["llm"].get("called"):
             calls += 1
         records.append(record)
-    return {"schema": REPORT_SCHEMA, "prompt_version": PROMPT_VARIANTS[prompt_variant],
-            "kb_version": kb.get("kb_version"),
-            "mode": mode, "guard": guard, "max_calls": max_calls if provider is not None else 0, "calls_made": calls,
-            "kb_injection_audit": audit_kb_injection(kb), "totals": summarize(records), "events": records}
+    report = {"schema": REPORT_SCHEMA, "prompt_version": PROMPT_VARIANTS[prompt_variant],
+              "kb_version": kb.get("kb_version"),
+              "mode": mode, "guard": guard, "max_calls": max_calls if provider is not None else 0, "calls_made": calls,
+              "kb_injection_audit": audit_kb_injection(kb), "totals": summarize(records), "events": records}
+    if prompt_variant == "v4":
+        report["train_quantiles_sha256"] = hashlib.sha256(QUANTILES_PATH.read_bytes()).hexdigest()
+    return report
 
 
 def summarize(records: list[dict]) -> dict:
@@ -1323,7 +2043,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--guard", choices=GUARD_VERSIONS, default=DEFAULT_GUARD,
                         help="Phiên bản guard kiểm claim (v2: llm/lab/generation-guard.v2.json)")
     parser.add_argument("--prompt", choices=tuple(PROMPT_VARIANTS), default=DEFAULT_PROMPT,
-                        help="Biến thể prompt (v2/v3: llm/lab/generation-loop.v1.json)")
+                        help="Biến thể prompt (v2/v3: llm/lab/generation-loop.v1.json; v4: generation-loop.v2.json)")
     parser.add_argument("--event-ids", type=Path,
                         help="File mỗi dòng một event_id: chỉ chạy các event này, theo thứ tự trong file")
     args = parser.parse_args(argv)
@@ -1348,8 +2068,9 @@ def main(argv: list[str] | None = None) -> int:
     provider, mode = None, "offline"
     if args.live:
         try:
+            extra = {"schema": output_schema(args.prompt)} if args.prompt == "v4" else {}
             provider = gemini_provider(live=True, max_calls=args.max_calls,
-                                       instruction=load_system_prompt(prompt_path(args.prompt)))
+                                       instruction=load_system_prompt(prompt_path(args.prompt)), **extra)
         except ValueError:
             # Settings chỉ báo thiếu key/cấu hình sai; không in giá trị.
             parser.error("Không nạp được cấu hình Gemini từ biến môi trường (GEMINI_API_KEY/GEMINI_KEY).")

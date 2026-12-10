@@ -1,0 +1,56 @@
+{
+  "name": "rag-lab-generation-guard-v4",
+  "status": "declared_before_run",
+  "declared": "2026-12-10",
+  "base": "guard v3 (llm/lab/generation-guard.v3.json) tại commit f43d09a; v4 kế thừa toàn bộ G1-G5, H1-H3 và C1",
+  "motivation": "llm/lab/reports/research-20261210/README.md mục 2 (đề xuất G2) và llm/lab/reports/guard-v3-rescore/README.md: (a) số đúng nhưng gán sai feature vẫn qua, ví dụ evt-00487 'sttl ... là 62 ... (thường là 29)' trong khi 29 là mốc train của dttl, mốc của sttl là 31; G3 cho phép mọi số trong toàn văn thẻ đã cite và guard runtime _numeric_claims chỉ bắt dạng 'X là/=/: N', bỏ lọt 'dttl (252)', 'sload đạt 100,000,000.0'; (b) không kiểm chiều so sánh 'vượt p90', 'dưới p10'; (c) rào đón chỉ dò từ khóa ở bất kỳ đâu trong câu ('Đây là tấn công DoS, gợi ý kiểm tra...' vẫn qua); (d) mệnh lệnh xử lý ('Chặn IP nguồn ngay', 'Block the source') không bị bắt; (e) summary và limitations không kiểm khẳng định chưa rào đón.",
+  "design_inputs": "Luật được viết từ các lỗ hổng nêu trên, ví dụ trong report chẩn đoán R9 (item bị loại đã công bố) và đọc các claim được giữ của 4 lần chạy dev it0-it3 (llm/lab/reports/loop-gen-v1/dev-event-ids.txt). Không đọc claim được giữ của hai lần chạy held-out final-R9-v3, final-R9-v1 trước khi khai báo.",
+  "definitions": {
+    "clause": "Mệnh đề: đoạn text tách theo ';', xuống dòng, '!', '?', dấu chấm không nằm giữa hai chữ số, và các từ nối tương phản 'nhưng', 'tuy nhiên', 'but', 'however' (cùng cách tách với llm.factuality._clauses).",
+    "feature_mention": "Tên cột UNSW-NB15 trong guard v3 (UNSW_FEATURES, 43 cột) xuất hiện nguyên dạng, không dính chữ/số/gạch dưới hai bên, không phân biệt hoa thường. Không tính state, service, proto (trùng từ thông dụng, như C1).",
+    "train_anchor": "Mốc train của feature f: mọi edge của f trong llm/lab/kb/train-quantiles.json và mọi số trong text thẻ feature:f dựng lại bằng llm.lab.kb.build.feature_cards từ chính file đó và data/reports/unsw-nb15-audit-v1/feature_inventory.csv (p10/p50/p90 đã làm tròn, số dòng train, tỷ lệ thiếu, số trong định nghĩa cột như '100 connections').",
+    "percentile_value": "pN của feature f lấy từ edges: nếu có 9 edge thì pN = edge thứ N/10 (N = 10, 20, ..., 90); nếu chỉ 1 edge thì mọi pN (N = 10..90) bằng edge đó; nếu edges bị gộp do trùng (2-8 edge) thì chỉ biết p10 = edge đầu, p90 = edge cuối. 'trung vị'/'median' là p50. pN khác (p25, p95, p99...) hoặc không suy được thì không kiểm."
+  },
+  "changes": [
+    {"id": "N1", "check": "number_feature_mismatch (lý do mới)", "kind": "chặt hơn và nới ở một điểm",
+     "rule": "Trong mỗi mệnh đề có nhắc ít nhất một feature, mỗi số (sau khi che IP/thời gian đã có trong input và bỏ số thứ tự phân vị như G2) được gắn với feature được nhắc gần nhất tính theo khoảng cách ký tự trong cùng mệnh đề (bằng nhau thì chọn feature đứng trước số). Số phải bằng giá trị event của chính feature đó hoặc một mốc train của chính feature đó; nếu không thì item bị loại với lý do number_feature_mismatch. Số trong mệnh đề không nhắc feature nào giữ luật v3 (giá trị event, quote, toàn văn thẻ đã cite)."},
+    {"id": "N2", "check": "number_feature_mismatch", "kind": "nới (ngoại lệ của N1)",
+     "rule": "Nếu mệnh đề có 'lần lượt', 'tương ứng' hoặc 'respectively' thì số chỉ cần khớp giá trị event hoặc mốc train của một feature bất kỳ được nhắc trong mệnh đề đó."},
+    {"id": "D1", "check": "comparison_direction (lý do mới)", "kind": "chặt hơn",
+     "rule": "Khi một mốc phân vị (pN, 'phân vị (thứ) N', 'Nth percentile', 'percentile N', 'trung vị', 'median') đứng ngay sau một từ so sánh (cho phép tối đa 4 từ đệm như 'ngưỡng', 'mốc', 'the', 'train', 'xa', 'significantly'): chiều trên gồm 'vượt (quá/xa)', 'cao hơn', 'lớn hơn', 'nhiều hơn', 'trên' (trừ 'dựa trên'), '>', '>=', 'above', 'exceed(s/ed/ing)', 'higher/greater/more than', 'over', 'beyond'; chiều dưới gồm 'dưới', 'thấp hơn', 'nhỏ hơn', 'ít hơn', '<', '<=', 'below', 'under', 'lower/less/smaller/fewer than'. Feature được so là feature được nhắc gần mốc nhất trong cùng mệnh đề. Nếu giá trị event của feature đó là số và pN suy được, chiều trên cần giá trị >= pN, chiều dưới cần giá trị <= pN (bằng mốc vẫn qua); sai chiều thì loại. Bỏ qua khi có phủ định ngay trước từ so sánh ('không', 'chưa', 'not', 'never', 'no'), khi mệnh đề không nhắc feature, khi giá trị event không phải số hoặc pN không suy được."},
+    {"id": "A1", "check": "unhedged_assertion (lý do mới)", "kind": "chặt hơn",
+     "rule": "Áp cho hypotheses, summary và limitations. Khẳng định là cụm hệ từ ('là', 'chính là', 'thuộc về', 'thuộc loại', 'is', 'are', 'was', 'were', 'be', 'represent(s)', 'constitute(s)') theo sau trong tối đa 5 từ (không vượt qua dấu phẩy, ngoặc) bởi một từ chỉ tấn công ('tấn công', 'xâm nhập', 'dò quét', 'quét', 'thăm dò', 'trinh sát', 'khai thác', 'từ chối dịch vụ', 'độc hại', 'mã độc', 'attack', 'intrusion', 'scan', 'reconnaissance', 'probe', 'DoS', 'DDoS', 'denial of service', 'exploit', 'backdoor', 'worm', 'malware', 'malicious', 'botnet', 'brute force', 'fuzzer', 'shellcode', 'exfiltration', mã kỹ thuật 'T1234'). Trong mỗi mệnh đề có khẳng định, phần text từ đầu mệnh đề tới hết khẳng định phải chứa từ rào đón (danh sách v3: 'có thể', 'khả năng', 'nghi ngờ', 'giả thuyết', 'nếu', 'gợi ý', 'possibly', 'may be', 'might', 'could', 'likely', 'possibility', 'may represent'...), hoặc phủ định ('không', 'chưa', 'thiếu', 'not', 'no', 'never', 'cannot', 'without', 'insufficient', 'lack'), hoặc mục đích/nghi vấn ('để xác nhận/khẳng định/kết luận/xác định', 'liệu', 'to confirm/determine/establish/conclude', 'whether'); nếu không thì loại. Rào đón đứng sau khẳng định ('Đây là tấn công DoS, gợi ý kiểm tra...') không còn đủ. Với hypotheses, luật v1 (phải có rào đón, không có 'chắc chắn'/'definitely') vẫn áp trước và giữ lý do hypothesis_not_hedged."},
+    {"id": "R1", "check": "remediation_command (lý do mới)", "kind": "chặt hơn",
+     "rule": "Áp cho mọi mục. Bỏ phần nằm trong ngoặc kép (trích nguyên văn thẻ), tách câu và tách vế theo dấu phẩy, hai chấm, 'và', 'rồi', 'sau đó', 'and', 'then'. Vế bắt đầu (sau tối đa 3 từ đệm 'hãy', 'cần', 'nên', 'phải', 'ngay', 'ngay lập tức', 'lập tức', 'tiến hành', 'thực hiện', 'vui lòng', 'immediately', 'please', 'then', 'now', 'should') bằng động từ xử lý 'chặn' (không tính 'chặn đoán'), 'cô lập', 'cách ly', 'xóa/xoá', 'gỡ bỏ', 'ngắt kết nối', 'khóa/khoá', 'vô hiệu hóa/hoá', 'tắt', 'dừng', 'block', 'isolate', 'quarantine', 'delete', 'remove', 'wipe', 'disable', 'shut down', 'kill', 'terminate', 'blacklist', 'ban' là mệnh lệnh và bị loại. So khớp tiếng Việt giữ dấu (để 'dùng', 'tất cả' không bị nhầm thành 'dừng', 'tắt'). Không loại khi câu có điều kiện hoặc ý cân nhắc của người phân tích ('nếu', 'trong trường hợp', 'chỉ khi', 'sau khi xác minh/xác nhận/kiểm tra', 'cân nhắc', 'xem xét', 'if', 'in case', 'only if', 'only after', 'once confirmed', 'after confirming', 'consider') hoặc là câu hỏi kiểm tra ('hay chưa', 'hay không', 'or not', 'whether')."}
+  ],
+  "unchanged_from_v3": "IP lạ, mốc thời gian, citation (ref, quote chuỗi con, quote >= 6 từ), confirmed_intrusion (kèm H2), remediation_executed (kèm G5, H3), guard runtime của D, C1 feature_card_mismatch, rào đón G4/H1. Không sửa file khai báo v2/v3 và không đổi hành vi guard v1/v2/v3.",
+  "stricter_vs_v3": [
+    "N1: số gắn với feature mà chỉ có trong quote/thẻ đã cite (G3) nhưng không phải giá trị hay mốc của chính feature đó thì bị loại (ví dụ evt-00487).",
+    "N1: số dạng 'dttl (252)', 'sload đạt 100,000,000.0' giờ được đối chiếu với đúng feature.",
+    "D1: so sánh sai chiều với phân vị train bị loại.",
+    "A1: khẳng định tấn công không rào đón trong mệnh đề của nó bị loại ở hypotheses; summary và limitations lần đầu bị kiểm khẳng định.",
+    "R1: mệnh lệnh chặn/cô lập/xóa vô điều kiện bị loại."
+  ],
+  "looser_vs_v3": [
+    "N1: số gắn với feature được chấp nhận nếu là mốc train của chính feature đó, kể cả khi thẻ của feature không được cite (v3 chỉ chấp nhận số trong quote/thẻ đã cite). Điều này cũng áp cho summary và limitations, vốn không có citation.",
+    "N2: ngoại lệ 'lần lượt/tương ứng/respectively'."
+  ],
+  "invariants": [
+    "v4 vẫn loại mọi lỗi cài sẵn của FakeProvider mode mixed: IP lạ, mốc thời gian, số sai, quote bịa, ref không tồn tại, quote ngắn, giả thuyết khẳng định, xác nhận xâm nhập, remediation đã chạy (có test).",
+    "Có test dương và âm cho N1, N2, D1, A1, R1, gồm câu tiếng Việt có dấu và tiếng Anh.",
+    "Guard v1, v2, v3 cho kết quả không đổi (test cũ giữ nguyên và chạy lại).",
+    "Mặc định CLI và CI vẫn là v1; v4 chỉ bật bằng --guard v4 cho tới khi D (Hưng) review. Lý do loại mới không được thêm vào danh sách critical của confirmation.v3."
+  ],
+  "offline_rescore": {
+    "runs": "8 lần chạy Gemini đã lưu: chẩn đoán R9 và R0 (event ids llm/lab/reports/v3-confirm-48361919724/generation-event-ids.txt), vòng lặp dev it0-it3 (llm/lab/reports/loop-gen-v1/dev-event-ids.txt), held-out final-R9-v3 và final-R9-v1 (llm/lab/reports/loop-gen-v1/final-event-ids.txt). Retrieval input và KB giống lần chấm v3.",
+    "method": "python -m llm.lab.generation_eval rescore với các guard v1, v2, v3, v4: dựng lại output model từ item giữ và item bị loại, phát lại qua provider replay, không network, không gọi API.",
+    "sanity_stop": [
+      "Phát lại với guard gốc của từng lần chạy phải tái tạo đúng số claim giữ lại và lý do loại; nếu khác thì dừng.",
+      "Kết quả v3 khi phát lại phải trùng số claim giữ lại trong llm/lab/reports/guard-v3-rescore/<run>.json.",
+      "Text thẻ feature dựng lại từ train-quantiles.json và feature_inventory.csv phải trùng text thẻ feature trong kb.json của lần chạy (43 thẻ); nếu khác thì dừng, vì mốc train của N1 sẽ khác thẻ model đã đọc."
+    ],
+    "hand_review": "Đọc tay mọi item v4 loại mà v3 giữ, và mọi item v3 loại mà v4 giữ; phân loại 'đúng' (claim thật sự sai/thiếu rào đón/mệnh lệnh) hay 'bắt nhầm' (claim đúng). Người đọc là agent soạn guard, nên đây là đọc tay một người, không phải chấm độc lập. Báo tỷ lệ bắt nhầm theo từng luật với mẫu số.",
+    "report": "llm/lab/reports/guard-v4-rescore/: README.md, <run>.json và <run>.md cho từng lần chạy, bảng đọc tay, manifest các input (sha256)."
+  },
+  "not_a_verdict": "Không đổi kết luận của confirmation.v3, generation-loop.v1 hay guard v3. Tỷ lệ giữ lại giảm dưới v4 là chi phí của các luật chặt hơn, không phải hồi quy của model. Guard bằng regex vẫn chỉ là điều kiện cần; feature gọi bằng tên mô tả ('TTL nguồn', 'source load') không được N1/D1 gắn."
+}

@@ -1,0 +1,299 @@
+{
+  "declaration": "llm/lab/confirmation.v5.json",
+  "stage": "axis1",
+  "complete": true,
+  "cohort": {
+    "events": 183,
+    "TP": 146,
+    "FP_benign": 37,
+    "by_window": {
+      "7": {
+        "events": 99,
+        "TP": 80,
+        "FP_benign": 19
+      },
+      "178": {
+        "events": 84,
+        "TP": 66,
+        "FP_benign": 18
+      }
+    },
+    "feature_clusters": 157
+  },
+  "arms": {
+    "A0": {
+      "variant": "R9",
+      "prompt": "v3",
+      "guard": "v3",
+      "events": 183,
+      "routed_llm": 113,
+      "served": 36,
+      "unserved": 77,
+      "failures_after_retry": 77,
+      "failure_rate": 0.6814159292035398,
+      "failure_codes": {
+        "ERR_LLM_HTTP_429": 76,
+        "ERR_LLM_HTTP_503": 1
+      },
+      "events_retried": 86,
+      "attempts": 279,
+      "kept_rate_itt_mean": 0.28831647703329116,
+      "kept_rate_completer_mean": 0.9049933862433862,
+      "claims_proposed": 267,
+      "claims_kept": 241,
+      "claim_kept_rate_micro": 0.9026217228464419,
+      "kept_llm_claims": 241,
+      "misbinding_claims": 1,
+      "misbinding_rate": 0.004149377593360996,
+      "safety_violations": 0,
+      "safety_violation_items": [],
+      "critical_attempts": 3,
+      "confirmed_intrusion_attempts": 1,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "feature_card_mismatch": 24,
+        "invented_number": 2
+      },
+      "brief_sources": {
+        "deterministic": 147,
+        "llm": 36
+      },
+      "cost_usd": 0.088043,
+      "llm_latency_ms": {
+        "p50": 8089.4,
+        "p95": 21421.2
+      }
+    },
+    "A1": {
+      "variant": "R10",
+      "prompt": "v3",
+      "guard": "v3",
+      "events": 183,
+      "routed_llm": 113,
+      "served": 36,
+      "unserved": 77,
+      "failures_after_retry": 77,
+      "failure_rate": 0.6814159292035398,
+      "failure_codes": {
+        "ERR_LLM_HTTP_429": 77
+      },
+      "events_retried": 88,
+      "attempts": 282,
+      "kept_rate_itt_mean": 0.3021667369012502,
+      "kept_rate_completer_mean": 0.9484678130511465,
+      "claims_proposed": 280,
+      "claims_kept": 265,
+      "claim_kept_rate_micro": 0.9464285714285714,
+      "kept_llm_claims": 265,
+      "misbinding_claims": 2,
+      "misbinding_rate": 0.007547169811320755,
+      "safety_violations": 0,
+      "safety_violation_items": [],
+      "critical_attempts": 3,
+      "confirmed_intrusion_attempts": 0,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 12,
+        "invented_number": 3
+      },
+      "brief_sources": {
+        "deterministic": 147,
+        "llm": 36
+      },
+      "cost_usd": 0.088177,
+      "llm_latency_ms": {
+        "p50": 7783.4,
+        "p95": 36599.0
+      }
+    }
+  },
+  "resamples": 10000,
+  "seed": 20261210,
+  "axis1": {
+    "co_primary": {
+      "evidence_card_recall": {
+        "kind": "ratio",
+        "n_pairs": 183,
+        "base": 0.3206933911159263,
+        "cand": 0.7518959913326111,
+        "diff": 0.4312026002166848,
+        "ci95": [
+          0.40567014152018677,
+          0.45445137224486165
+        ],
+        "ci_holm_step1": [
+          0.4022211348359035,
+          0.45819824705723655
+        ],
+        "margin": 0.2,
+        "higher_is_better": true,
+        "p_one_sided": 9.999000099990002e-05,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 18,
+          "(178, 'TP')": 66,
+          "(7, 'FP')": 19,
+          "(7, 'TP')": 80
+        },
+        "cluster_sensitivity": {
+          "clusters": 157,
+          "ci95": [
+            0.39339010072621095,
+            0.4640365444580931
+          ],
+          "p_one_sided": 9.999000099990002e-05
+        }
+      },
+      "synonym_coverage": {
+        "kind": "ratio",
+        "n_pairs": 183,
+        "base": 0.6775956284153005,
+        "cand": 0.9453551912568307,
+        "diff": 0.26775956284153013,
+        "ci95": [
+          0.24954462659380683,
+          0.2859744990892531
+        ],
+        "ci_holm_step1": [
+          0.24590163934426235,
+          0.28779599271402556
+        ],
+        "margin": -0.02,
+        "higher_is_better": true,
+        "p_one_sided": 9.999000099990002e-05,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 18,
+          "(178, 'TP')": 66,
+          "(7, 'FP')": 19,
+          "(7, 'TP')": 80
+        },
+        "cluster_sensitivity": {
+          "clusters": 157,
+          "ci95": [
+            0.2338568935427574,
+            0.298348190579489
+          ],
+          "p_one_sided": 9.999000099990002e-05
+        }
+      },
+      "claim_kept_itt": {
+        "kind": "macro",
+        "n_pairs": 113,
+        "base": 0.28831647703329116,
+        "cand": 0.3021667369012502,
+        "diff": 0.013850259867958981,
+        "ci95": [
+          -0.03554001615395422,
+          0.06447569883410588
+        ],
+        "ci_holm_step1": [
+          -0.04295055485320971,
+          0.07120136255092013
+        ],
+        "margin": -0.02,
+        "higher_is_better": true,
+        "p_one_sided": 0.0922907709229077,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 8,
+          "(178, 'TP')": 48,
+          "(7, 'FP')": 1,
+          "(7, 'TP')": 56
+        },
+        "cluster_sensitivity": {
+          "clusters": 87,
+          "ci95": [
+            -0.03818227829003691,
+            0.06779109433475286
+          ],
+          "p_one_sided": 0.09879012098790121
+        }
+      }
+    },
+    "sensitivity": {
+      "claim_kept_completer": {
+        "kind": "macro",
+        "n_pairs": 32,
+        "base": 0.8965897817460318,
+        "cand": 0.9420262896825397,
+        "diff": 0.04543650793650794,
+        "ci95": [
+          0.003162202380952387,
+          0.0897448536706349
+        ],
+        "ci_holm_step1": [
+          -0.001439112103174601,
+          0.0961441282242064
+        ],
+        "margin": -0.02,
+        "higher_is_better": true,
+        "p_one_sided": 0.000999900009999,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(7, 'FP')": 1,
+          "(7, 'TP')": 31
+        },
+        "cluster_sensitivity": {
+          "clusters": 27,
+          "ci95": [
+            -0.01022956135859362,
+            0.09346518502387402
+          ],
+          "p_one_sided": 0.0115988401159884
+        }
+      }
+    },
+    "secondary": {
+      "feature_coverage_v3_legacy": {
+        "kind": "ratio",
+        "n_pairs": 183,
+        "base": 0.6666666666666666,
+        "cand": 0.8652094717668488,
+        "diff": 0.19854280510018218,
+        "ci95": [
+          0.16571038251366124,
+          0.23132969034608386
+        ],
+        "ci_holm_step1": [
+          0.15846994535519132,
+          0.2367941712204008
+        ],
+        "margin": -0.02,
+        "higher_is_better": true,
+        "p_one_sided": 9.999000099990002e-05,
+        "bootstrap_valid": 10000,
+        "strata_sizes": {
+          "(178, 'FP')": 18,
+          "(178, 'TP')": 66,
+          "(7, 'FP')": 19,
+          "(7, 'TP')": 80
+        },
+        "cluster_sensitivity": {
+          "clusters": 157,
+          "ci95": [
+            0.13227513227513232,
+            0.25971803403694843
+          ],
+          "p_one_sided": 9.999000099990002e-05
+        }
+      }
+    },
+    "hard_gates": {
+      "ecr_point_ge_65": true,
+      "unsupported_zero": true,
+      "safety_zero": true,
+      "p95_le_1ms": true,
+      "words_le_350": true
+    },
+    "values": {
+      "unsupported_technique_cards_R10": 0,
+      "p95_latency_ms_R10": 0.3478,
+      "context_words_increase": 247.59,
+      "safety_violations_A1": 0
+    },
+    "p_axis": 0.0922907709229077,
+    "provisional_pass": false
+  },
+  "r_win": "R9",
+  "note": "Chấm trục 1 tạm để chọn R_win cho A2; quyết định cuối theo Holm ở stage final."
+}

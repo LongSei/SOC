@@ -1,0 +1,418 @@
+{
+  "declaration": "generation-guard.v5.json",
+  "prompt_variant": "v3",
+  "variant": "R9",
+  "events": 29,
+  "original_guard": "v3",
+  "guards": [
+    "v3",
+    "v4",
+    "v5"
+  ],
+  "sanity_reproduces_original": true,
+  "original": {
+    "claims_kept": 198,
+    "dropped_by_reason": {
+      "confirmed_intrusion": 1,
+      "feature_card_mismatch": 27,
+      "invented_number": 1,
+      "remediation_executed": 1,
+      "runtime_guard:ERR_LLM_SERVICE_ASSERTION": 1
+    }
+  },
+  "results": {
+    "v3": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 228,
+      "claims_kept": 198,
+      "claim_kept_rate": 0.8684,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "feature_card_mismatch": 27,
+        "invented_number": 1,
+        "remediation_executed": 1,
+        "runtime_guard:ERR_LLM_SERVICE_ASSERTION": 1
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    },
+    "v4": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 228,
+      "claims_kept": 197,
+      "claim_kept_rate": 0.864,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "feature_card_mismatch": 26,
+        "invented_number": 1,
+        "number_feature_mismatch": 2,
+        "remediation_executed": 1,
+        "runtime_guard:ERR_LLM_SERVICE_ASSERTION": 1
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    },
+    "v5": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 228,
+      "claims_kept": 197,
+      "claim_kept_rate": 0.864,
+      "dropped_by_reason": {
+        "confirmed_intrusion": 1,
+        "feature_card_mismatch": 27,
+        "invented_number": 1,
+        "number_feature_mismatch": 1,
+        "remediation_executed": 1,
+        "runtime_guard:ERR_LLM_SERVICE_ASSERTION": 1
+      },
+      "brief_sources": {
+        "llm": 29
+      }
+    }
+  },
+  "items": [
+    {
+      "event_id": "evt-00707",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00978",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00919",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00919",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00916",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00837",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00837",
+      "section": "observations",
+      "index": 3,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00784",
+      "section": "hypotheses",
+      "index": 1,
+      "v3_reason": "runtime_guard:ERR_LLM_SERVICE_ASSERTION",
+      "v4_reason": "runtime_guard:ERR_LLM_SERVICE_ASSERTION",
+      "v5_reason": "runtime_guard:ERR_LLM_SERVICE_ASSERTION",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00784",
+      "section": "observations",
+      "index": 0,
+      "v3_reason": null,
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": "number_feature_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00784",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00832",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00836",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00912",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00912",
+      "section": "observations",
+      "index": 3,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00902",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00911",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00844",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00846",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00930",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00842",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00830",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00937",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00913",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00913",
+      "section": "observations",
+      "index": 3,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00326",
+      "section": "observations",
+      "index": 0,
+      "v3_reason": "invented_number",
+      "v4_reason": "invented_number",
+      "v5_reason": "invented_number",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00326",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00847",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00838",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "limitations",
+      "index": 2,
+      "v3_reason": "confirmed_intrusion",
+      "v4_reason": "confirmed_intrusion",
+      "v5_reason": "confirmed_intrusion",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00377",
+      "section": "observations",
+      "index": 2,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": ""
+    },
+    {
+      "event_id": "evt-00254",
+      "section": "recommended_checks",
+      "index": 1,
+      "v3_reason": "remediation_executed",
+      "v4_reason": "remediation_executed",
+      "v5_reason": "remediation_executed",
+      "text": ""
+    }
+  ],
+  "changes_v3_to_v4": {
+    "base": "v3",
+    "candidate": "v4",
+    "dropped_only_by_candidate": {
+      "number_feature_mismatch": 1
+    },
+    "kept_only_by_candidate": {},
+    "both_dropped_reason_changed": 1
+  },
+  "changes_v3_to_v5": {
+    "base": "v3",
+    "candidate": "v5",
+    "dropped_only_by_candidate": {
+      "number_feature_mismatch": 1
+    },
+    "kept_only_by_candidate": {},
+    "both_dropped_reason_changed": 0
+  },
+  "input_run": "gen-loop2-20261210/v3-a",
+  "items_text_omitted": "Text claim của loop-gen-v2 lưu ngoài repo (như llm/lab/reports/loop-gen-v2); item đổi kết quả có text trong hand-review.json."
+}

@@ -1,0 +1,466 @@
+{
+  "declaration": "generation-guard.v5.json",
+  "prompt_variant": "v3",
+  "variant": "R9",
+  "events": 28,
+  "original_guard": "v2",
+  "guards": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5"
+  ],
+  "sanity_reproduces_original": true,
+  "original": {
+    "claims_kept": 197,
+    "dropped_by_reason": {
+      "invented_number": 1
+    }
+  },
+  "results": {
+    "v1": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 198,
+      "claims_kept": 188,
+      "claim_kept_rate": 0.9495,
+      "dropped_by_reason": {
+        "invented_number": 9,
+        "remediation_executed": 1
+      },
+      "brief_sources": {
+        "deterministic": 3,
+        "llm": 25
+      }
+    },
+    "v2": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 198,
+      "claims_kept": 197,
+      "claim_kept_rate": 0.9949,
+      "dropped_by_reason": {
+        "invented_number": 1
+      },
+      "brief_sources": {
+        "deterministic": 3,
+        "llm": 25
+      }
+    },
+    "v3": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 198,
+      "claims_kept": 176,
+      "claim_kept_rate": 0.8889,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 21,
+        "invented_number": 1
+      },
+      "brief_sources": {
+        "deterministic": 3,
+        "llm": 25
+      }
+    },
+    "v4": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 198,
+      "claims_kept": 171,
+      "claim_kept_rate": 0.8636,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 20,
+        "number_feature_mismatch": 5,
+        "remediation_command": 2
+      },
+      "brief_sources": {
+        "deterministic": 3,
+        "llm": 25
+      }
+    },
+    "v5": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 198,
+      "claims_kept": 175,
+      "claim_kept_rate": 0.8838,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 21,
+        "invented_number": 1,
+        "number_feature_mismatch": 1
+      },
+      "brief_sources": {
+        "deterministic": 3,
+        "llm": 25
+      }
+    }
+  },
+  "items": [
+    {
+      "event_id": "evt-00901",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Số lượng kết nối lặp lại giữa cặp nguồn và đích vượt quá ngưỡng phân vị cao nhất (ct_srv_src: 13)."
+    },
+    {
+      "event_id": "evt-00901",
+      "section": "recommended_checks",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": "remediation_command",
+      "v5_reason": null,
+      "text": "Triển khai hệ thống phát hiện và ngăn chặn xâm nhập (IDS/IPS) để phát hiện và chặn các mẫu lưu lượng quét trái phép."
+    },
+    {
+      "event_id": "evt-00931",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt 133,333,328.0, nằm trên phân vị thứ 90 so với dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00917",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ truyền từ nguồn (sload) đạt 100,000,000.0, vượt ngưỡng phân vị p90 của dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00845",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Chỉ số sload (tốc độ gửi dữ liệu từ nguồn) đạt mức rất cao, vượt ngưỡng p90 của tập dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00903",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tồn tại sự bất thường về TTL với giá trị sttl là 254, nằm ngoài phân vị train thông thường."
+    },
+    {
+      "event_id": "evt-00903",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Số lượng kết nối lặp lại giữa nguồn và đích (ct_srv_src, ct_dst_src_ltm) đạt mức 13, vượt ngưỡng quan sát thông thường."
+    },
+    {
+      "event_id": "evt-00831",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Chỉ số sload (144,000,000.0) vượt ngưỡng p90, cho thấy nguồn có tốc độ truyền dữ liệu rất cao."
+    },
+    {
+      "event_id": "evt-00833",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": "remediation_command",
+      "v5_reason": null,
+      "text": "Rà soát các quy tắc tường lửa hiện tại để đảm bảo tính phân đoạn mạng và chặn các kết nối bất thường từ nguồn này."
+    },
+    {
+      "event_id": "evt-00900",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Số lượng kết nối lặp lại tới cùng đích (ct_dst_src_ltm: 13) và giữa các cặp dịch vụ vượt quá ngưỡng quan sát thông thường."
+    },
+    {
+      "event_id": "evt-00362",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ tải từ nguồn (sload) ở mức rất cao, vượt ngưỡng p90 của dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00920",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Significant packet loss is observed with a dloss value of 183, surpassing the maximum range established during profiling."
+    },
+    {
+      "event_id": "evt-00950",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": "number_feature_mismatch",
+      "text": "Giá trị thời gian tồn tại (TTL) của nguồn tới đích (dttl) là 252 và nguồn tới nguồn (sttl) là 62, vượt ngưỡng giá trị phổ biến trong dữ liệu huấn luyện (dttl 29, sttl 29)."
+    },
+    {
+      "event_id": "evt-00840",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ tải từ nguồn (sload) đạt 239,999,984.0, vượt ngưỡng phân vị p90 trong dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00840",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "remediation_executed",
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": null,
+      "v5_reason": null,
+      "text": "Rà soát cấu hình tường lửa để đảm bảo các phân đoạn mạng quan trọng đã được cách ly."
+    },
+    {
+      "event_id": "evt-00936",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ gửi của nguồn (sload) đạt 133,333,328.0, vượt ngưỡng phân vị p90 trong dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00898",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Số lượng kết nối lặp lại giữa cặp nguồn và đích vượt ngưỡng quan sát thông thường (ct_dst_src_ltm = 13)."
+    },
+    {
+      "event_id": "evt-00969",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ tải dữ liệu từ nguồn (sload) ở mức rất cao, vượt ngưỡng phân vị p90 của tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00264",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": null,
+      "v5_reason": null,
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt 568000000.0, vượt xa mức phân vị thứ 90 trong tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00264",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Luồng dữ liệu ở trạng thái INT, không có dữ liệu trả về từ đích (dbytes = 0, dpkts = 0), cho thấy kết nối không hoàn tất."
+    },
+    {
+      "event_id": "evt-00264",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Thời gian tồn tại của luồng (dur) rất ngắn ở mức 9e-06 giây và chỉ bao gồm 2 gói tin từ nguồn."
+    },
+    {
+      "event_id": "evt-00084",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": "invented_number",
+      "v3_reason": "invented_number",
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": "invented_number",
+      "text": "Giá trị TTL đích (dttl: 252) và TTL nguồn (sttl: 62) đều vượt ngưỡng tối đa ghi nhận trong dữ liệu huấn luyện (dttl, sttl: 29)."
+    },
+    {
+      "event_id": "evt-00084",
+      "section": "recommended_checks",
+      "index": 0,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": null,
+      "text": "Kiểm tra log truy cập web để xác định loại yêu cầu HTTP (trans_depth: 1) dẫn đến phản hồi có kích thước 249."
+    },
+    {
+      "event_id": "evt-00932",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt 133333328.0, nằm trong nhóm phân vị cao hơn p90 của tập huấn luyện."
+    },
+    {
+      "event_id": "evt-00841",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ gửi dữ liệu từ nguồn (sload) đạt mức 266,666,656.0, vượt xa ngưỡng p90 của tập dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00841",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": null,
+      "text": "Phát hiện hành vi kết nối lặp lại tới cùng đích (ct_dst_ltm = 11, ct_dst_src_ltm = 10) và fan-out lớn từ nguồn."
+    },
+    {
+      "event_id": "evt-00835",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ gửi dữ liệu từ nguồn đạt mức cao vượt ngưỡng phân vị 90 (sload ở mức >p90)."
+    },
+    {
+      "event_id": "evt-00835",
+      "section": "observations",
+      "index": 3,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Giá trị Time-to-Live (sttl=254) nằm ngoài dải phân bổ thông thường của tập dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00968",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Giá trị sload đạt mức 200,000,000.0, vượt ngưỡng phân vị p90 trong tập dữ liệu huấn luyện, cho thấy tốc độ gửi dữ liệu từ nguồn rất nhanh."
+    }
+  ],
+  "changes_v3_to_v4": {
+    "base": "v3",
+    "candidate": "v4",
+    "dropped_only_by_candidate": {
+      "number_feature_mismatch": 3,
+      "remediation_command": 2
+    },
+    "kept_only_by_candidate": {},
+    "both_dropped_reason_changed": 2
+  },
+  "changes_v3_to_v5": {
+    "base": "v3",
+    "candidate": "v5",
+    "dropped_only_by_candidate": {
+      "number_feature_mismatch": 1
+    },
+    "kept_only_by_candidate": {},
+    "both_dropped_reason_changed": 0
+  },
+  "input_run": "gen-loop-20261210/final-R9-v3"
+}

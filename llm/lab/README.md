@@ -42,6 +42,9 @@ profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng m
 
 `profile(features: dict, quantiles: dict) -> {"observations": [{"name", "evidence": {feature: value}, "percentile_band": {feature: band}}], "deviating_features": [{"feature", "value", "band"}]}`
 
+`profile(..., with_tail_rarity=True)` (protocol v4, R11) chỉ thêm `tail_rarity` vào mỗi feature lệch: -ln xác suất
+đuôi ước lượng từ phân vị train (không phụ thuộc thang đo); thứ tự và các trường khác không đổi.
+
 `band` thuộc {`missing`, `<=p10`, `p10-p50`, `p50-p90`, `>p90`, `>max_edge`} theo bins train. Nhãn quan sát tất định
 (ngưỡng bằng bins train hoặc giá trị tuyệt đối có lý do):
 
@@ -69,6 +72,11 @@ profile, prompt, BriefJob/BriefResult giữ nguyên. Kỹ thuật nào thắng m
 ### Retriever (`llm/lab/retrievers.py`)
 
 `retrieve(event_features, profile, kb, variant_config) -> {"slots": {"explain": [...], "technique": [...], "response": [...]}, "abstained": bool, "flat": [card_id...], "timings_ms": {...}}`
+
+R10/R11 (protocol v4) dùng ô bằng chứng tất định cho ô explain (`evidence_slot`): mỗi quan sát đã kích hoạt (trừ
+`missing_ftp_http_fields`) lấy 1 thẻ feature evidence chưa có trong ô, còn chỗ thì lấy feature lệch, trần 6 thẻ. R11 xếp
+feature lệch theo `tail_rarity` và bỏ feature cùng nhóm nghĩa (`SAME_MEANING_GROUPS`) hoặc cùng evidence của quan sát đã
+có thẻ. R0-R9 không đổi (test golden so với code trước v4).
 
 ### Generation (`llm/lab/generation.py`)
 
@@ -104,9 +112,31 @@ Protocol khai báo trước:
   brief do LLM sinh: xem `llm/lab/confirmation.v3.json` (cửa sổ 142).
 - `llm/lab/confirmation.v3.json`: xác nhận R2, R6, R9 trên `data/fixtures/unsw-v2-confirm-val` và chấm brief Gemini
   R0 với R9 bằng `python -m llm.lab.generation_eval select|score`. Kết quả ở `llm/lab/reports/v3-confirm-48361919724/`.
+- `llm/lab/protocol.v4.json` (R9, R10, R11): ô bằng chứng trong ô explain; chỉ số chính `evidence_card_recall` (tỷ lệ
+  cặp event, feature evidence của quan sát đã kích hoạt có thẻ trong context), giữ đủ chỉ số v3, thêm số từ context.
+  So với R9. Cửa sổ 197 và 142 đã dùng để thiết kế nên kết quả trên đó chỉ là dev; xác nhận cần
+  `data/fixtures/unsw-v2-confirm2-val`. Workflow CI chạy v4 vào `$OUT/v4`, `$OUT/v4-confirm` (cửa sổ 7 để dành cho
+  `confirmation.v5.json`). Lần chạy dev CI 48480883927: R10 đạt luật ở 142 nhưng trượt ở 197 (feature_coverage), R11 trượt cả hai;
+  kết quả ở `llm/lab/reports/v4-run-48480883927/`.
 - `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
   Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
   `llm/lab/reports/diag-gen-r9-20261210/`.
+- `llm/lab/generation-guard.v4.json` (`--guard v4`, tùy chọn): gắn số với feature, kiểm chiều so sánh với phân vị
+  train, rào đón theo mệnh đề, bắt mệnh lệnh chặn/cô lập. Chấm lại 8 lần chạy ở `llm/lab/reports/guard-v4-rescore/`:
+  12/18 item loại thêm là bắt nhầm, không đề xuất làm mặc định.
+- `llm/lab/generation-guard.v5.json` (`--guard v5`, tùy chọn): v3 + N1 với parser số-feature dùng chung
+  (`bind_numbers`, cũng dùng cho chỉ số `number_attribution_v2`). Bộ hồi quy đạt; chấm lại 12 lần chạy (gỡ lỗi) ở
+  `llm/lab/reports/guard-v5-rescore/`: N1 loại thêm 7 claim, 6 đúng. Quyết định áp dụng chờ cửa sổ 7.
+- `llm/lab/claim-audit.v1.json`: audit claim có che, 2 người chấm, đo false negative/false positive của guard
+  (`python -m llm.lab.claim_audit sample|score`, không LLM judge). Hướng dẫn người chấm và chạy khô (nhãn mô phỏng) ở
+  `llm/lab/reports/claim-audit-kit/`. Chấm thật làm sau khi R10, prompt v4, guard v4 vào nhánh này.
+- `llm/lab/confirmation.v5.json` (`python -m llm.lab.confirm_final`): xác nhận cuối trên cửa sổ validation 7 và 178,
+  cohort là event được bundle DEC04 seed 42 flag tại t_R (gồm FP benign). Ba arm: A0 = R9 + prompt v3 + guard v3,
+  A1 = R10 + v3 + g3, A2 = R_win + v4 + g3; bootstrap cặp theo event phân tầng (cửa sổ, TP/FP), Holm trên hai trục,
+  ITT cho lỗi 503/timeout. Workflow chỉ chạy bước retrieval khi đã có `llm/lab/reports/confirm-final/cohort.json`;
+  không còn chạy protocol v4 trên cửa sổ 7. Sau lần này RAG lab đóng băng cho v1.0.0.
+  Kết quả (`llm/lab/reports/confirm-final/`): cả hai trục không đạt, giữ A0 (R9 + v3 + g3); retrieval R10 tốt hơn rõ
+  nhưng claim_kept ITT bị lỗi HTTP 429 của Gemini làm nhiễu. RAG lab đã đóng băng.
 
 Fixture `data/fixtures/unsw-v2-demo-val` lấy nguyên byte từ PR #115
 để lab chạy độc lập; khi #115 merge thì hai bản trùng nhau.

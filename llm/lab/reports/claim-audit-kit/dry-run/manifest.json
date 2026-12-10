@@ -1,0 +1,106 @@
+{
+  "protocol": "rag-lab-claim-audit-v1",
+  "seed": 20261210,
+  "runs": {
+    "diag/R0": {
+      "events": 30,
+      "events_used": 30,
+      "skipped": {},
+      "status_source": "status_report",
+      "claims": 194
+    },
+    "diag/R9": {
+      "events": 30,
+      "events_used": 28,
+      "skipped": {
+        "llm_error": 2
+      },
+      "status_source": "status_report",
+      "claims": 190
+    },
+    "loop/it0": {
+      "events": 29,
+      "events_used": 27,
+      "skipped": {
+        "llm_error": 2
+      },
+      "status_source": "status_report",
+      "claims": 192
+    },
+    "loop/it1": {
+      "events": 29,
+      "events_used": 29,
+      "skipped": {},
+      "status_source": "status_report",
+      "claims": 197
+    },
+    "loop/it2": {
+      "events": 29,
+      "events_used": 28,
+      "skipped": {
+        "llm_error": 1
+      },
+      "status_source": "status_report",
+      "claims": 212
+    },
+    "loop/it3": {
+      "events": 29,
+      "events_used": 28,
+      "skipped": {
+        "llm_error": 1
+      },
+      "status_source": "status_report",
+      "claims": 209
+    },
+    "loop/final-R9-v1": {
+      "events": 28,
+      "events_used": 24,
+      "skipped": {
+        "llm_error": 4
+      },
+      "status_source": "status_report",
+      "claims": 173
+    },
+    "loop/final-R9-v3": {
+      "events": 28,
+      "events_used": 25,
+      "skipped": {
+        "llm_error": 3
+      },
+      "status_source": "status_report",
+      "claims": 198
+    }
+  },
+  "duplicates_removed": 1,
+  "pool_sizes": {
+    "dropped:feature_card_mismatch": 134,
+    "dropped:invented_number": 2,
+    "dropped:number_feature_mismatch": 16,
+    "dropped:quote_not_substring": 17,
+    "dropped:remediation_command": 4,
+    "dropped:remediation_executed": 1,
+    "dropped:runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+    "dropped:short_quote": 14,
+    "kept": 1375
+  },
+  "sample_sizes": {
+    "dropped:feature_card_mismatch": 67,
+    "dropped:invented_number": 2,
+    "dropped:number_feature_mismatch": 15,
+    "dropped:quote_not_substring": 16,
+    "dropped:remediation_command": 4,
+    "dropped:remediation_executed": 1,
+    "dropped:runtime_guard:ERR_LLM_PROTOCOL_ASSERTION": 1,
+    "dropped:short_quote": 14,
+    "kept": 180
+  },
+  "pool_events": 85,
+  "sample_events": 80,
+  "sample_total": 300,
+  "meets_minimum": true,
+  "sha256": {
+    "sheet.csv": "d34891e691501ec4f665b9524a9421baead45b4b02da836ebe2b73364c5ebdb3",
+    "sheet.jsonl": "eed092185fb8cdf34cc3394c70be6a30d114a13d5309bb0c4268dc0062ac74c6",
+    "key.json": "5c1bc256f0a3e4cfe458676da2c9b5a8f0052e48310ac8b2c5400308c8582f09"
+  }
+}
