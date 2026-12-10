@@ -1,0 +1,15 @@
+# Nạp dashboard JSON từ /etc/grafana/dashboards (mount read-only). Sửa dashboard trong Git, không
+# lưu thay đổi từ giao diện.
+apiVersion: 1
+
+providers:
+  - name: soc-copilot
+    orgId: 1
+    folder: SOC Copilot
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 60
+    options:
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: false

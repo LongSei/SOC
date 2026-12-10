@@ -1,0 +1,62 @@
+# Build context cho deployment/Dockerfile (build từ root repo). Dockerfile chỉ COPY đường dẫn
+# cụ thể; danh sách này giữ secret, dữ liệu lớn và file sinh ra khỏi context.
+
+# Git và công cụ local
+.git
+.github
+.claude
+.venv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+.tmp-pytest
+**/.DS_Store
+
+# Secret và cấu hình local (không bao giờ vào image)
+.env
+.env.*
+**/.env
+**/.env.*
+deployment/server.env
+**/server.env
+deployment/monitoring/secrets
+deployment/server.pid
+deployment/server.log
+*.pem
+*.key
+**/*.pem
+**/*.key
+
+# Frontend: node_modules và dist build lại trong stage node
+app/ui/node_modules
+**/node_modules
+app/ui/dist
+
+# Dữ liệu, artifact và log runtime
+data/raw
+data/processed
+data/replay
+data/evaluation
+data/notebooks
+artifacts
+runs
+logs
+**/*.log
+**/*.sqlite
+**/*.db
+
+# Report/evidence không cần lúc chạy
+app/backend/reports
+llm/reports
+llm/history
+llm/pilot
+llm/evaluation
+llm/handoff
+llm/learning
+ml/reports
+ml/experiments
+evaluation/reports
+handoffs
+docs
+versions
