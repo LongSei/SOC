@@ -131,7 +131,10 @@ Hai câu hỏi khác nhau, phải đọc tách:
 1. **Khi train lại, TTL dư thừa** (ablation #156, 3 seed, V_B): bỏ `sttl`, `dttl`, `ct_state_ttl` cho AP 0,9840 so với
    0,9862, FPR@t_R 1,388% so với 1,377%, recall@t_H 89,45% so với 90,62%. Thông tin TTL phần lớn có lại từ feature khác.
    Tuy vậy, chỉ một luật `sttl ∈ {62, 63, 254, 255}` đã cho recall 99,84% và FPR 1,94% trên V_B, và LOFO #155 cho thấy
-   khi Generic không có trong train, model no_ttl chỉ bắt 48,3% Generic còn model đủ feature bắt 100%.
+   khi Generic không có trong train, model no_ttl chỉ bắt 48,3% Generic còn model đủ feature bắt khoảng 100%.
+   Con số khoảng 100% này **không** chứng minh model đủ feature tổng quát được sang họ tấn công chưa thấy: nó phản ánh
+   TTL của host tấn công trong testbed (trong UNSW-NB15, flow tấn công của mọi họ phần lớn mang chung hằng số `sttl`
+   254/62 của các host tấn công), tức là rò rỉ đặc trưng testbed. Trên mạng khác, nơi TTL của kẻ tấn công không trùng hằng số testbed, không kỳ vọng mức này.
 2. **Model đã train (bundle này) mong manh với TTL lúc suy luận** (mục 8): trên V_B, giảm `sttl`/`dttl` đi 1 làm recall
    từ 99,84% còn 79,41%; thay bộ TTL bằng giá trị Normal điển hình 31/29/0 còn 0,22%. Trên fixture user study (#150,
    bundle production 37 feature), cùng phép thay làm cả 262 TP và 15 FP rơi score xuống <= 2,3e-5.
@@ -143,7 +146,16 @@ Rủi ro khi triển khai:
 - Số hop giữa sensor và host khác testbed; TTL mặc định của hệ điều hành khác (64/128/255).
 - Các giá trị 62/254/252 phản ánh topology của testbed, không phải đặc tính của tấn công.
 
-Monitor online hiện chưa có trigger riêng cho dịch phân phối TTL (ghi nhận ở vòng review 4).
+Monitor online: kênh `ttl_drift` (protocol `data/protocols/ttl-drift.v1.json`, #160, chưa merge) đo drift TTL theo
+quần thể trên cửa sổ 250 flow, không cần nhãn.
+
+- **Bắt được:** đổi định tuyến hay thiết bị trung gian làm lệch TTL của nhiều flow (thêm một hop, NAT). Trên V_B, dịch
+  hop -1 được báo ở 264/264 cửa sổ, kể cả khi chỉ 20% flow bị đổi; cửa sổ sạch có 0/264 báo động giả.
+- **Không bắt được:** giả mạo TTL ở từng flow hay ở một phần nhỏ flow. Kẻ tấn công đặt TTL giống Normal cho vài flow của
+  mình thì phân phối cửa sổ gần như không đổi. Ngay cả khi mọi flow của cửa sổ bị đặt về 31/29/0, kênh chỉ báo 44,7%
+  cửa sổ (118/264).
+- Khi kênh báo, xử lý theo runbook chế độ suy giảm của #160: detector suy giảm, rủi ro bỏ sót tăng, không sửa ngưỡng
+  âm thầm.
 
 ### 7.3 Sàn FP tập trung ở P2 và vùng chồng lấn Fuzzers-benign
 
@@ -193,15 +205,29 @@ So với biến thể no_ttl (40 feature, recipe như #156, t_R = 0.721041898899
   B, không phải thay đổi model. Vế no_ttl của luật đúng theo cấu trúc (no_ttl không đọc cột TTL).
 - Khi dịch -1, recall theo họ: Exploits 40,1%, DoS 69,2%, Analysis 75,9%, Generic 94,6%; Fuzzers, Reconnaissance,
   Shellcode, Backdoor gần như không đổi.
+- Kết quả dịch giống hệt nhau từ -1 đến -10 không có nghĩa là độ suy giảm "bão hòa" theo số hop. Đây là hiệu ứng rời
+  rạc của cây: điểm cắt của cây đặt sát các hằng số TTL của testbed (vd `sttl` 62 -> 61 đã vượt điểm cắt), nên dịch
+  thêm không đổi nhánh nào. Dù vậy, kết quả vẫn xác nhận model mong manh: chỉ một hop khác testbed đã đủ làm mất khoảng
+  20 điểm recall.
 - Nhánh phụ: tính lại `ct_state_ttl` theo bảng (state, sttl, dttl) của train (99,89% dòng train thuộc khóa có một giá
   trị duy nhất) làm dịch -2 còn 50,27% recall.
 - Đọc cùng #156: TTL dư thừa khi train lại, nhưng bundle này đã học dựa vào TTL; nếu TTL thực tế lệch testbed (thêm
   một hop, NAT, giả mạo) thì recall có thể giảm mạnh mà score vẫn trông bình thường.
 
+### 8.1 Quyết định vòng review 5 (3/3)
+
+- Giữ DEC04 (bundle này, đề xuất nâng ở #132) cho v1.0.0. Huấn luyện ML giữ đóng băng.
+- Biến thể no_ttl được lưu lại cho sau v1.0.0, chỉ xét lại với protocol mới và dữ liệu mới hoặc dữ liệu ngoài testbed.
+  Không chuyển sang no_ttl lúc này.
+- Không chạy final test lần thứ hai. Final test đã chấm một lần cho DEC04 ở ngưỡng đã freeze; một model mới sẽ cần final
+  test riêng sau khi chọn xong.
+- Bù lại độ mong manh TTL bằng vận hành: kênh `ttl_drift` trong monitor và runbook chế độ suy giảm (mục 7.2).
+
 ## 9. Ảnh hưởng tới C và D
 
 - C (UI shell/alerts, deployment): giữ nhãn "Review" / "Not flagged", không có tầng High; không hiển thị score như phần
-  trăm xác suất; nên tách FPR theo giai đoạn trên dashboard; cân nhắc cảnh báo chất lượng dữ liệu khi phân phối TTL lệch.
+  trăm xác suất; nên tách FPR theo giai đoạn trên dashboard; nối cảnh báo Grafana cho kênh `ttl_drift` và hiển thị
+  trạng thái "detector suy giảm: rủi ro bỏ sót tăng" khi kênh báo (đề xuất chi tiết trong #160).
 - D (brief): brief có thể nhắc TTL là tín hiệu model dựa vào nhiều, kèm giới hạn ở mục 7.2; không suy ra họ tấn công;
   không nói "Not flagged nghĩa là an toàn".
 
