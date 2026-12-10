@@ -1,0 +1,293 @@
+{
+  "schema": "soc-e2e-scenarios-v1",
+  "commit": "b7bc4fbe2433597b9c250132876c0f1489121ee5",
+  "started_at_utc": "2026-12-08T03:14:50+00:00",
+  "ci_run": null,
+  "playwright": "1.55.0",
+  "python": "3.11.15",
+  "replay": "data/fixtures/unsw-v2-development/runtime/replay.jsonl",
+  "replay_events": 50,
+  "selected": [
+    "s1g"
+  ],
+  "scenarios": [
+    {
+      "id": "s1g",
+      "title": "Như S1 nhưng brief do LLM Gemini thật sinh",
+      "started_at_utc": "2026-12-08T03:14:54+00:00",
+      "finished_at_utc": "2026-12-08T03:15:25+00:00",
+      "error": null,
+      "invariants_passed": 13,
+      "invariants_total": 13,
+      "checks": [
+        {
+          "name": "mọi event được nhận (200/201)",
+          "ok": true,
+          "detail": [
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            201,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            201,
+            200,
+            200,
+            201,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            201,
+            200,
+            200,
+            200,
+            201,
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        {
+          "name": "có ít nhất một alert để xử lý",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "mọi alert binary-review là Medium có score",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "có alert đã có brief ready",
+          "ok": true,
+          "detail": {
+            "alt-59d382e0ce4b": "failed",
+            "alt-6af156072e66": "ready",
+            "alt-7bad85e845d4": "ready",
+            "alt-38731c31dcae": "failed",
+            "alt-73faa34050be": "ready"
+          }
+        },
+        {
+          "name": "brief đọc được do Gemini sinh (model_version gemini-*)",
+          "ok": true,
+          "detail": "gemini-3.5-flash-lite"
+        },
+        {
+          "name": "dashboard hiện đủ số alert như API",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "brief hiển thị đúng alert/event",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "UI ghi nguồn sinh là Gemini",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "case_status = acknowledged sau 'Xác nhận'",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "case_status = escalated sau 'Chuyển cấp'",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "case_status = closed sau 'Đóng'",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "action không đổi score/priority",
+          "ok": true,
+          "detail": {
+            "truoc": [
+              0.9996433193433757,
+              "Medium"
+            ],
+            "sau": [
+              0.9996433193433757,
+              "Medium"
+            ]
+          }
+        },
+        {
+          "name": "audit có 3 action, đều của analyst-a, đúng thứ tự trạng thái",
+          "ok": true,
+          "detail": [
+            [
+              "analyst-a",
+              {
+                "action_id": "act-8e5119a2088d",
+                "action_type": "close",
+                "reason": "E2E: đóng hồ sơ sau khi chuyển cấp",
+                "from_status": "escalated",
+                "to_status": "closed"
+              }
+            ],
+            [
+              "analyst-a",
+              {
+                "action_id": "act-2f19fc1e6a76",
+                "action_type": "escalate",
+                "reason": "E2E: cần đội điều tra xem thêm",
+                "from_status": "acknowledged",
+                "to_status": "escalated"
+              }
+            ],
+            [
+              "analyst-a",
+              {
+                "action_id": "act-f0c8a6af729f",
+                "action_type": "acknowledge",
+                "reason": "E2E: tiếp nhận, đã xem brief và flow",
+                "from_status": "open",
+                "to_status": "acknowledged"
+              }
+            ]
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "name": "/ready của server main",
+          "value": {
+            "ready_status": 200,
+            "ready": {
+              "ready": true,
+              "checks": {
+                "database_writable": true,
+                "event_schema_loaded": true,
+                "credentials_configured": true,
+                "ml_adapter_loaded": true,
+                "brief_workers_running": true
+              }
+            }
+          }
+        },
+        {
+          "name": "trạng thái brief sau khi chờ",
+          "value": {
+            "failed": 2,
+            "ready": 3
+          }
+        },
+        {
+          "name": "brief: model/prompt/corpus",
+          "value": {
+            "status": "success",
+            "model_version": "gemini-3.5-flash-lite",
+            "prompt_version": "source-brief-v8",
+            "corpus_version": "dev-sha256:bc2579d23461ea68698eb40d71185a2407f55ab3242f140f880f7cf7ed373419",
+            "error_code": null
+          }
+        },
+        {
+          "name": "brief Gemini lỗi theo mã",
+          "value": {
+            "ERR_LLM_HTTP_503": 2
+          }
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-08T03:14:54+00:00",
+          "step": "Khởi động server 'main' (profile gemini-real, lần 1)"
+        },
+        {
+          "at": "2026-12-08T03:15:02+00:00",
+          "step": "Gửi 50 event đầu của replay qua API ingest (giới hạn 10 lần gọi LLM)"
+        },
+        {
+          "at": "2026-12-08T03:15:16+00:00",
+          "step": "Analyst A đăng nhập dashboard"
+        },
+        {
+          "at": "2026-12-08T03:15:18+00:00",
+          "step": "Mở chi tiết flow của alt-6af156072e66"
+        },
+        {
+          "at": "2026-12-08T03:15:19+00:00",
+          "step": "Mở Incident Brief"
+        },
+        {
+          "at": "2026-12-08T03:15:20+00:00",
+          "step": "Analyst A bấm 'Xác nhận'"
+        },
+        {
+          "at": "2026-12-08T03:15:21+00:00",
+          "step": "Analyst A bấm 'Chuyển cấp'"
+        },
+        {
+          "at": "2026-12-08T03:15:22+00:00",
+          "step": "Analyst A bấm 'Đóng'"
+        },
+        {
+          "at": "2026-12-08T03:15:25+00:00",
+          "step": "Dừng server 'main' (PID do công cụ này tạo)"
+        }
+      ],
+      "browser_dialogs": [],
+      "console": [
+        {
+          "actor": "analyst-a",
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        }
+      ],
+      "files": [
+        "01-dashboard.png",
+        "02-flow-detail.png",
+        "03-brief.png",
+        "04-brief-truy-vet.png",
+        "05-sau-khi-dong.png",
+        "api-log.jsonl",
+        "server-main.log",
+        "server-profiles.json",
+        "state-after.json",
+        "state/soc.db",
+        "state/soc.db-shm",
+        "state/soc.db-wal",
+        "trace-analyst-a.zip",
+        "video-analyst-a.webm"
+      ]
+    }
+  ],
+  "finished_at_utc": "2026-12-08T03:15:25+00:00",
+  "all_invariants_passed": true
+}

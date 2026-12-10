@@ -30,6 +30,7 @@ tasks:
       - "handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md"
       - "handoffs/v1.0.0/v1.0.0-A-online-monitor-shadow-20261208.md"
       - "handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md"
+      - "handoffs/v1.0.0/v1.0.0-A-e2e-scenarios-20261208.md"
       - "handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md"
     target: "Cuối tuần 10; contract fixture cần trước phần integration."
     handoff_record:

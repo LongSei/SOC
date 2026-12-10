@@ -3,6 +3,7 @@ a8a28b881da32627ea5fff492e27e8cb793601fd70a9ac3273d7fa07694025c6  .dockerignore
 1420a7d4b475f97bdb5c489f41c203c57bba7e99dce7aff931e0c9af00a0c2f4  .github/PULL_REQUEST_TEMPLATE.md
 dafd815fe5eed77f7edcbc0dcc71762df433305911d608c62f8c120781e005f2  .github/workflows/ci.yml
 6277f8bf3490c906d3c9d5574b64f50f43bccde68804be51a96454c31de33109  .github/workflows/container.yml
+1ae8604eec397c700f1a36e23af81209de483ab46da337e6a4acd836ccfd0c00  .github/workflows/e2e-scenarios.yml
 8f3cbd0e92a713431e71d537c3c986744a1ce013ff7a7208d6e8ad7e438ea65a  .github/workflows/model-promotion.yml
 fb892ba8b45c78a06f4c2714b5e1b286734f3cbef401ff3ca12ffb6e11d5984c  .github/workflows/online-monitor.yml
 07cb01074ba2625766230a2c17b73b0b76910277c68b35a9802917603d0d5b64  .github/workflows/release-gate.yml
@@ -209,6 +210,10 @@ bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e  evaluation/bri
 fc137d1184e24312b55aec8873588c7e0f5ed813765be9a078a0e619a0f6e02d  evaluation/cohorts.py
 d8ace40323d500e28a17d6a7d35f1bd790fff477856acd88b8220fefcaf511c0  evaluation/compare.py
 126406cdb814a2b0e654c3a83267504d1a0d5375236222d4be5b8ffa3834a105  evaluation/drift.py
+354eed125b66a8873beab298ac1f922925a0acfbba2e7de0469362ac6354b844  evaluation/e2e/README.md
+2c05521b1ccd01b8a79185164175070e93616eafb33ecd04dad123404c7e1528  evaluation/e2e/__init__.py
+9ee83ef43423ebc0ade16dcedb4c24ff862fea8b663fa92a35fe95b02e4b32c1  evaluation/e2e/requirements.txt
+840278cb4d91919aaba3c18fa5925d744e6681e397edb5d4008c48d254f5fe87  evaluation/e2e/scenarios.py
 3076e83548ea2fd42bc2cc424a2d3fdda4b0cceee1d947d391d137dff0109a57  evaluation/evaluate.py
 fe697569a87357d5ca25c868964d69a2abebf3ce526df6315abd17bbe475ad3d  evaluation/final_ml.py
 d0d7cd4c8666aef0dbd160810725701073c4d97d62e773726f9ebe0b1413de07  evaluation/fixtures/unsw-v2-development/ground_truth.csv
@@ -264,6 +269,11 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 2696cc70df15f1a8c8681fb2067fd2c069d8f234855f3b2b1ba47881223a431e  evaluation/reports/v0.6.0-A-load-smoke/first/attempts.jsonl
 1dab8590b5d1079f40c16cac1a89518c874607329e7af23468a8d43fe0be40a4  evaluation/reports/v0.6.0-A-load-smoke/first/run_report.json
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
+1053d06b6499edfc127704c1c44dcaf9cc97c27182f6538845298d4303fcf2d0  evaluation/reports/v1.0.0-A-e2e-scenarios/README.md
+8e8b7c27ccc72ba6906780ae5db363a62f50c7239dde84bab7b80402f5947122  evaluation/reports/v1.0.0-A-e2e-scenarios/ci/run.json
+4363be64afdd22a64e60ad6594be5e3910444e0f84c169ff536e302ee499b90f  evaluation/reports/v1.0.0-A-e2e-scenarios/ci/summary.md
+20dbfee6d790378d270e5a15dc612b5faa56dd8ba8935237d0a601371ac81f1b  evaluation/reports/v1.0.0-A-e2e-scenarios/gemini-local/run.json
+5670bc6bdea163cc1f0bf89ff3cc9b5e59e2fbbf555fa74011e3e7ce1e7fdb10  evaluation/reports/v1.0.0-A-e2e-scenarios/gemini-local/summary.md
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
 8594124221c8024231ef45285309a59549e4b82cc3b2229de5058b8f07d146ab  evaluation/reports/v1.0.0-A-missingness-encoding/README.md
@@ -365,6 +375,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 6b7a7984c87c2f736b2af131c7869da8edf6781ffe7f8f3cf65ac4a709fb5d10  handoffs/v0.5.0/v0.5.0-D-evaluation-run.md
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
+a59c8f7a8fb26c9e684421a825a4e18ee9fa7cf81b2816018318b2a3a68f29ca  handoffs/v1.0.0/v1.0.0-A-e2e-scenarios-20261208.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 e54a99d310851543461ff8bbeec0ad2d85cdc1a44c1fe00ca75b5bb0208f4f48  handoffs/v1.0.0/v1.0.0-A-monitor-psi-recal-20261210.md
@@ -801,6 +812,7 @@ ab17ca17339a4a3c71e517fa6bdd94f1c30612685a3840fa6a0a9882be37ba17  tests/evaluati
 b8fea100c0f2d277d473423e093bfe281abad5491283deac7c479bab6ab3c3db  tests/evaluation/test_cohort_plans.py
 a15ea85c583dae62cc2733939e658ec0344378ce08980ca781e221db1a18ed77  tests/evaluation/test_cohorts.py
 3008b612161688d37cbcdcbe177beea546c19b6bd6815599293ca1631e12eacd  tests/evaluation/test_drift.py
+367515f0f4df2868f40fb6d4a681ebac0060e5725f65462f5c5e4aaa800828cd  tests/evaluation/test_e2e_harness.py
 a078f91d6cd9e6663f54efb7ddf3f81bc83ad4a44c7fd007d714c831501bd5a9  tests/evaluation/test_final_ml.py
 6acc316491d32eee1663e2f33ea28f54735bc4a9b7dfbe11063e1bc164a2ef52  tests/evaluation/test_missingness_encoding.py
 9c289c8282d058e03932de0259eae9479c8cdefd85236a26c3df2fc77c175daf  tests/evaluation/test_monitor_calibration.py
@@ -951,6 +963,6 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 61e09a9ee11ef29d0a4d977afb071d73f1cee9e564bcf493c2cdb6d1eff0259c  versions/v1.0.0/implementation/B.md
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
-7d8458ac70c15fa693c38b9eb5d24e1ba5788c6650bff30de8100c8d01d11f47  versions/v1.0.0/implementation/tasks.yaml
+9d6cb4eb9c9110219cb758beddcd98d199a896ea8c5657fa59616d73e2de60ed  versions/v1.0.0/implementation/tasks.yaml
 87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
