@@ -561,11 +561,11 @@ ca307e41585365a22f254e9ce2ddcbf9715ae7aee93296d6c0af27850ce51325  llm/runtime_co
 a6af04d54c8fbf2362e9f6a9512abfd744381db932cc6477f31a4af8d1ad16c3  llm/telemetry.py
 c461946e22454de19e44569c3654aa0b251016dd9b2f8a65a4b4fdc4d3850f4e  llm/worker.py
 93c6bd37f93082e6623468633196ed9cae0472ea4c7c5e1c04a4e6069aa7b52a  ml/DEC04-proposal.md
-5186cc845efc5e75a8b1ea181f73b94dbba028bc580d21827664a97b6d4b5b23  ml/README-attack-category-tier2.md
+c31a7ad499673b7be70b239d50ade500058f4ac0910f9418426dbbf7cbf04b09  ml/README-attack-category-tier2.md
 5ddbae7901004b14f59f384adf66098845fe7c63ac67f558f319b5df38d534e3  ml/README-v0.2.0-B.md
 3f28378306d15d4c6e9d84d7c2f111455d39018958d8728b9c0865ab11680231  ml/README.md
 929991efa1694098250092dc55ebde526f7ae32bd59f7d8db7b425df5502b852  ml/adapter.py
-da75074175aa0680240c157a242c5cb3b0aff2a106f5dbb4fcba2df1a7adaada  ml/attack_category.py
+71dc5441888455607b536527fbeb7432c273d6bcead61d40fb5629cf85cea6c0  ml/attack_category.py
 d3ef23a956176dc25fc9cf31bcdd3dd927ba496afabb2caac2dc8eac9ef444c5  ml/benchmark.py
 08983ad11d749abdf5cdfa496a578dbec24dab1f189932c87f8fc13739742631  ml/bundle/manifest.json
 1561a668a77c940a576bbe6a214ee8ea06c3691f7522c070f7a8f8c8c4b89e9e  ml/category_conformal.py
@@ -595,7 +595,7 @@ a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.
 2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-42.csv
 9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
 25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
-467f9df987d519456ad2deba8f65f623f4911e4e802118581f9e681881455203  ml/reports/v1.0.0-B-tier2-conformal/README.md
+84e7fb389c097f03ae5c8fdba420f67c63b07770148df4983a22217afa307217  ml/reports/v1.0.0-B-tier2-conformal/README.md
 2c5616c0c704aed7f56f2663e357cae28159c4ef82229f9b15ebaba2ab67495c  ml/reports/v1.0.0-B-tier2-conformal/bundle/conformal.json
 7b67f852085eb357ffc79889d5d3d70b1bf0d4d95334ca9878142637bbc067ab  ml/reports/v1.0.0-B-tier2-conformal/bundle/manifest.json
 f66d71adb51136db81925f482cec49021bf435a1858a08917c27a6c4bd720753  ml/reports/v1.0.0-B-tier2-conformal/conformal-report.json

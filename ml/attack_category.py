@@ -255,6 +255,18 @@ class AttackCategoryAdapter:
         *,
         tier1_binary_prediction: int | None,
     ) -> dict[str, Any]:
+        """Top-1 attack category for a Tier-1 flagged event (secondary hypothesis only).
+
+        The category is a secondary hypothesis, never the primary conclusion; the
+        Tier-1 binary decision and priority stay primary. It is highly ambiguous: on
+        the dev split 174/206 Tier-1 flagged attacks (84%) have a feature vector
+        (ports included) identical to a flagged flow of another category (PR #131,
+        ``llm/lab/reports/v2-run-48348201937/README.md``). It is a model prediction,
+        not ground truth. ``attack_category_score`` is raw, uncalibrated
+        ``predict_proba``: do not display it as a percentage, probability or
+        "confidence". v1.0.0 review decision: Tier-2 output stays offline/report only
+        and is not shown on the UI.
+        """
         if isinstance(tier1_binary_prediction, bool) or tier1_binary_prediction not in (None, 0, 1):
             raise ValueError("tier1_binary_prediction must be 0, 1 or null")
         if tier1_binary_prediction != 1:
@@ -298,6 +310,22 @@ class AttackCategoryAdapter:
         ``selected`` entry. Coverage is marginal over Tier-1 flagged true
         attacks in the calibration cohort; it is not per category and not a
         statement about benign rows routed by a Tier-1 false positive.
+
+        Display limits (UI safety audit v1.0.0-A, P3/P4):
+
+        - The set is a secondary, highly ambiguous hypothesis, not a conclusion
+          (dev split: 174/206 flagged attacks, 84%, share an identical feature
+          vector with a flagged flow of another category).
+        - Coverage is marginal only: on V_B, LAC alpha=0.1 covers DoS 85% and
+          Reconnaissance 86%, below the 90% target.
+        - About 96% of benign flows wrongly flagged by Tier-1 still get a
+          single-category set, so a set (of any size) does not show the flow is
+          an attack.
+        - Never display ``target_coverage`` (or any category score) as a
+          percentage or as per-event "confidence"; it is a marginal property of
+          the calibration cohort, not of this event.
+        - v1.0.0 review decision: conformal sets are offline/report only and are
+          not wired to the UI.
         """
         if isinstance(tier1_binary_prediction, bool) or tier1_binary_prediction not in (None, 0, 1):
             raise ValueError("tier1_binary_prediction must be 0, 1 or null")

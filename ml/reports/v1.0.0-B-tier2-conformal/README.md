@@ -125,6 +125,13 @@ python -m ml.fit_category_conformal --dataset-root <dataset-v2> \
 - `tier2-validation-report.json`: báo cáo top-1 của Tier-2 train lại trong cùng lần chạy.
 - `rebuild-hash-check.json`, `crlf-receipt-check.json`, `run-log.txt`: bằng chứng dữ liệu và thời gian chạy.
 
+## Giới hạn hiển thị và quyết định vòng review (v1.0.0)
+
+- Tập category là giả thuyết phụ, rất mơ hồ (dev split: 174/206 attack được flag, 84%, có vector feature trùng hệt flow category khác), không phải kết luận chính.
+- Coverage chỉ là biên: DoS 85,1% và Reconnaissance 86,1% dưới mục tiêu 90%. Khoảng 96% benign bị Tier-1 flag nhầm vẫn nhận tập một category, nên tập không chứng minh flow là tấn công.
+- Không hiển thị `attack_category_score` hay `target_coverage` dưới dạng phần trăm hay "độ tin cậy".
+- **Quyết định vòng review:** conformal chỉ để offline/report, không đưa lên UI ở v1.0.0. Chi tiết: `ml/README-attack-category-tier2.md`, mục "Giới hạn hiển thị và quyết định vòng review".
+
 ## Việc tiếp theo
 
 - B review code, protocol và quyết định có giữ `selected = LAC@alpha=0.1` hay không.
