@@ -163,6 +163,22 @@ def test_status_badge_llm_success_without_guard_counts(browser_page, ui_url):
     dialog.screenshot(path=str(OUTPUT / "claim-sources-llm.png"))
 
 
+@pytest.mark.parametrize("model,origin,label", [
+    ("openrouter:google/gemini-3.5-flash-lite", "llm", "LLM - OpenRouter, google/gemini-3.5-flash-lite (theo model version)"),
+    ("gemini-3.5-flash-lite", "llm", "LLM - Gemini (theo model version)"),
+    ("c-deterministic-stub-v1", "mock", "MOCK / STUB - chưa gọi LLM thật"),
+    ("", "unknown", "Chưa xác định nguồn sinh brief")])
+def test_status_badge_origin_by_model_version(browser_page, ui_url, model, origin, label):
+    from playwright.sync_api import expect
+    dialog = open_brief(browser_page, ui_url, success(model_version=model))
+    badge = dialog.get_by_test_id("brief-status")
+    expect(badge.get_by_test_id("brief-origin")).to_have_attribute("data-origin", origin)
+    expect(badge.get_by_test_id("brief-origin")).to_have_text(label)
+    expect(badge.get_by_test_id("brief-model")).to_have_text(model or "Không có")
+    text = badge.text_content()
+    assert "%" not in text and "xác suất" not in text and "0.8" not in text
+
+
 def test_status_badge_deterministic_fallback_with_proposed_fields(browser_page, ui_url):
     from playwright.sync_api import expect
     page = browser_page

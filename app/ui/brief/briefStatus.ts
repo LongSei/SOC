@@ -142,6 +142,13 @@ export function formatCreatedAt(ms: unknown): string | null {
   return date.toISOString().replace("T", " ").replace(/\.\d{3}Z$/u, " UTC");
 }
 
+/** Provider OpenRouter (llm/openrouter.py) ghi model_version dạng `openrouter:<model>`, vd `openrouter:google/gemini-3.5-flash-lite`. */
+const OPENROUTER = /^openrouter:(\S+)$/u;
+
+function openRouterModel(modelVersion: string | null): string | null {
+  return modelVersion ? OPENROUTER.exec(modelVersion)?.[1] ?? null : null;
+}
+
 const MOCK = /(^|[-_])(mock|stub|fake|fault)([-_]|$)/iu;
 const DETERMINISTIC = /(^|[-_])(fallback|template|deterministic)([-_]|$)/iu;
 
@@ -160,7 +167,7 @@ export function describeBriefStatus(brief: Record<string, unknown>): BriefStatus
     origin = "mock"; originBasis = "model_version";
   } else if (modelVersion && DETERMINISTIC.test(modelVersion)) {
     origin = "deterministic"; originBasis = "model_version";
-  } else if (modelVersion?.startsWith("gemini-")) {
+  } else if (modelVersion?.startsWith("gemini-") || openRouterModel(modelVersion)) {
     origin = "llm"; originBasis = "model_version";
   } else {
     origin = "unknown"; originBasis = "none";
@@ -169,7 +176,10 @@ export function describeBriefStatus(brief: Record<string, unknown>): BriefStatus
     : origin === "deterministic" ? text(brief.fallback_reason) ?? text(brief.error_code)
     : null;
   let [originLabel, trustNote] = ORIGIN_TEXT[origin];
-  if (origin === "llm" && originBasis === "field" && !modelVersion?.startsWith("gemini-")) {
+  const viaOpenRouter = origin === "llm" ? openRouterModel(modelVersion) : null;
+  if (viaOpenRouter) {
+    originLabel = `LLM - OpenRouter, ${viaOpenRouter} (theo ${originBasis === "field" ? "brief_source" : "model version"})`;
+  } else if (origin === "llm" && originBasis === "field" && !modelVersion?.startsWith("gemini-")) {
     originLabel = "LLM (theo brief_source)";
   }
   return {
