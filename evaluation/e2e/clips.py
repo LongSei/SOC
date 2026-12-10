@@ -926,7 +926,10 @@ def S10(h: Harness) -> None:
 
     def grafana_page(actor: str, head: str, lines: List[str]) -> Any:
         ctx = h.browser.new_context(viewport=VIEW, record_video_dir=str(sc.dir / "_video" / actor), record_video_size=VIEW,
-                                    locale="vi-VN", http_credentials={"username": "admin", "password": env["GRAFANA_ADMIN_PASSWORD"]})
+                                    locale="vi-VN")
+        # Đăng nhập Grafana bằng API (cookie phiên vào context), không gõ mật khẩu trên video.
+        reply = ctx.request.post(graf + "/login", data={"user": "admin", "password": env["GRAFANA_ADMIN_PASSWORD"]})
+        sc.observe(f"đăng nhập Grafana qua API ({actor})", reply.status)
         page = ctx.new_page()
         h.contexts[actor] = {"ctx": ctx, "page": page, "trace": False}
         page.goto(dash)
@@ -947,10 +950,12 @@ def S10(h: Harness) -> None:
         page.goto(prom + "/alerts")
         page.wait_for_timeout(2500)
         try:
-            page.get_by_text(name, exact=False).first.scroll_into_view_if_needed(timeout=5000)
+            rule = page.get_by_text(name, exact=True).first
+            rule.scroll_into_view_if_needed(timeout=5000)
+            rule.click(timeout=5000)  # mở chi tiết luật: expr, for, trạng thái
         except Exception:
             pass
-        page.wait_for_timeout(2500)
+        page.wait_for_timeout(3500)
 
     # Đoạn 1: bình thường
     _place_status(status_dir, control)
