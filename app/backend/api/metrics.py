@@ -6,6 +6,11 @@
   ingest (409/422/503/413/429), 413 body, 500.
 Không có latency p95 ở đây: đo tải theo DEC05 (chưa chốt) bằng công cụ tải riêng.
 
+``brief_results_by_status_error`` (JSON) và ``soc_brief_results_total`` (Prometheus) đếm BriefResult
+đã lưu theo ``status``/``error_code``. Cần vì BriefResult failure (LLM 503/timeout/quota) vẫn đóng job
+thành ``done``: ``soc_brief_jobs_terminal_by_error`` chỉ thấy job failed/expired, không thấy lỗi LLM.
+Không đổi trạng thái job, schema DB hay contract BriefResult.
+
 ``GET /metrics`` trả cùng số liệu ở định dạng Prometheus text exposition 0.0.4 (viết tay, không
 thêm dependency). Prometheus scrape bằng ``Authorization: Bearer <token reader>``. Label chỉ chứa
 giá trị enum/mã lỗi/version do server đặt; không có feature, token hay user_id.
@@ -38,12 +43,50 @@ prometheus_router = APIRouter(tags=["metrics"])
 PROMETHEUS_CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
 PREDICTION_STATUSES = ("success", "error")
 BRIEF_JOB_STATUSES = ("queued", "leased", "done", "failed", "expired")
+# BriefResult v1: status success|failure (BriefResultInput). Giá trị khác trong DB -> "other".
+BRIEF_RESULT_STATUSES = ("success", "failure")
+BRIEF_RESULT_NO_ERROR = "none"
+BRIEF_RESULT_OTHER = "other"
+# Tập error_code đã biết cho label Prometheus (giới hạn cardinality). Theo mã worker D đang phát ra
+# (llm/gemini.py, llm/worker.py, llm/quality.py, llm/factuality.py) và BriefRunner của C
+# (services/brief_worker.py). Mã ngoài tập (kể cả ERR_LLM_HTTP_<code> khác) gộp vào "other";
+# JSON /api/v1/metrics vẫn giữ mã gốc. Thêm mã mới ở đây khi D thêm mã ổn định.
+BRIEF_RESULT_ERROR_CODES = (
+    # C: BriefRunner
+    "ERR_LLM_CONFIG", "ERR_WORKER_EXCEPTION", "ERR_WORKER_ID_MISMATCH",
+    # D: provider/transport
+    "ERR_LLM_HTTP_400", "ERR_LLM_HTTP_401", "ERR_LLM_HTTP_403", "ERR_LLM_HTTP_404", "ERR_LLM_HTTP_408",
+    "ERR_LLM_HTTP_429", "ERR_LLM_HTTP_500", "ERR_LLM_HTTP_502", "ERR_LLM_HTTP_503", "ERR_LLM_HTTP_504",
+    "ERR_LLM_TIMEOUT", "ERR_LLM_NETWORK", "ERR_LLM_DEADLINE_EXCEEDED", "ERR_LLM_BUDGET_EXCEEDED",
+    "ERR_LLM_INPUT_SCHEMA", "ERR_LLM_INPUT_SIZE", "ERR_LLM_RESPONSE", "ERR_LLM_RESPONSE_SIZE",
+    "ERR_LLM_INCOMPLETE", "ERR_LLM_EMPTY",
+    # D: retrieval và kiểm output
+    "ERR_RETRIEVAL_FAILED", "ERR_RETRIEVAL_NO_EVIDENCE", "ERR_RETRIEVAL_NO_GUIDANCE",
+    "ERR_LLM_OUTPUT_SCHEMA", "ERR_LLM_CITATION", "ERR_UNKNOWN",
+    # D: guard chất lượng/factuality
+    "ERR_LLM_PRIORITY_ASSERTION", "ERR_LLM_UNSUPPORTED_STEP", "ERR_LLM_DUPLICATE_STEP",
+    "ERR_LLM_UNCONFIRMED_UNIT", "ERR_LLM_CONFIRMED_INCIDENT", "ERR_LLM_NUMERIC_ASSERTION",
+    "ERR_LLM_SCORE_INTERPRETATION", "ERR_LLM_SAFETY_ASSERTION", "ERR_LLM_ORIGINAL_TIME_ASSERTION",
+    "ERR_LLM_SOURCE_CHARACTERIZATION", "ERR_LLM_INVENTED_IP", "ERR_LLM_PREDICTION_STATE_ASSERTION",
+    "ERR_LLM_PROTOCOL_ASSERTION", "ERR_LLM_SERVICE_ASSERTION",
+)
 INGEST_COUNTER_PREFIX = "ingest_http_"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _group(conn, sql: str) -> Dict[str, int]:
     return {str(row[0]): row[1] for row in conn.execute(sql).fetchall()}
+
+
+def _brief_results_by_status_error(conn) -> Dict[str, Dict[str, int]]:
+    """BriefResult đã lưu theo status rồi error_code gốc (NULL/rỗng -> "none")."""
+    out: Dict[str, Dict[str, int]] = {}
+    for status, code, count in conn.execute(
+            "SELECT status, error_code, COUNT(*) FROM brief_results GROUP BY status, error_code").fetchall():
+        key = str(code) if code else BRIEF_RESULT_NO_ERROR
+        bucket = out.setdefault(str(status), {})
+        bucket[key] = bucket.get(key, 0) + count
+    return out
 
 
 def durable_metrics(db_path: str | None = None) -> Dict[str, Any]:
@@ -62,6 +105,7 @@ def durable_metrics(db_path: str | None = None) -> Dict[str, Any]:
             "analyst_actions_by_type": _group(conn, "SELECT action_type, COUNT(*) FROM analyst_actions "
                                                     "GROUP BY action_type"),
             "audit_by_event_type": _group(conn, "SELECT event_type, COUNT(*) FROM audit_logs GROUP BY event_type"),
+            "brief_results_by_status_error": _brief_results_by_status_error(conn),
         }
     data["brief_queue"] = repo.queue_metrics()
     return data
@@ -111,6 +155,28 @@ def _with_known(observed: Dict[str, int], known: Iterable[str]) -> Dict[str, int
 
 def _labelled(label: str, values: Dict[str, int]) -> List[Sample]:
     return [({label: key}, count) for key, count in sorted(values.items())]
+
+
+def brief_result_samples(by_status_error: Dict[str, Dict[str, int]]) -> List[Sample]:
+    """Sample ``soc_brief_results_total{status,error_code}`` với label có giới hạn.
+
+    status ngoài success/failure -> "other"; error_code ngoài ``BRIEF_RESULT_ERROR_CODES`` -> "other";
+    không có error_code -> "none". Cặp đã biết (success/none, failure/<mã đã biết>, failure/other) luôn
+    có sample (0 nếu chưa có dòng) để increase()/delta() thấy lỗi đầu tiên của một mã.
+    """
+    known_codes = set(BRIEF_RESULT_ERROR_CODES)
+    counts: Dict[Tuple[str, str], int] = {("success", BRIEF_RESULT_NO_ERROR): 0, ("failure", BRIEF_RESULT_OTHER): 0}
+    counts.update({("failure", code): 0 for code in BRIEF_RESULT_ERROR_CODES})
+    for status, codes in by_status_error.items():
+        status_label = status if status in BRIEF_RESULT_STATUSES else BRIEF_RESULT_OTHER
+        for code, count in codes.items():
+            if code == BRIEF_RESULT_NO_ERROR:
+                code_label = BRIEF_RESULT_NO_ERROR
+            else:
+                code_label = code if code in known_codes else BRIEF_RESULT_OTHER
+            key = (status_label, code_label)
+            counts[key] = counts.get(key, 0) + count
+    return [({"status": status, "error_code": code}, count) for (status, code), count in sorted(counts.items())]
 
 
 def _number_label(value: Any) -> str:
@@ -187,6 +253,10 @@ def _families(snapshot: Dict[str, Any], info: Dict[str, str]) -> List[Tuple[str,
          [({}, queue["oldest_active_age_s"])]),
         ("soc_brief_jobs_terminal_by_error", "gauge", "Brief job failed/expired theo last_error.",
          _labelled("last_error", queue["terminal_errors"])),
+        ("soc_brief_results_total", "counter",
+         "BriefResult đã lưu theo status và error_code (mã lạ gộp other). Gồm lỗi LLM/timeout/quota mà "
+         "job vẫn done nên soc_brief_jobs_terminal_by_error không thấy.",
+         brief_result_samples(durable.get("brief_results_by_status_error", {}))),
         ("soc_brief_jobs_retried", "gauge", "Brief job đã chạy hơn một lần (attempts > 1).",
          [({}, queue["jobs_retried"])]),
         ("soc_process_start_time_seconds", "gauge", "Thời điểm process khởi động; bộ đếm process reset từ đây.",

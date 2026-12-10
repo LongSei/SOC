@@ -30,6 +30,9 @@ class Settings:
 
     # Database
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./soc_app.db")
+    # DEPRECATED (F7, báo cáo kiến trúc v1.0.0): không code runtime nào đọc giá trị này. Giữ thuộc
+    # tính để env/import cũ không lỗi; đặt SOC_DATA_DIR không đổi hành vi, chỉ sinh cảnh báo khi
+    # khởi động (application.lifespan). Database cấu hình bằng DATABASE_URL.
     data_dir: Path = Path(os.getenv("SOC_DATA_DIR", "./data"))
 
     # Security & Access Keys (FR-10)
@@ -44,6 +47,10 @@ class Settings:
     auth_tokens: str = os.getenv("SOC_AUTH_TOKENS", "")
     # Origin được gọi API từ trình duyệt khác origin (phân tách bằng dấu phẩy). Rỗng: chỉ same-origin.
     cors_origins: str = os.getenv("SOC_CORS_ORIGINS", "")
+    # /docs, /redoc, /openapi.json (F1): "auto" (mặc định) chỉ bật khi SOC_AUTH_MODE=dev-open
+    # (môi trường phát triển cục bộ); "true" bật, "false" tắt tường minh. Giá trị khác -> tắt.
+    # RUNBOOK mục 6: ngoài dev chỉ /health, /ready, / và /api/v1/session công khai.
+    expose_api_docs: str = os.getenv("SOC_EXPOSE_API_DOCS", "auto").strip().lower()
 
     # Versions & Contracts
     schema_version: str = "1.0.0"
@@ -56,6 +63,9 @@ class Settings:
     ml_adapter: str = os.getenv("SOC_ML_ADAPTER", "mock").strip().lower()
     ml_bundle_dir: str = os.getenv("SOC_ML_BUNDLE_DIR", "ml/bundle").strip()
     ml_threshold_override: str = os.getenv("SOC_ML_THRESHOLD_OVERRIDE", "").strip()
+    # Registry model của B (chỉ đọc). Có SOC_ML_THRESHOLD_OVERRIDE thì bundle đang nạp phải khớp mục
+    # registry mà ngưỡng đó thuộc về, lệch thì /ready 503 và event Unscored (services/ml_serving_guard.py).
+    ml_registry_path: str = os.getenv("SOC_ML_REGISTRY_PATH", "ml/registry/models.v1.json").strip()
     # Policy: "mock-score-bands" (ngưỡng mock bên dưới) hoặc "binary-review"
     # (binary=0 -> Not flagged, binary=1 -> Review Required/Medium; High chưa bật).
     policy_mode: str = os.getenv("SOC_POLICY_MODE", "mock-score-bands").strip().lower()
@@ -85,8 +95,10 @@ class Settings:
     # (timeout/retry/API budget) còn open nên CHƯA phải cấu hình đã khóa.
     brief_workers: int = int(os.getenv("SOC_BRIEF_WORKERS", "2"))
     brief_max_attempts: int = int(os.getenv("SOC_BRIEF_MAX_ATTEMPTS", "2"))
-    # Lease phải lớn hơn thời gian tối đa một lần generate: Gemini của D tối đa 60 s x (1 + 2 retry)
-    # + backoff ~ 183 s; lease ngắn hơn làm worker khác nhận lại job và gọi LLM lần nữa.
+    # Lease phải lớn hơn thời gian tối đa một lần generate: GeminiGenerator của D giới hạn mọi lần
+    # thử + backoff trong D_LLM_TOTAL_DEADLINE_SECONDS (mặc định 60 s, llm/config.py chặn tối đa
+    # 120 s); 240 s chừa biên cho retrieval/ghi kết quả. Lease ngắn hơn làm worker khác nhận lại job
+    # và gọi LLM lần nữa.
     # LLM_PROVIDER=gemini_then_openrouter: deadline Gemini (<= 120 s) + backoff (<= 1,5 s)
     # + một lần OpenRouter (<= 60 s) <= 182 s, vẫn dưới lease mặc định.
     brief_lease_s: float = float(os.getenv("SOC_BRIEF_LEASE_S", "240"))
@@ -124,6 +136,26 @@ class Settings:
         "SOC_DEGRADED_RUNBOOK_URL",
         "https://github.com/LongSei/SOC/blob/main/deployment/RUNBOOK.md#sức-khỏe-model-monitor-drift-theo-lô",
     ).strip()
+
+
+_TRUE = ("1", "true", "yes", "on")
+_FALSE = ("0", "false", "no", "off")
+API_DOCS_VALUES = _TRUE + _FALSE + ("auto", "")
+
+
+def api_docs_enabled(cfg: "Settings") -> bool:
+    """Có mount /docs, /redoc, /openapi.json không (xem ``expose_api_docs``).
+
+    "auto"/rỗng: chỉ khi SOC_AUTH_MODE=dev-open. Giá trị không nhận ra -> False (fail closed).
+    """
+    value = (cfg.expose_api_docs or "auto").strip().lower()
+    if value in _TRUE:
+        return True
+    if value in _FALSE:
+        return False
+    if value == "auto":
+        return cfg.auth_mode.strip().lower() == "dev-open"
+    return False
 
 
 settings = Settings()

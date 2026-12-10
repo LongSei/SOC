@@ -71,6 +71,9 @@ FROM pybase AS runtime
 # không được import lúc chạy nên không copy.
 COPY app/__init__.py app/__init__.py
 COPY app/backend/ app/backend/
+# Registry model B (chỉ đọc): có SOC_ML_THRESHOLD_OVERRIDE thì backend kiểm bundle đang nạp khớp mục
+# registry của ngưỡng đó (app/backend/services/ml_serving_guard.py); thiếu registry thì /ready 503.
+COPY ml/registry/models.v1.json ml/registry/models.v1.json
 # Worker/retrieval D: code, profile retrieval pin sẵn và corpus (development.md cho profile
 # legacy-development; source-rights cho trình xem tham chiếu).
 COPY llm/*.py llm/
@@ -97,8 +100,8 @@ USER soc:soc
 VOLUME ["/data"]
 EXPOSE 30100
 
-# /ready trả 200 chỉ khi DB ghi được, schema A nạp được, có credential, bundle ML nạp được
-# và worker nền chạy. Dùng Python có sẵn (image slim không có curl).
+# /ready trả 200 chỉ khi DB ghi được, schema A nạp được, có credential, bundle ML nạp được với
+# ngưỡng khớp registry và worker nền chạy. Dùng Python có sẵn (image slim không có curl).
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=4 \
     CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:30100/ready', timeout=4).status == 200 else 1)"]
 

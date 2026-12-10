@@ -52,6 +52,7 @@ export interface SystemHealth {
   database: string;
   model_version: string;
   policy_version: string;
+  policy_mode?: string;
   timestamp_ms: number;
   ml_adapter?: string;
   event_schema_validation?: boolean;
