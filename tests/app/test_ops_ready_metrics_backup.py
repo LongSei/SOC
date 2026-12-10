@@ -147,6 +147,44 @@ def test_restore_refuses_corrupt_backup(tmp_path):
     assert not target.exists()
 
 
+def test_backup_includes_committed_rows_still_in_wal(tmp_path):
+    """DB WAL: copy riêng file db mất giao dịch còn trong -wal; backup API phải giữ chúng."""
+    import shutil
+
+    live_dir = tmp_path / "data"
+    live_dir.mkdir()
+    live = live_dir / "soc_app.db"
+    writer = sqlite3.connect(live)
+    try:
+        assert writer.execute("PRAGMA journal_mode = WAL").fetchone()[0] == "wal"
+        writer.execute("PRAGMA wal_autocheckpoint = 0")  # giữ giao dịch trong -wal
+        writer.execute("CREATE TABLE alerts (alert_id TEXT PRIMARY KEY)")
+        writer.commit()
+        writer.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        writer.executemany("INSERT INTO alerts VALUES (?)", [(f"a{i}",) for i in range(5)])
+        writer.commit()  # đã commit nhưng chưa checkpoint (writer vẫn mở như server đang chạy)
+        assert Path(str(live) + "-wal").stat().st_size > 0
+
+        only_db = tmp_path / "only-db" / "soc_app.db"
+        only_db.parent.mkdir()
+        shutil.copy2(live, only_db)  # cách sai: bỏ qua -wal
+        lost = sqlite3.connect(only_db)
+        try:
+            assert lost.execute("SELECT COUNT(*) FROM alerts").fetchone()[0] == 0
+        finally:
+            lost.close()
+
+        whole = tmp_path / "copy"
+        shutil.copytree(live_dir, whole)  # cách đúng: nguyên thư mục (db, -wal, -shm)
+        out = soc_db.backup(str(whole / "soc_app.db"), str(tmp_path / "bk" / "whole.sqlite"))
+        assert out["ok"] and out["backup"]["counts"]["alerts"] == 5
+
+        online = soc_db.backup(str(live), str(tmp_path / "bk" / "online.sqlite"))
+        assert online["ok"] and online["backup"]["counts"]["alerts"] == 5
+    finally:
+        writer.close()
+
+
 def test_t01_h01_full_on_clean_flow(file_app, sample_event):
     with TestClient(create_app()) as c:
         populate(c, sample_event)

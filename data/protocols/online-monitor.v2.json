@@ -1,0 +1,41 @@
+{
+  "protocol_version": "soc-online-monitor-v2",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-09",
+  "supersedes_for_drift": "soc-online-monitor-v1 (reference train trộn hai đợt ghi khiến cohort demo cũng alarm, xem evaluation/reports/v1.0.0-A-online-monitor/README.md)",
+  "purpose": "Monitor chạy liên tục bên cạnh sản phẩm: đọc event đã nhận qua GET /api/v1/runs/{run_id}/events (#120/#125, feature lấy từ sản phẩm chứ không từ payload), tự dựng reference từ luồng bình thường đầu run, rồi đo từng cửa sổ khi đủ event. Chỉ đọc; không đổi alert, priority, brief hay model.",
+  "tools": ["evaluation/monitor_live.py", "simulator/build_monitor_cohorts.py"],
+  "reference_rule": "500 event đầu tiên của run có state not_flagged (model đang chạy không gắn cờ; không dùng nhãn). Event bị gắn cờ, Unscored hay chưa có prediction trong giai đoạn khởi động không vào reference nhưng vẫn được đếm. Reference đóng băng ngay khi đủ 500; bins như evaluation/drift.Reference (numeric 9 quantile nội, categorical top-15 + other, bin thiếu riêng).",
+  "window_rule": "Sau khi reference đóng băng, mọi event được nhận (mọi state) đi vào cửa sổ liên tiếp 250 event theo thứ tự sản phẩm lưu. Phần dư cuối run được báo riêng, không tính vào luật quyết định.",
+  "per_window_measures": {
+    "psi": "PSI từng feature so với reference. Ba cột ct_flw_http_mthd, is_ftp_login, ct_ftp_cmd: PSI chỉ trên giá trị quan sát được, bỏ qua nếu dưới 100 giá trị quan sát trong cửa sổ (như v1).",
+    "missingness_alert": "Ba cột trên: báo khi |tỷ lệ thiếu cửa sổ - tỷ lệ thiếu reference| >= 0.20.",
+    "data_quality": "Cột khác: báo khi tỷ lệ thiếu cửa sổ - tỷ lệ thiếu reference >= 0.20.",
+    "psi_status": "alarm nếu có feature PSI >= 0.25, warn nếu >= 0.10.",
+    "persistent_psi_alarm": "Cùng một feature có PSI >= 0.25 ở hai cửa sổ liên tiếp."
+  },
+  "cohorts": {
+    "source": "Validation của dataset v2 (không dùng test), sắp theo (stime, record_id). P1: stime trước 2015-02-01 (đợt 22/01), P2: từ 2015-02-01 (đợt 17-18/02).",
+    "block_rule": "P1: 2000 event liên tiếp ở giữa P1 (bắt đầu tại len(P1)//2 - 1000). P2: 1000 event liên tiếp ở giữa P2 (bắt đầu tại len(P2)//2 - 500). Không dùng nhãn để chọn.",
+    "control": "run monitor-control: 2000 event P1. Không có dịch có chủ đích.",
+    "shift": "run monitor-shift: 1000 event P1 đầu block rồi 1000 event P2. Điểm chuyển ở event thứ 1001 (dịch theo thời gian thật, gồm đổi cách mã hóa ô trống của ba cột FTP/HTTP đã thấy ở #115 và #126)."
+  },
+  "acceptance_declared_now": [
+    "A1: Feature monitor đọc qua API trùng payload simulator đã gửi và được nhận (HTTP 2xx) cho mọi event của cả hai run (so sánh giá trị sau chuẩn hóa JSON).",
+    "A2: Run control: không cửa sổ nào có missingness_alert.",
+    "A3: Run shift: mọi cửa sổ nằm hoàn toàn sau điểm chuyển có missingness_alert cho cả ba cột FTP/HTTP.",
+    "A4: Run shift: cửa sổ đầu tiên có missingness_alert không bắt đầu trước điểm chuyển quá một cửa sổ (không báo sớm trước khi dịch xảy ra), và độ trễ phát hiện tính bằng event sau điểm chuyển <= 250 + 250."
+  ],
+  "descriptive_only": [
+    "Số cửa sổ PSI alarm/warn và persistent_psi_alarm ở run control (tỷ lệ báo động nền với cửa sổ 250 và max trên 43 feature).",
+    "Feature có PSI cao nhất ở run shift sau điểm chuyển.",
+    "Thời gian thực từ lúc event được nhận tới lúc monitor đọc được (độ trễ poll)."
+  ],
+  "limits": [
+    "Reference 500 event là ước lượng nhiễu; PSI với cửa sổ 250 có nền nhiễu khác 0 kể cả khi không dịch.",
+    "Cohort lấy từ validation đã dùng chọn model/ngưỡng; ở đây chỉ dùng kiểm monitor không nhãn.",
+    "Chưa có cảnh báo gửi ra ngoài (alertmanager, issue); report nằm trong artifact CI."
+  ],
+  "compute": "Dựng cohort trên máy thuê (Vast, trần chi phí người dùng duyệt); chạy monitor trong CI. Không chạy trên máy cá nhân."
+}

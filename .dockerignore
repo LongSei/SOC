@@ -21,6 +21,7 @@
 deployment/server.env
 **/server.env
 deployment/monitoring/secrets
+deployment/monitor-status
 deployment/server.pid
 deployment/server.log
 *.pem
@@ -59,6 +60,14 @@ ml/reports
 !ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42
 ml/experiments
 evaluation/reports
+# Ngoại lệ tối thiểu cho image monitor (target `monitor` của deployment/Dockerfile): chỉ 3 file ngưỡng đã khóa
+# mà evaluation/monitor_follow.py đọc (mc.THRESHOLDS, mtd.THRESHOLDS, mtd.SUPPORT). File chưa có trên branch
+# thì không vào context; monitor khi đó báo kênh tương ứng available=false, không bịa số.
+!evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json
+!evaluation/reports/v1.0.0-A-monitor-ttl-drift/thresholds.ttl.v1.json
+!evaluation/reports/v1.0.0-A-monitor-ttl-drift/ttl-support.v1.json
+# Ground truth/metadata có nhãn của evaluator, không đưa vào image nào.
+evaluation/fixtures
 handoffs
 docs
 versions

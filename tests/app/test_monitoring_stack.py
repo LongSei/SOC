@@ -26,7 +26,10 @@ ALERTS = MONITORING / "alerts.yml"
 DATASOURCE = MONITORING / "grafana" / "provisioning" / "datasources" / "prometheus.yml"
 DASH_PROVIDER = MONITORING / "grafana" / "provisioning" / "dashboards" / "soc-copilot.yml"
 DASHBOARD = MONITORING / "grafana" / "dashboards" / "soc-overview.json"
+OPS_DASHBOARD = MONITORING / "grafana" / "dashboards" / "soc-operations.json"
+DASHBOARDS = sorted((MONITORING / "grafana" / "dashboards").glob("*.json"))
 SMOKE = DEPLOY / "monitoring_smoke.py"
+MONITOR_FIXTURE = ROOT / "tests" / "app" / "fixtures" / "monitor_status" / "monitor-status.ttl_shift.json"
 WORKFLOW = ROOT / ".github" / "workflows" / "container.yml"
 MONITORING_SERVICES = ("prometheus", "grafana")
 # Label Prometheus gắn khi scrape (job/instance) và label tĩnh trong static_configs.
@@ -35,6 +38,8 @@ EXTRA_METRICS = {"up": TARGET_LABELS}
 PROMQL_WORDS = {"by", "without", "on", "ignoring", "group_left", "group_right", "bool", "and", "or",
                 "unless", "offset"}
 GROUPING = re.compile(r"\b(?:by|without|on|ignoring)\s*\(([^)]*)\)")
+# Biến Grafana ($window, ${window}, $__rate_interval) không phải metric.
+GRAFANA_VAR = re.compile(r"\$\{?\w+\}?")
 
 
 def _exported_metrics() -> dict:
@@ -51,8 +56,10 @@ def _exported_metrics() -> dict:
         "process": {"since_ms": 1000, "counters": {"ingest_http_201": 1, "http_500": 1}},
     }
     info = {"ml_adapter": "bundle", "policy_version": "p", "model_version": "m", "threshold": "0.5"}
+    # Trạng thái monitor có đủ kênh và degraded để mọi họ soc_monitor_* có sample và label.
+    monitor = json.loads(MONITOR_FIXTURE.read_text(encoding="utf-8"))
     metrics: dict = {}
-    for line in render_prometheus(snapshot, info).splitlines():
+    for line in render_prometheus(snapshot, info, monitor).splitlines():
         if line.startswith("# TYPE "):
             metrics.setdefault(line.split(" ")[2], set())
         elif not line.startswith("#"):
@@ -67,7 +74,7 @@ EXPORTED = _exported_metrics()
 
 def parse_promql(expr: str):
     """(metric names, label names) dùng trong biểu thức PromQL đơn giản của repo này."""
-    text = re.sub(r'"(?:[^"\\]|\\.)*"', '""', expr)
+    text = GRAFANA_VAR.sub(" 1m ", re.sub(r'"(?:[^"\\]|\\.)*"', '""', expr))
     labels = set()
     for body in re.findall(r"\{([^}]*)\}", text):
         labels |= set(re.findall(r"([a-zA-Z_][a-zA-Z0-9_]*)\s*(?:=~|!~|!=|=)", body))
@@ -83,7 +90,19 @@ def parse_promql(expr: str):
     return names, labels
 
 
+def _balanced(expr: str) -> bool:
+    """Ngoặc (), [], {} cân bằng ngoài chuỗi (kiểm cú pháp tối thiểu, không thay promtool)."""
+    stack, pairs = [], {")": "(", "]": "[", "}": "{"}
+    for char in re.sub(r'"(?:[^"\\]|\\.)*"', '""', expr):
+        if char in "([{":
+            stack.append(char)
+        elif char in pairs and (not stack or stack.pop() != pairs[char]):
+            return False
+    return not stack
+
+
 def _assert_known(expr: str, legend: str = "") -> set:
+    assert _balanced(expr), f"ngoặc không cân bằng: {expr}"
     names, labels = parse_promql(expr)
     assert names, f"không tìm thấy metric trong {expr!r}"
     known = {**EXPORTED, **EXTRA_METRICS}
@@ -101,8 +120,8 @@ def _alert_rules():
     return [rule for group in groups for rule in group["rules"]]
 
 
-def _dashboard_targets():
-    dashboard = json.loads(DASHBOARD.read_text(encoding="utf-8"))
+def _dashboard_targets(path=DASHBOARD):
+    dashboard = json.loads(path.read_text(encoding="utf-8"))
     return [(panel, target) for panel in dashboard["panels"] for target in panel.get("targets", [])]
 
 
@@ -144,9 +163,11 @@ def test_alert_rules_shape_and_match_smoke_test():
     tree = ast.parse(SMOKE.read_text(encoding="utf-8"))
     consts = {node.targets[0].id: ast.literal_eval(node.value) for node in tree.body
               if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-              and node.targets[0].id in ("EXPECTED_ALERTS", "DASHBOARD_UID", "DATASOURCE_UID")}
+              and node.targets[0].id in ("EXPECTED_ALERTS", "DASHBOARD_UID", "OPS_DASHBOARD_UID",
+                                         "DATASOURCE_UID")}
     assert set(consts["EXPECTED_ALERTS"]) == set(names)
     assert consts["DASHBOARD_UID"] == json.loads(DASHBOARD.read_text(encoding="utf-8"))["uid"]
+    assert consts["OPS_DASHBOARD_UID"] == json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))["uid"]
     assert consts["DATASOURCE_UID"] == yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]["uid"]
 
 
@@ -165,6 +186,109 @@ def test_dashboard_uses_only_exported_metrics_and_required_panels():
     datasource_uid = yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]["uid"]
     for panel, target in targets:
         assert panel["datasource"]["uid"] == datasource_uid == target["datasource"]["uid"]
+
+
+@pytest.mark.parametrize("path", DASHBOARDS, ids=lambda p: p.name)
+def test_every_dashboard_uses_exported_metrics_and_provisioned_datasource(path):
+    dashboard = json.loads(path.read_text(encoding="utf-8"))
+    assert dashboard["editable"] is False and dashboard["uid"]
+    ids = [panel["id"] for panel in dashboard["panels"]]
+    assert len(ids) == len(set(ids))
+    datasource_uid = yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]["uid"]
+    targets = _dashboard_targets(path)
+    assert targets
+    for panel, target in targets:
+        _assert_known(target["expr"], target.get("legendFormat", ""))
+        assert panel["datasource"]["uid"] == datasource_uid == target["datasource"]["uid"]
+    variables = {var["name"] for var in dashboard.get("templating", {}).get("list", [])}
+    for _, target in targets:
+        used = set(re.findall(r"\$\{?(\w+)\}?", target["expr"])) - {"__rate_interval", "__interval", "__range"}
+        assert used <= variables, (path.name, used - variables)
+
+
+def test_dashboard_uids_unique():
+    uids = [json.loads(path.read_text(encoding="utf-8"))["uid"] for path in DASHBOARDS]
+    assert len(uids) == len(set(uids)) and {"soc-overview", "soc-operations"} <= set(uids)
+
+
+def _percent_refs(panel):
+    """refId hiển thị dạng phần trăm (unit mặc định của panel hoặc override theo refId)."""
+    refs = {target["refId"] for target in panel.get("targets", [])}
+    defaults = panel["fieldConfig"]["defaults"].get("unit")
+    percent = set(refs) if defaults in ("percent", "percentunit") else set()
+    for override in panel["fieldConfig"].get("overrides", []):
+        if override["matcher"]["id"] != "byFrameRefID":
+            continue
+        for prop in override["properties"]:
+            if prop["id"] == "unit":
+                (percent.add if prop["value"] in ("percent", "percentunit") else percent.discard)(
+                    override["matcher"]["options"])
+    return percent
+
+
+def test_ops_dashboard_content_rules():
+    """AGENTS.md mục 7: không hiện score như xác suất, Not flagged không phải an toàn, tỉ lệ kèm số đếm."""
+    dashboard = json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))
+    panels = dashboard["panels"]
+    for panel in panels:
+        targets = panel.get("targets", [])
+        # Không có metric/label score; không nhóm theo category tấn công.
+        used = set().union(*(set().union(*parse_promql(target["expr"])) for target in targets)) if targets else set()
+        assert not {word for word in used if re.search(r"score|attack|categor", word, re.I)}, panel["title"]
+        percent = _percent_refs(panel) if targets else set()
+        ratio_refs = {target["refId"] for target in targets if re.search(r"\)\s*/\s*\(", target["expr"])}
+        # Mọi tỉ lệ hiển thị dạng phần trăm, và panel đó có ít nhất một series số đếm (mẫu số/tử số).
+        assert ratio_refs <= percent, (panel["title"], ratio_refs - percent)
+        if percent:
+            counts = {target["refId"] for target in targets} - percent
+            assert counts, f"tỉ lệ không kèm số đếm: {panel['title']}"
+        # Mẫu số bằng 0 không được hiện thành 0%: tỉ lệ chia cho (mẫu số > 0), không clamp_min(..., 1).
+        for target in targets:
+            if target["refId"] in ratio_refs:
+                assert "> 0)" in target["expr"], panel["title"]
+        title = panel["title"].lower()
+        assert "an toàn" not in title and "normal" not in title and "safe" not in title, panel["title"]
+    text = next(panel for panel in panels if panel["type"] == "text")["options"]["content"]
+    for phrase in ("không hiển thị score", "Score không phải xác suất", "Not flagged",
+                   "Không chứng minh lưu lượng an toàn", "Chưa có metric"):
+        assert phrase in text, phrase
+
+
+def test_fallback_rule_counts_brief_result_failures():
+    """Fallback theo brief job: counter BriefResult (gồm failure job done) + job failed/expired ở hàng đợi.
+
+    Không dùng hiệu gauge brief_status của alert (sai khi retry/tạo lại brief, bị clamp).
+    """
+    rule = next(rule for rule in _alert_rules() if rule["alert"] == "SocBriefFallbackRateHigh")
+    expr = rule["expr"]
+    names, labels = parse_promql(expr)
+    assert names == {"soc_brief_results_total", "soc_brief_jobs"} and labels == {"status"}
+    assert 'increase(soc_brief_results_total{status="failure"}[30m])' in expr
+    assert 'delta(soc_brief_jobs{status=~"failed|expired"}[30m])' in expr
+    assert re.search(r"\)\s*>=\s*10\s*$", expr) and " and " in expr and "> 0)" in expr
+
+
+def _ops_panel(panel_id):
+    dashboard = json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))
+    return next(panel for panel in dashboard["panels"] if panel["id"] == panel_id)
+
+
+def test_ops_fallback_panels_use_brief_result_counter_and_consistent_ratio():
+    """Lý do fallback lấy error_code từ soc_brief_results_total; tỉ lệ dùng đúng biểu thức số đếm."""
+    reasons = {t["refId"]: t for t in _ops_panel(23)["targets"]}
+    assert reasons["B"]["expr"] == ('round(sum by (error_code) (increase(soc_brief_results_total'
+                                    '{status="failure"}[$window]))) > 0')
+    assert "{{error_code}}" in reasons["B"]["legendFormat"]
+    assert "chưa export" not in json.dumps(_ops_panel(23), ensure_ascii=False)
+    counts = {t["refId"]: t["expr"] for t in _ops_panel(21)["targets"]}
+    series = {t["refId"]: t["expr"] for t in _ops_panel(22)["targets"]}
+    failed, ratio = counts["B"], counts["C"]
+    assert ratio == series["A"] and ratio.startswith(failed + " / (")
+    assert ratio == f"{failed} / ({series['B']} > 0)"
+    for expr in (*counts.values(), *series.values()):
+        assert "soc_alerts_by_brief_status" not in expr and "offset" not in expr
+    text = _ops_panel(1)["options"]["content"]
+    assert "`error_code` của BriefResult lỗi" not in text and "soc_brief_results_total" in text
 
 
 def test_prometheus_scrapes_backend_with_credentials_file_only():
@@ -249,11 +373,11 @@ def test_workflow_monitoring_smoke_job():
     assert "build-smoke" in workflow["jobs"]
 
 
-@pytest.mark.parametrize("path", [PROMETHEUS, ALERTS, DATASOURCE, DASH_PROVIDER, DASHBOARD, SMOKE, COMPOSE,
+@pytest.mark.parametrize("path", [PROMETHEUS, ALERTS, DATASOURCE, DASH_PROVIDER, DASHBOARD, OPS_DASHBOARD, SMOKE, COMPOSE,
                                   DEPLOY / "RUNBOOK.md", WORKFLOW])
 def test_monitoring_files_have_no_em_dash_or_local_paths(path):
     text = path.read_text(encoding="utf-8")
-    assert "—" not in text
+    assert "\u2014" not in text
     assert not re.search(r"/(Users|home|Volumes)/[\w.-]+", text)
 
 
@@ -261,3 +385,75 @@ def test_token_directory_is_ignored():
     assert "deployment/monitoring/secrets/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "deployment/monitoring/secrets" in (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
     assert not (MONITORING / "secrets").exists() or not any((MONITORING / "secrets").iterdir())
+
+
+MONITOR_ROW = "Sức khỏe model (monitor drift theo lô)"
+STALE_SECONDS = 900  # 3 x SOC_MONITOR_EVERY_S mặc định (300 s) của service monitor (alerts.yml)
+
+
+def test_ops_dashboard_model_health_row():
+    """Một hàng Sức khỏe model trên dashboard vận hành, chỉ dùng soc_monitor_*; không thêm dashboard."""
+    assert {path.name for path in DASHBOARDS} == {"soc-overview.json", "soc-operations.json"}
+    panels = json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))["panels"]
+    rows = [panel for panel in panels if panel["type"] == "row" and "Sức khỏe model" in panel["title"]]
+    assert [row["title"] for row in rows] == [MONITOR_ROW]
+    start = panels.index(rows[0])
+    following = panels[start + 1:]
+    assert following and all(panel["type"] != "row" for panel in following)
+    used = set()
+    for panel in following:
+        for target in panel["targets"]:
+            names = _assert_known(target["expr"], target.get("legendFormat", ""))
+            assert all(name.startswith("soc_monitor_") for name in names), target["expr"]
+            used |= names
+    assert used == {"soc_monitor_degraded", "soc_monitor_channel_alarm", "soc_monitor_last_run_timestamp_seconds",
+                    "soc_monitor_windows_total", "soc_monitor_status_available", "soc_monitor_channel_statistic",
+                    "soc_monitor_channel_threshold", "soc_monitor_model_matches_serving"}
+    assert not any("shadow" in json.dumps(panel).lower() for panel in following)
+    degraded = next(panel for panel in following if panel["targets"][0]["expr"] == "soc_monitor_degraded")
+    texts = {m["text"] for mapping in degraded["fieldConfig"]["defaults"]["mappings"] for m in mapping["options"].values()}
+    assert "Detector suy giảm: rủi ro bỏ sót tăng" in texts
+    age = next(panel for panel in following if any("time() -" in t["expr"] for t in panel["targets"]))
+    assert age["fieldConfig"]["defaults"]["thresholds"]["steps"][-1]["value"] == STALE_SECONDS
+    for panel in following:
+        if panel["type"] == "timeseries":
+            assert panel["fieldConfig"]["defaults"]["unit"] not in ("percent", "percentunit")
+
+
+def test_model_health_alerts():
+    rules = {rule["alert"]: rule for rule in _alert_rules()}
+    degraded, stale = rules["SocTTLDriftDegraded"], rules["SocMonitorStale"]
+    mismatch, unavailable = rules["SocMonitorModelMismatch"], rules["SocMonitorUnavailable"]
+    # Degraded chỉ báo khi file thuộc đúng model đang phục vụ.
+    assert degraded["expr"].strip() == "soc_monitor_degraded == 1 and on() soc_monitor_model_matches_serving == 1"
+    assert mismatch["expr"].strip() == "soc_monitor_model_matches_serving == 0"
+    assert mismatch["labels"]["severity"] == "warning"
+    # File thiếu/hỏng: luật riêng chờ ngắn để degraded tự resolve không im lặng.
+    assert unavailable["expr"].strip() == "soc_monitor_status_available == 0"
+    assert unavailable["labels"]["severity"] == "warning" and int(unavailable["for"][:-1]) <= 5
+    # Stale chỉ theo thời gian: không có sample khi chưa từng có file, nên stack mới không báo trùng.
+    assert parse_promql(stale["expr"])[0] == {"soc_monitor_last_run_timestamp_seconds"}
+    assert stale["expr"].strip() == f"time() - soc_monitor_last_run_timestamp_seconds > {STALE_SECONDS}"
+    for rule in (degraded, stale, mismatch, unavailable):
+        text = rule["annotations"]["summary"] + rule["annotations"]["description"]
+        assert "RUNBOOK-degraded-mode.md" in text and "RUNBOOK.md mục 8" in text
+    assert "Detector suy giảm: rủi ro bỏ sót tăng" in degraded["annotations"]["summary"]
+    assert "không suy ra detector ổn" in unavailable["annotations"]["summary"]
+    monitor_rules = [name for name, rule in rules.items() if "soc_monitor_" in rule["expr"]]
+    assert sorted(monitor_rules) == ["SocMonitorModelMismatch", "SocMonitorStale", "SocMonitorUnavailable",
+                                     "SocTTLDriftDegraded"]
+    comments = ALERTS.read_text(encoding="utf-8")
+    assert "Không tự tắt khi file cũ" not in comments and "TỰ RESOLVE" in comments
+
+
+def test_monitor_status_dir_created_before_compose_up():
+    """create_host_path tạo thư mục owner root: RUNBOOK phải mkdir trước mọi lệnh compose up có backend."""
+    text = (DEPLOY / "RUNBOOK.md").read_text(encoding="utf-8")
+    lines = text.splitlines()
+    ups = [i for i, line in enumerate(lines) if line.startswith("docker compose") and " up -d" in line
+           or line.strip().endswith("up -d --build") and "docker compose" in lines[i - 1]]
+    assert ups
+    for i in ups:
+        before = "\n".join(lines[max(0, i - 12):i])
+        assert "mkdir -p deployment/monitor-status" in before, lines[i]
+    assert "compose tạo rỗng" not in COMPOSE.read_text(encoding="utf-8")

@@ -8,6 +8,7 @@ import { BriefFailedNotice } from "./alerts/BriefFailedNotice";
 import { ActionDialog } from "./actions/ActionDialog";
 import { IncidentBrief } from "./brief/IncidentBrief";
 import { LoginPanel } from "./shell/LoginPanel";
+import { DegradedBanner } from "./shell/DegradedBanner";
 import { BriefFailureToasts } from "./shell/BriefFailureToasts";
 import {
   BRIEF_TOAST_CONFIG,
@@ -219,6 +220,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-page text-ink font-sans">
+      <DegradedBanner health={health?.detector_health} />
       <div className="flex justify-end items-center gap-3 px-6 pt-2 text-xs text-muted">
         <span>
           {session.user_id} ({canAct ? "analyst" : "reader"}

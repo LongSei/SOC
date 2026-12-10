@@ -60,6 +60,17 @@ def _queue_status() -> Dict[str, Any]:
             "deadline_s": settings.brief_deadline_s}
 
 
+def _detector_health() -> Dict[str, Any]:
+    from app.backend.api.metrics import model_info
+    from app.backend.services import monitor_status
+
+    try:
+        serving = monitor_status.serving_model(model_info())
+    except Exception:  # noqa: BLE001 - không biết model đang chạy thì model_match = False, status không hỏng
+        serving = None
+    return monitor_status.detector_health(monitor_status.current(), settings.degraded_runbook_url, serving=serving)
+
+
 router = APIRouter(tags=["health"])
 status_router = APIRouter(prefix="/api/v1", tags=["health"])
 
@@ -100,6 +111,9 @@ def system_status() -> Dict[str, Any]:
         # Giữ cho UI cũ: true khi có profile JSON Schema (UI tắt nút gửi event giả).
         "event_schema_validation": validation["profile"] == "json-schema",
         "brief_worker": _brief_worker_status(),
+        # F13: trạng thái detector từ file monitor-status.v1 (producer A). Trường ngoài contract catalog
+        # (endpoint status không có schema trong contracts/); không đổi Event/Alert/BriefResult.
+        "detector_health": _detector_health(),
         "limits": {"max_body_bytes": settings.max_body_bytes, "max_batch_events": settings.max_batch_events,
                    "ingest_rate_per_s": settings.ingest_rate_per_s, "brief_queue_max": settings.brief_queue_max},
         "timestamp_ms": int(time.time() * 1000),
@@ -147,6 +161,22 @@ def _workers_ok() -> bool:
     return get_brief_queue().running
 
 
+def _brief_llm_configured() -> bool:
+    """Mode LLM thật (SOC_BRIEF_WORKER=gemini, mọi LLM_PROVIDER): provider cần dùng đã đủ cấu hình.
+
+    Thiếu key -> False (503) thay vì báo sẵn sàng rồi mọi brief failure ERR_LLM_CONFIG.
+    Alert vẫn được ghi; chỉ trạng thái readiness phản ánh cấu hình sai.
+    """
+    if not settings.auto_dispatch_brief or settings.brief_worker != "gemini":
+        return True
+    try:
+        from app.backend.services.brief_worker import get_brief_runner
+
+        return get_brief_runner().config_error is None
+    except Exception:
+        return False
+
+
 def _readiness() -> tuple:
     auth = describe_auth()
     ml = _ml_serving_check()
@@ -156,6 +186,7 @@ def _readiness() -> tuple:
         "credentials_configured": auth["mode"] == "dev-open" or any(auth["credentials_per_role"].values()),
         "ml_adapter_loaded": bool(ml["ok"]),
         "brief_workers_running": _workers_ok(),
+        "brief_llm_configured": _brief_llm_configured(),
     }
     reasons = {} if ml["ok"] else {"ml_adapter_loaded": ml.get("code")}
     return checks, reasons

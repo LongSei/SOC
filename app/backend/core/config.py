@@ -86,7 +86,8 @@ class Settings:
     # Mock latency & flags
     auto_dispatch_brief: bool = os.getenv("SOC_AUTO_DISPATCH_BRIEF", "true").lower() in ("1", "true", "yes")
     # Worker brief: "mock" (mặc định, tests v0.1), "stub" (BriefWorker D + retrieval thật, generator
-    # xác định), "gemini" (BriefWorker D + Gemini; thiếu key -> failure, không fallback), "disabled".
+    # xác định), "gemini" (BriefWorker D + LLM thật; provider theo LLM_PROVIDER của D: gemini mặc định,
+    # openrouter, gemini_then_openrouter; thiếu key -> failure ERR_LLM_CONFIG, không fallback stub), "disabled".
     brief_worker: str = os.getenv("SOC_BRIEF_WORKER", "mock").strip().lower()
     # Chạy worker stub/gemini nền để request ingest không chờ LLM; tắt (false) chỉ cho tests.
     brief_async: bool = os.getenv("SOC_BRIEF_ASYNC", "true").lower() in ("1", "true", "yes")
@@ -98,6 +99,8 @@ class Settings:
     # thử + backoff trong D_LLM_TOTAL_DEADLINE_SECONDS (mặc định 60 s, llm/config.py chặn tối đa
     # 120 s); 240 s chừa biên cho retrieval/ghi kết quả. Lease ngắn hơn làm worker khác nhận lại job
     # và gọi LLM lần nữa.
+    # LLM_PROVIDER=gemini_then_openrouter: deadline Gemini (<= 120 s) + backoff (<= 1,5 s)
+    # + một lần OpenRouter (<= 60 s) <= 182 s, vẫn dưới lease mặc định.
     brief_lease_s: float = float(os.getenv("SOC_BRIEF_LEASE_S", "240"))
     brief_deadline_s: float = float(os.getenv("SOC_BRIEF_DEADLINE_S", "900"))
     brief_retry_backoff_s: float = float(os.getenv("SOC_BRIEF_RETRY_BACKOFF_S", "5"))
@@ -119,6 +122,20 @@ class Settings:
     # Giới hạn tốc độ theo principal cho POST /api/v1/events (event/giây, cửa sổ 1 s, trong
     # process). 0 = tắt. Mặc định 0: simulator A chạy 200 event/s; bật khi đã chốt DEC05.
     ingest_rate_per_s: int = int(os.getenv("SOC_INGEST_RATE_PER_S", "0"))
+
+    # File trạng thái monitor theo lô (monitor-status.v1, producer A). Rỗng = chưa cấu hình: /metrics chỉ có
+    # soc_monitor_status_available 0. Chỉ đọc; backend không chạy monitor.
+    monitor_status_path: str = os.getenv("SOC_MONITOR_STATUS_PATH", "").strip()
+    # Tuổi lần chạy monitor (giây) mà quá thì detector_health.stale = true (banner "số liệu đã cũ"). Mặc định
+    # 93600 (26 giờ) cho monitor theo lô hằng ngày; compose đặt 900 (3 x SOC_MONITOR_EVERY_S mặc định của service
+    # monitor), khớp SocMonitorStale trong deployment/monitoring/alerts.yml.
+    monitor_stale_after_s: int = int(os.getenv("SOC_MONITOR_STALE_AFTER_S", "93600"))
+    # Link runbook chế độ suy giảm hiện trên banner UI khi monitor báo degraded (F13). Mặc định trỏ mục
+    # "Sức khỏe model" của deployment/RUNBOOK.md trên GitHub; đặt URL nội bộ nếu demo không có mạng.
+    degraded_runbook_url: str = os.getenv(
+        "SOC_DEGRADED_RUNBOOK_URL",
+        "https://github.com/LongSei/SOC/blob/main/deployment/RUNBOOK.md#sức-khỏe-model-monitor-drift-theo-lô",
+    ).strip()
 
 
 _TRUE = ("1", "true", "yes", "on")
