@@ -254,7 +254,7 @@
       "id": 11,
       "type": "timeseries",
       "title": "Alert mới trong $window theo priority",
-      "description": "Số alert tạo trong cửa sổ trượt $window, theo priority (increase của soc_alerts_total, làm tròn). Dùng để quyết định nhân lực triage. Unscored là lỗi ML, cần xử lý theo runbook ML chứ không triage như alert có kết luận. Policy binary-review hiện chỉ sinh Medium (High/Critical chưa bật).",
+      "description": "Số alert tạo trong cửa sổ trượt $window, theo priority (increase của soc_alerts_total, làm tròn). Dùng để quyết định nhân lực triage. Unscored là lỗi ML, cần xử lý theo runbook ML chứ không triage như alert có kết luận. Ở chế độ binary-review, policy chỉ sinh Medium (Review Required, tức cần xem xét); tầng High/Critical tắt.",
       "datasource": {
         "type": "prometheus",
         "uid": "soc-prometheus"
