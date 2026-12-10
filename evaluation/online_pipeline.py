@@ -12,6 +12,10 @@ Model production/shadow: nếu có ``ml/registry/models.v1.json`` (#127/#132) th
 ``production`` (server chạy bundle đó qua SOC_ML_BUNDLE_DIR/SOC_ML_THRESHOLD_OVERRIDE) và shadow là entry
 stage ``shadow`` đầu tiên khi không truyền ``--candidate-bundle``. Không có registry thì giữ hành vi cũ:
 production là ``ml/bundle`` với ngưỡng của bundle, shadow chỉ khi truyền ``--candidate-bundle``.
+
+Kênh ttl_drift (protocol ttl-drift.v1): nếu có ngưỡng và support trong
+``evaluation/reports/v1.0.0-A-monitor-ttl-drift/`` thì mỗi cohort có thêm ``ttl_drift`` (reference 500 event
+not_flagged theo prediction được phục vụ, cửa sổ 250). Chỉ mô tả, không vào acceptance v1.
 """
 from __future__ import annotations
 
@@ -30,6 +34,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from evaluation import monitor_ttl_drift as mtd
 from evaluation import online_monitor as om
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -215,6 +220,7 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
         raise FileExistsError("Choose a new output directory")
     ref_doc = json.loads(Path(reference_path).read_text())
     ref = om.FrozenReference(ref_doc)
+    ttl_config = mtd.load_live_config()
     models = resolve_models(registry_path)
     prod_setup = production_setup(models, production_bundle)
     production = load_adapter(prod_setup["load_dir"], prod_setup.get("threshold"))
@@ -276,6 +282,12 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
                     "parity": om.parity(served, rescored),
                     "shadow": om.shadow(served, cand) if cand is not None else candidate_info,
                 }
+                if ttl_config:
+                    ok = [bool(s) and s.get("status") == "success" for s in served]
+                    nf = [o and int(s.get("binary_prediction") or 0) == 0 for o, s in zip(ok, served)]
+                    fl = [o and int(s.get("binary_prediction") or 0) == 1 for o, s in zip(ok, served)]
+                    cohorts[name]["ttl_drift"] = {"thresholds_file": ttl_config["thresholds_file"],
+                                                  **mtd.offline_windows(frame, nf, fl, ttl_config)}
                 if name == "demo":
                     labels = om.read_ground_truth(DEMO / "evaluator/ground_truth.csv")
                     keys = [(e["run_id"], e["event_id"]) for e in accepted]
@@ -321,10 +333,23 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
               "acceptance": acceptance}
     output_dir.mkdir(parents=True)
     (output_dir / "online-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-    (output_dir / "summary.md").write_text(om.summary_markdown(report), encoding="utf-8")
+    (output_dir / "summary.md").write_text(om.summary_markdown(report) + ttl_summary(cohorts), encoding="utf-8")
     (output_dir / "server.log").write_text(server_log[-200_000:])
     print(json.dumps(acceptance, indent=2))
     return 0 if all(acceptance.values()) else 1
+
+
+def ttl_summary(cohorts: Dict[str, Any]) -> str:
+    rows = [(n, c["ttl_drift"]) for n, c in cohorts.items() if c.get("ttl_drift")]
+    if not rows:
+        return ""
+    lines = ["", "## Kênh ttl_drift (ttl-drift.v1, mô tả)", "",
+             "| Cohort | Reference | Cửa sổ | Alarm | Đặc trưng alarm |", "|---|---|---:|---:|---|"]
+    for name, t in rows:
+        feats = sorted({f for w in t["windows"] for f in w["features"]})
+        lines.append(f"| {name} | {'đủ' if t['reference_ready'] else 'chưa đủ 500 not_flagged'} | {len(t['windows'])} | "
+                     f"{t.get('alarm_windows', 0)} | {', '.join(feats) or '-'} |")
+    return "\n".join(lines) + "\n"
 
 
 def main(argv: Optional[List[str]] = None) -> int:
