@@ -116,7 +116,8 @@ Protocol khai báo trước:
   cặp event, feature evidence của quan sát đã kích hoạt có thẻ trong context), giữ đủ chỉ số v3, thêm số từ context.
   So với R9. Cửa sổ 197 và 142 đã dùng để thiết kế nên kết quả trên đó chỉ là dev; xác nhận cần
   `data/fixtures/unsw-v2-confirm2-val`. Workflow CI chạy v4 vào `$OUT/v4`, `$OUT/v4-confirm` (và `$OUT/v4-confirm2` nếu
-  fixture đã có).
+  fixture đã có). Lần chạy dev CI 48480883927: R10 đạt luật ở 142 nhưng trượt ở 197 (feature_coverage), R11 trượt cả hai;
+  kết quả ở `llm/lab/reports/v4-run-48480883927/`.
 - `llm/lab/diagnostic.gen-r9.json`, `llm/lab/generation-guard.v2.json`: chẩn đoán claim bị loại ở R9 và guard v2.
   Chấm lại offline bằng `python -m llm.lab.generation_eval rescore` (phát lại output đã lưu, không gọi API). Kết quả ở
   `llm/lab/reports/diag-gen-r9-20261210/`.
