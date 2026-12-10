@@ -259,7 +259,7 @@ def test_r10_r11_on_real_profiles_deterministic(fake_embedder):
 def test_v4_variant_ids():
     assert list(variants.V4_ORDER) == ["R9", "R10", "R11"]
     assert variants.VARIANTS["R10"]["extends"] == "R9" and variants.VARIANTS["R11"]["extends"] == "R10"
-    assert variants.NEEDS_TAIL_RARITY == {"R11"}
+    assert variants.NEEDS_TAIL_RARITY == {"R11", "R15"}
 
 
 # --- evidence_card_recall ---------------------------------------------------------------------------------------

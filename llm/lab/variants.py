@@ -166,11 +166,27 @@ VARIANTS.update({
     },
 })
 
+# --- Protocol v6 (llm/lab/protocol.v6.json): R10 + 1 chỗ dành cho feature lệch nhất theo vị trí phân vị train, khử
+# đồng nghĩa. Không đổi R0-R11. Số R12-R14 đã dùng ở protocol v5 (PR #143) nên variant mới là R15.
+VARIANTS.update({
+    "R15": {
+        "id": "R15", "extends": "R10", "protocol": "v6",
+        "technique": "R10 + 1 chỗ dành cho feature lệch nhất (vị trí phân vị train) + khử đồng nghĩa",
+        **_R_BASE, "graph": True, "graph_max": 2, "grounding_filter": True, **_EVIDENCE,
+        "reserved_deviation_slots": 1, "reserved_deviation_score": "tail", "reserved_same_meaning": True,
+        "paper": "R10 + xếp hạng không phụ thuộc thang theo phân vị train (tail_rarity của v4) cho đúng 1 chỗ dành riêng",
+        "note": "Bằng chứng tối đa 5 thẻ; 1 chỗ cho feature lệch nhất chưa có thẻ và không đồng nghĩa cùng chiều với thẻ "
+                "đã có; không có ứng viên thì trả chỗ cho bằng chứng; lấp chỗ trống như R10.",
+    },
+})
+
 DEFAULT_ORDER = ("V0", "V1", "V2", "V2d", "V3", "V4", "V5", "V6", "V7")
 V3_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9")
 V2_ORDER = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7")
 V4_ORDER = ("R9", "R10", "R11")
-NEEDS_TAIL_RARITY = frozenset(v for v, c in VARIANTS.items() if c.get("deviation_score") == "tail")
+V6_ORDER = ("R9", "R10", "R15")
+NEEDS_TAIL_RARITY = frozenset(v for v, c in VARIANTS.items()
+                              if "tail" in (c.get("deviation_score"), c.get("reserved_deviation_score")))
 NEEDS_DENSE = frozenset(v for v, c in VARIANTS.items() if c.get("dense"))
 NEEDS_RERANK = frozenset(v for v, c in VARIANTS.items() if c.get("rerank"))
 

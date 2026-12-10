@@ -21,6 +21,9 @@ Thành phần (bật/tắt theo variant config, xem ``llm/lab/variants.py``):
 - Ô bằng chứng tất định (protocol v4, R10/R11, ``evidence_slot``): mỗi quan sát đã kích hoạt lấy 1 thẻ feature
   evidence, còn chỗ thì lấy feature lệch, trần ``explain_max`` thẻ. R11 thêm xếp hạng theo ``tail_rarity`` và gộp
   feature cùng nghĩa (``merge_same_meaning``).
+- Chỗ dành riêng (protocol v6, R15, ``reserved_deviation_slots``): bằng chứng tối đa ``explain_max - 1`` thẻ, 1 chỗ
+  cho feature lệch nhất theo ``tail_rarity`` (vị trí phân vị train) chưa có thẻ và không đồng nghĩa cùng chiều
+  (``V6_SAME_MEANING_GROUPS``) với thẻ đã có; không có ứng viên thì trả chỗ cho bằng chứng.
 
 fastembed chỉ được import khi tạo ``FastEmbedEmbedder``/``FastEmbedReranker``. Hàm retrieve chỉ nhận features
 (kiểm key cấm) và profile; không có tham số nào cho nhãn.
@@ -389,11 +392,94 @@ def _redundant(feature: str, chosen: list[str], observations: list[Mapping[str, 
     return False
 
 
+# Protocol v6 (R15): nhóm đồng nghĩa khai báo trước; đồng nghĩa chỉ khi cùng nhóm VÀ cùng chiều lệch trong profile.
+V6_SAME_MEANING_GROUPS = {
+    "dst_volume": ("dbytes", "dpkts", "dload"),
+    "src_volume": ("sbytes", "spkts", "sload"),
+}
+V6_FEATURE_GROUP = {f: g for g, members in V6_SAME_MEANING_GROUPS.items() for f in members}
+LOW_BANDS = frozenset({"<=p10"})
+HIGH_BANDS = frozenset({">p90", ">max_edge"})
+
+
+def deviation_direction(band: Any) -> str | None:
+    """'low' cho '<=p10', 'high' cho '>p90'/'>max_edge', None cho band không lệch hoặc không có."""
+    if band in LOW_BANDS:
+        return "low"
+    if band in HIGH_BANDS:
+        return "high"
+    return None
+
+
+def profile_bands(profile: Mapping[str, Any]) -> dict[str, str]:
+    """Band theo profile: band trong deviating_features, nếu không có thì percentile_band của quan sát (v6)."""
+    bands: dict[str, str] = {}
+    for o in profile.get("observations", []):
+        for feature, b in (o.get("percentile_band") or {}).items():
+            bands.setdefault(feature, b)
+    for d in profile.get("deviating_features", []):
+        if d.get("band") is not None:
+            bands[d["feature"]] = d["band"]
+    return bands
+
+
+def same_meaning(x: str, y: str, bands: Mapping[str, str]) -> bool:
+    """Protocol v6: x, y đồng nghĩa khi khác nhau, cùng nhóm V6_SAME_MEANING_GROUPS và cùng chiều lệch."""
+    if x == y:
+        return False
+    group = V6_FEATURE_GROUP.get(x)
+    if group is None or V6_FEATURE_GROUP.get(y) != group:
+        return False
+    dx = deviation_direction(bands.get(x))
+    return dx is not None and dx == deviation_direction(bands.get(y))
+
+
+def _evidence_fill(observations: list[Mapping[str, Any]], index: "LabIndex", chosen: list[str], limit: int,
+                   start: int = 0) -> int:
+    """Bước bằng chứng: từ quan sát thứ ``start``, mỗi quan sát lấy 1 thẻ evidence chưa có, đến khi ô có ``limit``
+    thẻ. Trả vị trí quan sát kế tiếp chưa xét."""
+    i = start
+    while i < len(observations) and len(chosen) < limit:
+        o = observations[i]
+        i += 1
+        for feature in o.get("evidence", {}) or {}:
+            card_id = "feature:" + feature
+            if card_id in index.by_id and card_id not in chosen:
+                chosen.append(card_id)
+                break
+    return i
+
+
+def _reserved_pick(profile: Mapping[str, Any], index: "LabIndex", chosen: list[str],
+                   cfg: Mapping[str, Any]) -> str | None:
+    """Chỗ dành riêng R15: feature lệch đầu tiên theo ``reserved_deviation_score`` có thẻ, chưa có trong ô và không
+    đồng nghĩa (``reserved_same_meaning``) với feature đã có thẻ trong ô."""
+    bands = profile_bands(profile)
+    have = [c.split(":", 1)[1] for c in chosen]
+    check = bool(cfg.get("reserved_same_meaning", True))
+    for item in ranked_deviating(profile, cfg.get("reserved_deviation_score", "tail")):
+        card_id = "feature:" + item["feature"]
+        if card_id not in index.by_id or card_id in chosen:
+            continue
+        if check and any(same_meaning(item["feature"], f, bands) for f in have):
+            continue
+        return card_id
+    return None
+
+
 def evidence_slot(profile: Mapping[str, Any], index: "LabIndex", cfg: Mapping[str, Any]) -> list[str]:
-    """Ô explain của R10/R11 (protocol v4), tất định, không truy hồi.
+    """Ô explain của R10/R11 (protocol v4) và R15 (protocol v6); xem ``evidence_slot_detail``."""
+    return evidence_slot_detail(profile, index, cfg)[0]
+
+
+def evidence_slot_detail(profile: Mapping[str, Any], index: "LabIndex",
+                         cfg: Mapping[str, Any]) -> tuple[list[str], dict | None]:
+    """Ô explain tất định, không truy hồi. Trả (thẻ, thông tin chỗ dành riêng hoặc None khi variant không dùng).
 
     1. Mỗi quan sát đã kích hoạt (trừ ``evidence_skip_observations``) theo thứ tự profiler lấy thẻ feature evidence
-       đầu tiên KB có và chưa có trong ô; mọi thẻ evidence đã có thì không thêm (khử trùng).
+       đầu tiên KB có và chưa có trong ô; mọi thẻ evidence đã có thì không thêm (khử trùng). Với
+       ``reserved_deviation_slots`` = r (R15) bước này dừng ở ``explain_max - r`` thẻ, rồi mỗi chỗ dành riêng lấy
+       ``_reserved_pick``; chỗ không có ứng viên được trả lại cho bước bằng chứng.
     2. Còn chỗ thì lấy thẻ của feature lệch theo ``deviation_score``; ``merge_same_meaning`` bỏ feature cùng nhóm
        nghĩa với thẻ đã có hoặc cùng evidence của một quan sát đã có thẻ.
     Trần ``explain_max`` thẻ.
@@ -401,14 +487,21 @@ def evidence_slot(profile: Mapping[str, Any], index: "LabIndex", cfg: Mapping[st
     cap = int(cfg.get("explain_max", DEFAULT_EXPLAIN_MAX))
     observations = evidence_observations(profile, cfg.get("evidence_skip_observations"))
     chosen: list[str] = []
-    for o in observations:
-        if len(chosen) >= cap:
-            break
-        for feature in o.get("evidence", {}) or {}:
-            card_id = "feature:" + feature
-            if card_id in index.by_id and card_id not in chosen:
-                chosen.append(card_id)
+    reserved = max(0, min(int(cfg.get("reserved_deviation_slots", 0) or 0), cap))
+    position = _evidence_fill(observations, index, chosen, cap - reserved)
+    info = None
+    if reserved:
+        picked = []
+        for _ in range(reserved):
+            card_id = _reserved_pick(profile, index, chosen, cfg)
+            if card_id is None:
                 break
+            chosen.append(card_id)
+            picked.append(card_id)
+        released = reserved - len(picked)
+        if released:
+            position = _evidence_fill(observations, index, chosen, cap, position)
+        info = {"picked": picked, "released": released}
     merge = bool(cfg.get("merge_same_meaning"))
     for item in ranked_deviating(profile, cfg.get("deviation_score", "profile")):
         if len(chosen) >= cap:
@@ -419,7 +512,7 @@ def evidence_slot(profile: Mapping[str, Any], index: "LabIndex", cfg: Mapping[st
         if merge and _redundant(item["feature"], chosen, observations):
             continue
         chosen.append(card_id)
-    return chosen
+    return chosen, info
 
 
 def _flat(slots: Mapping[str, list[str]]) -> list[str]:
@@ -477,6 +570,7 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
 
     slots = {slot: [] for slot in SLOTS}
     tops: dict[str, float | None] = {}
+    reserved_info = None
     if cfg["mode"] == "flat":
         t = time.perf_counter()
         flat = [c for c, _ in index.bm25_rank(queries["flat"], None, int(cfg.get("k", 3)))]
@@ -489,7 +583,7 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
         for slot in SLOTS:
             chosen: list[str] = []
             if slot == "explain" and cfg.get("evidence_slot"):
-                chosen = evidence_slot(profile, index, cfg)
+                chosen, reserved_info = evidence_slot_detail(profile, index, cfg)
             elif slot == "explain" and cfg.get("direct_injection"):
                 for item in profile.get("deviating_features", []):
                     card_id = "feature:" + item["feature"]
@@ -556,6 +650,8 @@ def retrieve(event_features: Mapping[str, Any], profile: Mapping[str, Any], kb: 
         "slot_top_scores": tops,
         "graph_added": graph_added,
     }
+    if reserved_info is not None:
+        result["reserved_slot"] = reserved_info
     if cfg.get("grounding_filter"):
         result["grounding_removed"] = grounding_removed
         result["abstained"] = not slots["technique"]

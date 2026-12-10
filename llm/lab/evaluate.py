@@ -553,7 +553,18 @@ def evidence_event(result: Mapping[str, Any], prof: Mapping[str, Any], index: re
     tail = sorted((d for d in prof.get("deviating_features", []) if "tail_rarity" in d),
                   key=lambda d: (-float(d["tail_rarity"]), d["feature"]))
     tail_facts = [d["feature"] for d in tail if "feature:" + d["feature"] in index.by_id][:FEATURE_FACTS]
+    # Protocol v6 (chỉ số phụ): cùng 3 feature như feature_coverage v3, phủ nếu có thẻ của nó hoặc của feature đồng
+    # nghĩa cùng chiều (retrievers.same_meaning).
+    facts = [d["feature"] for d in prof.get("deviating_features", [])
+             if "feature:" + d["feature"] in index.by_id][:FEATURE_FACTS]
+    bands = retrievers.profile_bands(prof)
+    context_features = [c.split(":", 1)[1] for c in context if c.startswith("feature:")]
+    same_covered = sum(1 for f in facts if "feature:" + f in in_context
+                       or any(retrievers.same_meaning(f, g, bands) for g in context_features))
     return {
+        "same_meaning_facts": len(facts),
+        "same_meaning_covered": same_covered,
+        "reserved_slot": result.get("reserved_slot"),
         "evidence_pairs": len(pairs),
         "evidence_covered": len(covered),
         "evidence_no_card": len(no_card),
@@ -579,7 +590,18 @@ def compute_evidence(results: Mapping[str, dict], ids: list[str], profiles: Mapp
             item[1] += n
     words = [r["context_words"] for r in rows]
     tf, tc = sum(r["tail_facts"] for r in rows), sum(r["tail_covered"] for r in rows)
+    sf, sc = sum(r["same_meaning_facts"] for r in rows), sum(r["same_meaning_covered"] for r in rows)
+    reserved = [r["reserved_slot"] for r in rows if r["reserved_slot"] is not None]
+    reserved_summary = None
+    if reserved:
+        picked = Counter(c.split(":", 1)[1] for r in reserved for c in r.get("picked", []))
+        reserved_summary = {"events": len(reserved),
+                            "picked_events": sum(1 for r in reserved if r.get("picked")),
+                            "released_events": sum(1 for r in reserved if r.get("released")),
+                            "picked_features": dict(sorted(picked.items(), key=lambda item: (-item[1], item[0])))}
     return {
+        "feature_coverage_same_meaning": {"count": sc, "n": sf, "rate": _rate(sc, sf)},
+        "reserved_slot": reserved_summary,
         "evidence_card_recall": {"count": num, "n": den, "rate": _rate(num, den)},
         "evidence_no_card": sum(r["evidence_no_card"] for r in rows),
         "evidence_card_recall_by_observation": {name: {"count": c, "n": n, "rate": _rate(c, n)}
@@ -628,6 +650,34 @@ def verdict_v4(child: Mapping[str, Any] | None, baseline: Mapping[str, Any] | No
             "delta_evidence_card_recall_points": d_ecr, "evidence_gain": bool(gain), "delta_points": d,
             "worse_vs_baseline": worse, "unsupported_ok": bool(unsup_ok), "p95_latency_ms": p95,
             "latency_ok": bool(latency_ok), "delta_context_words": d_words, "context_words_ok": bool(words_ok)}
+
+
+# --- protocol v6: chỗ dành riêng cho feature lệch nhất (R15) ----------------------------------------------------
+def verdict_v6(child: Mapping[str, Any] | None, baseline: Mapping[str, Any] | None,
+               rule: Mapping[str, Any]) -> dict:
+    """Luật adoption_rule protocol v6 trên held_out của một fixture: ngưỡng tuyệt đối evidence_card_recall, unsupported,
+    p95; feature_coverage (v3) và context_words so với R9 cùng fixture."""
+    if not child or not baseline:
+        return {"verdict": rule["verdict_not_run"], "reason": "variant hoặc R9 chưa chạy"}
+    ecr = child["evidence"]["evidence_card_recall"]["rate"]
+    ecr_ok = ecr is not None and ecr >= float(rule["min_evidence_card_recall"]) - 1e-9
+    cf, bf = child["grounding"]["feature_coverage"]["rate"], baseline["grounding"]["feature_coverage"]["rate"]
+    d_fc = None if cf is None or bf is None else round((cf - bf) * 100, 2)
+    fc_ok = d_fc is not None and d_fc >= -float(rule["max_feature_coverage_drop_points"]) - 1e-9
+    unsupported = child["grounding"]["unsupported_technique_rate"]["count"]
+    unsup_ok = unsupported <= int(rule["max_unsupported_technique_cards"])
+    p95 = child["latency_ms"]["p95"]
+    latency_ok = p95 is not None and p95 <= float(rule["max_p95_latency_ms"]) + 1e-12
+    cw, bw = child["evidence"]["context_words"]["mean"], baseline["evidence"]["context_words"]["mean"]
+    d_words = None if cw is None or bw is None else round(cw - bw, 2)
+    words_ok = d_words is not None and d_words <= float(rule["max_context_words_increase"]) + 1e-9
+    checks = {"evidence_card_recall": ecr_ok, "feature_coverage": fc_ok, "unsupported_technique_cards": unsup_ok,
+              "p95_latency": latency_ok, "context_words": words_ok}
+    adopt = all(checks.values())
+    return {"verdict": rule["verdict_yes"] if adopt else rule["verdict_no"], "checks": checks,
+            "failed": [k for k, ok in checks.items() if not ok], "evidence_card_recall": ecr,
+            "delta_feature_coverage_points": d_fc, "unsupported_technique_cards": unsupported,
+            "p95_latency_ms": p95, "delta_context_words": d_words}
 
 
 # --- ghi báo cáo ------------------------------------------------------------------------------
@@ -764,7 +814,78 @@ def write_summary_v4(report: dict, path: Path) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def write_summary_v6(report: dict, path: Path) -> None:
+    c = report["counts"]
+    rule = report["protocol"]["adoption_rule"]
+    lines = [f"# RAG lab: R15 chỗ dành cho feature lệch nhất ({report['protocol']['protocol_id']})", "",
+             f"- Commit: `{report['git_commit']}`; KB `{report['kb']['kb_version']}` ({report['kb']['cards']} card, "
+             f"sha256 `{report['kb']['sha256'][:12]}`); model `{report['model']['model_version']}` ngưỡng "
+             f"{report['model']['threshold']}.",
+             f"- Fixture `{report['fixture']['path']}` (run_id `{report['fixture']['manifest'].get('run_id')}`). Event: "
+             f"{c['events']}, chấm được {c['scored']}, lỗi chấm {c['scoring_errors']}, được flag {c['flagged']} "
+             f"(dev {c['flagged_by_split']['dev']}, held-out {c['flagged_by_split']['held_out']}).",
+             "- Chỉ số trong luật không dùng nhãn; false_technique_rate dùng nhãn, chỉ mô tả.",
+             "- Cửa sổ 197 và 142 đã dùng để thiết kế: kết quả trên hai cửa sổ này chỉ là dev.", "",
+             "## Kết quả held-out theo variant", "",
+             "| Variant | evidence_card_recall | evidence_card_recall dev | Phủ feature lệch (v3) | Phủ theo nhóm đồng "
+             "nghĩa (phụ) | Phủ theo đuôi (mô tả) | Phủ quan sát | Card technique không căn cứ | Có technique có căn cứ "
+             "| Playbook phát hiện/phân tích | Technique trên Normal flag nhầm | Từ context TB (p95) | Thẻ explain TB "
+             "| p50/p95 ms |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+
+    def cell(item):
+        return "-" if item is None else f"{_fmt(item['rate'], True)} ({item['count']}/{item['n']})"
+
+    for vid, v in report["variants"].items():
+        if v["status"] != "ok":
+            lines.append(f"| {vid} | {v['status']}: {v.get('reason', '')} |" + " |" * 13)
+            continue
+        h, dv = v["metrics"]["held_out"], v["metrics"]["dev"]
+        g, ev = h["grounding"], h["evidence"]
+        lines.append(f"| {vid} | {cell(ev['evidence_card_recall'])} | {cell(dv['evidence']['evidence_card_recall'])} "
+                     f"| {cell(g['feature_coverage'])} | {cell(ev['feature_coverage_same_meaning'])} "
+                     f"| {cell(ev['feature_coverage_tail'])} "
+                     f"| {cell(g['observation_coverage'])} | {cell(g['unsupported_technique_rate'])} "
+                     f"| {cell(g['supported_technique_recall'])} | {cell(g['response_detection_analysis'])} "
+                     f"| {h['false_technique_rate']['count']}/{h['false_technique_rate']['n']} "
+                     f"| {_fmt(ev['context_words']['mean'])} ({_fmt(ev['context_words']['p95'])}) "
+                     f"| {_fmt(ev['explain_cards_mean'])} | {_fmt(h['latency_ms']['p50'])}/{_fmt(h['latency_ms']['p95'])} |")
+    lines += ["", f"## Verdict {rule['candidate']} (luật khai báo trước, held-out, mốc {rule['baseline']})", "",
+              "| Variant | evidence_card_recall (>= 65%) | Δ phủ feature v3 (điểm, >= -2) | Card không căn cứ (= 0) "
+              "| p95 ms (<= 1) | Δ từ context TB (<= 350) | Điều kiện trượt | Kết luận |",
+              "|---|---|---|---|---|---|---|---|"]
+    for vid, v in report["verdicts"].items():
+        ecr = v.get("evidence_card_recall")
+        lines.append(f"| {vid} | {_fmt(ecr, True)} | {_fmt(v.get('delta_feature_coverage_points'))} "
+                     f"| {_fmt(v.get('unsupported_technique_cards'))} | {_fmt(v.get('p95_latency_ms'))} "
+                     f"| {_fmt(v.get('delta_context_words'))} | {', '.join(v.get('failed', [])) or '-'} "
+                     f"| {v['verdict']} |")
+    ok = [vid for vid, v in report["variants"].items() if v["status"] == "ok"]
+    for vid in ok:
+        rs = report["variants"][vid]["metrics"]["held_out"]["evidence"].get("reserved_slot")
+        if rs:
+            top = ", ".join(f"{f} {n}" for f, n in list(rs["picked_features"].items())[:8]) or "-"
+            lines += ["", f"## Chỗ dành riêng của {vid} (held-out, mô tả)", "",
+                      f"- Event có chỗ dành riêng: {rs['events']}; thêm được thẻ: {rs['picked_events']}; trả chỗ cho "
+                      f"bằng chứng: {rs['released_events']}.", f"- Feature được chọn: {top}."]
+    names = sorted({n for vid in ok for n in report["variants"][vid]["metrics"]["held_out"]["evidence"]
+                    ["evidence_card_recall_by_observation"]})
+    lines += ["", "## evidence_card_recall held-out theo quan sát (mô tả)", "",
+              "| Quan sát | " + " | ".join(ok) + " |", "|---|" + "---|" * len(ok)]
+    for name in names:
+        row = []
+        for vid in ok:
+            item = report["variants"][vid]["metrics"]["held_out"]["evidence"]["evidence_card_recall_by_observation"].get(name)
+            row.append(cell(item))
+        lines.append(f"| {name} | " + " | ".join(row) + " |")
+    lines += ["", "## Giới hạn", ""] + [f"- {item}" for item in report["protocol"]["limits"]] + [""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def write_summary(report: dict, path: Path) -> None:
+    if report["protocol"].get("adoption_rule", {}).get("version") == 6:
+        write_summary_v6(report, path)
+        return
     if report["protocol"].get("adoption_rule", {}).get("version") == 4:
         write_summary_v4(report, path)
         return
@@ -914,7 +1035,8 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
     started = time.perf_counter()
     adoption = protocol["adoption_rule"]
     v4 = adoption.get("version") == 4
-    tail = v4 or any(configs[v].get("deviation_score") == "tail" for v in internal)
+    v6 = adoption.get("version") == 6
+    tail = v4 or v6 or any(v in variant_defs.NEEDS_TAIL_RARITY for v in internal)
     results, profiles = run_retrieval(flagged, internal, index, quantiles, configs, with_tail_rarity=tail)
     retrieval_s = round(time.perf_counter() - started, 3)
 
@@ -977,7 +1099,7 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
             entry["metrics"] = {s: {**compute_metrics(results[vid], ids_by_split[s], labels, index),
                                     "grounding": compute_grounding(results[vid], ids_by_split[s], profiles, index)}
                                 for s in SPLITS}
-            if v4:
+            if v4 or v6:
                 skip = protocol.get("evidence_slot", {}).get("skip_observations", DEFAULT_SKIP_OBSERVATIONS)
                 for s in SPLITS:
                     entry["metrics"][s]["evidence"] = compute_evidence(results[vid], ids_by_split[s], profiles,
@@ -988,6 +1110,14 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
     verdicts = {}
     for vid in variant_ids:
         parent = configs[vid]["extends"]
+        if v6:
+            if vid != adoption.get("candidate"):
+                continue
+            child_m = report_variants[vid].get("metrics", {}).get("held_out")
+            base_m = report_variants.get(baseline_id, {}).get("metrics", {}).get("held_out")
+            verdicts[vid] = {"extends": parent, "compared_with": baseline_id, "technique": configs[vid]["technique"],
+                             **verdict_v6(child_m, base_m, adoption)}
+            continue
         if v4:
             if vid == baseline_id:
                 continue
@@ -1047,6 +1177,7 @@ def run(kb: Mapping[str, Any], fixture: Path, output_dir: Path, variant_ids: lis
                                          "slots": r["slots"], "abstained": r.get("abstained", False),
                                          "abstain_score": r.get("abstain_score"), "error": r.get("error"),
                                          "latency_ms": r.get("latency_ms"),
+                                         **({"reserved_slot": r["reserved_slot"]} if "reserved_slot" in r else {}),
                                          "observations": [o["name"] for o in profiles[event_id]["observations"]]},
                                         ensure_ascii=False) + "\n")
     # Đầu vào cho llm.lab.generation: không nhãn. Priority theo policy binary-review của sản phẩm
