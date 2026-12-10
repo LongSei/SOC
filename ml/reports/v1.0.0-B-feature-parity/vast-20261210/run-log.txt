@@ -1,0 +1,39 @@
+start_utc 2026-12-10T05:55:10Z
+commit 3ca1427
+28
+               total        used        free      shared  buff/cache   available
+Mem:              31           1          16           0          13          29
+Python 3.11.18
+sklearn 1.9.1 pandas 2.3.0 numpy 2.2.6
+prepare_start 2026-12-10T05:55:58Z
+prepare_end 2026-12-10T05:58:23Z
+{
+  "test_features.csv": "match",
+  "test_ground_truth.csv": "match",
+  "test_ids.csv": "match",
+  "test_metadata.csv": "match",
+  "train_features.csv": "match",
+  "train_ground_truth.csv": "match",
+  "train_ids.csv": "match",
+  "train_metadata.csv": "match",
+  "validation_features.csv": "match",
+  "validation_ground_truth.csv": "match",
+  "validation_ids.csv": "match",
+  "validation_metadata.csv": "match",
+  "all_match": true
+}
+split_manifest.json
+train_features.csv
+train_ground_truth.csv
+train_ids.csv
+train_metadata.csv
+validation_features.csv
+validation_ground_truth.csv
+validation_ids.csv
+validation_metadata.csv
+rescore_start 2026-12-10T05:58:25Z
+{"all": {"rows": 205941, "attack": 9964, "benign": 195977, "TP": 9952, "FN": 12, "FP": 2709, "TN": 193268}, "A4_pass": true}
+rescore_end 2026-12-10T05:58:32Z
+.........ssssss....                                                      [100%]
+13 passed, 6 skipped in 3.91s
+finish_utc 2026-12-10T05:58:37Z

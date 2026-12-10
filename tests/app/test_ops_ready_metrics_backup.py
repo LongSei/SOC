@@ -175,11 +175,31 @@ def test_t01_h01_detect_missing_trace(file_app, sample_event):
 def test_cli_exit_codes(file_app, sample_event, tmp_path):
     with TestClient(create_app()) as c:
         populate(c, sample_event)
+
     script = str(ROOT / "deployment" / "soc_db.py")
-    ok = subprocess.run([sys.executable, "-I", script, "metrics", str(file_app)], capture_output=True, text=True)
-    assert ok.returncode == 0 and json.loads(ok.stdout)["T01"]["percent"] == 100.0
-    missing = subprocess.run([sys.executable, "-I", script, "verify", str(tmp_path / "nope.sqlite")],
-                             capture_output=True, text=True)
+
+    ok = subprocess.run(
+        [sys.executable, "-I", script, "metrics", str(file_app)],
+        capture_output=True,
+        text=True,
+    )
+
+    assert ok.returncode == 0, ok.stderr
+    report = json.loads(ok.stdout)
+    assert report["T01"]["percent"] == 100.0
+
+    # ASCII JSON escapes are safe on Windows legacy code pages.
+    # json.loads restores the original Unicode text.
+    assert report["D01"] == (
+        "kh\u00f4ng t\u00ednh t\u1eeb DB: c\u1ea7n suite ca d\u1eef li\u1ec7u sai c\u1ee7a A "
+        "(PR #12) ch\u1ea1y qua API, xem RUNBOOK."
+    )
+
+    missing = subprocess.run(
+        [sys.executable, "-I", script, "verify", str(tmp_path / "nope.sqlite")],
+        capture_output=True,
+        text=True,
+    )
     assert missing.returncode == 2
 
 

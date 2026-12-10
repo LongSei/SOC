@@ -9,6 +9,7 @@ from typing import Any, Dict
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
+from app.backend import __version__
 from app.backend.core.config import settings
 from app.backend.core.database import get_sqlite_path
 from app.backend.core.security import describe_auth, require_reader
@@ -17,12 +18,20 @@ from app.backend.services.policy_engine import POLICY_MODES
 
 
 def _bundle_model_version() -> Any:
-    """model_version thật của bundle B (đọc metadata, không tải model)."""
+    """Read model_version from the configured bundle metadata."""
     try:
-        from app.backend.services.brief_worker import ROOT
+        bundle_dir = Path(settings.ml_bundle_dir or "ml/bundle").expanduser()
+        if not bundle_dir.is_absolute():
+            repo_root = Path(__file__).resolve().parents[3]
+            bundle_dir = repo_root / bundle_dir
 
-        return json.loads((ROOT / "ml" / "bundle" / "metadata.json").read_text(encoding="utf-8")).get("model_version")
-    except (OSError, ValueError):
+        metadata = json.loads(
+            (bundle_dir / "metadata.json").read_text(encoding="utf-8")
+        )
+        if not isinstance(metadata, dict):
+            return None
+        return metadata.get("model_version")
+    except (OSError, ValueError, TypeError, AttributeError):
         return None
 
 
@@ -55,7 +64,7 @@ router = APIRouter(tags=["health"])
 status_router = APIRouter(prefix="/api/v1", tags=["health"])
 
 SERVICE = "soc-copilot-backend"
-VERSION = "v0.1.0"
+VERSION = f"v{__version__}"
 
 
 @router.get("/health")
@@ -128,6 +137,22 @@ def _workers_ok() -> bool:
     return get_brief_queue().running
 
 
+def _brief_llm_configured() -> bool:
+    """Mode LLM thật (SOC_BRIEF_WORKER=gemini, mọi LLM_PROVIDER): provider cần dùng đã đủ cấu hình.
+
+    Thiếu key -> False (503) thay vì báo sẵn sàng rồi mọi brief failure ERR_LLM_CONFIG.
+    Alert vẫn được ghi; chỉ trạng thái readiness phản ánh cấu hình sai.
+    """
+    if not settings.auto_dispatch_brief or settings.brief_worker != "gemini":
+        return True
+    try:
+        from app.backend.services.brief_worker import get_brief_runner
+
+        return get_brief_runner().config_error is None
+    except Exception:
+        return False
+
+
 def readiness_checks() -> Dict[str, bool]:
     auth = describe_auth()
     return {
@@ -136,6 +161,7 @@ def readiness_checks() -> Dict[str, bool]:
         "credentials_configured": auth["mode"] == "dev-open" or any(auth["credentials_per_role"].values()),
         "ml_adapter_loaded": _ml_loadable(),
         "brief_workers_running": _workers_ok(),
+        "brief_llm_configured": _brief_llm_configured(),
     }
 
 
