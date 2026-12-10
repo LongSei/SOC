@@ -43,7 +43,7 @@
   ],
   "settings": {
     "participant_N": null,
-    "answer_key_sha256": "6d9e4fbc92216015ce1bf7d89e491c025f42a9d580e9c5f50189bc5f0f83c965",
+    "answer_key_sha256": "1eea3678dff37b9c286f046dcf92f66761f52a344db2acd3dcc9900dd8aa3a10",
     "assignment_sha256": null,
     "rubric_sha256": "207b1eeffe847c13630deb0b15836823af4e11bb36872e51634f51577b26e414",
     "cutoff_ms": null,

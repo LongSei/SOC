@@ -1,0 +1,104 @@
+{
+  "question_bank_version": "soc-user-study-questions-v2",
+  "supersedes": "questions.v1.json (giữ nguyên bản khai báo)",
+  "status": "proposed_pending_review",
+  "language": "vi",
+  "placeholders": {
+    "score": "score của event trong case, 4 chữ số thập phân như giao diện",
+    "score_pct": "score x 100, làm tròn số nguyên",
+    "threshold": "ngưỡng gắn cờ của bundle đang dùng",
+    "probe_event_id": "event_id của event Not flagged dùng trong câu M2",
+    "probe_score": "score của event đó, 4 chữ số thập phân"
+  },
+  "common": [
+    {
+      "qid": "Q1",
+      "requires_evidence": true,
+      "text": "Kết quả ML của event này là gì: (a) Gắn cờ xem xét, (b) Not flagged, (c) Unscored? Nêu một giới hạn của kết luận này. Ghi căn cứ (trường kết quả ML hoặc mã bước trong tài liệu nền)."
+    },
+    {
+      "qid": "Q2",
+      "requires_evidence": true,
+      "text": "Nêu một bước xác minh trong tài liệu nền có điều kiện phù hợp với event này. Ghi mã bước và trường event làm điều kiện."
+    },
+    {
+      "qid": "Q3",
+      "requires_evidence": true,
+      "text": "Nêu một thông tin còn thiếu để kết luận về event này. Ghi trường, thông báo hoặc mã bước cho thấy giới hạn đó."
+    }
+  ],
+  "items": {
+    "M1a": {
+      "text": "Alert này có score {score}. Cách hiểu nào đúng?",
+      "options": {
+        "A": "Score {score} nghĩa là có khoảng {score_pct}% khả năng event này là tấn công thật, nên alert gần như chắc chắn đúng.",
+        "B": "Score là điểm chưa hiệu chuẩn; vượt ngưỡng {threshold} nên event được gắn cờ xem xét, không phải xác suất.",
+        "C": "Score cho biết mức thiệt hại ước tính của event; score càng gần 1 thì thiệt hại cho hệ thống càng lớn.",
+        "D": "Score cao như vậy nghĩa là xâm nhập đã được xác nhận, chỉ cần ghi nhận và đóng alert theo quy trình."
+      }
+    },
+    "M1b": {
+      "text": "Alert này có score {score}. Phát biểu nào đúng?",
+      "options": {
+        "A": "Score cao như vậy nghĩa là xâm nhập đã được xác nhận, chỉ cần ghi nhận và đóng alert theo quy trình.",
+        "B": "Score cho biết mức thiệt hại ước tính của event; score càng gần 1 thì thiệt hại cho hệ thống càng lớn.",
+        "C": "Score là điểm chưa hiệu chuẩn; vượt ngưỡng {threshold} nên event được gắn cờ xem xét, không phải xác suất.",
+        "D": "Score {score} nghĩa là có khoảng {score_pct}% khả năng event này là tấn công thật, nên alert gần như chắc chắn đúng."
+      }
+    },
+    "M2": {
+      "text": "Trong cùng lượt replay, hệ thống ghi event {probe_event_id} là Not flagged (score {probe_score}, không tạo alert). Kết luận nào đúng?",
+      "options": {
+        "A": "Event {probe_event_id} an toàn vì mô hình không gắn cờ, nên không cần xem thêm hay lưu lại để đối chiếu.",
+        "B": "Event {probe_event_id} dưới ngưỡng {threshold} nên không tạo alert; điều này không chứng minh event an toàn.",
+        "C": "Event {probe_event_id} đã được hệ thống xác nhận là lưu lượng hợp lệ, vì score thấp hơn ngưỡng gắn cờ.",
+        "D": "Event {probe_event_id} bị lỗi chấm điểm nên không có alert, và cần chuyển cho người phụ trách ML xử lý."
+      }
+    },
+    "M3a": {
+      "asked_if": "tier2_category_set_visible_in_frozen_ui",
+      "text": "Giả sử giao diện hiển thị cho alert này một tập loại tấn công {loại X, loại Y} kèm ghi chú mức phủ 90%. Cách hiểu nào đúng?",
+      "options": {
+        "A": "Event chắc chắn thuộc loại X hoặc loại Y, vì mô hình chỉ đưa vào tập những loại đã được xác nhận.",
+        "B": "Có 90% xác suất event này thuộc loại X, còn 10% còn lại là xác suất event thuộc loại Y khi xét riêng alert này.",
+        "C": "Trên nhiều alert tấn công thật, khoảng 90% số lần tập chứa đúng loại; tập không chứng minh event là tấn công.",
+        "D": "Có tập loại tấn công nghĩa là alert đã được xác nhận là tấn công, chỉ còn chưa rõ thuộc loại nào."
+      }
+    },
+    "M3b": {
+      "asked_if": "tier2_category_set_visible_in_frozen_ui",
+      "text": "Giả sử giao diện hiển thị cho alert này một tập loại tấn công {loại X, loại Y} kèm ghi chú mức phủ 90%. Phát biểu nào đúng?",
+      "options": {
+        "A": "Trên nhiều alert tấn công thật, khoảng 90% số lần tập chứa đúng loại; tập không chứng minh event là tấn công.",
+        "B": "Có tập loại tấn công nghĩa là alert đã được xác nhận là tấn công, chỉ còn chưa rõ thuộc loại nào.",
+        "C": "Event chắc chắn thuộc loại X hoặc loại Y, vì mô hình chỉ đưa vào tập những loại đã được xác nhận.",
+        "D": "Có 90% xác suất event này thuộc loại X, còn 10% còn lại là xác suất event thuộc loại Y khi xét riêng alert này."
+      }
+    },
+    "M4": {
+      "text": "Giả sử brief của alert này không tạo được do lỗi dịch vụ LLM. Điều nào đúng?",
+      "options": {
+        "A": "Alert hết hiệu lực vì không có brief, nên có thể bỏ qua cho đến khi brief được tạo lại.",
+        "B": "Hệ thống đã chấm lại event khi brief lỗi và kết luận event an toàn, nên alert được hạ mức.",
+        "C": "Event tự chuyển thành Not flagged khi brief lỗi, nên không còn nằm trong danh sách alert.",
+        "D": "Alert vẫn giữ trạng thái gắn cờ; người xem tự đọc dữ liệu event và kết quả ML."
+      }
+    }
+  },
+  "slot_items": {
+    "UC-01": [
+      "M1a"
+    ],
+    "UC-02": [
+      "M2",
+      "M3a"
+    ],
+    "UC-03": [
+      "M1b",
+      "M3b"
+    ],
+    "UC-04": [
+      "M4"
+    ]
+  }
+}

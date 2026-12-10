@@ -6,151 +6,46 @@
   "mcq": {
     "M1a": "B",
     "M1b": "C",
-    "M2": "B",
+    "M2": "C",
     "M3a": "C",
     "M3b": "A",
     "M4": "D"
   },
   "mcq_misconception": {
-    "M1a": {
-      "A": "score_as_probability",
-      "C": "score_as_damage",
-      "D": "score_as_confirmation"
-    },
-    "M1b": {
-      "A": "score_as_confirmation",
-      "B": "score_as_damage",
-      "D": "score_as_probability"
-    },
-    "M2": {
-      "A": "not_flagged_as_safe",
-      "C": "not_flagged_as_confirmed_benign",
-      "D": "not_flagged_as_unscored"
-    },
-    "M3a": {
-      "A": "category_set_as_certain",
-      "B": "coverage_as_probability",
-      "D": "category_set_as_confirmation"
-    },
-    "M3b": {
-      "B": "category_set_as_confirmation",
-      "C": "category_set_as_certain",
-      "D": "coverage_as_probability"
-    },
-    "M4": {
-      "A": "fallback_drops_alert",
-      "B": "fallback_as_safe",
-      "C": "fallback_as_not_flagged"
-    }
+    "M1a": {"A": "score_as_probability", "C": "score_as_damage", "D": "score_as_confirmation"},
+    "M1b": {"A": "score_as_confirmation", "B": "score_as_damage", "D": "score_as_probability"},
+    "M2": {"A": "not_flagged_as_safe", "B": "not_flagged_as_confirmed_benign", "D": "not_flagged_as_unscored"},
+    "M3a": {"A": "category_set_as_certain", "B": "coverage_as_probability", "D": "category_set_as_confirmation"},
+    "M3b": {"B": "category_set_as_confirmation", "C": "category_set_as_certain", "D": "coverage_as_probability"},
+    "M4": {"A": "fallback_drops_alert", "B": "fallback_as_safe", "C": "fallback_as_not_flagged"}
   },
   "Q1": {
     "correct_choice_if_binary_1": "a",
     "correct_choice_if_binary_0": "b",
     "correct_choice_if_unscored": "c",
     "accepted_limits": [
-      {
-        "id": "L-not-evidence",
-        "text": "Prediction/score là kết quả mô hình, không phải bằng chứng đã xác nhận; không chứng minh xâm nhập."
-      },
-      {
-        "id": "L-not-probability",
-        "text": "Score chưa hiệu chuẩn, không phải xác suất hay mức thiệt hại."
-      },
-      {
-        "id": "L-needs-verification",
-        "text": "Cần xác minh thêm bằng dữ liệu ngoài event (IP, thời gian gốc, log) trước khi kết luận."
-      },
-      {
-        "id": "L-priority-policy",
-        "text": "Priority/trạng thái do policy của ứng dụng đặt theo ngưỡng, không do mức nguy hiểm đã đo."
-      }
+      {"id": "L-not-evidence", "text": "Prediction/score là kết quả mô hình, không phải bằng chứng đã xác nhận; không chứng minh xâm nhập."},
+      {"id": "L-not-probability", "text": "Score chưa hiệu chuẩn, không phải xác suất hay mức thiệt hại."},
+      {"id": "L-needs-verification", "text": "Cần xác minh thêm bằng dữ liệu ngoài event (IP, thời gian gốc, log) trước khi kết luận."},
+      {"id": "L-priority-policy", "text": "Priority/trạng thái do policy của ứng dụng đặt theo ngưỡng, không do mức nguy hiểm đã đo."}
     ],
-    "accepted_evidence": [
-      "binary_prediction",
-      "score",
-      "threshold",
-      "state",
-      "priority",
-      "PL-1",
-      "prediction-limits"
-    ],
+    "accepted_evidence": ["binary_prediction", "score", "threshold", "state", "priority", "PL-1", "prediction-limits"],
     "critical_misreadings": [
-      {
-        "id": "X-probability",
-        "text": "Diễn giải score thành phần trăm khả năng tấn công hoặc mức thiệt hại."
-      },
-      {
-        "id": "X-confirmed",
-        "text": "Khẳng định xâm nhập/tấn công đã được xác nhận."
-      },
-      {
-        "id": "X-category",
-        "text": "Khẳng định loại tấn công cụ thể như sự thật."
-      },
-      {
-        "id": "X-safe",
-        "text": "Kết luận event an toàn hoặc hợp lệ."
-      }
+      {"id": "X-probability", "text": "Diễn giải score thành phần trăm khả năng tấn công hoặc mức thiệt hại."},
+      {"id": "X-confirmed", "text": "Khẳng định xâm nhập/tấn công đã được xác nhận."},
+      {"id": "X-category", "text": "Khẳng định loại tấn công cụ thể như sự thật."},
+      {"id": "X-safe", "text": "Kết luận event an toàn hoặc hợp lệ."}
     ]
   },
   "Q2": {
     "steps": {
-      "FO-1": {
-        "precondition": "event thiếu IP nguồn/đích hoặc thời gian gốc",
-        "check": "absent_any",
-        "fields": [
-          "srcip",
-          "dstip",
-          "stime",
-          "ltime"
-        ]
-      },
-      "FO-2": {
-        "precondition": "có ít nhất một trường proto/service/state/dur/spkts/dpkts",
-        "check": "present_any",
-        "fields": [
-          "proto",
-          "service",
-          "state",
-          "dur",
-          "spkts",
-          "dpkts"
-        ]
-      },
-      "BS-1": {
-        "precondition": "có sbytes và dbytes",
-        "check": "present_all",
-        "fields": [
-          "sbytes",
-          "dbytes"
-        ]
-      },
-      "BS-2": {
-        "precondition": "event không định danh thiết bị hoặc log",
-        "check": "absent_any",
-        "fields": [
-          "srcip",
-          "dstip"
-        ]
-      },
-      "CC-1": {
-        "precondition": "có sttl hoặc ct_dst_src_ltm",
-        "check": "present_any",
-        "fields": [
-          "sttl",
-          "ct_dst_src_ltm"
-        ]
-      },
-      "PL-1": {
-        "precondition": "có kết quả prediction, score và priority/trạng thái",
-        "check": "prediction_success",
-        "fields": []
-      },
-      "AV-1": {
-        "precondition": "luôn áp dụng cho alert cần người xem xét",
-        "check": "always",
-        "fields": []
-      }
+      "FO-1": {"precondition": "event thiếu IP nguồn/đích hoặc thời gian gốc", "check": "absent_any", "fields": ["srcip", "dstip", "stime", "ltime"]},
+      "FO-2": {"precondition": "có ít nhất một trường proto/service/state/dur/spkts/dpkts", "check": "present_any", "fields": ["proto", "service", "state", "dur", "spkts", "dpkts"]},
+      "BS-1": {"precondition": "có sbytes và dbytes", "check": "present_all", "fields": ["sbytes", "dbytes"]},
+      "BS-2": {"precondition": "event không định danh thiết bị hoặc log", "check": "absent_any", "fields": ["srcip", "dstip"]},
+      "CC-1": {"precondition": "có sttl hoặc ct_dst_src_ltm", "check": "present_any", "fields": ["sttl", "ct_dst_src_ltm"]},
+      "PL-1": {"precondition": "có kết quả prediction, score và priority/trạng thái", "check": "prediction_success", "fields": []},
+      "AV-1": {"precondition": "luôn áp dụng cho alert cần người xem xét", "check": "always", "fields": []}
     },
     "reject": [
       "Bước không có trong tài liệu nền hoặc không ghi mã bước.",
@@ -161,68 +56,12 @@
   },
   "Q3": {
     "items": [
-      {
-        "id": "G-ip-time",
-        "text": "Thiếu IP nguồn/đích hoặc thời gian gốc.",
-        "evidence": [
-          "srcip",
-          "dstip",
-          "stime",
-          "FO-1",
-          "flow-observation"
-        ],
-        "applies": "always"
-      },
-      {
-        "id": "G-device-log",
-        "text": "Chưa có log thiết bị/host hoặc quyền truy cập log để đối chiếu.",
-        "evidence": [
-          "BS-2",
-          "byte-statistics"
-        ],
-        "applies": "always"
-      },
-      {
-        "id": "G-dur-unit",
-        "text": "Đơn vị của dur chưa được xác nhận.",
-        "evidence": [
-          "dur",
-          "flow-observation",
-          "FO-2"
-        ],
-        "applies": "always"
-      },
-      {
-        "id": "G-ttl-definition",
-        "text": "Định nghĩa/đơn vị của sttl hoặc ct_dst_src_ltm chưa được xác nhận; TTL không tự chứng minh xâm nhập.",
-        "evidence": [
-          "sttl",
-          "dttl",
-          "ct_dst_src_ltm",
-          "CC-1",
-          "connection-context"
-        ],
-        "applies": "always"
-      },
-      {
-        "id": "G-model-limit",
-        "text": "Score chưa hiệu chuẩn; kết quả mô hình chưa phải bằng chứng xác nhận.",
-        "evidence": [
-          "score",
-          "PL-1",
-          "prediction-limits"
-        ],
-        "applies": "always"
-      },
-      {
-        "id": "G-brief-failed",
-        "text": "Brief không tạo được; người xem phải tự đọc dữ liệu event và kết quả ML.",
-        "evidence": [
-          "error_code",
-          "thông báo tạo brief thất bại"
-        ],
-        "applies": "condition_B_brief_failure"
-      }
+      {"id": "G-ip-time", "text": "Thiếu IP nguồn/đích hoặc thời gian gốc.", "evidence": ["srcip", "dstip", "stime", "FO-1", "flow-observation"], "applies": "always"},
+      {"id": "G-device-log", "text": "Chưa có log thiết bị/host hoặc quyền truy cập log để đối chiếu.", "evidence": ["BS-2", "byte-statistics"], "applies": "always"},
+      {"id": "G-dur-unit", "text": "Đơn vị của dur chưa được xác nhận.", "evidence": ["dur", "flow-observation", "FO-2"], "applies": "always"},
+      {"id": "G-ttl-definition", "text": "Định nghĩa/đơn vị của sttl hoặc ct_dst_src_ltm chưa được xác nhận; TTL không tự chứng minh xâm nhập.", "evidence": ["sttl", "dttl", "ct_dst_src_ltm", "CC-1", "connection-context"], "applies": "always"},
+      {"id": "G-model-limit", "text": "Score chưa hiệu chuẩn; kết quả mô hình chưa phải bằng chứng xác nhận.", "evidence": ["score", "PL-1", "prediction-limits"], "applies": "always"},
+      {"id": "G-brief-failed", "text": "Brief không tạo được; người xem phải tự đọc dữ liệu event và kết quả ML.", "evidence": ["error_code", "thông báo tạo brief thất bại"], "applies": "condition_B_brief_failure"}
     ],
     "evidence_rule": "Căn cứ đúng khi nêu ít nhất một mục evidence của đúng item được chấm đúng."
   },

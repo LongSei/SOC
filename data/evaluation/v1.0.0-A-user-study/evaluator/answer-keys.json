@@ -2,7 +2,7 @@
   "answer_key_version": "soc-user-study-answer-keys-v1",
   "audience": "evaluator_only",
   "generated_from": [
-    "data/evaluation/v1.0.0-A-user-study/evaluator/key-templates.v1.json",
+    "data/evaluation/v1.0.0-A-user-study/evaluator/key-templates.v2.json",
     "data/evaluation/v1.0.0-A-user-study/participant/cases.json"
   ],
   "scoring": {

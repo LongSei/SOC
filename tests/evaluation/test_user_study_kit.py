@@ -198,8 +198,8 @@ def test_kit_check_passes():
 @needs_kit
 def test_answer_keys_are_deterministic_and_separate():
     cases = json.loads((KIT / "participant/cases.json").read_text(encoding="utf-8"))["cases"]
-    bank = json.loads((KIT / "participant/questions.v1.json").read_text(encoding="utf-8"))
-    templates = json.loads((KIT / "evaluator/key-templates.v1.json").read_text(encoding="utf-8"))
+    bank = json.loads((KIT / "participant/questions.v2.json").read_text(encoding="utf-8"))
+    templates = json.loads((KIT / "evaluator/key-templates.v2.json").read_text(encoding="utf-8"))
     first = kit.render_keys(deepcopy(cases), templates, bank)
     assert first == kit.render_keys(deepcopy(cases), templates, bank)
     assert first == json.loads((KIT / "evaluator/answer-keys.json").read_text(encoding="utf-8"))

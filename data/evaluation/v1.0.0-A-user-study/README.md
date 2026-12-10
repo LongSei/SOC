@@ -1,6 +1,7 @@
 # Bộ user study DEC07 v1.0.0 (pilot formative, chưa tuyển người)
 
-Kit cho protocol `llm/evaluation/v1.0.0-A-user-study-protocol.md`. Trạng thái: **proposed, chờ duyệt**. DEC07 trong
+Kit cho protocol `llm/evaluation/v1.0.0-A-user-study-protocol.md` cùng sửa đổi sau khai báo
+`llm/evaluation/v1.0.0-A-user-study-protocol-amendment-1.md`. Trạng thái: **proposed, chờ duyệt**. DEC07 trong
 `docs/decisions.yaml` vẫn `open`; kit không đổi DEC07 và chưa sẵn sàng tuyển người
 (`evaluator/acceptance-record.v1.json` = pending).
 
@@ -10,9 +11,9 @@ Kit cho protocol `llm/evaluation/v1.0.0-A-user-study-protocol.md`. Trạng thái
 |---|---|---|
 | `participant/instructions.md` | Người tham gia | Hướng dẫn chung |
 | `participant/reference-steps.md` | Người tham gia (cả A và B) | Bước xác minh chép nguyên văn từ `llm/corpus/development.md` |
-| `participant/questions.v1.json` | Người tham gia | Ngân hàng câu hỏi Q1-Q3 và M (có placeholder) |
+| `participant/questions.v2.json` | Người tham gia | Ngân hàng câu hỏi Q1-Q3 và M đang hiệu lực (có placeholder); `questions.v1.json` là bản khai báo, giữ nguyên |
 | `participant/cases.json` | Người tham gia / dựng giao diện | 4 slot UC-01..UC-04: event không nhãn, kết quả ML, cách hiện brief ở điều kiện B, câu hỏi đã điền |
-| `evaluator/key-templates.v1.json` | Người chấm | Mẫu đáp án và kiểu hiểu sai của từng phương án sai |
+| `evaluator/key-templates.v2.json` | Người chấm | Mẫu đáp án và kiểu hiểu sai đang hiệu lực, khớp questions v2; `key-templates.v1.json` là bản khai báo, giữ nguyên |
 | `evaluator/answer-keys.json` | Người chấm | Đáp án từng case, sinh tất định từ mẫu + `cases.json` |
 | `evaluator/rubric.v1.md` | Người chấm | Rubric chấm Q1-Q3, M và đồng thuận |
 | `evaluator/case-truth.json` | Evaluator | Vai trò, label, attack_cat của từng slot (không đưa người tham gia) |
