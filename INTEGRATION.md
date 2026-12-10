@@ -189,6 +189,21 @@ không đổi ô "Đang tạo" thành nút, nên commit này được giữ (kh�
 - Giới hạn: nguồn event trộn đợt P2 (demo-val) với đợt P1 (shift 0-999) nên kênh `capture_trace` báo ở cả hai cửa
   sổ (do kịch bản, xem #177); không phải đánh giá chất lượng brief.
 
+## Kết quả CI S12 (đợt 4, commit `75c96b2`, run 48564267413)
+
+- 22/22 bất biến đạt, clip 5:49, 6.715.515 byte (mã hóa lại hai lượt, 151 kbps). Kiểm luồng trước khi phát: không
+  cửa sổ capture_trace nào báo. Phiên: 674 alert (bằng dự kiến offline của #177), 2.326 not_flagged, 629 ready, 45 failed
+  (đủ 3.000 event, mẫu số 674), không mất alert khi LLM lỗi. ttl_drift: 0/2 cửa sổ trước đoạn lệch, 5/6 trong/sau.
+  capture_trace: 0/2 trước, 0/6 trong/sau. UI: thẻ Tổng Cảnh Báo 674 = API = `/alerts/count`, trang đầu
+  "Đang hiện 200/674 alert", ba lần "Tải thêm" ra đủ 674 hàng. P95 độ trễ alert 0,0293 giây (chỉ báo số).
+- Lần trước trên cùng kịch bản (run 48561204981, `58e427e`): 21/22, dừng ở lần bấm "Tải thêm" thứ hai vì popup brief
+  lỗi che nút (lỗi kịch bản; commit `75c96b2` đóng popup trước mỗi lần bấm).
+- **Phát hiện (vùng C, tương tác #145 với #176)**: lần "Tải thêm" đầu làm hiện popup "8 brief lỗi gần đây" cho 8 alert
+  đã failed từ khoảng 278 giây trước, chỉ là lần đầu được tải lên bảng. Popup tóm tắt lúc mở trang đếm trên alert đã tải
+  ("29 alert có brief lỗi" khi API có 45). Popup góc phải dưới che nút "Tải thêm".
+- Ghi nhận: `alerts_15m`/`failed_15m` của Prometheus (463/0) không khớp API vì cửa sổ 15 phút không bao trọn đầu phiên,
+  như lần trước; không phải bất biến.
+
 ## Kết quả CI S12 (đợt 3, commit `5a1dc0d`, run 48550711039)
 
 - 18/19 bất biến đạt, clip 5:26. Đạt: không mất alert khi LLM lỗi (390/390, 45 brief failed vẫn giữ
