@@ -26,6 +26,8 @@ ALERTS = MONITORING / "alerts.yml"
 DATASOURCE = MONITORING / "grafana" / "provisioning" / "datasources" / "prometheus.yml"
 DASH_PROVIDER = MONITORING / "grafana" / "provisioning" / "dashboards" / "soc-copilot.yml"
 DASHBOARD = MONITORING / "grafana" / "dashboards" / "soc-overview.json"
+OPS_DASHBOARD = MONITORING / "grafana" / "dashboards" / "soc-operations.json"
+DASHBOARDS = sorted((MONITORING / "grafana" / "dashboards").glob("*.json"))
 SMOKE = DEPLOY / "monitoring_smoke.py"
 WORKFLOW = ROOT / ".github" / "workflows" / "container.yml"
 MONITORING_SERVICES = ("prometheus", "grafana")
@@ -35,6 +37,8 @@ EXTRA_METRICS = {"up": TARGET_LABELS}
 PROMQL_WORDS = {"by", "without", "on", "ignoring", "group_left", "group_right", "bool", "and", "or",
                 "unless", "offset"}
 GROUPING = re.compile(r"\b(?:by|without|on|ignoring)\s*\(([^)]*)\)")
+# Biến Grafana ($window, ${window}, $__rate_interval) không phải metric.
+GRAFANA_VAR = re.compile(r"\$\{?\w+\}?")
 
 
 def _exported_metrics() -> dict:
@@ -67,7 +71,7 @@ EXPORTED = _exported_metrics()
 
 def parse_promql(expr: str):
     """(metric names, label names) dùng trong biểu thức PromQL đơn giản của repo này."""
-    text = re.sub(r'"(?:[^"\\]|\\.)*"', '""', expr)
+    text = GRAFANA_VAR.sub(" 1m ", re.sub(r'"(?:[^"\\]|\\.)*"', '""', expr))
     labels = set()
     for body in re.findall(r"\{([^}]*)\}", text):
         labels |= set(re.findall(r"([a-zA-Z_][a-zA-Z0-9_]*)\s*(?:=~|!~|!=|=)", body))
@@ -83,7 +87,19 @@ def parse_promql(expr: str):
     return names, labels
 
 
+def _balanced(expr: str) -> bool:
+    """Ngoặc (), [], {} cân bằng ngoài chuỗi (kiểm cú pháp tối thiểu, không thay promtool)."""
+    stack, pairs = [], {")": "(", "]": "[", "}": "{"}
+    for char in re.sub(r'"(?:[^"\\]|\\.)*"', '""', expr):
+        if char in "([{":
+            stack.append(char)
+        elif char in pairs and (not stack or stack.pop() != pairs[char]):
+            return False
+    return not stack
+
+
 def _assert_known(expr: str, legend: str = "") -> set:
+    assert _balanced(expr), f"ngoặc không cân bằng: {expr}"
     names, labels = parse_promql(expr)
     assert names, f"không tìm thấy metric trong {expr!r}"
     known = {**EXPORTED, **EXTRA_METRICS}
@@ -101,8 +117,8 @@ def _alert_rules():
     return [rule for group in groups for rule in group["rules"]]
 
 
-def _dashboard_targets():
-    dashboard = json.loads(DASHBOARD.read_text(encoding="utf-8"))
+def _dashboard_targets(path=DASHBOARD):
+    dashboard = json.loads(path.read_text(encoding="utf-8"))
     return [(panel, target) for panel in dashboard["panels"] for target in panel.get("targets", [])]
 
 
@@ -144,9 +160,11 @@ def test_alert_rules_shape_and_match_smoke_test():
     tree = ast.parse(SMOKE.read_text(encoding="utf-8"))
     consts = {node.targets[0].id: ast.literal_eval(node.value) for node in tree.body
               if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-              and node.targets[0].id in ("EXPECTED_ALERTS", "DASHBOARD_UID", "DATASOURCE_UID")}
+              and node.targets[0].id in ("EXPECTED_ALERTS", "DASHBOARD_UID", "OPS_DASHBOARD_UID",
+                                         "DATASOURCE_UID")}
     assert set(consts["EXPECTED_ALERTS"]) == set(names)
     assert consts["DASHBOARD_UID"] == json.loads(DASHBOARD.read_text(encoding="utf-8"))["uid"]
+    assert consts["OPS_DASHBOARD_UID"] == json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))["uid"]
     assert consts["DATASOURCE_UID"] == yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]["uid"]
 
 
@@ -165,6 +183,80 @@ def test_dashboard_uses_only_exported_metrics_and_required_panels():
     datasource_uid = yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]["uid"]
     for panel, target in targets:
         assert panel["datasource"]["uid"] == datasource_uid == target["datasource"]["uid"]
+
+
+@pytest.mark.parametrize("path", DASHBOARDS, ids=lambda p: p.name)
+def test_every_dashboard_uses_exported_metrics_and_provisioned_datasource(path):
+    dashboard = json.loads(path.read_text(encoding="utf-8"))
+    assert dashboard["editable"] is False and dashboard["uid"]
+    ids = [panel["id"] for panel in dashboard["panels"]]
+    assert len(ids) == len(set(ids))
+    datasource_uid = yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]["uid"]
+    targets = _dashboard_targets(path)
+    assert targets
+    for panel, target in targets:
+        _assert_known(target["expr"], target.get("legendFormat", ""))
+        assert panel["datasource"]["uid"] == datasource_uid == target["datasource"]["uid"]
+    variables = {var["name"] for var in dashboard.get("templating", {}).get("list", [])}
+    for _, target in targets:
+        used = set(re.findall(r"\$\{?(\w+)\}?", target["expr"])) - {"__rate_interval", "__interval", "__range"}
+        assert used <= variables, (path.name, used - variables)
+
+
+def test_dashboard_uids_unique():
+    uids = [json.loads(path.read_text(encoding="utf-8"))["uid"] for path in DASHBOARDS]
+    assert len(uids) == len(set(uids)) and {"soc-overview", "soc-operations"} <= set(uids)
+
+
+def _percent_refs(panel):
+    """refId hiển thị dạng phần trăm (unit mặc định của panel hoặc override theo refId)."""
+    refs = {target["refId"] for target in panel.get("targets", [])}
+    defaults = panel["fieldConfig"]["defaults"].get("unit")
+    percent = set(refs) if defaults in ("percent", "percentunit") else set()
+    for override in panel["fieldConfig"].get("overrides", []):
+        if override["matcher"]["id"] != "byFrameRefID":
+            continue
+        for prop in override["properties"]:
+            if prop["id"] == "unit":
+                (percent.add if prop["value"] in ("percent", "percentunit") else percent.discard)(
+                    override["matcher"]["options"])
+    return percent
+
+
+def test_ops_dashboard_content_rules():
+    """AGENTS.md mục 7: không hiện score như xác suất, Not flagged không phải an toàn, tỉ lệ kèm số đếm."""
+    dashboard = json.loads(OPS_DASHBOARD.read_text(encoding="utf-8"))
+    panels = dashboard["panels"]
+    for panel in panels:
+        targets = panel.get("targets", [])
+        # Không có metric/label score; không nhóm theo category tấn công.
+        used = set().union(*(set().union(*parse_promql(target["expr"])) for target in targets)) if targets else set()
+        assert not {word for word in used if re.search(r"score|attack|categor", word, re.I)}, panel["title"]
+        percent = _percent_refs(panel) if targets else set()
+        ratio_refs = {target["refId"] for target in targets if re.search(r"\)\s*/\s*\(", target["expr"])}
+        # Mọi tỉ lệ hiển thị dạng phần trăm, và panel đó có ít nhất một series số đếm (mẫu số/tử số).
+        assert ratio_refs <= percent, (panel["title"], ratio_refs - percent)
+        if percent:
+            counts = {target["refId"] for target in targets} - percent
+            assert counts, f"tỉ lệ không kèm số đếm: {panel['title']}"
+        # Mẫu số bằng 0 không được hiện thành 0%: tỉ lệ chia cho (mẫu số > 0), không clamp_min(..., 1).
+        for target in targets:
+            if target["refId"] in ratio_refs:
+                assert "> 0)" in target["expr"], panel["title"]
+        title = panel["title"].lower()
+        assert "an toàn" not in title and "normal" not in title and "safe" not in title, panel["title"]
+    text = next(panel for panel in panels if panel["type"] == "text")["options"]["content"]
+    for phrase in ("không hiển thị score", "Score không phải xác suất", "Not flagged",
+                   "Không chứng minh lưu lượng an toàn", "Chưa có metric"):
+        assert phrase in text, phrase
+
+
+def test_fallback_rule_counts_brief_result_failures():
+    """Fallback theo brief_status của alert (gồm BriefResult failure), có mẫu số tối thiểu."""
+    rule = next(rule for rule in _alert_rules() if rule["alert"] == "SocBriefFallbackRateHigh")
+    names, labels = parse_promql(rule["expr"])
+    assert names == {"soc_alerts_by_brief_status"} and labels == {"brief_status"}
+    assert re.search(r"\)\s*>=\s*10\s*$", rule["expr"]) and " and " in rule["expr"]
 
 
 def test_prometheus_scrapes_backend_with_credentials_file_only():
@@ -249,11 +341,11 @@ def test_workflow_monitoring_smoke_job():
     assert "build-smoke" in workflow["jobs"]
 
 
-@pytest.mark.parametrize("path", [PROMETHEUS, ALERTS, DATASOURCE, DASH_PROVIDER, DASHBOARD, SMOKE, COMPOSE,
+@pytest.mark.parametrize("path", [PROMETHEUS, ALERTS, DATASOURCE, DASH_PROVIDER, DASHBOARD, OPS_DASHBOARD, SMOKE, COMPOSE,
                                   DEPLOY / "RUNBOOK.md", WORKFLOW])
 def test_monitoring_files_have_no_em_dash_or_local_paths(path):
     text = path.read_text(encoding="utf-8")
-    assert "—" not in text
+    assert "\u2014" not in text
     assert not re.search(r"/(Users|home|Volumes)/[\w.-]+", text)
 
 

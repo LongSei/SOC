@@ -41,6 +41,30 @@ groups:
             phút qua. Alert vẫn hiện, chỉ thiếu brief. Xem soc_brief_jobs_terminal_by_error theo
             last_error (ví dụ ERR_QUEUE_FULL, lỗi LLM/quota/timeout).
 
+      # Tính theo brief_status của alert nên gồm cả BriefResult status failure (lỗi LLM/quota/timeout,
+      # job ghi done) mà SocBriefFailuresIncreasing (chỉ job failed/expired) không thấy. Cần ít nhất
+      # 10 brief kết thúc trong 30 phút để tỉ lệ không dao động vì mẫu số nhỏ.
+      - alert: SocBriefFallbackRateHigh
+        expr: >-
+          (
+            (sum(soc_alerts_by_brief_status{brief_status="failed"})
+              - sum(soc_alerts_by_brief_status{brief_status="failed"} offset 30m))
+            / (sum(soc_alerts_by_brief_status{brief_status=~"ready|failed"})
+              - sum(soc_alerts_by_brief_status{brief_status=~"ready|failed"} offset 30m))
+          ) > 0.2
+          and
+          (sum(soc_alerts_by_brief_status{brief_status=~"ready|failed"})
+            - sum(soc_alerts_by_brief_status{brief_status=~"ready|failed"} offset 30m)) >= 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tỉ lệ fallback brief cao"
+          description: >-
+            {{ $value | humanizePercentage }} brief kết thúc trong 30 phút qua là failed (fallback,
+            ngưỡng 20%, mẫu số tối thiểu 10). Alert vẫn hiện, chỉ thiếu brief. Xem dashboard "SOC
+            Copilot - Vận hành" (lý do fallback) và RUNBOOK mục 2 "LLM/Gemini lỗi".
+
       - alert: SocBriefQueueBacklog
         expr: soc_brief_queue_depth > 500
         for: 5m

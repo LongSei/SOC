@@ -149,7 +149,8 @@ Profile compose `monitoring` thêm `prometheus` (prom/prometheus v3.16.0) và `g
 (grafana/grafana 12.4.17), cả hai pin theo tag + digest. Không bật profile thì
 `docker compose up` chỉ chạy backend như mục 7. Cấu hình nằm trong `deployment/monitoring/`:
 `prometheus.yml` (scrape `backend:30100/metrics` mỗi 15 s), `alerts.yml` (luật cảnh báo),
-`grafana/provisioning/` (datasource `soc-prometheus`) và `grafana/dashboards/soc-overview.json`.
+`grafana/provisioning/` (datasource `soc-prometheus`), `grafana/dashboards/soc-overview.json` (tổng
+quan) và `grafana/dashboards/soc-operations.json` (vận hành).
 
 Chuẩn bị (một lần, trên máy chạy compose):
 
@@ -178,7 +179,9 @@ docker compose -f deployment/docker-compose.yml --env-file deployment/server.env
   Prometheus). User mặc định `admin` (đổi bằng `GRAFANA_ADMIN_USER`). Anonymous và đăng ký tắt.
 - **URL** (chỉ loopback): Prometheus `http://127.0.0.1:9090` (`/alerts`, `/targets`), Grafana
   `http://127.0.0.1:3000`, dashboard "SOC Copilot - Tổng quan" (uid `soc-overview`, thư mục
-  SOC Copilot). Đổi cổng bằng `SOC_PROMETHEUS_PORT`, `SOC_GRAFANA_PORT`. Prometheus không có đăng
+  SOC Copilot) và "SOC Copilot - Vận hành" (uid `soc-operations`: tải alert theo priority kèm mẫu
+  số, tỉ lệ fallback brief kèm số đếm và lý do, chờ brief, action false_positive/escalate; cách đọc
+  ở panel đầu). Đổi cổng bằng `SOC_PROMETHEUS_PORT`, `SOC_GRAFANA_PORT`. Prometheus không có đăng
   nhập: giữ bind `127.0.0.1`, truy cập từ xa qua SSH tunnel.
 - **Dữ liệu**: named volume `prometheus-data` (giữ 15 ngày) và `grafana-data`. Dashboard và
   datasource provision read-only từ Git; sửa file JSON rồi restart Grafana, không lưu từ giao diện.
@@ -190,6 +193,7 @@ Luật cảnh báo (xem trên `/alerts` của Prometheus; không có Alertmanage
 | `SocBackendDown` (critical) | `up{job="soc-backend"} == 0` trong 2 phút | Không scrape được `/metrics`: backend dừng/chưa ready hoặc token reader sai (401). Xem `/ready`, log, `/targets` |
 | `SocPredictionErrorsIncreasing` | `increase(soc_predictions_total{status="error"}[15m]) > 0` trong 5 phút | Có alert `Unscored` mới do lỗi ML. Mục 2 "Bundle ML hỏng/thiếu"; xem `soc_prediction_errors_total` theo `error_code` |
 | `SocBriefFailuresIncreasing` | `sum(delta(soc_brief_jobs{status=~"failed\|expired"}[15m])) >= 3` trong 5 phút | Brief lỗi tăng (LLM/quota/timeout, `ERR_QUEUE_FULL`). Alert vẫn hiện. Mục 2 "LLM/Gemini lỗi" |
+| `SocBriefFallbackRateHigh` | Trong 30 phút: alert chuyển sang `brief_status` failed / (ready + failed) > 20% và mẫu số >= 10, kéo dài 10 phút | Nhiều alert thiếu brief. Gồm cả BriefResult failure (lỗi LLM/quota/timeout, job `done`) mà `SocBriefFailuresIncreasing` không thấy. Xem panel "Lý do fallback" trên dashboard vận hành, mục 2 "LLM/Gemini lỗi" |
 | `SocBriefQueueBacklog` | `soc_brief_queue_depth > 500` trong 5 phút | Tồn đọng, tiến tới `SOC_BRIEF_QUEUE_MAX`. Mục 2 "Backlog brief" |
 | `SocBriefQueueStale` | `soc_brief_queue_oldest_active_age_seconds > 900` trong 5 phút | Job chờ quá 15 phút: worker kẹt hoặc LLM chậm |
 
@@ -201,6 +205,10 @@ Giới hạn:
   `error_code`/`last_error` chỉ xuất hiện khi đã có lỗi, nên luật dùng series luôn có
   (`soc_predictions_total{status="error"}`, `soc_brief_jobs`).
 - Đây là số liệu vận hành, không phải metric đánh giá model; không có latency p95.
+- Worker trả BriefResult status failure thì job ghi `done` (không vào `soc_brief_jobs{status="failed"}`
+  hay `soc_brief_jobs_terminal_by_error`), chỉ alert chuyển `brief_status` failed; vì vậy
+  `error_code` của các lỗi LLM chưa có trên Prometheus. Độ trễ brief end-to-end, nguồn brief
+  (LLM/stub) và drift/FPR của monitor online cũng chưa có metric (dashboard vận hành ghi rõ).
 - Smoke test `monitoring-smoke` trong `.github/workflows/container.yml` chạy compose với token/mật
   khẩu dev-only rồi kiểm `up`, `soc_events_total`, luật đã nạp, Grafana health/datasource/dashboard
   bằng `deployment/monitoring_smoke.py`. Stack chỉ được kiểm chạy thật trong CI.
