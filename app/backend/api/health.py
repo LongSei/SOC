@@ -17,12 +17,20 @@ from app.backend.services.policy_engine import POLICY_MODES
 
 
 def _bundle_model_version() -> Any:
-    """model_version thật của bundle B (đọc metadata, không tải model)."""
+    """Read model_version from the configured bundle metadata."""
     try:
-        from app.backend.services.brief_worker import ROOT
+        bundle_dir = Path(settings.ml_bundle_dir or "ml/bundle").expanduser()
+        if not bundle_dir.is_absolute():
+            repo_root = Path(__file__).resolve().parents[3]
+            bundle_dir = repo_root / bundle_dir
 
-        return json.loads((ROOT / "ml" / "bundle" / "metadata.json").read_text(encoding="utf-8")).get("model_version")
-    except (OSError, ValueError):
+        metadata = json.loads(
+            (bundle_dir / "metadata.json").read_text(encoding="utf-8")
+        )
+        if not isinstance(metadata, dict):
+            return None
+        return metadata.get("model_version")
+    except (OSError, ValueError, TypeError, AttributeError):
         return None
 
 
