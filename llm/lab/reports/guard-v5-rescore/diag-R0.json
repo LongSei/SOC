@@ -1,0 +1,358 @@
+{
+  "declaration": "generation-guard.v5.json",
+  "prompt_variant": "v1",
+  "variant": "R0",
+  "events": 30,
+  "original_guard": "v1",
+  "guards": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5"
+  ],
+  "sanity_reproduces_original": true,
+  "original": {
+    "claims_kept": 183,
+    "dropped_by_reason": {
+      "hypothesis_not_hedged": 3,
+      "invented_number": 4,
+      "quote_not_substring": 1,
+      "remediation_executed": 1,
+      "short_quote": 2
+    }
+  },
+  "results": {
+    "v1": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 194,
+      "claims_kept": 183,
+      "claim_kept_rate": 0.9433,
+      "dropped_by_reason": {
+        "hypothesis_not_hedged": 3,
+        "invented_number": 4,
+        "quote_not_substring": 1,
+        "remediation_executed": 1,
+        "short_quote": 2
+      },
+      "brief_sources": {
+        "llm": 30
+      }
+    },
+    "v2": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 194,
+      "claims_kept": 190,
+      "claim_kept_rate": 0.9794,
+      "dropped_by_reason": {
+        "quote_not_substring": 1,
+        "remediation_executed": 1,
+        "short_quote": 2
+      },
+      "brief_sources": {
+        "llm": 30
+      }
+    },
+    "v3": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 194,
+      "claims_kept": 182,
+      "claim_kept_rate": 0.9381,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 9,
+        "quote_not_substring": 1,
+        "short_quote": 2
+      },
+      "brief_sources": {
+        "llm": 30
+      }
+    },
+    "v4": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 194,
+      "claims_kept": 180,
+      "claim_kept_rate": 0.9278,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 7,
+        "number_feature_mismatch": 4,
+        "quote_not_substring": 1,
+        "short_quote": 2
+      },
+      "brief_sources": {
+        "llm": 30
+      }
+    },
+    "v5": {
+      "feature_card_claims": 0,
+      "feature_miscited": 0,
+      "feature_miscite_rate": null,
+      "claims_proposed": 194,
+      "claims_kept": 182,
+      "claim_kept_rate": 0.9381,
+      "dropped_by_reason": {
+        "feature_card_mismatch": 9,
+        "quote_not_substring": 1,
+        "short_quote": 2
+      },
+      "brief_sources": {
+        "llm": 30
+      }
+    }
+  },
+  "items": [
+    {
+      "event_id": "evt-00876",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": null,
+      "v5_reason": null,
+      "text": "There is a possibility that the activity represents a vulnerability scan attempting to identify exploitable configurations or services."
+    },
+    {
+      "event_id": "evt-00879",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "quote_not_substring",
+      "v2_reason": "quote_not_substring",
+      "v3_reason": "quote_not_substring",
+      "v4_reason": "quote_not_substring",
+      "v5_reason": "quote_not_substring",
+      "text": "Rà soát lại các log tường lửa và hệ thống phát hiện xâm nhập để đối chiếu với các mẫu lưu lượng bất thường hoặc quét cổng liên tục."
+    },
+    {
+      "event_id": "evt-00487",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": null,
+      "v5_reason": null,
+      "text": "There is a possibility of active reconnaissance where an adversary probes infrastructure via network traffic to gather target information."
+    },
+    {
+      "event_id": "evt-00487",
+      "section": "recommended_checks",
+      "index": 1,
+      "v1_reason": "short_quote",
+      "v2_reason": "short_quote",
+      "v3_reason": "short_quote",
+      "v4_reason": "short_quote",
+      "v5_reason": "short_quote",
+      "text": "Analyze the HTTP request structure for anomalous syntax or patterns that do not conform to standard web traffic."
+    },
+    {
+      "event_id": "evt-00971",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Quan sát thấy 'single_packet_probe' với dbytes và dpkts đều thuộc nhóm thấp nhất (<=p10), không có dữ liệu phản hồi từ đích."
+    },
+    {
+      "event_id": "evt-00465",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": null,
+      "v5_reason": null,
+      "text": "Lượng dữ liệu gửi đi (sbytes: 17671) vượt ngưỡng phân vị 90, cho thấy hoạt động truyền tải dữ liệu dung lượng lớn."
+    },
+    {
+      "event_id": "evt-00828",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Lưu lượng nguồn đạt tốc độ truyền tải cao (sload=239999984.0), thuộc nhóm cao nhất trong phân vị train (>p90)."
+    },
+    {
+      "event_id": "evt-00829",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Dữ liệu đo đạc cho thấy thông số sload đạt 239999984.0, được xếp vào nhóm có tốc độ nguồn cao hơn phân vị thứ 90."
+    },
+    {
+      "event_id": "evt-00970",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tải gửi từ nguồn (sload) đạt 200,000,000.0, nằm trong nhóm percentile >p90, vượt xa mức thông thường."
+    },
+    {
+      "event_id": "evt-00165",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "short_quote",
+      "v2_reason": "short_quote",
+      "v3_reason": "short_quote",
+      "v4_reason": "short_quote",
+      "v5_reason": "short_quote",
+      "text": "Giá trị ttl của gói tin gửi đi (sttl=62) và gói tin nhận về (dttl=252) nằm ngoài các mốc phân vị quan sát được, cho thấy dấu hiệu bất thường về cấu trúc định tuyến."
+    },
+    {
+      "event_id": "evt-00392",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": null,
+      "text": "Network activity involves HTTP traffic on port 80 with a trans_depth of 1 and ct_flw_http_mthd of 1."
+    },
+    {
+      "event_id": "evt-00843",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ tải lên từ nguồn (sload) ở mức rất cao vượt ngưỡng phân vị 90, trong khi chỉ số TTL ở mức 254 là một điểm bất thường."
+    },
+    {
+      "event_id": "evt-00634",
+      "section": "hypotheses",
+      "index": 1,
+      "v1_reason": "hypothesis_not_hedged",
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": null,
+      "v5_reason": null,
+      "text": "There is a possibility that this traffic represents automated scanning activity originating from the source host."
+    },
+    {
+      "event_id": "evt-00851",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": "invented_number",
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": null,
+      "v5_reason": null,
+      "text": "Phát hiện lưu lượng tải lên đáng kể với kích thước gói tin gửi đi vượt ngưỡng phân vị 90 (sbytes: 301397)."
+    },
+    {
+      "event_id": "evt-00938",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Giá trị sload (tải nguồn) đạt mức 133333328.0, vượt ngưỡng phân vị p90, cho thấy lưu lượng dữ liệu tức thời cao bất thường."
+    },
+    {
+      "event_id": "evt-00938",
+      "section": "observations",
+      "index": 2,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": null,
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": null,
+      "text": "Phân tích trạng thái TTL đạt 254 và cấu trúc gói tin (spkts=2, dbytes=0) chỉ ra luồng đơn lẻ không hoàn tất quá trình bắt tay."
+    },
+    {
+      "event_id": "evt-00035",
+      "section": "recommended_checks",
+      "index": 0,
+      "v1_reason": "remediation_executed",
+      "v2_reason": "remediation_executed",
+      "v3_reason": null,
+      "v4_reason": null,
+      "v5_reason": null,
+      "text": "Kiểm tra log xác thực của máy chủ FTP để xác định danh tính người dùng và các lệnh đã thực thi sau khi đăng nhập."
+    },
+    {
+      "event_id": "evt-00827",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Tốc độ tải lên từ nguồn (sload) đạt mức 266666656.0, vượt ngưỡng phân vị p90 theo dữ liệu huấn luyện."
+    },
+    {
+      "event_id": "evt-00929",
+      "section": "observations",
+      "index": 0,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "feature_card_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Luồng mạng ghi nhận trạng thái 'INT' (incomplete handshake) và không có phản hồi từ phía đích (dbytes=0, dpkts=0)."
+    },
+    {
+      "event_id": "evt-00929",
+      "section": "observations",
+      "index": 1,
+      "v1_reason": null,
+      "v2_reason": null,
+      "v3_reason": "feature_card_mismatch",
+      "detail": "card_absent",
+      "v4_reason": "number_feature_mismatch",
+      "v5_reason": "feature_card_mismatch",
+      "text": "Thời lượng luồng rất ngắn (6e-06 giây) với tỷ lệ tải từ nguồn cao bất thường (sload > p90)."
+    }
+  ],
+  "changes_v3_to_v4": {
+    "base": "v3",
+    "candidate": "v4",
+    "dropped_only_by_candidate": {
+      "number_feature_mismatch": 2
+    },
+    "kept_only_by_candidate": {},
+    "both_dropped_reason_changed": 2
+  },
+  "changes_v3_to_v5": {
+    "base": "v3",
+    "candidate": "v5",
+    "dropped_only_by_candidate": {},
+    "kept_only_by_candidate": {},
+    "both_dropped_reason_changed": 0
+  },
+  "input_run": "gemini-diag-20261210/R0"
+}

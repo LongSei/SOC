@@ -1,0 +1,104 @@
+{
+  "declaration": "generation-guard.v5.json",
+  "reviewer": "một người đọc (agent soạn guard v5, tác giả), không phải chấm độc lập",
+  "scope": "mọi item có kết quả v3 khác v5 trong 12 lần chạy (v5 không giữ lại thêm item nào so với v3)",
+  "summary": {
+    "n1_extra_drops": 7,
+    "correct": 6,
+    "false_positive": 1,
+    "borderline": 0
+  },
+  "items": [
+    {
+      "run": "diag-R9",
+      "event_id": "evt-00487",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": null,
+      "v5_reason": "number_feature_mismatch",
+      "v4_reason": "number_feature_mismatch",
+      "rule": "N1",
+      "verdict": "đúng",
+      "note": "'(thường là 29)' sau 'cả hai' gắn với sttl (B4); mốc sttl là 31. Đã là ca đúng của guard v4.",
+      "text": "Giá trị Destination to source TTL (dttl) là 252 và Source to destination TTL (sttl) là 62, cả hai đều nằm ngoài các giá trị phổ biến trong tập huấn luyện (thường là 29)."
+    },
+    {
+      "run": "diag-R9",
+      "event_id": "evt-00035",
+      "section": "observations",
+      "index": 0,
+      "v3_reason": null,
+      "v5_reason": "number_feature_mismatch",
+      "v4_reason": "number_feature_mismatch",
+      "rule": "N1",
+      "verdict": "đúng",
+      "note": "'cả hai ... (giá trị 29)': sai với sttl (mốc 31). Ca đúng của guard v4.",
+      "text": "Giá trị dttl là 252 và sttl là 62, cả hai đều vượt quá dải phân vị p10 đến p90 (giá trị 29) trong dữ liệu huấn luyện."
+    },
+    {
+      "run": "it1",
+      "event_id": "evt-00248",
+      "section": "observations",
+      "index": 0,
+      "v3_reason": null,
+      "v5_reason": "number_feature_mismatch",
+      "v4_reason": null,
+      "rule": "N1",
+      "verdict": "bắt nhầm",
+      "note": "'p90=29 cho dttl và p90=31 cho sttl' đúng cả hai. Số 29 đứng trước tên cột qua chữ 'cho'; B2 chỉ nhận khoảng trắng/ngoặc nên B4 gắn 29 với sttl đứng trước. Guard v4 (gần nhất theo ký tự) gắn đúng ca này.",
+      "text": "Các giá trị dttl (252) và sttl (254) đều nằm ngoài ngưỡng phân vị cao nhất (p90=29 cho dttl và p90=31 cho sttl) trong dữ liệu huấn luyện."
+    },
+    {
+      "run": "it2",
+      "event_id": "evt-00348",
+      "section": "observations",
+      "index": 0,
+      "v3_reason": null,
+      "v5_reason": "number_feature_mismatch",
+      "v4_reason": "number_feature_mismatch",
+      "rule": "N1",
+      "verdict": "đúng",
+      "note": "'(p10-p90 là 29)' cho cả dttl và sttl: sai với sttl. Ca đúng của guard v4.",
+      "text": "Giá trị dttl (252) và sttl (254) của luồng mạng nằm ngoài dải phân vị thường gặp (p10-p90 là 29), gợi ý về cấu trúc gói tin hoặc lộ trình mạng khác biệt."
+    },
+    {
+      "run": "it3",
+      "event_id": "evt-00348",
+      "section": "observations",
+      "index": 0,
+      "v3_reason": null,
+      "v5_reason": "number_feature_mismatch",
+      "v4_reason": "number_feature_mismatch",
+      "rule": "N1",
+      "verdict": "đúng",
+      "note": "'(giá trị chuẩn là 29)' cho cả hai: sai với sttl. Ca đúng của guard v4.",
+      "text": "Giá trị dttl là 252 và sttl là 254 nằm ngoài ngưỡng phân vị cao nhất (p90) của dữ liệu huấn luyện (giá trị chuẩn là 29)."
+    },
+    {
+      "run": "final-R9-v3",
+      "event_id": "evt-00950",
+      "section": "observations",
+      "index": 1,
+      "v3_reason": null,
+      "v5_reason": "number_feature_mismatch",
+      "v4_reason": "number_feature_mismatch",
+      "rule": "N1",
+      "verdict": "đúng",
+      "note": "'(dttl 29, sttl 29)': mốc sttl là 31. Ca đúng của guard v4.",
+      "text": "Giá trị thời gian tồn tại (TTL) của nguồn tới đích (dttl) là 252 và nguồn tới nguồn (sttl) là 62, vượt ngưỡng giá trị phổ biến trong dữ liệu huấn luyện (dttl 29, sttl 29)."
+    },
+    {
+      "run": "loop2-v3-a",
+      "event_id": "evt-00784",
+      "section": "observations",
+      "index": 0,
+      "v3_reason": null,
+      "v5_reason": "number_feature_mismatch",
+      "v4_reason": "number_feature_mismatch",
+      "rule": "N1",
+      "verdict": "đúng",
+      "note": "'dttl (252) và sttl (62) ... (p10-p90 là 29)': cùng dạng với it2 evt-00348, sai với sttl. number_attribution cũ bỏ sót vì gán 29 cho cả hai feature trong đoạn.",
+      "text": "Giá trị dttl (252) và sttl (62) nằm ngoài ngưỡng phân vị cao nhất so với dữ liệu huấn luyện (p10-p90 là 29)."
+    }
+  ]
+}
