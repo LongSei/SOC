@@ -111,7 +111,19 @@ Tỷ lệ cửa sổ có ttl_drift alarm trên V_B, mỗi ô là k/264:
 - Runbook chế độ suy giảm: `RUNBOOK-degraded-mode.md`.
 
 ## Kết quả CI (mô tả)
-Chưa có; cập nhật sau khi workflow `online-monitor` chạy trên commit có ngưỡng.
+Workflow `online-monitor`, run 48497719261 trên commit `a9c60df` (có ngưỡng), success. Cohort CI lấy từ validation trộn
+V_A và V_B, nên số này không độc lập với bước khóa ngưỡng.
+
+- **A1-A4 của v2:** vẫn đạt. Khối `v3` không đổi: control 0/5 alarm; shift báo 3/3 cửa sổ sau điểm chuyển qua
+  capture_trace.
+- **`ttl_drift` trên control:** 0/5 cửa sổ alarm. Trên shift (bytes/FTP-HTTP, không đổi TTL): 0/5.
+- **Run `ttl_shift`** (control, `sttl`/`dttl` -1 từ event 1000):
+  - cửa sổ trước điểm chuyển: 0/1;
+  - cửa sổ giáp điểm chuyển (event 818-1067, 68/250 flow đã dịch): 1/1, qua `oos_triple` 0,272;
+  - 3/3 cửa sổ sau điểm chuyển: alarm.
+  - Kênh drift v3 trên cùng run chỉ báo 3 cửa sổ sau điểm chuyển, không báo cửa sổ giáp (max PSI drift 0,94 < 2,35).
+- **`online_pipeline`:** cohort demo và shifted chỉ có 1.000 event; reference đóng ở event 755-762 nên không còn đủ 250
+  event cho một cửa sổ. Khối `ttl_drift` có `reference_ready` true nhưng 0 cửa sổ.
 
 ## Giới hạn
 - **Theo quần thể:** không bắt được giả mạo TTL ở từng flow hay ở phần nhỏ flow, và không bắt được TTL benign đặt
