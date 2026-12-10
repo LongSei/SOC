@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BookOpen, CheckSquare, FileText, ExternalLink, Info, ListTree, X } from "lucide-react";
+import { BookOpen, CheckSquare, Eye, FileText, ExternalLink, Info, ListTree, X } from "lucide-react";
 import type { Alert, BriefResult } from "../types";
 import { SourceReference } from "./SourceReference";
 import { splitBriefSummary, summaryParts } from "./briefPresentation";
@@ -29,9 +29,11 @@ interface IncidentBriefProps {
   onClose: () => void;
   /** Alert đang mở. Khi chưa có BriefResult, huy hiệu hiện trạng thái pending/not_requested của alert. */
   alert?: Pick<Alert, "event_id" | "brief_status"> | null;
+  /** Tùy chọn, shell truyền vào: brief lỗi có nút mở thẳng chi tiết flow của alert (không retry, không đổi alert). */
+  onShowFlow?: () => void;
 }
 
-export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, onClose, alert }) => {
+export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, onClose, alert, onShowFlow }) => {
   const [activeClaimId, setActiveClaimId] = useState<string | null>(null);
   const sources = useSourceCache(brief?.corpus_version, brief?.index_version);
   useEffect(() => setActiveClaimId(null), [brief?.job_id]);
@@ -263,7 +265,13 @@ export const IncidentBrief: React.FC<IncidentBriefProps> = ({ brief, isLoading, 
             </details>
           </div>
 
-          <div className="px-5 py-3 border-t border-line bg-structure flex justify-end shrink-0">
+          <div className="px-5 py-3 border-t border-line bg-structure flex justify-end gap-2 shrink-0">
+            {failed && onShowFlow && (
+              <button type="button" onClick={onShowFlow}
+                className="flex items-center gap-1.5 rounded-ctl border border-line bg-surface hover:bg-structure-2 px-3 py-1.5 text-sm font-semibold text-ink">
+                <Eye className="w-4 h-4" />Xem chi tiết flow
+              </button>
+            )}
             <button type="button" onClick={onClose}
               className="rounded-ctl bg-accent hover:bg-accent/90 text-white px-4 py-1.5 text-sm font-semibold shadow-sm">
               Đóng Brief
