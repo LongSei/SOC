@@ -145,6 +145,22 @@ def _workers_ok() -> bool:
     return get_brief_queue().running
 
 
+def _brief_llm_configured() -> bool:
+    """Mode LLM thật (SOC_BRIEF_WORKER=gemini, mọi LLM_PROVIDER): provider cần dùng đã đủ cấu hình.
+
+    Thiếu key -> False (503) thay vì báo sẵn sàng rồi mọi brief failure ERR_LLM_CONFIG.
+    Alert vẫn được ghi; chỉ trạng thái readiness phản ánh cấu hình sai.
+    """
+    if not settings.auto_dispatch_brief or settings.brief_worker != "gemini":
+        return True
+    try:
+        from app.backend.services.brief_worker import get_brief_runner
+
+        return get_brief_runner().config_error is None
+    except Exception:
+        return False
+
+
 def readiness_checks() -> Dict[str, bool]:
     auth = describe_auth()
     return {
@@ -153,6 +169,7 @@ def readiness_checks() -> Dict[str, bool]:
         "credentials_configured": auth["mode"] == "dev-open" or any(auth["credentials_per_role"].values()),
         "ml_adapter_loaded": _ml_loadable(),
         "brief_workers_running": _workers_ok(),
+        "brief_llm_configured": _brief_llm_configured(),
     }
 
 

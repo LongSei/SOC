@@ -683,6 +683,18 @@
     {
       "path": "llm/reports/v1.0.0-D-brief-ui-20261203/verification.json",
       "sha256": "8eecd1b0f010365d2ed7f49080c95e3ae27660ff10fb8fe0dfadf26cf3997723"
+    },
+    {
+      "path": "llm/openrouter.py",
+      "sha256": "146aa91082ddcb0e5051fbe2de8d0cac4d1a7495df241405867e810fb3b8f56a"
+    },
+    {
+      "path": "llm/providers.py",
+      "sha256": "96d438413c4f6bd1137f77209f53468ebf2041467e6f30c06ca62226749aa14c"
+    },
+    {
+      "path": "tests/llm/test_openrouter.py",
+      "sha256": "cbdb98f39da52340d0b8df7eef809222b517626e6a71de14b6c34cdcfea66bc0"
     }
   ],
   "runtime_profile": {
