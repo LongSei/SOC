@@ -42,8 +42,11 @@ services:
     volumes:
       - soc-data:/data
       # Mount cả THƯ MỤC, chỉ đọc. Không mount riêng file: monitor ghi nguyên tử (file tạm + rename),
-      # bind một file sẽ giữ inode cũ và container không thấy lần chạy mới. Thư mục chưa có thì
-      # compose tạo rỗng. Đổi vị trí bằng SOC_MONITOR_STATUS_DIR (tương đối tính từ deployment/).
+      # bind một file sẽ giữ inode cũ và container không thấy lần chạy mới. Tạo thư mục TRƯỚC khi up
+      # bằng user chạy producer: `mkdir -p deployment/monitor-status` (RUNBOOK mục 8). Nếu thiếu,
+      # create_host_path để Docker tạo thư mục owner root (stack vẫn chạy, /metrics báo available 0)
+      # nhưng producer chạy user thường không ghi được vào đó. Đổi vị trí bằng SOC_MONITOR_STATUS_DIR
+      # (tương đối tính từ deployment/).
       - type: bind
         source: ${SOC_MONITOR_STATUS_DIR:-./monitor-status}
         target: /monitor-status

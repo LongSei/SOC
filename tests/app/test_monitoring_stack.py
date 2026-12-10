@@ -379,7 +379,7 @@ def test_ops_dashboard_model_health_row():
             used |= names
     assert used == {"soc_monitor_degraded", "soc_monitor_channel_alarm", "soc_monitor_last_run_timestamp_seconds",
                     "soc_monitor_windows_total", "soc_monitor_status_available", "soc_monitor_channel_statistic",
-                    "soc_monitor_channel_threshold"}
+                    "soc_monitor_channel_threshold", "soc_monitor_model_matches_serving"}
     assert not any("shadow" in json.dumps(panel).lower() for panel in following)
     degraded = next(panel for panel in following if panel["targets"][0]["expr"] == "soc_monitor_degraded")
     texts = {m["text"] for mapping in degraded["fieldConfig"]["defaults"]["mappings"] for m in mapping["options"].values()}
@@ -394,12 +394,37 @@ def test_ops_dashboard_model_health_row():
 def test_model_health_alerts():
     rules = {rule["alert"]: rule for rule in _alert_rules()}
     degraded, stale = rules["SocTTLDriftDegraded"], rules["SocMonitorStale"]
-    assert degraded["expr"].strip() == "soc_monitor_degraded == 1"
-    assert parse_promql(stale["expr"])[0] == {"soc_monitor_last_run_timestamp_seconds", "soc_monitor_status_available"}
-    assert f"> {STALE_SECONDS})" in stale["expr"] and "soc_monitor_status_available == 0" in stale["expr"]
-    for rule in (degraded, stale):
+    mismatch, unavailable = rules["SocMonitorModelMismatch"], rules["SocMonitorUnavailable"]
+    # Degraded chỉ báo khi file thuộc đúng model đang phục vụ.
+    assert degraded["expr"].strip() == "soc_monitor_degraded == 1 and on() soc_monitor_model_matches_serving == 1"
+    assert mismatch["expr"].strip() == "soc_monitor_model_matches_serving == 0"
+    assert mismatch["labels"]["severity"] == "warning"
+    # File thiếu/hỏng: luật riêng chờ ngắn để degraded tự resolve không im lặng.
+    assert unavailable["expr"].strip() == "soc_monitor_status_available == 0"
+    assert unavailable["labels"]["severity"] == "warning" and int(unavailable["for"][:-1]) <= 5
+    # Stale chỉ theo thời gian: không có sample khi chưa từng có file, nên stack mới không báo trùng.
+    assert parse_promql(stale["expr"])[0] == {"soc_monitor_last_run_timestamp_seconds"}
+    assert stale["expr"].strip() == f"time() - soc_monitor_last_run_timestamp_seconds > {STALE_SECONDS}"
+    for rule in (degraded, stale, mismatch, unavailable):
         text = rule["annotations"]["summary"] + rule["annotations"]["description"]
         assert "RUNBOOK-degraded-mode.md" in text and "RUNBOOK.md mục 8" in text
     assert "Detector suy giảm: rủi ro bỏ sót tăng" in degraded["annotations"]["summary"]
+    assert "không suy ra detector ổn" in unavailable["annotations"]["summary"]
     monitor_rules = [name for name, rule in rules.items() if "soc_monitor_" in rule["expr"]]
-    assert sorted(monitor_rules) == ["SocMonitorStale", "SocTTLDriftDegraded"]
+    assert sorted(monitor_rules) == ["SocMonitorModelMismatch", "SocMonitorStale", "SocMonitorUnavailable",
+                                     "SocTTLDriftDegraded"]
+    comments = ALERTS.read_text(encoding="utf-8")
+    assert "Không tự tắt khi file cũ" not in comments and "TỰ RESOLVE" in comments
+
+
+def test_monitor_status_dir_created_before_compose_up():
+    """create_host_path tạo thư mục owner root: RUNBOOK phải mkdir trước mọi lệnh compose up có backend."""
+    text = (DEPLOY / "RUNBOOK.md").read_text(encoding="utf-8")
+    lines = text.splitlines()
+    ups = [i for i, line in enumerate(lines) if line.startswith("docker compose") and " up -d" in line
+           or line.strip().endswith("up -d --build") and "docker compose" in lines[i - 1]]
+    assert ups
+    for i in ups:
+        before = "\n".join(lines[max(0, i - 12):i])
+        assert "mkdir -p deployment/monitor-status" in before, lines[i]
+    assert "compose tạo rỗng" not in COMPOSE.read_text(encoding="utf-8")

@@ -120,7 +120,9 @@ Image gồm backend FastAPI + dashboard `app/ui` đã build (stage Node 22.12.0)
 # Build trực tiếp (từ root repo)
 docker build -f deployment/Dockerfile -t soc-copilot-backend:local .
 
-# Hoặc dùng compose: token lấy từ deployment/server.env (mục 1), không ghi vào compose
+# Hoặc dùng compose: token lấy từ deployment/server.env (mục 1), không ghi vào compose.
+# Tạo trước thư mục file trạng thái monitor bằng user chạy producer (mục 8 "Sức khỏe model"):
+mkdir -p deployment/monitor-status
 docker compose -f deployment/docker-compose.yml --env-file deployment/server.env up -d --build
 docker compose -f deployment/docker-compose.yml ps        # cột STATUS: healthy khi /ready 200
 curl -s http://127.0.0.1:30100/ready
@@ -166,6 +168,7 @@ chmod 644 deployment/monitoring/secrets/reader_token
 # đặt vào server.env để backend không nhận mật khẩu Grafana:
 #   GRAFANA_ADMIN_PASSWORD=<mật khẩu mạnh, khác "admin">
 #   SOC_PROMETHEUS_READER_TOKEN_FILE=<đường dẫn tuyệt đối tới file token, nếu không dùng mặc định>
+mkdir -p deployment/monitor-status   # thư mục file trạng thái monitor, owner = user chạy producer
 docker compose -f deployment/docker-compose.yml --env-file deployment/server.env \
   --env-file deployment/monitoring/secrets/monitoring.env --profile monitoring up -d --build
 ```
@@ -198,8 +201,10 @@ Luật cảnh báo (xem trên `/alerts` của Prometheus; không có Alertmanage
 | `SocBriefFallbackRateHigh` | Trong 30 phút: alert chuyển sang `brief_status` failed / (ready + failed) > 20% và mẫu số >= 10, kéo dài 10 phút | Nhiều alert thiếu brief. Gồm cả BriefResult failure (lỗi LLM/quota/timeout, job `done`) mà `SocBriefFailuresIncreasing` không thấy. Xem panel "Lý do fallback" trên dashboard vận hành, mục 2 "LLM/Gemini lỗi" |
 | `SocBriefQueueBacklog` | `soc_brief_queue_depth > 500` trong 5 phút | Tồn đọng, tiến tới `SOC_BRIEF_QUEUE_MAX`. Mục 2 "Backlog brief" |
 | `SocBriefQueueStale` | `soc_brief_queue_oldest_active_age_seconds > 900` trong 5 phút | Job chờ quá 15 phút: worker kẹt hoặc LLM chậm |
-| `SocTTLDriftDegraded` (critical) | `soc_monitor_degraded == 1` trong 1 phút | Lần chạy monitor gần nhất có kênh `ttl_drift` báo ở cửa sổ cuối: detector suy giảm, rủi ro bỏ sót tăng. Làm theo runbook chế độ suy giảm (mục "Sức khỏe model" bên dưới) |
-| `SocMonitorStale` | `time() - soc_monitor_last_run_timestamp_seconds > 93600` hoặc `soc_monitor_status_available == 0`, kéo dài 15 phút | Không có kết quả monitor mới quá 26 giờ (lịch hằng ngày + 2 giờ biên), hoặc file trạng thái thiếu/hỏng. Hàng "Sức khỏe model" đang cũ hoặc trống |
+| `SocTTLDriftDegraded` (critical) | `soc_monitor_degraded == 1 and on() soc_monitor_model_matches_serving == 1` trong 1 phút | Lần chạy monitor gần nhất, trên đúng model đang phục vụ, có kênh `ttl_drift` báo ở cửa sổ cuối: detector suy giảm, rủi ro bỏ sót tăng. Làm theo runbook chế độ suy giảm (mục "Sức khỏe model" bên dưới). Tự resolve khi file trạng thái mất/hỏng: xem `SocMonitorUnavailable` trước khi coi là hết suy giảm |
+| `SocMonitorModelMismatch` | `soc_monitor_model_matches_serving == 0` trong 5 phút | File trạng thái thuộc model khác model đang chạy (hoặc không ghi `model_version`): không dùng `soc_monitor_degraded` để kết luận. So `soc_monitor_run_info` với `soc_model_info`, chạy lại monitor trên model hiện hành |
+| `SocMonitorUnavailable` | `soc_monitor_status_available == 0` trong 5 phút | Không có trạng thái monitor hợp lệ (chưa cấu hình, thiếu, hỏng, sai schema); không suy ra detector ổn. Stack mới chưa chạy monitor thì báo thường trực cho tới lần chạy đầu (cố ý) |
+| `SocMonitorStale` | `time() - soc_monitor_last_run_timestamp_seconds > 93600` trong 15 phút | Không có kết quả monitor mới quá 26 giờ (lịch hằng ngày + 2 giờ biên). Chỉ báo khi đã có file hợp lệ. Hàng "Sức khỏe model" đang cũ |
 
 ### Sức khỏe model (monitor drift theo lô)
 
@@ -213,6 +218,10 @@ trên dashboard.
   thư mục `${SOC_MONITOR_STATUS_DIR:-./monitor-status}` (tính từ `deployment/`, Git ignore) vào
   `/monitor-status`. Mount cả thư mục, không mount riêng file: monitor ghi nguyên tử (file tạm + rename),
   bind một file sẽ giữ inode cũ. File phải đọc được bởi uid 10001; producer ghi quyền 0644.
+  Tạo thư mục trước `compose up` bằng chính user chạy producer: `mkdir -p deployment/monitor-status`.
+  Nếu thiếu, compose (`create_host_path`) để Docker tạo thư mục với owner root: backend vẫn chạy
+  (`available` = 0) nhưng producer chạy user thường không ghi được; sửa bằng `sudo chown "$USER"
+  deployment/monitor-status` hoặc xóa rồi tạo lại khi stack đã dừng.
 - **Chạy theo lô** (đề xuất hằng ngày, trên máy có checkout repo và môi trường Python theo lockfile):
 
   ```sh
@@ -237,7 +246,15 @@ trên dashboard.
   | `soc_monitor_channel_alarm{channel}` | alarm cửa sổ cuối của `drift`, `capture_trace`, `ttl_drift` |
   | `soc_monitor_channel_statistic{channel,stat}` | thống kê không cần nhãn của cửa sổ cuối (PSI, tỷ lệ 0-1) |
   | `soc_monitor_channel_threshold{channel,stat}` | ngưỡng đã khóa theo protocol, để vẽ đường ngưỡng |
-  | `soc_monitor_degraded` | 1 = kênh `ttl_drift` báo: detector suy giảm |
+  | `soc_monitor_degraded` | 1 = kênh `ttl_drift` báo: detector suy giảm (chỉ của model đang chạy khi match = 1) |
+  | `soc_monitor_model_matches_serving` | 1 = file thuộc đúng model đang phục vụ; 0 = khác model hoặc file không ghi `model_version` |
+  | `soc_monitor_run_info{run_id,commit,protocol,model_version,model_source}` | nguồn của file (giá trị 1) |
+
+  Khớp model: so `model.model_version` của file với `model_version` của backend (`soc_model_info`), và
+  khi file có `model.bundle_manifest_sha256` thì so với sha256 của `manifest.json` trong
+  `SOC_ML_BUNDLE_DIR`. Producer theo traffic thật (`monitor_follow`, PR #183) để sha null và lấy
+  `model_version` từ prediction gần nhất, nên chỉ so version. Lệch model thì `soc_monitor_degraded`
+  vẫn xuất đúng như file nhưng `SocTTLDriftDegraded` không báo, `SocMonitorModelMismatch` báo.
 
   Khi `available` = 0, các metric còn lại không có sample (không bịa số). Kênh thiếu file ngưỡng thì
   không có series của kênh đó. File hỏng không làm hỏng `/metrics` hay ingest; log backend ghi
@@ -250,6 +267,9 @@ trên dashboard.
 - **Giới hạn**: số liệu là của lần chạy theo lô gần nhất, không phải giám sát liên tục. `monitor_live`
   hiện chạy cohort CI trên server riêng của nó, chưa đọc traffic của backend compose; chạy trên luồng
   thật là bước sau. Ngưỡng 26 giờ của `SocMonitorStale` giả định lịch hằng ngày; đổi lịch thì đổi ngưỡng.
+  Stack mới (hoặc deployment không chạy monitor) chưa có file: `SocMonitorUnavailable` báo thường trực
+  cho tới lần chạy monitor đầu tiên. Giữ cố ý cho đơn giản: im lặng khi không có trạng thái dễ bị đọc
+  thành "detector ổn"; `SocMonitorStale` chỉ có sample khi đã có file nên không báo trùng.
 
 Giới hạn:
 

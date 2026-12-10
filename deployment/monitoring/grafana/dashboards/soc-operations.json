@@ -928,7 +928,7 @@
       "id": 51,
       "type": "stat",
       "title": "Detector suy giảm (kênh ttl_drift)",
-      "description": "Từ file trạng thái monitor-status.v1 của lần chạy monitor theo lô gần nhất. 1 = kênh ttl_drift báo ở cửa sổ cuối: TTL lệch so với lúc train, detector có thể bỏ sót mà score vẫn trông bình thường. Làm theo runbook chế độ suy giảm (evaluation/reports/v1.0.0-A-monitor-ttl-drift/RUNBOOK-degraded-mode.md). 0 = kênh không báo; KHÔNG chứng minh TTL đáng tin (kênh không bắt giả mạo TTL ở vài flow). Trống = không có file trạng thái hoặc kênh ttl_drift không có; xem panel lần chạy gần nhất.",
+      "description": "Từ file trạng thái monitor-status.v1 của lần chạy monitor theo lô gần nhất. Chỉ là trạng thái của model đang chạy khi \"khớp model đang chạy\" (panel lần chạy gần nhất) = khớp; khác model thì không dùng để kết luận (SocMonitorModelMismatch). 1 = kênh ttl_drift báo ở cửa sổ cuối: TTL lệch so với lúc train, detector có thể bỏ sót mà score vẫn trông bình thường. Làm theo runbook chế độ suy giảm (evaluation/reports/v1.0.0-A-monitor-ttl-drift/RUNBOOK-degraded-mode.md). 0 = kênh không báo; KHÔNG chứng minh TTL đáng tin (kênh không bắt giả mạo TTL ở vài flow). Trống = không có file trạng thái hoặc kênh ttl_drift không có; xem panel lần chạy gần nhất.",
       "datasource": {
         "type": "prometheus",
         "uid": "soc-prometheus"
@@ -1088,7 +1088,7 @@
       "id": 53,
       "type": "stat",
       "title": "Lần chạy monitor gần nhất",
-      "description": "Tuổi lần chạy monitor theo lô gần nhất (now - run_finished_at). Đỏ khi quá 26 giờ, khớp SocMonitorStale (lịch hằng ngày + 2 giờ). Số cửa sổ đã chấm trong lần chạy đó. File trạng thái: 0 = chưa cấu hình SOC_MONITOR_STATUS_PATH, file thiếu, hỏng hoặc sai schema; khi đó các panel khác của hàng này trống.",
+      "description": "Tuổi lần chạy monitor theo lô gần nhất (now - run_finished_at). Đỏ khi quá 26 giờ, khớp SocMonitorStale (lịch hằng ngày + 2 giờ). Số cửa sổ đã chấm trong lần chạy đó. File trạng thái: 0 = chưa cấu hình SOC_MONITOR_STATUS_PATH, file thiếu, hỏng hoặc sai schema; khi đó các panel khác của hàng này trống. Khớp model đang chạy: so model_version (và sha256 manifest bundle khi file có) của file với model backend đang phục vụ; khác model (hoặc file không ghi model_version) thì các panel của hàng này không nói gì về model đang chạy (SocMonitorModelMismatch). File trạng thái 0 báo SocMonitorUnavailable.",
       "datasource": {
         "type": "prometheus",
         "uid": "soc-prometheus"
@@ -1130,6 +1130,17 @@
           "refId": "C",
           "expr": "soc_monitor_status_available",
           "legendFormat": "file trạng thái",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "soc-prometheus"
+          },
+          "refId": "D",
+          "expr": "soc_monitor_model_matches_serving",
+          "legendFormat": "khớp model đang chạy",
           "range": false,
           "instant": true
         }
@@ -1220,6 +1231,54 @@
                       },
                       "1": {
                         "text": "đọc được",
+                        "color": "green",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "khác model",
+                        "color": "orange",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "khớp",
                         "color": "green",
                         "index": 1
                       }
