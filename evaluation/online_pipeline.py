@@ -1,17 +1,22 @@
-"""Chạy nhánh giám sát và shadow trên sản phẩm thật (protocol online-monitor.v1).
+"""Chạy nhánh giám sát và shadow trên sản phẩm thật (protocol online-monitor.v1, sửa bởi
+online-monitor-registry-period-fpr.v1).
 
     python -m evaluation.online_pipeline --output-dir OUT \
         --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json \
-        [--candidate-bundle DIR --candidate-threshold 0.617296224162088]
+        [--registry ml/registry/models.v1.json] [--candidate-bundle DIR --candidate-threshold 0.617296224162088]
+
+Model production lấy từ registry (entry stage production: bundle_dir, threshold, model_version); server chạy
+đúng bundle đó. Không truyền --candidate-bundle thì shadow là entry stage shadow đầu tiên của registry.
+Registry hỏng hoặc bundle production không load được: fail closed, không dựng server, không gửi event.
 
 Dựng server (uvicorn, SQLite tạm, worker stub), gửi cohort demo và cohort dịch phân phối qua simulator,
 giả lập vài hành động analyst trên cohort demo, rồi đo từ bên ngoài bằng API reader.
 Token sinh ngẫu nhiên mỗi lần, không ghi ra report. Dành cho CI; không chạy thí nghiệm trên máy cá nhân.
 
-Model production/shadow: nếu có ``ml/registry/models.v1.json`` (#127/#132) thì production là entry stage
-``production`` (server chạy bundle đó qua SOC_ML_BUNDLE_DIR/SOC_ML_THRESHOLD_OVERRIDE) và shadow là entry
-stage ``shadow`` đầu tiên khi không truyền ``--candidate-bundle``. Không có registry thì giữ hành vi cũ:
-production là ``ml/bundle`` với ngưỡng của bundle, shadow chỉ khi truyền ``--candidate-bundle``.
+Model production/shadow theo ``ml/registry/models.v1.json`` (#127/#132): server chạy bundle production qua
+SOC_ML_BUNDLE_DIR (SOC_ML_THRESHOLD_OVERRIDE chỉ khi metadata bundle không ghi đúng ngưỡng registry). Thiếu
+registry cũng fail closed như registry hỏng (#188); không còn quay về ``ml/bundle``. ``--production-bundle``
+(#153) cho phép đọc bản bundle ghim đúng byte ở chỗ khác, vẫn kiểm sha256 manifest theo registry.
 
 Kênh ttl_drift (protocol ttl-drift.v1): nếu có ngưỡng và support trong
 ``evaluation/reports/v1.0.0-A-monitor-ttl-drift/`` thì mỗi cohort có thêm ``ttl_drift`` (reference 500 event
@@ -43,39 +48,90 @@ RETRIEVAL_PROFILE = "llm/runtime/legacy-development.v1.json"
 DEMO_RUN, SHIFT_RUN = "demo-unsw-v2-val", "demo-unsw-v2-val-shifted"
 ACK_COUNT, FP_COUNT = 30, 5
 REGISTRY = ROOT / "ml/registry/models.v1.json"
-DEFAULT_PRODUCTION = {"model_version": None, "bundle_dir": "ml/bundle", "threshold": None,
-                      "manifest_sha256": None}
+THRESHOLD_TOL = 1e-12
 
 
-def resolve_models(registry_path: Optional[Path] = REGISTRY, root: Path = ROOT) -> Dict[str, Any]:
-    """Production/shadow theo registry nếu file có; nếu không có thì giữ mặc định cũ (ml/bundle, không shadow).
+class ModelSetupError(RuntimeError):
+    """Registry hoặc bundle không dùng được; pipeline dừng trước khi phục vụ event (fail closed)."""
 
-    Registry có nhưng hỏng (không đúng một entry production có bundle_dir) là lỗi, không lặng lẽ quay về
-    ml/bundle, để report không gắn nhầm tên production.
-    """
-    path = Path(registry_path) if registry_path is not None else None
-    if path is None or not path.is_file():
-        return {"source": "default", "registry": None, "production": dict(DEFAULT_PRODUCTION), "shadow": None}
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    models = doc.get("models") or []
-    production = [m for m in models if m.get("stage") == "production"]
-    if len(production) != 1 or not production[0].get("bundle_dir"):
-        raise ValueError(f"Registry {path.name}: cần đúng một entry production có bundle_dir")
-    shadow = next((m for m in models if m.get("stage") == "shadow" and m.get("bundle_dir")), None)
-    keep = ("model_version", "bundle_dir", "threshold", "manifest_sha256")
+
+def _clean(text: str) -> str:
+    return str(text).replace(str(ROOT), "<repo>").replace(str(Path.home()), "<home>")[:500]
+
+
+def load_registry(path: Path) -> Dict[str, Any]:
+    from evaluation.promotion_gate import validate_registry
+
     try:
-        rel = str(path.resolve().relative_to(Path(root).resolve()))
+        doc = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        raise ModelSetupError(f"Registry không đọc được ({type(exc).__name__})") from exc
+    errors = validate_registry(doc) if isinstance(doc, dict) else ["registry không phải JSON object"]
+    if errors:
+        raise ModelSetupError("Registry không hợp lệ: " + "; ".join(errors[:5]))
+    return doc
+
+
+def threshold_override_for(bundle_dir: Path, threshold: float) -> Optional[float]:
+    """None nếu metadata.json của bundle đã ghi đúng ngưỡng registry (giữ threshold_source của bundle)."""
+    try:
+        saved = json.loads((Path(bundle_dir) / "metadata.json").read_text(encoding="utf-8")).get("threshold")
+    except (OSError, ValueError, AttributeError):
+        saved = None
+    if isinstance(saved, (int, float)) and not isinstance(saved, bool) and \
+            abs(float(saved) - float(threshold)) <= THRESHOLD_TOL:
+        return None
+    return float(threshold)
+
+
+def load_entry(entry: Dict[str, Any], root: Path = ROOT, loader=None, bundle_override: Optional[Path] = None):
+    """Load bundle của một entry registry, kiểm manifest, model_version và ngưỡng; lỗi là ModelSetupError.
+
+    ``bundle_override`` (từ --production-bundle, #153): đọc bản bundle ở đường dẫn khác bundle_dir (vd bản ghim
+    đúng byte) nhưng vẫn kiểm manifest sha256, model_version và ngưỡng theo entry registry.
+    """
+    loader = loader or load_adapter
+    version, rel = entry.get("model_version"), entry.get("bundle_dir")
+    bundle = Path(bundle_override) if bundle_override is not None else Path(root) / str(rel)
+    manifest = bundle / "manifest.json"
+    if not manifest.is_file():
+        raise ModelSetupError(f"{version}: không có {rel}/manifest.json")
+    actual = om.sha256(manifest)
+    if actual != entry.get("manifest_sha256"):
+        raise ModelSetupError(f"{version}: manifest sha256 {actual} khác registry {entry.get('manifest_sha256')}")
+    override = threshold_override_for(bundle, entry["threshold"])
+    try:
+        adapter = loader(bundle, override)
+    except Exception as exc:  # noqa: BLE001 - mọi lỗi load đều chặn, không quay về model khác
+        raise ModelSetupError(f"{version}: bundle không load được ({type(exc).__name__}: {_clean(exc)})") from exc
+    if getattr(adapter, "model_version", None) != version:
+        raise ModelSetupError(f"{version}: bundle báo model_version {getattr(adapter, 'model_version', None)!r}")
+    loaded = getattr(adapter, "threshold", None)
+    if not isinstance(loaded, (int, float)) or abs(float(loaded) - float(entry["threshold"])) > THRESHOLD_TOL:
+        raise ModelSetupError(f"{version}: ngưỡng sau khi load {loaded!r} khác registry {entry['threshold']}")
+    return adapter, {"model_version": version, "bundle_dir": rel, "bundle_path": bundle.resolve(),
+                     "bundle_override": bundle_override is not None,
+                     "threshold": float(entry["threshold"]), "threshold_override": override,
+                     "threshold_source": getattr(adapter, "threshold_source", None), "manifest_sha256": actual}
+
+
+def resolve_models(registry_path: Path = REGISTRY, root: Path = ROOT, loader=None,
+                   production_bundle: Optional[Path] = None) -> Dict[str, Any]:
+    """Production (bắt buộc load được) và entry shadow đầu tiên (chưa load) theo registry.
+
+    Thiếu hoặc hỏng registry là ModelSetupError (fail closed, #188); không quay về ml/bundle.
+    """
+    from evaluation.promotion_gate import production_entry
+
+    registry = load_registry(registry_path)
+    adapter, setup = load_entry(production_entry(registry), root, loader, production_bundle)
+    shadow = next((m for m in registry["models"] if m.get("stage") == "shadow"), None)
+    try:
+        rel = str(Path(registry_path).resolve().relative_to(Path(root).resolve()))
     except ValueError:
-        rel = path.name
-    return {"source": "registry", "registry": rel, "registry_sha256": om.sha256(path),
-            "production": {k: production[0].get(k) for k in keep},
-            "shadow": {k: shadow.get(k) for k in keep} if shadow else None}
-
-
-def check_manifest(entry: Dict[str, Any], bundle_dir: Path) -> None:
-    expected = entry.get("manifest_sha256")
-    if expected and om.sha256(Path(bundle_dir) / "manifest.json") != expected:
-        raise ValueError(f"{entry.get('model_version')}: manifest.json khác sha256 trong registry")
+        rel = Path(registry_path).name
+    return {"registry": rel, "registry_sha256": om.sha256(Path(registry_path)), "production_adapter": adapter,
+            "production": setup, "shadow_entry": shadow}
 
 
 def free_port() -> int:
@@ -132,11 +188,11 @@ def server_env(tokens: Dict[str, str], db_path: Path, port: int,
                SOC_PORT=str(port), DATABASE_URL=f"sqlite:///{db_path}", SOC_ML_ADAPTER="bundle",
                SOC_POLICY_MODE="binary-review", SOC_BRIEF_WORKER="stub", SOC_BRIEF_ASYNC="true",
                GEMINI_API_KEY="", GEMINI_KEY="", D_RETRIEVAL_CONFIG=RETRIEVAL_PROFILE)
-    # Chỉ đặt khi production khác mặc định (registry); không có registry thì server tự dùng ml/bundle như cũ.
-    if production and production.get("bundle_path"):
+    if production:
+        # Server chạy đúng bundle production của registry; override chỉ khi metadata bundle không có ngưỡng đó.
         env["SOC_ML_BUNDLE_DIR"] = str(production["bundle_path"])
-        if production.get("threshold") is not None:
-            env["SOC_ML_THRESHOLD_OVERRIDE"] = repr(float(production["threshold"]))
+        if production.get("threshold_override") is not None:
+            env["SOC_ML_THRESHOLD_OVERRIDE"] = repr(float(production["threshold_override"]))
     return env
 
 
@@ -199,19 +255,53 @@ def load_adapter(bundle: Path, threshold: Optional[float]):
     return PredictionAdapter(bundle_dir=bundle, threshold_override=threshold)
 
 
-def production_setup(models: Dict[str, Any], production_bundle: Optional[Path] = None) -> Dict[str, Any]:
-    """Đường dẫn bundle production và biến môi trường server tương ứng (``bundle_path`` None = mặc định cũ)."""
-    entry = models["production"]
-    if models["source"] == "default" and production_bundle is None:
-        return {**entry, "bundle_path": None, "load_dir": ROOT / "ml/bundle"}
-    path = Path(production_bundle) if production_bundle is not None else ROOT / entry["bundle_dir"]
-    check_manifest(entry, path)
-    return {**entry, "bundle_path": path.resolve(), "load_dir": path}
+def select_candidate(shadow_entry: Optional[Dict[str, Any]], candidate_bundle: Optional[Path],
+                     candidate_threshold: Optional[float], candidate_source: str = "", root: Path = ROOT, loader=None):
+    """Candidate shadow: --candidate-bundle nếu có (hành vi cũ), không thì entry shadow của registry.
+
+    Candidate lỗi không chặn sản phẩm (shadow không phục vụ), chỉ ghi candidate_unavailable kèm lý do.
+    """
+    loader = loader or load_adapter
+    if candidate_bundle is not None:
+        try:
+            candidate = loader(Path(candidate_bundle), candidate_threshold)
+        except (ValueError, OSError) as exc:
+            return None, {"status": "candidate_unavailable", "reason": str(exc)[:200]}, candidate_source
+        return candidate, {"status": "loaded", "model_version": candidate.model_version,
+                           "threshold": candidate.threshold, "threshold_source": candidate.threshold_source}, \
+            candidate_source
+    if shadow_entry is None:
+        return None, {"status": "not_configured"}, candidate_source
+    source = candidate_source or f"{shadow_entry.get('bundle_dir')} (registry stage shadow)"
+    try:
+        candidate, _ = load_entry(shadow_entry, root, loader)
+    except ModelSetupError as exc:
+        return None, {"status": "candidate_unavailable", "registry_stage": "shadow",
+                      "registry_model_version": shadow_entry.get("model_version"), "reason": _clean(exc)[:200]}, source
+    return candidate, {"status": "loaded", "model_version": candidate.model_version, "threshold": candidate.threshold,
+                       "threshold_source": candidate.threshold_source, "registry_stage": "shadow"}, source
+
+
+def failed_closed_report(output_dir: Path, commit: str, registry_path: Path, reason: str) -> int:
+    """Registry/bundle production hỏng: chỉ ghi lý do, không có cohort nào được chấm (không có Normal giả)."""
+    report = {"protocol": "soc-online-monitor-v1", "protocol_sha256": om.sha256(om.PROTOCOL),
+              "amendment": str(om.PERIOD_PROTOCOL.relative_to(ROOT)),
+              "amendment_sha256": om.sha256(om.PERIOD_PROTOCOL), "commit": commit, "status": "failed_closed",
+              "reason": _clean(reason), "registry": Path(registry_path).name,
+              "production": None, "candidate": {"status": "not_run"}, "cohorts": {},
+              "acceptance": {"production_model_loaded_from_registry": False}}
+    output_dir.mkdir(parents=True)
+    (output_dir / "online-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    (output_dir / "summary.md").write_text(
+        "# Giám sát online và shadow: fail closed\n\n"
+        f"- Commit: `{commit}`. Không dựng server, không gửi event.\n- Lý do: {report['reason']}\n", encoding="utf-8")
+    print(json.dumps({"status": "failed_closed", "reason": report["reason"]}, ensure_ascii=False))
+    return 2
 
 
 def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path],
         candidate_threshold: Optional[float], rate: float, commit: str, candidate_source: str = "",
-        registry_path: Optional[Path] = REGISTRY, production_bundle: Optional[Path] = None) -> int:
+        registry_path: Path = REGISTRY, production_bundle: Optional[Path] = None) -> int:
     from simulator.events import load_replay
     from simulator.http_replay import simulate
 
@@ -221,24 +311,13 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
     ref_doc = json.loads(Path(reference_path).read_text())
     ref = om.FrozenReference(ref_doc)
     ttl_config = mtd.load_live_config()
-    models = resolve_models(registry_path)
-    prod_setup = production_setup(models, production_bundle)
-    production = load_adapter(prod_setup["load_dir"], prod_setup.get("threshold"))
-    if prod_setup.get("model_version") and production.model_version != prod_setup["model_version"]:
-        raise ValueError(f"Bundle production báo {production.model_version}, registry ghi {prod_setup['model_version']}")
-    if candidate_bundle is None and models.get("shadow"):
-        shadow = models["shadow"]
-        candidate_bundle, candidate_threshold = ROOT / shadow["bundle_dir"], shadow.get("threshold")
-        candidate_source = f"{shadow['bundle_dir']} (registry stage shadow)"
-    candidate_info: Dict[str, Any] = {"status": "not_configured"}
-    candidate = None
-    if candidate_bundle is not None:
-        try:
-            candidate = load_adapter(Path(candidate_bundle), candidate_threshold)
-            candidate_info = {"status": "loaded", "model_version": candidate.model_version,
-                              "threshold": candidate.threshold, "threshold_source": candidate.threshold_source}
-        except (ValueError, OSError) as exc:
-            candidate_info = {"status": "candidate_unavailable", "reason": str(exc)[:200]}
+    try:
+        models = resolve_models(Path(registry_path), production_bundle=production_bundle)
+    except ModelSetupError as exc:
+        return failed_closed_report(output_dir, commit, Path(registry_path), str(exc))
+    production, prod_setup = models["production_adapter"], models["production"]
+    candidate, candidate_info, candidate_source = select_candidate(
+        models.get("shadow_entry"), candidate_bundle, candidate_threshold, candidate_source)
 
     tokens = {u: secrets.token_urlsafe(24) for u in ("analyst-a", "reader-1", "sim-ingest")}
     with tempfile.TemporaryDirectory() as tmp:
@@ -256,6 +335,7 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
             wait_ready(base, proc)
             api = Api(base, tokens)
             cohorts: Dict[str, Any] = {}
+            served_versions: List[Optional[str]] = []
             sims = {}
             for name, replay in (("demo", DEMO / "runtime/replay.jsonl"), ("shifted", shift_root / "runtime/replay.jsonl")):
                 sims[name] = simulate(replay, base + "/api/v1/events", tmp / f"sim-{name}", rate=rate,
@@ -288,16 +368,23 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
                     fl = [o and int(s.get("binary_prediction") or 0) == 1 for o, s in zip(ok, served)]
                     cohorts[name]["ttl_drift"] = {"thresholds_file": ttl_config["thresholds_file"],
                                                   **mtd.offline_windows(frame, nf, fl, ttl_config)}
+                served_versions.extend(s.get("model_version") for s in served if s and s.get("status") == "success")
                 if name == "demo":
-                    labels = om.read_ground_truth(DEMO / "evaluator/ground_truth.csv")
+                    # Evaluator: nhãn và đợt ghi (stime) chỉ đọc ở đây, sau khi đã có prediction.
+                    truth = DEMO / "evaluator/ground_truth.csv"
+                    labels = om.read_ground_truth(truth)
+                    periods = om.read_evaluator_periods(truth)
                     keys = [(e["run_id"], e["event_id"]) for e in accepted]
-                    evaluation = {"production_served": om.confusion(labels, {
-                        k: (int(s["binary_prediction"]) if s and s.get("status") == "success" else None)
-                        for k, s in zip(keys, served)})}
+                    served_pred = {k: (int(s["binary_prediction"]) if s and s.get("status") == "success" else None)
+                                   for k, s in zip(keys, served)}
+                    evaluation = {"production_served": om.confusion(labels, served_pred)}
+                    by_period = {"production_served": om.fpr_by_period(labels, periods, served_pred)}
                     if cand is not None:
-                        evaluation["candidate_shadow"] = om.confusion(labels, {
-                            k: (int(c["binary_prediction"]) if c.get("status") == "success" else None)
-                            for k, c in zip(keys, cand)})
+                        cand_pred = {k: (int(c["binary_prediction"]) if c.get("status") == "success" else None)
+                                     for k, c in zip(keys, cand)}
+                        evaluation["candidate_shadow"] = om.confusion(labels, cand_pred)
+                        by_period["candidate_shadow"] = om.fpr_by_period(labels, periods, cand_pred)
+                    evaluation["fpr_by_period"] = by_period
                     cohorts[name]["evaluation"] = evaluation
             status, metrics = api.call("GET", "/api/v1/metrics")
         finally:
@@ -318,15 +405,18 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
         "parity_passed_all_cohorts": all(c["parity"]["passed"] for c in cohorts.values()),
         "no_prediction_error_reported_as_not_flagged": all(
             c["kpis"]["prediction_error_but_not_flagged"] == 0 for c in cohorts.values()),
+        "served_model_version_matches_registry": bool(served_versions) and all(
+            v == prod_setup["model_version"] for v in served_versions),
     }
-    report = {"protocol": "soc-online-monitor-v1", "protocol_sha256": om.sha256(om.PROTOCOL), "commit": commit,
+    report = {"protocol": "soc-online-monitor-v1", "protocol_sha256": om.sha256(om.PROTOCOL),
+              "amendment": str(om.PERIOD_PROTOCOL.relative_to(ROOT)),
+              "amendment_sha256": om.sha256(om.PERIOD_PROTOCOL), "commit": commit,
               "reference_sha256": om.sha256(reference_path),
-              "production": {"bundle": (str(prod_setup["bundle_path"].relative_to(ROOT))
-                                        if prod_setup["bundle_path"] and prod_setup["bundle_path"].is_relative_to(ROOT)
-                                        else (prod_setup.get("bundle_dir") or "ml/bundle")),
-                             "model_version": production.model_version, "threshold": production.threshold,
-                             "source": models["source"], "registry": models.get("registry"),
-                             "registry_sha256": models.get("registry_sha256")},
+              "production": {"bundle": prod_setup["bundle_dir"], "model_version": production.model_version,
+                             "threshold": production.threshold, "threshold_source": production.threshold_source,
+                             "manifest_sha256": prod_setup["manifest_sha256"], "source": "registry",
+                             "registry": models["registry"], "registry_sha256": models["registry_sha256"],
+                             "bundle_override": prod_setup.get("bundle_override", False)},
               "candidate": {"source": candidate_source, **candidate_info},
               "synthetic_analyst": analyst, "cohorts": cohorts,
               "metrics_endpoint": metrics if status == 200 else {"status": status},
@@ -362,12 +452,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--rate", type=float, default=100.0)
     p.add_argument("--commit", default=os.environ.get("GITHUB_SHA", "local"))
     p.add_argument("--registry", type=Path, default=REGISTRY,
-                   help="Registry model; không có file thì production là ml/bundle như cũ")
+                   help="Registry model: production và shadow mặc định lấy từ đây; thiếu hoặc hỏng thì fail closed")
     p.add_argument("--production-bundle", type=Path,
                    help="Bản bundle production thay cho bundle_dir của registry (vd bản ghim đúng byte); vẫn kiểm sha256 manifest")
     a = p.parse_args(argv)
+    extra = {"production_bundle": a.production_bundle} if a.production_bundle is not None else {}
     return run(a.output_dir, a.reference, a.candidate_bundle, a.candidate_threshold, a.rate, a.commit,
-               a.candidate_source, a.registry, a.production_bundle)
+               a.candidate_source, a.registry, **extra)
 
 
 if __name__ == "__main__":
