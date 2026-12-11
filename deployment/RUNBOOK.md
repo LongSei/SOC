@@ -131,8 +131,36 @@ curl -s http://127.0.0.1:30100/ready
 - **Env**: compose đặt cấu hình CI-safe `SOC_ML_ADAPTER=bundle`, `SOC_POLICY_MODE=binary-review`,
   `SOC_BRIEF_WORKER=stub`, `SOC_BRIEF_ASYNC=true`,
   `D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json`. Chỉ `SOC_AUTH_TOKENS`,
-  `SOC_CORS_ORIGINS` (và `SOC_PUBLISH_PORT`, mặc định 30100) lấy từ env file/shell. Thiếu token thì
-  API 401 và `/ready` 503 (fail closed).
+  `SOC_CORS_ORIGINS`, `SOC_ML_BUNDLE_DIR`, `SOC_ML_THRESHOLD_OVERRIDE` (và `SOC_PUBLISH_PORT`, mặc
+  định 30100) lấy từ env file/shell. `--env-file` chỉ dùng để thế `${...}` trong compose, không tự
+  đưa mọi biến của `server.env` vào container. Thiếu token thì API 401 và `/ready` 503 (fail closed).
+- **Model**: mặc định (Dockerfile `ENV` và compose) là model stage `production` trong
+  `ml/registry/models.v1.json`: `v0.2.0-baseline-seed-42` (DEC04 seed 42) tại t_R
+  `0.617296224162088`, chỉ `binary-review`, t_H không bật. Bundle này (~0,5 MB, đã commit) được COPY
+  vào image cùng `ml/bundle` (stage shadow, để rollback); adapter B kiểm sha256 artifact theo
+  `manifest.json` của bundle lúc nạp, lỗi thì `/ready` 503. Kiểm: `/api/v1/status` (`model_version`,
+  `policy_mode`) và `/metrics` `soc_model_info` (bảng model trên Grafana), hoặc
+  `SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py model` (đọc kỳ vọng từ registry).
+- **Ghép bundle với ngưỡng**: có `SOC_ML_THRESHOLD_OVERRIDE` thì backend chỉ phục vụ khi bundle đang
+  nạp khớp mục `ml/registry/models.v1.json` mà ngưỡng đó thuộc về (cùng `model_version`, cùng sha256
+  `manifest.json` nếu registry ghi `manifest_sha256`; image có sẵn registry). Không có override thì
+  dùng ngưỡng trong metadata bundle; bundle không có ngưỡng (như DEC04) mà override rỗng cũng bị chặn.
+  Bị chặn: `/ready` 503 với `reasons.ml_adapter_loaded` là `THRESHOLD_OVERRIDE_REGISTRY_MISMATCH`,
+  `THRESHOLD_NOT_CONFIGURED` hoặc `THRESHOLD_OVERRIDE_REGISTRY_UNAVAILABLE`, log có cảnh báo, event gửi
+  vào thành `Unscored` (không chấm bằng ngưỡng của model khác). Chi tiết (model_version, ngưỡng, mục
+  registry khớp ngưỡng) ở `/api/v1/status` trường `ml_serving` (token reader).
+- **Rollback** về `v0.2.0_f2_optimized` (stage shadow): sửa CẢ hai biến trong env file, không xóa
+  dòng, vì compose dùng bundle DEC04 khi biến vắng mặt:
+
+  ```sh
+  SOC_ML_BUNDLE_DIR=ml/bundle
+  SOC_ML_THRESHOLD_OVERRIDE=        # trống = ngưỡng 0,85 trong metadata bundle (ghi 0.85 cũng được)
+  ```
+
+  rồi `docker compose ... up -d` (hoặc restart `run_server.sh`). Kiểm:
+  `SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py model --stage shadow`
+  (`/ready` 200, `model_version` `v0.2.0_f2_optimized`, ngưỡng 0,85). Chỉ đổi bundle mà giữ ngưỡng
+  DEC04 thì bị chặn như trên. Registry đổi stage qua PR riêng (B).
 - **Volume**: SQLite ở `/data/soc_app.db` trên named volume `soc-data`, giữ qua restart/rebuild.
   Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
 - **Backup/restore trong container**: DB chạy WAL (`app/backend/core/database.py`), giao dịch đã

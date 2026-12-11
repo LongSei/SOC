@@ -21,6 +21,16 @@ services:
       SOC_AUTH_TOKENS: ${SOC_AUTH_TOKENS:-}
       SOC_CORS_ORIGINS: ${SOC_CORS_ORIGINS:-}
       SOC_ML_ADAPTER: bundle
+      # Model production theo ml/registry/models.v1.json (#127, #132): baseline DEC04 seed 42 tại t_R,
+      # chỉ binary-review, t_H không bật. Bundle có sẵn trong image (deployment/Dockerfile). Trước đây
+      # thiếu 2 biến này nên container dùng mặc định ml/bundle (v0.2.0_f2_optimized, ngưỡng 0,85).
+      # `--env-file` chỉ dùng để thế ${...} trong file này, không tự đưa biến vào container.
+      # Rollback (RUNBOOK mục 7): trong env file đặt SOC_ML_BUNDLE_DIR=ml/bundle và
+      # SOC_ML_THRESHOLD_OVERRIDE= (rỗng = dùng ngưỡng trong metadata bundle) rồi `up -d` lại. Chỉ đổi
+      # bundle mà giữ ngưỡng DEC04 thì backend chặn (/ready 503, event Unscored): override phải thuộc
+      # đúng mục ml/registry/models.v1.json của bundle đang nạp.
+      SOC_ML_BUNDLE_DIR: ${SOC_ML_BUNDLE_DIR:-ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42}
+      SOC_ML_THRESHOLD_OVERRIDE: ${SOC_ML_THRESHOLD_OVERRIDE-0.617296224162088}
       SOC_POLICY_MODE: binary-review
       SOC_EVENT_SCHEMA_PATH: data/fixtures/unsw-v2-development/runtime/event.schema.json
       SOC_BRIEF_WORKER: stub
