@@ -1,0 +1,49 @@
+{
+  "protocol_version": "soc-base-rate-precision-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-10",
+  "audience": "Bằng chứng cho known_limitations của v1.0.0 (#169). A không đổi model, ngưỡng DEC04 hay policy.",
+  "question": "Với DEC04 (HGB baseline 43 feature seed 42, ngưỡng t_R đã khóa), precision của alert là bao nhiêu khi tỷ lệ attack trong luồng thấp hơn tỷ lệ của validation, nếu giữ TPR và FPR đo trên validation cố định?",
+  "scope": "Ngoại suy toán học. Giữ TPR và FPR của validation cố định, chỉ đổi tỷ lệ attack pi. Mạng thật có FPR khác; bảng này không đo mạng thật.",
+  "tool": "evaluation/base_rate_precision.py",
+  "inputs": {
+    "scores": {"path": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/scores/baseline/seed-42.csv", "sha256": "f324ebccfdce8c62a2c76fc9bd8db34d8a6a1b842b8f5057da4258da5246f5f2", "note": "Score validation có sẵn của B cho bundle baseline seed 42; không chấm lại. Đối chiếu: trùng score full_seed42 của K5 (#159) tới 3,4e-16."},
+    "ids": {"path": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/validation_ids.csv", "sha256": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c", "note": "Trùng hash validation_ids.csv trong data/reports/unsw-nb15-dataset-v2/split_manifest.json; id_order_sha256 6a3c6543917d80a26a6c4d6428cf6a1245e75c82d9a6d267a449e5786adac217."},
+    "ground_truth": {"path": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/validation_ground_truth.csv", "sha256": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee", "note": "Chỉ dùng trong evaluator để đếm TP/FP."},
+    "raw_csv": {"files": ["UNSW-NB15_1.csv", "UNSW-NB15_2.csv", "UNSW-NB15_3.csv", "UNSW-NB15_4.csv"], "checksums": "data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv", "use": "Chỉ đọc stime (cột 29) qua source_file + source_row để gán đợt P1/P2. Raw ở ngoài repo; không tải thêm dữ liệu."},
+    "cluster_ci": {"path": "evaluation/reports/v1.0.0-A-dec04-cluster-ci/dec04-cluster-ci.json", "pr": 159, "code_commit_sha": "9d95188a339039bbe620b3e8d13331ca8e6dec95", "sha256": "0fc55391008afab25bba0bcb39277e877462b5a9063698cce041cfcac97196ea", "fields": "summaries.{time15,session}.full.frozen_dec04.{recall_tR,fpr_tR,fpr_tR_P1,fpr_tR_P2}.per_seed['42'] (point, ci_95)", "note": "File nằm trên branch của #159, chưa merge; tool đọc bản sao cục bộ và kiểm sha256."}
+  },
+  "test_split": "Không mở test. Không chọn hay đổi gì theo kết quả.",
+  "threshold": {"name": "t_R DEC04", "value": 0.617296224162088, "alert_rule": "score >= t_R", "ties": "Báo số dòng có score đúng bằng t_R."},
+  "partition": {
+    "rule": "V_A/V_B theo docs/decisions.yaml: sha256(record_id) mod 2, chẵn V_A.",
+    "primary": "V_B: nửa xác nhận, không dùng để chọn t_R; cùng nửa mà #138 và K5 (#159) báo.",
+    "secondary": ["V_A: nửa chọn t_R (in-sample cho ngưỡng), chỉ để tham khảo.", "validation_all: V_A + V_B, chỉ để tham khảo."],
+    "period": "P1/P2 theo ngày UTC của stime, mốc 2015-02-01 (như #126 và K5); stime không đọc được là unknown, báo riêng."
+  },
+  "pi_values": ["observed", 0.1, 0.05, 0.01, 0.005, 0.001, 0.0001],
+  "formulas": {
+    "precision": "precision(pi) = TPR*pi / (TPR*pi + FPR*(1-pi))",
+    "fp_per_tp": "FP trên 1 alert đúng = FPR*(1-pi) / (TPR*pi)",
+    "per_day": "Với N = 1.000.000 flow/ngày: alert/ngày = N*(TPR*pi + FPR*(1-pi)); TP/ngày = N*TPR*pi; FP/ngày = N*FPR*(1-pi)."
+  },
+  "intervals": {
+    "iid": "Wilson 95% cho TPR (k = TP, n = attack) và FPR (k = FP, n = benign).",
+    "cluster": "Chỉ cho V_B: bao của CI 95% hai sơ đồ chính K5 (time15, session), chế độ frozen_dec04, seed 42: cận dưới nhỏ nhất, cận trên lớn nhất. FPR có gộp, P1, P2; recall chỉ có gộp (K5 không báo recall theo đợt, nên recall P1/P2 chỉ có Wilson).",
+    "precision_interval": "[precision(TPR_thấp, FPR_cao); precision(TPR_cao, FPR_thấp)] cho từng loại CI. Đây là khoảng bảo thủ ghép hai cận, không phải CI đồng thời có độ phủ 95% chính xác.",
+    "derived": "FP trên 1 alert đúng và FP/ngày lấy từ cùng các cận."
+  },
+  "consistency_check": "Số V_B tự đếm (TPR, FPR gộp, P1, P2) phải trùng điểm K5 frozen_dec04 seed 42 tới 1e-12. Lệch thì dừng, không báo bảng.",
+  "outputs": "evaluation/reports/v1.0.0-A-base-rate-grouping/: base-rate-precision.json, base-rate-precision.csv, summary.md. Không commit score từng dòng.",
+  "reporting_rules": [
+    "Báo đủ mẫu số: số attack, số benign, TP, FP theo từng tập và đợt.",
+    "Ghi rõ bảng là ngoại suy giữ TPR/FPR cố định; mạng thật có FPR khác.",
+    "Không gán nhãn đạt/không đạt; không có target precision trong spec."
+  ],
+  "limitations_declared": [
+    "Một testbed (UNSW-NB15), hai đợt ghi; FPR của mạng khác chưa đo.",
+    "FPR thật có thể phụ thuộc pi và thành phần lưu lượng; công thức giả định TPR, FPR không đổi khi pi đổi.",
+    "CI cụm của K5 chỉ xấp xỉ phụ thuộc giữa flow."
+  ]
+}

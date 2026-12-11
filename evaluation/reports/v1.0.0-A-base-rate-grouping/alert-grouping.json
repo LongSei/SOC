@@ -1,0 +1,1361 @@
+{
+  "protocol": "data/protocols/alert-grouping-offline.v1.json",
+  "protocol_sha256": "7d7fe8e8e751be691c75a24696343dc31b054c9fdb9f7253c724621c7814a69b",
+  "code_commit": "83dce089a978718462558c4eb09245084bd0f731",
+  "test_split_accessed": false,
+  "threshold_t_R": 0.617296224162088,
+  "input_sha256": {
+    "scores": "f324ebccfdce8c62a2c76fc9bd8db34d8a6a1b842b8f5057da4258da5246f5f2",
+    "ids": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+    "ground_truth": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee"
+  },
+  "ip_in_output": false,
+  "post_hoc_srcip_prefix_breakdown": {
+    "post_hoc": true,
+    "note": "Thêm sau khi thấy FP gần như toàn bộ từ S-atk; không thuộc protocol v1.",
+    "rows": [
+      {
+        "src_side": "S-atk",
+        "label": 0,
+        "period": "all",
+        "flows": 3792,
+        "alerts": 2708,
+        "alert_rate": 0.7141350210970464
+      },
+      {
+        "src_side": "S-atk",
+        "label": 0,
+        "period": "P1",
+        "flows": 530,
+        "alerts": 344,
+        "alert_rate": 0.6490566037735849
+      },
+      {
+        "src_side": "S-atk",
+        "label": 0,
+        "period": "P2",
+        "flows": 3262,
+        "alerts": 2364,
+        "alert_rate": 0.7247087676272226
+      },
+      {
+        "src_side": "S-atk",
+        "label": 1,
+        "period": "all",
+        "flows": 9964,
+        "alerts": 9952,
+        "alert_rate": 0.9987956643918106
+      },
+      {
+        "src_side": "S-atk",
+        "label": 1,
+        "period": "P1",
+        "flows": 1388,
+        "alerts": 1388,
+        "alert_rate": 1.0
+      },
+      {
+        "src_side": "S-atk",
+        "label": 1,
+        "period": "P2",
+        "flows": 8576,
+        "alerts": 8564,
+        "alert_rate": 0.9986007462686567
+      },
+      {
+        "src_side": "other",
+        "label": 0,
+        "period": "all",
+        "flows": 192185,
+        "alerts": 1,
+        "alert_rate": 5.203319717980071e-06
+      },
+      {
+        "src_side": "other",
+        "label": 0,
+        "period": "P1",
+        "flows": 100439,
+        "alerts": 1,
+        "alert_rate": 9.956291878652715e-06
+      },
+      {
+        "src_side": "other",
+        "label": 0,
+        "period": "P2",
+        "flows": 91746,
+        "alerts": 0,
+        "alert_rate": 0.0
+      },
+      {
+        "src_side": "other",
+        "label": 1,
+        "period": "all",
+        "flows": 0,
+        "alerts": 0,
+        "alert_rate": null
+      },
+      {
+        "src_side": "other",
+        "label": 1,
+        "period": "P1",
+        "flows": 0,
+        "alerts": 0,
+        "alert_rate": null
+      },
+      {
+        "src_side": "other",
+        "label": 1,
+        "period": "P2",
+        "flows": 0,
+        "alerts": 0,
+        "alert_rate": null
+      }
+    ]
+  },
+  "denominators": {
+    "validation_rows": 205941,
+    "attacks": 9964,
+    "benign": 195977,
+    "alerts": 12661,
+    "tp": 9952,
+    "fp": 2709,
+    "unique_srcip": 41,
+    "unique_dstip": 45,
+    "stime_unreadable_alerts": 0
+  },
+  "groupings": [
+    {
+      "key": "src",
+      "window_minutes": 1,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 2795,
+      "alerts_per_group_mean": 4.5298747763864045,
+      "alerts_per_group_median": 3.0,
+      "alerts_per_group_p90": 9.0,
+      "alerts_per_group_max": 98,
+      "singleton_groups": 610,
+      "groups_all_tp": 1954,
+      "groups_all_fp": 89,
+      "groups_mixed": 752,
+      "alerts_in_all_tp": 6821,
+      "alerts_in_all_fp": 248,
+      "alerts_in_mixed": 5592,
+      "tp_in_mixed": 3131,
+      "fp_in_mixed": 2461,
+      "reduction_alerts_per_group": 4.5298747763864045
+    },
+    {
+      "key": "src",
+      "window_minutes": 5,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 658,
+      "alerts_per_group_mean": 19.241641337386017,
+      "alerts_per_group_median": 14.0,
+      "alerts_per_group_p90": 35.0,
+      "alerts_per_group_max": 237,
+      "singleton_groups": 7,
+      "groups_all_tp": 277,
+      "groups_all_fp": 7,
+      "groups_mixed": 374,
+      "alerts_in_all_tp": 3478,
+      "alerts_in_all_fp": 11,
+      "alerts_in_mixed": 9172,
+      "tp_in_mixed": 6474,
+      "fp_in_mixed": 2698,
+      "reduction_alerts_per_group": 19.241641337386017
+    },
+    {
+      "key": "src",
+      "window_minutes": 15,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 232,
+      "alerts_per_group_mean": 54.57327586206897,
+      "alerts_per_group_median": 43.0,
+      "alerts_per_group_p90": 103.80000000000001,
+      "alerts_per_group_max": 261,
+      "singleton_groups": 2,
+      "groups_all_tp": 23,
+      "groups_all_fp": 5,
+      "groups_mixed": 204,
+      "alerts_in_all_tp": 633,
+      "alerts_in_all_fp": 11,
+      "alerts_in_mixed": 12017,
+      "tp_in_mixed": 9319,
+      "fp_in_mixed": 2698,
+      "reduction_alerts_per_group": 54.57327586206897
+    },
+    {
+      "key": "src",
+      "window_minutes": "none",
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 5,
+      "alerts_per_group_mean": 2532.2,
+      "alerts_per_group_median": 3164.0,
+      "alerts_per_group_p90": 3548.2,
+      "alerts_per_group_max": 3749,
+      "singleton_groups": 1,
+      "groups_all_tp": 0,
+      "groups_all_fp": 1,
+      "groups_mixed": 4,
+      "alerts_in_all_tp": 0,
+      "alerts_in_all_fp": 1,
+      "alerts_in_mixed": 12660,
+      "tp_in_mixed": 9952,
+      "fp_in_mixed": 2708,
+      "reduction_alerts_per_group": 2532.2
+    },
+    {
+      "key": "dst",
+      "window_minutes": 1,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 4494,
+      "alerts_per_group_mean": 2.817311971517579,
+      "alerts_per_group_median": 2.0,
+      "alerts_per_group_p90": 6.0,
+      "alerts_per_group_max": 91,
+      "singleton_groups": 2227,
+      "groups_all_tp": 3570,
+      "groups_all_fp": 278,
+      "groups_mixed": 646,
+      "alerts_in_all_tp": 8123,
+      "alerts_in_all_fp": 814,
+      "alerts_in_mixed": 3724,
+      "tp_in_mixed": 1829,
+      "fp_in_mixed": 1895,
+      "reduction_alerts_per_group": 2.817311971517579
+    },
+    {
+      "key": "dst",
+      "window_minutes": 5,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 1584,
+      "alerts_per_group_mean": 7.993055555555555,
+      "alerts_per_group_median": 4.0,
+      "alerts_per_group_p90": 17.0,
+      "alerts_per_group_max": 205,
+      "singleton_groups": 172,
+      "groups_all_tp": 1113,
+      "groups_all_fp": 16,
+      "groups_mixed": 455,
+      "alerts_in_all_tp": 6219,
+      "alerts_in_all_fp": 37,
+      "alerts_in_mixed": 6405,
+      "tp_in_mixed": 3733,
+      "fp_in_mixed": 2672,
+      "reduction_alerts_per_group": 7.993055555555555
+    },
+    {
+      "key": "dst",
+      "window_minutes": 15,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 572,
+      "alerts_per_group_mean": 22.134615384615383,
+      "alerts_per_group_median": 15.0,
+      "alerts_per_group_p90": 43.0,
+      "alerts_per_group_max": 209,
+      "singleton_groups": 9,
+      "groups_all_tp": 254,
+      "groups_all_fp": 9,
+      "groups_mixed": 309,
+      "alerts_in_all_tp": 3904,
+      "alerts_in_all_fp": 20,
+      "alerts_in_mixed": 8737,
+      "tp_in_mixed": 6048,
+      "fp_in_mixed": 2689,
+      "reduction_alerts_per_group": 22.134615384615383
+    },
+    {
+      "key": "dst",
+      "window_minutes": "none",
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 12,
+      "alerts_per_group_mean": 1055.0833333333333,
+      "alerts_per_group_median": 1192.5,
+      "alerts_per_group_p90": 1413.9,
+      "alerts_per_group_max": 1692,
+      "singleton_groups": 1,
+      "groups_all_tp": 0,
+      "groups_all_fp": 2,
+      "groups_mixed": 10,
+      "alerts_in_all_tp": 0,
+      "alerts_in_all_fp": 4,
+      "alerts_in_mixed": 12657,
+      "tp_in_mixed": 9952,
+      "fp_in_mixed": 2705,
+      "reduction_alerts_per_group": 1055.0833333333333
+    },
+    {
+      "key": "pair",
+      "window_minutes": 1,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 5963,
+      "alerts_per_group_mean": 2.1232601039745096,
+      "alerts_per_group_median": 1.0,
+      "alerts_per_group_p90": 4.0,
+      "alerts_per_group_max": 91,
+      "singleton_groups": 4115,
+      "groups_all_tp": 5004,
+      "groups_all_fp": 514,
+      "groups_mixed": 445,
+      "alerts_in_all_tp": 8836,
+      "alerts_in_all_fp": 1416,
+      "alerts_in_mixed": 2409,
+      "tp_in_mixed": 1116,
+      "fp_in_mixed": 1293,
+      "reduction_alerts_per_group": 2.1232601039745096
+    },
+    {
+      "key": "pair",
+      "window_minutes": 5,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 3697,
+      "alerts_per_group_mean": 3.424668650256965,
+      "alerts_per_group_median": 1.0,
+      "alerts_per_group_p90": 7.0,
+      "alerts_per_group_max": 204,
+      "singleton_groups": 1945,
+      "groups_all_tp": 3166,
+      "groups_all_fp": 80,
+      "groups_mixed": 451,
+      "alerts_in_all_tp": 7955,
+      "alerts_in_all_fp": 338,
+      "alerts_in_mixed": 4368,
+      "tp_in_mixed": 1997,
+      "fp_in_mixed": 2371,
+      "reduction_alerts_per_group": 3.424668650256965
+    },
+    {
+      "key": "pair",
+      "window_minutes": 15,
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 2018,
+      "alerts_per_group_mean": 6.274033696729435,
+      "alerts_per_group_median": 3.0,
+      "alerts_per_group_p90": 12.0,
+      "alerts_per_group_max": 207,
+      "singleton_groups": 438,
+      "groups_all_tp": 1592,
+      "groups_all_fp": 24,
+      "groups_mixed": 402,
+      "alerts_in_all_tp": 7171,
+      "alerts_in_all_fp": 52,
+      "alerts_in_mixed": 5438,
+      "tp_in_mixed": 2781,
+      "fp_in_mixed": 2657,
+      "reduction_alerts_per_group": 6.274033696729435
+    },
+    {
+      "key": "pair",
+      "window_minutes": "none",
+      "alerts": 12661,
+      "tp": 9952,
+      "fp": 2709,
+      "groups": 44,
+      "alerts_per_group_mean": 287.75,
+      "alerts_per_group_median": 276.5,
+      "alerts_per_group_p90": 512.0,
+      "alerts_per_group_max": 774,
+      "singleton_groups": 4,
+      "groups_all_tp": 0,
+      "groups_all_fp": 4,
+      "groups_mixed": 40,
+      "alerts_in_all_tp": 0,
+      "alerts_in_all_fp": 4,
+      "alerts_in_mixed": 12657,
+      "tp_in_mixed": 9952,
+      "fp_in_mixed": 2705,
+      "reduction_alerts_per_group": 287.75
+    }
+  ],
+  "fp_by_host": {
+    "src": {
+      "keys_with_alerts": 5,
+      "keys_with_fp": 5,
+      "keys_with_fp_and_tp": 4,
+      "keys_with_tp": 4,
+      "fp_total": 2709,
+      "k_to_cover_fp_share": {
+        "0.5": 2,
+        "0.8": 4,
+        "0.9": 4,
+        "0.95": 4,
+        "0.99": 4
+      },
+      "curve": [
+        {
+          "k": "1",
+          "keys_used": 1,
+          "fp_removed": 721,
+          "fp_total": 2709,
+          "fp_removed_share": 0.2661498708010336,
+          "tp_lost": 2526,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.7452830188679245,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "2",
+          "keys_used": 2,
+          "fp_removed": 1429,
+          "fp_total": 2709,
+          "fp_removed_share": 0.52750092284976,
+          "tp_lost": 4318,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.5654355680449619,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "3",
+          "keys_used": 3,
+          "fp_removed": 2095,
+          "fp_total": 2709,
+          "fp_removed_share": 0.7733480989294943,
+          "tp_lost": 7401,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.2560216780409474,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "5",
+          "keys_used": 5,
+          "fp_removed": 2709,
+          "fp_total": 2709,
+          "fp_removed_share": 1.0,
+          "tp_lost": 9952,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.0,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "10",
+          "keys_used": 5,
+          "fp_removed": 2709,
+          "fp_total": 2709,
+          "fp_removed_share": 1.0,
+          "tp_lost": 9952,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.0,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "20",
+          "keys_used": 5,
+          "fp_removed": 2709,
+          "fp_total": 2709,
+          "fp_removed_share": 1.0,
+          "tp_lost": 9952,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.0,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "all",
+          "keys_used": 5,
+          "fp_removed": 2709,
+          "fp_total": 2709,
+          "fp_removed_share": 1.0,
+          "tp_lost": 9952,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.0,
+          "recall_before": 0.9987956643918106
+        }
+      ],
+      "top10": [
+        {
+          "key": "S-atk.h4",
+          "fp": 721,
+          "tp": 2526
+        },
+        {
+          "key": "S-atk.h3",
+          "fp": 708,
+          "tp": 1792
+        },
+        {
+          "key": "S-atk.h2",
+          "fp": 666,
+          "tp": 3083
+        },
+        {
+          "key": "S-atk.h1",
+          "fp": 613,
+          "tp": 2551
+        },
+        {
+          "key": "S-5.h9",
+          "fp": 1,
+          "tp": 0
+        }
+      ],
+      "holdout": {
+        "V_A_to_V_B": [
+          {
+            "k": "1",
+            "keys_used": 1,
+            "fp_removed": 337,
+            "fp_total": 1350,
+            "fp_removed_share": 0.24962962962962962,
+            "tp_lost": 920,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.815028901734104,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "2",
+            "keys_used": 2,
+            "fp_removed": 693,
+            "fp_total": 1350,
+            "fp_removed_share": 0.5133333333333333,
+            "tp_lost": 2184,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.5630855092684871,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "3",
+            "keys_used": 3,
+            "fp_removed": 992,
+            "fp_total": 1350,
+            "fp_removed_share": 0.7348148148148148,
+            "tp_lost": 3427,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.3153278851903528,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "5",
+            "keys_used": 5,
+            "fp_removed": 1350,
+            "fp_total": 1350,
+            "fp_removed_share": 1.0,
+            "tp_lost": 5009,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.0,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "10",
+            "keys_used": 5,
+            "fp_removed": 1350,
+            "fp_total": 1350,
+            "fp_removed_share": 1.0,
+            "tp_lost": 5009,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.0,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "20",
+            "keys_used": 5,
+            "fp_removed": 1350,
+            "fp_total": 1350,
+            "fp_removed_share": 1.0,
+            "tp_lost": 5009,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.0,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "all",
+            "keys_used": 5,
+            "fp_removed": 1350,
+            "fp_total": 1350,
+            "fp_removed_share": 1.0,
+            "tp_lost": 5009,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.0,
+            "recall_before": 0.9984054215666733
+          }
+        ],
+        "P1_to_P2": [
+          {
+            "k": "1",
+            "keys_used": 1,
+            "fp_removed": 478,
+            "fp_total": 2364,
+            "fp_removed_share": 0.20219966159052452,
+            "tp_lost": 2278,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.7329757462686567,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "2",
+            "keys_used": 2,
+            "fp_removed": 1057,
+            "fp_total": 2364,
+            "fp_removed_share": 0.44712351945854484,
+            "tp_lost": 4730,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.4470615671641791,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "3",
+            "keys_used": 3,
+            "fp_removed": 1716,
+            "fp_total": 2364,
+            "fp_removed_share": 0.7258883248730964,
+            "tp_lost": 6988,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.1837686567164179,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "5",
+            "keys_used": 5,
+            "fp_removed": 2364,
+            "fp_total": 2364,
+            "fp_removed_share": 1.0,
+            "tp_lost": 8564,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.0,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "10",
+            "keys_used": 5,
+            "fp_removed": 2364,
+            "fp_total": 2364,
+            "fp_removed_share": 1.0,
+            "tp_lost": 8564,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.0,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "20",
+            "keys_used": 5,
+            "fp_removed": 2364,
+            "fp_total": 2364,
+            "fp_removed_share": 1.0,
+            "tp_lost": 8564,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.0,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "all",
+            "keys_used": 5,
+            "fp_removed": 2364,
+            "fp_total": 2364,
+            "fp_removed_share": 1.0,
+            "tp_lost": 8564,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.0,
+            "recall_before": 0.9986007462686567
+          }
+        ]
+      }
+    },
+    "dst": {
+      "keys_with_alerts": 12,
+      "keys_with_fp": 12,
+      "keys_with_fp_and_tp": 10,
+      "keys_with_tp": 10,
+      "fp_total": 2709,
+      "k_to_cover_fp_share": {
+        "0.5": 5,
+        "0.8": 8,
+        "0.9": 9,
+        "0.95": 10,
+        "0.99": 10
+      },
+      "curve": [
+        {
+          "k": "1",
+          "keys_used": 1,
+          "fp_removed": 369,
+          "fp_total": 2709,
+          "fp_removed_share": 0.1362126245847176,
+          "tp_lost": 789,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.9196105981533521,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "2",
+          "keys_used": 2,
+          "fp_removed": 696,
+          "fp_total": 2709,
+          "fp_removed_share": 0.25692137320044295,
+          "tp_lost": 1795,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.8186471296668005,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "3",
+          "keys_used": 3,
+          "fp_removed": 1007,
+          "fp_total": 2709,
+          "fp_removed_share": 0.37172388335179035,
+          "tp_lost": 2616,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.7362505018065034,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "5",
+          "keys_used": 5,
+          "fp_removed": 1587,
+          "fp_total": 2709,
+          "fp_removed_share": 0.5858250276854928,
+          "tp_lost": 4546,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.5425531914893617,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "10",
+          "keys_used": 10,
+          "fp_removed": 2705,
+          "fp_total": 2709,
+          "fp_removed_share": 0.9985234403839055,
+          "tp_lost": 9952,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.0,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "20",
+          "keys_used": 12,
+          "fp_removed": 2709,
+          "fp_total": 2709,
+          "fp_removed_share": 1.0,
+          "tp_lost": 9952,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.0,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "all",
+          "keys_used": 12,
+          "fp_removed": 2709,
+          "fp_total": 2709,
+          "fp_removed_share": 1.0,
+          "tp_lost": 9952,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.0,
+          "recall_before": 0.9987956643918106
+        }
+      ],
+      "top10": [
+        {
+          "key": "S-5.h4",
+          "fp": 369,
+          "tp": 789
+        },
+        {
+          "key": "S-5.h7",
+          "fp": 327,
+          "tp": 1006
+        },
+        {
+          "key": "S-5.h6",
+          "fp": 311,
+          "tp": 821
+        },
+        {
+          "key": "S-5.h12",
+          "fp": 307,
+          "tp": 786
+        },
+        {
+          "key": "S-5.h3",
+          "fp": 273,
+          "tp": 1144
+        },
+        {
+          "key": "S-5.h9",
+          "fp": 258,
+          "tp": 683
+        },
+        {
+          "key": "S-5.h10",
+          "fp": 255,
+          "tp": 1131
+        },
+        {
+          "key": "S-5.h5",
+          "fp": 223,
+          "tp": 1004
+        },
+        {
+          "key": "S-5.h8",
+          "fp": 211,
+          "tp": 1067
+        },
+        {
+          "key": "S-5.h11",
+          "fp": 171,
+          "tp": 1521
+        }
+      ],
+      "holdout": {
+        "V_A_to_V_B": [
+          {
+            "k": "1",
+            "keys_used": 1,
+            "fp_removed": 189,
+            "fp_total": 1350,
+            "fp_removed_share": 0.14,
+            "tp_lost": 394,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.9198724337253339,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "2",
+            "keys_used": 2,
+            "fp_removed": 353,
+            "fp_total": 1350,
+            "fp_removed_share": 0.2614814814814815,
+            "tp_lost": 895,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.82001195933825,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "3",
+            "keys_used": 3,
+            "fp_removed": 507,
+            "fp_total": 1350,
+            "fp_removed_share": 0.37555555555555553,
+            "tp_lost": 1278,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.7436715168427347,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "5",
+            "keys_used": 5,
+            "fp_removed": 776,
+            "fp_total": 1350,
+            "fp_removed_share": 0.5748148148148148,
+            "tp_lost": 2051,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.5895953757225434,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "10",
+            "keys_used": 10,
+            "fp_removed": 1349,
+            "fp_total": 1350,
+            "fp_removed_share": 0.9992592592592593,
+            "tp_lost": 5009,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.0,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "20",
+            "keys_used": 12,
+            "fp_removed": 1350,
+            "fp_total": 1350,
+            "fp_removed_share": 1.0,
+            "tp_lost": 5009,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.0,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "all",
+            "keys_used": 12,
+            "fp_removed": 1350,
+            "fp_total": 1350,
+            "fp_removed_share": 1.0,
+            "tp_lost": 5009,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.0,
+            "recall_before": 0.9984054215666733
+          }
+        ],
+        "P1_to_P2": [
+          {
+            "k": "1",
+            "keys_used": 1,
+            "fp_removed": 239,
+            "fp_total": 2364,
+            "fp_removed_share": 0.10109983079526226,
+            "tp_lost": 707,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.9161613805970149,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "2",
+            "keys_used": 2,
+            "fp_removed": 504,
+            "fp_total": 2364,
+            "fp_removed_share": 0.2131979695431472,
+            "tp_lost": 1597,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.812383395522388,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "3",
+            "keys_used": 3,
+            "fp_removed": 718,
+            "fp_total": 2364,
+            "fp_removed_share": 0.30372250423011843,
+            "tp_lost": 2648,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.6898320895522388,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "5",
+            "keys_used": 5,
+            "fp_removed": 1232,
+            "fp_total": 2364,
+            "fp_removed_share": 0.5211505922165821,
+            "tp_lost": 4271,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.5005830223880597,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "10",
+            "keys_used": 10,
+            "fp_removed": 1800,
+            "fp_total": 2364,
+            "fp_removed_share": 0.7614213197969543,
+            "tp_lost": 7272,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.15065298507462688,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "20",
+            "keys_used": 11,
+            "fp_removed": 2106,
+            "fp_total": 2364,
+            "fp_removed_share": 0.8908629441624365,
+            "tp_lost": 7968,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.06949626865671642,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "all",
+            "keys_used": 11,
+            "fp_removed": 2106,
+            "fp_total": 2364,
+            "fp_removed_share": 0.8908629441624365,
+            "tp_lost": 7968,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.06949626865671642,
+            "recall_before": 0.9986007462686567
+          }
+        ]
+      }
+    },
+    "pair": {
+      "keys_with_alerts": 44,
+      "keys_with_fp": 44,
+      "keys_with_fp_and_tp": 40,
+      "keys_with_tp": 40,
+      "fp_total": 2709,
+      "k_to_cover_fp_share": {
+        "0.5": 13,
+        "0.8": 25,
+        "0.9": 31,
+        "0.95": 35,
+        "0.99": 39
+      },
+      "curve": [
+        {
+          "k": "1",
+          "keys_used": 1,
+          "fp_removed": 137,
+          "fp_total": 2709,
+          "fp_removed_share": 0.05057216685123662,
+          "tp_lost": 305,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.9681854676836612,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "2",
+          "keys_used": 2,
+          "fp_removed": 257,
+          "fp_total": 2709,
+          "fp_removed_share": 0.09486895533407161,
+          "tp_lost": 456,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.9530309112806102,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "3",
+          "keys_used": 3,
+          "fp_removed": 372,
+          "fp_total": 2709,
+          "fp_removed_share": 0.13732004429678848,
+          "tp_lost": 684,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.93014853472501,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "5",
+          "keys_used": 5,
+          "fp_removed": 596,
+          "fp_total": 2709,
+          "fp_removed_share": 0.22000738279808046,
+          "tp_lost": 1177,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.8806704134885588,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "10",
+          "keys_used": 10,
+          "fp_removed": 1119,
+          "fp_total": 2709,
+          "fp_removed_share": 0.4130675526024363,
+          "tp_lost": 2305,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.7674628663187475,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "20",
+          "keys_used": 20,
+          "fp_removed": 1901,
+          "fp_total": 2709,
+          "fp_removed_share": 0.701734957548911,
+          "tp_lost": 4512,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.5459654757125653,
+          "recall_before": 0.9987956643918106
+        },
+        {
+          "k": "all",
+          "keys_used": 44,
+          "fp_removed": 2709,
+          "fp_total": 2709,
+          "fp_removed_share": 1.0,
+          "tp_lost": 9952,
+          "tp_total": 9952,
+          "attacks_total": 9964,
+          "recall_after": 0.0,
+          "recall_before": 0.9987956643918106
+        }
+      ],
+      "top10": [
+        {
+          "key": "S-atk.h2>S-5.h10",
+          "fp": 137,
+          "tp": 305
+        },
+        {
+          "key": "S-atk.h3>S-5.h6",
+          "fp": 120,
+          "tp": 151
+        },
+        {
+          "key": "S-atk.h2>S-5.h4",
+          "fp": 115,
+          "tp": 228
+        },
+        {
+          "key": "S-atk.h4>S-5.h12",
+          "fp": 113,
+          "tp": 312
+        },
+        {
+          "key": "S-atk.h3>S-5.h4",
+          "fp": 111,
+          "tp": 181
+        },
+        {
+          "key": "S-atk.h4>S-5.h4",
+          "fp": 109,
+          "tp": 197
+        },
+        {
+          "key": "S-atk.h1>S-5.h3",
+          "fp": 108,
+          "tp": 410
+        },
+        {
+          "key": "S-atk.h3>S-5.h7",
+          "fp": 105,
+          "tp": 177
+        },
+        {
+          "key": "S-atk.h3>S-5.h9",
+          "fp": 104,
+          "tp": 180
+        },
+        {
+          "key": "S-atk.h4>S-5.h9",
+          "fp": 97,
+          "tp": 164
+        }
+      ],
+      "holdout": {
+        "V_A_to_V_B": [
+          {
+            "k": "1",
+            "keys_used": 1,
+            "fp_removed": 52,
+            "fp_total": 1350,
+            "fp_removed_share": 0.03851851851851852,
+            "tp_lost": 81,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.9822603149292406,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "2",
+            "keys_used": 2,
+            "fp_removed": 125,
+            "fp_total": 1350,
+            "fp_removed_share": 0.09259259259259259,
+            "tp_lost": 229,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.9527606139126968,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "3",
+            "keys_used": 3,
+            "fp_removed": 170,
+            "fp_total": 1350,
+            "fp_removed_share": 0.1259259259259259,
+            "tp_lost": 326,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.9334263504086108,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "5",
+            "keys_used": 5,
+            "fp_removed": 274,
+            "fp_total": 1350,
+            "fp_removed_share": 0.20296296296296296,
+            "tp_lost": 673,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.8642615108630656,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "10",
+            "keys_used": 10,
+            "fp_removed": 540,
+            "fp_total": 1350,
+            "fp_removed_share": 0.4,
+            "tp_lost": 1152,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.7687861271676301,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "20",
+            "keys_used": 20,
+            "fp_removed": 930,
+            "fp_total": 1350,
+            "fp_removed_share": 0.6888888888888889,
+            "tp_lost": 2214,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.557105840143512,
+            "recall_before": 0.9984054215666733
+          },
+          {
+            "k": "all",
+            "keys_used": 43,
+            "fp_removed": 1349,
+            "fp_total": 1350,
+            "fp_removed_share": 0.9992592592592593,
+            "tp_lost": 5009,
+            "tp_total": 5009,
+            "attacks_total": 5017,
+            "recall_after": 0.0,
+            "recall_before": 0.9984054215666733
+          }
+        ],
+        "P1_to_P2": [
+          {
+            "k": "1",
+            "keys_used": 1,
+            "fp_removed": 31,
+            "fp_total": 2364,
+            "fp_removed_share": 0.01311336717428088,
+            "tp_lost": 130,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.9834421641791045,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "2",
+            "keys_used": 2,
+            "fp_removed": 102,
+            "fp_total": 2364,
+            "fp_removed_share": 0.04314720812182741,
+            "tp_lost": 502,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.9400652985074627,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "3",
+            "keys_used": 3,
+            "fp_removed": 197,
+            "fp_total": 2364,
+            "fp_removed_share": 0.08333333333333333,
+            "tp_lost": 628,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.9253731343283582,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "5",
+            "keys_used": 5,
+            "fp_removed": 313,
+            "fp_total": 2364,
+            "fp_removed_share": 0.13240270727580372,
+            "tp_lost": 1257,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.8520289179104478,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "10",
+            "keys_used": 10,
+            "fp_removed": 584,
+            "fp_total": 2364,
+            "fp_removed_share": 0.2470389170896785,
+            "tp_lost": 2598,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.6956623134328358,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "20",
+            "keys_used": 20,
+            "fp_removed": 1179,
+            "fp_total": 2364,
+            "fp_removed_share": 0.4987309644670051,
+            "tp_lost": 4842,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.4340018656716418,
+            "recall_before": 0.9986007462686567
+          },
+          {
+            "k": "all",
+            "keys_used": 30,
+            "fp_removed": 1573,
+            "fp_total": 2364,
+            "fp_removed_share": 0.6653976311336718,
+            "tp_lost": 6721,
+            "tp_total": 8564,
+            "attacks_total": 8576,
+            "recall_after": 0.21490205223880596,
+            "recall_before": 0.9986007462686567
+          }
+        ]
+      }
+    }
+  },
+  "attack_side": {
+    "tp_alerts": 9952,
+    "tp_unique_srcip": 4,
+    "tp_share_from_attack_prefix": 1.0,
+    "tp_by_src_label": {
+      "S-atk.h2": 3083,
+      "S-atk.h1": 2551,
+      "S-atk.h4": 2526,
+      "S-atk.h3": 1792
+    },
+    "fp_unique_srcip": 5,
+    "fp_share_from_attack_prefix": 0.9996308600959763,
+    "fp_from_attack_prefix": 2708
+  }
+}
