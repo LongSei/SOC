@@ -10,6 +10,8 @@ on:
       - "ml/**"
       - "llm/**"
       - "data/fixtures/unsw-v2-development/**"
+      - "evaluation/**"
+      - "simulator/**"
       - "prototype/requirements.lock.txt"
       - ".dockerignore"
       - ".github/workflows/container.yml"
@@ -20,6 +22,8 @@ on:
       - "ml/**"
       - "llm/**"
       - "data/fixtures/unsw-v2-development/**"
+      - "evaluation/**"
+      - "simulator/**"
       - "prototype/requirements.lock.txt"
       - ".dockerignore"
       - ".github/workflows/container.yml"
@@ -197,7 +201,17 @@ jobs:
           echo "default: $default"
           echo "monitoring: $monitoring"
           test "$default" = "backend "
-          test "$monitoring" = "backend grafana prometheus "
+          test "$monitoring" = "backend grafana monitor prometheus "
+
+      - name: Default compose up without monitoring token file starts backend only
+        run: |
+          # Không profile, không file token reader (secret soc_reader_token chỉ dùng cho service monitor):
+          # compose mặc định vẫn phải chạy. Build ở đây được cache cho bước profile monitoring.
+          env -u SOC_PROMETHEUS_READER_TOKEN_FILE docker compose -f deployment/docker-compose.yml up -d --build
+          running=$(docker compose -f deployment/docker-compose.yml ps --services | sort | tr '\n' ' ')
+          echo "running: $running"
+          test "$running" = "backend "
+          docker compose -f deployment/docker-compose.yml down -v --remove-orphans
 
       - name: Compose up with monitoring profile
         run: docker compose -f deployment/docker-compose.yml --profile monitoring up -d --build
@@ -223,11 +237,36 @@ jobs:
       - name: Prometheus and Grafana smoke
         run: python3 deployment/monitoring_smoke.py --summary-file "$GITHUB_STEP_SUMMARY"
 
+      - name: Monitor image (volume, token secret, imports)
+        run: |
+          # Không chạy vòng lặp monitor_follow: kiểm image monitor import được monitor_follow, nạp được cấu hình
+          # và ngưỡng đã khóa, ghi được volume monitor-status và đọc được token qua secret. Không in token.
+          docker compose -f deployment/docker-compose.yml --profile monitoring run --rm --no-deps \
+            --entrypoint python monitor -c "
+          import os, pathlib
+          import evaluation.online_monitor, ml.adapter, simulator.events
+          import evaluation.monitor_follow as mf
+          cfg = mf.locked_config()
+          assert cfg['thresholds'] and cfg['ttl'], 'thiếu file ngưỡng đã khóa trong image monitor'
+          token = pathlib.Path('/run/secrets/soc_reader_token').read_text().strip()
+          assert token, 'token reader rỗng'
+          probe = pathlib.Path('/monitor-status/.write-probe')
+          probe.write_text('ok'); probe.unlink()
+          for f in ['data/protocols', 'data/reports/unsw-nb15-dataset-v2/split_manifest.json', 'ml/registry/models.v1.json']:
+              assert pathlib.Path(f).exists(), f
+          assert not pathlib.Path('evaluation/fixtures').exists(), 'ground truth trong image monitor'
+          print('uid', os.getuid(), 'monitor_follow: cấu hình đã khóa nạp được')
+          "
+          # Backend mount thư mục trạng thái chỉ đọc.
+          if docker compose -f deployment/docker-compose.yml exec -T backend sh -c 'touch /monitor-status/x' 2>/dev/null; then
+            echo "Backend ghi được /monitor-status" >&2; exit 1
+          fi
+
       - name: Compose status and logs
         if: always()
         run: |
           docker compose -f deployment/docker-compose.yml --profile monitoring ps -a || true
-          for service in backend prometheus grafana; do
+          for service in backend prometheus grafana monitor; do
             echo "::group::$service"
             docker compose -f deployment/docker-compose.yml --profile monitoring logs --no-color --tail 150 "$service" 2>&1 || true
             echo "::endgroup::"

@@ -68,8 +68,10 @@ def test_runs_as_non_root_with_healthcheck_on_ready():
     healthchecks = [args for keyword, args in instructions if keyword == "HEALTHCHECK"]
     assert len(healthchecks) == 1 and "/ready" in healthchecks[0]
     bases = [args for keyword, args in instructions if keyword == "FROM"]
-    assert any(re.match(r"python:3\.11\.\d+-slim", base) for base in bases), "base Python phải pin patch version"
-    assert all(":latest" not in base and ":" in base.split()[0] for base in bases)
+    stages = {base.split()[-1] for base in bases if " AS " in base}
+    external = [base for base in bases if base.split()[0] not in stages]
+    assert any(re.match(r"python:3\.11\.\d+-slim", base) for base in external), "base Python phải pin patch version"
+    assert all(":latest" not in base and "@sha256:" in base.split()[0] for base in external)
 
 
 def test_dockerignore_excludes_secrets_and_local_data():
@@ -87,13 +89,25 @@ def test_compose_has_no_real_token_and_uses_known_env_names():
     assert not re.search(r"(?i)(api[_-]?key|token)\s*[:=]\s*['\"]?[A-Za-z0-9_\-]{16,}", text)
     env = yaml.safe_load(text)["services"]["backend"]["environment"]
     assert env["SOC_AUTH_TOKENS"].startswith("${") and env["SOC_AUTH_TOKENS"].endswith("}")
-    assert env["GEMINI_API_KEY"] == ""
-    assert env["SOC_BRIEF_WORKER"] == "stub" and env["SOC_ML_ADAPTER"] == "bundle"
+    # Key LLM chỉ từ env file/shell, mặc định rỗng (fail closed); worker mặc định stub.
+    for key in ("GEMINI_API_KEY", "OPENROUTER_API_KEY"):
+        assert env[key] == f"${{{key}:-}}", key
+    assert _compose_default(env["SOC_BRIEF_WORKER"]) == "stub" and env["SOC_ML_ADAPTER"] == "bundle"
     assert env["DATABASE_URL"].startswith("sqlite:////data/")
+    assert set(env) <= _known_env_names(), set(env) - _known_env_names()
+
+
+def _known_env_names():
+    """Biến backend (config.py) và worker LLM của D (llm/*.py) đọc từ môi trường."""
     known = set(re.findall(r'os\.getenv\(\s*"([A-Z0-9_]+)"',
                            (ROOT / "app/backend/core/config.py").read_text(encoding="utf-8")))
-    known |= {"D_RETRIEVAL_CONFIG", "GEMINI_API_KEY"}
-    assert set(env) <= known, set(env) - known
+    for name in ("config.py", "providers.py", "openrouter.py", "runtime_config.py"):
+        path = ROOT / "llm" / name
+        if path.is_file():
+            known |= set(re.findall(r'(?:values|os\.environ|file_values)\.get\(\s*"([A-Z0-9_]+)"',
+                                    path.read_text(encoding="utf-8")))
+    # SOC_EXPOSE_API_DOCS: app/backend/core/config.py trên main (#171); branch chưa gộp main thì backend bỏ qua.
+    return known | {"SOC_EXPOSE_API_DOCS"}
 
 
 def test_workflow_is_read_only_and_does_not_push():
@@ -229,3 +243,176 @@ def test_ci_checks_guard_and_rollback_in_real_container():
     runs = "\n".join(step.get("run", "") for step in steps)
     assert "container_smoke.py blocked" in runs and "THRESHOLD_OVERRIDE_REGISTRY_MISMATCH" in runs
     assert "container_smoke.py model --stage shadow" in runs and "SOC_ML_THRESHOLD_OVERRIDE= " in runs
+
+
+# ---- LLM thật theo env, service monitor và quickstart Docker ----
+LLM_ENV_DEFAULTS = {
+    "SOC_BRIEF_WORKER": "stub",
+    "LLM_PROVIDER": "gemini",
+    "GEMINI_API_KEY": "",
+    "GEMINI_MODEL": "",
+    "OPENROUTER_API_KEY": "",
+    "OPENROUTER_MODEL": "",
+    "SOC_LLM_MAX_CALLS": "",
+    "D_RETRIEVAL_CONFIG": "llm/runtime/legacy-development.v1.json",
+}
+MONITOR_COMMAND = ["python", "-m", "evaluation.monitor_follow", "--base-url", "http://backend:30100",
+                   "--run-id", "${SOC_MONITOR_RUN_ID:-}", "--token-file", "/run/secrets/soc_reader_token",
+                   "--every", "${SOC_MONITOR_EVERY_S:-300}", "--output", "/monitor-status/monitor-status.json"]
+
+
+def _compose():
+    return yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))
+
+
+def _stages():
+    """{tên stage: [(KEYWORD, args)]} theo thứ tự trong Dockerfile."""
+    stages, current = {}, None
+    for keyword, args in _instructions():
+        if keyword == "FROM":
+            current = args.split()[-1]
+            stages[current] = []
+        stages[current].append((keyword, args))
+    return stages
+
+
+def test_compose_passes_llm_env_with_safe_defaults():
+    env = _compose()["services"]["backend"]["environment"]
+    for key, default in LLM_ENV_DEFAULTS.items():
+        assert env[key].startswith(f"${{{key}:-") and _compose_default(env[key]) == default, key
+    telemetry = env["SOC_LLM_TELEMETRY_PATH"]
+    # `-` (không `:-`): đặt rỗng để tắt telemetry; mặc định nằm dưới artifacts/ (llm/telemetry.py bắt buộc).
+    assert telemetry.startswith("${SOC_LLM_TELEMETRY_PATH-") and _compose_default(telemetry).startswith("artifacts/")
+    mounts = [v for v in _compose()["services"]["backend"]["volumes"] if isinstance(v, str)]
+    assert "soc-artifacts:/app/artifacts" in mounts
+    # Không literal key nào trong compose: chỉ ${VAR:-} rỗng.
+    text = COMPOSE.read_text(encoding="utf-8")
+    assert not re.search(r"(?i)(AIza[0-9A-Za-z_-]{20,}|sk-or-[0-9A-Za-z-]{10,})", text)
+
+
+def test_llm_defaults_match_d_runtime():
+    """Mặc định compose khớp D: provider hợp lệ, model rỗng thì D dùng model mặc định của nó."""
+    from llm import providers
+
+    env = _compose()["services"]["backend"]["environment"]
+    assert _compose_default(env["LLM_PROVIDER"]) == providers.DEFAULT_PROVIDER
+    assert (ROOT / _compose_default(env["D_RETRIEVAL_CONFIG"])).is_file()
+
+
+def test_monitor_service_interface_profile_secret_and_volumes():
+    compose = _compose()
+    services = compose["services"]
+    monitor = services["monitor"]
+    assert monitor["profiles"] == ["monitoring"]
+    assert "profiles" not in services["backend"]
+    assert monitor["build"]["target"] == "monitor" and services["backend"]["build"]["target"] == "runtime"
+    assert monitor["command"] == MONITOR_COMMAND
+    assert "ports" not in monitor
+    assert monitor["secrets"] == ["soc_reader_token"]
+    secret_file = compose["secrets"]["soc_reader_token"]["file"]
+    assert secret_file.startswith("${SOC_MONITOR_READER_TOKEN_FILE:-${SOC_PROMETHEUS_READER_TOKEN_FILE:-./monitoring/secrets/")
+    assert monitor["depends_on"]["backend"]["condition"] == "service_healthy"
+    # Cùng thư mục trạng thái: monitor ghi được, backend chỉ đọc; mặc định là named volume monitor-status.
+    status = "${SOC_MONITOR_STATUS_DIR:-monitor-status}:/monitor-status"
+    assert status in monitor["volumes"] and status + ":ro" in services["backend"]["volumes"]
+    assert "monitor-status" in compose["volumes"] and "soc-artifacts" in compose["volumes"]
+    env = services["backend"]["environment"]
+    assert env["SOC_MONITOR_STATUS_PATH"] == MONITOR_COMMAND[-1]
+    # Banner "đã cũ" khớp SocMonitorStale: 3 x chu kỳ mặc định.
+    assert int(_compose_default(env["SOC_MONITOR_STALE_AFTER_S"])) == 3 * int(_compose_default(MONITOR_COMMAND[MONITOR_COMMAND.index("--every") + 1]))
+
+
+def test_backend_port_matches_monitor_base_url():
+    instructions = _instructions()
+    cmd = [args for keyword, args in instructions if keyword == "CMD"][-1]
+    assert '"--port", "30100"' in cmd
+    assert MONITOR_COMMAND[4].endswith(":30100")
+
+
+def test_dockerfile_monitor_stage_contents_and_runtime_is_last():
+    stages = _stages()
+    assert list(stages)[-1] == "runtime", "docker build không --target phải ra image backend"
+    monitor = stages["monitor"]
+    assert monitor[0] == ("FROM", "pybase AS monitor") and stages["runtime"][0] == ("FROM", "pybase AS runtime")
+    copies = {tuple(args.split()) for keyword, args in monitor if keyword == "COPY"}
+    for src in ("evaluation/", "data/protocols/", "ml/registry/",
+                "data/reports/unsw-nb15-dataset-v2/split_manifest.json", "simulator/*.py"):
+        assert any(c[0] == src for c in copies), src
+    assert not any(c[0].startswith(("app/", "llm/")) for c in copies)
+    users = [args for keyword, args in monitor if keyword == "USER"]
+    assert users and users[-1].split(":")[0] not in ("root", "0")
+    assert not any(keyword == "HEALTHCHECK" for keyword, _ in monitor)
+    for path in ("data/protocols", "data/reports/unsw-nb15-dataset-v2/split_manifest.json", "ml/registry/models.v1.json"):
+        assert (ROOT / path).exists(), path
+    # Thư mục mount volume có owner soc trong stage chung (volume mới tạo nhận quyền ghi).
+    base = " ".join(args for keyword, args in stages["pybase"] if keyword == "RUN")
+    for path in ("/data", "/app/artifacts", "/monitor-status"):
+        assert path in base
+
+
+def test_dockerignore_monitor_exceptions_are_minimal():
+    entries = [line.strip() for line in DOCKERIGNORE.read_text(encoding="utf-8").splitlines()
+               if line.strip() and not line.startswith("#")]
+    assert "evaluation/reports" in entries and "evaluation/fixtures" in entries
+    exceptions = [e[1:] for e in entries if e.startswith("!evaluation/")]
+    assert exceptions, "cần ngoại lệ cho file ngưỡng monitor"
+    for path in exceptions:
+        assert path.startswith("evaluation/reports/") and path.endswith(".json"), path
+        assert "*" not in path and "ground_truth" not in path, path
+        assert entries.index("!" + path) > entries.index("evaluation/reports")
+
+
+def test_server_env_example_lists_llm_provider_vars_without_values():
+    text = (ROOT / "deployment" / "server.env.example").read_text(encoding="utf-8")
+    for key in ("LLM_PROVIDER", "OPENROUTER_API_KEY", "OPENROUTER_MODEL"):
+        lines = [line for line in text.splitlines() if re.match(rf"#?\s*{key}=", line)]
+        assert lines == [f"# {key}="], key
+
+
+def _readme_quickstart():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    start = text.index("## Chạy nhanh bằng Docker")
+    return text[start:text.index("\n## ", start + 1)]
+
+
+def test_readme_quickstart_commands_and_env_table():
+    section = _readme_quickstart()
+    for needle in ("--env-file .env up -d --build", "--profile monitoring up -d --build",
+                   "deployment/monitoring/secrets/reader_token", "SOC_MONITOR_RUN_ID",
+                   "brief_llm_configured=false", "gemini_then_openrouter", "RUNBOOK mục 7"):
+        assert needle in section, needle
+    # Mọi biến compose thế từ env file/shell đều có trong bảng (cột đầu của mỗi dòng bảng).
+    first_cells = " ".join(re.findall(r"^\| ([^|]+) \|", section, flags=re.M))
+    table = set(re.findall(r"`([A-Z0-9_]+)`", first_cells))
+    code = "\n".join(line for line in COMPOSE.read_text(encoding="utf-8").splitlines()
+                     if not line.strip().startswith("#"))
+    interpolated = set(re.findall(r"\$\{([A-Z0-9_]+)[:-]", code))
+    missing = interpolated - table - {"GRAFANA_ADMIN_USER"}  # user Grafana mặc định admin, RUNBOOK mục 8
+    assert not missing, sorted(missing)
+
+
+def _replay_cli_options():
+    source = (ROOT / "simulator" / "http_replay.py").read_text(encoding="utf-8")
+    options = dict(re.findall(r'add_argument\("(--[\w-]+)"([^)]*)\)', source))
+    return options, {name for name, rest in options.items() if "required=True" in rest}
+
+
+def test_readme_simulator_commands_use_real_cli_options():
+    """Mọi lệnh simulator.http_replay trong README chỉ dùng tham số có thật và đủ tham số bắt buộc."""
+    options, required = _replay_cli_options()
+    text = (ROOT / "README.md").read_text(encoding="utf-8").replace("\\\n", " ")
+    commands = [line for line in text.splitlines() if "-m simulator.http_replay" in line]
+    assert len(commands) >= 2
+    for command in commands:
+        used = set(re.findall(r"(?<!\S)(--[a-z][\w-]*)", command))
+        assert used <= set(options), used - set(options)
+        assert required <= used, required - used
+
+
+def test_runbook_container_backup_keeps_wal_files():
+    """DB WAL: hướng dẫn backup container phải lấy nguyên /data và dùng backup API."""
+    text = (ROOT / "deployment" / "RUNBOOK.md").read_text(encoding="utf-8")
+    assert 'docker cp "$CID":/data artifacts/soc-data-copy' in text
+    assert "deployment/db.sh backup artifacts/soc-data-copy/soc_app.db" in text
+    assert "rm -f /data/soc_app.db-wal /data/soc_app.db-shm" in text
+    assert "bản sao file DB lấy" not in text
