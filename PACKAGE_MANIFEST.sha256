@@ -205,6 +205,7 @@ eb654cd723085946bfa3b209d00dd38a80e69da4637b506624f035b3005a91c6  evaluation/mis
 ab5ba10431ba1c4df2eacdcc32b7b28412ff315eb42394ed6a985ac21e623a6f  evaluation/monitor_calibration.py
 b843302217fa6d28c280591ed1353afaef160eff5d9eee0ace079337ec59c7be  evaluation/monitor_live.py
 38f5c5d6e617b9cd3f9b2c3b66ecd886aad5b54121d7f03f9f601bc09e640e64  evaluation/monitor_status.py
+360e5a6996f2367fe11b5abf5ef6451df13e9d7171d513dd3e3f19ecdedb24ce  evaluation/monitor_stream_check.py
 05cd515b274bfac58f94fffa25b6cbd0924cbd51316b1c577c6f66e17ccb6844  evaluation/monitor_ttl_drift.py
 c4f4603918dcc57510666592f95ef441eee24ca562959740824648e9703e8ebf  evaluation/paired_validation.py
 5d14c75174a64d8d719f6e63e6c485c0889bb6ebcda14ad7800c69ac3631e64d  evaluation/prototype_probe.py
@@ -252,6 +253,12 @@ d1fc7caa3e1542210fc2c26c191d9c9f10715f9186eb087ec3f755221e134144  evaluation/rep
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-missingness-encoding/rebuild-hash-check.json
 1f4fc483961bc7ea2d58c403af26c3b4c9792b01649b4f3f79543175e0a68e99  evaluation/reports/v1.0.0-A-missingness-encoding/run-log.txt
 b95bc20fef71f3ce620b2bfb0bb09da8b5fe9d6d5cad32524acadc10a0d26b68  evaluation/reports/v1.0.0-A-missingness-encoding/summary.md
+45eea8d02d0d807eed410498d3c71df8e4fadb116ab85324cd364352ec7f4486  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/README.md
+c80736f47bb743b44361709f402e5fa62c4bd5577c5851cb701f69b3c46340bc  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/s12-as-run-no-ttl.json
+129709557c188d8e2f89d0225c0dac350d2aa9c4b5f4b070d8f0717990ee3171  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/s12-as-run.json
+74fec58e037415b9cd520ea32fe4a4d8b21d51862c70f452377668c3aa1a587b  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/same-period-chronological-no-ttl.json
+613e60fb916e022a3ade198c7df1cb2d57fc1f2712bb84e9aebbce647a6fff0a  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/same-period-no-ttl.json
+9de16b43fb71cbbf8f2680c8122cadb45faa34e2b92e1dae682ebf8f643d12db  evaluation/reports/v1.0.0-A-monitor-capture-trace-fix/same-period-ttl.json
 6c7708f0855be49781e7eb241500b1e9b763ce0738d9ba7eace826fc4997c1c3  evaluation/reports/v1.0.0-A-monitor-psi-recal/README.md
 c4322ec18fbb9ae7cdb95d1a8faf6330ef53963eba182bb23ef51bc916686523  evaluation/reports/v1.0.0-A-monitor-psi-recal/calibration-report.json
 6d594a82adce1513c19bfc726eb75fa5693e4dd86e5009356d438280d23acd59  evaluation/reports/v1.0.0-A-monitor-psi-recal/null-windows.csv
@@ -342,6 +349,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+80e41552915d809cfd663ef02d0dde4c401c179d14e02f62891dddd4fbffc2cb  handoffs/v1.0.0/v1.0.0-A-monitor-capture-trace-fix-20261210.md
 e54a99d310851543461ff8bbeec0ad2d85cdc1a44c1fe00ca75b5bb0208f4f48  handoffs/v1.0.0/v1.0.0-A-monitor-psi-recal-20261210.md
 2b1ad95d2dc9e4343fa34db825e56e7003d38135d70e8f974206e65ac2076883  handoffs/v1.0.0/v1.0.0-A-monitor-status-export-20261210.md
 fb124f555e2a410ed6f21a445600afd7b900ecc2871c8a784617dc3e834c380d  handoffs/v1.0.0/v1.0.0-A-monitor-ttl-drift-20261210.md
@@ -761,6 +769,7 @@ a078f91d6cd9e6663f54efb7ddf3f81bc83ad4a44c7fd007d714c831501bd5a9  tests/evaluati
 9c289c8282d058e03932de0259eae9479c8cdefd85236a26c3df2fc77c175daf  tests/evaluation/test_monitor_calibration.py
 8766a7b52e862ae047e5343bc43dc5deca7922e01b8885161c388a5fe936f42b  tests/evaluation/test_monitor_live.py
 26e33a385ffcd77add68e860e90bfe6975b2d8d302edc645d048b373cccacdea  tests/evaluation/test_monitor_status.py
+cca3c9e32630e1b039c9d5e5b5a66bfbfbd7476b531812c76a2f9143a64bd243  tests/evaluation/test_monitor_stream_check.py
 6a9c4f1316b7617fba9c15db42a3f771f913ac01afd15f724b6b94e37424ec67  tests/evaluation/test_monitor_ttl_drift.py
 800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50  tests/evaluation/test_paired_validation.py
 c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04  tests/evaluation/test_rerun.py
