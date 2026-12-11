@@ -19,6 +19,8 @@ on:
       - "evaluation/reports/v1.0.0-A-monitor-ttl-drift/thresholds.ttl.v1.json"
       - "evaluation/reports/v1.0.0-A-monitor-ttl-drift/ttl-support.v1.json"
       - "data/protocols/ttl-drift.v1.json"
+      - "evaluation/monitor_status.py"
+      - "evaluation/schemas/monitor-status.v1.schema.json"
       - "ml/registry/**"
       - "data/fixtures/unsw-v2-monitor/**"
       - "data/fixtures/unsw-v2-demo-val/**"
@@ -131,5 +133,20 @@ jobs:
         with:
           name: monitor-v2-${{ github.run_id }}
           path: artifacts/monitor-v2/run-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: warn
+      # File trạng thái monitor-status.v1 (một file mỗi run) để dashboard đọc; artifact riêng cho dễ tải.
+      - name: Validate status files
+        if: always()
+        run: |
+          shopt -s nullglob
+          files=(artifacts/monitor-v2/run-${{ github.run_id }}/status/monitor-status.*.json)
+          [ ${#files[@]} -gt 0 ] || { echo "Không có file monitor-status"; exit 1; }
+          python -c "import json, sys; from evaluation.monitor_status import validate_status as v; [v(json.load(open(p))) for p in sys.argv[1:]]; print(len(sys.argv) - 1, 'file hợp lệ')" "${files[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: monitor-status-${{ github.run_id }}
+          path: artifacts/monitor-v2/run-${{ github.run_id }}/status
           retention-days: 30
           if-no-files-found: warn

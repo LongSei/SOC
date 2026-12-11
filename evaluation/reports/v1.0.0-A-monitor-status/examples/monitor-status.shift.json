@@ -1,0 +1,112 @@
+{
+  "schema_version": "monitor-status.v1",
+  "run_finished_at": "2026-12-10T07:43:43Z",
+  "run_id": "monitor-shift",
+  "commit": "a9c60df2bd17bcb5f51df7110daa98f0bf0ead8c",
+  "monitor_protocol": {
+    "id": "data/protocols/online-monitor.v2.json",
+    "sha256": "f7b90899b59ea7d066e2e80c4bb1030caadc3515ca4c8ff307b251b794cde8d8"
+  },
+  "model": {
+    "model_version": null,
+    "bundle_manifest_sha256": null,
+    "source": "default"
+  },
+  "events_seen": 2000,
+  "reference_ready": true,
+  "windows_evaluated": 5,
+  "channels": {
+    "drift": {
+      "available": true,
+      "protocol": {
+        "id": "data/protocols/online-monitor.v3.json",
+        "sha256": "33ca864f50eaa54f014baa8db36a6f0fd8274d12ed7526007152b747e5eb704c"
+      },
+      "thresholds_file": "evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json",
+      "windows_evaluated": 5,
+      "alarm_windows": 0,
+      "alarm": false,
+      "alarm_reasons": [],
+      "statistics": [
+        {
+          "name": "psi_max",
+          "value": 1.213953,
+          "threshold": 2.35,
+          "direction": "upper"
+        }
+      ]
+    },
+    "capture_trace": {
+      "available": true,
+      "protocol": {
+        "id": "data/protocols/online-monitor.v3.json",
+        "sha256": "33ca864f50eaa54f014baa8db36a6f0fd8274d12ed7526007152b747e5eb704c"
+      },
+      "thresholds_file": "evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json",
+      "windows_evaluated": 5,
+      "alarm_windows": 4,
+      "alarm": true,
+      "alarm_reasons": [
+        "ct_flw_http_mthd",
+        "is_ftp_login",
+        "ct_ftp_cmd"
+      ],
+      "statistics": [
+        {
+          "name": "missing_rate_delta_max",
+          "value": 0.996,
+          "threshold": 0.15,
+          "direction": "upper"
+        }
+      ]
+    },
+    "ttl_drift": {
+      "available": true,
+      "protocol": {
+        "id": "data/protocols/ttl-drift.v1.json",
+        "sha256": "e7a445820f859fa8e77e8c06c263eebba17f539f0dd883fb42e11e37ce974875"
+      },
+      "thresholds_file": "evaluation/reports/v1.0.0-A-monitor-ttl-drift/thresholds.ttl.v1.json",
+      "windows_evaluated": 5,
+      "alarm_windows": 0,
+      "alarm": false,
+      "alarm_reasons": [],
+      "statistics": [
+        {
+          "name": "oos_triple",
+          "value": 0.0,
+          "threshold": 0.02,
+          "direction": "upper"
+        },
+        {
+          "name": "oos_state_triple",
+          "value": 0.0,
+          "threshold": 0.02,
+          "direction": "upper"
+        },
+        {
+          "name": "psi_sttl",
+          "value": 0.02601,
+          "threshold": 0.5,
+          "direction": "upper"
+        },
+        {
+          "name": "psi_dttl",
+          "value": 0.002177,
+          "threshold": 1.75,
+          "direction": "upper"
+        },
+        {
+          "name": "flagged_in_support",
+          "value": 1.0,
+          "threshold": 0.75,
+          "direction": "lower"
+        }
+      ],
+      "disabled_statistics": [
+        "hi_ttl_share"
+      ]
+    }
+  },
+  "degraded": false
+}
