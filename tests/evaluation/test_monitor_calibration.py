@@ -142,50 +142,75 @@ class LiveV3Tests(unittest.TestCase):
         self.assertNotIn("v3", reports[0])
 
 
+class _FakeAdapter:
+    """Không load model thật: đọc model_version/ngưỡng từ metadata.json của bundle như adapter."""
+
+    def __init__(self, bundle, override):
+        meta = json.loads((Path(bundle) / "metadata.json").read_text(encoding="utf-8"))
+        self.model_version = meta.get("model_version")
+        self.threshold = override if override is not None else meta.get("threshold")
+        self.threshold_source = "diagnostic_override" if override is not None else "bundle_metadata"
+
+
 class RegistryTests(unittest.TestCase):
-    def registry(self, models):
+    """Sau khi gộp #188 vào nhánh tích hợp: thiếu/hỏng registry là fail closed (ModelSetupError), không quay về
+    ml/bundle như bản #153 ban đầu. Production và shadow vẫn đọc từ registry như #153."""
+
+    def registry(self, doc):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         path = Path(tmp.name) / "models.v1.json"
-        path.write_text(json.dumps({"registry_version": 1, "models": models}))
+        path.write_text(json.dumps(doc))
         return path
 
-    def test_missing_registry_keeps_ml_bundle(self):
-        models = op.resolve_models(Path("/nonexistent/models.v1.json"))
-        self.assertEqual(models["source"], "default")
-        self.assertIsNone(models["shadow"])
-        setup = op.production_setup(models)
-        self.assertIsNone(setup["bundle_path"])
-        self.assertEqual(setup["load_dir"], op.ROOT / "ml/bundle")
-        env = op.server_env({"analyst-a": "a", "reader-1": "r", "sim-ingest": "s"}, Path("x.db"), 1, setup)
-        self.assertNotIn("SOC_ML_BUNDLE_DIR", env)
-        self.assertNotIn("SOC_ML_THRESHOLD_OVERRIDE", env)
+    def committed(self):
+        return json.loads(op.REGISTRY.read_text(encoding="utf-8"))
+
+    def test_missing_registry_fails_closed(self):
+        with self.assertRaises(op.ModelSetupError):
+            op.resolve_models(Path("/nonexistent/models.v1.json"), loader=_FakeAdapter)
 
     def test_registry_production_and_shadow(self):
-        path = self.registry([
-            {"model_version": "old", "stage": "shadow", "bundle_dir": "ml/bundle", "threshold": 0.85},
-            {"model_version": "new", "stage": "production", "bundle_dir": "ml/other", "threshold": 0.6,
-             "manifest_sha256": None},
-            {"model_version": "tier2", "stage": "experiment", "bundle_dir": None}])
-        models = op.resolve_models(path)
-        self.assertEqual(models["source"], "registry")
-        self.assertEqual(models["production"]["model_version"], "new")
-        self.assertEqual(models["shadow"]["bundle_dir"], "ml/bundle")
-        setup = op.production_setup(models)
-        env = op.server_env({"analyst-a": "a", "reader-1": "r", "sim-ingest": "s"}, Path("x.db"), 1, setup)
-        self.assertEqual(env["SOC_ML_BUNDLE_DIR"], str((op.ROOT / "ml/other").resolve()))
-        self.assertEqual(float(env["SOC_ML_THRESHOLD_OVERRIDE"]), 0.6)
+        doc = self.committed()
+        models = op.resolve_models(self.registry(doc), loader=_FakeAdapter)
+        prod = next(m for m in doc["models"] if m["stage"] == "production")
+        shadow = next((m for m in doc["models"] if m["stage"] == "shadow"), None)
+        self.assertEqual(models["production"]["model_version"], prod["model_version"])
+        self.assertEqual(models["production"]["threshold"], float(prod["threshold"]))
+        self.assertEqual(models["shadow_entry"], shadow)
+        env = op.server_env({"analyst-a": "a", "reader-1": "r", "sim-ingest": "s"}, Path("x.db"), 1,
+                            models["production"])
+        self.assertEqual(env["SOC_ML_BUNDLE_DIR"], str((op.ROOT / prod["bundle_dir"]).resolve()))
+        override = models["production"]["threshold_override"]
+        if override is None:
+            self.assertNotIn("SOC_ML_THRESHOLD_OVERRIDE", env)
+        else:
+            self.assertEqual(float(env["SOC_ML_THRESHOLD_OVERRIDE"]), float(prod["threshold"]))
 
     def test_registry_without_single_production_is_error(self):
-        path = self.registry([{"model_version": "a", "stage": "shadow", "bundle_dir": "ml/bundle"}])
-        with self.assertRaises(ValueError):
-            op.resolve_models(path)
+        doc = self.committed()
+        for m in doc["models"]:
+            if m["stage"] == "production":
+                m["stage"] = "shadow"
+        with self.assertRaises(op.ModelSetupError):
+            op.resolve_models(self.registry(doc), loader=_FakeAdapter)
 
     def test_manifest_mismatch_is_error(self):
-        path = self.registry([{"model_version": "v", "stage": "production", "bundle_dir": "ml/bundle",
-                               "threshold": 0.85, "manifest_sha256": "0" * 64}])
-        with self.assertRaises(ValueError):
-            op.production_setup(op.resolve_models(path))
+        doc = self.committed()
+        next(m for m in doc["models"] if m["stage"] == "production")["manifest_sha256"] = "0" * 64
+        with self.assertRaisesRegex(op.ModelSetupError, "manifest"):
+            op.resolve_models(self.registry(doc), loader=_FakeAdapter)
+
+    def test_production_bundle_override_still_checks_manifest(self):
+        doc = self.committed()
+        prod = next(m for m in doc["models"] if m["stage"] == "production")
+        path = self.registry(doc)
+        models = op.resolve_models(path, loader=_FakeAdapter, production_bundle=op.ROOT / prod["bundle_dir"])
+        self.assertTrue(models["production"]["bundle_override"])
+        empty = tempfile.TemporaryDirectory()
+        self.addCleanup(empty.cleanup)
+        with self.assertRaisesRegex(op.ModelSetupError, "manifest"):
+            op.resolve_models(path, loader=_FakeAdapter, production_bundle=Path(empty.name))
 
 
 class FakeScorer:

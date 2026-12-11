@@ -205,7 +205,7 @@ class LiveMonitor:
 
 def manifest_sha256(prod_setup: Dict[str, Any]) -> Optional[str]:
     """sha256 của manifest.json của bundle production (None nếu bundle không có manifest)."""
-    manifest = Path(prod_setup.get("load_dir") or ROOT / "ml/bundle") / "manifest.json"
+    manifest = Path(prod_setup.get("bundle_path") or ROOT / str(prod_setup.get("bundle_dir"))) / "manifest.json"
     return om.sha256(manifest) if manifest.is_file() else None
 
 
@@ -419,8 +419,9 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
     tokens = {u: secrets.token_urlsafe(24) for u in ("analyst-a", "reader-1", "sim-ingest")}
     thresholds = mc.load_thresholds()
     ttl = mtd.load_live_config()
-    models = op.resolve_models()
-    prod_setup = op.production_setup(models)
+    # Production theo registry (#188): thiếu/hỏng registry thì ModelSetupError, không dựng server.
+    models = op.resolve_models(op.REGISTRY)
+    prod_setup = models["production"]
     runs: Dict[str, Any] = {}
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -477,7 +478,7 @@ def run(output_dir: Path, commit: str, rate: float = 100.0) -> int:
     parity_ok = all(runs[n]["feature_parity"]["passed"] for n in ("control", "shift"))
     acc = acceptance(runs["control"]["monitor"], runs["shift"]["monitor"], switch, parity_ok)
     report = {"protocol": str(PROTOCOL.relative_to(ROOT)), "protocol_sha256": om.sha256(PROTOCOL), "commit": commit,
-              "production": {"source": models["source"], "registry": models.get("registry"),
+              "production": {"source": "registry", "registry": models.get("registry"),
                              "bundle": prod_setup.get("bundle_dir") or "ml/bundle",
                              "model_version": prod_setup.get("model_version"), "threshold": prod_setup.get("threshold"),
                              "manifest_sha256": manifest_sha256(prod_setup)},

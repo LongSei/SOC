@@ -271,13 +271,13 @@ class StateScorer:
 
     def __init__(self, registry_path: Optional[Path] = None):
         from evaluation import online_pipeline as op
-        from ml.adapter import PredictionAdapter
 
+        # Production theo registry; thiếu/hỏng registry là ModelSetupError (fail closed, #188).
         models = op.resolve_models(registry_path if registry_path is not None else op.REGISTRY)
-        setup = op.production_setup(models)
-        self.adapter = PredictionAdapter(bundle_dir=setup["load_dir"], threshold_override=setup.get("threshold"))
-        self.info = {"source": models["source"], "registry": models.get("registry"),
-                     "bundle": setup.get("bundle_dir") or "ml/bundle", "model_version": self.adapter.model_version,
+        setup = models["production"]
+        self.adapter = models["production_adapter"]
+        self.info = {"source": "registry", "registry": models.get("registry"),
+                     "bundle": setup.get("bundle_dir"), "model_version": self.adapter.model_version,
                      "threshold": self.adapter.threshold, "threshold_source": self.adapter.threshold_source}
         self.errors = 0
 
