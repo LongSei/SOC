@@ -100,6 +100,7 @@ d6c10c9cb397742ef035d87ea7419c9d7c6eef0710ce4ca7b157ff52ed742ae7  data/prepare_s
 e946fb371605ca929700bf0a01960705a2619edcf620de09ff49e0101e5b603a  data/protocols/final-ml-tiered.v1.json
 46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c  data/protocols/final-ml-tiered.v2.json
 b18ff7c4e8c37453a3d0f19a69a8b160acf7535eb7d3962c2ab41f576cfa8df7  data/protocols/missingness-encoding-check.v1.json
+0bf0dabfa5aabd6a0e03b9b9190fcbcb67b902bb6a548e5495693e26d3363f00  data/protocols/ml-ablation-shortcut.v1.json
 556912664854354f7b2e063d21b22fb8b7f97d63ddc2bbf762081c4fe3c49ae9  data/protocols/ml-slices.v1.json
 da2d2a3424e58544eaec613b3681f5746acafc0e61d598af39df4fe5970c8d55  data/protocols/monitor-dec04-recal.v1.json
 f7b90899b59ea7d066e2e80c4bb1030caadc3515ca4c8ff307b251b794cde8d8  data/protocols/online-monitor.v2.json
@@ -205,6 +206,7 @@ d4e0ec5c26a98d215fe3f76faeee46393e84e38b39b0e1d0282f771daacdc210  evaluation/fix
 6e51e2afded472677ec1caef58d1e57386e5054ef1f1f58cbb61f0982291ee7e  evaluation/fixtures/v0.2-arithmetic/cohort.json
 2c4c8f95494dd6eeac5d503ec711cb2c700b6c2bd2b9c80a9e2f267652eefb46  evaluation/fixtures/v0.2-arithmetic/truth.json
 eb654cd723085946bfa3b209d00dd38a80e69da4637b506624f035b3005a91c6  evaluation/missingness_encoding.py
+672638e0d50183c1b49cccd177e3546f167628945270436e7c0886b650c9c81d  evaluation/ml_ablation.py
 9005c0ae14aea133d3b51fa10d5ca05f2b3becdceb9aa494d993d455cba1af4c  evaluation/ml_slices.py
 ab5ba10431ba1c4df2eacdcc32b7b28412ff315eb42394ed6a985ac21e623a6f  evaluation/monitor_calibration.py
 a1467a70498b94dbd64dc3e54d0d1a4f09a17b8590522b05e2dfd4d4c0414e61  evaluation/monitor_dec04_recal.py
@@ -259,6 +261,11 @@ d1fc7caa3e1542210fc2c26c191d9c9f10715f9186eb087ec3f755221e134144  evaluation/rep
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-missingness-encoding/rebuild-hash-check.json
 1f4fc483961bc7ea2d58c403af26c3b4c9792b01649b4f3f79543175e0a68e99  evaluation/reports/v1.0.0-A-missingness-encoding/run-log.txt
 b95bc20fef71f3ce620b2bfb0bb09da8b5fe9d6d5cad32524acadc10a0d26b68  evaluation/reports/v1.0.0-A-missingness-encoding/summary.md
+6460bc2e35331edd4a9a5f3308edfc427d3b66b8a46a14142b2d87d7b16c31fe  evaluation/reports/v1.0.0-A-ml-ablation/README.md
+472f93b58afec7e5f2ee8e726134ab1fa3bd44d6891c648941962730c4630bb2  evaluation/reports/v1.0.0-A-ml-ablation/ml-ablation.json
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-ml-ablation/rebuild-hash-check.json
+50476bcccbb713966e2198cc7aa21b2b715dad165cfedd49d950e671ae50073d  evaluation/reports/v1.0.0-A-ml-ablation/run-log.txt
+ae1081e01f29388429254c4245135b2d592b6e508b5da36822ea054e72850b6a  evaluation/reports/v1.0.0-A-ml-ablation/summary.md
 83bfb551fcb22e7af04f44c0270f23835ff28fb76f49dd35635b252ab93be2cf  evaluation/reports/v1.0.0-A-ml-slices/README.md
 7be74694af11dc502f1b63f7eb7cba0d7198123f5a66e020e86cab02daf20557  evaluation/reports/v1.0.0-A-ml-slices/ml-slices.json
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-ml-slices/rebuild-hash-check.json
@@ -374,6 +381,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
+797f2a2f3775ca35adb68aeba72cc0b19548575f8ec4c9d722896cf8b8181de4  handoffs/v1.0.0/v1.0.0-A-ml-ablation-20261210.md
 e23261fc952049e1bc954d2a68a2c5f5ce7d307a0c73aff063e062f5ab0b9c09  handoffs/v1.0.0/v1.0.0-A-ml-slices-20261210.md
 80e41552915d809cfd663ef02d0dde4c401c179d14e02f62891dddd4fbffc2cb  handoffs/v1.0.0/v1.0.0-A-monitor-capture-trace-fix-20261210.md
 0c8d474264b060cc8ffb10f45fe1d14d977293d6549eb3d95f7ac4d0d9b0d2de  handoffs/v1.0.0/v1.0.0-A-monitor-dec04-recal-20261210.md
@@ -795,6 +803,7 @@ a15ea85c583dae62cc2733939e658ec0344378ce08980ca781e221db1a18ed77  tests/evaluati
 3008b612161688d37cbcdcbe177beea546c19b6bd6815599293ca1631e12eacd  tests/evaluation/test_drift.py
 a078f91d6cd9e6663f54efb7ddf3f81bc83ad4a44c7fd007d714c831501bd5a9  tests/evaluation/test_final_ml.py
 6acc316491d32eee1663e2f33ea28f54735bc4a9b7dfbe11063e1bc164a2ef52  tests/evaluation/test_missingness_encoding.py
+ddf6a26f669bfabfcf330bc1ad43fa42826f8e0f2d56eb67a3f447931c09cdc1  tests/evaluation/test_ml_ablation.py
 a9c84e540a6aa729600cb69d3a43eb3ea3ac21a48152b6fcd7b9d4fbbbabf295  tests/evaluation/test_ml_slices.py
 9c289c8282d058e03932de0259eae9479c8cdefd85236a26c3df2fc77c175daf  tests/evaluation/test_monitor_calibration.py
 da86967ba49c70b3719fc5213b75e472e728d2b68c293c14c722893a095c5176  tests/evaluation/test_monitor_dec04_recal.py
