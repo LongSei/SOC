@@ -1,0 +1,47 @@
+{
+  "protocol_version": "soc-temporal-shift-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-09",
+  "question": "Model baseline 43 feature giữ được recall/FPR bao nhiêu khi train trên một đợt ghi của UNSW-NB15 và chạy trên đợt ghi còn lại, so với khi train và đo trong cùng đợt?",
+  "motivation": "Kiểm mã hóa ô trống (v1.0.0-A, #115) thấy hai đợt ghi 2015-01-22 và 2015-02-17/18 khác phân phối rõ (ô trống/0 ở 3 cột, PSI dương 0,476). Split v2 trộn hai đợt nên số validation hiện tại không nói gì về dịch theo thời gian.",
+  "tool": "evaluation/temporal_shift.py",
+  "inputs": {
+    "dataset": "data/processed/unsw-dataset-v2 dựng lại từ raw, 12/12 hash khớp data/reports/unsw-nb15-dataset-v2/split_manifest.json",
+    "splits_used": ["train", "validation"],
+    "test_split": "Không mở test_* (features, ids, metadata). Không dùng để chọn hay báo cáo.",
+    "period_rule": "Ngày UTC của stime trong {split}_metadata.csv: trước 2015-02-01 là P1, từ 2015-02-01 là P2. stime trống hoặc không đọc được là unknown, loại khỏi mọi tập và ghi số lượng.",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: sha256(record_id) mod 2, chẵn V_A, lẻ V_B.",
+    "model_template": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 (load qua ml.adapter, kiểm hash bundle). Chỉ lấy siêu tham số bằng sklearn.base.clone; không dùng trọng số đã train.",
+    "preprocessing": "ml.preprocess.Preprocessor mới với cùng forbidden_columns như preprocessor của bundle mẫu (srcip, dstip, stime, ltime, label, attack_cat; giữ sport/dsport như baseline 43F), fit chỉ trên phần train của đợt dùng để train (train-only, không đọc validation); biến đổi bằng ml.features.transform_for_model."
+  },
+  "arms": {
+    "train_P1": "Fit preprocessor + model trên train ∩ P1.",
+    "train_P2": "Fit preprocessor + model trên train ∩ P2.",
+    "pooled_frozen": "Bundle baseline seed-42 nguyên trạng (train trên cả hai đợt) với t_R = 0.617296224162088. Chỉ báo trên V_B vì t_R đã được chọn trên V_A."
+  },
+  "threshold_rule": "Với mỗi arm tự train: ngưỡng = giá trị lớn nhất theta sao cho recall trên V_A cùng đợt >= 0.995 (recall_target của DEC04). Ngưỡng chốt trước khi chấm bất kỳ tập nào khác và không chỉnh lại theo đợt kia.",
+  "evaluation_sets": {
+    "in_period": "V_B cùng đợt với phần train (V_A đã dùng chọn ngưỡng).",
+    "cross_period": "Toàn bộ validation của đợt còn lại (V_A + V_B), vì arm đó không dùng gì của đợt này để train hay chọn ngưỡng.",
+    "cross_period_V_B": "V_B của đợt còn lại, để so trực tiếp với pooled_frozen trên cùng tập."
+  },
+  "measures": [
+    "TP/FP/FN/TN, recall, precision, FPR, F1 tại ngưỡng đã chốt; khoảng Wilson 95% cho recall và FPR",
+    "Average precision (không phụ thuộc ngưỡng)",
+    "So FPR với fpr_max_alpha = 0.0025 của DEC04",
+    "Recall theo attack_cat (rare slices) kèm support và Wilson 95%",
+    "Ngưỡng oracle trên tập cross-period đạt recall 0.995 (chỉ để mô tả độ lệch ngưỡng, không dùng chọn gì)",
+    "PSI từng feature giữa train ∩ P1 và train ∩ P2 (bins evaluation/drift.Reference dựng trên P1)",
+    "Số dòng và số attack theo đợt, split, V_A/V_B; số dòng unknown bị loại"
+  ],
+  "decision_rule_declared_now": {
+    "robust": "Ở cả hai hướng, recall cross_period >= 0.98 và FPR cross_period <= 0.0025.",
+    "degrades": "Ở ít nhất một hướng, recall cross_period < 0.98 hoặc FPR cross_period > 0.0025.",
+    "not_evaluable": "Một đợt có dưới 500 attack trong V_A hoặc trong tập cross-period.",
+    "note": "Đây là phát biểu mô tả cho báo cáo và đề xuất cho B; không đổi model, ngưỡng hay policy đang dùng."
+  },
+  "label_separation": "Nhãn label/attack_cat chỉ dùng làm y khi train arm và trong hàm chấm; không bao giờ là feature (Preprocessor loại srcip, dstip, stime, ltime, label, attack_cat; có test).",
+  "compute": "Chạy trên máy thuê (Vast), không chạy trên máy cá nhân; trần chi phí do người dùng duyệt trước khi thuê.",
+  "outputs": "evaluation/reports/v1.0.0-A-temporal-shift/: temporal-shift.json, summary.md, rebuild-hash-check.json, run-log.txt. Không commit model hay điểm từng dòng."
+}

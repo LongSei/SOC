@@ -103,6 +103,7 @@ b18ff7c4e8c37453a3d0f19a69a8b160acf7535eb7d3962c2ab41f576cfa8df7  data/protocols
 da2d2a3424e58544eaec613b3681f5746acafc0e61d598af39df4fe5970c8d55  data/protocols/monitor-dec04-recal.v1.json
 f7b90899b59ea7d066e2e80c4bb1030caadc3515ca4c8ff307b251b794cde8d8  data/protocols/online-monitor.v2.json
 33ca864f50eaa54f014baa8db36a6f0fd8274d12ed7526007152b747e5eb704c  data/protocols/online-monitor.v3.json
+6032311f4dcaabd863d471196d3d9be370726481cc8569deff539998aa547cfb  data/protocols/temporal-shift.v1.json
 e7a445820f859fa8e77e8c06c263eebba17f539f0dd883fb42e11e37ce974875  data/protocols/ttl-drift.v1.json
 a8b892b081ca2c3b414ccafdc084500cc910650accb5148c557079c8f2a30530  data/protocols/unsw-nb15-near-duplicate-audit.v1.json
 1819d772c0b2fd532ee8ffa1996024452c70aade83c256f71459eb411bcb94d9  data/protocols/unsw-nb15-prepare-split.v1.yaml
@@ -301,8 +302,14 @@ d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/rep
 8984d3d64400331ac1812642c2ffb41736861157f9ff7af3e9f9f620a4a674a6  evaluation/reports/v1.0.0-A-rerun-development/pilot-forms.json
 e357cd249eec13fbacf314ef83808e042141c33ac8ab95e7759d4c399605694d  evaluation/reports/v1.0.0-A-rerun-development/pilot-rerun-receipt.json
 edce7d4fe401dc9d3a975ff842d5fc70cfc47b76ddbebc3bc7b47d193947ff3c  evaluation/reports/v1.0.0-A-rerun-development/verification.json
+a404990163c1f681ce57e009cefcf367236d12f4f9de04359500bf0eced5045e  evaluation/reports/v1.0.0-A-temporal-shift/README.md
+a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/reports/v1.0.0-A-temporal-shift/rebuild-hash-check.json
+302e566fd90c24acb5d5fd5ca45206f67c8fdd9bb0fb09df387103605b13a677  evaluation/reports/v1.0.0-A-temporal-shift/run-log.txt
+217f1a42a429127522010a66cb6f5527fd1f4871b5024b4efbe4f53e1972d485  evaluation/reports/v1.0.0-A-temporal-shift/summary.md
+d3011acb607807608b1d881fb3aa4f276877110675792da32d87d07ac192d015  evaluation/reports/v1.0.0-A-temporal-shift/temporal-shift.json
 ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3  evaluation/rerun.py
 995a97e247db6c8a123456ebeb35a86eab3d2dc4b7742ad71a226092c44601f4  evaluation/schemas/monitor-status.v1.schema.json
+5a87b4dcff4d81e71e4c6209d05b71d9d0f9454327cb2fc0950a30eccf4a6757  evaluation/temporal_shift.py
 df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949  evaluation/terminal.py
 b4789cf9c7087f704ebd31e380a119119736cb6ae1e624f2be03af9c7618524d  handoffs/v0.1.0/v0.1.0-A-acceptance-readiness.md
 140771d3fa8256ef6416dcd55a162ded1ac360386f5affd28ec26ef77f02568f  handoffs/v0.1.0/v0.1.0-A-data-audit.md
@@ -367,6 +374,7 @@ e54a99d310851543461ff8bbeec0ad2d85cdc1a44c1fe00ca75b5bb0208f4f48  handoffs/v1.0.
 fb124f555e2a410ed6f21a445600afd7b900ecc2871c8a784617dc3e834c380d  handoffs/v1.0.0/v1.0.0-A-monitor-ttl-drift-20261210.md
 003ce4769df31fe26892c7e1d30aec2a81899e9339b610ecf17d7f0ac3a60cdc  handoffs/v1.0.0/v1.0.0-A-monitor-v2-20261209.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
+e4bf45bd309af42bd121b5fdbe4eef49d1959c37b081afdb66da0313015842ef  handoffs/v1.0.0/v1.0.0-A-temporal-shift-20261209.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 cc2831c5ef3e62610c81aeee0f1e297776a39b95859aa59cc5622513235cf966  handoffs/v1.0.0/v1.0.0-D-blind-relevance-20261203.md
@@ -788,6 +796,7 @@ cca3c9e32630e1b039c9d5e5b5a66bfbfbd7476b531812c76a2f9143a64bd243  tests/evaluati
 6a9c4f1316b7617fba9c15db42a3f771f913ac01afd15f724b6b94e37424ec67  tests/evaluation/test_monitor_ttl_drift.py
 800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50  tests/evaluation/test_paired_validation.py
 c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04  tests/evaluation/test_rerun.py
+c4838a97f91dc9b554fd352ca49a3741dfa7e576c4cd5ad3eaf75f2ba2fd1488  tests/evaluation/test_temporal_shift.py
 2c360bb8698a709877cd9d3a50edb75fb2d6354e2d7add21369e8487fd6785bb  tests/evaluation/test_terminal.py
 3c254e33050c67a9e099e6c5971b4eab5a85779a4c0f7bc517456335f2a3b19f  tests/integration/run_v03_closure.py
 f7a9f6c1f702152e9ec59ab3aafd1d4213a5a15050d9a00ac4a597c3d4e26bcf  tests/llm/conftest.py
