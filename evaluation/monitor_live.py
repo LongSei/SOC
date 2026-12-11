@@ -49,6 +49,7 @@ DQ_STEP = 0.20
 PAGE = 500
 FTP_HTTP = om.MISSINGNESS
 TTL_SHIFT_RUN, TTL_SHIFT_START, TTL_SHIFT = "monitor-control-ttl-shift", 1000, -1
+SNAPSHOT_VERSION = 1
 
 
 def is_flagged(state: Any) -> bool:
@@ -105,12 +106,7 @@ class LiveMonitor:
                 state = str(item.get("state"))
                 self.warmup_skipped[state] = self.warmup_skipped.get(state, 0) + 1
             if len(self._ref_rows) == self.reference_size:
-                frame = self._frame(self._ref_rows)
-                self.reference = om.FrozenReference.build(frame)
-                self.reference_missing = {c: float(frame[c].isna().mean()) for c in self.columns}
-                self.reference_end_index = index
-                if self.ttl:
-                    self._ttl_reference = mtd.ttl_reference(frame)
+                self._freeze_reference(index)
             return None
         if self._buffer_start is None:
             self._buffer_start = index
@@ -122,6 +118,49 @@ class LiveMonitor:
         report = self._evaluate(self._buffer, self._buffer_start)
         self._buffer, self._buffer_start, self._buffer_states, self._buffer_flagged = [], None, [], []
         return report
+
+    def _freeze_reference(self, index: int) -> None:
+        frame = self._frame(self._ref_rows)
+        self.reference = om.FrozenReference.build(frame)
+        self.reference_missing = {c: float(frame[c].isna().mean()) for c in self.columns}
+        self.reference_end_index = index
+        if self.ttl:
+            self._ttl_reference = mtd.ttl_reference(frame)
+
+    def snapshot(self) -> Dict[str, Any]:
+        """Trạng thái đủ để dựng lại monitor ở lần chạy sau (``evaluation/monitor_follow.py --once``).
+
+        Gồm hàng reference (tối đa ``reference_size``), cửa sổ đang gom và báo cáo các cửa sổ đã chấm. Không gồm
+        ``features_by_event`` (chỉ dùng kiểm parity trong CI). Bins của reference dựng lại từ đúng các hàng đã lưu.
+        """
+        return {"snapshot_version": SNAPSHOT_VERSION, "columns": list(self.columns),
+                "reference_size": self.reference_size, "window": self.window, "seen": self.seen,
+                "warmup_skipped": dict(self.warmup_skipped), "ref_rows": list(self._ref_rows),
+                "reference_end_index": self.reference_end_index, "buffer": list(self._buffer),
+                "buffer_start": self._buffer_start, "buffer_states": list(self._buffer_states),
+                "buffer_flagged": list(self._buffer_flagged), "windows": list(self.windows)}
+
+    @classmethod
+    def restore(cls, snap: Dict[str, Any], thresholds: Optional[Dict[str, Any]] = None,
+                ttl: Optional[Dict[str, Any]] = None) -> "LiveMonitor":
+        """Dựng lại từ ``snapshot()``; ngưỡng truyền lại như lúc tạo (không lưu trong snapshot)."""
+        if snap.get("snapshot_version") != SNAPSHOT_VERSION:
+            raise ValueError("snapshot LiveMonitor khác phiên bản")
+        monitor = cls(list(snap["columns"]), int(snap["reference_size"]), int(snap["window"]),
+                      thresholds=thresholds, ttl=ttl)
+        monitor.seen = int(snap["seen"])
+        monitor.warmup_skipped = {str(k): int(v) for k, v in snap["warmup_skipped"].items()}
+        monitor._ref_rows = [dict(r) for r in snap["ref_rows"]]
+        monitor._buffer = [dict(r) for r in snap["buffer"]]
+        monitor._buffer_start = snap["buffer_start"]
+        monitor._buffer_states = [bool(x) for x in snap["buffer_states"]]
+        monitor._buffer_flagged = [bool(x) for x in snap["buffer_flagged"]]
+        monitor.windows = list(snap["windows"])
+        if snap["reference_end_index"] is not None:
+            if len(monitor._ref_rows) != monitor.reference_size:
+                raise ValueError("snapshot LiveMonitor: reference đã đóng nhưng thiếu hàng reference")
+            monitor._freeze_reference(int(snap["reference_end_index"]))
+        return monitor
 
     def _evaluate(self, rows: List[Dict[str, Any]], start: int) -> Dict[str, Any]:
         frame = self._frame(rows)

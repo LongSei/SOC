@@ -231,16 +231,21 @@ def validate_status(doc: Dict[str, Any], schema_path: Path = SCHEMA_PATH) -> Non
 def write_status_atomic(doc: Dict[str, Any], path: Path) -> Path:
     """Kiểm rồi ghi nguyên tử: file tạm cùng thư mục, fsync, ``os.replace``. Lỗi thì giữ nguyên file cũ."""
     validate_status(doc)
+    data = (json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=False) + "\n").encode("utf-8")
+    return write_bytes_atomic(data, path, mode=0o644)  # dashboard đọc bằng user khác trong container
+
+
+def write_bytes_atomic(data: bytes, path: Path, mode: int = 0o644) -> Path:
+    """Ghi nguyên tử (file tạm cùng thư mục, fsync, ``os.replace``); lỗi thì giữ nguyên file cũ."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = (json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=False) + "\n").encode("utf-8")
     fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.chmod(tmp, 0o644)  # dashboard đọc bằng user khác trong container
+        os.chmod(tmp, mode)
         os.replace(tmp, path)
     except BaseException:
         try:

@@ -108,3 +108,76 @@ khác, không qua `IngestService`) không ghi `EVENT_INGESTED`, nên T01 trên D
       `SOC_AUTH_MODE=keys`; không đặt `SOC_EXPOSE_API_DOCS=true` cho demo chung.
 - [ ] `deployment/server.env` chmod 600, không commit; log không chứa token (kiểm `grep` theo token
       trước khi chia sẻ log).
+
+## 7. Monitor theo lô trên traffic thật của backend (A)
+
+`evaluation/monitor_follow.py` đọc event của run đang chạy qua `GET /api/v1/runs/{run_id}/events` của chính
+backend này. Khác `evaluation/monitor_live.py`, nó không tự dựng server hay gửi cohort CI. Mỗi lượt nó đọc event
+mới theo con trỏ, chấm ba kênh không cần nhãn với ngưỡng đã khóa (drift và capture_trace của
+`online-monitor.v3`, `ttl_drift` của `ttl-drift.v1`, không chỉnh), rồi ghi file `monitor-status.v1` theo cách
+ghi nguyên tử (file tạm cùng thư mục rồi rename). Luật giống `LiveMonitor`: reference là 500 event `not_flagged`
+đầu run, sau đó mỗi cửa sổ 250 event liên tiếp (mọi trạng thái).
+
+```sh
+python -m evaluation.monitor_follow --base-url URL --run-id ID [--run-id-file PATH] --token-file PATH \
+  --every SECONDS --output PATH [--once] [--window 250]
+```
+
+- **Token**: dùng một token role `reader` riêng cho monitor (thêm `reader:monitor:<token>` vào
+  `SOC_AUTH_TOKENS`). Lưu token trong file chmod 600, một dòng. Monitor gửi `Authorization: Bearer`, đọc lại file
+  mỗi lượt (đổi token không cần restart) và không in token ra log. Token sai trả 401, token thiếu quyền reader trả
+  403: process dừng với mã 2 và thông báo rõ.
+- **Service compose (chạy lặp)**: một service dùng image có checkout repo và môi trường Python theo lockfile, cùng
+  mạng với backend, mount ghi được thư mục `${SOC_MONITOR_STATUS_DIR:-./monitor-status}` (backend mount thư mục
+  này chỉ đọc). Ví dụ lệnh:
+
+  ```sh
+  python -m evaluation.monitor_follow --base-url http://backend:8000 --run-id-file /monitor-run/run-id \
+    --token-file /run/secrets/monitor_reader_token --every 60 --output /monitor-status/monitor-status.json
+  ```
+
+  `--run-id-file` được đọc lại mỗi lượt và thắng `--run-id`. Khi run id đổi, monitor bắt đầu lại cho run mới.
+  Chưa có run id thì monitor chờ, không ghi file. Lỗi mạng hoặc HTTP 5xx: giữ file trạng thái cũ, thử lại ở lượt
+  sau.
+- **Cron (một lượt)**: thêm `--once`, ví dụ `*/5 * * * * cd <repo> && python -m evaluation.monitor_follow
+  --base-url http://127.0.0.1:8000 --run-id <run> --token-file <file> --every 300
+  --output deployment/monitor-status/monitor-status.json --once`. Mã thoát: 0 bình thường, 1 lỗi tạm thời,
+  2 lỗi cấu hình.
+- **Trạng thái giữa các lượt**: con trỏ, hàng reference, cửa sổ đang gom và các cửa sổ đã chấm nằm trong file
+  `.<tên output>.follow-state.json` cạnh file trạng thái (chmod 600, đổi bằng `--state`). Nhờ file này, `--once`
+  đọc tiếp chứ không đọc lại, và event không bao giờ được tính hai lần. File state của run khác, protocol khác
+  hoặc file ngưỡng khác thì bị bỏ và monitor đọc lại từ đầu run. Xóa file state cũng chỉ làm monitor đọc lại từ
+  đầu run. File state bản cũ (`monitor-follow-state.v1`, trước khi theo dõi model) cũng bị bỏ theo cách này.
+- **Chưa đủ dữ liệu**: chưa có event hoặc chưa đủ 500 event `not_flagged` thì file vẫn hợp lệ, với
+  `reference_ready: false`, các kênh `available: false` kèm lý do (ví dụ `reference chưa đủ: 120/500 ...`) và
+  `degraded: null`. Không có số giả.
+- **Model của reference**: mỗi reference và mỗi cửa sổ chỉ thuộc một model. `model.model_version` trong file
+  trạng thái là model của reference hiện tại (lấy từ `model_version` của prediction thành công), không phải model
+  của prediction mới nhất. Prediction lỗi không dùng để xác định model (backend có thể ghi `unavailable`).
+  - Đổi model giữa run (cùng run id): khi gặp prediction thành công của model khác, monitor bỏ reference và cửa sổ
+    cũ, dựng reference mới từ 500 event `not_flagged` đầu tiên của model mới. Lý do reset ghi ra stderr (dòng
+    `model_reset` có `from_model`, `to_model`, `at_event`), vào `model_resets` của file state và vào `reason` của
+    các kênh khi reference mới chưa đủ (ví dụ `reference chưa đủ: 120/500 ...; reset model_changed: ...`).
+    `events_seen` khi đó đếm từ lúc reset.
+  - Event của model cũ còn lẫn sau khi đổi (ví dụ prediction chạy song song quanh lúc đổi): bỏ qua, có đếm trong
+    `stale_model_skipped` của file state và dòng log mỗi lượt. Nếu model cũ quay lại liên tiếp 50 event thành
+    công mà không xen event nào của model hiện tại (rollback), monitor reset về model đó (`model_rollback`) và
+    đưa lại các event vừa giữ tạm vào reference mới.
+  - Trước prediction thành công đầu tiên của run (ví dụ toàn event `unscored`), `model.model_version` là `null`
+    và mọi kênh ghi `available: false` với lý do bắt đầu bằng `model_unknown`, `degraded: null`. Trong giai đoạn
+    này dashboard coi file là của model khác model đang phục vụ, nên `SocMonitorModelMismatch` có thể bắn. Đây là
+    đúng ngữ nghĩa (chưa biết model), không phải lỗi: chờ prediction thành công đầu tiên rồi kiểm lại.
+- **Ngưỡng DEC04 (chưa dùng)**: PR #180 có file ngưỡng DEC04 mới
+  (`evaluation/reports/v1.0.0-A-monitor-dec04-recal/thresholds.drift.dec04.v1.json` và
+  `thresholds.ttl.dec04.v1.json`). So với ngưỡng đang khóa, chỉ `psi_dttl` của `ttl_drift` đổi từ 1,75 sang 2,45.
+  `monitor_follow` vẫn dùng `thresholds.v3.json` và `thresholds.ttl.v1.json`. Chuyển sang ngưỡng DEC04 là bước
+  sau, cần B review, và đổi file ngưỡng sẽ làm file state tự reset.
+- **Giới hạn**:
+  - Monitor theo dõi một run một lúc.
+  - Run mới cần 500 event `not_flagged` trước khi có cửa sổ đầu tiên. Lệch TTL có từ trước khi reference đóng
+    chỉ bắt được qua các đặc trưng theo support train.
+  - `model.bundle_manifest_sha256` để null vì monitor không đọc bundle. `model_version` là model của reference
+    hiện tại (xem mục model ở trên).
+  - Event còn `processing` chặn lượt đọc để giữ thứ tự. Nếu event đó kẹt quá 300 giây, monitor đưa nó vào như
+    event không phải `not_flagged`.
+  - `--window` chỉ nhận 250, vì ngưỡng đã khóa cho reference 500 và cửa sổ 250.

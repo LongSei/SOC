@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from evaluation import monitor_live as ml
@@ -41,6 +42,24 @@ class LiveMonitorTests(unittest.TestCase):
         self.assertIn("sbytes", reports[1]["alarm_features"])
         self.assertEqual(reports[1]["persistent_alarm_features"], [])
         self.assertIn("sbytes", reports[2]["persistent_alarm_features"])
+
+    def test_snapshot_restore_continues_like_single_pass(self):
+        items = [item(0, state="unscored")] + [item(i, sbytes=i % 10) for i in range(1, 40)] + \
+            [item(i, ftp=None, sbytes=10_000) for i in range(40, 70)]
+        single = ml.LiveMonitor(COLUMNS, reference_size=20, window=10)
+        for x in items:
+            single.feed(x)
+        for cut in (5, 21, 27, 45):
+            first = ml.LiveMonitor(COLUMNS, reference_size=20, window=10)
+            for x in items[:cut]:
+                first.feed(x)
+            snap = json.loads(json.dumps(first.snapshot()))
+            resumed = ml.LiveMonitor.restore(snap)
+            for x in items[cut:]:
+                resumed.feed(x)
+            self.assertEqual(resumed.summary(), single.summary(), cut)
+        with self.assertRaises(ValueError):
+            ml.LiveMonitor.restore({**snap, "snapshot_version": 0})
 
     def test_forbidden_feature_rejected(self):
         m = ml.LiveMonitor(COLUMNS, reference_size=2, window=2)
