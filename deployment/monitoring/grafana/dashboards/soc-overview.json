@@ -459,7 +459,7 @@
       "id": 8,
       "type": "bargauge",
       "title": "Alert theo priority",
-      "description": "Tổng alert theo priority (Unscored là lỗi ML/thiếu điểm).",
+      "description": "Tổng alert theo priority (Unscored là lỗi ML/thiếu điểm). Ở chế độ binary-review, policy chỉ sinh Medium (Review Required, tức cần xem xét); tầng High/Critical tắt nên luôn bằng 0, không có nghĩa là không có gì cần ưu tiên.",
       "datasource": {
         "type": "prometheus",
         "uid": "soc-prometheus"
