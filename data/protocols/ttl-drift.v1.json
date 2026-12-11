@@ -1,0 +1,71 @@
+{
+  "protocol_version": "soc-monitor-ttl-drift-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-10",
+  "motivation": "Quyết định vòng review 5 (3/3): giữ DEC04 cho v1.0.0, nhưng monitor phải có trigger drift TTL không cần nhãn. PR #158 cho thấy DEC04 mong manh với TTL lúc suy luận trên V_B: recall 99,84% khi không nhiễu, 79,41% khi dịch hop -1, 0,22% khi đặt TTL benign 31/29/0. Kênh drift v3 (#153) không có tín hiệu riêng cho TTL.",
+  "relation_to_other_protocols": "Protocol mới, không sửa online-monitor.v1/v2/v3. Kênh ttl_drift chạy riêng, không đổi kênh drift, capture_trace, data_quality của v3 và các trường v2.",
+  "tools": ["evaluation/monitor_ttl_drift.py", "evaluation/monitor_live.py", "evaluation/online_pipeline.py"],
+  "data": {
+    "source": "Dataset v2 dựng lại từ raw trên máy thuê, phải khớp 12/12 hash của data/reports/unsw-nb15-dataset-v2/split_manifest.json. Không dùng test.",
+    "calibration": "V_A = validation có int(sha256(record_id), 16) % 2 == 0 (103.124 dòng). Chỉ V_A dùng để khóa ngưỡng.",
+    "confirmation": "V_B = validation có parity 1 (102.817 dòng). Ngưỡng ghi ra file trước khi tính bất kỳ tỷ lệ nào trên V_B; mọi điều kiện chấp nhận đo trên V_B.",
+    "support_source": "Train (1.647.531 dòng), chỉ cột feature, không nhãn.",
+    "descriptive_only": "Cửa sổ null trên train (tối đa 100 run mỗi đợt, lấy cách đều như v3) và mọi số trên V_A ngoài bước khóa ngưỡng.",
+    "labels": "Không đọc nhãn ở bất kỳ bước nào."
+  },
+  "state_model": "Như online-monitor.v3: model production phân giải theo evaluation/online_pipeline.py (ml/registry/models.v1.json nếu có entry production, nếu không thì ml/bundle với ngưỡng của bundle). not_flagged = chấm thành công và điểm < ngưỡng; flagged = chấm thành công và điểm >= ngưỡng; lỗi chấm không thuộc nhóm nào. Với cửa sổ bị nhiễu, model chấm lại trên feature đã nhiễu.",
+  "train_support": {
+    "triple": "Khóa (sttl, dttl, ct_state_ttl); ô trống là một giá trị riêng.",
+    "state_triple": "Khóa (state, sttl, dttl, ct_state_ttl). Đây là đặc trưng thêm ngoài danh sách của vòng review: trong UNSW, ct_state_ttl được suy từ state và khoảng TTL, nên TTL bị sửa mà state giữ nguyên có thể tạo tổ hợp chưa từng thấy. Báo riêng kết quả khi bỏ đặc trưng này.",
+    "rule": "Một khóa thuộc support nếu xuất hiện ít nhất 10 lần trong train. Lưu đếm mọi khóa vào ttl-support.v1.json để kiểm lại."
+  },
+  "runs_and_windows": "Giống online-monitor.v3: trong mỗi (tập, đợt) sắp theo (stime, record_id), run = reference 500 event not_flagged đầu tiên rồi 4 cửa sổ 250 event liên tiếp (mọi trạng thái); run kế tiếp ngay sau, không chồng lấn; run thiếu ở cuối đợt bị bỏ và được đếm.",
+  "window_features": {
+    "hi_ttl_share": "Tỷ lệ event của cửa sổ có sttl thuộc {62, 63, 254, 255}. Chiều alarm: thấp.",
+    "oos_triple": "Tỷ lệ event có khóa (sttl, dttl, ct_state_ttl) ngoài support train. Chiều alarm: cao.",
+    "oos_state_triple": "Tỷ lệ event có khóa (state, sttl, dttl, ct_state_ttl) ngoài support train. Chiều alarm: cao. Đặc trưng thêm (xem train_support.state_triple).",
+    "psi_sttl": "PSI của sttl giữa cửa sổ (mọi event) và reference của run, bins như v2 (9 quantile nội của reference, bin thiếu riêng). Chiều alarm: cao.",
+    "psi_dttl": "Như psi_sttl cho dttl. Chiều alarm: cao.",
+    "flagged_in_support": "Trong các event flagged của cửa sổ, tỷ lệ có khóa (sttl, dttl, ct_state_ttl) thuộc support train. Cần ít nhất 10 event flagged, nếu không thì insufficient (không alarm, được đếm). Chiều alarm: thấp."
+  },
+  "threshold_locking_on_V_A": {
+    "null": "Cửa sổ null liên tiếp của V_A (giống v3, dự kiến 264 cửa sổ). E = giá trị cực trị theo chiều alarm trên các cửa sổ có giá trị (max cho chiều cao, min cho chiều thấp).",
+    "upper_rates": "oos_triple, oos_state_triple: T = giá trị nhỏ nhất trên lưới 0,005 đến 1,000 bước 0,005 sao cho T > E và T >= max(0,02; 1,5 x E). Alarm khi giá trị >= T.",
+    "upper_psi": "psi_sttl, psi_dttl: T = giá trị nhỏ nhất trên lưới 0,25 đến 20,00 bước 0,05 sao cho T > E và T >= max(0,5; 1,5 x E). Không có giá trị nào trên lưới thỏa thì đặc trưng bị tắt. Alarm khi giá trị >= T.",
+    "lower_hi_ttl_share": "T = giá trị lớn nhất trên lưới 0 đến 1 bước 0,005 sao cho T < E và T <= E / 2. Nếu E = 0 thì đặc trưng bị tắt (null đã có cửa sổ không có TTL cao). Alarm khi giá trị <= T.",
+    "lower_flagged_in_support": "T = giá trị lớn nhất trên lưới 0 đến 1 bước 0,05 sao cho T <= E - 0,25. Nếu không có giá trị nào thì đặc trưng bị tắt. Alarm khi giá trị <= T.",
+    "channel": "ttl_drift alarm = OR của các đặc trưng đang bật có giá trị. Biên an toàn (1,5 x E, sàn tối thiểu) đặt trước để chừa chỗ cho luật báo động giả <= 1% trên V_B; theo cách dựng, tỷ lệ alarm trên null V_A bằng 0.",
+    "frozen_before_V_B": "Ngưỡng ghi vào thresholds.ttl.v1.json trước khi tính tỷ lệ alarm trên V_B."
+  },
+  "perturbations": {
+    "rule": "Áp lên 4 cửa sổ của mỗi run null liên tiếp, reference giữ nguyên. Seed theo (tập, đợt, chỉ số run, tên nhiễu). Không tạo nhãn detection cho dữ liệu đã sửa.",
+    "hop_shift": "sttl và dttl cộng k, kẹp [0, 255], ô trống giữ trống; ct_state_ttl và state giữ nguyên (giống nhánh chính của #158). k thuộc {-1, -2, -5}; k = +1 chỉ mô tả.",
+    "benign_ttl": "sttl = 31, dttl = 29, ct_state_ttl = 0 (giống #158).",
+    "fraction": "Mỗi event của cửa sổ bị nhiễu độc lập với xác suất p thuộc {1,0; 0,5; 0,2}. p = 1,0 là toàn bộ flow của cửa sổ; p = 0,5 và 0,2 mô phỏng một phần đường đi đổi."
+  },
+  "acceptance_declared_now": [
+    "T1: Trên V_B, dịch hop -1 với p = 1,0: tỷ lệ cửa sổ ttl_drift alarm >= 0,95.",
+    "T2: Trên V_B, TTL benign 31/29/0 với p = 1,0: tỷ lệ cửa sổ ttl_drift alarm >= 0,95.",
+    "T3: Trên V_B, cửa sổ null liên tiếp (>= 200 cửa sổ): tỷ lệ ttl_drift alarm <= 0,01 (ước lượng điểm), báo kèm khoảng Wilson 95% và bootstrap cụm run (2.000 lần, seed 42)."
+  ],
+  "descriptive_only": [
+    "Độ nhạy ở p = 0,5 và 0,2 cho mọi nhiễu; dịch -2, -5, +1.",
+    "Tỷ lệ alarm của từng đặc trưng; tỷ lệ alarm khi chỉ dùng năm đặc trưng trong danh sách vòng review (bỏ oos_state_triple).",
+    "Theo đợt P1/P2; null trên train; số cửa sổ insufficient của flagged_in_support; tỷ lệ event flagged sau nhiễu.",
+    "Kênh drift v3 (ngưỡng thresholds.v3.json) trên cùng cửa sổ nhiễu nếu có file ngưỡng, để so sánh."
+  ],
+  "integration": {
+    "live": "evaluation/monitor_live.py thêm khối ttl_drift cho mỗi cửa sổ khi có thresholds.ttl.v1.json và ttl-support.v1.json trong evaluation/reports/v1.0.0-A-monitor-ttl-drift/; flagged lấy từ trạng thái event của API (có alert, không phải unscored). Thêm run mô tả ttl_shift: bản sao cohort control với sttl/dttl -1 từ event index 1000. Các trường v2/v3 và điều kiện A1-A4 giữ nguyên.",
+    "pipeline": "evaluation/online_pipeline.py thêm ttl_drift cho từng cohort (reference 500 event not_flagged theo prediction được phục vụ, cửa sổ 250).",
+    "ci": "Workflow online-monitor chạy các phần này; kết quả CI chỉ mô tả, cohort CI lấy từ validation trộn V_A và V_B."
+  },
+  "limits": [
+    "Kênh này đo drift theo quần thể (tỷ lệ trên cửa sổ 250 flow). Nó không bắt được giả mạo TTL ở từng flow đơn lẻ hay ở tỷ lệ nhỏ.",
+    "Support train và hằng số TTL (31/29, 62/254) là của testbed UNSW-NB15; mạng thật cần dựng lại support và hiệu chỉnh lại.",
+    "psi_sttl/psi_dttl so với reference đầu run: dịch xảy ra trước khi reference đóng thì chỉ các đặc trưng theo support train còn bắt được.",
+    "flagged_in_support và reference phụ thuộc model production; khi #132 đổi production cần chạy lại.",
+    "Null liên tiếp trên V_A/V_B có mật độ 5% luồng gốc như v3."
+  ],
+  "compute": "Chạy trên máy thuê (Vast, trần 0,30 USD, label soc-a-ttl-drift, hủy ngay sau khi xong); phần live chạy trong CI workflow online-monitor. Không chạy trên máy cá nhân."
+}
