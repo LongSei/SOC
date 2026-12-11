@@ -1,0 +1,263 @@
+"""Kiểm tĩnh stack giám sát (profile compose `monitoring`): không chạy Docker, xác định.
+
+- Metric/label trong luật cảnh báo và dashboard Grafana phải có trong GET /metrics
+  (app/backend/api/metrics.py), chỉ cho phép thêm `up` và label target của Prometheus.
+- Prometheus đọc token reader từ credentials_file; compose không chứa mật khẩu/token literal.
+- Service giám sát chỉ chạy với profile `monitoring`, bind 127.0.0.1, image pin digest.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+from app.backend.api.metrics import render_prometheus
+
+ROOT = Path(__file__).resolve().parents[2]
+DEPLOY = ROOT / "deployment"
+MONITORING = DEPLOY / "monitoring"
+COMPOSE = DEPLOY / "docker-compose.yml"
+PROMETHEUS = MONITORING / "prometheus.yml"
+ALERTS = MONITORING / "alerts.yml"
+DATASOURCE = MONITORING / "grafana" / "provisioning" / "datasources" / "prometheus.yml"
+DASH_PROVIDER = MONITORING / "grafana" / "provisioning" / "dashboards" / "soc-copilot.yml"
+DASHBOARD = MONITORING / "grafana" / "dashboards" / "soc-overview.json"
+SMOKE = DEPLOY / "monitoring_smoke.py"
+WORKFLOW = ROOT / ".github" / "workflows" / "container.yml"
+MONITORING_SERVICES = ("prometheus", "grafana")
+# Label Prometheus gắn khi scrape (job/instance) và label tĩnh trong static_configs.
+TARGET_LABELS = {"job", "instance", "service"}
+EXTRA_METRICS = {"up": TARGET_LABELS}
+PROMQL_WORDS = {"by", "without", "on", "ignoring", "group_left", "group_right", "bool", "and", "or",
+                "unless", "offset"}
+GROUPING = re.compile(r"\b(?:by|without|on|ignoring)\s*\(([^)]*)\)")
+
+
+def _exported_metrics() -> dict:
+    """{metric: set(label)} đúng như GET /metrics render (mỗi map có một giá trị để có label)."""
+    one = {"x": 1}
+    snapshot = {
+        "durable": {
+            "events_total": 1, "predictions_by_status": one, "ml_errors_by_code": one,
+            "alerts_by_priority": one, "alerts_by_brief_status": one, "alerts_by_case_status": one,
+            "analyst_actions_by_type": one, "audit_by_event_type": one,
+            "brief_queue": {"jobs_by_status": one, "depth": 1, "oldest_active_age_s": 1.0,
+                            "terminal_errors": one, "jobs_retried": 1},
+        },
+        "process": {"since_ms": 1000, "counters": {"ingest_http_201": 1, "http_500": 1}},
+    }
+    info = {"ml_adapter": "bundle", "policy_version": "p", "model_version": "m", "threshold": "0.5"}
+    metrics: dict = {}
+    for line in render_prometheus(snapshot, info).splitlines():
+        if line.startswith("# TYPE "):
+            metrics.setdefault(line.split(" ")[2], set())
+        elif not line.startswith("#"):
+            name, _, rest = line.partition("{")
+            name = name.split(" ")[0]
+            metrics.setdefault(name, set()).update(re.findall(r'([a-zA-Z_][a-zA-Z0-9_]*)="', rest))
+    return metrics
+
+
+EXPORTED = _exported_metrics()
+
+
+def parse_promql(expr: str):
+    """(metric names, label names) dùng trong biểu thức PromQL đơn giản của repo này."""
+    text = re.sub(r'"(?:[^"\\]|\\.)*"', '""', expr)
+    labels = set()
+    for body in re.findall(r"\{([^}]*)\}", text):
+        labels |= set(re.findall(r"([a-zA-Z_][a-zA-Z0-9_]*)\s*(?:=~|!~|!=|=)", body))
+    for group in GROUPING.findall(text):
+        labels |= {item.strip() for item in group.split(",") if item.strip()}
+    bare = GROUPING.sub(" ", re.sub(r"\[[^\]]*\]", " ", re.sub(r"\{[^}]*\}", " ", text)))
+    names = set()
+    for match in re.finditer(r"(?<![\w.])([a-zA-Z_:][a-zA-Z0-9_:]*)", bare):
+        word = match.group(1)
+        if word in PROMQL_WORDS or re.match(r"\s*\(", bare[match.end():]):
+            continue
+        names.add(word)
+    return names, labels
+
+
+def _assert_known(expr: str, legend: str = "") -> set:
+    names, labels = parse_promql(expr)
+    assert names, f"không tìm thấy metric trong {expr!r}"
+    known = {**EXPORTED, **EXTRA_METRICS}
+    unknown = {name for name in names if name not in known}
+    assert not unknown, f"metric không có trong app/backend/api/metrics.py: {unknown} ({expr})"
+    assert all(name.startswith("soc_") or name == "up" for name in names), expr
+    allowed = TARGET_LABELS.union(*(known[name] for name in names))
+    labels |= set(re.findall(r"\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}", legend))
+    assert labels <= allowed, f"label không có: {labels - allowed} ({expr})"
+    return names
+
+
+def _alert_rules():
+    groups = yaml.safe_load(ALERTS.read_text(encoding="utf-8"))["groups"]
+    return [rule for group in groups for rule in group["rules"]]
+
+
+def _dashboard_targets():
+    dashboard = json.loads(DASHBOARD.read_text(encoding="utf-8"))
+    return [(panel, target) for panel in dashboard["panels"] for target in panel.get("targets", [])]
+
+
+def _compose():
+    return yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))
+
+
+def _mounts(service):
+    return [mount for mount in service.get("volumes", []) if isinstance(mount, dict)]
+
+
+def test_parser_sanity():
+    names, labels = parse_promql('sum by (status) (rate(soc_predictions_total{status="error"}[5m])) '
+                                 '/ clamp_min(sum(up{job="x"}), 1)')
+    assert names == {"soc_predictions_total", "up"} and labels == {"status", "job"}
+    assert "soc_events_total" in EXPORTED and EXPORTED["soc_alerts_total"] == {"priority"}
+
+
+def test_alert_rules_use_only_exported_metrics():
+    rules = _alert_rules()
+    used = set()
+    for rule in rules:
+        used |= _assert_known(rule["expr"])
+    assert "up" in used and {"soc_predictions_total", "soc_brief_jobs", "soc_brief_queue_depth",
+                             "soc_brief_queue_oldest_active_age_seconds"} <= used
+    for rule in rules:
+        if "up" in parse_promql(rule["expr"])[0]:
+            assert 'job="soc-backend"' in rule["expr"]
+
+
+def test_alert_rules_shape_and_match_smoke_test():
+    rules = _alert_rules()
+    names = [rule["alert"] for rule in rules]
+    assert len(names) == len(set(names))
+    for rule in rules:
+        assert re.fullmatch(r"\d+m", rule["for"]), rule
+        assert rule["labels"]["severity"] in ("warning", "critical")
+        assert rule["annotations"]["summary"].strip() and rule["annotations"]["description"].strip()
+    tree = ast.parse(SMOKE.read_text(encoding="utf-8"))
+    consts = {node.targets[0].id: ast.literal_eval(node.value) for node in tree.body
+              if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+              and node.targets[0].id in ("EXPECTED_ALERTS", "DASHBOARD_UID", "DATASOURCE_UID")}
+    assert set(consts["EXPECTED_ALERTS"]) == set(names)
+    assert consts["DASHBOARD_UID"] == json.loads(DASHBOARD.read_text(encoding="utf-8"))["uid"]
+    assert consts["DATASOURCE_UID"] == yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]["uid"]
+
+
+def test_dashboard_uses_only_exported_metrics_and_required_panels():
+    targets = _dashboard_targets()
+    used = set()
+    for _, target in targets:
+        used |= _assert_known(target["expr"], target.get("legendFormat", ""))
+    required = {"soc_events_total", "soc_predictions_total", "soc_prediction_errors_total", "soc_alerts_total",
+                "soc_brief_jobs", "soc_brief_queue_depth", "soc_brief_queue_oldest_active_age_seconds",
+                "soc_analyst_actions_total", "soc_model_info"}
+    assert required <= used, required - used
+    dashboard = json.loads(DASHBOARD.read_text(encoding="utf-8"))
+    ids = [panel["id"] for panel in dashboard["panels"]]
+    assert len(ids) == len(set(ids))
+    datasource_uid = yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]["uid"]
+    for panel, target in targets:
+        assert panel["datasource"]["uid"] == datasource_uid == target["datasource"]["uid"]
+
+
+def test_prometheus_scrapes_backend_with_credentials_file_only():
+    text = PROMETHEUS.read_text(encoding="utf-8")
+    config = yaml.safe_load(text)
+    jobs = {job["job_name"]: job for job in config["scrape_configs"]}
+    job = jobs["soc-backend"]
+    assert job["metrics_path"] == "/metrics" and job["scrape_interval"] == "15s"
+    assert job["static_configs"][0]["targets"] == ["backend:30100"]
+    assert job["authorization"] == {"type": "Bearer", "credentials_file": "/etc/prometheus/reader_token"}
+    for scrape in config["scrape_configs"]:
+        auth = scrape.get("authorization", {})
+        assert "credentials" not in auth and "bearer_token" not in scrape and "basic_auth" not in scrape
+    assert not re.search(r"(?m)^\s*(credentials|bearer_token|password)\s*:", text)
+    assert config["rule_files"] == ["/etc/prometheus/alerts.yml"]
+    mounts = {m["target"]: m for m in _mounts(_compose()["services"]["prometheus"])}
+    assert mounts["/etc/prometheus/alerts.yml"]["source"] == "./monitoring/alerts.yml"
+    token = mounts[job["authorization"]["credentials_file"]]
+    assert token["read_only"] is True and token["type"] == "bind"
+    assert re.fullmatch(r"\$\{SOC_PROMETHEUS_READER_TOKEN_FILE:-\./monitoring/secrets/[\w.-]+\}", token["source"])
+
+
+def test_monitoring_services_profile_ports_images_and_mounts():
+    compose = _compose()
+    services = compose["services"]
+    assert "profiles" not in services["backend"]
+    for name in MONITORING_SERVICES:
+        service = services[name]
+        assert service["profiles"] == ["monitoring"], name
+        assert re.fullmatch(r"[a-z0-9./-]+:v?\d+\.\d+\.\d+@sha256:[0-9a-f]{64}", service["image"]), service["image"]
+        for port in service["ports"]:
+            assert str(port).startswith("127.0.0.1:"), port
+        binds = _mounts(service)
+        assert binds and all(m["type"] == "bind" and m["read_only"] is True for m in binds), name
+        named = [m for m in service["volumes"] if isinstance(m, str)]
+        assert len(named) == 1 and named[0].split(":")[0] in compose["volumes"], name
+    for name, service in services.items():
+        for port in service.get("ports", []):
+            assert str(port).startswith("127.0.0.1:"), (name, port)
+
+
+def test_grafana_auth_and_no_password_literal():
+    text = COMPOSE.read_text(encoding="utf-8")
+    grafana = _compose()["services"]["grafana"]
+    env = grafana["environment"]
+    assert env["GF_AUTH_ANONYMOUS_ENABLED"] == "false"
+    assert env["GF_USERS_ALLOW_SIGN_UP"] == "false"
+    # Mật khẩu chỉ từ biến môi trường, không có giá trị mặc định trong repo; entrypoint chặn rỗng/admin.
+    assert env["GF_SECURITY_ADMIN_PASSWORD"] in ("${GRAFANA_ADMIN_PASSWORD:-}", "${GRAFANA_ADMIN_PASSWORD}") or \
+        env["GF_SECURITY_ADMIN_PASSWORD"].startswith("${GRAFANA_ADMIN_PASSWORD:?")
+    script = " ".join(grafana["entrypoint"])
+    assert '-z "$${GF_SECURITY_ADMIN_PASSWORD}"' in script and "exit 64" in script and "exec /run.sh" in script
+    for line in text.splitlines():
+        if line.strip().startswith(("#", "-")):
+            continue
+        key, sep, value = line.strip().partition(":")
+        if sep and re.search(r"(?i)password|secret|token", key) and value.strip():
+            assert value.strip().startswith("${"), line
+    mounts = {m["target"]: m["source"] for m in _mounts(grafana)}
+    provider = yaml.safe_load(DASH_PROVIDER.read_text(encoding="utf-8"))["providers"][0]
+    assert mounts[provider["options"]["path"]] == "./monitoring/grafana/dashboards"
+    assert mounts["/etc/grafana/provisioning/datasources"] == "./monitoring/grafana/provisioning/datasources"
+    datasource = yaml.safe_load(DATASOURCE.read_text(encoding="utf-8"))["datasources"][0]
+    assert datasource["url"] == "http://prometheus:9090" and datasource["type"] == "prometheus"
+
+
+def test_workflow_monitoring_smoke_job():
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    assert workflow["permissions"] == {"contents": "read"}
+    job = workflow["jobs"]["monitoring-smoke"]
+    for key, value in job["env"].items():
+        if re.search(r"TOKEN|PASSWORD", key):
+            assert value.startswith("dev-only-") and value.endswith("-not-a-secret"), key
+    runs = [step.get("run", "") for step in job["steps"]]
+    joined = "\n".join(runs)
+    assert "--profile monitoring up -d" in joined
+    assert "container_smoke.py seed" in joined and "monitoring_smoke.py" in joined
+    assert "GITHUB_STEP_SUMMARY" in joined
+    assert "docker push" not in joined and "docker login" not in joined
+    last = job["steps"][-1]
+    assert last.get("if") == "always()" and "down -v" in last["run"]
+    assert "build-smoke" in workflow["jobs"]
+
+
+@pytest.mark.parametrize("path", [PROMETHEUS, ALERTS, DATASOURCE, DASH_PROVIDER, DASHBOARD, SMOKE, COMPOSE,
+                                  DEPLOY / "RUNBOOK.md", WORKFLOW])
+def test_monitoring_files_have_no_em_dash_or_local_paths(path):
+    text = path.read_text(encoding="utf-8")
+    assert "—" not in text
+    assert not re.search(r"/(Users|home|Volumes)/[\w.-]+", text)
+
+
+def test_token_directory_is_ignored():
+    assert "deployment/monitoring/secrets/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "deployment/monitoring/secrets" in (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    assert not (MONITORING / "secrets").exists() or not any((MONITORING / "secrets").iterdir())

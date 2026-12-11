@@ -35,7 +35,8 @@ curl -s -H "Authorization: Bearer $READER_TOKEN" http://127.0.0.1:30100/metrics
 ```
 
 Prometheus: đặt `authorization: {type: Bearer, credentials_file: <file chứa token reader>}` trong
-`scrape_configs`, không ghi token trực tiếp vào file cấu hình được commit.
+`scrape_configs`, không ghi token trực tiếp vào file cấu hình được commit. Cấu hình có sẵn cho
+compose: mục 8.
 
 `$READER_TOKEN` đặt trong shell của người vận hành, không ghi vào file lệnh hay log.
 
@@ -168,6 +169,68 @@ curl -s http://127.0.0.1:30100/ready
   truyền key lúc chạy và chịu chi phí/quota; chưa có cấu hình đó trong compose. Một process uvicorn
   (hàng đợi brief là thread trong process, SQLite không chia sẻ được giữa nhiều replica). Image
   không được push lên registry; build/run Docker chỉ được kiểm trong CI.
+
+## 8. Giám sát bằng Prometheus và Grafana
+
+Profile compose `monitoring` thêm `prometheus` (prom/prometheus v3.16.0) và `grafana`
+(grafana/grafana 12.4.17), cả hai pin theo tag + digest. Không bật profile thì
+`docker compose up` chỉ chạy backend như mục 7. Cấu hình nằm trong `deployment/monitoring/`:
+`prometheus.yml` (scrape `backend:30100/metrics` mỗi 15 s), `alerts.yml` (luật cảnh báo),
+`grafana/provisioning/` (datasource `soc-prometheus`) và `grafana/dashboards/soc-overview.json`.
+
+Chuẩn bị (một lần, trên máy chạy compose):
+
+```sh
+mkdir -p deployment/monitoring/secrets && chmod 700 deployment/monitoring/secrets   # Git ignore
+# Token role reader đã có trong SOC_AUTH_TOKENS; nhập không hiện ra màn hình, không ghi vào history.
+bash -c 'read -rsp "Token reader: " t; echo; printf "%s" "$t" > deployment/monitoring/secrets/reader_token'
+# Prometheus chạy uid 65534 nên file cần quyền đọc 644 (thư mục cha 700 chặn user khác trên host).
+chmod 644 deployment/monitoring/secrets/reader_token
+# Env giám sát riêng deployment/monitoring/secrets/monitoring.env (Git ignore, chmod 600), không
+# đặt vào server.env để backend không nhận mật khẩu Grafana:
+#   GRAFANA_ADMIN_PASSWORD=<mật khẩu mạnh, khác "admin">
+#   SOC_PROMETHEUS_READER_TOKEN_FILE=<đường dẫn tuyệt đối tới file token, nếu không dùng mặc định>
+docker compose -f deployment/docker-compose.yml --env-file deployment/server.env \
+  --env-file deployment/monitoring/secrets/monitoring.env --profile monitoring up -d --build
+```
+
+- **Token file**: mặc định `deployment/monitoring/secrets/reader_token`, đổi bằng
+  `SOC_PROMETHEUS_READER_TOKEN_FILE` (đường dẫn tương đối tính từ `deployment/`). Mount read-only
+  vào `/etc/prometheus/reader_token`, `prometheus.yml` chỉ tham chiếu `credentials_file`. Thiếu file
+  thì container Prometheus không tạo được (fail closed). Thu hồi token reader trong
+  `SOC_AUTH_TOKENS` thì scrape trả 401 và `up` = 0.
+- **Mật khẩu Grafana**: `GRAFANA_ADMIN_PASSWORD` không có giá trị mặc định; rỗng hoặc `admin` thì
+  Grafana dừng ngay (exit 64). Chỉ áp dụng lần đầu tạo volume `grafana-data`; đổi sau đó bằng
+  giao diện Grafana hoặc `docker compose ... --profile monitoring down -v` (xóa cả dữ liệu
+  Prometheus). User mặc định `admin` (đổi bằng `GRAFANA_ADMIN_USER`). Anonymous và đăng ký tắt.
+- **URL** (chỉ loopback): Prometheus `http://127.0.0.1:9090` (`/alerts`, `/targets`), Grafana
+  `http://127.0.0.1:3000`, dashboard "SOC Copilot - Tổng quan" (uid `soc-overview`, thư mục
+  SOC Copilot). Đổi cổng bằng `SOC_PROMETHEUS_PORT`, `SOC_GRAFANA_PORT`. Prometheus không có đăng
+  nhập: giữ bind `127.0.0.1`, truy cập từ xa qua SSH tunnel.
+- **Dữ liệu**: named volume `prometheus-data` (giữ 15 ngày) và `grafana-data`. Dashboard và
+  datasource provision read-only từ Git; sửa file JSON rồi restart Grafana, không lưu từ giao diện.
+
+Luật cảnh báo (xem trên `/alerts` của Prometheus; không có Alertmanager nên không gửi thông báo):
+
+| Luật | Điều kiện | Ý nghĩa và việc cần làm |
+|---|---|---|
+| `SocBackendDown` (critical) | `up{job="soc-backend"} == 0` trong 2 phút | Không scrape được `/metrics`: backend dừng/chưa ready hoặc token reader sai (401). Xem `/ready`, log, `/targets` |
+| `SocPredictionErrorsIncreasing` | `increase(soc_predictions_total{status="error"}[15m]) > 0` trong 5 phút | Có alert `Unscored` mới do lỗi ML. Mục 2 "Bundle ML hỏng/thiếu"; xem `soc_prediction_errors_total` theo `error_code` |
+| `SocBriefFailuresIncreasing` | `sum(delta(soc_brief_jobs{status=~"failed\|expired"}[15m])) >= 3` trong 5 phút | Brief lỗi tăng (LLM/quota/timeout, `ERR_QUEUE_FULL`). Alert vẫn hiện. Mục 2 "LLM/Gemini lỗi" |
+| `SocBriefQueueBacklog` | `soc_brief_queue_depth > 500` trong 5 phút | Tồn đọng, tiến tới `SOC_BRIEF_QUEUE_MAX`. Mục 2 "Backlog brief" |
+| `SocBriefQueueStale` | `soc_brief_queue_oldest_active_age_seconds > 900` trong 5 phút | Job chờ quá 15 phút: worker kẹt hoặc LLM chậm |
+
+Giới hạn:
+
+- Ngưỡng là giá trị development thận trọng, chưa chốt theo DEC05; chưa có kênh thông báo.
+- Số liệu durable đọc từ SQLite mỗi lần scrape (15 s); `soc_ingest_results_total` và
+  `soc_process_counter_total` reset khi backend restart (`increase()` xử lý reset). Series theo
+  `error_code`/`last_error` chỉ xuất hiện khi đã có lỗi, nên luật dùng series luôn có
+  (`soc_predictions_total{status="error"}`, `soc_brief_jobs`).
+- Đây là số liệu vận hành, không phải metric đánh giá model; không có latency p95.
+- Smoke test `monitoring-smoke` trong `.github/workflows/container.yml` chạy compose với token/mật
+  khẩu dev-only rồi kiểm `up`, `soc_events_total`, luật đã nạp, Grafana health/datasource/dashboard
+  bằng `deployment/monitoring_smoke.py`. Stack chỉ được kiểm chạy thật trong CI.
 
 ## 9. Monitor theo lô trên traffic thật của backend (A)
 
