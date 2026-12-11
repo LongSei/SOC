@@ -1,0 +1,43 @@
+# Chạy backend C bằng Docker Compose (cấu hình development, worker stub, không gọi LLM).
+# Từ root repo:
+#   docker compose -f deployment/docker-compose.yml --env-file deployment/server.env up -d --build
+# SOC_AUTH_TOKENS là secret: chỉ đặt trong deployment/server.env (Git ignore, chmod 600) hoặc
+# biến môi trường của shell, KHÔNG ghi vào file này. Thiếu token -> API 401, /ready 503.
+name: soc-copilot
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    image: soc-copilot-backend:local
+    ports:
+      # Chỉ mở trên loopback của máy chủ; đổi thành "30100:30100" khi cần truy cập từ máy khác.
+      - "127.0.0.1:${SOC_PUBLISH_PORT:-30100}:30100"
+    environment:
+      SOC_AUTH_MODE: keys
+      # Lấy từ --env-file/shell; rỗng = fail closed.
+      SOC_AUTH_TOKENS: ${SOC_AUTH_TOKENS:-}
+      SOC_CORS_ORIGINS: ${SOC_CORS_ORIGINS:-}
+      SOC_ML_ADAPTER: bundle
+      SOC_POLICY_MODE: binary-review
+      SOC_EVENT_SCHEMA_PATH: data/fixtures/unsw-v2-development/runtime/event.schema.json
+      SOC_BRIEF_WORKER: stub
+      SOC_BRIEF_ASYNC: "true"
+      D_RETRIEVAL_CONFIG: llm/runtime/legacy-development.v1.json
+      DATABASE_URL: sqlite:////data/soc_app.db
+      # Giá trị development (DEC05 chưa chốt), giống deployment/server.env.example.
+      SOC_BRIEF_WORKERS: "2"
+      SOC_BRIEF_MAX_ATTEMPTS: "2"
+      SOC_BRIEF_QUEUE_MAX: "1000"
+      SOC_MAX_BODY_BYTES: "1048576"
+      SOC_MAX_BATCH_EVENTS: "500"
+      SOC_INGEST_RATE_PER_S: "0"
+      # Worker stub không cần key; để trống để không vô tình gọi LLM thật.
+      GEMINI_API_KEY: ""
+    volumes:
+      - soc-data:/data
+    restart: unless-stopped
+
+volumes:
+  soc-data:
