@@ -1,4 +1,4 @@
-import type { Alert, BriefResult, CaseStatus, PriorityLevel, SystemHealth } from "./types";
+import type { Alert, BriefResult, CaseStatus, FeatureDeviation, PriorityLevel, SystemHealth } from "./types";
 
 const BASE_URL = "";
 
@@ -98,6 +98,14 @@ export async function fetchAlertCounts(): Promise<AlertCounts> {
 export async function fetchAlert(alertId: string): Promise<Alert> {
   const res = ensureAuthorized(await fetch(`${BASE_URL}/api/v1/alerts/${alertId}`));
   if (!res.ok) throw new Error(`Failed to fetch alert ${alertId}`);
+  return res.json();
+}
+
+export async function fetchFeatureDeviation(alertId: string, top = 5): Promise<FeatureDeviation> {
+  const res = ensureAuthorized(
+    await fetch(`${BASE_URL}/api/v1/alerts/${encodeURIComponent(alertId)}/feature-deviation?top=${top}`)
+  );
+  if (!res.ok) throw new Error("Không tải được độ lệch feature so với train");
   return res.json();
 }
 
