@@ -61,12 +61,15 @@ def resolve_pointer(document: Any, pointer: str) -> Any:
     return node
 
 
-def validate_registry(registry: Dict[str, Any]) -> List[str]:
-    """Trả danh sách lỗi schema; rỗng là hợp lệ."""
+def validate_registry(registry: Any) -> List[str]:
+    """Trả lỗi schema cho cả input sai kiểu; không để dữ liệu hỏng làm gate crash."""
+    if not isinstance(registry, dict):
+        return ["registry phải là JSON object"]
     errors = []
     if registry.get("registry_version") != 1:
         errors.append("registry_version phải là 1")
-    if list(registry.get("stages", [])) != list(STAGES):
+    stages = registry.get("stages")
+    if not isinstance(stages, list) or stages != list(STAGES):
         errors.append(f"stages phải là {list(STAGES)}")
     models = registry.get("models")
     if not isinstance(models, list) or not models:
@@ -75,6 +78,9 @@ def validate_registry(registry: Dict[str, Any]) -> List[str]:
     production = []
     for index, model in enumerate(models):
         where = f"models[{index}]"
+        if not isinstance(model, dict):
+            errors.append(f"{where}: phải là object")
+            continue
         version = model.get("model_version")
         if not isinstance(version, str) or not version:
             errors.append(f"{where}: thiếu model_version")
@@ -95,8 +101,8 @@ def validate_registry(registry: Dict[str, Any]) -> List[str]:
             if threshold is not None and (isinstance(threshold, bool) or not isinstance(threshold, (int, float))
                                           or not 0 <= float(threshold) <= 1):
                 errors.append(f"{version}: threshold phải trong [0, 1]")
-            evidence = model.get("validation_evidence") or {}
-            if evidence and not {"file", "pointer"} <= set(evidence):
+            evidence = model.get("validation_evidence")
+            if not isinstance(evidence, dict) or not {"file", "pointer"} <= set(evidence):
                 errors.append(f"{version}: validation_evidence cần file và pointer")
     if len(production) != 1:
         errors.append(f"Cần đúng một model production, đang có {len(production)}: {production}")
@@ -104,11 +110,17 @@ def validate_registry(registry: Dict[str, Any]) -> List[str]:
 
 
 def model_entry(registry: Dict[str, Any], version: str) -> Optional[Dict[str, Any]]:
-    return next((m for m in registry.get("models", []) if m.get("model_version") == version), None)
+    models = registry.get("models", []) if isinstance(registry, dict) else []
+    if not isinstance(models, list):
+        return None
+    return next((m for m in models if isinstance(m, dict) and m.get("model_version") == version), None)
 
 
 def production_entry(registry: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    entries = [m for m in registry.get("models", []) if m.get("stage") == "production"]
+    models = registry.get("models", []) if isinstance(registry, dict) else []
+    if not isinstance(models, list):
+        return None
+    entries = [m for m in models if isinstance(m, dict) and m.get("stage") == "production"]
     return entries[0] if len(entries) == 1 else None
 
 

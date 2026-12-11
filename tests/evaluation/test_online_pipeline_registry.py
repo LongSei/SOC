@@ -81,7 +81,7 @@ def test_promoted_registry_production_is_seed42_at_t_r_and_shadow_is_f2(tmp_path
     assert prod["model_version"] == SEED42
     assert prod["threshold_override"] == T_R  # metadata seed 42 không có ngưỡng: cần override như server.env của #132
     env = op.server_env({"analyst-a": "a", "reader-1": "r", "sim-ingest": "s"}, tmp_path / "db", 1234, prod)
-    assert env["SOC_ML_BUNDLE_DIR"].endswith("bundles/baseline/seed-42")
+    assert Path(env["SOC_ML_BUNDLE_DIR"]).as_posix().endswith("bundles/baseline/seed-42")
     assert float(env["SOC_ML_THRESHOLD_OVERRIDE"]) == T_R
     cand, info, source = op.select_candidate(models["shadow_entry"], None, None, loader=fake_loader)
     assert info["status"] == "loaded" and info["model_version"] == F2 and info["registry_stage"] == "shadow"
@@ -297,3 +297,14 @@ def test_summary_renders_period_table_and_skips_it_in_generic_list():
     text = om.summary_markdown(report)
     assert "FPR theo đợt ghi" in text and "| production_served | P2 | 1 | 1 | 1.0 |" in text
     assert "- fpr_by_period:" not in text
+
+
+def test_manifest_read_oserror_is_wrapped_as_model_setup_error(monkeypatch):
+    entry = production_entry(main_registry())
+
+    def denied(_path):
+        raise PermissionError("access denied")
+
+    monkeypatch.setattr(op.om, "sha256", denied)
+    with pytest.raises(op.ModelSetupError, match="không đọc được manifest"):
+        op.load_entry(entry, loader=fake_loader)

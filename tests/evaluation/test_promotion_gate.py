@@ -220,7 +220,7 @@ def test_committed_registry_promotes_seed42_and_keeps_old_bundle_as_shadow():
     new = pg.production_entry(head)
     assert new["model_version"] == CANDIDATE
     assert (new["policy_mode"], new["high_tier"]) == ("binary-review", "disabled")
-    assert new["promotion_record"] == str(PROMOTION_RECORD.relative_to(ROOT))
+    assert new["promotion_record"] == PROMOTION_RECORD.relative_to(ROOT).as_posix()
     old = pg.model_entry(head, OLD_PRODUCTION)
     assert old["stage"] == "shadow"
     keep = ("bundle_dir", "manifest_sha256", "threshold", "threshold_source", "validation_evidence")
@@ -303,3 +303,13 @@ def test_promotion_record_matches_sources():
     assert {k: at_t_r[k] for k in ("TP", "FN", "FP", "alerts")} == {k: seed42["at_t_R"][k] for k in ("TP", "FN", "FP", "alerts")}
     assert seed42["at_t_H"]["fpr"] > 0.0025 and rec["evidence"]["candidate_final_test"]["at_t_H"]["meets_fpr_max"] is False
     assert {c["id"] for c in rec["conditions"]} >= {"C1", "C2", "C3", "C4a", "C4b", "C4c", "C4d", "C5"}
+
+
+def test_validate_registry_rejects_malformed_container_shapes():
+    malformed = []
+    bad = registry(); bad["stages"] = None; malformed.append(bad)
+    bad = registry(); bad["models"] = [None]; malformed.append(bad)
+    bad = registry(); bad["models"] = ["invalid"]; malformed.append(bad)
+    bad = registry(); bad["models"][0]["validation_evidence"] = []; malformed.append(bad)
+    for doc in malformed:
+        assert pg.validate_registry(doc), doc

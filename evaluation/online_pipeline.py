@@ -94,9 +94,14 @@ def load_entry(entry: Dict[str, Any], root: Path = ROOT, loader=None, bundle_ove
     version, rel = entry.get("model_version"), entry.get("bundle_dir")
     bundle = Path(bundle_override) if bundle_override is not None else Path(root) / str(rel)
     manifest = bundle / "manifest.json"
-    if not manifest.is_file():
-        raise ModelSetupError(f"{version}: không có {rel}/manifest.json")
-    actual = om.sha256(manifest)
+    try:
+        if not manifest.is_file():
+            raise ModelSetupError(f"{version}: không có {rel}/manifest.json")
+        actual = om.sha256(manifest)
+    except ModelSetupError:
+        raise
+    except OSError as exc:
+        raise ModelSetupError(f"{version}: không đọc được manifest ({type(exc).__name__})") from exc
     if actual != entry.get("manifest_sha256"):
         raise ModelSetupError(f"{version}: manifest sha256 {actual} khác registry {entry.get('manifest_sha256')}")
     override = threshold_override_for(bundle, entry["threshold"])
@@ -127,7 +132,7 @@ def resolve_models(registry_path: Path = REGISTRY, root: Path = ROOT, loader=Non
     adapter, setup = load_entry(production_entry(registry), root, loader, production_bundle)
     shadow = next((m for m in registry["models"] if m.get("stage") == "shadow"), None)
     try:
-        rel = str(Path(registry_path).resolve().relative_to(Path(root).resolve()))
+        rel = Path(registry_path).resolve().relative_to(Path(root).resolve()).as_posix()
     except ValueError:
         rel = Path(registry_path).name
     return {"registry": rel, "registry_sha256": om.sha256(Path(registry_path)), "production_adapter": adapter,
@@ -291,7 +296,7 @@ def failed_closed_report(output_dir: Path, commit: str, registry_path: Path, rea
               "production": None, "candidate": {"status": "not_run"}, "cohorts": {},
               "acceptance": {"production_model_loaded_from_registry": False}}
     output_dir.mkdir(parents=True)
-    (output_dir / "online-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    (output_dir / "online-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output_dir / "summary.md").write_text(
         "# Giám sát online và shadow: fail closed\n\n"
         f"- Commit: `{commit}`. Không dựng server, không gửi event.\n- Lý do: {report['reason']}\n", encoding="utf-8")
@@ -308,7 +313,7 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
     output_dir = Path(output_dir)
     if output_dir.exists():
         raise FileExistsError("Choose a new output directory")
-    ref_doc = json.loads(Path(reference_path).read_text())
+    ref_doc = json.loads(Path(reference_path).read_text(encoding="utf-8-sig"))
     ref = om.FrozenReference(ref_doc)
     ttl_config = mtd.load_live_config()
     try:
