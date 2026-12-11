@@ -345,6 +345,8 @@ a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/rep
 9a27fa02bfadb2bb7ff0f645490b4c1d05861e04a68277a199a8947d93c0e5c6  evaluation/reports/v1.0.0-A-online-monitor-period-fpr/README.md
 1a7740e1dcfb06d85373a255ea48ff813d5039d29f58990228268f9c513597e2  evaluation/reports/v1.0.0-A-online-monitor-period-fpr/ci-48627121310/online-report.json
 cc7e8dcfb92b0483d9568028f24f695339c863b31aa517edf86da7f3b0e6ddec  evaluation/reports/v1.0.0-A-online-monitor-period-fpr/ci-48627121310/summary.md
+5ec37b6a884cdd4754c5a3818cf2a96ce4f2ab897fea83076933d69de8e0f058  evaluation/reports/v1.0.0-A-release-evidence/README.md
+dd8f8eb21692fb7c1e88946225503ece33f730ddbe0814bde22bd8643021b825  evaluation/reports/v1.0.0-A-release-evidence/release-evidence.v1.json
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
 d989d0347a88fba3f946053a93e6193d5badf65445078fd4dadcd26962bd33d6  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-baseline.json
 7b3afe5c821278fa1c4c0e3e6d16a61a31be9ce54ea6ec9bc7f2120770fa26ba  evaluation/reports/v1.0.0-A-rerun-development/arithmetic-candidate.json
@@ -454,6 +456,7 @@ f95bd6f3e8d853566dedb7034e500d128e73f37c038b79d8a2c7327a97166006  handoffs/v1.0.
 8b7f5c834cad84daebcd3a3ca4ab96249fc174723300e8bfc0155b04a1267395  handoffs/v1.0.0/v1.0.0-D-retrieval-development-20261202.md
 979585b869c4da383311c021d449a1515776734eb41ec9b9e8670dd2742a3f70  handoffs/v1.0.0/v1.0.0-D-ui-brief-sources-20261210.md
 6e33cb47e15c6c84e128ecdfc4cdee9c1439d8c2dcfdabeb615d00fb4376cf5b  handoffs/v1.0.0/v1.0.0-RELEASE-decision-brief.md
+75ce40ea3dc902ecd4e556e41fc157cbaa22320e417c5894fde78ce3bfa65a74  handoffs/v1.0.0/v1.0.0-RELEASE-human-tasks.md
 c79ff36577945b9b3b37c5d28d7f849f13d8b51e29a895a31bad9fdf3d15fae7  llm/.env.example
 c49b0008a626fe6e318462f922e75a9d0c34ba3379e6a9d997ba8615c45e23e8  llm/README.md
 6cbf820905daf4ae8ff07538cc24b65f1a14824d038b30414d88556d7879f4ec  llm/RUNBOOK.md
@@ -1018,7 +1021,7 @@ df44fa3d8f88552bcf032fa1338b996561bc86f955c82afb770f17534b7b5acd  versions/v1.0.
 5cf3fd252540deb1f18a25deaf310a10d422b95410827153048f1bb28fe39f80  versions/v1.0.0/implementation/C.md
 2bf296eea0c94f5b595881df3bbe84784507525ecdf5377376b106eaae4fbaa2  versions/v1.0.0/implementation/D.md
 7d8458ac70c15fa693c38b9eb5d24e1ba5788c6650bff30de8100c8d01d11f47  versions/v1.0.0/implementation/tasks.yaml
-87e818b9e84b972d23e4e3d8ea662b36da6c1734168512abffb1a6c57a727daa  versions/v1.0.0/release.yaml
+3c370e72c0ae5cb6a464e888a7f7a818966f89bd50470f5650e6d659b86ccaed  versions/v1.0.0/release.yaml
 3ed716ecf9d87ee6303c465600b7447ff2ff4ea457d8f2856f094bf1804c6f8e  versions/v1.0.0/spec.yaml
 c076b9648376157acb59fe0227f1859d5ce9ddf1aeb1261db0fbc32cba65855f  tests/app/test_ml_bundle_status.py
 bb3ec52ae8bdbdd2abcc13a0715e9aa098c15c11bda917b1d6f91ade19ae4466  ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42/metadata.json
