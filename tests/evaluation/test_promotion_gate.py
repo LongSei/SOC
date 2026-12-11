@@ -9,12 +9,16 @@ from evaluation import promotion_gate as pg
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "ml/registry/models.v1.json"
+# Registry trước đề xuất nâng DEC04 seed 42 (byte giống ml/registry/models.v1.json ở #127): seed 42 còn shadow.
+# Các test luật gate dùng bản này; registry đã commit (sau đề xuất) được kiểm riêng ở cuối file.
+BASE_REGISTRY = ROOT / "tests/evaluation/fixtures/registry-before-dec04-promotion.json"
 CI_REPORT = ROOT / "evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/online-report.json"
 CANDIDATE = "v0.2.0-baseline-seed-42"
+OLD_PRODUCTION = "v0.2.0_f2_optimized"
 
 
 def registry():
-    return json.loads(REGISTRY.read_text(encoding="utf-8"))
+    return json.loads(BASE_REGISTRY.read_text(encoding="utf-8"))
 
 
 def report():
@@ -26,10 +30,10 @@ def fake_loader(bundle, threshold):
     return SimpleNamespace(model_version=meta["model_version"], threshold=threshold)
 
 
-def test_committed_registry_is_valid_with_one_production():
+def test_base_registry_snapshot_is_valid_with_one_production():
     reg = registry()
     assert pg.validate_registry(reg) == []
-    assert pg.production_entry(reg)["model_version"] == "v0.2.0_f2_optimized"
+    assert pg.production_entry(reg)["model_version"] == OLD_PRODUCTION
     assert pg.model_entry(reg, CANDIDATE)["stage"] == "shadow"
 
 
@@ -141,15 +145,15 @@ def test_shadow_operational_rejects_non_true_acceptance_values():
 
 
 def test_run_gate_end_to_end_is_eligible_and_never_writes_registry(tmp_path):
-    before = REGISTRY.read_bytes()
+    before = BASE_REGISTRY.read_bytes()
     pinned = tmp_path / "seed-42"
     pinned.mkdir()
     src = ROOT / registry()["models"][1]["bundle_dir"]
     for name in ("manifest.json", "metadata.json"):
         (pinned / name).write_bytes((src / name).read_bytes())
-    decision = pg.run_gate(REGISTRY, CANDIDATE, CI_REPORT, pinned, root=ROOT, loader=fake_loader)
+    decision = pg.run_gate(BASE_REGISTRY, CANDIDATE, CI_REPORT, pinned, root=ROOT, loader=fake_loader)
     assert decision["decision"] == "eligible_for_promotion_pr", [g for g in decision["gates"] if not g["passed"]]
-    assert REGISTRY.read_bytes() == before
+    assert BASE_REGISTRY.read_bytes() == before
     md = pg.summary_markdown(decision)
     assert "eligible_for_promotion_pr" in md and "\u2014" not in md
 
@@ -185,3 +189,117 @@ def test_protocol_constants_match_code():
     assert "0.995" in protocol["gates"]["R3_offline_validation"]
     assert "0.005" in protocol["gates"]["R5_shadow_quality"] and "1.10" in protocol["gates"]["R5_shadow_quality"]
     assert (pg.RECALL_TARGET, pg.RECALL_NONINFERIORITY, pg.ALERT_VOLUME_MAX_RATIO) == (0.995, 0.005, 1.10)
+
+
+# Đề xuất nâng DEC04 seed 42 (t_R, binary-review), bản ghi ml/registry/promotions/dec04-seed42-binary-review.v1.json.
+PROMOTION_RECORD = ROOT / "ml/registry/promotions/dec04-seed42-binary-review.v1.json"
+SELECTION = ROOT / "ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json"
+
+
+def committed():
+    return json.loads(REGISTRY.read_text(encoding="utf-8"))
+
+
+def record():
+    return json.loads(PROMOTION_RECORD.read_text(encoding="utf-8"))
+
+
+def env_example():
+    values = {}
+    for line in (ROOT / "deployment/server.env.example").read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            assert key not in values, f"{key} khai báo hai lần"
+            values[key] = value
+    return values
+
+
+def test_committed_registry_promotes_seed42_and_keeps_old_bundle_as_shadow():
+    base, head = registry(), committed()
+    assert pg.validate_registry(head) == []
+    new = pg.production_entry(head)
+    assert new["model_version"] == CANDIDATE
+    assert (new["policy_mode"], new["high_tier"]) == ("binary-review", "disabled")
+    assert new["promotion_record"] == str(PROMOTION_RECORD.relative_to(ROOT))
+    old = pg.model_entry(head, OLD_PRODUCTION)
+    assert old["stage"] == "shadow"
+    keep = ("bundle_dir", "manifest_sha256", "threshold", "threshold_source", "validation_evidence")
+    for version in (CANDIDATE, OLD_PRODUCTION):
+        assert {k: pg.model_entry(head, version)[k] for k in keep} == {k: pg.model_entry(base, version)[k] for k in keep}
+    others = [m for m in head["models"] if m["model_version"] not in (CANDIDATE, OLD_PRODUCTION)]
+    assert others == [m for m in base["models"] if m["model_version"] not in (CANDIDATE, OLD_PRODUCTION)]
+    for entry in (new, old):
+        assert pg.sha256_file(ROOT / entry["bundle_dir"] / "manifest.json") == entry["manifest_sha256"]
+
+
+def test_committed_transition_needs_eligible_gate_for_seed42():
+    base, head = registry(), committed()
+    ok = {"candidate": CANDIDATE, "decision": "eligible_for_promotion_pr"}
+    result = pg.check_transition(base, head, ok)
+    assert result["passed"] and result["production_changed"], result["failures"]
+    assert not pg.check_transition(base, head, None)["passed"]
+    assert not pg.check_transition(base, head, ok | {"decision": "blocked"})["passed"]
+    assert pg.gate_offline(head, CANDIDATE, ROOT)["passed"]
+
+
+def test_production_bundle_bytes_match_bundle_manifest():
+    bundle = ROOT / pg.production_entry(committed())["bundle_dir"]
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+    for name, artifact in manifest["artifacts"].items():
+        data = (bundle / name).read_bytes()
+        assert len(data) == artifact["size_bytes"], name
+        assert pg.sha256_file(bundle / name) == artifact["sha256"], name
+    assert record()["bundle_bytes"]["verified_sha256"] == {
+        name: manifest["artifacts"][name]["sha256"] for name in ("metadata.json", "training_receipt.json")}
+
+
+def test_runtime_config_points_at_registry_production_in_binary_review():
+    env, new = env_example(), pg.production_entry(committed())
+    assert env["SOC_ML_ADAPTER"] == "bundle"
+    assert env["SOC_ML_BUNDLE_DIR"] == new["bundle_dir"]
+    assert float(env["SOC_ML_THRESHOLD_OVERRIDE"]) == new["threshold"]
+    assert env["SOC_POLICY_MODE"] == "binary-review"
+    assert (ROOT / "ml/bundle/manifest.json").is_file(), "bundle cũ phải còn để rollback"
+
+
+def test_promotion_record_matches_sources():
+    rec, new = record(), pg.production_entry(committed())
+    selection = json.loads(SELECTION.read_text(encoding="utf-8"))
+    decisions = (ROOT / "docs/decisions.yaml").read_text(encoding="utf-8")
+    t_r = rec["serving_threshold"]["threshold"]
+    assert t_r == new["threshold"] == rec["change"]["to"]["threshold"]
+    assert t_r == pg.resolve_pointer(selection, rec["serving_threshold"]["source_pointer"])
+    assert f"t_R: {t_r!r}" in decisions
+    assert f"t_H: {rec['serving_threshold']['t_H']['value']!r}" in decisions
+    assert rec["serving_threshold"]["t_H"]["enabled"] is False
+    assert rec["serving_threshold"]["final_test_used_for_tuning"] is False
+    assert rec["change"]["to"]["manifest_sha256"] == new["manifest_sha256"]
+    assert rec["advisory_votes"]["result"]["PROMOTE_WITH_CONDITIONS"] == rec["advisory_votes"]["count"] == 3
+
+    cand = rec["evidence"]["candidate_validation"]
+    totals = {k: 0 for k in ("TP", "FN", "FP", "alerts")}
+    for split in ("V_A", "V_B"):
+        source = pg.resolve_pointer(selection, cand[split]["pointer"])
+        assert source["seed"] == 42 and source["threshold"] == t_r
+        for key in ("TP", "FN", "FP"):
+            assert cand[split][key] == source[key]
+            totals[key] += source[key]
+        assert cand[split]["alerts"] == source["alert_count"]
+        totals["alerts"] += source["alert_count"]
+    assert {k: cand["total_V_A_plus_V_B"][k] for k in totals} == totals
+
+    prod = rec["evidence"]["production_current"]
+    cm = json.loads((ROOT / "ml/bundle/metadata.json").read_text(encoding="utf-8-sig"))["metrics"]["confusion_matrix"]
+    assert {k: prod[k] for k in ("TP", "FP", "FN", "TN")} == cm
+    assert prod["alerts"] == cm["TP"] + cm["FP"]
+    assert sum(cm.values()) == cand["total_V_A_plus_V_B"]["rows"]
+    ratio = totals["alerts"] / prod["alerts"]
+    assert cand["alert_ratio_vs_production"] == pytest.approx(ratio, abs=1e-4)
+    assert ratio <= pg.ALERT_VOLUME_MAX_RATIO
+
+    final = json.loads((ROOT / "evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json").read_text(encoding="utf-8"))
+    seed42 = final["per_seed"]["42"]
+    at_t_r = rec["evidence"]["candidate_final_test"]["at_t_R"]
+    assert {k: at_t_r[k] for k in ("TP", "FN", "FP", "alerts")} == {k: seed42["at_t_R"][k] for k in ("TP", "FN", "FP", "alerts")}
+    assert seed42["at_t_H"]["fpr"] > 0.0025 and rec["evidence"]["candidate_final_test"]["at_t_H"]["meets_fpr_max"] is False
+    assert {c["id"] for c in rec["conditions"]} >= {"C1", "C2", "C3", "C4a", "C4b", "C4c", "C4d", "C5"}
