@@ -1,0 +1,73 @@
+# Build context cho deployment/Dockerfile (build từ root repo). Dockerfile chỉ COPY đường dẫn
+# cụ thể; danh sách này giữ secret, dữ liệu lớn và file sinh ra khỏi context.
+
+# Git và công cụ local
+.git
+.github
+.claude
+.venv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+.tmp-pytest
+**/.DS_Store
+
+# Secret và cấu hình local (không bao giờ vào image)
+.env
+.env.*
+**/.env
+**/.env.*
+deployment/server.env
+**/server.env
+deployment/monitoring/secrets
+deployment/monitor-status
+deployment/server.pid
+deployment/server.log
+*.pem
+*.key
+**/*.pem
+**/*.key
+
+# Frontend: node_modules và dist build lại trong stage node
+app/ui/node_modules
+**/node_modules
+app/ui/dist
+
+# Dữ liệu, artifact và log runtime
+data/raw
+data/processed
+data/replay
+data/evaluation
+data/notebooks
+artifacts
+runs
+logs
+**/*.log
+**/*.sqlite
+**/*.db
+
+# Report/evidence không cần lúc chạy
+app/backend/reports
+llm/reports
+llm/history
+llm/pilot
+llm/evaluation
+llm/handoff
+llm/learning
+ml/reports
+# Ngoại lệ: bundle production theo ml/registry/models.v1.json (DEC04 seed 42), Dockerfile COPY đúng thư mục này.
+!ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42
+ml/experiments
+evaluation/reports
+# Ngoại lệ tối thiểu cho image monitor (target `monitor` của deployment/Dockerfile): chỉ 3 file ngưỡng đã khóa
+# mà evaluation/monitor_follow.py đọc (mc.THRESHOLDS, mtd.THRESHOLDS, mtd.SUPPORT). File chưa có trên branch
+# thì không vào context; monitor khi đó báo kênh tương ứng available=false, không bịa số.
+!evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json
+!evaluation/reports/v1.0.0-A-monitor-ttl-drift/thresholds.ttl.v1.json
+!evaluation/reports/v1.0.0-A-monitor-ttl-drift/ttl-support.v1.json
+# Ground truth/metadata có nhãn của evaluator, không đưa vào image nào.
+evaluation/fixtures
+handoffs
+docs
+versions

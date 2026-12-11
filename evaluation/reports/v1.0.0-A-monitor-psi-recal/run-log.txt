@@ -1,0 +1,25 @@
+start_utc 2026-12-10T06:05:52Z
+commit 8d2966277737bbe29308479a0516e014fe849f68
+Python 3.11.18
+prepare_start 2026-12-10T06:06:37Z
+prepare_end 2026-12-10T06:09:40Z
+{
+  "test_features.csv": "match",
+  "test_ground_truth.csv": "match",
+  "test_ids.csv": "match",
+  "test_metadata.csv": "match",
+  "train_features.csv": "match",
+  "train_ground_truth.csv": "match",
+  "train_ids.csv": "match",
+  "train_metadata.csv": "match",
+  "validation_features.csv": "match",
+  "validation_ground_truth.csv": "match",
+  "validation_ids.csv": "match",
+  "validation_metadata.csv": "match",
+  "all_match": true
+}
+...............                                                          [100%]
+15 passed in 5.49s
+calibration_start 2026-12-10T06:09:49Z
+{"C1_null_false_alarm_le_0.05": true, "C2_primary_synthetic_detection_ge_0.80": false, "C3_real_P1_to_P2_detection_ge_0.80": true}
+finish_utc 2026-12-10T06:19:59Z

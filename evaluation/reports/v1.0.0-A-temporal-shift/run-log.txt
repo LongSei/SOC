@@ -1,0 +1,10 @@
+start_utc 2026-12-09T11:04:16Z
+commit 2262fb8d02066110b615191674e721accd45b434
+Python 3.11.18
+prepare_start 2026-12-09T11:05:15Z
+prepare_end 2026-12-09T11:07:47Z
+  "all_match": true
+10 passed in 40.66s
+study_start 2026-12-09T11:08:30Z
+finish_utc 2026-12-09T11:10:31Z
+instance: Vast CPU 24 vCPU / 62 GB, thuê 2026-12-09T10:59:50Z, hủy 2026-12-09T11:12:00Z (khoảng 12 phút, ước tính khoảng 0,02 USD)

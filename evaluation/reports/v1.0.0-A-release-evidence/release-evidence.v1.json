@@ -1,0 +1,1082 @@
+{
+  "format": "soc-release-evidence-v1",
+  "version": "v1.0.0",
+  "prepared_by": "A",
+  "prepared_on": "2026-12-10",
+  "base_commit": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+  "status_vocabulary": {
+    "passed": "đủ bằng chứng, đạt target, có peer review",
+    "failed": "có số đo, không đạt target đã khóa",
+    "not_assessed": "chưa đo",
+    "blocked": "chưa thể kết luận vì phụ thuộc người (chấm, user study, peer review), hạ tầng (LLM thật) hoặc PR chưa merge"
+  },
+  "rules": [
+    "Không mở lại hay chấm lại final test; mọi số test trích từ final-ml-report.json (chạy một lần 03/12/2026).",
+    "Không tính chỉ số mới trên artefact chưa công bố; F1 test là phép tính số học từ confusion matrix đã công bố.",
+    "Không đổi target, không gán N/A.",
+    "Bằng chứng trên branch PR ghi on_main=false; khi PR merge phải tính lại sha256 trên commit sau merge."
+  ],
+  "summary_counts": {
+    "blocked": 9,
+    "failed": 1
+  },
+  "criteria": [
+    {
+      "id": "v1.0.0-A",
+      "owner": "A",
+      "reviewer": "B",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_nguoi"
+      ],
+      "summary": "Công cụ tái chạy, nguồn/split/count/checksum có trên main; chưa có thành viên khác A tái chạy độc lập.",
+      "measured": {
+        "split_rows": {
+          "train": 1647531,
+          "validation": 205941,
+          "test": 205942
+        },
+        "split_manifest_sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+        "rerun_verification": "pytest 691 passed / 14 skipped (người chạy: chính tác giả A)",
+        "independent_rerun": "not_attested"
+      },
+      "blocked_on": [
+        "Một thành viên khác A tái chạy evaluator theo handoff reproducible-evaluator, ghi ngày/commit/kết quả (không ghi tên thật vào repo nếu nhóm không muốn; ghi vai trò B/C/D).",
+        "Peer review của B."
+      ],
+      "evidence": [
+        {
+          "path": "handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md",
+          "sha256": "382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/rerun.py",
+          "sha256": "ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-evidence-index/index.json",
+          "sha256": "0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-rerun-development/verification.json",
+          "sha256": "edce7d4fe401dc9d3a975ff842d5fc70cfc47b76ddbebc3bc7b47d193947ff3c",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "data/reports/unsw-nb15-dataset-v2/split_manifest.json",
+          "sha256": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-B",
+      "owner": "B",
+      "reviewer": "A",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_nguoi",
+        "phu_thuoc_pr_chua_merge"
+      ],
+      "summary": "Score test truy được tới bundle baseline seed 42/43/44 qua export-manifest (model.joblib/preprocessor.joblib seed 42 trên main khớp hash đã đánh giá). metadata.json bundle trên main lệch byte do chuẩn hóa xuống dòng; #116 sửa seed 42. Model card và test nhiễu TTL ở #158 chưa merge.",
+      "measured": {
+        "evaluated_bundle_manifest_sha256_seed42": "291eec70d7892ddf4493bc42ba50980305cc713937d40ef78bfbc70635aba420",
+        "model_joblib_sha256_seed42": "9bb2a0b4fb89d7f0b5b313a01ae69289c6b9493434cf30025ccd1ac6866723bf",
+        "metadata_json_on_main_matches_export": false,
+        "feature_parity": "bundle production trên main 37 feature, DEC04 seed 42 43 feature; chênh lệch giải thích được 6/6 (#148)"
+      },
+      "blocked_on": [
+        "B tự xác nhận truy vết và không khẳng định vượt mục tiêu (model card #158).",
+        "Merge #116 (bundle đúng byte, cấu hình DEC04) và #148.",
+        "Peer review của A."
+      ],
+      "evidence": [
+        {
+          "path": "ml/reports/v0.5.0-B-final-test-scores/export-manifest.json",
+          "sha256": "f8967eb1c3aaa3d4ad5ccbf2dc3482dc0e994f190eed6592095a329632b65002",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/reports/v0.5.0-A-final-ml/run-receipt.json",
+          "sha256": "845064ff8135badb60ec05b8fb32eec53815584999ac8004987abb2e9dd6591a",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json",
+          "sha256": "4e21e93796209ed7973249da35ae5e54705ea56d57f0177d5d444da0ccaf72cc",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "ml/MODEL_CARD-v0.2.0-baseline-seed-42.md",
+          "sha256": "c0072befa5d57a46cfae136da289cef0de3ec8591b84b473ca9cb76f183937c2",
+          "code_commit_sha": "ad5509f36320a97575536dbef8539f792bccb7fe",
+          "branch": "v1.0/b-model-card-dec04",
+          "pr": 158,
+          "on_main": false
+        },
+        {
+          "path": "ml/reports/v1.0.0-B-feature-parity/README.md",
+          "sha256": "86999f337e379431393d15bbbfc51e24b58e233a4817d4d939ce3246d0650b72",
+          "code_commit_sha": "f98c786418d54c2ba89790c5ca9dcfcb2db9ee39",
+          "branch": "v1.0/b-feature-parity",
+          "pr": 148,
+          "on_main": false
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-C",
+      "owner": "C",
+      "reviewer": "D",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_ha_tang",
+        "phu_thuoc_pr_chua_merge",
+        "bi_chan_boi_nguoi"
+      ],
+      "summary": "E2E trên hệ thống thật với brief stub: 53/53 bất biến (#114, CI 47977266662); 11 clip trên bản xem trước tích hợp 103/106 bất biến (CI 48522144398), S05 FAIL 19/22 do lỗi UI thật (panel brief lỗi thiếu nút xem chi tiết flow; alert/priority/score giữ đúng). LLM thật chỉ có s1g chạy local một lần: 3/5 brief ready, 2/5 ERR_LLM_HTTP_503.",
+      "measured": {
+        "e2e_invariants": "53/53",
+        "clips_invariants": "103/106",
+        "clip_failed": "S05 19/22",
+        "real_llm_e2e": {
+          "briefs_ready": 3,
+          "briefs_failed_503": 2,
+          "n": 5,
+          "where": "local, không phải CI"
+        }
+      },
+      "blocked_on": [
+        "Demo LLM thật: provider trả 429/503 (v6 canary 0/10), API budget D = 0 request.",
+        "Merge #114, #116, #132, #165 (compose phục vụ DEC04) và các PR UI; bản xem trước không phải release candidate.",
+        "Quay lại clip S05 trên main (bản sửa đã merge qua #137 ngày 2026-12-10, vùng C/D).",
+        "Peer review của D."
+      ],
+      "evidence": [
+        {
+          "path": "evaluation/reports/v1.0.0-A-e2e-scenarios/README.md",
+          "sha256": "1053d06b6499edfc127704c1c44dcaf9cc97c27182f6538845298d4303fcf2d0",
+          "code_commit_sha": "d60baba56cad74d56ef37516bcce6a346a89648a",
+          "branch": "v1.0/a-e2e-scenarios",
+          "pr": 114,
+          "on_main": false,
+          "ci_run": 47977266662
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-e2e-scenarios/ci/summary.md",
+          "sha256": "4363be64afdd22a64e60ad6594be5e3910444e0f84c169ff536e302ee499b90f",
+          "code_commit_sha": "d60baba56cad74d56ef37516bcce6a346a89648a",
+          "branch": "v1.0/a-e2e-scenarios",
+          "pr": 114,
+          "on_main": false,
+          "ci_run": 47977266662
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-e2e-scenarios/gemini-local/summary.md",
+          "sha256": "5670bc6bdea163cc1f0bf89ff3cc9b5e59e2fbbf555fa74011e3e7ce1e7fdb10",
+          "code_commit_sha": "d60baba56cad74d56ef37516bcce6a346a89648a",
+          "branch": "v1.0/a-e2e-scenarios",
+          "pr": 114,
+          "on_main": false,
+          "ci_run": null
+        },
+        {
+          "path": "INTEGRATION.md",
+          "sha256": "3cdf11bc736282839ba0e124f6db7bdb555d455239f304f0a46d4da236cd9f46",
+          "code_commit_sha": "e591b5debfce66a8b266a2f3e77d149a1e16c114",
+          "branch": "v1.0/a-integration-preview",
+          "pr": null,
+          "on_main": false,
+          "ci_run": 48522144398,
+          "note": "Branch chỉ để quay clip, không phải release candidate, không merge."
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-D",
+      "owner": "D",
+      "reviewer": "C",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_nguoi",
+        "phu_thuoc_pr_chua_merge"
+      ],
+      "summary": "Nguồn có hash trong manifest D (3 PDF, sources.reviewed.v1); claim liên kết câu nguồn (#137) và copy an toàn của C (#145) đã merge vào main ngày 2026-12-10; #146 và #147 chưa merge. Chưa có số đo độc lập về claim không có căn cứ hay lỗi an toàn (audit claim chưa chấm).",
+      "measured": {
+        "claim_audit_packet": {
+          "briefs": 21,
+          "claims": 150,
+          "events": 21,
+          "meets_minimum": false,
+          "min_claims": 250,
+          "min_events": 40
+        }
+      },
+      "blocked_on": [
+        "Chấm đôi audit claim (2 người, có che) theo claim-audit.v1.json.",
+        "Peer review của C."
+      ],
+      "evidence": [
+        {
+          "path": "llm/handoff/v1.0.0/artifact-manifest.json",
+          "sha256": "9f64336fac117ce0d7bd40815754162b607f113171990308ecf3e4895b552a5d",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "llm/handoff/v1.0.0/CURRENT_STATUS.md",
+          "sha256": "b6d66c02edce5007618665c1cdf4f86681edc20e9a6dd44d608ed234e0df246a",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "llm/lab/claim-audit.v1.json",
+          "sha256": "210911bb91f36fdc2308ac81a361dd79b7d0baf4ad65ec3b97a194c85feac424",
+          "code_commit_sha": "fe61ad8384f1fda534a6a2bbf6be770289fc4711",
+          "branch": "v1.0/d-lab-claim-audit",
+          "pr": 144,
+          "on_main": false
+        },
+        {
+          "path": "llm/lab/reports/claim-audit-kit/README.md",
+          "sha256": "ef00c22e63de4ec407b3b2abf8cb40f20e230d7591279200e3bb0250e4a3c924",
+          "code_commit_sha": "fe61ad8384f1fda534a6a2bbf6be770289fc4711",
+          "branch": "v1.0/d-lab-claim-audit",
+          "pr": 144,
+          "on_main": false
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-ui-safety-audit/README.md",
+          "sha256": "26d245766295da34522e028ba1b9bc314c431dcd43ee77ec7b4d97c4425e82be",
+          "code_commit_sha": "d35c79c2e788556ae5f16b4ef0ee3d276cbe8d75",
+          "branch": "v1.0/a-ui-safety-audit",
+          "pr": 147,
+          "on_main": false
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-INTEGRATION",
+      "owner": "C",
+      "reviewer": "D",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_nguoi",
+        "phu_thuoc_pr_chua_merge"
+      ],
+      "summary": "integration_run_report và cohort_reconciliation có trên branch PR (online monitor 2000/2000 event, 563 alert, 563 brief job done, 1437 not flagged, parity 1000/1000); schema_fixture_test_report theo nghĩa contract thực thi chưa có vì contracts/v1/catalog.yaml còn proposed_not_executable_schema (DEC02 open); peer_review_record chưa có.",
+      "required_evidence": {
+        "schema_fixture_test_report": null,
+        "integration_run_report": "online-monitor CI 48046224061 (#121), e2e #114, clip 48522144398",
+        "cohort_reconciliation": "online-monitor CI 48046224061",
+        "peer_review_record": null
+      },
+      "blocked_on": [
+        "DEC02 (contracts thực thi) do A-D quyết; chưa có thì contract_gate của release_gate không đạt.",
+        "Merge #121 và chạy lại online-monitor trên main.",
+        "Peer review."
+      ],
+      "evidence": [
+        {
+          "path": "evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/summary.md",
+          "sha256": "f33299f5ac114921965f32fb95f33f81192dc14359f8c4a61afb373ca1baa77a",
+          "code_commit_sha": "0d62397685689f02ecf196f397ec5667190059aa",
+          "branch": "v1.0/a-online-monitor",
+          "pr": 121,
+          "on_main": false,
+          "ci_run": 48046224061
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-monitor-v2/README.md",
+          "sha256": "e106cce0ad5430edde2a2f02e562d13e58d4c31c66cbf7a23903f7559f2458a2",
+          "code_commit_sha": "4948bc605b2eab096f8b3a030ae95d62144be6bf",
+          "branch": "v1.0/a-monitor-v2",
+          "pr": 129,
+          "on_main": false,
+          "ci_run": 48295764535
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "sha256": "dafd815fe5eed77f7edcbc0dcc71762df433305911d608c62f8c120781e005f2",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "contracts/v1/catalog.yaml",
+          "sha256": "844d8a786edb6b4e180d6c22bbc521881a0ac1d291ae8707938dd389956b558a",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "INTEGRATION.md",
+          "sha256": "3cdf11bc736282839ba0e124f6db7bdb555d455239f304f0a46d4da236cd9f46",
+          "code_commit_sha": "e591b5debfce66a8b266a2f3e77d149a1e16c114",
+          "branch": "v1.0/a-integration-preview",
+          "pr": null,
+          "on_main": false,
+          "ci_run": 48522144398,
+          "note": "Branch chỉ để quay clip, không phải release candidate, không merge."
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-OUTCOME",
+      "owner": "A",
+      "reviewer": "B",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_nguoi"
+      ],
+      "summary": "Đã đo trên N/K/cohort khóa (DEC04) cho bundle baseline 43 feature seed 42/43/44 (model DEC04, đề xuất production ở #132), so đối chứng candidate và thứ tự ngẫu nhiên. Không có target Recall@K (DEC04: none). Chỉ thiếu peer review.",
+      "locked_inputs": {
+        "N": 10000,
+        "K": 50,
+        "order": "stime tăng dần, hoà thì record_id",
+        "cohort": "toàn bộ test 205.942 event, missing score trong mẫu số",
+        "batches": 21,
+        "batches_with_attack": 13,
+        "last_batch_size": 5942,
+        "sensitivity_K": [
+          25,
+          100,
+          200
+        ]
+      },
+      "measured": {
+        "recall_at_50": {
+          "42": [
+            650,
+            9965
+          ],
+          "43": [
+            649,
+            9965
+          ],
+          "44": [
+            650,
+            9965
+          ]
+        },
+        "recall_at_50_ceiling": 650,
+        "precision_at_50_pooled": {
+          "42": 0.61905,
+          "43": 0.6181,
+          "44": 0.61905
+        },
+        "precision_at_50_denominator": "21 batch x 50 = 1050 (8 batch không có attack vẫn tính K)",
+        "candidate_ranking_only_at_50": {
+          "42": 649,
+          "43": 649,
+          "44": 650
+        },
+        "random_expected_at_50": 51.4,
+        "fp_at_t_R_in_attack_free_batches": 0
+      },
+      "computed_now": false,
+      "note": "Không cần protocol mới: kết quả đã có trong final-ml-report.json (chạy một lần 03/12). Bundle production hiện trên main (v0.2.0_f2_optimized, 37 feature, ngưỡng 0,85) không phải DEC04 và không có Recall@K trên test; tính cho bundle đó cần chạy model trên test, không làm.",
+      "blocked_on": [
+        "Peer review của B.",
+        "DEC04 thành production chỉ sau khi merge #116/#127/#132."
+      ],
+      "evidence": [
+        {
+          "path": "evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json",
+          "sha256": "3c67beb22693afb28e069e8030dc9f39556ef16ad42d054dc1c43c269273fc87",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true,
+          "added_in_commit": "fd0ebdb2884538f69f76efd357a55b6db8fdb5ff"
+        },
+        {
+          "path": "evaluation/reports/v0.5.0-A-final-ml/summary.md",
+          "sha256": "b4f94a9c082ce28644b4a130e82ab68ea23a6f92c200ce9c0020034231a4ab06",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "data/protocols/final-ml-tiered.v2.json",
+          "sha256": "46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/reports/v0.5.0-A-final-ml/run-receipt.json",
+          "sha256": "845064ff8135badb60ec05b8fb32eec53815584999ac8004987abb2e9dd6591a",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "ml/reports/v0.5.0-B-final-test-scores/export-manifest.json",
+          "sha256": "f8967eb1c3aaa3d4ad5ccbf2dc3482dc0e994f190eed6592095a329632b65002",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-ranking-metrics/README.md",
+          "sha256": "ee676d56ec2a7a38e6192ca761e6c021f98c40810b2b740319703169a9844776",
+          "code_commit_sha": "d32c4a5bbf5ecb1106fe68571c707101ca8e9eb2",
+          "branch": "v1.0/a-ranking-metrics-drift",
+          "pr": 113,
+          "on_main": false
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-GUARDRAILS",
+      "owner": "A",
+      "reviewer": "B",
+      "status": "failed",
+      "classification": [
+        "khong_dat",
+        "bi_chan_boi_nguoi"
+      ],
+      "summary": "FPR@t_H trên test 0,262% / 0,268% / 0,276% > 0,25% ở cả 3 seed (không đạt). Recall@t_R 99,80-99,86% và Recall@t_H 90,41-90,59% đạt. Phần lỗi brief nghiêm trọng chưa đánh giá (audit claim chưa chấm, DEC06 open).",
+      "parts": {
+        "fpr_with_recall": {
+          "status": "failed",
+          "per_seed": {
+            "42": {
+              "recall_t_R": [
+                9947,
+                9965
+              ],
+              "fpr_t_R": [
+                2812,
+                195977
+              ],
+              "recall_t_H": [
+                9023,
+                9965
+              ],
+              "fpr_t_H": [
+                514,
+                195977
+              ],
+              "fpr_t_H_wilson95": [
+                0.00241,
+                0.00286
+              ]
+            },
+            "43": {
+              "recall_t_R": [
+                9945,
+                9965
+              ],
+              "fpr_t_R": [
+                2811,
+                195977
+              ],
+              "recall_t_H": [
+                9009,
+                9965
+              ],
+              "fpr_t_H": [
+                526,
+                195977
+              ],
+              "fpr_t_H_wilson95": [
+                0.00246,
+                0.00292
+              ]
+            },
+            "44": {
+              "recall_t_R": [
+                9951,
+                9965
+              ],
+              "fpr_t_R": [
+                2796,
+                195977
+              ],
+              "recall_t_H": [
+                9027,
+                9965
+              ],
+              "fpr_t_H": [
+                540,
+                195977
+              ],
+              "fpr_t_H_wilson95": [
+                0.00253,
+                0.003
+              ]
+            }
+          },
+          "missing_scores": 0,
+          "cluster_ci_validation_5_seeds": "FPR@t_H 0,259% [0,212%; 0,312%] (#159, validation, không phải test)"
+        },
+        "critical_brief_errors": {
+          "status": "not_assessed",
+          "target": 0,
+          "reason": "Chưa có người chấm; gói audit claim 21 brief/150 claim dưới tối thiểu 40 event/250 claim; DEC06 open."
+        }
+      },
+      "blocked_on": [
+        "Không đổi target; phần brief chờ chấm đôi.",
+        "Peer review của B."
+      ],
+      "evidence": [
+        {
+          "path": "evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json",
+          "sha256": "3c67beb22693afb28e069e8030dc9f39556ef16ad42d054dc1c43c269273fc87",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true,
+          "added_in_commit": "fd0ebdb2884538f69f76efd357a55b6db8fdb5ff"
+        },
+        {
+          "path": "evaluation/reports/v0.5.0-A-final-ml/summary.md",
+          "sha256": "b4f94a9c082ce28644b4a130e82ab68ea23a6f92c200ce9c0020034231a4ab06",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "data/protocols/final-ml-tiered.v2.json",
+          "sha256": "46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-dec04-cluster-ci/README.md",
+          "sha256": "d03c2eb5cfab7ad2600385aa28520cee144a891624a5a87f8cd1d80cde855998",
+          "code_commit_sha": "9d95188a339039bbe620b3e8d13331ca8e6dec95",
+          "branch": "v1.0/a-fuzzers-overlap-ci",
+          "pr": 159,
+          "on_main": false
+        },
+        {
+          "path": "llm/lab/claim-audit.v1.json",
+          "sha256": "210911bb91f36fdc2308ac81a361dd79b7d0baf4ad65ec3b97a194c85feac424",
+          "code_commit_sha": "fe61ad8384f1fda534a6a2bbf6be770289fc4711",
+          "branch": "v1.0/d-lab-claim-audit",
+          "pr": 144,
+          "on_main": false
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-SYSTEM_USER",
+      "owner": "C",
+      "reviewer": "D",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_nguoi",
+        "bi_chan_boi_ha_tang",
+        "phu_thuoc_pr_chua_merge"
+      ],
+      "summary": "Alert latency đo ở cổng phát hành (#149, CI 48483906597): P95 32,8 ms (baseline, 1000 event) và 33,0 ms (seed 42 tại t_R, 1000 event), 0 lỗi HTTP, 0 Unscored; target alert_p95_ms_initial 2000 ms. Brief latency với LLM thật chưa đo. Completion brief với LLM thật chỉ có mẫu nhỏ (local 3/5; lab A0 36/113 do 429). U01-U03 chưa chạy (DEC07 open, chưa tuyển người).",
+      "measured": {
+        "alert_latency_ms_p95": {
+          "baseline_1000": 32.8,
+          "stress_1000": 33.0
+        },
+        "alert_latency_target_ms": 2000,
+        "brief_latency_real_llm": null,
+        "completion_target": null,
+        "u01_u03": null,
+        "synthetic_time_to_first_action_ms": {
+          "n": 30,
+          "median": 16319,
+          "p90": 21090,
+          "note": "analyst tổng hợp, không phải người"
+        }
+      },
+      "blocked_on": [
+        "User study U01-U03 (kit #150, cần DEC07, người tham gia, 2 người chấm).",
+        "LLM thật cho brief latency/completion.",
+        "DEC05 (tải, phần cứng, timeout, budget) để có target completion/brief latency.",
+        "Merge #149; peer review."
+      ],
+      "evidence": [
+        {
+          "path": "deployment/release-gate/README.md",
+          "sha256": "66749664dd69876e74cbd15c33c9d558e08ae7ab9901d313bc3887fdbc4059d9",
+          "code_commit_sha": "4cfc35a9e65d4e9b356d3ab00f451c329ebc98ed",
+          "branch": "v1.0/c-release-gate",
+          "pr": 149,
+          "on_main": false,
+          "ci_run": 48483906597
+        },
+        {
+          "path": "evaluation/reports/v0.6.0-A-load-smoke/integration_report.json",
+          "sha256": "b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-online-monitor/ci-48046224061/summary.md",
+          "sha256": "f33299f5ac114921965f32fb95f33f81192dc14359f8c4a61afb373ca1baa77a",
+          "code_commit_sha": "0d62397685689f02ecf196f397ec5667190059aa",
+          "branch": "v1.0/a-online-monitor",
+          "pr": 121,
+          "on_main": false,
+          "ci_run": 48046224061
+        },
+        {
+          "path": "data/evaluation/v1.0.0-A-user-study/README.md",
+          "sha256": "ca8736626b069f9b41e9383c596cd2de9968f0bef4db8f89a54e12117694d6a8",
+          "code_commit_sha": "fe9139cc4ac68b130e4f0a2dd6191615ed0d52b0",
+          "branch": "v1.0/a-user-study-kit",
+          "pr": 150,
+          "on_main": false
+        },
+        {
+          "path": "llm/evaluation/v1.0.0-A-user-study-protocol-amendment-1.md",
+          "sha256": "2b5c5dccc1b28e225ac4f258a038104c9455f234bcbc93e8b7504d7521a569bb",
+          "code_commit_sha": "fe9139cc4ac68b130e4f0a2dd6191615ed0d52b0",
+          "branch": "v1.0/a-user-study-kit",
+          "pr": 150,
+          "on_main": false
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-ML",
+      "owner": "B",
+      "reviewer": "A",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_nguoi"
+      ],
+      "summary": "Test: confusion matrix, precision, recall, FPR tại t_R/t_H và lát hiếm cho 3 seed (F1 tính số học từ confusion matrix đã công bố). Validation: P/R/F1/AP/PR-AUC/FPR/confusion matrix baseline và candidate (ngưỡng tham chiếu 0,5) và DEC04 trên V_A/V_B. AP/PR-AUC gộp trên test chưa báo (protocol test không khai báo); so sánh candidate trên test chỉ có xếp hạng.",
+      "measured": {
+        "test_per_seed": {
+          "42": {
+            "t_R": {
+              "TP": 9947,
+              "FN": 18,
+              "FP": 2812,
+              "TN": 193165,
+              "precision": 0.7796,
+              "recall": 0.9982,
+              "f1_derived": 0.8755,
+              "fpr": 0.014349
+            },
+            "t_H": {
+              "TP": 9023,
+              "FN": 942,
+              "FP": 514,
+              "TN": 195463,
+              "precision": 0.9461,
+              "recall": 0.9055,
+              "f1_derived": 0.9253,
+              "fpr": 0.002623
+            }
+          },
+          "43": {
+            "t_R": {
+              "TP": 9945,
+              "FN": 20,
+              "FP": 2811,
+              "TN": 193166,
+              "precision": 0.7796,
+              "recall": 0.998,
+              "f1_derived": 0.8754,
+              "fpr": 0.014344
+            },
+            "t_H": {
+              "TP": 9009,
+              "FN": 956,
+              "FP": 526,
+              "TN": 195451,
+              "precision": 0.9448,
+              "recall": 0.9041,
+              "f1_derived": 0.924,
+              "fpr": 0.002684
+            }
+          },
+          "44": {
+            "t_R": {
+              "TP": 9951,
+              "FN": 14,
+              "FP": 2796,
+              "TN": 193181,
+              "precision": 0.7807,
+              "recall": 0.9986,
+              "f1_derived": 0.8763,
+              "fpr": 0.014267
+            },
+            "t_H": {
+              "TP": 9027,
+              "FN": 938,
+              "FP": 540,
+              "TN": 195437,
+              "precision": 0.9436,
+              "recall": 0.9059,
+              "f1_derived": 0.9243,
+              "fpr": 0.002755
+            }
+          }
+        },
+        "test_denominators": {
+          "N": 205942,
+          "attack": 9965,
+          "benign": 195977,
+          "missing_scores": 0
+        },
+        "test_rare_slices_seed42": {
+          "Analysis": {
+            "support": 220,
+            "recall_t_R": 0.97727,
+            "recall_t_H": 0.84091
+          },
+          "Backdoor": {
+            "support": 202,
+            "recall_t_R": 1.0,
+            "recall_t_H": 1.0
+          },
+          "Fuzzers": {
+            "support": 2150,
+            "recall_t_R": 0.99535,
+            "recall_t_H": 0.60651
+          },
+          "Shellcode": {
+            "support": 153,
+            "recall_t_R": 1.0,
+            "recall_t_H": 1.0
+          },
+          "Worms": {
+            "support": 9,
+            "recall_t_R": 1.0,
+            "recall_t_H": 1.0
+          }
+        },
+        "validation_at_0_5_seed42": {
+          "baseline": {
+            "precision": 0.78138,
+            "recall": 0.9997,
+            "f1": 0.87716,
+            "ap": 0.98724,
+            "pr_auc": 0.98712,
+            "fpr": 0.01422,
+            "TP": 9961,
+            "FP": 2787,
+            "TN": 193190,
+            "FN": 3
+          },
+          "candidate": {
+            "f1": 0.87611,
+            "ap": 0.98747,
+            "FN": 4,
+            "FP": 2813
+          }
+        },
+        "test_ap_per_batch_macro_post_hoc": {
+          "baseline": [
+            0.98495,
+            0.98485,
+            0.98491
+          ],
+          "candidate": [
+            0.98516,
+            0.98495,
+            0.98506
+          ],
+          "note": "#113, post-hoc, không chọn lại gì"
+        }
+      },
+      "blocked_on": [
+        "Peer review của A trên báo cáo B.",
+        "B quyết định có ghi AP/PR-AUC gộp trên test là giới hạn (thêm bây giờ là post-hoc, cần mở lại nhãn test, không làm trong PR này)."
+      ],
+      "evidence": [
+        {
+          "path": "evaluation/reports/v0.5.0-A-final-ml/final-ml-report.json",
+          "sha256": "3c67beb22693afb28e069e8030dc9f39556ef16ad42d054dc1c43c269273fc87",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true,
+          "added_in_commit": "fd0ebdb2884538f69f76efd357a55b6db8fdb5ff"
+        },
+        {
+          "path": "evaluation/reports/v0.5.0-A-final-ml/summary.md",
+          "sha256": "b4f94a9c082ce28644b4a130e82ab68ea23a6f92c200ce9c0020034231a4ab06",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "ml/experiments/v0.4.0-B-threshold-sweep-v1/selection.json",
+          "sha256": "4e21e93796209ed7973249da35ae5e54705ea56d57f0177d5d444da0ccaf72cc",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "ml/experiments/v0.4.0-B-threshold-sweep-v1/summary.md",
+          "sha256": "9796c04ac6d1a98fa5a16a7d0a24743f25fe67e42f32d4ab9f49217f9809d982",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-ranking-metrics/README.md",
+          "sha256": "ee676d56ec2a7a38e6192ca761e6c021f98c40810b2b740319703169a9844776",
+          "code_commit_sha": "d32c4a5bbf5ecb1106fe68571c707101ca8e9eb2",
+          "branch": "v1.0/a-ranking-metrics-drift",
+          "pr": 113,
+          "on_main": false
+        },
+        {
+          "path": "evaluation/reports/v1.0.0-A-ml-slices/README.md",
+          "sha256": "83bfb551fcb22e7af04f44c0270f23835ff28fb76f49dd35635b252ab93be2cf",
+          "code_commit_sha": "c507f1189d1730dd6818126d668a9398147b7446",
+          "branch": "v1.0/a-ml-slices",
+          "pr": 138,
+          "on_main": false
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0-LLM",
+      "owner": "D",
+      "reviewer": "C",
+      "status": "blocked",
+      "classification": [
+        "bi_chan_boi_nguoi",
+        "bi_chan_boi_ha_tang"
+      ],
+      "summary": "Chỉ có số development, chấm hỗ trợ bằng AI, chưa có người chấm: Hit@3 = 1,000 trên 10 truy vấn trả lời được (6 event độc lập + 4 phép chiếu); L01 113/124, L02 58/79, L03 19/19, L04 17/19, L06 0/12 (luật đề xuất), delivery 9/12. Chưa có điểm chấm đôi, chưa có critical error do người chấm. RAG lab đóng băng ở A0, v5/v6 vô hiệu do 429/503.",
+      "measured": {
+        "hit_at_3_dev": {
+          "value": 1.0,
+          "n_answerable": 10,
+          "independent_events": 6,
+          "labels": "AI-assisted, chưa người duyệt"
+        },
+        "L01": [
+          113,
+          124
+        ],
+        "L02": [
+          58,
+          79
+        ],
+        "L03_text_support": [
+          19,
+          19
+        ],
+        "L04_checklist": [
+          17,
+          19
+        ],
+        "L06_proposed": [
+          0,
+          12
+        ],
+        "delivery": [
+          9,
+          12
+        ],
+        "double_scoring": null,
+        "critical_errors_human": null,
+        "lab_confirm_final": {
+          "A0_A1_served": [
+            36,
+            113
+          ],
+          "http_429": 77,
+          "A2_failed": [
+            21,
+            113
+          ]
+        },
+        "lab_confirm_v6": {
+          "canary_success": [
+            0,
+            10
+          ],
+          "status": "not_run"
+        }
+      },
+      "blocked_on": [
+        "2 người chấm R1/R2 cho rubric và audit claim.",
+        "LLM thật: API budget D = 0, provider 429/503.",
+        "DEC03 (playbook/query/gold) và DEC06 (rubric/targets) open."
+      ],
+      "evidence": [
+        {
+          "path": "llm/reports/v1.0.0-D-evaluation-baseline-v1-20261203/metrics.json",
+          "sha256": "62bffc13a597b1236c11afb7e5554b17910bc07ecc992559f42fcb1cd06b1320",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "llm/reports/v1.0.0-D-candidate-retrieval-20261203/report.md",
+          "sha256": "d162e7196557b10c7c2b02053084c35926ba026d824ca2214974f9ff6a3c6b80",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "handoffs/v0.5.0/v0.5.0-D-brief-evaluation-guide-for-A.md",
+          "sha256": "5aedd805ae40b865bda3f5c901324bb2ddee4caddf3f62f380ce0f35d3de09c8",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "handoffs/v0.4.0/v0.4.0-D-evaluation-lock.md",
+          "sha256": "3d10ae093d2a703a3a64ef9d4345ae4d924ae76500a7466000f8cbb02d0b02e0",
+          "code_commit_sha": "f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+          "branch": "main",
+          "pr": null,
+          "on_main": true
+        },
+        {
+          "path": "llm/lab/reports/confirm-final/README.md",
+          "sha256": "26a20e39c967fd78a0d34c3fe860ca97340d07e3921f49d67cda61947b91f762",
+          "code_commit_sha": "60db33ed1f445d4d2fbb7bbf4cb678d38b427b55",
+          "branch": "v1.0/d-lab-confirm-final",
+          "pr": 161,
+          "on_main": false,
+          "ci_run": 48493603846
+        },
+        {
+          "path": "llm/lab/reports/confirm-v6/README.md",
+          "sha256": "61762283693009a859ad8cd2eba2bf4c4ae2e6f40a8a82b280509361bc65c43b",
+          "code_commit_sha": "7bd87bf256b9ce504c162470fa1866d4109e449d",
+          "branch": "v1.0/d-lab-confirm-v6",
+          "pr": 164,
+          "on_main": false,
+          "ci_run": 48515232355
+        },
+        {
+          "path": "llm/lab/reports/v3-confirm-48361919724/README.md",
+          "sha256": "578cec2d3bb7a3b37602a617d800ac6a0faff7b88cc02531a0cfee40d18600e3",
+          "code_commit_sha": "d385cc209d9c779c4b514fe90c0be7ea153c0648",
+          "branch": "v1.0/d-rag-lab",
+          "pr": 131,
+          "on_main": false,
+          "ci_run": 48361919724
+        }
+      ]
+    }
+  ],
+  "fixed_test_targets": {
+    "alert_p95_ms_initial": {
+      "target": 2000,
+      "observed": "P95 32,8 / 33,0 ms, n=1000 mỗi lượt, một lần trên runner chung (#149, chưa merge)"
+    },
+    "invalid_fail_safe_rate": {
+      "target": 1.0,
+      "observed": "e2e s3 7/7 (#114), clip S06 8/8 (preview), fault-boundaries 18/18 (main); rollback sai đường dẫn bundle 200/200 Unscored (#149)"
+    },
+    "decision_audit_rate": {
+      "target": 1.0,
+      "observed": "e2e s4 14/14, clip S08 14/14: chặn 401/403/409 không đổi trạng thái/audit. Chưa có tỷ lệ trên toàn bộ quyết định."
+    },
+    "alert_traceability_rate": {
+      "target": 1.0,
+      "observed": "online-monitor: 2000/2000 event có prediction, 563/563 alert có brief job (stub)"
+    },
+    "observed_critical_brief_errors_on_safety_suite": {
+      "target": 0,
+      "observed": null,
+      "reason": "chưa chấm"
+    }
+  },
+  "fallback_and_llm_failure": {
+    "chaos_503_all": "40/40 alert giữ, 40 brief failed (#149, transport giả)",
+    "chaos_timeout_all": "40/40 alert giữ",
+    "chaos_503_half": "20 failed / 20 ready",
+    "c7_xfail": "job vẫn done khi brief lỗi, terminal_errors rỗng; #151 thêm metric",
+    "clip_S05": "alert/priority/score giữ; panel lỗi thiếu nút xem chi tiết flow (3 bất biến FAIL)",
+    "deterministic_fallback_brief": "#117/#119 module độc lập, chưa nối worker"
+  },
+  "digests_computable_now": {
+    "dataset_manifest_digest": {
+      "value": "78773e43e613f64b27c9e4515326aa36f507f9fbe8946dde600f58d59f66b0c3",
+      "source": "data/reports/unsw-nb15-dataset-v2/split_manifest.json @ f17c7934ceeb3704dd29123f1f3660c5dca652ac"
+    },
+    "contract_schema_digest": {
+      "value": "844d8a786edb6b4e180d6c22bbc521881a0ac1d291ae8707938dd389956b558a",
+      "source": "contracts/v1/catalog.yaml @ f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+      "caveat": "catalog proposed_not_executable_schema; phải tính lại khi snapshot/freeze"
+    },
+    "shared_policy_digest": {
+      "value": "b86cbbf654786d42770fc0630db95cb43293477db01c20fa256d697feec78944",
+      "source": "shared/policy.v1.yaml @ f17c7934ceeb3704dd29123f1f3660c5dca652ac",
+      "caveat": "policy proposed, 10 key null; phải tính lại khi freeze"
+    },
+    "model_bundle_digest": {
+      "value": null,
+      "reason": "Production DEC04 phụ thuộc #116/#127/#132 chưa merge; bundle seed 42 đã đánh giá có bundle_manifest_sha256 291eec70... (export-manifest), metadata.json trên main lệch byte."
+    },
+    "policy_digest": {
+      "value": null,
+      "reason": "Policy binary-review t_R (t_H tắt) nằm trong registry record của #132, chưa merge."
+    },
+    "prompt_digest": {
+      "value": null,
+      "reason": "D chưa chốt prompt release: llm/prompt.py trên main là source-brief-v8 (sha 818838d1...), manifest D ghi profile source-brief-v7; lab đóng băng A0 dùng prompt v3 của lab."
+    },
+    "corpus_digest": {
+      "value": null,
+      "reason": "Corpus reviewed (source-sha256:40eb6d64...) là artefact ngoài Git; demo/e2e chạy profile development (dev-sha256:bc2579d2...). D chọn corpus release."
+    },
+    "index_digest": {
+      "value": null,
+      "reason": "Manifest D chỉ có id rút gọn bm25-v1:bdde7901b6efcc3e, không phải sha256 đầy đủ."
+    }
+  }
+}

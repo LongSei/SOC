@@ -1,0 +1,3697 @@
+{
+  "protocol": "data/protocols/ttl-drift.v1.json",
+  "protocol_sha256": "e7a445820f859fa8e77e8c06c263eebba17f539f0dd883fb42e11e37ce974875",
+  "commit": "448d4a144afbbcbb54fa0559dfe67f8b2963f397",
+  "labels_read": false,
+  "dataset_manifest_sha256": "9b0629f18cd2d92288d448a7aa603a4bc7ccd81abdbb598bdedd81b1cd44c7fc",
+  "rows": {
+    "V_A": 103124,
+    "V_B": 102817,
+    "train": 1647531
+  },
+  "state_model": {
+    "source": "default",
+    "registry": null,
+    "bundle": "ml/bundle",
+    "model_version": "v0.2.0_f2_optimized",
+    "threshold": 0.8500000000000002,
+    "threshold_source": "bundle_metadata",
+    "scoring_errors": 0
+  },
+  "flagged_share": {
+    "V_A": 0.056544,
+    "V_B": 0.057529,
+    "train": 0.057257
+  },
+  "support": {
+    "protocol": "soc-monitor-ttl-drift-v1",
+    "rows": 1647531,
+    "min_count": 10,
+    "key_format": {
+      "triple": "sttl|dttl|ct_state_ttl",
+      "state_triple": "state|sttl|dttl|ct_state_ttl"
+    },
+    "triple_keys_in_support": 32,
+    "state_triple_keys_in_support": 55,
+    "rows_in_triple_support": 1647480,
+    "rows_in_state_triple_support": 1647357
+  },
+  "v3_thresholds_used": {
+    "variant": "not_flagged/global",
+    "drift_threshold": 2.35,
+    "scales": null,
+    "missing_threshold": 0.15,
+    "dq_step": 0.2
+  },
+  "construction": {
+    "V_A": {
+      "P1": {
+        "rows": 51253,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 1460
+      },
+      "P2": {
+        "rows": 51871,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 648
+      }
+    },
+    "V_B": {
+      "P1": {
+        "rows": 51104,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 1309
+      },
+      "P2": {
+        "rows": 51713,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 399
+      }
+    },
+    "train": {
+      "P1": {
+        "rows": 818442,
+        "runs_available": 542,
+        "runs_used": 100,
+        "tail_rows_dropped": 424
+      },
+      "P2": {
+        "rows": 829089,
+        "runs_available": 533,
+        "runs_used": 100,
+        "tail_rows_dropped": 105
+      }
+    }
+  },
+  "thresholds": {
+    "features": {
+      "hi_ttl_share": {
+        "direction": "lower",
+        "null_windows_with_value": 264,
+        "threshold": null,
+        "null_extreme_V_A": 0.0,
+        "disabled_reason": "không có giá trị trên lưới thỏa luật biên"
+      },
+      "oos_triple": {
+        "direction": "upper",
+        "null_windows_with_value": 264,
+        "threshold": 0.02,
+        "null_extreme_V_A": 0.0
+      },
+      "oos_state_triple": {
+        "direction": "upper",
+        "null_windows_with_value": 264,
+        "threshold": 0.02,
+        "null_extreme_V_A": 0.004
+      },
+      "psi_sttl": {
+        "direction": "upper",
+        "null_windows_with_value": 264,
+        "threshold": 0.5,
+        "null_extreme_V_A": 0.080953
+      },
+      "psi_dttl": {
+        "direction": "upper",
+        "null_windows_with_value": 264,
+        "threshold": 1.75,
+        "null_extreme_V_A": 1.16381
+      },
+      "flagged_in_support": {
+        "direction": "lower",
+        "null_windows_with_value": 149,
+        "threshold": 0.75,
+        "null_extreme_V_A": 1.0
+      }
+    },
+    "channel": "OR các đặc trưng đang bật"
+  },
+  "summary": {
+    "V_A/benign_ttl@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 119,
+        "n": 264,
+        "rate": 0.450758,
+        "low": 0.391871,
+        "high": 0.511057,
+        "cluster_bootstrap_95": {
+          "low": 0.344697,
+          "high": 0.560606,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 4,
+        "n": 264,
+        "rate": 0.015152,
+        "low": 0.005907,
+        "high": 0.038303
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_state_triple": {
+          "k": 119,
+          "n": 264,
+          "rate": 0.450758,
+          "low": 0.391871,
+          "high": 0.511057
+        },
+        "psi_sttl": {
+          "k": 4,
+          "n": 264,
+          "rate": 0.015152,
+          "low": 0.005907,
+          "high": 0.038303
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        }
+      },
+      "flagged_in_support_insufficient": 264,
+      "flagged_share_mean": 0.0001,
+      "by_period": {
+        "P1": {
+          "k": 18,
+          "n": 132,
+          "rate": 0.136364,
+          "low": 0.088028,
+          "high": 0.205265
+        },
+        "P2": {
+          "k": 101,
+          "n": 132,
+          "rate": 0.765152,
+          "low": 0.685975,
+          "high": 0.829332
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.0,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.012,
+        "psi_sttl": 0.024193,
+        "psi_dttl": 0.057116,
+        "flagged_in_support": null
+      },
+      "v3_any_alarm": {
+        "k": 8,
+        "n": 264,
+        "rate": 0.030303,
+        "low": 0.015433,
+        "high": 0.058646
+      },
+      "v3_drift_alarm": {
+        "k": 8,
+        "n": 264,
+        "rate": 0.030303,
+        "low": 0.015433,
+        "high": 0.058646
+      }
+    },
+    "V_A/benign_ttl@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 92,
+        "n": 264,
+        "rate": 0.348485,
+        "low": 0.293552,
+        "high": 0.407763,
+        "cluster_bootstrap_95": {
+          "low": 0.25,
+          "high": 0.450758,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_state_triple": {
+          "k": 92,
+          "n": 264,
+          "rate": 0.348485,
+          "low": 0.293552,
+          "high": 0.407763
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        }
+      },
+      "flagged_in_support_insufficient": 176,
+      "flagged_share_mean": 0.0279,
+      "by_period": {
+        "P1": {
+          "k": 14,
+          "n": 132,
+          "rate": 0.106061,
+          "low": 0.064236,
+          "high": 0.170166
+        },
+        "P2": {
+          "k": 78,
+          "n": 132,
+          "rate": 0.590909,
+          "low": 0.505618,
+          "high": 0.671059
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.03,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.008,
+        "psi_sttl": 0.014403,
+        "psi_dttl": 0.008853,
+        "flagged_in_support": 1.0
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      }
+    },
+    "V_A/benign_ttl@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 38,
+        "n": 264,
+        "rate": 0.143939,
+        "low": 0.106698,
+        "high": 0.191394,
+        "cluster_bootstrap_95": {
+          "low": 0.094697,
+          "high": 0.200758,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_state_triple": {
+          "k": 38,
+          "n": 264,
+          "rate": 0.143939,
+          "low": 0.106698,
+          "high": 0.191394
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        }
+      },
+      "flagged_in_support_insufficient": 122,
+      "flagged_share_mean": 0.0459,
+      "by_period": {
+        "P1": {
+          "k": 6,
+          "n": 132,
+          "rate": 0.045455,
+          "low": 0.020996,
+          "high": 0.095621
+        },
+        "P2": {
+          "k": 32,
+          "n": 132,
+          "rate": 0.242424,
+          "low": 0.177275,
+          "high": 0.322142
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.048,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.002,
+        "psi_sttl": 0.005696,
+        "psi_dttl": 0.008853,
+        "flagged_in_support": 1.0
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      }
+    },
+    "V_A/hop_+1@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 177,
+        "n": 264,
+        "rate": 0.670455,
+        "low": 0.611664,
+        "high": 0.724356,
+        "cluster_bootstrap_95": {
+          "low": 0.568182,
+          "high": 0.768939,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 170,
+        "n": 264,
+        "rate": 0.643939,
+        "low": 0.584493,
+        "high": 0.699257
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 170,
+          "n": 264,
+          "rate": 0.643939,
+          "low": 0.584493,
+          "high": 0.699257
+        },
+        "oos_state_triple": {
+          "k": 177,
+          "n": 264,
+          "rate": 0.670455,
+          "low": 0.611664,
+          "high": 0.724356
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 149,
+          "n": 264,
+          "rate": 0.564394,
+          "low": 0.504082,
+          "high": 0.622859
+        }
+      },
+      "flagged_in_support_insufficient": 115,
+      "flagged_share_mean": 0.0571,
+      "by_period": {
+        "P1": {
+          "k": 45,
+          "n": 132,
+          "rate": 0.340909,
+          "low": 0.265569,
+          "high": 0.425247
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.068,
+        "oos_triple": 0.072,
+        "oos_state_triple": 0.072,
+        "psi_sttl": 0.005534,
+        "psi_dttl": 0.008853,
+        "flagged_in_support": 0.0
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      }
+    },
+    "V_A/hop_+1@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 156,
+        "n": 264,
+        "rate": 0.590909,
+        "low": 0.530709,
+        "high": 0.648501,
+        "cluster_bootstrap_95": {
+          "low": 0.473485,
+          "high": 0.704545,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 154,
+        "n": 264,
+        "rate": 0.583333,
+        "low": 0.523084,
+        "high": 0.641192
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 153,
+          "n": 264,
+          "rate": 0.579545,
+          "low": 0.519277,
+          "high": 0.637533
+        },
+        "oos_state_triple": {
+          "k": 155,
+          "n": 264,
+          "rate": 0.587121,
+          "low": 0.526895,
+          "high": 0.644849
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 148,
+          "n": 264,
+          "rate": 0.560606,
+          "low": 0.500292,
+          "high": 0.619181
+        }
+      },
+      "flagged_in_support_insufficient": 115,
+      "flagged_share_mean": 0.0571,
+      "by_period": {
+        "P1": {
+          "k": 27,
+          "n": 132,
+          "rate": 0.204545,
+          "low": 0.144556,
+          "high": 0.281245
+        },
+        "P2": {
+          "k": 129,
+          "n": 132,
+          "rate": 0.977273,
+          "low": 0.935311,
+          "high": 0.992241
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.07,
+        "oos_triple": 0.032,
+        "oos_state_triple": 0.034,
+        "psi_sttl": 0.005572,
+        "psi_dttl": 0.008853,
+        "flagged_in_support": 0.504762
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      }
+    },
+    "V_A/hop_+1@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 119,
+        "n": 264,
+        "rate": 0.450758,
+        "low": 0.391871,
+        "high": 0.511057,
+        "cluster_bootstrap_95": {
+          "low": 0.344697,
+          "high": 0.556818,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 119,
+        "n": 264,
+        "rate": 0.450758,
+        "low": 0.391871,
+        "high": 0.511057
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 117,
+          "n": 264,
+          "rate": 0.443182,
+          "low": 0.384499,
+          "high": 0.503494
+        },
+        "oos_state_triple": {
+          "k": 117,
+          "n": 264,
+          "rate": 0.443182,
+          "low": 0.384499,
+          "high": 0.503494
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 48,
+          "n": 264,
+          "rate": 0.181818,
+          "low": 0.139966,
+          "high": 0.232797
+        }
+      },
+      "flagged_in_support_insufficient": 115,
+      "flagged_share_mean": 0.0572,
+      "by_period": {
+        "P1": {
+          "k": 16,
+          "n": 132,
+          "rate": 0.121212,
+          "low": 0.076004,
+          "high": 0.187844
+        },
+        "P2": {
+          "k": 103,
+          "n": 132,
+          "rate": 0.780303,
+          "low": 0.7023,
+          "high": 0.842453
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.068,
+        "oos_triple": 0.012,
+        "oos_state_triple": 0.012,
+        "psi_sttl": 0.005572,
+        "psi_dttl": 0.008853,
+        "flagged_in_support": 0.789474
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      }
+    },
+    "V_A/hop_-1@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "flagged_in_support": {
+          "k": 138,
+          "n": 264,
+          "rate": 0.522727,
+          "low": 0.462583,
+          "high": 0.58222
+        }
+      },
+      "flagged_in_support_insufficient": 126,
+      "flagged_share_mean": 0.0462,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.0,
+        "oos_triple": 0.996,
+        "oos_state_triple": 0.996,
+        "psi_sttl": 8.261057,
+        "psi_dttl": 6.954252,
+        "flagged_in_support": 0.0
+      },
+      "v3_any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "v3_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      }
+    },
+    "V_A/hop_-1@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 174,
+          "n": 264,
+          "rate": 0.659091,
+          "low": 0.599996,
+          "high": 0.713623
+        },
+        "flagged_in_support": {
+          "k": 140,
+          "n": 264,
+          "rate": 0.530303,
+          "low": 0.470097,
+          "high": 0.58964
+        }
+      },
+      "flagged_in_support_insufficient": 122,
+      "flagged_share_mean": 0.0515,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.032,
+        "oos_triple": 0.496,
+        "oos_state_triple": 0.496,
+        "psi_sttl": 2.271307,
+        "psi_dttl": 2.139645,
+        "flagged_in_support": 0.555556
+      },
+      "v3_any_alarm": {
+        "k": 173,
+        "n": 264,
+        "rate": 0.655303,
+        "low": 0.596114,
+        "high": 0.710037
+      },
+      "v3_drift_alarm": {
+        "k": 173,
+        "n": 264,
+        "rate": 0.655303,
+        "low": 0.596114,
+        "high": 0.710037
+      }
+    },
+    "V_A/hop_-1@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 216,
+          "n": 264,
+          "rate": 0.818182,
+          "low": 0.767203,
+          "high": 0.860034
+        },
+        "psi_dttl": {
+          "k": 3,
+          "n": 264,
+          "rate": 0.011364,
+          "low": 0.003872,
+          "high": 0.032872
+        },
+        "flagged_in_support": {
+          "k": 27,
+          "n": 264,
+          "rate": 0.102273,
+          "low": 0.071244,
+          "high": 0.144711
+        }
+      },
+      "flagged_in_support_insufficient": 116,
+      "flagged_share_mean": 0.0547,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.054,
+        "oos_triple": 0.2,
+        "oos_state_triple": 0.2,
+        "psi_sttl": 0.662917,
+        "psi_dttl": 0.634374,
+        "flagged_in_support": 0.846154
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      }
+    },
+    "V_A/hop_-2@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "flagged_in_support": {
+          "k": 138,
+          "n": 264,
+          "rate": 0.522727,
+          "low": 0.462583,
+          "high": 0.58222
+        }
+      },
+      "flagged_in_support_insufficient": 126,
+      "flagged_share_mean": 0.0462,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.0,
+        "oos_triple": 0.996,
+        "oos_state_triple": 0.996,
+        "psi_sttl": 8.261057,
+        "psi_dttl": 6.969178,
+        "flagged_in_support": 0.0
+      },
+      "v3_any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "v3_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      }
+    },
+    "V_A/hop_-2@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 177,
+          "n": 264,
+          "rate": 0.670455,
+          "low": 0.611664,
+          "high": 0.724356
+        },
+        "flagged_in_support": {
+          "k": 141,
+          "n": 264,
+          "rate": 0.534091,
+          "low": 0.47386,
+          "high": 0.593344
+        }
+      },
+      "flagged_in_support_insufficient": 119,
+      "flagged_share_mean": 0.0516,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.03,
+        "oos_triple": 0.496,
+        "oos_state_triple": 0.498,
+        "psi_sttl": 2.300463,
+        "psi_dttl": 2.139645,
+        "flagged_in_support": 0.528302
+      },
+      "v3_any_alarm": {
+        "k": 178,
+        "n": 264,
+        "rate": 0.674242,
+        "low": 0.615562,
+        "high": 0.727925
+      },
+      "v3_drift_alarm": {
+        "k": 178,
+        "n": 264,
+        "rate": 0.674242,
+        "low": 0.615562,
+        "high": 0.727925
+      }
+    },
+    "V_A/hop_-2@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 210,
+          "n": 264,
+          "rate": 0.795455,
+          "low": 0.742724,
+          "high": 0.83971
+        },
+        "psi_dttl": {
+          "k": 4,
+          "n": 264,
+          "rate": 0.015152,
+          "low": 0.005907,
+          "high": 0.038303
+        },
+        "flagged_in_support": {
+          "k": 31,
+          "n": 264,
+          "rate": 0.117424,
+          "low": 0.083969,
+          "high": 0.161853
+        }
+      },
+      "flagged_in_support_insufficient": 116,
+      "flagged_share_mean": 0.0551,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.052,
+        "oos_triple": 0.2,
+        "oos_state_triple": 0.2,
+        "psi_sttl": 0.644776,
+        "psi_dttl": 0.60627,
+        "flagged_in_support": 0.833333
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      }
+    },
+    "V_A/hop_-5@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "flagged_in_support": {
+          "k": 138,
+          "n": 264,
+          "rate": 0.522727,
+          "low": 0.462583,
+          "high": 0.58222
+        }
+      },
+      "flagged_in_support_insufficient": 126,
+      "flagged_share_mean": 0.0462,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.0,
+        "oos_triple": 0.996,
+        "oos_state_triple": 0.996,
+        "psi_sttl": 8.261057,
+        "psi_dttl": 7.008722,
+        "flagged_in_support": 0.0
+      },
+      "v3_any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "v3_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      }
+    },
+    "V_A/hop_-5@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 180,
+          "n": 264,
+          "rate": 0.681818,
+          "low": 0.623369,
+          "high": 0.735052
+        },
+        "flagged_in_support": {
+          "k": 136,
+          "n": 264,
+          "rate": 0.515152,
+          "low": 0.455082,
+          "high": 0.574787
+        }
+      },
+      "flagged_in_support_insufficient": 120,
+      "flagged_share_mean": 0.0516,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.032,
+        "oos_triple": 0.496,
+        "oos_state_triple": 0.5,
+        "psi_sttl": 2.290691,
+        "psi_dttl": 2.122326,
+        "flagged_in_support": 0.5625
+      },
+      "v3_any_alarm": {
+        "k": 170,
+        "n": 264,
+        "rate": 0.643939,
+        "low": 0.584493,
+        "high": 0.699257
+      },
+      "v3_drift_alarm": {
+        "k": 170,
+        "n": 264,
+        "rate": 0.643939,
+        "low": 0.584493,
+        "high": 0.699257
+      }
+    },
+    "V_A/hop_-5@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 217,
+          "n": 264,
+          "rate": 0.82197,
+          "low": 0.771307,
+          "high": 0.863397
+        },
+        "psi_dttl": {
+          "k": 1,
+          "n": 264,
+          "rate": 0.003788,
+          "low": 0.000669,
+          "high": 0.02114
+        },
+        "flagged_in_support": {
+          "k": 21,
+          "n": 264,
+          "rate": 0.079545,
+          "low": 0.052614,
+          "high": 0.118537
+        }
+      },
+      "flagged_in_support_insufficient": 117,
+      "flagged_share_mean": 0.0547,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.052,
+        "oos_triple": 0.2,
+        "oos_state_triple": 0.2,
+        "psi_sttl": 0.649616,
+        "psi_dttl": 0.623741,
+        "flagged_in_support": 0.84375
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      }
+    },
+    "V_A/null": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_state_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        }
+      },
+      "flagged_in_support_insufficient": 115,
+      "flagged_share_mean": 0.0572,
+      "by_period": {
+        "P1": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.07,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.0,
+        "psi_sttl": 0.005572,
+        "psi_dttl": 0.008853,
+        "flagged_in_support": 1.0
+      },
+      "v3_any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "v3_drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371
+      },
+      "run_any_alarm": {
+        "k": 0,
+        "n": 66,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.055003
+      }
+    },
+    "V_B/benign_ttl@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 118,
+        "n": 264,
+        "rate": 0.44697,
+        "low": 0.388184,
+        "high": 0.507277,
+        "cluster_bootstrap_95": {
+          "low": 0.344697,
+          "high": 0.55303,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 4,
+        "n": 264,
+        "rate": 0.015152,
+        "low": 0.005907,
+        "high": 0.038303
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_state_triple": {
+          "k": 118,
+          "n": 264,
+          "rate": 0.44697,
+          "low": 0.388184,
+          "high": 0.507277
+        },
+        "psi_sttl": {
+          "k": 4,
+          "n": 264,
+          "rate": 0.015152,
+          "low": 0.005907,
+          "high": 0.038303
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        }
+      },
+      "flagged_in_support_insufficient": 264,
+      "flagged_share_mean": 0.0,
+      "by_period": {
+        "P1": {
+          "k": 15,
+          "n": 132,
+          "rate": 0.113636,
+          "low": 0.070086,
+          "high": 0.179039
+        },
+        "P2": {
+          "k": 103,
+          "n": 132,
+          "rate": 0.780303,
+          "low": 0.7023,
+          "high": 0.842453
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.0,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.012,
+        "psi_sttl": 0.024193,
+        "psi_dttl": 0.045692,
+        "flagged_in_support": null
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/benign_ttl@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 97,
+        "n": 264,
+        "rate": 0.367424,
+        "low": 0.311558,
+        "high": 0.427093,
+        "cluster_bootstrap_95": {
+          "low": 0.268939,
+          "high": 0.473485,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_state_triple": {
+          "k": 97,
+          "n": 264,
+          "rate": 0.367424,
+          "low": 0.311558,
+          "high": 0.427093
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        }
+      },
+      "flagged_in_support_insufficient": 164,
+      "flagged_share_mean": 0.0287,
+      "by_period": {
+        "P1": {
+          "k": 11,
+          "n": 132,
+          "rate": 0.083333,
+          "low": 0.047168,
+          "high": 0.143065
+        },
+        "P2": {
+          "k": 86,
+          "n": 132,
+          "rate": 0.651515,
+          "low": 0.566988,
+          "high": 0.727473
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.028,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.008,
+        "psi_sttl": 0.008354,
+        "psi_dttl": 0.00751,
+        "flagged_in_support": 1.0
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/benign_ttl@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 46,
+        "n": 264,
+        "rate": 0.174242,
+        "low": 0.133248,
+        "high": 0.224581,
+        "cluster_bootstrap_95": {
+          "low": 0.109848,
+          "high": 0.25,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_state_triple": {
+          "k": 46,
+          "n": 264,
+          "rate": 0.174242,
+          "low": 0.133248,
+          "high": 0.224581
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        }
+      },
+      "flagged_in_support_insufficient": 123,
+      "flagged_share_mean": 0.0452,
+      "by_period": {
+        "P1": {
+          "k": 6,
+          "n": 132,
+          "rate": 0.045455,
+          "low": 0.020996,
+          "high": 0.095621
+        },
+        "P2": {
+          "k": 40,
+          "n": 132,
+          "rate": 0.30303,
+          "low": 0.231117,
+          "high": 0.386084
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.052,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.004,
+        "psi_sttl": 0.005534,
+        "psi_dttl": 0.008409,
+        "flagged_in_support": 1.0
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/hop_+1@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 173,
+        "n": 264,
+        "rate": 0.655303,
+        "low": 0.596114,
+        "high": 0.710037,
+        "cluster_bootstrap_95": {
+          "low": 0.55303,
+          "high": 0.75767,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 164,
+        "n": 264,
+        "rate": 0.621212,
+        "low": 0.561354,
+        "high": 0.677593
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 164,
+          "n": 264,
+          "rate": 0.621212,
+          "low": 0.561354,
+          "high": 0.677593
+        },
+        "oos_state_triple": {
+          "k": 173,
+          "n": 264,
+          "rate": 0.655303,
+          "low": 0.596114,
+          "high": 0.710037
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 148,
+          "n": 264,
+          "rate": 0.560606,
+          "low": 0.500292,
+          "high": 0.619181
+        }
+      },
+      "flagged_in_support_insufficient": 116,
+      "flagged_share_mean": 0.057,
+      "by_period": {
+        "P1": {
+          "k": 41,
+          "n": 132,
+          "rate": 0.310606,
+          "low": 0.237962,
+          "high": 0.393962
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.06,
+        "oos_triple": 0.072,
+        "oos_state_triple": 0.072,
+        "psi_sttl": 0.004195,
+        "psi_dttl": 0.009862,
+        "flagged_in_support": 0.0
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/hop_+1@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 153,
+        "n": 264,
+        "rate": 0.579545,
+        "low": 0.519277,
+        "high": 0.637533,
+        "cluster_bootstrap_95": {
+          "low": 0.465909,
+          "high": 0.69697,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 150,
+        "n": 264,
+        "rate": 0.568182,
+        "low": 0.507876,
+        "high": 0.626532
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 149,
+          "n": 264,
+          "rate": 0.564394,
+          "low": 0.504082,
+          "high": 0.622859
+        },
+        "oos_state_triple": {
+          "k": 152,
+          "n": 264,
+          "rate": 0.575758,
+          "low": 0.515473,
+          "high": 0.633869
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 143,
+          "n": 264,
+          "rate": 0.541667,
+          "low": 0.481395,
+          "high": 0.600743
+        }
+      },
+      "flagged_in_support_insufficient": 116,
+      "flagged_share_mean": 0.0572,
+      "by_period": {
+        "P1": {
+          "k": 24,
+          "n": 132,
+          "rate": 0.181818,
+          "low": 0.125335,
+          "high": 0.256297
+        },
+        "P2": {
+          "k": 129,
+          "n": 132,
+          "rate": 0.977273,
+          "low": 0.935311,
+          "high": 0.992241
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.06,
+        "oos_triple": 0.032,
+        "oos_state_triple": 0.032,
+        "psi_sttl": 0.004195,
+        "psi_dttl": 0.009862,
+        "flagged_in_support": 0.52
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/hop_+1@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 110,
+        "n": 264,
+        "rate": 0.416667,
+        "low": 0.358808,
+        "high": 0.476916,
+        "cluster_bootstrap_95": {
+          "low": 0.32197,
+          "high": 0.515152,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 110,
+        "n": 264,
+        "rate": 0.416667,
+        "low": 0.358808,
+        "high": 0.476916
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 108,
+          "n": 264,
+          "rate": 0.409091,
+          "low": 0.351499,
+          "high": 0.469291
+        },
+        "oos_state_triple": {
+          "k": 108,
+          "n": 264,
+          "rate": 0.409091,
+          "low": 0.351499,
+          "high": 0.469291
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 41,
+          "n": 264,
+          "rate": 0.155303,
+          "low": 0.11659,
+          "high": 0.203904
+        }
+      },
+      "flagged_in_support_insufficient": 116,
+      "flagged_share_mean": 0.0572,
+      "by_period": {
+        "P1": {
+          "k": 15,
+          "n": 132,
+          "rate": 0.113636,
+          "low": 0.070086,
+          "high": 0.179039
+        },
+        "P2": {
+          "k": 95,
+          "n": 132,
+          "rate": 0.719697,
+          "low": 0.637699,
+          "high": 0.789269
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.06,
+        "oos_triple": 0.012,
+        "oos_state_triple": 0.016,
+        "psi_sttl": 0.004195,
+        "psi_dttl": 0.009862,
+        "flagged_in_support": 0.8
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/hop_-1@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "flagged_in_support": {
+          "k": 131,
+          "n": 264,
+          "rate": 0.496212,
+          "low": 0.436388,
+          "high": 0.556144
+        }
+      },
+      "flagged_in_support_insufficient": 133,
+      "flagged_share_mean": 0.047,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.0,
+        "oos_triple": 0.996,
+        "oos_state_triple": 0.996,
+        "psi_sttl": 8.699732,
+        "psi_dttl": 7.26147,
+        "flagged_in_support": 0.0
+      },
+      "v3_any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "v3_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      }
+    },
+    "V_B/hop_-1@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 176,
+          "n": 264,
+          "rate": 0.666667,
+          "low": 0.607771,
+          "high": 0.720782
+        },
+        "flagged_in_support": {
+          "k": 136,
+          "n": 264,
+          "rate": 0.515152,
+          "low": 0.455082,
+          "high": 0.574787
+        }
+      },
+      "flagged_in_support_insufficient": 121,
+      "flagged_share_mean": 0.0523,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.032,
+        "oos_triple": 0.494,
+        "oos_state_triple": 0.496,
+        "psi_sttl": 2.377884,
+        "psi_dttl": 2.19777,
+        "flagged_in_support": 0.555556
+      },
+      "v3_any_alarm": {
+        "k": 183,
+        "n": 264,
+        "rate": 0.693182,
+        "low": 0.635112,
+        "high": 0.74571
+      },
+      "v3_drift_alarm": {
+        "k": 183,
+        "n": 264,
+        "rate": 0.693182,
+        "low": 0.635112,
+        "high": 0.74571
+      }
+    },
+    "V_B/hop_-1@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 226,
+          "n": 264,
+          "rate": 0.856061,
+          "low": 0.808606,
+          "high": 0.893302
+        },
+        "psi_dttl": {
+          "k": 2,
+          "n": 264,
+          "rate": 0.007576,
+          "low": 0.00208,
+          "high": 0.027196
+        },
+        "flagged_in_support": {
+          "k": 27,
+          "n": 264,
+          "rate": 0.102273,
+          "low": 0.071244,
+          "high": 0.144711
+        }
+      },
+      "flagged_in_support_insufficient": 121,
+      "flagged_share_mean": 0.0551,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.048,
+        "oos_triple": 0.196,
+        "oos_state_triple": 0.196,
+        "psi_sttl": 0.683325,
+        "psi_dttl": 0.622512,
+        "flagged_in_support": 0.833333
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/hop_-2@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "flagged_in_support": {
+          "k": 131,
+          "n": 264,
+          "rate": 0.496212,
+          "low": 0.436388,
+          "high": 0.556144
+        }
+      },
+      "flagged_in_support_insufficient": 133,
+      "flagged_share_mean": 0.047,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.0,
+        "oos_triple": 0.996,
+        "oos_state_triple": 0.996,
+        "psi_sttl": 8.862098,
+        "psi_dttl": 7.26147,
+        "flagged_in_support": 0.0
+      },
+      "v3_any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "v3_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      }
+    },
+    "V_B/hop_-2@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 171,
+          "n": 264,
+          "rate": 0.647727,
+          "low": 0.588363,
+          "high": 0.702854
+        },
+        "flagged_in_support": {
+          "k": 139,
+          "n": 264,
+          "rate": 0.526515,
+          "low": 0.466338,
+          "high": 0.585931
+        }
+      },
+      "flagged_in_support_insufficient": 120,
+      "flagged_share_mean": 0.0521,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.03,
+        "oos_triple": 0.496,
+        "oos_state_triple": 0.496,
+        "psi_sttl": 2.328704,
+        "psi_dttl": 2.179054,
+        "flagged_in_support": 0.543561
+      },
+      "v3_any_alarm": {
+        "k": 186,
+        "n": 264,
+        "rate": 0.704545,
+        "low": 0.646893,
+        "high": 0.75633
+      },
+      "v3_drift_alarm": {
+        "k": 186,
+        "n": 264,
+        "rate": 0.704545,
+        "low": 0.646893,
+        "high": 0.75633
+      }
+    },
+    "V_B/hop_-2@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 229,
+          "n": 264,
+          "rate": 0.867424,
+          "low": 0.821202,
+          "high": 0.903107
+        },
+        "psi_dttl": {
+          "k": 5,
+          "n": 264,
+          "rate": 0.018939,
+          "low": 0.008116,
+          "high": 0.043562
+        },
+        "flagged_in_support": {
+          "k": 25,
+          "n": 264,
+          "rate": 0.094697,
+          "low": 0.064966,
+          "high": 0.136054
+        }
+      },
+      "flagged_in_support_insufficient": 118,
+      "flagged_share_mean": 0.0553,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.048,
+        "oos_triple": 0.2,
+        "oos_state_triple": 0.2,
+        "psi_sttl": 0.715503,
+        "psi_dttl": 0.633073,
+        "flagged_in_support": 0.825558
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/hop_-5@1": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "flagged_in_support": {
+          "k": 131,
+          "n": 264,
+          "rate": 0.496212,
+          "low": 0.436388,
+          "high": 0.556144
+        }
+      },
+      "flagged_in_support_insufficient": 133,
+      "flagged_share_mean": 0.047,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.0,
+        "oos_triple": 0.996,
+        "oos_state_triple": 1.0,
+        "psi_sttl": 8.862098,
+        "psi_dttl": 7.26147,
+        "flagged_in_support": 0.0
+      },
+      "v3_any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "v3_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      }
+    },
+    "V_B/hop_-5@0.5": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_dttl": {
+          "k": 174,
+          "n": 264,
+          "rate": 0.659091,
+          "low": 0.599996,
+          "high": 0.713623
+        },
+        "flagged_in_support": {
+          "k": 138,
+          "n": 264,
+          "rate": 0.522727,
+          "low": 0.462583,
+          "high": 0.58222
+        }
+      },
+      "flagged_in_support_insufficient": 120,
+      "flagged_share_mean": 0.0521,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.024,
+        "oos_triple": 0.5,
+        "oos_state_triple": 0.5,
+        "psi_sttl": 2.377884,
+        "psi_dttl": 2.273894,
+        "flagged_in_support": 0.542262
+      },
+      "v3_any_alarm": {
+        "k": 189,
+        "n": 264,
+        "rate": 0.715909,
+        "low": 0.658715,
+        "high": 0.76691
+      },
+      "v3_drift_alarm": {
+        "k": 189,
+        "n": 264,
+        "rate": 0.715909,
+        "low": 0.658715,
+        "high": 0.76691
+      }
+    },
+    "V_B/hop_-5@0.2": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "oos_state_triple": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "psi_sttl": {
+          "k": 228,
+          "n": 264,
+          "rate": 0.863636,
+          "low": 0.816993,
+          "high": 0.899849
+        },
+        "psi_dttl": {
+          "k": 4,
+          "n": 264,
+          "rate": 0.015152,
+          "low": 0.005907,
+          "high": 0.038303
+        },
+        "flagged_in_support": {
+          "k": 19,
+          "n": 264,
+          "rate": 0.07197,
+          "low": 0.046555,
+          "high": 0.109662
+        }
+      },
+      "flagged_in_support_insufficient": 117,
+      "flagged_share_mean": 0.055,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.05,
+        "oos_triple": 0.2,
+        "oos_state_triple": 0.2,
+        "psi_sttl": 0.702714,
+        "psi_dttl": 0.656625,
+        "flagged_in_support": 0.846154
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      }
+    },
+    "V_B/null": {
+      "windows": 264,
+      "ttl_drift_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "oos_state_triple": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_sttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "psi_dttl": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 264,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.014342
+        }
+      },
+      "flagged_in_support_insufficient": 116,
+      "flagged_share_mean": 0.0572,
+      "by_period": {
+        "P1": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.06,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.0,
+        "psi_sttl": 0.004195,
+        "psi_dttl": 0.009862,
+        "flagged_in_support": 1.0
+      },
+      "v3_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "v3_drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196
+      },
+      "run_any_alarm": {
+        "k": 0,
+        "n": 66,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.055003
+      }
+    },
+    "train/null": {
+      "windows": 800,
+      "ttl_drift_alarm": {
+        "k": 4,
+        "n": 800,
+        "rate": 0.005,
+        "low": 0.001946,
+        "high": 0.012785,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.015,
+          "clusters": 200
+        }
+      },
+      "listed_features_only_alarm": {
+        "k": 4,
+        "n": 800,
+        "rate": 0.005,
+        "low": 0.001946,
+        "high": 0.012785
+      },
+      "by_feature": {
+        "hi_ttl_share": {
+          "k": 0,
+          "n": 800,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.004779
+        },
+        "oos_triple": {
+          "k": 0,
+          "n": 800,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.004779
+        },
+        "oos_state_triple": {
+          "k": 0,
+          "n": 800,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.004779
+        },
+        "psi_sttl": {
+          "k": 4,
+          "n": 800,
+          "rate": 0.005,
+          "low": 0.001946,
+          "high": 0.012785
+        },
+        "psi_dttl": {
+          "k": 1,
+          "n": 800,
+          "rate": 0.00125,
+          "low": 0.000221,
+          "high": 0.007046
+        },
+        "flagged_in_support": {
+          "k": 0,
+          "n": 800,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.004779
+        }
+      },
+      "flagged_in_support_insufficient": 365,
+      "flagged_share_mean": 0.0527,
+      "by_period": {
+        "P1": {
+          "k": 0,
+          "n": 400,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.009512
+        },
+        "P2": {
+          "k": 4,
+          "n": 400,
+          "rate": 0.01,
+          "low": 0.003895,
+          "high": 0.025427
+        }
+      },
+      "feature_medians": {
+        "hi_ttl_share": 0.052,
+        "oos_triple": 0.0,
+        "oos_state_triple": 0.0,
+        "psi_sttl": 0.008282,
+        "psi_dttl": 0.013904,
+        "flagged_in_support": 1.0
+      },
+      "v3_any_alarm": {
+        "k": 9,
+        "n": 800,
+        "rate": 0.01125,
+        "low": 0.00593,
+        "high": 0.021242
+      },
+      "v3_drift_alarm": {
+        "k": 9,
+        "n": 800,
+        "rate": 0.01125,
+        "low": 0.00593,
+        "high": 0.021242
+      },
+      "run_any_alarm": {
+        "k": 1,
+        "n": 200,
+        "rate": 0.005,
+        "low": 0.000883,
+        "high": 0.027774
+      }
+    }
+  },
+  "acceptance": {
+    "T1_hop_minus1_full_detect_ge_0.95": true,
+    "T2_benign_ttl_full_detect_ge_0.95": false,
+    "T3_null_false_alarm_le_0.01": true,
+    "details": {
+      "hop_-1@1_V_B": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "benign_ttl@1_V_B": {
+        "k": 118,
+        "n": 264,
+        "rate": 0.44697,
+        "low": 0.388184,
+        "high": 0.507277,
+        "cluster_bootstrap_95": {
+          "low": 0.344697,
+          "high": 0.55303,
+          "clusters": 66
+        }
+      },
+      "null_V_B": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 556.1
+}

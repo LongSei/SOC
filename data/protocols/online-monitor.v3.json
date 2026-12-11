@@ -1,0 +1,81 @@
+{
+  "protocol_version": "soc-online-monitor-v3-calibration",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-10",
+  "supersedes_for_thresholds": "Ngưỡng PSI 0,25 và tỷ lệ thiếu 0,20 của soc-online-monitor-v2. Run control CI 48295764535 không có dịch có chủ đích vẫn PSI alarm 2/5 cửa sổ, nên nối cảnh báo Grafana sẽ gây mệt mỏi. Luật reference (500 event not_flagged đầu run) và cửa sổ (250 event) của v2 giữ nguyên; protocol v2 không bị sửa.",
+  "tools": ["evaluation/monitor_calibration.py", "evaluation/monitor_live.py"],
+  "data": {
+    "source": "Dataset v2 dựng lại từ raw trên máy thuê, phải khớp 12/12 hash của data/reports/unsw-nb15-dataset-v2/split_manifest.json. Không dùng test.",
+    "calibration": "V_A = validation có int(sha256(record_id), 16) % 2 == 0 (103.124 dòng). Chỉ V_A được dùng để chọn ngưỡng và biến thể.",
+    "confirmation": "V_B = validation có parity 1 (102.817 dòng). Ngưỡng đóng băng trước khi đọc kết quả V_B; mọi điều kiện chấp nhận đo trên V_B.",
+    "descriptive_only": "Train (cùng cách dựng cửa sổ, tối đa 100 run mỗi đợt, lấy cách đều) và cửa sổ trộn ngẫu nhiên. Không dùng để chọn ngưỡng.",
+    "periods": "P1: stime trước 2015-02-01 (đợt 22/01), P2: từ 2015-02-01 (đợt 17-18/02). Mỗi (tập, đợt) sắp theo (stime, record_id).",
+    "labels": "Không đọc nhãn ở bất kỳ bước nào. Trạng thái not_flagged lấy từ model production chấm lại trên máy thuê."
+  },
+  "production_model_for_state": "Model production phân giải theo cùng luật của evaluation/online_pipeline.py: ml/registry/models.v1.json nếu có entry stage production, nếu không thì ml/bundle với ngưỡng của bundle. Trên base của nhánh này registry chưa có nên là ml/bundle (v0.2.0_f2_optimized, ngưỡng 0,85). not_flagged nghĩa là chấm thành công và binary_prediction = 0 (chế độ binary-review).",
+  "null_windows": {
+    "primary_contiguous": "Trong mỗi (tập, đợt), đi tuần tự từ đầu: một run gồm reference là 500 event not_flagged đầu tiên kể từ vị trí bắt đầu (event bị gắn cờ trong giai đoạn khởi động bị bỏ khỏi reference nhưng vẫn tính vị trí), rồi 4 cửa sổ 250 event liên tiếp (mọi trạng thái) ngay sau event đóng reference. Run kế tiếp bắt đầu ngay sau run trước, không chồng lấn. Run không đủ 4 cửa sổ ở cuối đợt bị bỏ và được đếm. Đây là null giống run control trong CI (luồng liên tiếp cùng đợt ghi, gồm dao động tự nhiên theo thời gian).",
+    "shuffled_descriptive": "Cùng cách dựng sau khi trộn ngẫu nhiên thứ tự trong từng (tập, đợt) với seed 42. Chỉ đo nền nhiễu lấy mẫu.",
+    "unit": "Cửa sổ. Báo thêm tỷ lệ theo run (có ít nhất một cửa sổ alarm) và khoảng tin cậy bootstrap theo cụm run (2.000 lần, seed 42) vì các cửa sổ cùng run dùng chung reference."
+  },
+  "channels": {
+    "drift": "Chỉ 40 feature không thuộc ba cột FTP/HTTP. PSI từng feature giữa cửa sổ và reference (bins như v2: numeric 9 quantile nội, categorical top-15 + other, bin thiếu riêng). Ba cột FTP/HTTP không vào kênh này.",
+    "capture_trace": "Ba cột ct_flw_http_mthd, is_ftp_login, ct_ftp_cmd: thống kê D = max qua ba cột của |tỷ lệ thiếu cửa sổ - tỷ lệ thiếu reference|. Alarm riêng, không gộp vào kênh drift. PSI trên giá trị quan sát được của ba cột chỉ báo cáo.",
+    "data_quality": "40 cột ngoài ba cột FTP/HTTP: alarm khi tỷ lệ thiếu cửa sổ - tỷ lệ thiếu reference >= 0,20 (giữ như v2).",
+    "any_alarm": "drift hoặc capture_trace hoặc data_quality. Đây là tín hiệu mà một cảnh báo Grafana gộp sẽ bắn, nên luật báo động giả đo trên any_alarm."
+  },
+  "drift_variants": {
+    "scope": {
+      "all": "PSI trên mọi event của cửa sổ (như v2).",
+      "not_flagged": "PSI chỉ trên event not_flagged của cửa sổ (model chấm lại sau biến đổi tổng hợp). Nếu cửa sổ có dưới 100 event not_flagged thì kênh drift của cửa sổ đó là insufficient, không alarm, được đếm."
+    },
+    "statistic": {
+      "global": "M = max_j PSI_j; alarm khi M >= T. Lưới T: 0,25 đến 5,00 bước 0,05.",
+      "standardized": "s_j = max(0,05; phân vị 90 của PSI_j trên cửa sổ null liên tiếp V_A); M = max_j PSI_j / s_j; alarm khi M >= T (ngưỡng từng feature T * s_j). Lưới T: 1,0 đến 20,0 bước 0,1."
+    },
+    "candidates": ["all/global", "all/standardized", "not_flagged/global", "not_flagged/standardized"]
+  },
+  "threshold_selection_on_V_A": {
+    "drift": "Với mỗi biến thể, T = giá trị nhỏ nhất trên lưới sao cho tỷ lệ cửa sổ null liên tiếp V_A có drift alarm <= 0,03.",
+    "capture_trace": "T_miss = giá trị nhỏ nhất trên lưới 0,05 đến 0,50 bước 0,05 sao cho tỷ lệ cửa sổ null liên tiếp V_A có D >= T_miss là <= 0,01.",
+    "data_quality": "Giữ 0,20, không hiệu chỉnh.",
+    "variant_choice": "Chọn biến thể có trung bình tỷ lệ phát hiện (any_alarm) qua bốn dịch tổng hợp chính trên V_A cao nhất. Chênh <= 0,01 coi là hòa; khi hòa ưu tiên theo thứ tự all/global, all/standardized, not_flagged/global, not_flagged/standardized (đơn giản trước).",
+    "margin_note": "Mục tiêu 0,03 + 0,01 trên V_A chừa biên cho luật 0,05 trên V_B."
+  },
+  "synthetic_shifts": {
+    "rule": "Áp lên 4 cửa sổ của mỗi run null liên tiếp (reference không đổi), seed theo (tập, đợt, chỉ số run). Không tạo nhãn detection cho dữ liệu đã sửa.",
+    "primary": {
+      "S1_mix_other_period_50": "Thay ngẫu nhiên 50% event của mỗi cửa sổ bằng event của đợt còn lại trong cùng tập (lấy từ một block liên tiếp 1.000 event bắt đầu ở vị trí ngẫu nhiên theo seed), giữ vị trí.",
+      "S2_bytes_x2": "sbytes và dbytes nhân 2 cho mọi event của cửa sổ.",
+      "S3_ftp_http_encoding_50": "Ở 50% event của cửa sổ đổi cách mã hóa ba cột FTP/HTTP: giá trị quan sát thành thiếu, giá trị thiếu thành 0 (kiểu lệch đã thấy ở #115 và #126).",
+      "S4_scale_noise_0.5": "Nhân từng event với exp(N(0; 0,5)) độc lập cho 14 cột liên tục: dur, sbytes, dbytes, sload, dload, sjit, djit, sintpkt, dintpkt, tcprtt, synack, ackdat, smeansz, dmeansz."
+    },
+    "dose_descriptive": {
+      "S1": [0.10, 0.25],
+      "S2": [1.25, 1.5, 3.0],
+      "S3": [0.10, 0.25],
+      "S4": [0.25, 1.0]
+    },
+    "real_period_shift": "P1->P2 thật: reference của run i ở P1, 4 cửa sổ lấy từ run (i mod số run P2) ở P2 cùng tập. Báo thêm P2->P1 (mô tả)."
+  },
+  "acceptance_declared_now": [
+    "C1: Trên V_B, số cửa sổ null liên tiếp >= 20 và tỷ lệ any_alarm <= 0,05 (báo ước lượng điểm kèm khoảng Wilson 95% và bootstrap cụm run).",
+    "C2: Trên V_B, mỗi dịch tổng hợp chính S1-S4 có tỷ lệ cửa sổ any_alarm >= 0,80.",
+    "C3: Trên V_B, dịch P1->P2 thật có tỷ lệ cửa sổ any_alarm >= 0,80."
+  ],
+  "descriptive_only": [
+    "Tỷ lệ alarm của từng kênh, theo đợt, theo run; luật kéo dài (cùng kênh drift alarm ở hai cửa sổ liên tiếp) như phương án cho rule Grafana.",
+    "Phát hiện chỉ bằng kênh drift (không có ba cột FTP/HTTP) cho S1-S4 và P1->P2.",
+    "Dose-response của các dịch tổng hợp; null trộn ngẫu nhiên; null trên train.",
+    "Áp ngưỡng mới vào hai run CI control/shift của monitor v2 (cohort lấy từ validation trộn V_A và V_B, nên không độc lập với calibration).",
+    "Tỷ lệ event bị gắn cờ trong cửa sổ null có alarm (không dùng nhãn)."
+  ],
+  "limits": [
+    "Null liên tiếp trên V_A/V_B có mật độ 5% luồng gốc (cách nhau theo thời gian thưa hơn luồng thật), train 80%; dao động theo thời gian trong 1.000 event vì vậy khác luồng production thật.",
+    "Validation đã dùng chọn model và ngưỡng model; ở đây chỉ dùng cho monitor không nhãn.",
+    "Hai đợt ghi UNSW không đại diện mọi kiểu dịch production; dịch tổng hợp do A tự chọn trước, không phải danh mục đầy đủ.",
+    "Ngưỡng gắn với reference 500 và cửa sổ 250; đổi kích thước phải hiệu chỉnh lại."
+  ],
+  "compute": "Hiệu chỉnh chạy trên máy thuê (Vast, trần 0,30 USD, hủy ngay sau khi xong); áp ngưỡng vào run live trong CI workflow online-monitor. Không chạy trên máy cá nhân."
+}

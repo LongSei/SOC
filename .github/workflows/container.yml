@@ -1,0 +1,277 @@
+# Build image backend C và smoke test container (worker stub, không LLM, không secret thật).
+# Không push image lên registry nào. Token dưới đây là placeholder DEV-ONLY chỉ sống trong job.
+name: container
+
+on:
+  push:
+    paths:
+      - "deployment/**"
+      - "app/**"
+      - "ml/**"
+      - "llm/**"
+      - "data/fixtures/unsw-v2-development/**"
+      - "evaluation/**"
+      - "simulator/**"
+      - "prototype/requirements.lock.txt"
+      - ".dockerignore"
+      - ".github/workflows/container.yml"
+  pull_request:
+    paths:
+      - "deployment/**"
+      - "app/**"
+      - "ml/**"
+      - "llm/**"
+      - "data/fixtures/unsw-v2-development/**"
+      - "evaluation/**"
+      - "simulator/**"
+      - "prototype/requirements.lock.txt"
+      - ".dockerignore"
+      - ".github/workflows/container.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      IMAGE: soc-copilot-backend:ci
+      CONTAINER: soc-backend-ci
+      VOLUME: soc-backend-ci-data
+      # DEV-ONLY: token giả cho smoke test, không dùng ở đâu khác. Không có key LLM.
+      SMOKE_INGEST_TOKEN: dev-only-ci-ingest-token-not-a-secret
+      SMOKE_READER_TOKEN: dev-only-ci-reader-token-not-a-secret
+      GEMINI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Build image
+        run: docker build -f deployment/Dockerfile -t "$IMAGE" .
+
+      - name: Run container (stub config)
+        run: |
+          docker volume create "$VOLUME"
+          docker run -d --name "$CONTAINER" \
+            -p 127.0.0.1:30100:30100 \
+            -v "$VOLUME":/data \
+            -e SOC_AUTH_MODE=keys \
+            -e SOC_AUTH_TOKENS="ingest:ci-ingest:${SMOKE_INGEST_TOKEN},reader:ci-reader:${SMOKE_READER_TOKEN}" \
+            -e SOC_ML_ADAPTER=bundle \
+            -e SOC_POLICY_MODE=binary-review \
+            -e SOC_BRIEF_WORKER=stub \
+            -e SOC_BRIEF_ASYNC=true \
+            -e D_RETRIEVAL_CONFIG=llm/runtime/legacy-development.v1.json \
+            -e GEMINI_API_KEY= \
+            "$IMAGE"
+
+      - name: Wait for HEALTHCHECK healthy (/ready)
+        run: |
+          for i in $(seq 1 40); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo missing)
+            echo "health=$status"
+            [ "$status" = "healthy" ] && exit 0
+            [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER")" = "true" ] || break
+            sleep 3
+          done
+          echo "Container không healthy" >&2
+          exit 1
+
+      - name: Image runs as non-root
+        run: |
+          uid=$(docker exec "$CONTAINER" id -u)
+          echo "uid=$uid"
+          test "$uid" != "0"
+
+      - name: Smoke test (ingest -> alert -> brief stub -> metrics)
+        run: python3 deployment/container_smoke.py seed --event-id-file "$RUNNER_TEMP/alert_event_id"
+
+      - name: Restart and check SQLite persisted on volume
+        run: |
+          docker restart "$CONTAINER"
+          for i in $(seq 1 40); do
+            curl -fsS -m 3 http://127.0.0.1:30100/ready >/dev/null 2>&1 && break
+            sleep 3
+          done
+          python3 deployment/container_smoke.py persisted --event-id "$(cat "$RUNNER_TEMP/alert_event_id")"
+
+      - name: Image serves registry production model (status + metrics)
+        # Không truyền SOC_ML_BUNDLE_DIR/SOC_ML_THRESHOLD_OVERRIDE ở bước run: kiểm mặc định của image.
+        run: python3 deployment/container_smoke.py model
+
+      - name: Old bundle with DEC04 threshold is blocked (/ready 503, Unscored)
+        # Review #165: chỉ đổi SOC_ML_BUNDLE_DIR=ml/bundle, giữ ngưỡng DEC04 của image -> không được
+        # báo sẵn sàng và không chấm điểm bằng ngưỡng của model khác.
+        run: |
+          docker run -d --name "$CONTAINER-guard" -p 127.0.0.1:30101:30100 \
+            -e SOC_AUTH_TOKENS="ingest:ci-ingest:${SMOKE_INGEST_TOKEN},reader:ci-reader:${SMOKE_READER_TOKEN}" \
+            -e SOC_ML_BUNDLE_DIR=ml/bundle \
+            -e GEMINI_API_KEY= \
+            "$IMAGE"
+          python3 deployment/container_smoke.py blocked --base-url http://127.0.0.1:30101 \
+            --expect-reason THRESHOLD_OVERRIDE_REGISTRY_MISMATCH
+
+      - name: Rollback config serves shadow model at its own threshold
+        # RUNBOOK mục 7: SOC_ML_BUNDLE_DIR=ml/bundle và SOC_ML_THRESHOLD_OVERRIDE= (rỗng = 0,85 của bundle).
+        run: |
+          docker run -d --name "$CONTAINER-rollback" -p 127.0.0.1:30102:30100 \
+            -e SOC_AUTH_TOKENS="ingest:ci-ingest:${SMOKE_INGEST_TOKEN},reader:ci-reader:${SMOKE_READER_TOKEN}" \
+            -e SOC_ML_BUNDLE_DIR=ml/bundle \
+            -e SOC_ML_THRESHOLD_OVERRIDE= \
+            -e GEMINI_API_KEY= \
+            "$IMAGE"
+          for i in $(seq 1 40); do
+            curl -fsS -m 3 http://127.0.0.1:30102/ready >/dev/null 2>&1 && break
+            sleep 3
+          done
+          python3 deployment/container_smoke.py model --stage shadow --base-url http://127.0.0.1:30102
+
+      - name: Image summary
+        if: always()
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then
+            id=$(docker image inspect -f '{{.Id}}' "$IMAGE")
+            size=$(docker image inspect -f '{{.Size}}' "$IMAGE")
+            {
+              echo "### Image backend C"
+              echo ""
+              echo "| Thuộc tính | Giá trị |"
+              echo "|---|---|"
+              echo "| Tag (local, không push) | \`$IMAGE\` |"
+              echo "| Image ID | \`$id\` |"
+              echo "| Kích thước | $size byte (~$((size / 1048576)) MiB) |"
+              echo "| Commit | \`$GITHUB_SHA\` |"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Image chưa build được." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Container logs
+        if: always()
+        run: |
+          for name in "$CONTAINER" "$CONTAINER-guard" "$CONTAINER-rollback"; do
+            echo "::group::$name"
+            docker logs --tail 200 "$name" 2>&1 || true
+            echo "::endgroup::"
+          done
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f "$CONTAINER" "$CONTAINER-guard" "$CONTAINER-rollback" >/dev/null 2>&1 || true
+          docker volume rm "$VOLUME" >/dev/null 2>&1 || true
+
+  # Profile compose `monitoring`: backend + Prometheus (scrape /metrics bằng token reader) + Grafana
+  # (datasource/dashboard provision sẵn). Mọi token/mật khẩu dưới đây là DEV-ONLY, chỉ sống trong job.
+  monitoring-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: soc-monitoring-ci
+      # DEV-ONLY: token/mật khẩu giả cho smoke test, không dùng ở đâu khác. Không có key LLM.
+      SMOKE_INGEST_TOKEN: dev-only-ci-ingest-token-not-a-secret
+      SMOKE_READER_TOKEN: dev-only-ci-reader-token-not-a-secret
+      GRAFANA_ADMIN_PASSWORD: dev-only-ci-grafana-password-not-a-secret
+      GEMINI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Write dev-only reader token file and compose env
+        run: |
+          token_file="$RUNNER_TEMP/prometheus_reader_token"
+          printf '%s' "$SMOKE_READER_TOKEN" > "$token_file"
+          # Prometheus chạy uid 65534: file phải đọc được bởi uid đó.
+          chmod 644 "$token_file"
+          {
+            echo "SOC_PROMETHEUS_READER_TOKEN_FILE=$token_file"
+            echo "SOC_AUTH_TOKENS=ingest:ci-ingest:${SMOKE_INGEST_TOKEN},reader:ci-reader:${SMOKE_READER_TOKEN}"
+          } >> "$GITHUB_ENV"
+
+      - name: Default compose has no monitoring services
+        run: |
+          # Không profile, không biến giám sát: chỉ có backend (hành vi như trước). Chỉ in tên service.
+          default=$(env -u GRAFANA_ADMIN_PASSWORD -u SOC_PROMETHEUS_READER_TOKEN_FILE \
+            docker compose -f deployment/docker-compose.yml config --services | sort | tr '\n' ' ')
+          monitoring=$(docker compose -f deployment/docker-compose.yml --profile monitoring config --services | sort | tr '\n' ' ')
+          echo "default: $default"
+          echo "monitoring: $monitoring"
+          test "$default" = "backend "
+          test "$monitoring" = "backend grafana monitor prometheus "
+
+      - name: Default compose up without monitoring token file starts backend only
+        run: |
+          # Không profile, không file token reader (secret soc_reader_token chỉ dùng cho service monitor):
+          # compose mặc định vẫn phải chạy. Build ở đây được cache cho bước profile monitoring.
+          env -u SOC_PROMETHEUS_READER_TOKEN_FILE docker compose -f deployment/docker-compose.yml up -d --build
+          running=$(docker compose -f deployment/docker-compose.yml ps --services | sort | tr '\n' ' ')
+          echo "running: $running"
+          test "$running" = "backend "
+          docker compose -f deployment/docker-compose.yml down -v --remove-orphans
+
+      - name: Compose up with monitoring profile
+        run: docker compose -f deployment/docker-compose.yml --profile monitoring up -d --build
+
+      - name: Wait for backend healthy (/ready)
+        run: |
+          cid=$(docker compose -f deployment/docker-compose.yml ps -q backend)
+          for i in $(seq 1 40); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$cid" 2>/dev/null || echo missing)
+            echo "health=$status"
+            [ "$status" = "healthy" ] && exit 0
+            sleep 3
+          done
+          echo "Backend không healthy" >&2
+          exit 1
+
+      - name: Seed events (ingest -> alert -> brief stub)
+        run: python3 deployment/container_smoke.py seed
+
+      - name: Compose serves registry production model (status + metrics)
+        run: python3 deployment/container_smoke.py model
+
+      - name: Prometheus and Grafana smoke
+        run: python3 deployment/monitoring_smoke.py --summary-file "$GITHUB_STEP_SUMMARY"
+
+      - name: Monitor image (volume, token secret, imports)
+        run: |
+          # Không chạy vòng lặp monitor_follow: kiểm image monitor import được monitor_follow, nạp được cấu hình
+          # và ngưỡng đã khóa, ghi được volume monitor-status và đọc được token qua secret. Không in token.
+          docker compose -f deployment/docker-compose.yml --profile monitoring run --rm --no-deps \
+            --entrypoint python monitor -c "
+          import os, pathlib
+          import evaluation.online_monitor, ml.adapter, simulator.events
+          import evaluation.monitor_follow as mf
+          cfg = mf.locked_config()
+          assert cfg['thresholds'] and cfg['ttl'], 'thiếu file ngưỡng đã khóa trong image monitor'
+          token = pathlib.Path('/run/secrets/soc_reader_token').read_text().strip()
+          assert token, 'token reader rỗng'
+          probe = pathlib.Path('/monitor-status/.write-probe')
+          probe.write_text('ok'); probe.unlink()
+          for f in ['data/protocols', 'data/reports/unsw-nb15-dataset-v2/split_manifest.json', 'ml/registry/models.v1.json']:
+              assert pathlib.Path(f).exists(), f
+          assert not pathlib.Path('evaluation/fixtures').exists(), 'ground truth trong image monitor'
+          print('uid', os.getuid(), 'monitor_follow: cấu hình đã khóa nạp được')
+          "
+          # Backend mount thư mục trạng thái chỉ đọc.
+          if docker compose -f deployment/docker-compose.yml exec -T backend sh -c 'touch /monitor-status/x' 2>/dev/null; then
+            echo "Backend ghi được /monitor-status" >&2; exit 1
+          fi
+
+      - name: Compose status and logs
+        if: always()
+        run: |
+          docker compose -f deployment/docker-compose.yml --profile monitoring ps -a || true
+          for service in backend prometheus grafana monitor; do
+            echo "::group::$service"
+            docker compose -f deployment/docker-compose.yml --profile monitoring logs --no-color --tail 150 "$service" 2>&1 || true
+            echo "::endgroup::"
+          done
+
+      - name: Cleanup
+        if: always()
+        run: docker compose -f deployment/docker-compose.yml --profile monitoring down -v --remove-orphans

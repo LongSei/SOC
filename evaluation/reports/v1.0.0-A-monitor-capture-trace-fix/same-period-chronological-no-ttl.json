@@ -1,0 +1,290 @@
+{
+  "sources": [
+    "data/fixtures/unsw-v2-monitor/shift/runtime/replay.jsonl:1000:",
+    "data/fixtures/unsw-v2-demo-val/runtime/replay.jsonl"
+  ],
+  "ttl_segment": null,
+  "events": 2000,
+  "preflight": {
+    "threshold": 0.15,
+    "threshold_source": "thresholds.v3.json missing_threshold",
+    "reference_size": 500,
+    "window": 250,
+    "states": "all_not_flagged_assumed",
+    "declared_shifts": [],
+    "events": 2000,
+    "reference_end_index": 499,
+    "reference_missing_rate": {
+      "ct_flw_http_mthd": 1.0,
+      "is_ftp_login": 0.976,
+      "ct_ftp_cmd": 0.976
+    },
+    "windows": [
+      {
+        "window": 0,
+        "first": 500,
+        "last": 749,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.996,
+          "is_ftp_login": 0.988,
+          "ct_ftp_cmd": 0.988
+        },
+        "statistic": 0.012,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 1,
+        "first": 750,
+        "last": 999,
+        "missing_rate": {
+          "ct_flw_http_mthd": 1.0,
+          "is_ftp_login": 0.984,
+          "ct_ftp_cmd": 0.984
+        },
+        "statistic": 0.008,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 2,
+        "first": 1000,
+        "last": 1249,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.872,
+          "is_ftp_login": 0.976,
+          "ct_ftp_cmd": 0.976
+        },
+        "statistic": 0.128,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 3,
+        "first": 1250,
+        "last": 1499,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.932,
+          "is_ftp_login": 0.992,
+          "ct_ftp_cmd": 0.992
+        },
+        "statistic": 0.068,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 4,
+        "first": 1500,
+        "last": 1749,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.932,
+          "is_ftp_login": 0.976,
+          "ct_ftp_cmd": 0.976
+        },
+        "statistic": 0.068,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 5,
+        "first": 1750,
+        "last": 1999,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.88,
+          "is_ftp_login": 0.976,
+          "ct_ftp_cmd": 0.976
+        },
+        "statistic": 0.12,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      }
+    ],
+    "trailing_events_not_in_window": 0,
+    "unexpected_alarm_windows": [],
+    "ok": true
+  },
+  "preflight_with_states": {
+    "threshold": 0.15,
+    "threshold_source": "thresholds.v3.json missing_threshold",
+    "reference_size": 500,
+    "window": 250,
+    "states": "given",
+    "declared_shifts": [],
+    "events": 2000,
+    "reference_end_index": 565,
+    "reference_missing_rate": {
+      "ct_flw_http_mthd": 1.0,
+      "is_ftp_login": 0.974,
+      "ct_ftp_cmd": 0.974
+    },
+    "windows": [
+      {
+        "window": 0,
+        "first": 566,
+        "last": 815,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.996,
+          "is_ftp_login": 0.988,
+          "ct_ftp_cmd": 0.988
+        },
+        "statistic": 0.014,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 1,
+        "first": 816,
+        "last": 1065,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.964,
+          "is_ftp_login": 0.98,
+          "ct_ftp_cmd": 0.98
+        },
+        "statistic": 0.036,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 2,
+        "first": 1066,
+        "last": 1315,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.892,
+          "is_ftp_login": 0.98,
+          "ct_ftp_cmd": 0.98
+        },
+        "statistic": 0.108,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 3,
+        "first": 1316,
+        "last": 1565,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.932,
+          "is_ftp_login": 0.996,
+          "ct_ftp_cmd": 0.996
+        },
+        "statistic": 0.068,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      },
+      {
+        "window": 4,
+        "first": 1566,
+        "last": 1815,
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.904,
+          "is_ftp_login": 0.968,
+          "ct_ftp_cmd": 0.968
+        },
+        "statistic": 0.096,
+        "alarm": false,
+        "alarm_columns": [],
+        "in_declared_shift": false
+      }
+    ],
+    "trailing_events_not_in_window": 184,
+    "unexpected_alarm_windows": [],
+    "ok": true
+  },
+  "monitor_replay": {
+    "reference_end_index": 565,
+    "flagged": 402,
+    "reference_missing_rate": {
+      "ct_flw_http_mthd": 1.0,
+      "is_ftp_login": 0.974,
+      "ct_ftp_cmd": 0.974
+    },
+    "windows": [
+      {
+        "window": 0,
+        "first": 566,
+        "last": 815,
+        "capture_trace": false,
+        "capture_trace_statistic": 0.014,
+        "drift": false,
+        "ttl_alarm": false,
+        "ttl_features": [],
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.996,
+          "is_ftp_login": 0.988,
+          "ct_ftp_cmd": 0.988
+        }
+      },
+      {
+        "window": 1,
+        "first": 816,
+        "last": 1065,
+        "capture_trace": false,
+        "capture_trace_statistic": 0.036,
+        "drift": false,
+        "ttl_alarm": false,
+        "ttl_features": [],
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.964,
+          "is_ftp_login": 0.98,
+          "ct_ftp_cmd": 0.98
+        }
+      },
+      {
+        "window": 2,
+        "first": 1066,
+        "last": 1315,
+        "capture_trace": false,
+        "capture_trace_statistic": 0.108,
+        "drift": true,
+        "ttl_alarm": false,
+        "ttl_features": [],
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.892,
+          "is_ftp_login": 0.98,
+          "ct_ftp_cmd": 0.98
+        }
+      },
+      {
+        "window": 3,
+        "first": 1316,
+        "last": 1565,
+        "capture_trace": false,
+        "capture_trace_statistic": 0.068,
+        "drift": false,
+        "ttl_alarm": true,
+        "ttl_features": [
+          "psi_dttl"
+        ],
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.932,
+          "is_ftp_login": 0.996,
+          "ct_ftp_cmd": 0.996
+        }
+      },
+      {
+        "window": 4,
+        "first": 1566,
+        "last": 1815,
+        "capture_trace": false,
+        "capture_trace_statistic": 0.096,
+        "drift": false,
+        "ttl_alarm": false,
+        "ttl_features": [],
+        "missing_rate": {
+          "ct_flw_http_mthd": 0.904,
+          "is_ftp_login": 0.968,
+          "ct_ftp_cmd": 0.968
+        }
+      }
+    ]
+  }
+}

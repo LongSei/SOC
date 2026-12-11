@@ -60,6 +60,17 @@ def _queue_status() -> Dict[str, Any]:
             "deadline_s": settings.brief_deadline_s}
 
 
+def _detector_health() -> Dict[str, Any]:
+    from app.backend.api.metrics import model_info
+    from app.backend.services import monitor_status
+
+    try:
+        serving = monitor_status.serving_model(model_info())
+    except Exception:  # noqa: BLE001 - không biết model đang chạy thì model_match = False, status không hỏng
+        serving = None
+    return monitor_status.detector_health(monitor_status.current(), settings.degraded_runbook_url, serving=serving)
+
+
 router = APIRouter(tags=["health"])
 status_router = APIRouter(prefix="/api/v1", tags=["health"])
 
@@ -90,6 +101,8 @@ def system_status() -> Dict[str, Any]:
         "ml_adapter": settings.ml_adapter,
         "mock_model_version": settings.model_version if settings.ml_adapter == "mock" else None,
         "model_version": settings.model_version if settings.ml_adapter == "mock" else _bundle_model_version(),
+        # Cặp (bundle, ngưỡng) có được phép phục vụ không, kèm lý do khi /ready 503 (chỉ mode bundle).
+        "ml_serving": _ml_serving_check() if settings.ml_adapter == "bundle" else None,
         "policy_mode": settings.policy_mode,
         "policy_version": settings.policy_version or POLICY_MODES.get(settings.policy_mode),
         "policy_validated": False,
@@ -98,6 +111,9 @@ def system_status() -> Dict[str, Any]:
         # Giữ cho UI cũ: true khi có profile JSON Schema (UI tắt nút gửi event giả).
         "event_schema_validation": validation["profile"] == "json-schema",
         "brief_worker": _brief_worker_status(),
+        # F13: trạng thái detector từ file monitor-status.v1 (producer A). Trường ngoài contract catalog
+        # (endpoint status không có schema trong contracts/); không đổi Event/Alert/BriefResult.
+        "detector_health": _detector_health(),
         "limits": {"max_body_bytes": settings.max_body_bytes, "max_batch_events": settings.max_batch_events,
                    "ingest_rate_per_s": settings.ingest_rate_per_s, "brief_queue_max": settings.brief_queue_max},
         "timestamp_ms": int(time.time() * 1000),
@@ -119,14 +135,22 @@ def _db_writable() -> bool:
         return False
 
 
-def _ml_loadable() -> bool:
+def _ml_serving_check() -> Dict[str, Any]:
+    """Adapter nạp được và cặp (bundle, ngưỡng) được phép phục vụ (services/ml_serving_guard.py)."""
+    from app.backend.services.ml_serving_guard import ML_ADAPTER_LOAD_FAILED
+
     try:
         from app.backend.services.ml_adapter import build_ml_adapter
 
-        build_ml_adapter()  # bundle được cache mỗi process
-        return True
-    except Exception:
-        return False
+        adapter = build_ml_adapter()  # bundle được cache mỗi process
+    except Exception as exc:
+        return {"ok": False, "code": ML_ADAPTER_LOAD_FAILED, "error": type(exc).__name__}
+    check = getattr(adapter, "serving_check", None)
+    return check.as_dict() if check is not None else {"ok": True, "code": None}
+
+
+def _ml_loadable() -> bool:
+    return bool(_ml_serving_check()["ok"])
 
 
 def _workers_ok() -> bool:
@@ -153,24 +177,35 @@ def _brief_llm_configured() -> bool:
         return False
 
 
-def readiness_checks() -> Dict[str, bool]:
+def _readiness() -> tuple:
     auth = describe_auth()
-    return {
+    ml = _ml_serving_check()
+    checks = {
         "database_writable": _db_writable(),
         "event_schema_loaded": bool(profile_status()["available"]),
         "credentials_configured": auth["mode"] == "dev-open" or any(auth["credentials_per_role"].values()),
-        "ml_adapter_loaded": _ml_loadable(),
+        "ml_adapter_loaded": bool(ml["ok"]),
         "brief_workers_running": _workers_ok(),
         "brief_llm_configured": _brief_llm_configured(),
     }
+    reasons = {} if ml["ok"] else {"ml_adapter_loaded": ml.get("code")}
+    return checks, reasons
+
+
+def readiness_checks() -> Dict[str, bool]:
+    return _readiness()[0]
 
 
 @router.get("/ready")
 def readiness() -> JSONResponse:
-    """Readiness công khai cho probe/load balancer: chỉ boolean, 503 khi một kiểm tra fail.
+    """Readiness công khai cho probe/load balancer: boolean, 503 khi một kiểm tra fail.
 
-    Không có tên file, version hay số credential; chi tiết ở /api/v1/status (reader).
+    Khi fail có thể kèm ``reasons`` là mã lỗi cố định (ví dụ THRESHOLD_OVERRIDE_REGISTRY_MISMATCH),
+    không có tên file, version hay số credential; chi tiết ở /api/v1/status (reader) và log.
     """
-    checks = readiness_checks()
+    checks, reasons = _readiness()
     ready = all(checks.values())
-    return JSONResponse({"ready": ready, "checks": checks}, status_code=200 if ready else 503)
+    body: Dict[str, Any] = {"ready": ready, "checks": checks}
+    if reasons:
+        body["reasons"] = reasons
+    return JSONResponse(body, status_code=200 if ready else 503)

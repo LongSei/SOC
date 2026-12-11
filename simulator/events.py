@@ -54,15 +54,15 @@ def validate_event(event, schema):
 def load_replay(replay_path, manifest_path=None):
     replay_path = Path(replay_path).resolve()
     manifest_path = Path(manifest_path or replay_path.parent / "manifest.json").resolve()
-    manifest = json.loads(manifest_path.read_text())
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     if file_sha256(replay_path) != manifest["replay_sha256"]:
         raise ValueError("Replay checksum mismatch")
     schema_path = (manifest_path.parent / manifest["schema_file"]).resolve()
     if schema_path.parent != manifest_path.parent or file_sha256(schema_path) != manifest["schema_sha256"]:
         raise ValueError("Invalid schema location/checksum")
-    schema = json.loads(schema_path.read_text())
+    schema = json.loads(schema_path.read_text(encoding="utf-8-sig"))
     events, seen, run_ids = [], set(), set()
-    with replay_path.open() as stream:
+    with replay_path.open(encoding="utf-8") as stream:
         for line in stream:
             if not line.strip():
                 raise ValueError("Blank replay line")

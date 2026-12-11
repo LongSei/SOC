@@ -1,0 +1,37 @@
+{
+  "audience": "evaluator_only",
+  "selection_rule": "soc-user-study-selection-v2",
+  "cases": {
+    "UC-01": {
+      "event_id": "evt-00693",
+      "role": "ttl_shortcut_alert",
+      "label": 1,
+      "attack_cat": "Exploits"
+    },
+    "UC-02": {
+      "event_id": "evt-00235",
+      "role": "ordinary_attack_alert",
+      "label": 1,
+      "attack_cat": "Generic"
+    },
+    "UC-03": {
+      "event_id": "evt-00556",
+      "role": "high_score_false_positive",
+      "label": 0,
+      "attack_cat": "Normal"
+    },
+    "UC-04": {
+      "event_id": "evt-00090",
+      "role": "brief_fallback_alert",
+      "label": 1,
+      "attack_cat": "Fuzzers"
+    }
+  },
+  "probe": {
+    "probe_id": "NF-01",
+    "event_id": "evt-00348",
+    "role": "not_flagged_probe",
+    "label": 1,
+    "attack_cat": "Fuzzers"
+  }
+}

@@ -63,6 +63,9 @@ class Settings:
     ml_adapter: str = os.getenv("SOC_ML_ADAPTER", "mock").strip().lower()
     ml_bundle_dir: str = os.getenv("SOC_ML_BUNDLE_DIR", "ml/bundle").strip()
     ml_threshold_override: str = os.getenv("SOC_ML_THRESHOLD_OVERRIDE", "").strip()
+    # Registry model của B (chỉ đọc). Có SOC_ML_THRESHOLD_OVERRIDE thì bundle đang nạp phải khớp mục
+    # registry mà ngưỡng đó thuộc về, lệch thì /ready 503 và event Unscored (services/ml_serving_guard.py).
+    ml_registry_path: str = os.getenv("SOC_ML_REGISTRY_PATH", "ml/registry/models.v1.json").strip()
     # Policy: "mock-score-bands" (ngưỡng mock bên dưới) hoặc "binary-review"
     # (binary=0 -> Not flagged, binary=1 -> Review Required/Medium; High chưa bật).
     policy_mode: str = os.getenv("SOC_POLICY_MODE", "mock-score-bands").strip().lower()
@@ -119,6 +122,20 @@ class Settings:
     # Giới hạn tốc độ theo principal cho POST /api/v1/events (event/giây, cửa sổ 1 s, trong
     # process). 0 = tắt. Mặc định 0: simulator A chạy 200 event/s; bật khi đã chốt DEC05.
     ingest_rate_per_s: int = int(os.getenv("SOC_INGEST_RATE_PER_S", "0"))
+
+    # File trạng thái monitor theo lô (monitor-status.v1, producer A). Rỗng = chưa cấu hình: /metrics chỉ có
+    # soc_monitor_status_available 0. Chỉ đọc; backend không chạy monitor.
+    monitor_status_path: str = os.getenv("SOC_MONITOR_STATUS_PATH", "").strip()
+    # Tuổi lần chạy monitor (giây) mà quá thì detector_health.stale = true (banner "số liệu đã cũ"). Mặc định
+    # 93600 (26 giờ) cho monitor theo lô hằng ngày; compose đặt 900 (3 x SOC_MONITOR_EVERY_S mặc định của service
+    # monitor), khớp SocMonitorStale trong deployment/monitoring/alerts.yml.
+    monitor_stale_after_s: int = int(os.getenv("SOC_MONITOR_STALE_AFTER_S", "93600"))
+    # Link runbook chế độ suy giảm hiện trên banner UI khi monitor báo degraded (F13). Mặc định trỏ mục
+    # "Sức khỏe model" của deployment/RUNBOOK.md trên GitHub; đặt URL nội bộ nếu demo không có mạng.
+    degraded_runbook_url: str = os.getenv(
+        "SOC_DEGRADED_RUNBOOK_URL",
+        "https://github.com/LongSei/SOC/blob/main/deployment/RUNBOOK.md#sức-khỏe-model-monitor-drift-theo-lô",
+    ).strip()
 
 
 _TRUE = ("1", "true", "yes", "on")

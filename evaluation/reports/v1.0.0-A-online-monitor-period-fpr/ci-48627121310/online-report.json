@@ -1,0 +1,1053 @@
+{
+  "protocol": "soc-online-monitor-v1",
+  "protocol_sha256": "e04f76f9f83139426b70f27e878f34a8c4f32a7d0f954e582ecc221528ba19c0",
+  "amendment": "data/protocols/online-monitor-registry-period-fpr.v1.json",
+  "amendment_sha256": "211bd34cfbb2edf204eb7744f92ed88bdd916813f003427f8144f60351e135ae",
+  "commit": "06f35d16cabba31998d88e2a1376af0a931d8b3d",
+  "reference_sha256": "5098ed77a2d3eec3da6919aa613d415600c33920d9480ce3405eca1da677938e",
+  "production": {
+    "bundle": "ml/bundle",
+    "model_version": "v0.2.0_f2_optimized",
+    "threshold": 0.8500000000000002,
+    "threshold_source": "bundle_metadata",
+    "manifest_sha256": "08983ad11d749abdf5cdfa496a578dbec24dab1f189932c87f8fc13739742631",
+    "source": "registry",
+    "registry": "ml/registry/models.v1.json",
+    "registry_sha256": "b733493d69cc060561a5d8035870249dd1618aa9184580442b2d81359de59493"
+  },
+  "candidate": {
+    "source": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 (registry stage shadow)",
+    "status": "loaded",
+    "model_version": "v0.2.0-baseline-seed-42",
+    "threshold": 0.617296224162088,
+    "threshold_source": "diagnostic_override",
+    "registry_stage": "shadow"
+  },
+  "synthetic_analyst": {
+    "acknowledged": 30,
+    "false_positive": 5,
+    "http_statuses": {
+      "200": 35
+    },
+    "note": "Hành động giả lập để có số cho KPI; không phải đánh giá của analyst thật."
+  },
+  "cohorts": {
+    "demo": {
+      "run_id": "demo-unsw-v2-val",
+      "sent": 1000,
+      "accepted": 1000,
+      "simulator": {
+        "http_accepted": 1000,
+        "failed": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "rate_actual_logical_per_second": 58.8180901050856
+      },
+      "kpis": {
+        "accepted_events": 1000,
+        "event_states": {
+          "brief_ready": 277,
+          "not_flagged": 723
+        },
+        "prediction_error_but_not_flagged": 0,
+        "alerts": 277,
+        "alerts_by_priority": {
+          "Medium": 277
+        },
+        "alerts_by_brief_status": {
+          "ready": 277
+        },
+        "unscored_rate": 0.0,
+        "flag_rate": 0.277,
+        "brief_failure_rate": 0.0,
+        "brief_pending": 0,
+        "time_to_first_action_ms": {
+          "n": 30,
+          "median": 22907,
+          "p90": 29201
+        },
+        "actioned_alerts": 30,
+        "analyst_false_positive": 5,
+        "analyst_false_positive_rate": 0.166667
+      },
+      "drift_windows": [
+        {
+          "window": 0,
+          "events": 250,
+          "status": "alarm",
+          "max_feature": "proto",
+          "max_psi": 0.596117,
+          "alarm_features": [
+            "proto",
+            "dur",
+            "smeansz",
+            "sintpkt",
+            "dpkts",
+            "dmeansz",
+            "spkts",
+            "dintpkt"
+          ],
+          "warn_features": [
+            "state",
+            "dloss",
+            "dload",
+            "ct_dst_src_ltm",
+            "dbytes",
+            "dttl",
+            "dsport",
+            "sjit",
+            "sbytes",
+            "ackdat",
+            "ct_srv_src",
+            "sload"
+          ],
+          "skipped_low_observed": [
+            "ct_flw_http_mthd",
+            "is_ftp_login",
+            "ct_ftp_cmd"
+          ],
+          "missing_rate": {
+            "ct_flw_http_mthd": 0.872,
+            "is_ftp_login": 0.976,
+            "ct_ftp_cmd": 0.976
+          },
+          "missingness_shift": [],
+          "data_quality_columns": [],
+          "psi": {
+            "ackdat": 0.154036,
+            "ct_dst_ltm": 0.094753,
+            "ct_dst_sport_ltm": 0.0,
+            "ct_dst_src_ltm": 0.22541,
+            "ct_src_dport_ltm": 0.08439,
+            "ct_src_ltm": 0.037899,
+            "ct_srv_dst": 0.097628,
+            "ct_srv_src": 0.153624,
+            "ct_state_ttl": 0.0,
+            "dbytes": 0.207774,
+            "dintpkt": 0.254633,
+            "djit": 0.098104,
+            "dload": 0.244095,
+            "dloss": 0.244702,
+            "dmeansz": 0.324086,
+            "dpkts": 0.34281,
+            "dsport": 0.180003,
+            "dtcpb": 0.026628,
+            "dttl": 0.203446,
+            "dur": 0.347658,
+            "dwin": 0.015334,
+            "is_sm_ips_ports": 0.0,
+            "proto": 0.596117,
+            "res_bdy_len": 0.0,
+            "sbytes": 0.15907,
+            "service": 0.028319,
+            "sintpkt": 0.3431,
+            "sjit": 0.174683,
+            "sload": 0.149662,
+            "sloss": 0.085432,
+            "smeansz": 0.345282,
+            "spkts": 0.254905,
+            "sport": 0.097832,
+            "state": 0.249748,
+            "stcpb": 0.059934,
+            "sttl": 0.000906,
+            "swin": 0.01613,
+            "synack": 0.045901,
+            "tcprtt": 0.053016,
+            "trans_depth": 0.0
+          }
+        },
+        {
+          "window": 1,
+          "events": 250,
+          "status": "alarm",
+          "max_feature": "proto",
+          "max_psi": 2.149948,
+          "alarm_features": [
+            "proto",
+            "dpkts",
+            "state",
+            "dttl",
+            "dload",
+            "sbytes",
+            "dmeansz",
+            "dbytes",
+            "smeansz",
+            "dur",
+            "dintpkt",
+            "sintpkt",
+            "sload",
+            "sport",
+            "dsport",
+            "spkts",
+            "dloss",
+            "ct_dst_src_ltm",
+            "ackdat",
+            "ct_srv_src",
+            "sloss",
+            "tcprtt",
+            "stcpb",
+            "swin",
+            "dtcpb",
+            "dwin",
+            "ct_src_dport_ltm",
+            "djit",
+            "synack",
+            "sjit",
+            "ct_srv_dst"
+          ],
+          "warn_features": [
+            "ct_dst_ltm",
+            "ct_src_ltm"
+          ],
+          "skipped_low_observed": [
+            "ct_flw_http_mthd",
+            "is_ftp_login",
+            "ct_ftp_cmd"
+          ],
+          "missing_rate": {
+            "ct_flw_http_mthd": 0.932,
+            "is_ftp_login": 0.992,
+            "ct_ftp_cmd": 0.992
+          },
+          "missingness_shift": [],
+          "data_quality_columns": [],
+          "psi": {
+            "ackdat": 0.546696,
+            "ct_dst_ltm": 0.157009,
+            "ct_dst_sport_ltm": 0.0,
+            "ct_dst_src_ltm": 0.566913,
+            "ct_src_dport_ltm": 0.449068,
+            "ct_src_ltm": 0.133999,
+            "ct_srv_dst": 0.389905,
+            "ct_srv_src": 0.532612,
+            "ct_state_ttl": 0.0,
+            "dbytes": 1.036659,
+            "dintpkt": 0.948837,
+            "djit": 0.439093,
+            "dload": 1.088799,
+            "dloss": 0.643322,
+            "dmeansz": 1.064244,
+            "dpkts": 1.360432,
+            "dsport": 0.825024,
+            "dtcpb": 0.457117,
+            "dttl": 1.243513,
+            "dur": 0.961243,
+            "dwin": 0.455656,
+            "is_sm_ips_ports": 0.0,
+            "proto": 2.149948,
+            "res_bdy_len": 0.0,
+            "sbytes": 1.078353,
+            "service": 0.097726,
+            "sintpkt": 0.929635,
+            "sjit": 0.421617,
+            "sload": 0.865135,
+            "sloss": 0.518915,
+            "smeansz": 1.016053,
+            "spkts": 0.645062,
+            "sport": 0.853574,
+            "state": 1.287119,
+            "stcpb": 0.483143,
+            "sttl": 0.000906,
+            "swin": 0.459963,
+            "synack": 0.434356,
+            "tcprtt": 0.490874,
+            "trans_depth": 0.0
+          }
+        },
+        {
+          "window": 2,
+          "events": 250,
+          "status": "alarm",
+          "max_feature": "proto",
+          "max_psi": 1.238163,
+          "alarm_features": [
+            "proto",
+            "dpkts",
+            "state",
+            "dintpkt",
+            "sintpkt",
+            "dttl",
+            "dload",
+            "dmeansz",
+            "sbytes",
+            "dur",
+            "spkts",
+            "smeansz",
+            "dbytes",
+            "sport",
+            "dsport",
+            "sload",
+            "dloss",
+            "ct_dst_src_ltm",
+            "ct_srv_src",
+            "ackdat",
+            "synack",
+            "djit",
+            "tcprtt"
+          ],
+          "warn_features": [
+            "dtcpb",
+            "sjit",
+            "sloss",
+            "ct_srv_dst",
+            "stcpb",
+            "swin",
+            "ct_src_dport_ltm",
+            "dwin",
+            "service"
+          ],
+          "skipped_low_observed": [
+            "ct_flw_http_mthd",
+            "is_ftp_login",
+            "ct_ftp_cmd"
+          ],
+          "missing_rate": {
+            "ct_flw_http_mthd": 0.932,
+            "is_ftp_login": 0.976,
+            "ct_ftp_cmd": 0.976
+          },
+          "missingness_shift": [],
+          "data_quality_columns": [],
+          "psi": {
+            "ackdat": 0.269885,
+            "ct_dst_ltm": 0.026952,
+            "ct_dst_sport_ltm": 0.0,
+            "ct_dst_src_ltm": 0.29993,
+            "ct_src_dport_ltm": 0.154331,
+            "ct_src_ltm": 0.063537,
+            "ct_srv_dst": 0.172663,
+            "ct_srv_src": 0.279044,
+            "ct_state_ttl": 0.0,
+            "dbytes": 0.419074,
+            "dintpkt": 0.595721,
+            "djit": 0.251865,
+            "dload": 0.561703,
+            "dloss": 0.309645,
+            "dmeansz": 0.559472,
+            "dpkts": 0.66348,
+            "dsport": 0.34985,
+            "dtcpb": 0.210935,
+            "dttl": 0.562509,
+            "dur": 0.509532,
+            "dwin": 0.153733,
+            "is_sm_ips_ports": 0.0,
+            "proto": 1.238163,
+            "res_bdy_len": 0.0,
+            "sbytes": 0.558223,
+            "service": 0.148345,
+            "sintpkt": 0.56274,
+            "sjit": 0.202605,
+            "sload": 0.34466,
+            "sloss": 0.173775,
+            "smeansz": 0.435214,
+            "spkts": 0.474949,
+            "sport": 0.357534,
+            "state": 0.6027,
+            "stcpb": 0.162842,
+            "sttl": 0.000507,
+            "swin": 0.156238,
+            "synack": 0.2591,
+            "tcprtt": 0.251513,
+            "trans_depth": 0.0
+          }
+        },
+        {
+          "window": 3,
+          "events": 250,
+          "status": "alarm",
+          "max_feature": "ct_srv_dst",
+          "max_psi": 0.400426,
+          "alarm_features": [
+            "ct_srv_dst",
+            "ct_srv_src"
+          ],
+          "warn_features": [
+            "spkts",
+            "dpkts",
+            "smeansz",
+            "dbytes",
+            "sintpkt",
+            "sbytes",
+            "dintpkt",
+            "dmeansz",
+            "dur",
+            "dload",
+            "state",
+            "dloss",
+            "dttl"
+          ],
+          "skipped_low_observed": [
+            "ct_flw_http_mthd",
+            "is_ftp_login",
+            "ct_ftp_cmd"
+          ],
+          "missing_rate": {
+            "ct_flw_http_mthd": 0.88,
+            "is_ftp_login": 0.976,
+            "ct_ftp_cmd": 0.976
+          },
+          "missingness_shift": [],
+          "data_quality_columns": [],
+          "psi": {
+            "ackdat": 0.094429,
+            "ct_dst_ltm": 0.070109,
+            "ct_dst_sport_ltm": 0.0,
+            "ct_dst_src_ltm": 0.064087,
+            "ct_src_dport_ltm": 0.009903,
+            "ct_src_ltm": 0.049438,
+            "ct_srv_dst": 0.400426,
+            "ct_srv_src": 0.298921,
+            "ct_state_ttl": 0.0,
+            "dbytes": 0.202577,
+            "dintpkt": 0.185753,
+            "djit": 0.057244,
+            "dload": 0.147786,
+            "dloss": 0.133882,
+            "dmeansz": 0.185612,
+            "dpkts": 0.229348,
+            "dsport": 0.089201,
+            "dtcpb": 0.05555,
+            "dttl": 0.104771,
+            "dur": 0.155486,
+            "dwin": 0.027345,
+            "is_sm_ips_ports": 0.0,
+            "proto": 0.074978,
+            "res_bdy_len": 0.0,
+            "sbytes": 0.185831,
+            "service": 0.071788,
+            "sintpkt": 0.192985,
+            "sjit": 0.076149,
+            "sload": 0.062185,
+            "sloss": 0.042982,
+            "smeansz": 0.20795,
+            "spkts": 0.245203,
+            "sport": 0.053046,
+            "state": 0.138646,
+            "stcpb": 0.036558,
+            "sttl": 0.024802,
+            "swin": 0.028406,
+            "synack": 0.090597,
+            "tcprtt": 0.065412,
+            "trans_depth": 0.0
+          }
+        }
+      ],
+      "parity": {
+        "compared": 1000,
+        "max_abs_score_diff": 0.0,
+        "binary_mismatch": 0,
+        "status_mismatch": 0,
+        "passed": true
+      },
+      "shadow": {
+        "compared": 1000,
+        "candidate_errors": 0,
+        "agreement": {
+          "both_flag": 277,
+          "production_only": 0,
+          "candidate_only": 9,
+          "neither": 714
+        },
+        "agreement_rate": 0.991,
+        "production_flagged": 277,
+        "candidate_flagged": 286,
+        "spearman_score": 0.985564
+      },
+      "evaluation": {
+        "production_served": {
+          "events": 1000,
+          "attacks": 263,
+          "tp": 262,
+          "fp": 15,
+          "fn": 1,
+          "tn": 722,
+          "no_prediction_counted_as_negative": 0,
+          "precision": 0.945848,
+          "recall": 0.996198
+        },
+        "candidate_shadow": {
+          "events": 1000,
+          "attacks": 263,
+          "tp": 263,
+          "fp": 23,
+          "fn": 0,
+          "tn": 714,
+          "no_prediction_counted_as_negative": 0,
+          "precision": 0.91958,
+          "recall": 1.0
+        },
+        "fpr_by_period": {
+          "production_served": {
+            "P1": {
+              "rows": 0,
+              "attacks": 0,
+              "benign": 0,
+              "fp": 0,
+              "tp": 0,
+              "benign_no_prediction": 0,
+              "evaluable": false,
+              "fpr": null,
+              "fpr_wilson_95": null,
+              "fpr_scored_only": null,
+              "recall": null
+            },
+            "P2": {
+              "rows": 1000,
+              "attacks": 263,
+              "benign": 737,
+              "fp": 15,
+              "tp": 262,
+              "benign_no_prediction": 0,
+              "evaluable": true,
+              "fpr": 0.020353,
+              "fpr_wilson_95": [
+                0.012372,
+                0.033308
+              ],
+              "fpr_scored_only": 0.020353,
+              "recall": 0.996198
+            },
+            "unknown": {
+              "rows": 0,
+              "attacks": 0,
+              "benign": 0,
+              "fp": 0,
+              "tp": 0,
+              "benign_no_prediction": 0,
+              "evaluable": false,
+              "fpr": null,
+              "fpr_wilson_95": null,
+              "fpr_scored_only": null,
+              "recall": null
+            }
+          },
+          "candidate_shadow": {
+            "P1": {
+              "rows": 0,
+              "attacks": 0,
+              "benign": 0,
+              "fp": 0,
+              "tp": 0,
+              "benign_no_prediction": 0,
+              "evaluable": false,
+              "fpr": null,
+              "fpr_wilson_95": null,
+              "fpr_scored_only": null,
+              "recall": null
+            },
+            "P2": {
+              "rows": 1000,
+              "attacks": 263,
+              "benign": 737,
+              "fp": 23,
+              "tp": 263,
+              "benign_no_prediction": 0,
+              "evaluable": true,
+              "fpr": 0.031208,
+              "fpr_wilson_95": [
+                0.020884,
+                0.046393
+              ],
+              "fpr_scored_only": 0.031208,
+              "recall": 1.0
+            },
+            "unknown": {
+              "rows": 0,
+              "attacks": 0,
+              "benign": 0,
+              "fp": 0,
+              "tp": 0,
+              "benign_no_prediction": 0,
+              "evaluable": false,
+              "fpr": null,
+              "fpr_wilson_95": null,
+              "fpr_scored_only": null,
+              "recall": null
+            }
+          }
+        }
+      }
+    },
+    "shifted": {
+      "run_id": "demo-unsw-v2-val-shifted",
+      "sent": 1000,
+      "accepted": 1000,
+      "simulator": {
+        "http_accepted": 1000,
+        "failed": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "rate_actual_logical_per_second": 53.46798009651917
+      },
+      "kpis": {
+        "accepted_events": 1000,
+        "event_states": {
+          "brief_ready": 286,
+          "not_flagged": 714
+        },
+        "prediction_error_but_not_flagged": 0,
+        "alerts": 286,
+        "alerts_by_priority": {
+          "Medium": 286
+        },
+        "alerts_by_brief_status": {
+          "ready": 286
+        },
+        "unscored_rate": 0.0,
+        "flag_rate": 0.286,
+        "brief_failure_rate": 0.0,
+        "brief_pending": 0,
+        "time_to_first_action_ms": {
+          "n": 0,
+          "median": null,
+          "p90": null
+        },
+        "actioned_alerts": 0,
+        "analyst_false_positive": 0,
+        "analyst_false_positive_rate": null
+      },
+      "drift_windows": [
+        {
+          "window": 0,
+          "events": 250,
+          "status": "alarm",
+          "max_feature": "sbytes",
+          "max_psi": 4.367309,
+          "alarm_features": [
+            "sbytes",
+            "dbytes",
+            "sload",
+            "dload",
+            "proto",
+            "dur",
+            "smeansz",
+            "sintpkt",
+            "dpkts",
+            "dmeansz",
+            "spkts",
+            "dintpkt"
+          ],
+          "warn_features": [
+            "state",
+            "dloss",
+            "ct_dst_src_ltm",
+            "dttl",
+            "dsport",
+            "sjit",
+            "ackdat",
+            "ct_srv_src"
+          ],
+          "skipped_low_observed": [
+            "ct_flw_http_mthd",
+            "is_ftp_login",
+            "ct_ftp_cmd"
+          ],
+          "missing_rate": {
+            "ct_flw_http_mthd": 0.872,
+            "is_ftp_login": 0.976,
+            "ct_ftp_cmd": 0.976
+          },
+          "missingness_shift": [],
+          "data_quality_columns": [],
+          "psi": {
+            "ackdat": 0.154036,
+            "ct_dst_ltm": 0.094753,
+            "ct_dst_sport_ltm": 0.0,
+            "ct_dst_src_ltm": 0.22541,
+            "ct_src_dport_ltm": 0.08439,
+            "ct_src_ltm": 0.037899,
+            "ct_srv_dst": 0.097628,
+            "ct_srv_src": 0.153624,
+            "ct_state_ttl": 0.0,
+            "dbytes": 3.888777,
+            "dintpkt": 0.254633,
+            "djit": 0.098104,
+            "dload": 1.141437,
+            "dloss": 0.244702,
+            "dmeansz": 0.324086,
+            "dpkts": 0.34281,
+            "dsport": 0.180003,
+            "dtcpb": 0.026628,
+            "dttl": 0.203446,
+            "dur": 0.347658,
+            "dwin": 0.015334,
+            "is_sm_ips_ports": 0.0,
+            "proto": 0.596117,
+            "res_bdy_len": 0.0,
+            "sbytes": 4.367309,
+            "service": 0.028319,
+            "sintpkt": 0.3431,
+            "sjit": 0.174683,
+            "sload": 2.453627,
+            "sloss": 0.085432,
+            "smeansz": 0.345282,
+            "spkts": 0.254905,
+            "sport": 0.097832,
+            "state": 0.249748,
+            "stcpb": 0.059934,
+            "sttl": 0.000906,
+            "swin": 0.01613,
+            "synack": 0.045901,
+            "tcprtt": 0.053016,
+            "trans_depth": 0.0
+          }
+        },
+        {
+          "window": 1,
+          "events": 250,
+          "status": "alarm",
+          "max_feature": "sbytes",
+          "max_psi": 3.92665,
+          "alarm_features": [
+            "sbytes",
+            "sload",
+            "dbytes",
+            "proto",
+            "dload",
+            "dpkts",
+            "state",
+            "dttl",
+            "dmeansz",
+            "smeansz",
+            "dur",
+            "dintpkt",
+            "sintpkt",
+            "sport",
+            "dsport",
+            "spkts",
+            "dloss",
+            "ct_dst_src_ltm",
+            "ackdat",
+            "ct_srv_src",
+            "sloss",
+            "tcprtt",
+            "stcpb",
+            "swin",
+            "dtcpb",
+            "dwin",
+            "ct_src_dport_ltm",
+            "djit",
+            "synack",
+            "sjit",
+            "ct_srv_dst"
+          ],
+          "warn_features": [
+            "ct_dst_ltm",
+            "ct_src_ltm"
+          ],
+          "skipped_low_observed": [
+            "ct_flw_http_mthd",
+            "is_ftp_login",
+            "ct_ftp_cmd"
+          ],
+          "missing_rate": {
+            "ct_flw_http_mthd": 0.932,
+            "is_ftp_login": 0.992,
+            "ct_ftp_cmd": 0.992
+          },
+          "missingness_shift": [],
+          "data_quality_columns": [],
+          "psi": {
+            "ackdat": 0.546696,
+            "ct_dst_ltm": 0.157009,
+            "ct_dst_sport_ltm": 0.0,
+            "ct_dst_src_ltm": 0.566913,
+            "ct_src_dport_ltm": 0.449068,
+            "ct_src_ltm": 0.133999,
+            "ct_srv_dst": 0.389905,
+            "ct_srv_src": 0.532612,
+            "ct_state_ttl": 0.0,
+            "dbytes": 3.613863,
+            "dintpkt": 0.948837,
+            "djit": 0.439093,
+            "dload": 2.146648,
+            "dloss": 0.643322,
+            "dmeansz": 1.064244,
+            "dpkts": 1.360432,
+            "dsport": 0.825024,
+            "dtcpb": 0.457117,
+            "dttl": 1.243513,
+            "dur": 0.961243,
+            "dwin": 0.455656,
+            "is_sm_ips_ports": 0.0,
+            "proto": 2.149948,
+            "res_bdy_len": 0.0,
+            "sbytes": 3.92665,
+            "service": 0.097726,
+            "sintpkt": 0.929635,
+            "sjit": 0.421617,
+            "sload": 3.863082,
+            "sloss": 0.518915,
+            "smeansz": 1.016053,
+            "spkts": 0.645062,
+            "sport": 0.853574,
+            "state": 1.287119,
+            "stcpb": 0.483143,
+            "sttl": 0.000906,
+            "swin": 0.459963,
+            "synack": 0.434356,
+            "tcprtt": 0.490874,
+            "trans_depth": 0.0
+          }
+        },
+        {
+          "window": 2,
+          "events": 250,
+          "status": "alarm",
+          "max_feature": "sbytes",
+          "max_psi": 3.700277,
+          "alarm_features": [
+            "sbytes",
+            "dbytes",
+            "sload",
+            "dload",
+            "proto",
+            "dpkts",
+            "state",
+            "dintpkt",
+            "sintpkt",
+            "dttl",
+            "dmeansz",
+            "dur",
+            "spkts",
+            "smeansz",
+            "sport",
+            "dsport",
+            "dloss",
+            "ct_dst_src_ltm",
+            "ct_srv_src",
+            "ackdat",
+            "synack",
+            "djit",
+            "tcprtt"
+          ],
+          "warn_features": [
+            "dtcpb",
+            "sjit",
+            "sloss",
+            "ct_srv_dst",
+            "stcpb",
+            "swin",
+            "ct_src_dport_ltm",
+            "dwin",
+            "service"
+          ],
+          "skipped_low_observed": [
+            "ct_flw_http_mthd",
+            "is_ftp_login",
+            "ct_ftp_cmd"
+          ],
+          "missing_rate": {
+            "ct_flw_http_mthd": 0.932,
+            "is_ftp_login": 0.976,
+            "ct_ftp_cmd": 0.976
+          },
+          "missingness_shift": [],
+          "data_quality_columns": [],
+          "psi": {
+            "ackdat": 0.269885,
+            "ct_dst_ltm": 0.026952,
+            "ct_dst_sport_ltm": 0.0,
+            "ct_dst_src_ltm": 0.29993,
+            "ct_src_dport_ltm": 0.154331,
+            "ct_src_ltm": 0.063537,
+            "ct_srv_dst": 0.172663,
+            "ct_srv_src": 0.279044,
+            "ct_state_ttl": 0.0,
+            "dbytes": 3.628528,
+            "dintpkt": 0.595721,
+            "djit": 0.251865,
+            "dload": 1.983342,
+            "dloss": 0.309645,
+            "dmeansz": 0.559472,
+            "dpkts": 0.66348,
+            "dsport": 0.34985,
+            "dtcpb": 0.210935,
+            "dttl": 0.562509,
+            "dur": 0.509532,
+            "dwin": 0.153733,
+            "is_sm_ips_ports": 0.0,
+            "proto": 1.238163,
+            "res_bdy_len": 0.0,
+            "sbytes": 3.700277,
+            "service": 0.148345,
+            "sintpkt": 0.56274,
+            "sjit": 0.202605,
+            "sload": 3.046653,
+            "sloss": 0.173775,
+            "smeansz": 0.435214,
+            "spkts": 0.474949,
+            "sport": 0.357534,
+            "state": 0.6027,
+            "stcpb": 0.162842,
+            "sttl": 0.000507,
+            "swin": 0.156238,
+            "synack": 0.2591,
+            "tcprtt": 0.251513,
+            "trans_depth": 0.0
+          }
+        },
+        {
+          "window": 3,
+          "events": 250,
+          "status": "alarm",
+          "max_feature": "sbytes",
+          "max_psi": 4.542573,
+          "alarm_features": [
+            "sbytes",
+            "dbytes",
+            "sload",
+            "dload",
+            "ct_srv_dst",
+            "ct_srv_src"
+          ],
+          "warn_features": [
+            "spkts",
+            "dpkts",
+            "smeansz",
+            "sintpkt",
+            "dintpkt",
+            "dmeansz",
+            "dur",
+            "state",
+            "dloss",
+            "dttl"
+          ],
+          "skipped_low_observed": [
+            "ct_flw_http_mthd",
+            "is_ftp_login",
+            "ct_ftp_cmd"
+          ],
+          "missing_rate": {
+            "ct_flw_http_mthd": 0.88,
+            "is_ftp_login": 0.976,
+            "ct_ftp_cmd": 0.976
+          },
+          "missingness_shift": [],
+          "data_quality_columns": [],
+          "psi": {
+            "ackdat": 0.094429,
+            "ct_dst_ltm": 0.070109,
+            "ct_dst_sport_ltm": 0.0,
+            "ct_dst_src_ltm": 0.064087,
+            "ct_src_dport_ltm": 0.009903,
+            "ct_src_ltm": 0.049438,
+            "ct_srv_dst": 0.400426,
+            "ct_srv_src": 0.298921,
+            "ct_state_ttl": 0.0,
+            "dbytes": 4.499654,
+            "dintpkt": 0.185753,
+            "djit": 0.057244,
+            "dload": 1.705004,
+            "dloss": 0.133882,
+            "dmeansz": 0.185612,
+            "dpkts": 0.229348,
+            "dsport": 0.089201,
+            "dtcpb": 0.05555,
+            "dttl": 0.104771,
+            "dur": 0.155486,
+            "dwin": 0.027345,
+            "is_sm_ips_ports": 0.0,
+            "proto": 0.074978,
+            "res_bdy_len": 0.0,
+            "sbytes": 4.542573,
+            "service": 0.071788,
+            "sintpkt": 0.192985,
+            "sjit": 0.076149,
+            "sload": 2.961829,
+            "sloss": 0.042982,
+            "smeansz": 0.20795,
+            "spkts": 0.245203,
+            "sport": 0.053046,
+            "state": 0.138646,
+            "stcpb": 0.036558,
+            "sttl": 0.024802,
+            "swin": 0.028406,
+            "synack": 0.090597,
+            "tcprtt": 0.065412,
+            "trans_depth": 0.0
+          }
+        }
+      ],
+      "parity": {
+        "compared": 1000,
+        "max_abs_score_diff": 0.0,
+        "binary_mismatch": 0,
+        "status_mismatch": 0,
+        "passed": true
+      },
+      "shadow": {
+        "compared": 1000,
+        "candidate_errors": 0,
+        "agreement": {
+          "both_flag": 286,
+          "production_only": 0,
+          "candidate_only": 0,
+          "neither": 714
+        },
+        "agreement_rate": 1.0,
+        "production_flagged": 286,
+        "candidate_flagged": 286,
+        "spearman_score": 0.972791
+      }
+    }
+  },
+  "metrics_endpoint": {
+    "durable": {
+      "events_total": 2000,
+      "predictions_by_status": {
+        "success": 2000
+      },
+      "ml_errors_by_code": {},
+      "alerts_total": 563,
+      "alerts_by_priority": {
+        "Medium": 563
+      },
+      "alerts_by_brief_status": {
+        "ready": 563
+      },
+      "alerts_by_case_status": {
+        "acknowledged": 25,
+        "false_positive": 5,
+        "open": 533
+      },
+      "analyst_actions_by_type": {
+        "acknowledge": 30,
+        "false_positive": 5
+      },
+      "audit_by_event_type": {
+        "ANALYST_ACTION": 35,
+        "BRIEF_RESULT_RECEIVED": 563,
+        "EVENT_INGESTED": 563,
+        "EVENT_NOT_FLAGGED": 1437
+      },
+      "brief_results_by_status_error": {
+        "success": {
+          "none": 563
+        }
+      },
+      "brief_queue": {
+        "jobs_by_status": {
+          "done": 563
+        },
+        "depth": 0,
+        "oldest_active_age_s": null,
+        "terminal_errors": {},
+        "jobs_retried": 0
+      }
+    },
+    "process": {
+      "since_ms": 1796930523012,
+      "counters": {
+        "ingest_http_200": 1437,
+        "ingest_http_201": 563
+      }
+    }
+  },
+  "acceptance": {
+    "shifted_all_windows_alarm_on_scaled_columns": true,
+    "parity_passed_all_cohorts": true,
+    "no_prediction_error_reported_as_not_flagged": true,
+    "served_model_version_matches_registry": true
+  }
+}

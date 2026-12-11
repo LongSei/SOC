@@ -26,3 +26,10 @@ Tài liệu này nối các mảnh đã có thành một vòng: train, đăng k�
 - Production trên `main`: `v0.2.0_f2_optimized` (`ml/bundle`, ngưỡng 0,85). Recall validation 0,986, thấp hơn recall_target 0,995 của DEC04.
 - Shadow: `v0.2.0-baseline-seed-42` với t_R = 0.617296224162088 (DEC04). Bundle trên `main` chưa load được vì lệch byte CRLF; #116 sửa.
 - Experiment: tầng 2 phân loại loại tấn công (#122, #123), chưa có bundle trong repo.
+
+## Đề xuất nâng model (2026-12-10, PR draft, chưa duyệt)
+
+- Bản ghi: `ml/registry/promotions/dec04-seed42-binary-review.v1.json` (phiếu tư vấn, số liệu, điều kiện, rollback).
+- Registry trong PR: `v0.2.0-baseline-seed-42` lên production, chỉ `binary-review` tại t_R, t_H tắt; `v0.2.0_f2_optimized` sang shadow để rollback. `ml/bundle` không bị xóa hay sửa.
+- Cấu hình runtime: `SOC_ML_BUNDLE_DIR` và `SOC_ML_THRESHOLD_OVERRIDE` trong `deployment/server.env.example`. Rollback: đặt `SOC_ML_BUNDLE_DIR=ml/bundle` và `SOC_ML_THRESHOLD_OVERRIDE=` (trống = ngưỡng 0,85 trong metadata bundle), không xóa 2 dòng vì compose dùng bundle DEC04 khi biến vắng mặt, rồi restart, sau đó PR đổi stage ngược lại (`deployment/RUNBOOK.md` mục 7). Override không thuộc mục registry của bundle đang nạp thì `/ready` 503 và event Unscored.
+- Thứ tự merge: #116, #121, #127, rồi PR đề xuất. Trạng thái trên chỉ đổi khi PR đề xuất được B và C duyệt và merge.

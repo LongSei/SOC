@@ -1,0 +1,3082 @@
+{
+  "protocol": "data/protocols/online-monitor.v3.json",
+  "protocol_sha256": "33ca864f50eaa54f014baa8db36a6f0fd8274d12ed7526007152b747e5eb704c",
+  "commit": "8d2966277737bbe29308479a0516e014fe849f68",
+  "labels_read": false,
+  "dataset_manifest_sha256": "5d2f3094a990046376e76b8210a6cd5c12642852af4566220a0d313f4194eb30",
+  "rows": {
+    "V_A": 103124,
+    "V_B": 102817,
+    "train": 1647531
+  },
+  "state_model": {
+    "source": "default",
+    "registry": null,
+    "bundle": "ml/bundle",
+    "model_version": "v0.2.0_f2_optimized",
+    "threshold": 0.8500000000000002,
+    "threshold_source": "bundle_metadata",
+    "scoring_errors": 0
+  },
+  "not_flagged_share": {
+    "V_A": 0.943456,
+    "V_B": 0.942471,
+    "train": 0.942743
+  },
+  "construction": {
+    "V_A/contiguous": {
+      "P1": {
+        "rows": 51253,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 1460,
+        "warmup_flagged_total": 293
+      },
+      "P2": {
+        "rows": 51871,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 648,
+        "warmup_flagged_total": 1723
+      }
+    },
+    "V_A/shuffled": {
+      "P1": {
+        "rows": 51253,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 1476,
+        "warmup_flagged_total": 277
+      },
+      "P2": {
+        "rows": 51871,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 565,
+        "warmup_flagged_total": 1806
+      }
+    },
+    "V_B/contiguous": {
+      "P1": {
+        "rows": 51104,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 1309,
+        "warmup_flagged_total": 295
+      },
+      "P2": {
+        "rows": 51713,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 399,
+        "warmup_flagged_total": 1814
+      }
+    },
+    "V_B/shuffled": {
+      "P1": {
+        "rows": 51104,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 1318,
+        "warmup_flagged_total": 286
+      },
+      "P2": {
+        "rows": 51713,
+        "runs_available": 33,
+        "runs_used": 33,
+        "tail_rows_dropped": 521,
+        "warmup_flagged_total": 1692
+      }
+    },
+    "train/contiguous": {
+      "P1": {
+        "rows": 818442,
+        "runs_available": 542,
+        "runs_used": 100,
+        "tail_rows_dropped": 424,
+        "warmup_flagged_total": 870
+      },
+      "P2": {
+        "rows": 829089,
+        "runs_available": 533,
+        "runs_used": 100,
+        "tail_rows_dropped": 105,
+        "warmup_flagged_total": 5267
+      }
+    }
+  },
+  "calibration": {
+    "selected": {
+      "variant": "not_flagged/global",
+      "drift_threshold": 2.35,
+      "scales": null,
+      "missing_threshold": 0.15,
+      "dq_step": 0.2
+    },
+    "candidates": {
+      "all/global": {
+        "thresholds": {
+          "variant": "all/global",
+          "drift_threshold": 2.4,
+          "scales": null,
+          "missing_threshold": 0.15,
+          "dq_step": 0.2
+        },
+        "feasible": true,
+        "null_drift_alarm_rate_V_A": 0.026515,
+        "primary_detection_V_A": {
+          "S1_mix_other_period_50": 1.0,
+          "S2_bytes_x2": 0.545455,
+          "S3_ftp_http_encoding_50": 1.0,
+          "S4_scale_noise_0.5": 0.030303
+        },
+        "mean_primary_detection_V_A": 0.643939
+      },
+      "all/standardized": {
+        "thresholds": {
+          "variant": "all/standardized",
+          "drift_threshold": 19.4,
+          "scales": {
+            "sport": 0.098722,
+            "dsport": 0.231828,
+            "proto": 0.077816,
+            "state": 0.193158,
+            "dur": 0.293499,
+            "sbytes": 0.942323,
+            "dbytes": 0.98646,
+            "sttl": 0.05,
+            "dttl": 0.088658,
+            "sloss": 0.270782,
+            "dloss": 0.894677,
+            "service": 0.151618,
+            "sload": 0.246487,
+            "dload": 0.246144,
+            "spkts": 0.913695,
+            "dpkts": 0.81739,
+            "swin": 0.05,
+            "dwin": 0.05,
+            "stcpb": 0.082596,
+            "dtcpb": 0.082664,
+            "smeansz": 0.927071,
+            "dmeansz": 0.919888,
+            "trans_depth": 0.05,
+            "res_bdy_len": 0.05,
+            "sjit": 0.203004,
+            "djit": 0.20213,
+            "sintpkt": 0.276215,
+            "dintpkt": 0.251237,
+            "tcprtt": 0.127529,
+            "synack": 0.136686,
+            "ackdat": 0.128653,
+            "is_sm_ips_ports": 0.05,
+            "ct_state_ttl": 0.05,
+            "ct_srv_src": 0.186808,
+            "ct_srv_dst": 0.248719,
+            "ct_dst_ltm": 0.158237,
+            "ct_src_ltm": 0.18045,
+            "ct_src_dport_ltm": 0.222744,
+            "ct_dst_sport_ltm": 0.05,
+            "ct_dst_src_ltm": 0.164789
+          },
+          "missing_threshold": 0.15,
+          "dq_step": 0.2
+        },
+        "feasible": true,
+        "null_drift_alarm_rate_V_A": 0.026515,
+        "primary_detection_V_A": {
+          "S1_mix_other_period_50": 1.0,
+          "S2_bytes_x2": 0.026515,
+          "S3_ftp_http_encoding_50": 1.0,
+          "S4_scale_noise_0.5": 0.026515
+        },
+        "mean_primary_detection_V_A": 0.513258
+      },
+      "not_flagged/global": {
+        "thresholds": {
+          "variant": "not_flagged/global",
+          "drift_threshold": 2.35,
+          "scales": null,
+          "missing_threshold": 0.15,
+          "dq_step": 0.2
+        },
+        "feasible": true,
+        "null_drift_alarm_rate_V_A": 0.026515,
+        "primary_detection_V_A": {
+          "S1_mix_other_period_50": 1.0,
+          "S2_bytes_x2": 0.727273,
+          "S3_ftp_http_encoding_50": 1.0,
+          "S4_scale_noise_0.5": 0.026515
+        },
+        "mean_primary_detection_V_A": 0.688447
+      },
+      "not_flagged/standardized": {
+        "thresholds": {
+          "variant": "not_flagged/standardized",
+          "drift_threshold": 16.4,
+          "scales": {
+            "sport": 0.101769,
+            "dsport": 0.194198,
+            "proto": 0.059548,
+            "state": 0.124711,
+            "dur": 0.27324,
+            "sbytes": 1.013114,
+            "dbytes": 0.986531,
+            "sttl": 0.05,
+            "dttl": 0.057019,
+            "sloss": 0.270308,
+            "dloss": 0.895442,
+            "service": 0.149556,
+            "sload": 0.2369,
+            "dload": 0.193796,
+            "spkts": 0.934527,
+            "dpkts": 0.772068,
+            "swin": 0.05,
+            "dwin": 0.05,
+            "stcpb": 0.081221,
+            "dtcpb": 0.083131,
+            "smeansz": 0.928696,
+            "dmeansz": 0.940174,
+            "trans_depth": 0.05,
+            "res_bdy_len": 0.05,
+            "sjit": 0.183722,
+            "djit": 0.193915,
+            "sintpkt": 0.25048,
+            "dintpkt": 0.236034,
+            "tcprtt": 0.111373,
+            "synack": 0.110423,
+            "ackdat": 0.105873,
+            "is_sm_ips_ports": 0.05,
+            "ct_state_ttl": 0.05,
+            "ct_srv_src": 0.203574,
+            "ct_srv_dst": 0.25291,
+            "ct_dst_ltm": 0.156366,
+            "ct_src_ltm": 0.181391,
+            "ct_src_dport_ltm": 0.196401,
+            "ct_dst_sport_ltm": 0.05,
+            "ct_dst_src_ltm": 0.167057
+          },
+          "missing_threshold": 0.15,
+          "dq_step": 0.2
+        },
+        "feasible": true,
+        "null_drift_alarm_rate_V_A": 0.026515,
+        "primary_detection_V_A": {
+          "S1_mix_other_period_50": 1.0,
+          "S2_bytes_x2": 0.026515,
+          "S3_ftp_http_encoding_50": 1.0,
+          "S4_scale_noise_0.5": 0.045455
+        },
+        "mean_primary_detection_V_A": 0.517992
+      }
+    },
+    "missing_threshold": 0.15
+  },
+  "null_max_psi_quantiles_V_A_all": {
+    "0.5": 0.7637,
+    "0.9": 1.6315,
+    "0.95": 2.1685,
+    "0.97": 2.2799,
+    "0.99": 2.5866
+  },
+  "old_v2_rule_on_null": {
+    "V_A": {
+      "k": 233,
+      "n": 264,
+      "rate": 0.882576,
+      "low": 0.838147,
+      "high": 0.916031
+    },
+    "V_B": {
+      "k": 234,
+      "n": 264,
+      "rate": 0.886364,
+      "low": 0.842413,
+      "high": 0.919232
+    }
+  },
+  "summary_selected": {
+    "V_A/contiguous/S1_mix_other_period_10": {
+      "any_alarm": {
+        "k": 14,
+        "n": 264,
+        "rate": 0.05303,
+        "low": 0.031849,
+        "high": 0.087033,
+        "cluster_bootstrap_95": {
+          "low": 0.026515,
+          "high": 0.087121,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 4,
+        "n": 264,
+        "rate": 0.015152,
+        "low": 0.005907,
+        "high": 0.038303,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.034091,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 10,
+        "n": 264,
+        "rate": 0.037879,
+        "low": 0.020703,
+        "high": 0.06831,
+        "cluster_bootstrap_95": {
+          "low": 0.015152,
+          "high": 0.064394,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 4,
+          "n": 132,
+          "rate": 0.030303,
+          "low": 0.011846,
+          "high": 0.075325
+        },
+        "P2": {
+          "k": 10,
+          "n": 132,
+          "rate": 0.075758,
+          "low": 0.041668,
+          "high": 0.133841
+        }
+      }
+    },
+    "V_A/contiguous/S1_mix_other_period_25": {
+      "any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 3,
+        "n": 264,
+        "rate": 0.011364,
+        "low": 0.003872,
+        "high": 0.032872,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.030303,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_A/contiguous/S1_mix_other_period_50": {
+      "any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 3,
+        "n": 264,
+        "rate": 0.011364,
+        "low": 0.003872,
+        "high": 0.032872,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.030303,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_A/contiguous/S2_bytes_x1.25": {
+      "any_alarm": {
+        "k": 24,
+        "n": 264,
+        "rate": 0.090909,
+        "low": 0.061852,
+        "high": 0.131701,
+        "cluster_bootstrap_95": {
+          "low": 0.037879,
+          "high": 0.151515,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 24,
+        "n": 264,
+        "rate": 0.090909,
+        "low": 0.061852,
+        "high": 0.131701,
+        "cluster_bootstrap_95": {
+          "low": 0.037879,
+          "high": 0.151515,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 12,
+          "n": 132,
+          "rate": 0.090909,
+          "low": 0.052769,
+          "high": 0.152186
+        },
+        "P2": {
+          "k": 12,
+          "n": 132,
+          "rate": 0.090909,
+          "low": 0.052769,
+          "high": 0.152186
+        }
+      }
+    },
+    "V_A/contiguous/S2_bytes_x1.5": {
+      "any_alarm": {
+        "k": 28,
+        "n": 264,
+        "rate": 0.106061,
+        "low": 0.074405,
+        "high": 0.149017,
+        "cluster_bootstrap_95": {
+          "low": 0.05303,
+          "high": 0.170455,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 28,
+        "n": 264,
+        "rate": 0.106061,
+        "low": 0.074405,
+        "high": 0.149017,
+        "cluster_bootstrap_95": {
+          "low": 0.05303,
+          "high": 0.170455,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 18,
+          "n": 132,
+          "rate": 0.136364,
+          "low": 0.088028,
+          "high": 0.205265
+        },
+        "P2": {
+          "k": 10,
+          "n": 132,
+          "rate": 0.075758,
+          "low": 0.041668,
+          "high": 0.133841
+        }
+      }
+    },
+    "V_A/contiguous/S2_bytes_x2": {
+      "any_alarm": {
+        "k": 192,
+        "n": 264,
+        "rate": 0.727273,
+        "low": 0.670577,
+        "high": 0.777449,
+        "cluster_bootstrap_95": {
+          "low": 0.655303,
+          "high": 0.799242,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 192,
+        "n": 264,
+        "rate": 0.727273,
+        "low": 0.670577,
+        "high": 0.777449,
+        "cluster_bootstrap_95": {
+          "low": 0.655303,
+          "high": 0.799242,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 92,
+          "n": 132,
+          "rate": 0.69697,
+          "low": 0.613916,
+          "high": 0.768883
+        },
+        "P2": {
+          "k": 100,
+          "n": 132,
+          "rate": 0.757576,
+          "low": 0.677858,
+          "high": 0.822725
+        }
+      }
+    },
+    "V_A/contiguous/S2_bytes_x3": {
+      "any_alarm": {
+        "k": 226,
+        "n": 264,
+        "rate": 0.856061,
+        "low": 0.808606,
+        "high": 0.893302,
+        "cluster_bootstrap_95": {
+          "low": 0.799242,
+          "high": 0.909091,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 226,
+        "n": 264,
+        "rate": 0.856061,
+        "low": 0.808606,
+        "high": 0.893302,
+        "cluster_bootstrap_95": {
+          "low": 0.799242,
+          "high": 0.909091,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 107,
+          "n": 132,
+          "rate": 0.810606,
+          "low": 0.735349,
+          "high": 0.868295
+        },
+        "P2": {
+          "k": 119,
+          "n": 132,
+          "rate": 0.901515,
+          "low": 0.838783,
+          "high": 0.941539
+        }
+      }
+    },
+    "V_A/contiguous/S3_ftp_http_encoding_10": {
+      "any_alarm": {
+        "k": 11,
+        "n": 264,
+        "rate": 0.041667,
+        "low": 0.023423,
+        "high": 0.073058,
+        "cluster_bootstrap_95": {
+          "low": 0.011364,
+          "high": 0.079545,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 4,
+        "n": 264,
+        "rate": 0.015152,
+        "low": 0.005907,
+        "high": 0.038303,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.037879,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 7,
+          "n": 132,
+          "rate": 0.05303,
+          "low": 0.025922,
+          "high": 0.105418
+        },
+        "P2": {
+          "k": 4,
+          "n": 132,
+          "rate": 0.030303,
+          "low": 0.011846,
+          "high": 0.075325
+        }
+      }
+    },
+    "V_A/contiguous/S3_ftp_http_encoding_25": {
+      "any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_A/contiguous/S3_ftp_http_encoding_50": {
+      "any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_A/contiguous/S4_scale_noise_0.25": {
+      "any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 7,
+          "n": 132,
+          "rate": 0.05303,
+          "low": 0.025922,
+          "high": 0.105418
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      }
+    },
+    "V_A/contiguous/S4_scale_noise_0.5": {
+      "any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 7,
+          "n": 132,
+          "rate": 0.05303,
+          "low": 0.025922,
+          "high": 0.105418
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      }
+    },
+    "V_A/contiguous/S4_scale_noise_1.0": {
+      "any_alarm": {
+        "k": 52,
+        "n": 264,
+        "rate": 0.19697,
+        "low": 0.153489,
+        "high": 0.249143,
+        "cluster_bootstrap_95": {
+          "low": 0.140057,
+          "high": 0.261364,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 52,
+        "n": 264,
+        "rate": 0.19697,
+        "low": 0.153489,
+        "high": 0.249143,
+        "cluster_bootstrap_95": {
+          "low": 0.140057,
+          "high": 0.261364,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 25,
+          "n": 132,
+          "rate": 0.189394,
+          "low": 0.131705,
+          "high": 0.264651
+        },
+        "P2": {
+          "k": 27,
+          "n": 132,
+          "rate": 0.204545,
+          "low": 0.144556,
+          "high": 0.281245
+        }
+      }
+    },
+    "V_A/contiguous/null": {
+      "any_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 7,
+        "n": 264,
+        "rate": 0.026515,
+        "low": 0.012902,
+        "high": 0.05371,
+        "cluster_bootstrap_95": {
+          "low": 0.003788,
+          "high": 0.056818,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 7,
+          "n": 132,
+          "rate": 0.05303,
+          "low": 0.025922,
+          "high": 0.105418
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      },
+      "run_any_alarm": {
+        "k": 4,
+        "n": 66,
+        "rate": 0.060606,
+        "low": 0.023819,
+        "high": 0.145729
+      },
+      "persistent_drift_two_windows": {
+        "k": 1,
+        "n": 198,
+        "rate": 0.005051,
+        "low": 0.000892,
+        "high": 0.028049
+      },
+      "flagged_share_mean": {
+        "alarm_windows": 0.0,
+        "quiet_windows": 0.0587
+      },
+      "top_drift_feature_counts": {
+        "ct_dst_sport_ltm": 3,
+        "ct_srv_dst": 2,
+        "ct_srv_src": 1,
+        "service": 1
+      }
+    },
+    "V_A/contiguous/real_P1_to_P2": {
+      "any_alarm": {
+        "k": 132,
+        "n": 132,
+        "rate": 1.0,
+        "low": 0.971721,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 33
+        }
+      },
+      "drift_alarm": {
+        "k": 10,
+        "n": 132,
+        "rate": 0.075758,
+        "low": 0.041668,
+        "high": 0.133841,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.166667,
+          "clusters": 33
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 132,
+        "n": 132,
+        "rate": 1.0,
+        "low": 0.971721,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 33
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 132,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.028279,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 33
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "low": null,
+          "high": null
+        }
+      }
+    },
+    "V_A/contiguous/real_P2_to_P1": {
+      "any_alarm": {
+        "k": 132,
+        "n": 132,
+        "rate": 1.0,
+        "low": 0.971721,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 33
+        }
+      },
+      "drift_alarm": {
+        "k": 5,
+        "n": 132,
+        "rate": 0.037879,
+        "low": 0.016286,
+        "high": 0.085608,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.083333,
+          "clusters": 33
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 132,
+        "n": 132,
+        "rate": 1.0,
+        "low": 0.971721,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 33
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 132,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.028279,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 33
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "low": null,
+          "high": null
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_A/shuffled/null": {
+      "any_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      },
+      "run_any_alarm": {
+        "k": 0,
+        "n": 66,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.055003
+      },
+      "persistent_drift_two_windows": {
+        "k": 0,
+        "n": 198,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.019032
+      },
+      "flagged_share_mean": {
+        "alarm_windows": null,
+        "quiet_windows": 0.0556
+      },
+      "top_drift_feature_counts": {}
+    },
+    "V_B/contiguous/S1_mix_other_period_10": {
+      "any_alarm": {
+        "k": 18,
+        "n": 264,
+        "rate": 0.068182,
+        "low": 0.04356,
+        "high": 0.10519,
+        "cluster_bootstrap_95": {
+          "low": 0.030303,
+          "high": 0.113636,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 1,
+        "n": 264,
+        "rate": 0.003788,
+        "low": 0.000669,
+        "high": 0.02114,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.011364,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 17,
+        "n": 264,
+        "rate": 0.064394,
+        "low": 0.04059,
+        "high": 0.100693,
+        "cluster_bootstrap_95": {
+          "low": 0.026515,
+          "high": 0.109848,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 2,
+          "n": 132,
+          "rate": 0.015152,
+          "low": 0.004165,
+          "high": 0.05356
+        },
+        "P2": {
+          "k": 16,
+          "n": 132,
+          "rate": 0.121212,
+          "low": 0.076004,
+          "high": 0.187844
+        }
+      }
+    },
+    "V_B/contiguous/S1_mix_other_period_25": {
+      "any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_B/contiguous/S1_mix_other_period_50": {
+      "any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 3,
+        "n": 264,
+        "rate": 0.011364,
+        "low": 0.003872,
+        "high": 0.032872,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.030303,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_B/contiguous/S2_bytes_x1.25": {
+      "any_alarm": {
+        "k": 11,
+        "n": 264,
+        "rate": 0.041667,
+        "low": 0.023423,
+        "high": 0.073058,
+        "cluster_bootstrap_95": {
+          "low": 0.015152,
+          "high": 0.075758,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 11,
+        "n": 264,
+        "rate": 0.041667,
+        "low": 0.023423,
+        "high": 0.073058,
+        "cluster_bootstrap_95": {
+          "low": 0.015152,
+          "high": 0.075758,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 3,
+          "n": 132,
+          "rate": 0.022727,
+          "low": 0.007759,
+          "high": 0.064689
+        },
+        "P2": {
+          "k": 8,
+          "n": 132,
+          "rate": 0.060606,
+          "low": 0.031027,
+          "high": 0.115036
+        }
+      }
+    },
+    "V_B/contiguous/S2_bytes_x1.5": {
+      "any_alarm": {
+        "k": 20,
+        "n": 264,
+        "rate": 0.075758,
+        "low": 0.049574,
+        "high": 0.114111,
+        "cluster_bootstrap_95": {
+          "low": 0.034091,
+          "high": 0.128788,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 20,
+        "n": 264,
+        "rate": 0.075758,
+        "low": 0.049574,
+        "high": 0.114111,
+        "cluster_bootstrap_95": {
+          "low": 0.034091,
+          "high": 0.128788,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 13,
+          "n": 132,
+          "rate": 0.098485,
+          "low": 0.058461,
+          "high": 0.161217
+        },
+        "P2": {
+          "k": 7,
+          "n": 132,
+          "rate": 0.05303,
+          "low": 0.025922,
+          "high": 0.105418
+        }
+      }
+    },
+    "V_B/contiguous/S2_bytes_x2": {
+      "any_alarm": {
+        "k": 184,
+        "n": 264,
+        "rate": 0.69697,
+        "low": 0.639035,
+        "high": 0.749255,
+        "cluster_bootstrap_95": {
+          "low": 0.617424,
+          "high": 0.765152,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 184,
+        "n": 264,
+        "rate": 0.69697,
+        "low": 0.639035,
+        "high": 0.749255,
+        "cluster_bootstrap_95": {
+          "low": 0.617424,
+          "high": 0.765152,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 87,
+          "n": 132,
+          "rate": 0.659091,
+          "low": 0.574753,
+          "high": 0.734431
+        },
+        "P2": {
+          "k": 97,
+          "n": 132,
+          "rate": 0.734848,
+          "low": 0.653681,
+          "high": 0.802733
+        }
+      }
+    },
+    "V_B/contiguous/S2_bytes_x3": {
+      "any_alarm": {
+        "k": 233,
+        "n": 264,
+        "rate": 0.882576,
+        "low": 0.838147,
+        "high": 0.916031,
+        "cluster_bootstrap_95": {
+          "low": 0.825758,
+          "high": 0.931818,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 233,
+        "n": 264,
+        "rate": 0.882576,
+        "low": 0.838147,
+        "high": 0.916031,
+        "cluster_bootstrap_95": {
+          "low": 0.825758,
+          "high": 0.931818,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 115,
+          "n": 132,
+          "rate": 0.871212,
+          "low": 0.803416,
+          "high": 0.918013
+        },
+        "P2": {
+          "k": 118,
+          "n": 132,
+          "rate": 0.893939,
+          "low": 0.829834,
+          "high": 0.935764
+        }
+      }
+    },
+    "V_B/contiguous/S3_ftp_http_encoding_10": {
+      "any_alarm": {
+        "k": 10,
+        "n": 264,
+        "rate": 0.037879,
+        "low": 0.020703,
+        "high": 0.06831,
+        "cluster_bootstrap_95": {
+          "low": 0.015152,
+          "high": 0.068182,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 8,
+        "n": 264,
+        "rate": 0.030303,
+        "low": 0.015433,
+        "high": 0.058646,
+        "cluster_bootstrap_95": {
+          "low": 0.007576,
+          "high": 0.060606,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 3,
+          "n": 132,
+          "rate": 0.022727,
+          "low": 0.007759,
+          "high": 0.064689
+        },
+        "P2": {
+          "k": 7,
+          "n": 132,
+          "rate": 0.05303,
+          "low": 0.025922,
+          "high": 0.105418
+        }
+      }
+    },
+    "V_B/contiguous/S3_ftp_http_encoding_25": {
+      "any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_B/contiguous/S3_ftp_http_encoding_50": {
+      "any_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 264,
+        "n": 264,
+        "rate": 1.0,
+        "low": 0.985658,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_B/contiguous/S4_scale_noise_0.25": {
+      "any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 2,
+          "n": 132,
+          "rate": 0.015152,
+          "low": 0.004165,
+          "high": 0.05356
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      }
+    },
+    "V_B/contiguous/S4_scale_noise_0.5": {
+      "any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 2,
+          "n": 132,
+          "rate": 0.015152,
+          "low": 0.004165,
+          "high": 0.05356
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      }
+    },
+    "V_B/contiguous/S4_scale_noise_1.0": {
+      "any_alarm": {
+        "k": 40,
+        "n": 264,
+        "rate": 0.151515,
+        "low": 0.113284,
+        "high": 0.199743,
+        "cluster_bootstrap_95": {
+          "low": 0.094697,
+          "high": 0.212121,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 40,
+        "n": 264,
+        "rate": 0.151515,
+        "low": 0.113284,
+        "high": 0.199743,
+        "cluster_bootstrap_95": {
+          "low": 0.094697,
+          "high": 0.212121,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 19,
+          "n": 132,
+          "rate": 0.143939,
+          "low": 0.094126,
+          "high": 0.213891
+        },
+        "P2": {
+          "k": 21,
+          "n": 132,
+          "rate": 0.159091,
+          "low": 0.106473,
+          "high": 0.23099
+        }
+      }
+    },
+    "V_B/contiguous/null": {
+      "any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 2,
+          "n": 132,
+          "rate": 0.015152,
+          "low": 0.004165,
+          "high": 0.05356
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      },
+      "run_any_alarm": {
+        "k": 2,
+        "n": 66,
+        "rate": 0.030303,
+        "low": 0.00835,
+        "high": 0.103925
+      },
+      "persistent_drift_two_windows": {
+        "k": 0,
+        "n": 198,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.019032
+      },
+      "flagged_share_mean": {
+        "alarm_windows": 0.07,
+        "quiet_windows": 0.0571
+      },
+      "top_drift_feature_counts": {
+        "service": 2
+      }
+    },
+    "V_B/contiguous/real_P1_to_P2": {
+      "any_alarm": {
+        "k": 132,
+        "n": 132,
+        "rate": 1.0,
+        "low": 0.971721,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 33
+        }
+      },
+      "drift_alarm": {
+        "k": 14,
+        "n": 132,
+        "rate": 0.106061,
+        "low": 0.064236,
+        "high": 0.170166,
+        "cluster_bootstrap_95": {
+          "low": 0.030303,
+          "high": 0.212121,
+          "clusters": 33
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 132,
+        "n": 132,
+        "rate": 1.0,
+        "low": 0.971721,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 33
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 132,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.028279,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 33
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        },
+        "P2": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "low": null,
+          "high": null
+        }
+      }
+    },
+    "V_B/contiguous/real_P2_to_P1": {
+      "any_alarm": {
+        "k": 132,
+        "n": 132,
+        "rate": 1.0,
+        "low": 0.971721,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 33
+        }
+      },
+      "drift_alarm": {
+        "k": 7,
+        "n": 132,
+        "rate": 0.05303,
+        "low": 0.025922,
+        "high": 0.105418,
+        "cluster_bootstrap_95": {
+          "low": 0.007576,
+          "high": 0.106061,
+          "clusters": 33
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 132,
+        "n": 132,
+        "rate": 1.0,
+        "low": 0.971721,
+        "high": 1.0,
+        "cluster_bootstrap_95": {
+          "low": 1.0,
+          "high": 1.0,
+          "clusters": 33
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 132,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.028279,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 33
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "low": null,
+          "high": null
+        },
+        "P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "V_B/shuffled/null": {
+      "any_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 264,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.014342,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 66
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        },
+        "P2": {
+          "k": 0,
+          "n": 132,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.028279
+        }
+      },
+      "run_any_alarm": {
+        "k": 0,
+        "n": 66,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.055003
+      },
+      "persistent_drift_two_windows": {
+        "k": 0,
+        "n": 198,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.019032
+      },
+      "flagged_share_mean": {
+        "alarm_windows": null,
+        "quiet_windows": 0.0583
+      },
+      "top_drift_feature_counts": {}
+    },
+    "train/contiguous/null": {
+      "any_alarm": {
+        "k": 9,
+        "n": 800,
+        "rate": 0.01125,
+        "low": 0.00593,
+        "high": 0.021242,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.02625,
+          "clusters": 200
+        }
+      },
+      "drift_alarm": {
+        "k": 9,
+        "n": 800,
+        "rate": 0.01125,
+        "low": 0.00593,
+        "high": 0.021242,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.02625,
+          "clusters": 200
+        }
+      },
+      "capture_trace_alarm": {
+        "k": 1,
+        "n": 800,
+        "rate": 0.00125,
+        "low": 0.000221,
+        "high": 0.007046,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.00375,
+          "clusters": 200
+        }
+      },
+      "data_quality_alarm": {
+        "k": 0,
+        "n": 800,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.004779,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "clusters": 200
+        }
+      },
+      "drift_insufficient": 0,
+      "by_period": {
+        "P1": {
+          "k": 5,
+          "n": 400,
+          "rate": 0.0125,
+          "low": 0.005351,
+          "high": 0.028924
+        },
+        "P2": {
+          "k": 4,
+          "n": 400,
+          "rate": 0.01,
+          "low": 0.003895,
+          "high": 0.025427
+        }
+      },
+      "run_any_alarm": {
+        "k": 3,
+        "n": 200,
+        "rate": 0.015,
+        "low": 0.005114,
+        "high": 0.043166
+      },
+      "persistent_drift_two_windows": {
+        "k": 6,
+        "n": 600,
+        "rate": 0.01,
+        "low": 0.004591,
+        "high": 0.021644
+      },
+      "flagged_share_mean": {
+        "alarm_windows": 0.0107,
+        "quiet_windows": 0.0532
+      },
+      "top_drift_feature_counts": {
+        "dur": 7,
+        "sintpkt": 1,
+        "dbytes": 1
+      }
+    }
+  },
+  "acceptance": {
+    "C1_null_false_alarm_le_0.05": true,
+    "C2_primary_synthetic_detection_ge_0.80": false,
+    "C3_real_P1_to_P2_detection_ge_0.80": true,
+    "details": {
+      "null_V_B": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "primary_detection_V_B": {
+        "S1_mix_other_period_50": 1.0,
+        "S2_bytes_x2": 0.69697,
+        "S3_ftp_http_encoding_50": 1.0,
+        "S4_scale_noise_0.5": 0.007576
+      },
+      "real_P1_to_P2_V_B": 1.0
+    }
+  },
+  "ftp_http_separate": {
+    "null": {
+      "ct_flw_http_mthd": {
+        "missing_delta_median": 0.0,
+        "missing_delta_max": 0.1,
+        "observed_psi_windows": 132,
+        "observed_psi_median": 0.0
+      },
+      "is_ftp_login": {
+        "missing_delta_median": 0.0,
+        "missing_delta_max": 0.028,
+        "observed_psi_windows": 132,
+        "observed_psi_median": 0.0
+      },
+      "ct_ftp_cmd": {
+        "missing_delta_median": 0.0,
+        "missing_delta_max": 0.028,
+        "observed_psi_windows": 132,
+        "observed_psi_median": 0.0
+      }
+    },
+    "S3_ftp_http_encoding_50": {
+      "ct_flw_http_mthd": {
+        "missing_delta_median": 0.458,
+        "missing_delta_max": 0.592,
+        "observed_psi_windows": 264,
+        "observed_psi_median": 4.3479
+      },
+      "is_ftp_login": {
+        "missing_delta_median": 0.489,
+        "missing_delta_max": 0.592,
+        "observed_psi_windows": 264,
+        "observed_psi_median": 5.6386
+      },
+      "ct_ftp_cmd": {
+        "missing_delta_median": 0.489,
+        "missing_delta_max": 0.592,
+        "observed_psi_windows": 264,
+        "observed_psi_median": 5.6386
+      }
+    },
+    "real_P1_to_P2": {
+      "ct_flw_http_mthd": {
+        "missing_delta_median": 0.896,
+        "missing_delta_max": 1.0,
+        "observed_psi_windows": 0,
+        "observed_psi_median": null
+      },
+      "is_ftp_login": {
+        "missing_delta_median": 0.98,
+        "missing_delta_max": 1.0,
+        "observed_psi_windows": 0,
+        "observed_psi_median": null
+      },
+      "ct_ftp_cmd": {
+        "missing_delta_median": 0.98,
+        "missing_delta_max": 1.0,
+        "observed_psi_windows": 0,
+        "observed_psi_median": null
+      }
+    },
+    "real_P2_to_P1": {
+      "ct_flw_http_mthd": {
+        "missing_delta_median": 0.898,
+        "missing_delta_max": 1.0,
+        "observed_psi_windows": 132,
+        "observed_psi_median": 10.3524
+      },
+      "is_ftp_login": {
+        "missing_delta_median": 0.978,
+        "missing_delta_max": 0.994,
+        "observed_psi_windows": 132,
+        "observed_psi_median": 12.8392
+      },
+      "ct_ftp_cmd": {
+        "missing_delta_median": 0.978,
+        "missing_delta_max": 0.994,
+        "observed_psi_windows": 132,
+        "observed_psi_median": 12.8392
+      }
+    }
+  },
+  "all_variants_V_B": {
+    "all/global": {
+      "null_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "detection": {
+        "S1_mix_other_period_50": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "S2_bytes_x2": {
+          "k": 143,
+          "n": 264,
+          "rate": 0.541667,
+          "low": 0.481395,
+          "high": 0.600743
+        },
+        "S3_ftp_http_encoding_50": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "S4_scale_noise_0.5": {
+          "k": 2,
+          "n": 264,
+          "rate": 0.007576,
+          "low": 0.00208,
+          "high": 0.027196
+        },
+        "real_P1_to_P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "all/standardized": {
+      "null_any_alarm": {
+        "k": 6,
+        "n": 264,
+        "rate": 0.022727,
+        "low": 0.010457,
+        "high": 0.048688,
+        "cluster_bootstrap_95": {
+          "low": 0.007576,
+          "high": 0.041667,
+          "clusters": 66
+        }
+      },
+      "detection": {
+        "S1_mix_other_period_50": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "S2_bytes_x2": {
+          "k": 6,
+          "n": 264,
+          "rate": 0.022727,
+          "low": 0.010457,
+          "high": 0.048688
+        },
+        "S3_ftp_http_encoding_50": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "S4_scale_noise_0.5": {
+          "k": 6,
+          "n": 264,
+          "rate": 0.022727,
+          "low": 0.010457,
+          "high": 0.048688
+        },
+        "real_P1_to_P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "not_flagged/global": {
+      "null_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "detection": {
+        "S1_mix_other_period_50": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "S2_bytes_x2": {
+          "k": 184,
+          "n": 264,
+          "rate": 0.69697,
+          "low": 0.639035,
+          "high": 0.749255
+        },
+        "S3_ftp_http_encoding_50": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "S4_scale_noise_0.5": {
+          "k": 2,
+          "n": 264,
+          "rate": 0.007576,
+          "low": 0.00208,
+          "high": 0.027196
+        },
+        "real_P1_to_P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    },
+    "not_flagged/standardized": {
+      "null_any_alarm": {
+        "k": 2,
+        "n": 264,
+        "rate": 0.007576,
+        "low": 0.00208,
+        "high": 0.027196,
+        "cluster_bootstrap_95": {
+          "low": 0.0,
+          "high": 0.018939,
+          "clusters": 66
+        }
+      },
+      "detection": {
+        "S1_mix_other_period_50": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "S2_bytes_x2": {
+          "k": 2,
+          "n": 264,
+          "rate": 0.007576,
+          "low": 0.00208,
+          "high": 0.027196
+        },
+        "S3_ftp_http_encoding_50": {
+          "k": 264,
+          "n": 264,
+          "rate": 1.0,
+          "low": 0.985658,
+          "high": 1.0
+        },
+        "S4_scale_noise_0.5": {
+          "k": 6,
+          "n": 264,
+          "rate": 0.022727,
+          "low": 0.010457,
+          "high": 0.048688
+        },
+        "real_P1_to_P2": {
+          "k": 132,
+          "n": 132,
+          "rate": 1.0,
+          "low": 0.971721,
+          "high": 1.0
+        }
+      }
+    }
+  },
+  "drift_only_detection_V_B": {
+    "S1_mix_other_period_50": 0.011364,
+    "S2_bytes_x2": 0.69697,
+    "S3_ftp_http_encoding_50": 0.007576,
+    "S4_scale_noise_0.5": 0.007576,
+    "S1_mix_other_period_10": 0.003788,
+    "S1_mix_other_period_25": 0.007576,
+    "S2_bytes_x1.25": 0.041667,
+    "S2_bytes_x1.5": 0.075758,
+    "S2_bytes_x3": 0.882576,
+    "S3_ftp_http_encoding_10": 0.007576,
+    "S3_ftp_http_encoding_25": 0.007576,
+    "S4_scale_noise_0.25": 0.007576,
+    "S4_scale_noise_1.0": 0.151515,
+    "real_P1_to_P2": 0.106061,
+    "real_P2_to_P1": 0.05303
+  },
+  "elapsed_seconds": 609.7
+}

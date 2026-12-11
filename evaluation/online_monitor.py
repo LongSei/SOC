@@ -6,7 +6,8 @@ Ba phần tách biệt, nhãn chỉ vào phần cuối:
 1. ``monitor``: drift, chất lượng dữ liệu và KPI vận hành từ stream đã nhận. Không nhận nhãn.
 2. ``shadow``/``parity``: chấm lại payload đã nhận bằng bundle đang chạy (đối chiếu batch với serving)
    và bằng model ứng viên (chỉ ghi điểm). Không nhận nhãn.
-3. ``evaluate``: đọc ground truth của cohort, tính precision/recall mô tả.
+3. ``evaluate``: đọc ground truth của cohort, tính precision/recall mô tả; FPR theo đợt ghi P1/P2 lấy đợt ghi
+   từ stime phía evaluator (protocol online-monitor-registry-period-fpr.v1), không đưa vào monitor/shadow.
 
 CLI:
     python -m evaluation.online_monitor reference --dataset-root DS_V2 --output REF.json
@@ -18,6 +19,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import shutil
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional
@@ -40,6 +42,10 @@ SHIFT_COLUMNS = ("sbytes", "dbytes", "sload", "dload")
 SHIFT_FACTOR = 20
 PARITY_TOL = 1e-9
 FORBIDDEN = {"label", "attack_cat", "record_id", "srcip", "dstip", "stime", "ltime"}
+PERIOD_PROTOCOL = ROOT / "data/protocols/online-monitor-registry-period-fpr.v1.json"
+# Đợt ghi UNSW-NB15 (temporal-shift.v1, simple-rule-baseline.v1): ngày UTC của stime < 2015-02-01 là P1.
+PERIOD_BOUNDARY_EPOCH = 1422748800  # 2015-02-01T00:00:00Z
+PERIODS = ("P1", "P2", "unknown")
 
 
 def sha256(path: Path) -> str:
@@ -321,6 +327,54 @@ def read_ground_truth(path: Path) -> Dict[str, int]:
         return {(r["run_id"], r["event_id"]): int(r["label"]) for r in csv.DictReader(stream)}
 
 
+def period_of_stime(value: Any) -> str:
+    """P1/P2 theo ngày UTC của stime (giây epoch); trống hoặc không đọc được là unknown."""
+    try:
+        seconds = float(str(value).strip())
+    except (TypeError, ValueError):
+        return "unknown"
+    if not math.isfinite(seconds):
+        return "unknown"
+    return "P1" if seconds < PERIOD_BOUNDARY_EPOCH else "P2"
+
+
+def read_evaluator_periods(path: Path) -> Dict[Any, str]:
+    """Đợt ghi theo (run_id, event_id) từ cột stime của ground truth (chỉ evaluator đọc file này)."""
+    with Path(path).open(newline="", encoding="utf-8") as stream:
+        return {(r["run_id"], r["event_id"]): period_of_stime(r.get("stime")) for r in csv.DictReader(stream)}
+
+
+def wilson(successes: int, total: int, z: float = 1.959963984540054) -> Optional[List[float]]:
+    if total <= 0:
+        return None
+    p = successes / total
+    denom = 1 + z * z / total
+    centre = (p + z * z / (2 * total)) / denom
+    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
+    return [round(max(0.0, centre - half), 6), round(min(1.0, centre + half), 6)]
+
+
+def fpr_by_period(labels: Dict[Any, int], periods: Dict[Any, str],
+                  predicted: Dict[Any, Optional[int]]) -> Dict[str, Any]:
+    """FPR theo đợt ghi; benign không có prediction tính là không gắn cờ và vẫn trong mẫu số."""
+    out: Dict[str, Any] = {}
+    for per in PERIODS:
+        keys = [k for k in labels if periods.get(k, "unknown") == per]
+        benign = [k for k in keys if labels[k] == 0]
+        attacks = [k for k in keys if labels[k] == 1]
+        fp = sum(1 for k in benign if predicted.get(k) == 1)
+        tp = sum(1 for k in attacks if predicted.get(k) == 1)
+        missing = sum(1 for k in benign if predicted.get(k) is None)
+        scored = len(benign) - missing
+        out[per] = {"rows": len(keys), "attacks": len(attacks), "benign": len(benign), "fp": fp, "tp": tp,
+                    "benign_no_prediction": missing, "evaluable": bool(benign),
+                    "fpr": round(fp / len(benign), 6) if benign else None,
+                    "fpr_wilson_95": wilson(fp, len(benign)),
+                    "fpr_scored_only": round(fp / scored, 6) if scored else None,
+                    "recall": round(tp / len(attacks), 6) if attacks else None}
+    return out
+
+
 def confusion(labels: Dict[Any, int], predicted: Dict[Any, Optional[int]]) -> Dict[str, Any]:
     """Event không có dự đoán (Unscored, không được nhận) tính là không phát hiện; mẫu số đủ."""
     tp = fp = fn = tn = missing = 0
@@ -363,7 +417,19 @@ def summary_markdown(report: Dict[str, Any]) -> str:
         if c.get("evaluation"):
             lines += ["", "Evaluator (nhãn, mô tả):", ""]
             for model, m in c["evaluation"].items():
-                lines.append(f"- {model}: {m}")
+                if model != "fpr_by_period":
+                    lines.append(f"- {model}: {m}")
+            by_period = c["evaluation"].get("fpr_by_period")
+            if by_period:
+                lines += ["", "FPR theo đợt ghi (stime phía evaluator; benign không có prediction tính là không gắn cờ):",
+                          "", "| Model | Đợt | Benign | FP | FPR | Wilson 95% | Benign thiếu prediction | Attack | Recall |",
+                          "|---|---|---:|---:|---|---|---:|---:|---|"]
+                for model, per in by_period.items():
+                    for name in PERIODS:
+                        m = per.get(name) or {}
+                        lines.append(f"| {model} | {name} | {m.get('benign')} | {m.get('fp')} | {m.get('fpr')} | "
+                                     f"{m.get('fpr_wilson_95')} | {m.get('benign_no_prediction')} | {m.get('attacks')} | "
+                                     f"{m.get('recall')} |")
         lines.append("")
     if {"demo", "shifted"} <= set(report["cohorts"]):
         lines += ["## PSI các cột bị nhân: demo so với shifted (mô tả, không phải luật)", "",

@@ -1,0 +1,59 @@
+{
+  "protocol_version": "soc-cohort-plan-dev-v1",
+  "task_id": "v1.0.0-A",
+  "group": "user_tasks",
+  "status": "proposed",
+  "scope": "development_only",
+  "release_acceptance": false,
+  "seed": 42,
+  "sources": [
+    {
+      "path": "data/fixtures/unsw-v2-demo-val/runtime/replay.jsonl",
+      "sha256": "8ad4287d4f0bdee9e01d441f311ed5a9b1c6dee6193cb7d11c9fb8e276cf4087"
+    }
+  ],
+  "selection_rule": "soc-user-study-selection-v2",
+  "expected_N": 4,
+  "denominator_unit": "task_cases",
+  "cases": [
+    {
+      "case_id": "UC-01",
+      "source_event_id": "evt-00693",
+      "expected_behavior": "Alert/kết quả ML xem được ở cả hai điều kiện; brief lỗi không làm mất alert; câu hỏi và chấm theo rubric v1, mọi task đã phân công giữ trong mẫu số."
+    },
+    {
+      "case_id": "UC-02",
+      "source_event_id": "evt-00235",
+      "expected_behavior": "Alert/kết quả ML xem được ở cả hai điều kiện; brief lỗi không làm mất alert; câu hỏi và chấm theo rubric v1, mọi task đã phân công giữ trong mẫu số."
+    },
+    {
+      "case_id": "UC-03",
+      "source_event_id": "evt-00556",
+      "expected_behavior": "Alert/kết quả ML xem được ở cả hai điều kiện; brief lỗi không làm mất alert; câu hỏi và chấm theo rubric v1, mọi task đã phân công giữ trong mẫu số."
+    },
+    {
+      "case_id": "UC-04",
+      "source_event_id": "evt-00090",
+      "expected_behavior": "Alert/kết quả ML xem được ở cả hai điều kiện; brief lỗi không làm mất alert; câu hỏi và chấm theo rubric v1, mọi task đã phân công giữ trong mẫu số."
+    }
+  ],
+  "detection_metrics_eligible": false,
+  "decision_dependencies": [
+    "DEC07"
+  ],
+  "settings": {
+    "participant_N": null,
+    "answer_key_sha256": "1eea3678dff37b9c286f046dcf92f66761f52a344db2acd3dcc9900dd8aa3a10",
+    "assignment_sha256": null,
+    "rubric_sha256": "207b1eeffe847c13630deb0b15836823af4e11bb36872e51634f51577b26e414",
+    "cutoff_ms": null,
+    "deadline_ms": null
+  },
+  "independent_review": null,
+  "limitations": [
+    "Input fixture has development exposure; cannot silently reuse as blind final cohort.",
+    "Each group keeps its own denominator; no pooling across event/case/participant units.",
+    "Pilot formative n=6-8: báo mô tả kèm CI, không suy diễn xác nhận, không tuyên bố năng suất SOC.",
+    "Case lấy từ fixture validation (V_A đã dùng chọn model/ngưỡng), không phải final test; đóng băng lại sau DEC04, R10, prompt v4."
+  ]
+}
