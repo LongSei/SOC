@@ -12,6 +12,10 @@ on:
       - "data/protocols/online-monitor.v1.json"
       - "data/protocols/online-monitor.v2.json"
       - "evaluation/monitor_live.py"
+      - "evaluation/monitor_calibration.py"
+      - "evaluation/reports/v1.0.0-A-monitor-psi-recal/thresholds.v3.json"
+      - "data/protocols/online-monitor.v3.json"
+      - "ml/registry/**"
       - "data/fixtures/unsw-v2-monitor/**"
       - "data/fixtures/unsw-v2-demo-val/**"
       - "app/backend/**"
@@ -72,7 +76,10 @@ jobs:
         run: |
           args=(--output-dir "artifacts/online/run-${{ github.run_id }}"
                 --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json)
-          if [ -n "${{ steps.candidate.outputs.dir }}" ]; then
+          if [ -f ml/registry/models.v1.json ]; then
+            # Registry (#127/#132) quyết định production và shadow; không ép bundle ứng viên cố định.
+            :
+          elif [ -n "${{ steps.candidate.outputs.dir }}" ]; then
             args+=(--candidate-bundle "${{ steps.candidate.outputs.dir }}" --candidate-threshold "$CANDIDATE_THRESHOLD"
                    --candidate-source "${{ steps.candidate.outputs.source }}")
           else

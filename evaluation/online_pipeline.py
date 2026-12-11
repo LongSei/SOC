@@ -4,9 +4,14 @@
         --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json \
         [--candidate-bundle DIR --candidate-threshold 0.617296224162088]
 
-Dựng server (uvicorn, SQLite tạm, worker stub, bundle mặc định), gửi cohort demo và cohort dịch phân phối
-qua simulator, giả lập vài hành động analyst trên cohort demo, rồi đo từ bên ngoài bằng API reader.
+Dựng server (uvicorn, SQLite tạm, worker stub), gửi cohort demo và cohort dịch phân phối qua simulator,
+giả lập vài hành động analyst trên cohort demo, rồi đo từ bên ngoài bằng API reader.
 Token sinh ngẫu nhiên mỗi lần, không ghi ra report. Dành cho CI; không chạy thí nghiệm trên máy cá nhân.
+
+Model production/shadow: nếu có ``ml/registry/models.v1.json`` (#127/#132) thì production là entry stage
+``production`` (server chạy bundle đó qua SOC_ML_BUNDLE_DIR/SOC_ML_THRESHOLD_OVERRIDE) và shadow là entry
+stage ``shadow`` đầu tiên khi không truyền ``--candidate-bundle``. Không có registry thì giữ hành vi cũ:
+production là ``ml/bundle`` với ngưỡng của bundle, shadow chỉ khi truyền ``--candidate-bundle``.
 """
 from __future__ import annotations
 
@@ -32,6 +37,40 @@ DEMO = ROOT / "data/fixtures/unsw-v2-demo-val"
 RETRIEVAL_PROFILE = "llm/runtime/legacy-development.v1.json"
 DEMO_RUN, SHIFT_RUN = "demo-unsw-v2-val", "demo-unsw-v2-val-shifted"
 ACK_COUNT, FP_COUNT = 30, 5
+REGISTRY = ROOT / "ml/registry/models.v1.json"
+DEFAULT_PRODUCTION = {"model_version": None, "bundle_dir": "ml/bundle", "threshold": None,
+                      "manifest_sha256": None}
+
+
+def resolve_models(registry_path: Optional[Path] = REGISTRY, root: Path = ROOT) -> Dict[str, Any]:
+    """Production/shadow theo registry nếu file có; nếu không có thì giữ mặc định cũ (ml/bundle, không shadow).
+
+    Registry có nhưng hỏng (không đúng một entry production có bundle_dir) là lỗi, không lặng lẽ quay về
+    ml/bundle, để report không gắn nhầm tên production.
+    """
+    path = Path(registry_path) if registry_path is not None else None
+    if path is None or not path.is_file():
+        return {"source": "default", "registry": None, "production": dict(DEFAULT_PRODUCTION), "shadow": None}
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    models = doc.get("models") or []
+    production = [m for m in models if m.get("stage") == "production"]
+    if len(production) != 1 or not production[0].get("bundle_dir"):
+        raise ValueError(f"Registry {path.name}: cần đúng một entry production có bundle_dir")
+    shadow = next((m for m in models if m.get("stage") == "shadow" and m.get("bundle_dir")), None)
+    keep = ("model_version", "bundle_dir", "threshold", "manifest_sha256")
+    try:
+        rel = str(path.resolve().relative_to(Path(root).resolve()))
+    except ValueError:
+        rel = path.name
+    return {"source": "registry", "registry": rel, "registry_sha256": om.sha256(path),
+            "production": {k: production[0].get(k) for k in keep},
+            "shadow": {k: shadow.get(k) for k in keep} if shadow else None}
+
+
+def check_manifest(entry: Dict[str, Any], bundle_dir: Path) -> None:
+    expected = entry.get("manifest_sha256")
+    if expected and om.sha256(Path(bundle_dir) / "manifest.json") != expected:
+        raise ValueError(f"{entry.get('model_version')}: manifest.json khác sha256 trong registry")
 
 
 def free_port() -> int:
@@ -79,7 +118,8 @@ class Api:
         return body if status == 200 else None
 
 
-def server_env(tokens: Dict[str, str], db_path: Path, port: int) -> Dict[str, str]:
+def server_env(tokens: Dict[str, str], db_path: Path, port: int,
+               production: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
     roles = {"analyst-a": "analyst", "reader-1": "reader", "sim-ingest": "ingest"}
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SOC_", "GEMINI_", "D_", "DATABASE_"))}
     env.update(PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", SOC_AUTH_MODE="keys",
@@ -87,6 +127,11 @@ def server_env(tokens: Dict[str, str], db_path: Path, port: int) -> Dict[str, st
                SOC_PORT=str(port), DATABASE_URL=f"sqlite:///{db_path}", SOC_ML_ADAPTER="bundle",
                SOC_POLICY_MODE="binary-review", SOC_BRIEF_WORKER="stub", SOC_BRIEF_ASYNC="true",
                GEMINI_API_KEY="", GEMINI_KEY="", D_RETRIEVAL_CONFIG=RETRIEVAL_PROFILE)
+    # Chỉ đặt khi production khác mặc định (registry); không có registry thì server tự dùng ml/bundle như cũ.
+    if production and production.get("bundle_path"):
+        env["SOC_ML_BUNDLE_DIR"] = str(production["bundle_path"])
+        if production.get("threshold") is not None:
+            env["SOC_ML_THRESHOLD_OVERRIDE"] = repr(float(production["threshold"]))
     return env
 
 
@@ -149,8 +194,19 @@ def load_adapter(bundle: Path, threshold: Optional[float]):
     return PredictionAdapter(bundle_dir=bundle, threshold_override=threshold)
 
 
+def production_setup(models: Dict[str, Any], production_bundle: Optional[Path] = None) -> Dict[str, Any]:
+    """Đường dẫn bundle production và biến môi trường server tương ứng (``bundle_path`` None = mặc định cũ)."""
+    entry = models["production"]
+    if models["source"] == "default" and production_bundle is None:
+        return {**entry, "bundle_path": None, "load_dir": ROOT / "ml/bundle"}
+    path = Path(production_bundle) if production_bundle is not None else ROOT / entry["bundle_dir"]
+    check_manifest(entry, path)
+    return {**entry, "bundle_path": path.resolve(), "load_dir": path}
+
+
 def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path],
-        candidate_threshold: Optional[float], rate: float, commit: str, candidate_source: str = "") -> int:
+        candidate_threshold: Optional[float], rate: float, commit: str, candidate_source: str = "",
+        registry_path: Optional[Path] = REGISTRY, production_bundle: Optional[Path] = None) -> int:
     from simulator.events import load_replay
     from simulator.http_replay import simulate
 
@@ -159,7 +215,15 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
         raise FileExistsError("Choose a new output directory")
     ref_doc = json.loads(Path(reference_path).read_text())
     ref = om.FrozenReference(ref_doc)
-    production = load_adapter(ROOT / "ml/bundle", None)
+    models = resolve_models(registry_path)
+    prod_setup = production_setup(models, production_bundle)
+    production = load_adapter(prod_setup["load_dir"], prod_setup.get("threshold"))
+    if prod_setup.get("model_version") and production.model_version != prod_setup["model_version"]:
+        raise ValueError(f"Bundle production báo {production.model_version}, registry ghi {prod_setup['model_version']}")
+    if candidate_bundle is None and models.get("shadow"):
+        shadow = models["shadow"]
+        candidate_bundle, candidate_threshold = ROOT / shadow["bundle_dir"], shadow.get("threshold")
+        candidate_source = f"{shadow['bundle_dir']} (registry stage shadow)"
     candidate_info: Dict[str, Any] = {"status": "not_configured"}
     candidate = None
     if candidate_bundle is not None:
@@ -180,7 +244,7 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
         log_path = tmp / "server.log"
         with log_path.open("w") as log:
             proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.backend.main:app", "--host", "127.0.0.1",
-                                     "--port", str(port)], cwd=ROOT, env=server_env(tokens, tmp / "soc.db", port),
+                                     "--port", str(port)], cwd=ROOT, env=server_env(tokens, tmp / "soc.db", port, prod_setup),
                                     stdout=log, stderr=subprocess.STDOUT)
         try:
             wait_ready(base, proc)
@@ -245,8 +309,12 @@ def run(output_dir: Path, reference_path: Path, candidate_bundle: Optional[Path]
     }
     report = {"protocol": "soc-online-monitor-v1", "protocol_sha256": om.sha256(om.PROTOCOL), "commit": commit,
               "reference_sha256": om.sha256(reference_path),
-              "production": {"bundle": "ml/bundle", "model_version": production.model_version,
-                             "threshold": production.threshold},
+              "production": {"bundle": (str(prod_setup["bundle_path"].relative_to(ROOT))
+                                        if prod_setup["bundle_path"] and prod_setup["bundle_path"].is_relative_to(ROOT)
+                                        else (prod_setup.get("bundle_dir") or "ml/bundle")),
+                             "model_version": production.model_version, "threshold": production.threshold,
+                             "source": models["source"], "registry": models.get("registry"),
+                             "registry_sha256": models.get("registry_sha256")},
               "candidate": {"source": candidate_source, **candidate_info},
               "synthetic_analyst": analyst, "cohorts": cohorts,
               "metrics_endpoint": metrics if status == 200 else {"status": status},
@@ -268,9 +336,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--candidate-source", default="", help="Nguồn bundle ứng viên (đường dẫn repo hoặc commit ghim)")
     p.add_argument("--rate", type=float, default=100.0)
     p.add_argument("--commit", default=os.environ.get("GITHUB_SHA", "local"))
+    p.add_argument("--registry", type=Path, default=REGISTRY,
+                   help="Registry model; không có file thì production là ml/bundle như cũ")
+    p.add_argument("--production-bundle", type=Path,
+                   help="Bản bundle production thay cho bundle_dir của registry (vd bản ghim đúng byte); vẫn kiểm sha256 manifest")
     a = p.parse_args(argv)
     return run(a.output_dir, a.reference, a.candidate_bundle, a.candidate_threshold, a.rate, a.commit,
-               a.candidate_source)
+               a.candidate_source, a.registry, a.production_bundle)
 
 
 if __name__ == "__main__":
