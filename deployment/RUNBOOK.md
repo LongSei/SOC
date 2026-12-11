@@ -284,6 +284,14 @@ trên dashboard.
   Khi `available` = 0, các metric còn lại không có sample (không bịa số). Kênh thiếu file ngưỡng thì
   không có series của kênh đó. File hỏng không làm hỏng `/metrics` hay ingest; log backend ghi
   "Bỏ qua file trạng thái monitor không hợp lệ".
+- **Banner UI**: `GET /api/v1/status` trả `detector_health` (`available`, `degraded`, `model_match`,
+  `stale`, tuổi lần chạy). Khi file hợp lệ có `degraded: true` VÀ `model_match: true`, dashboard hiện banner
+  cố định "Detector suy giảm: rủi ro bỏ sót tăng" kèm thời điểm và tuổi lần chạy monitor, link runbook
+  (`SOC_DEGRADED_RUNBOOK_URL`, mặc định mục này trên GitHub). File cũ hơn 26 giờ vẫn giữ banner và ghi "số
+  liệu đã cũ". Các trường hợp còn lại hiện một dòng trung tính (không màu đỏ): file thuộc model khác
+  (`model_match: false`) -> "Trạng thái monitor thuộc model khác model đang chạy; không dùng để kết luận";
+  không có file hợp lệ (`available: false`) hoặc file cũ không degraded -> "Không có trạng thái monitor hợp
+  lệ; không suy ra detector ổn". Banner chỉ hiển thị, không đổi priority/score/alert.
 - **Khi `SocTTLDriftDegraded` báo**: làm theo runbook chế độ suy giảm của A,
   `evaluation/reports/v1.0.0-A-monitor-ttl-drift/RUNBOOK-degraded-mode.md` (PR #160). Tóm tắt: alert đã có
   giữ nguyên; "Not flagged" không có nghĩa là an toàn; không đổi ngưỡng, model hay tắt kênh để hết báo; C
