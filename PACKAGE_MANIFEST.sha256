@@ -79,6 +79,23 @@ b45b28badad40ddc4d006af2d47d35208a158e713d71280b6037bae4bc5dd790  data/evaluatio
 1ef16d887b55709c10f89f4391ce3914ace881911cfe0381534ac684a5d16594  data/evaluation/v0.4.0-A-proposed/ml_ranking.json
 414781cdb104f200fb7333827d6528ea3ca350a84dbaec71183237a921b8dbd6  data/evaluation/v0.4.0-A-proposed/retrieval_brief.json
 87de2a51b5e6f77fa4dbd8654095da675f9a30137ce8f7ae555854ae5b43b52c  data/evaluation/v0.4.0-A-proposed/user_tasks.json
+99656bdf5db2506d8ac98c98f5754e085833df2b4ccbda98bef63f4def2f6e58  data/evaluation/v1.0.0-A-user-study/README.md
+acdf128876482626d970a123f8a14e4bc0478af599648dffd45b12f047e66d92  data/evaluation/v1.0.0-A-user-study/evaluator/acceptance-record.v1.json
+1eea3678dff37b9c286f046dcf92f66761f52a344db2acd3dcc9900dd8aa3a10  data/evaluation/v1.0.0-A-user-study/evaluator/answer-keys.json
+e249f308804373eae5f6a3c8143ec7cbf60735240b10b3e2a5271774eda7f5ef  data/evaluation/v1.0.0-A-user-study/evaluator/case-truth.json
+394dc45a8a4dfa5e98523ffa8cda5f5dd5a5342f922604d8e06bbb3462e0aba7  data/evaluation/v1.0.0-A-user-study/evaluator/key-templates.v1.json
+707322115c839eaef1617eaed8b15c5008d96422709cdbf853953c70c578b0e2  data/evaluation/v1.0.0-A-user-study/evaluator/key-templates.v2.json
+207b1eeffe847c13630deb0b15836823af4e11bb36872e51634f51577b26e414  data/evaluation/v1.0.0-A-user-study/evaluator/rubric.v1.md
+8dffc48bb6cad2e5921ff761910302b54f769fb637b363676faba6ee45167e19  data/evaluation/v1.0.0-A-user-study/evaluator/selection-run.v1.json
+d0a7d5c6837628756223cc5eb317bc7c544b4fcfff0d6ad7ca49d2584b008fea  data/evaluation/v1.0.0-A-user-study/evaluator/selection-run.v2.json
+14f817c20ef9a987c6f13a8a8ebe3ba8505c6071a7b4d6206e6554d3ea892b16  data/evaluation/v1.0.0-A-user-study/participant/cases.json
+bcb5015748686f14920a32f9b02131a91ccbd5696a3b9da378e9e8f954d2f8bb  data/evaluation/v1.0.0-A-user-study/participant/instructions.md
+8c76a68d913086fe1b2f1c79b02b4404047dd6466d74bd274aa9fb3a7bfc8a63  data/evaluation/v1.0.0-A-user-study/participant/questions.v1.json
+0b3793eac64b262f7f0b2d949ad9249dd3c09a18ac8edea8d441b8ee4e18b824  data/evaluation/v1.0.0-A-user-study/participant/questions.v2.json
+78ad004afe502aef7524f308584f468341ae1e9d40c70556e8f92fecf0d7cde4  data/evaluation/v1.0.0-A-user-study/participant/reference-steps.md
+cafa96a3fc18c4127d71375f73aa22ea28718ab61e44fcd34d3ea2b0672ef523  data/evaluation/v1.0.0-A-user-study/selection-rule.v1.json
+8e9e16f3906adff8047ac51e0185d8ab67fafb9ff89a5876f432d12ee02e599e  data/evaluation/v1.0.0-A-user-study/selection-rule.v2.json
+d4ea257498a9494425df163687da2d4b187abbd8f82988cf3001debf6c6ba373  data/evaluation/v1.0.0-A-user-study/user_tasks.json
 34d96f2151f188de1c91ba5f5b7731a3871a3d9740a6856f80b5c100008d5e0e  data/fixtures/unsw-v2-demo-val/README.md
 eb7f2c5050a620c44fb46c82f25f138cbccbe77d9b028db1c307559f4cb37e77  data/fixtures/unsw-v2-demo-val/evaluator/ground_truth.csv
 322dd83f52bf9fda4c60e58a9f9de3582bf515d9a3b64877cfd3de28ae76d409  data/fixtures/unsw-v2-demo-val/runtime/event.schema.json
@@ -364,6 +381,7 @@ ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3  evaluation/rer
 995a97e247db6c8a123456ebeb35a86eab3d2dc4b7742ad71a226092c44601f4  evaluation/schemas/monitor-status.v1.schema.json
 5a87b4dcff4d81e71e4c6209d05b71d9d0f9454327cb2fc0950a30eccf4a6757  evaluation/temporal_shift.py
 df4c35609559805ce719b81b4baf54d4201920a2547021e0b92d1522b9e01949  evaluation/terminal.py
+efc181fbc68035b76c0491bf23190dbac8bbe39390ebe4e4d2629fcbbbeb7067  evaluation/user_study_kit.py
 b4789cf9c7087f704ebd31e380a119119736cb6ae1e624f2be03af9c7618524d  handoffs/v0.1.0/v0.1.0-A-acceptance-readiness.md
 140771d3fa8256ef6416dcd55a162ded1ac360386f5affd28ec26ef77f02568f  handoffs/v0.1.0/v0.1.0-A-data-audit.md
 3ea1825df8c4794c3eb40eaf1723f54559e783e3fb8fd71ab45990bd825e2196  handoffs/v0.1.0/v0.1.0-A-dataset-v2.md
@@ -434,6 +452,7 @@ fb124f555e2a410ed6f21a445600afd7b900ecc2871c8a784617dc3e834c380d  handoffs/v1.0.
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 3d6e2611bdf24f0e332310055b47276d11da7eb8b5ee3b7b24acae814c357ff6  handoffs/v1.0.0/v1.0.0-A-simulator-continuous-20261210.md
 e4bf45bd309af42bd121b5fdbe4eef49d1959c37b081afdb66da0313015842ef  handoffs/v1.0.0/v1.0.0-A-temporal-shift-20261209.md
+f341eaa7e56ef64c5692dee630519938a8308bcc36554e52ede16a3c6fed800e  handoffs/v1.0.0/v1.0.0-A-user-study-kit.md
 198137813a95b3303f80ee7af06702c467a3aae41e66afef6a732337070d4dd2  handoffs/v1.0.0/v1.0.0-C-compose-llm-monitor-20261210.md
 6af6912081263be76f9a6ea542004ad7511d0229bd08e9c1625de3a2fdadc690  handoffs/v1.0.0/v1.0.0-C-dashboard-model-health-20261210.md
 c0c31d6630bdc0c7b5a4addf5b048fc677365b221fb38f0d1d21792718f07f91  handoffs/v1.0.0/v1.0.0-C-ui-feature-deviation-20261210.md
@@ -497,6 +516,9 @@ c422667e6f664bea1ca0514be89423c190b4c2ed73abea213e64764a4c2e32d6  llm/evaluation
 8a0961bb1c91b599dac1c4d1462e6562ef4eac5969960f0d3846e2e6d29f5186  llm/evaluation/source-intents-dev.proposed.v1.json
 b0f5dc701b5c8abcd26707dcb4b295a24fc3a0e7ccce34a3388e78d331aa053f  llm/evaluation/v0.4.0-D-rubric-lock.md
 2b6ef1363b507dc62d380f22e8fab217f2e15364d14ff42d104b07381d25e858  llm/evaluation/v0.4.0-D-user-study-protocol.md
+2b5c5dccc1b28e225ac4f258a038104c9455f234bcbc93e8b7504d7521a569bb  llm/evaluation/v1.0.0-A-user-study-protocol-amendment-1.md
+a0b2f4db6c2d3b3475d0415a431a47959bf399b3d3cd6593d2e2d30ea4139be1  llm/evaluation/v1.0.0-A-user-study-protocol-amendment-2.md
+87b3ba9d5eaa7b01a8ff365a17464d305588d56dc497ac2f6673081cb6ffc92f  llm/evaluation/v1.0.0-A-user-study-protocol.md
 27f2d341171d61719267a945487f36b0b54076a731f6bb5f530a773035b2ef3e  llm/evaluation_rules.py
 2a9d51069d68e68bf86ccd9b93b00d8e39c712b587334439993df26f04109b58  llm/event_relevance_review.py
 bed0a36d25be20e2ada94d2d5b7b25f6f6d1804c04b61b12d549ac1da7e1853c  llm/factuality.py
@@ -881,6 +903,7 @@ c8fbb56ab09a08d266a09e98b510f43f17699f517fbbe5d614dd4a1536a75ab6  tests/evaluati
 c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04  tests/evaluation/test_rerun.py
 c4838a97f91dc9b554fd352ca49a3741dfa7e576c4cd5ad3eaf75f2ba2fd1488  tests/evaluation/test_temporal_shift.py
 2c360bb8698a709877cd9d3a50edb75fb2d6354e2d7add21369e8487fd6785bb  tests/evaluation/test_terminal.py
+673a7a5e3069dad26c31e3249d68729b0796b116b1759d00ecba608e6be2fc63  tests/evaluation/test_user_study_kit.py
 3c254e33050c67a9e099e6c5971b4eab5a85779a4c0f7bc517456335f2a3b19f  tests/integration/run_v03_closure.py
 f7a9f6c1f702152e9ec59ab3aafd1d4213a5a15050d9a00ac4a597c3d4e26bcf  tests/llm/conftest.py
 c57a8997406611d60d92d905df30ff49c405797a7713907dbcfabf95f9d91b77  tests/llm/fixtures/brief_job.dev.json
