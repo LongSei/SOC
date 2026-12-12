@@ -789,6 +789,11 @@ a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.
 2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-42.csv
 9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
 25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
+d91683202b73daffd8cfcbb45c1fda5c60064707632ace14e99d0411ad6912b3  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/manifest.json
+cb663dcdcb557aff468c03df41d71dcff4779fea1707a6f471a003b90c93720d  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/metadata.json
+d7575ab670ab8e4d59d1d99008b62e16d31e1913f8ecc10890a4326c4e09edbb  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/model.joblib
+ecb633d8823fbfb034e2ac044c4d4ff923215ad9843b0046b07fc08d28d86998  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/preprocessor.joblib
+6e57820140e8d2968ada8186d97e9ab144026f6230b63d621cc1c79881beefa2  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/training_receipt.json
 0f5f7b7f0e48e13f3f3dcccb580cf5d6f6c34aeb777b254c7dcb7ba99f5c1c60  ml/reports/validation-serving-fix.json
 83c86f379674671fb9c501d49b49a40a30e21cf7c1255e98af07a2e44553d876  ml/reports/verification-serving-fix.json
 550d4f2ab6b82165ec8a11259956c69c931835c0487e3be7dbfce1319275638a  ml/requirements-test.txt
@@ -899,7 +904,7 @@ da86967ba49c70b3719fc5213b75e472e728d2b68c293c14c722893a095c5176  tests/evaluati
 26e33a385ffcd77add68e860e90bfe6975b2d8d302edc645d048b373cccacdea  tests/evaluation/test_monitor_status.py
 cca3c9e32630e1b039c9d5e5b5a66bfbfbd7476b531812c76a2f9143a64bd243  tests/evaluation/test_monitor_stream_check.py
 6a9c4f1316b7617fba9c15db42a3f771f913ac01afd15f724b6b94e37424ec67  tests/evaluation/test_monitor_ttl_drift.py
-f967443d2166419d4ad13cddd5150a2c836d0abef30e794f00765723fac5e764  tests/evaluation/test_online_pipeline_registry.py
+56b18415deaa19bc10800c385c7026f57d35eba897c2cbf6c19bd81450a87445  tests/evaluation/test_online_pipeline_registry.py
 800c5b68caa0139d68dbd6608522c320fdc1e598916330dc93f2c570b2bd2f50  tests/evaluation/test_paired_validation.py
 c378650bd4c450958e885c9230e3263657c09b07defccc939588c9617298bb04  tests/evaluation/test_rerun.py
 c4838a97f91dc9b554fd352ca49a3741dfa7e576c4cd5ad3eaf75f2ba2fd1488  tests/evaluation/test_temporal_shift.py
@@ -1076,9 +1081,9 @@ dd2d150251faa01677b806fe61e7f78ac3bef741864ec2fb25406dd07e16b2a2  evaluation/rep
 f217efb0c990aa2328862f334edb9cba0de124da5c990ea9bd14fe57610522de  evaluation/reports/v1.0.0-A-simple-rule-baseline/summary.md
 9020167f52a0b268e77c4119be944bb6047469b7bd64bc462a9c5c37e55248e4  evaluation/simple_rule_baseline.py
 5ef08accf95ff773bfaab982e1131b062098071f791508a508725ec21708df23  tests/evaluation/test_simple_rule_baseline.py
-53832ab3696c00d721680f236c924ab3417aafeea58cb4ac4ee057eebac215ec  ml/feature_parity.py
+ee91e8cce68c0ea09fc4be7cc4168821adc75b4be596370f01230dcf6890ad31  ml/feature_parity.py
 86999f337e379431393d15bbbfc51e24b58e233a4817d4d939ce3246d0650b72  ml/reports/v1.0.0-B-feature-parity/README.md
-406e627e3ebd065419420e6dd862f07d8fd922ba6bfa4b95bb7b6c3809dc763f  ml/reports/v1.0.0-B-feature-parity/feature-parity.json
+e605f4318938593d2100ef74076a520ec08bae12574ead11347216a8b7311f1c  ml/reports/v1.0.0-B-feature-parity/feature-parity.json
 ffecdf48c001234e5a00a9d302f1ee1cc9dfbfc5e28d1118e27504113640cc74  ml/reports/v1.0.0-B-feature-parity/protocol.v1.json
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rebuild-hash-check.json
 d5fdf0eba0c189b8cb0f602e082cbb16b0e9e6edcb7839806426599e32d2429c  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rescore-validation.json
@@ -1098,6 +1103,6 @@ cd25e7a448557aaeb5a7409e6c139b38499696f9926ec9c7cfe87bb6dee494bf  .github/workfl
 ed0eb5c5fcbde110c49b885b3fe2f7610621885a846eca559d44578007d4db9c  data/protocols/model-promotion.v1.json
 64695909779c87a239c7d7a9999012b3a055259e3b875f6f9a7512c35aea29a7  docs/model-lifecycle.md
 6cae1a16770bd068927a0aa4316f781b765f15dac6318b89c4d7b49046ede227  evaluation/promotion_gate.py
-55a1f76552b08d3fc553c12876d28eb65e273ad72a2917d2208211b0c015bb50  ml/registry/models.v1.json
-fbcb39bc205613caed7c47ebfd989c51c2be530124669e6f167bb681ef70dbde  tests/evaluation/test_promotion_gate.py
+70899e5bd1bfa89002e78370a4af0850c1a3f5db77a9490d2ccbf3e4a559474a  ml/registry/models.v1.json
+7cefa461997c130e3eee9abd9bff773ba47be6efd3fd99ac9298bd4f06513462  tests/evaluation/test_promotion_gate.py
 4aeebea4c7749edc6a900f669a504aeced8b7f9dbf47882ff8a62fd0f95f3496  docs/reports/v1.0.0-architecture-report.md

@@ -7,6 +7,20 @@
   "stages": ["experiment", "shadow", "production", "retired"],
   "models": [
     {
+      "model_version": "v1.0.0-B-v3-nottl-seed-42",
+      "stage": "shadow",
+      "bundle_dir": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42",
+      "manifest_sha256": "d91683202b73daffd8cfcbb45c1fda5c60064707632ace14e99d0411ad6912b3",
+      "threshold": 0.7239787995642257,
+      "threshold_source": "t_R seed 42, max_recall_threshold(V_A, 0.998) theo protocol ml/experiments/v1.0.0-B-v3-candidate.prereg.json",
+      "validation_evidence": {
+        "file": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/metadata.json",
+        "pointer": "/evaluation/at_threshold/V_B",
+        "split": "V_B (tái lập sau khi chọn, không độc lập)"
+      },
+      "notes": "Candidate bỏ TTL (#208). V_B đã dùng để chọn ở #204 nên không độc lập; không được lên production (R6) khi chưa có xác nhận sạch."
+    },
+    {
       "model_version": "v0.2.0_f2_optimized",
       "stage": "shadow",
       "bundle_dir": "ml/bundle",

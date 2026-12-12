@@ -226,8 +226,12 @@ def test_committed_registry_promotes_seed42_and_keeps_old_bundle_as_shadow():
     keep = ("bundle_dir", "manifest_sha256", "threshold", "threshold_source", "validation_evidence")
     for version in (CANDIDATE, OLD_PRODUCTION):
         assert {k: pg.model_entry(head, version)[k] for k in keep} == {k: pg.model_entry(base, version)[k] for k in keep}
-    others = [m for m in head["models"] if m["model_version"] not in (CANDIDATE, OLD_PRODUCTION)]
+    # Entry có từ trước giữ nguyên; entry thêm sau (vd candidate V3 ở shadow, #208) không bao giờ là production.
+    base_versions = {m["model_version"] for m in base["models"]}
+    others = [m for m in head["models"]
+              if m["model_version"] not in (CANDIDATE, OLD_PRODUCTION) and m["model_version"] in base_versions]
     assert others == [m for m in base["models"] if m["model_version"] not in (CANDIDATE, OLD_PRODUCTION)]
+    assert all(m["stage"] != "production" for m in head["models"] if m["model_version"] not in base_versions)
     for entry in (new, old):
         assert pg.sha256_file(ROOT / entry["bundle_dir"] / "manifest.json") == entry["manifest_sha256"]
 
