@@ -569,10 +569,21 @@ def simulate(ns3_scores: Path, output_dir: Path, replicates: int = REPLICATES, v
     text = json.dumps(head, ensure_ascii=False, indent=1, default=_json_default)[:-2]
     for key in ("grid_V_B", "volume_curve"):
         text += f',\n "{key}": [\n' + ",\n".join(
-            "  " + json.dumps(c, ensure_ascii=False, separators=(",", ":"), default=_json_default)
+            "  " + json.dumps(_compact(c), ensure_ascii=False, separators=(",", ":"), default=_json_default)
             for c in report[key]) + "\n ]"
     (output_dir / "audit-channel.json").write_text(text + "\n}\n", encoding="utf-8")
     return report
+
+
+def _compact(o: Any) -> Any:
+    """Làm tròn số thực trong từng ô tới 6 chữ số có nghĩa để file report gọn (không đổi kết luận)."""
+    if isinstance(o, dict):
+        return {k: _compact(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_compact(v) for v in o]
+    if isinstance(o, (float, np.floating)):
+        return float(f"{float(o):.6g}")
+    return o
 
 
 def _json_default(o: Any) -> Any:
