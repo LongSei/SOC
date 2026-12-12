@@ -1,0 +1,89 @@
+{
+  "protocol_version": "soc-audit-sampling-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-12",
+  "issue": "#192",
+  "question": "Nếu mỗi ngày analyst kiểm một mẫu ngẫu nhiên nhỏ các luồng KHÔNG bị flag, với xác suất chọn biết trước, thì ước lượng recall/FPR theo trọng số nghịch đảo xác suất chọn có không chệch, CI có đủ độ phủ không, và cần tỷ lệ lấy mẫu tối thiểu bao nhiêu?",
+  "motivation": [
+    "Chỉ alert đã flag mới có nhãn analyst: attack bị bỏ sót không bao giờ có nhãn, nên recall tính từ nhãn analyst trên alert luôn bằng 1 (thổi phồng).",
+    "Ngưỡng quyết định cái gì được gán nhãn; train lại chỉ trên nhãn này tạo vòng tự tham chiếu.",
+    "Analyst có thể gán sai; kẻ tấn công có thể cố tình tạo traffic để model học bỏ qua."
+  ],
+  "tool": "evaluation/audit_sampling.py",
+  "inputs": {
+    "scores": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/scores/baseline/seed-42.csv (sha256 f324ebccfdce8c62a2c76fc9bd8db34d8a6a1b842b8f5057da4258da5246f5f2): score DEC04 có sẵn, không chấm lại model, không train.",
+    "ids": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/validation_ids.csv (sha256 ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c).",
+    "ground_truth": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/validation_ground_truth.csv (sha256 f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee). Chỉ đọc trong evaluator mô phỏng, đóng vai câu trả lời của analyst cho flow được chọn kiểm, và làm giá trị thật để đo sai số.",
+    "order_check": "record_id của ba file phải cùng thứ tự; lệch hash hoặc thứ tự thì dừng.",
+    "test_split": "Không đọc test_* ở bất kỳ dạng nào."
+  },
+  "label_use": "Thiết kế mẫu (tầng, xác suất chọn) chỉ dùng score và trạng thái flag, không dùng nhãn. Mốc tầng chọn từ phân phối score (không nhãn) của flow không bị flag trên validation trước khi khai báo: tại t_R có 193.280 flow không flag, 192.127 có score < 0,001, 1.153 có score trong [0,001; t_R). Không xem phân phối score của attack bị bỏ sót trước khi chạy.",
+  "populations": {
+    "partition": "V_A/V_B theo docs/decisions.yaml: int(sha256(record_id), 16) mod 2, chẵn V_A, lẻ V_B.",
+    "primary": "V_B (nửa chưa dùng chọn t_R), coi như toàn bộ flow của một kỳ kiểm (một 'ngày').",
+    "also_reported": ["validation_all"]
+  },
+  "operating_points": {
+    "primary": "t_R = 0.617296224162088 (DEC04).",
+    "degraded_scenarios": "Ngưỡng cố định 0,85 và 0,95 áp lên cùng score, chỉ để có tình huống recall thấp hơn (nhiều attack bị bỏ sót hơn) cho estimator; không phải điểm vận hành đề xuất. Giá trị khai báo trước, không chọn theo nhãn."
+  },
+  "flagged_alerts_assumption": "Mọi flow có score >= ngưỡng là alert và được analyst gán nhãn đúng (TP, FP biết chính xác). Phần không chắc chắn chỉ đến từ flow không bị flag. Nhãn alert sai được bàn trong docs/analyst-feedback-loop.md, không mô phỏng ở v1.",
+  "sampling_designs": {
+    "mechanism": "Bernoulli (Poisson) trên từng flow không flag: flow i được chọn độc lập với xác suất pi_i biết trước, quyết định ngay khi flow đến, không cần biết trước tổng số flow trong ngày. Trong sản phẩm, u_i = HMAC-SHA256(salt bí mật, run_id + ':' + event_id) / 2^256 và chọn khi u_i < pi_i (tái lập được, kẻ tấn công không đoán được flow nào bị kiểm nếu salt giữ kín). Trong mô phỏng dùng numpy default_rng; số flow attack bị bỏ sót và flow benign được chọn trong mỗi tầng lấy theo Binomial(N, pi), tương đương chính xác với chọn từng flow.",
+    "budget": "Tỷ lệ r: kỳ vọng số flow được kiểm = r x số flow không flag của kỳ.",
+    "SRS": "Ngẫu nhiên đơn giản: pi_i = r cho mọi flow không flag.",
+    "STRAT": {
+      "strata_on_score": {"low": "score < 0.001", "mid": "0.001 <= score < 0.1", "high": "0.1 <= score < ngưỡng"},
+      "allocation": "pi_high = min(1, 100 r), pi_mid = min(1, 20 r); pi_low = (r x N - pi_high x N_high - pi_mid x N_mid) / N_low, kẹp dưới tại r / 10 để mọi flow có xác suất dương (HT cần pi > 0). Nếu kẹp làm vượt ngân sách thì giữ kẹp và ghi số kỳ vọng thực tế. N_h là số flow không flag của tầng, tính từ score (không nhãn); trong sản phẩm lấy từ kỳ trước.",
+      "rationale": "Attack bị bỏ sót được kỳ vọng tập trung gần ngưỡng nên kiểm dày hơn ở đó; tầng low vẫn được kiểm để không bỏ sót attack mà model rất tự tin là benign."
+    }
+  },
+  "rates": [0.0005, 0.001, 0.0025, 0.005, 0.01, 0.02, 0.05, 0.1],
+  "replicates": {"count": 2000, "seed": 192, "rule": "Một numpy.random.default_rng(seed) cho mỗi tổ hợp (tổng thể, ngưỡng, kịch bản analyst, thiết kế, tỷ lệ), seed = 192 cộng chỉ số tổ hợp theo thứ tự cố định trong tool."},
+  "estimators": {
+    "target": "FN = số attack trong flow không flag; recall = TP / (TP + FN); FPR = FP / (FP + TN) với TN = N_unflagged - FN.",
+    "HT": "Horvitz-Thompson: FN_HT = tổng trên flow được chọn của y_i / pi_i (y_i = 1 nếu analyst nói attack). Phương sai Poisson: v = tổng trên mẫu (1 - pi_i) y_i / pi_i^2.",
+    "Hajek": "Hajek phân tầng: FN_Hajek = tổng_h N_h x (số attack được thấy trong tầng h / n_h); tầng có n_h = 0 dùng HT của tầng đó (bằng 0) và đếm số lần xảy ra. Phương sai: tổng_h N_h^2 (1 - n_h / N_h) s_h^2 / n_h, s_h^2 = n_h p_h (1 - p_h) / (n_h - 1); n_h = 1 dùng s_h^2 = p_h (1 - p_h).",
+    "naive_alert_only": "Recall chỉ từ nhãn alert: TP / (TP + 0) = 1. Đây là con số sẽ thấy nếu chỉ dùng nhãn analyst trên alert.",
+    "naive_unweighted_found": "TP / (TP + số attack tìm thấy trong mẫu), coi attack tìm thấy là toàn bộ FN (không nhân trọng số).",
+    "naive_unweighted_rate": "Tỷ lệ attack trong mẫu gộp không trọng số x N_unflagged (bỏ qua việc tầng được kiểm dày hơn).",
+    "primary": "Hajek với CI Korn-Graubard."
+  },
+  "confidence_intervals": {
+    "level": 0.95,
+    "wald": "FN_hat +- 1.96 sqrt(v), kẹp trong [số attack đã thấy, N_unflagged].",
+    "korn_graubard_primary": "Clopper-Pearson trên p = FN / N_unflagged với cỡ mẫu hiệu dụng n_eff = p_hat (1 - p_hat) / v_p khi p_hat > 0 và v_p > 0; khi p_hat = 0 hoặc v_p = 0 dùng n_eff Kish = (tổng w)^2 / tổng w^2 trên mẫu (w = 1 / pi); n_eff kẹp trong (0, n]; x = p_hat n_eff; không hiệu chỉnh bậc tự do. Bound của FN = N_unflagged x bound của p, kẹp dưới tại số attack đã thấy.",
+    "recall_fpr_interval": "Recall và FPR là hàm đơn điệu của FN khi TP, FP, N_unflagged cố định: recall CI = [TP/(TP+FN_hi), TP/(TP+FN_lo)], FPR CI = [FP/(FP+N-FN_lo), FP/(FP+N-FN_hi)]."
+  },
+  "analyst_scenarios": {
+    "perfect": "Analyst trả lời đúng nhãn ground truth (primary).",
+    "noisy": "Độ nhạy 0,90 (bỏ sót 10% attack khi kiểm), độ đặc hiệu 0,999 (gán nhầm attack cho 0,1% flow benign). Giá trị giả định, không đo từ analyst thật.",
+    "noisy_double_review": "Như noisy nhưng mọi flow analyst thứ nhất nói attack được analyst thứ hai độc lập (cùng sai số) kiểm lại; chỉ tính attack khi cả hai đồng ý: độ nhạy 0,81, tỷ lệ nhầm 1e-6."
+  },
+  "metrics_per_cell": [
+    "bias và RMSE của FN_hat và recall_hat (HT, Hajek, ba naive)",
+    "độ phủ CI 95% (Wald, Korn-Graubard) cho recall thật",
+    "median và p90 độ rộng CI recall",
+    "số flow được kiểm (trung bình, min, max) và tỷ lệ replicate tìm thấy ít nhất một attack",
+    "tỷ lệ replicate có cận trên CI recall < 0,995 (recall_target DEC04): báo động recall dưới mục tiêu"
+  ],
+  "minimum_rate_rule": {
+    "applies_to": "V_B, t_R, analyst perfect, estimator Hajek + Korn-Graubard, từng thiết kế (SRS, STRAT).",
+    "criteria": {
+      "C1_coverage": "độ phủ CI 95% cho recall thật >= 0,93 (dung sai Monte Carlo cho 2.000 replicate)",
+      "C2_rmse": "RMSE recall <= 0,0025 (một nửa khoảng cách giữa recall_target 0,995 và 1)",
+      "C3_width": "median độ rộng CI recall <= 0,005"
+    },
+    "decision": "Tỷ lệ tối thiểu = tỷ lệ nhỏ nhất trong danh sách khai báo đạt cả C1, C2, C3. Không đạt ở mọi tỷ lệ thì ghi 'không đạt', không đổi tiêu chí."
+  },
+  "unbiasedness_check": "Ngoài tests tổng hợp: trên dữ liệu validation, |bias trung bình FN_HT| phải nằm trong 3 sai số chuẩn Monte Carlo; nếu không, ghi lại là lỗi tool.",
+  "clustering": "Suy luận dựa trên thiết kế cho tổng thể hữu hạn (flow của kỳ kiểm): chọn từng flow độc lập nên phương sai HT/Hajek không cần mô hình cụm host. Không mô phỏng lấy mẫu theo cụm host ở v1 vì file validation trong repo không có srcip/dstip; muốn suy rộng ra ngoài kỳ kiểm (giữa các ngày, host) cần thiết kế khác, ghi ở giới hạn.",
+  "no_post_hoc": "Không thêm thiết kế, tầng, tỷ lệ hay tiêu chí sau khi thấy kết quả. Phân tích thêm nếu có ghi post_hoc: true và không dùng cho kết luận.",
+  "outputs": "evaluation/reports/v1.0.0-A-audit-sampling/: audit-sampling.json (mọi ô), audit-sampling.csv, summary.md (tiếng Việt, kể cả kết quả xấu), kèm hash input và commit.",
+  "limits": [
+    "Validation là tổng thể tĩnh của testbed UNSW-NB15; tỷ lệ attack và số attack bị bỏ sót khác mạng thật.",
+    "Analyst được mô phỏng bằng nhãn ground truth và mô hình nhiễu giả định; không có analyst thật.",
+    "Ngưỡng 0,85 và 0,95 chỉ tạo tình huống recall thấp hơn trên cùng score, không mô phỏng dịch phân phối thật."
+  ]
+}
