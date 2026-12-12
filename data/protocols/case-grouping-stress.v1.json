@@ -1,0 +1,66 @@
+{
+  "protocol_version": "soc-case-grouping-stress-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-12",
+  "related": "Issue #191, PR #200 (case và ngân sách review offline), PR #175 (gom alert offline), discussion #197 (trường host trong Event). Không sửa data/protocols/case-review-budget-offline.v1.json hay alert-grouping-offline.v1.json.",
+  "audience": "Số liệu để nhóm biết hệ số giảm tải khi gom case ở #175/#200 còn đúng đến đâu nếu tấn công đến từ nhiều nguồn hơn 4 IP của testbed. Reviewer: C (case trong sản phẩm, contract Event), B (ngưỡng). Không đổi contract, model, policy hay app.",
+  "question": "Nếu mỗi IP nguồn tấn công trong validation được tách thành N IP giả, thì hệ số giảm (alert/case), số case và recall theo case tấn công trong ngân sách review B cố định thay đổi thế nào với ba khóa gom srcip+5m, dstip+5m, dstip+service+5m?",
+  "nature": "Mô phỏng stress offline trong evaluator, không phải tính năng suy luận. Nhãn chỉ dùng trong evaluator để xác định IP tấn công và flow nào được tách; nhãn không vào bước gom, thứ tự review hay ngưỡng.",
+  "tool": "evaluation/case_grouping_stress.py",
+  "inputs": {
+    "scores_ids_ground_truth": "Như data/protocols/case-review-budget-offline.v1.json: score DEC04 (HGB baseline seed 42) có sẵn trên validation, cùng file, kiểm sha256 mỗi lần chạy. Không train, không chấm lại model, không mở test.",
+    "raw_csv": "Bốn file raw UNSW-NB15_1..4.csv, kiểm sha256 theo data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv; đọc srcip (cột 1), dstip (cột 3), service (cột 14), stime (cột 29) theo NUSW-NB15_features.csv; nối từng dòng qua source_file/source_row như #175.",
+    "threshold": "t_R = 0.617296224162088 theo DEC04 (docs/decisions.yaml). Không chọn ngưỡng mới."
+  },
+  "subset": "validation_all (V_A + V_B, 205941 dòng).",
+  "cycles": "Như #200: chu kỳ 15 phút = bin epoch floor(stime / 900) trong mỗi đợt P1, P2; calibration = nửa đầu số chu kỳ P1; E1 = phần còn lại của P1; E2 = P2. evaluation = E1 + E2.",
+  "stress": {
+    "attacker_ip": "srcip có ít nhất một flow nhãn attack trong validation (mọi score). Chỉ evaluator dùng.",
+    "split": "Với mỗi IP tấn công X và N cho trước: tạo N nguồn giả X#0..X#(N-1), trong đó X#0 chính là X. Mỗi flow nhãn attack có srcip X được gán độc lập, đều ngẫu nhiên vào một trong N nguồn giả. Flow nhãn benign (kể cả flow benign có srcip X) giữ nguyên srcip. dstip, service, stime, score không đổi.",
+    "N": [1, 2, 4, 8, 16, 64],
+    "n1_identity": "N = 1 là dữ liệu gốc; phải tái lập số case src_5m và recall trong ngân sách của #200 (kiểm và ghi trong report).",
+    "replicates": 100,
+    "rng": "numpy default_rng(SeedSequence([20261212, N, r])) cho replicate r = 0..99. N = 1 tất định (mọi replicate trùng nhau).",
+    "assignment_note": "Gán từng flow độc lập là trường hợp xấu nhất cho khóa srcip: flow tấn công rải đều qua N nguồn trong mọi cửa sổ. Tấn công phân tán thật (mỗi nguồn giữ phiên riêng) nằm giữa N = 1 và kịch bản này."
+  },
+  "case_keys": {
+    "src_5m": {"key": "srcip sau khi tách", "role": "chính"},
+    "dst_5m": {"key": "dstip", "role": "so sánh"},
+    "dst_service_5m": {"key": "(dstip, service)", "role": "so sánh"},
+    "window": "Cửa sổ cố định 5 phút floor(stime / 300), như #200. Không chọn lại cửa sổ.",
+    "rule": "Case = khóa + cửa sổ, chỉ gồm flow có score >= t_R. Bước gom chỉ nhận khóa đã tách, dstip, service, stime và score.",
+    "invariance_note": "Tách chỉ đổi srcip, nên dst_5m và dst_service_5m không đổi theo N theo cấu trúc; vẫn tính cho mọi N như kiểm tra."
+  },
+  "budget": {
+    "levels": "Như #200: với mỗi khóa, B = phân vị 50, 75, 90 của số case mỗi chu kỳ tại t_R trên chu kỳ calibration, làm tròn lên, tối thiểu 1, bỏ mức trùng. Tính trên dữ liệu gốc (N = 1), không dùng nhãn, rồi GIỮ CỐ ĐỊNH cho mọi N: ngân sách analyst không tăng khi tấn công phân tán.",
+    "primary": "Mức B từ phân vị 90 của từng khóa là kết quả chính; mọi mức B đều báo.",
+    "shared_budget": "Phụ: áp các mức B của src_5m cho cả ba khóa để so cùng sức review.",
+    "policy": "Ngưỡng cố định t_R; trong mỗi chu kỳ, case xếp theo score lớn nhất giảm dần, hòa: số flow giảm dần, rồi mã case (thứ tự xuất hiện); B case đầu là trong ngân sách. Không dùng bộ điều chỉnh ngưỡng online."
+  },
+  "metrics": {
+    "reduction": "Trên mọi chu kỳ validation (chính) và trên chu kỳ evaluation: số alert tại t_R, số case, hệ số giảm = tổng alert / tổng case.",
+    "budget_recall": "Trên chu kỳ evaluation, mỗi mức B: case tấn công tham chiếu = khóa + cửa sổ có ít nhất một flow nhãn attack (mọi score); recall case trong ngân sách = số case tấn công tham chiếu có ít nhất một flow attack nằm trong case trong ngân sách / số case tấn công tham chiếu. Kèm mẫu số, số chu kỳ vượt B, recall lưu trữ (không ngân sách, tại t_R) và tỷ lệ flow attack nằm trong case trong ngân sách / tổng flow attack (mẫu số không đổi theo N).",
+    "denominator_note": "Với src_5m, số case tấn công tham chiếu tăng theo N; báo mẫu số từng N."
+  },
+  "statistics": {
+    "point": "Trung bình qua 100 replicate của tỷ số tổng (alert/case, recall).",
+    "replicate_spread": "Phân vị 2,5 và 97,5 qua replicate (chỉ phần ngẫu nhiên do gán).",
+    "ci": "Bootstrap cụm theo chu kỳ 15 phút, 2000 lần, lấy lại chu kỳ có hoàn lại trong phạm vi tương ứng (mọi chu kỳ cho hệ số giảm, chu kỳ evaluation cho recall); lần b dùng replicate b mod 100. Tỷ số tính trên tổng của các chu kỳ được chọn. Khoảng phân vị 95%. Seed bootstrap 20261213. Lần lấy lại có mẫu số 0 bị bỏ và ghi số lần."
+  },
+  "compute": "Chỉ đọc và đếm bằng pandas/numpy trên Mac. Ước tính trước: đọc raw khoảng 90 giây, mỗi (khóa, N, replicate) dưới 0,1 giây. Nếu lần chạy thử với 2 replicate cho thấy tổng ước tính > 15 phút CPU, giảm số replicate trong một protocol MỚI trước khi chạy đủ.",
+  "anonymization": "Không ghi IP, khóa host hay token nguồn giả trong output; chỉ số đếm tổng hợp.",
+  "outputs": "evaluation/reports/v1.0.0-A-case-grouping-stress/: case-grouping-stress.json (tổng hợp), stress-curve.csv (đường cong theo khóa, N, B), README.md (tiếng Việt). Không commit dữ liệu từng dòng.",
+  "reporting_rules": [
+    "Báo đủ mẫu số, mọi N, mọi khóa, mọi mức B, kể cả khi kết quả xấu.",
+    "Không gán đạt/không đạt. Không đổi N, B, khóa, cửa sổ hay số replicate sau khi xem kết quả; phân tích thêm sau khi xem kết quả phải ghi là không khai báo trước.",
+    "Ghi rõ khóa nào cần trường host mà Event v1 chưa có (contract thuộc C, không sửa contracts/)."
+  ],
+  "limitations_declared": [
+    "Chỉ tách nguồn; tấn công phân tán thật có thể đồng thời rải đích, khi đó dst_5m và dst_service_5m cũng giảm hiệu quả. Không mô phỏng ở đây.",
+    "Gán từng flow độc lập là trường hợp xấu nhất cho srcip; không phải mô hình botnet thật.",
+    "Flow benign của IP tấn công (gồm phần lớn FP) giữ nguyên nguồn, nên FP vẫn dồn vào 4 IP gốc.",
+    "Validation là mẫu khoảng 10% flow sau dedup; E1 không có alert (#200), nên recall thực chất đo trên P2.",
+    "Một model (DEC04), một ngưỡng t_R. Mức B lấy từ calibration có nhiều chu kỳ trống."
+  ]
+}
