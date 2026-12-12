@@ -308,6 +308,7 @@ e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
+50600a3c2999fe2d30e479c102c7431dee148f924160df36f27ea2d743c4fa5a  handoffs/v1.0.0/v1.0.0-CD-nl-alert-search-20261212.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 cc2831c5ef3e62610c81aeee0f1e297776a39b95859aa59cc5622513235cf966  handoffs/v1.0.0/v1.0.0-D-blind-relevance-20261203.md
@@ -564,6 +565,9 @@ b2e722a90e284b0178549dcfbeacdd0790fbbcfe50893b996eb053b00f375201  llm/reports/v0
 56439e66717279c88fea440085441d5026745d847cfa1164f8f7864fcbceb3eb  llm/reports/v0.5.0-D-evaluation/rubric-eval-pilot.json
 cdea4e1e7cb495d43540e17964bdcdc29df82a775a21e58726c945590dfcd407  llm/reports/v0.6.0-D-monitoring/fallback-drill-report.json
 3000671cb8db93e15f0b45f49b94906dee0890de84ce0f73c8ca4337695bfcf7  llm/reports/v0.6.0-D-monitoring/verification.json
+c1d64142b8d148862b492d4c4727c13bda6621700fa607c59e939e272572ec66  llm/reports/v1.0.0-CD-nl-filter-live/README.md
+a629f7aaec62e83b84d27e044333cf3c604f0654ecf0d1f702905fd8663cf5ca  llm/reports/v1.0.0-CD-nl-filter-live/summary-llm.json
+581f16abee076a4f2c5f8c7d743cce7599f66e6d69ae29436239e4243ef6c803  llm/reports/v1.0.0-CD-nl-filter-live/summary-rules.json
 703a64f2443f5bc13ecab92400ded1b62fb59e9e087cdf68fb898a756b957892  llm/reports/v1.0.0-D-ai-assisted-review-20261202/report.md
 230ff002f9eaaae2a2c047626ac3f604c5b1b6fb4989fa08dfcc01b4ddb170f7  llm/reports/v1.0.0-D-ai-assisted-review-20261202/summary.json
 a0a00f8cfc7523011057851f5a2be8360b7daf60913fd51fe6a1576bd7e5e5e5  llm/reports/v1.0.0-D-ai-assisted-review-20261202/verification.json
