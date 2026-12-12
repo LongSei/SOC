@@ -1,0 +1,117 @@
+{
+ "protocol": "data/protocols/audit-sampling.v3.json",
+ "commit": "6a3e6983bb70e0042b627a1c8e4aa01e0622eae5",
+ "test_split_accessed": false,
+ "features": [
+  "sport",
+  "dsport",
+  "proto",
+  "state",
+  "dur",
+  "sbytes",
+  "dbytes",
+  "sttl",
+  "dttl",
+  "sloss",
+  "dloss",
+  "service",
+  "sload",
+  "dload",
+  "spkts",
+  "dpkts",
+  "swin",
+  "dwin",
+  "stcpb",
+  "dtcpb",
+  "smeansz",
+  "dmeansz",
+  "trans_depth",
+  "res_bdy_len",
+  "sjit",
+  "djit",
+  "sintpkt",
+  "dintpkt",
+  "tcprtt",
+  "synack",
+  "ackdat",
+  "is_sm_ips_ports",
+  "ct_state_ttl",
+  "ct_flw_http_mthd",
+  "is_ftp_login",
+  "ct_ftp_cmd",
+  "ct_srv_src",
+  "ct_srv_dst",
+  "ct_dst_ltm",
+  "ct_src_ltm",
+  "ct_src_dport_ltm",
+  "ct_dst_sport_ltm",
+  "ct_dst_src_ltm"
+ ],
+ "forbidden": [
+  "srcip",
+  "dstip",
+  "stime",
+  "ltime",
+  "label",
+  "attack_cat"
+ ],
+ "if_params": {
+  "n_estimators": 100,
+  "max_samples": "auto",
+  "contamination": "auto",
+  "max_features": 1.0,
+  "bootstrap": false,
+  "random_state": 42
+ },
+ "if_max_samples": 256,
+ "normal_train_rows": 1567817,
+ "bundles": {
+  "V0": {
+   "model_version": "v0.2.0-baseline-seed-42",
+   "manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+   "model_sha256": "9bb2a0b4fb89d7f0b5b313a01ae69289c6b9493434cf30025ccd1ac6866723bf",
+   "model_feature_count": 43
+  },
+  "V3": {
+   "model_version": "v1.0.0-B-v3-nottl-seed-42",
+   "manifest_sha256": "d91683202b73daffd8cfcbb45c1fda5c60064707632ace14e99d0411ad6912b3",
+   "model_sha256": "d7575ab670ab8e4d59d1d99008b62e16d31e1913f8ecc10890a4326c4e09edbb",
+   "model_feature_count": 40
+  }
+ },
+ "inputs": {
+  "ns3_replay_sha256": "2aed2935e8ec2f70ba0aa113193d519f64a546297ac8a1959213a262bb642edd",
+  "ns3_v0_scores_sha256": "c19279346c8a29b856b6b085b6d34ae148aa127b21addf90a27e543db011dd8e",
+  "lofo_npz_sha256": "6b84bb955330d297f38247a4979975ef214f8fe6ba8191e9a5c451a788d16ef5"
+ },
+ "checks": {
+  "nov_validation_vs_lofo_npz": {
+   "rows": 205941,
+   "max_abs_diff": 0.0,
+   "ok": true
+  },
+  "s_v0_validation_vs_committed": {
+   "rows": 205941,
+   "max_abs_diff": 3.3306690738754696e-16,
+   "ok": true
+  },
+  "s_v0_ns3_vs_testbed_scores": {
+   "rows": 8190,
+   "max_abs_diff": 0.0,
+   "ok": true
+  }
+ },
+ "outputs": {
+  "validation_scores_sha256": "a15571d990be38143ac2046f611cd357ac7b7c846ec739c4aabff52ccb11ddf3",
+  "validation_rows": 205941,
+  "ns3_scores_sha256": "37649d8bec7fb1999e7da1d0529ac6226e87cfb86eea407778010f627651b424",
+  "ns3_rows": 8190
+ },
+ "environment": {
+  "python": "3.11.18",
+  "numpy": "2.2.6",
+  "pandas": "2.3.0",
+  "scikit_learn": "1.9.1",
+  "seconds": 96.9
+ }
+}
