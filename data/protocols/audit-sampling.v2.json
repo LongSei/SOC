@@ -1,0 +1,117 @@
+{
+  "protocol_version": "soc-audit-sampling-v2",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-12",
+  "issue": "#192",
+  "builds_on": "data/protocols/audit-sampling.v1.json (không sửa v1; v2 thay tiêu chí chọn tỷ lệ bằng luật báo động, sửa ước lượng cho SRS, thêm kịch bản và cờ đề xuất train lại)",
+  "question": "Kênh lấy mẫu kiểm tra luồng không bị flag, dùng như kênh giám sát thứ hai bên cạnh drift: với tỷ lệ kiểm chọn trên V_A, kênh có báo động khi recall tụt dưới 0,995 (power) mà ít báo động sai không, ở các kiểu bỏ sót khác nhau và khi khối lượng tăng tới 1 triệu flow/ngày?",
+  "disclosure_before_declaring": [
+    "Người khai báo đã thấy toàn bộ kết quả v1 (evaluation/reports/v1.0.0-A-audit-sampling/summary.md), gồm số attack bị bỏ sót theo tầng trên V_B (t_R: 8/8 ở high; 0,85: 95/95 ở high) và trên validation_all (t_R: 12, 11 ở high, 1 ở mid; nên V_A có 4 attack bị bỏ sót tại t_R, 3 ở high, 1 ở mid).",
+    "Người khai báo đã xem phân phối score của flow attack bị bỏ sót trong testbed ns-3 (fixed/scores.jsonl bên dưới): 6.972 flow attack, 0 flow bị flag tại t_R; theo mốc tầng tại t_R có 4.364 flow ở low, 2.411 ở mid, 197 ở high.",
+    "Chưa xem nhãn V_A tại ngưỡng 0,85 hay bất kỳ số liệu mô phỏng nào của v2."
+  ],
+  "tool": "evaluation/audit_channel.py (dùng lại thiết kế mẫu và hàm ước lượng của evaluation/audit_sampling.py)",
+  "inputs": {
+    "scores": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/scores/baseline/seed-42.csv (sha256 f324ebccfdce8c62a2c76fc9bd8db34d8a6a1b842b8f5057da4258da5246f5f2), score DEC04 có sẵn.",
+    "ids": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/validation_ids.csv (sha256 ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c).",
+    "ground_truth": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/validation_ground_truth.csv (sha256 f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee). Chỉ đóng vai câu trả lời của analyst cho flow được chọn và làm giá trị thật.",
+    "ns3_missed_scores": "Artifact ngoài repo của testbed ns-3 (PR #203), lần chạy run-20261212T0654Z, file fixed/scores.jsonl (sha256 c19279346c8a29b856b6b085b6d34ae148aa127b21addf90a27e543db011dd8e; cột event_id, score, flagged, scenario, is_attack; score của bundle DEC04). Chỉ dùng score của dòng is_attack = 1 và score < t_R. Lệch hash thì dừng. Report ghi lại số flow theo tầng để kiểm lại mà không cần file.",
+    "test_split": "Không đọc test_* ở bất kỳ dạng nào. Không train, không chấm lại model."
+  },
+  "populations": {
+    "partition": "V_A/V_B như v1: int(sha256(record_id), 16) mod 2, chẵn V_A, lẻ V_B.",
+    "selection": "V_A: chỉ dùng để chọn tỷ lệ kiểm r* (luật bên dưới).",
+    "reporting": "V_B: mọi kết luận đạt/trượt. Một kỳ kiểm = toàn bộ flow của V_B (khoảng 102.800 flow)."
+  },
+  "design": {
+    "mechanism": "Bernoulli trên từng flow không flag như v1 (HMAC-SHA256 với salt bí mật trong sản phẩm; Binomial theo tầng trong mô phỏng).",
+    "primary": "STRAT như v1: tầng low score < 0,001; mid [0,001; 0,1); high [0,1; ngưỡng). pi_high = min(1, 100 r), pi_mid = min(1, 20 r), pi_low = phần ngân sách còn lại chia cho N_low, kẹp dưới tại r/10 và trên tại 1. N_h lấy từ phân phối score (không nhãn) của kỳ trước; trong mô phỏng là tổng thể khỏe ở cùng ngưỡng trước khi chèn attack.",
+    "secondary": "SRS: pi = r cho mọi flow không flag (chỉ để so sánh và kịch bản 6)."
+  },
+  "estimator": {
+    "primary": "Horvitz-Thompson cho cả STRAT và SRS: FN_HT = tổng_h y_h / pi_h, y_h = số positive đã xác nhận trong tầng h. Phương sai Poisson: tổng_h (1 - pi_h) y_h / pi_h^2. Thay Hajek hậu phân tầng của v1 (chệch khi tầng trống với SRS).",
+    "ci": "Korn-Graubard 95% như v1 áp lên HT: p = FN_HT / N_unflagged; n_eff = p (1 - p) / v_p khi p > 0 và v_p > 0, ngược lại n_eff Kish trên mẫu; n_eff kẹp trong (0, n]; Clopper-Pearson với x = p n_eff. Bound của FN = N_unflagged x bound của p, kẹp dưới tại số positive đã xác nhận (biết chắc) và trên tại N_unflagged.",
+    "recall_interval": "recall CI = [TP / (TP + FN_hi), TP / (TP + FN_lo)], TP là số alert được analyst xác nhận attack trong kỳ.",
+    "contrast": "Hajek hậu phân tầng của v1 chỉ báo trong kịch bản 6 để so sánh, không dùng cho báo động."
+  },
+  "monitoring_rule": {
+    "recall_target": 0.995,
+    "confirmed_positive": "Một flow trong mẫu kiểm chỉ tính là positive khi analyst thứ nhất nói attack và analyst thứ hai (người khác, kiểm độc lập) cũng nói attack. Chờ người thứ hai: không tính, báo riêng (pending_second_review). Hai người bất đồng: không tính, báo riêng (disputed). unsure: không tính, báo riêng.",
+    "alarm": "Báo động kỳ k khi cận trên CI 95% của recall (HT + Korn-Graubard) < 0,995. TP + FN_lo = 0 thì không đủ dữ liệu, không báo động, ghi lý do.",
+    "low_stratum_positive": "Cảnh báo riêng khi tầng low có >= 1 positive đã xác nhận trong kỳ (tầng này được kiểm thưa nên ít positive cũng đáng xem). Không tự kích hoạt đề xuất train lại.",
+    "recommend_retrain": "Cờ true khi kỳ k báo động VÀ (kỳ k-1 cũng báo động, HOẶC PSI lớn nhất của kênh drift trong kỳ k >= 0,2). PSI lấy từ báo cáo online monitor (online-monitor.v1: max của max_psi qua các cửa sổ drift của kỳ); thiếu PSI thì chỉ xét nhánh hai kỳ liên tiếp và ghi lý do. Cờ chỉ là đề xuất cho người (B đề xuất, C duyệt theo docs/model-lifecycle.md); tool không train, không đổi model, ngưỡng, alert hay priority."
+  },
+  "analyst_models": {
+    "perfect": "Cả hai analyst trả lời đúng nhãn (primary cho kịch bản 1, 2, 3, 4, 6).",
+    "noisy_single": "Một analyst: độ nhạy 0,90, gán nhầm attack cho 0,1% flow benign (như v1, giả định). Positive không qua người thứ hai.",
+    "noisy_double": "Hai analyst độc lập cùng mức nhiễu; chỉ tính khi cả hai nói attack: độ nhạy 0,81, nhầm 1e-6."
+  },
+  "rates": [0.0005, 0.001, 0.0025, 0.005, 0.0075, 0.01, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5],
+  "rate_selection_rule": {
+    "on": "V_A, STRAT, analyst perfect.",
+    "rule": "r* = tỷ lệ nhỏ nhất trong danh sách rates mà kịch bản 1 có tỷ lệ báo động sai <= 0,05 VÀ kịch bản 2 có power >= 0,90 (điểm ước lượng Monte Carlo). Không có tỷ lệ nào đạt thì ghi 'không chọn được' và báo V_B ở mọi tỷ lệ, không đổi luật.",
+    "then": "Mọi kịch bản trên V_B báo tại r* (đạt/trượt) và trên toàn bộ lưới rates (đường cong)."
+  },
+  "scenarios": {
+    "S1_healthy": {
+      "population": "ngưỡng t_R = 0.617296224162088, không chèn gì. Recall thật > 0,995 nên mọi báo động là báo động sai.",
+      "metric": "tỷ lệ replicate báo động (báo động sai).",
+      "criterion": "<= 0,05 tại r*."
+    },
+    "S2_high_stratum_drop": {
+      "population": "ngưỡng 0,85 trên cùng score (như v1): attack bị bỏ sót tăng ở tầng gần ngưỡng, recall khoảng 98,1%. Tầng và pi tính theo ngưỡng 0,85.",
+      "metric": "power = tỷ lệ replicate báo động.",
+      "criterion": ">= 0,90 tại r*."
+    },
+    "S3_low_score_miss": {
+      "population": "ngưỡng t_R; chèn K flow attack bị bỏ sót vào tổng thể không flag. Mỗi replicate: tầng của K flow lấy theo Multinomial(K, tỷ lệ tầng của score ns-3 bị bỏ sót tính theo mốc tại t_R), tức lấy mẫu có hoàn lại từ phân phối score ns-3. Thiết kế (pi) tính từ N_h của tổng thể khỏe (kỳ trước), N_h thật của kỳ gồm cả flow chèn.",
+      "levels": "K = round(TP x (1/R - 1)) - FN_base với R in {0,981 (chính, khớp mức tụt của S2), 0,95 (phụ)}; TP, FN_base của V_B tại t_R.",
+      "metric": "power; n_90 = số flow kiểm kỳ vọng nhỏ nhất trong lưới rates đạt power >= 0,90.",
+      "criterion": "power >= 0,90 tại r* (mục tiêu như S2); báo power thật và n_90 kể cả khi trượt."
+    },
+    "S3b_low_stratum_only": {
+      "population": "như S3 mức R = 0,981 nhưng mọi flow chèn nằm ở tầng low (score ns-3 < 0,001). Trường hợp xấu nhất của bỏ sót score thấp.",
+      "metric": "power, n_90.",
+      "criterion": "chỉ báo (không có ngưỡng đạt riêng ngoài mục tiêu power 0,90)."
+    },
+    "S4_volume_curve": {
+      "volumes_flows_per_day": [102817, 250000, 500000, 1000000],
+      "scaling": "Nhân mọi số đếm của V_B (N_h, F_h, TP, FP, K) với f = V / tổng flow của V_B, làm tròn tới số nguyên; recall giữ gần như không đổi. Số đầu tiên của danh sách là V_B gốc (f = 1); số thật dùng là tổng flow V_B đo được.",
+      "budgets_expected_audited": [50, 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000],
+      "rate_from_budget": "r = budget / N_unflagged của kỳ (tổng thể khỏe ở cùng ngưỡng); r > 1 thì bỏ ô. Số flow kiểm báo theo kỳ vọng thực tế sum N_h pi_h (có thể vượt budget vì sàn và min(1, 100 r) của STRAT).",
+      "scenarios": ["S1_healthy", "S2_high_stratum_drop", "S3_low_score_miss (R = 0,981)", "S3b_low_stratum_only"],
+      "designs": ["STRAT", "SRS"],
+      "metric": "n_90 cho S2, S3, S3b theo từng khối lượng (số flow kiểm kỳ vọng nhỏ nhất trong lưới budget đạt power >= 0,90) và tỷ lệ báo động sai S1 tại cùng budget đó.",
+      "criterion": "chỉ báo; không có ngưỡng đạt."
+    },
+    "S5_label_noise": {
+      "population": "S1 và S2 (và S3 mức 0,981) trên V_B, STRAT, mọi rates.",
+      "analysts": ["noisy_single", "noisy_double"],
+      "metric": "báo động sai (S1), power (S2, S3), tỷ lệ replicate có cảnh báo low_stratum_positive, độ phủ CI.",
+      "criterion": "noisy_double tại r*: báo động sai S1 <= 0,05 và power S2 >= 0,90. noisy_single chỉ báo để so sánh."
+    },
+    "S6_empty_stratum": {
+      "population": "V_B tại t_R và 0,85, SRS và STRAT, mọi rates, analyst perfect.",
+      "metric": "tỷ lệ replicate có tầng không được chọn flow nào (N_h > 0, n_h = 0); bias FN của HT và của Hajek v1; độ phủ CI HT + Korn-Graubard.",
+      "criterion": "|bias trung bình FN_HT| <= 3 sai số chuẩn Monte Carlo ở mọi ô của S6. Kèm tests: tầng có N_h = 0 trong kỳ và tầng được chọn 0 flow không làm lỗi tool."
+    }
+  },
+  "retrain_flag_simulation": "Mô tả, không có ngưỡng đạt: ghép replicate 2i và 2i+1 thành hai kỳ liên tiếp độc lập cùng kịch bản; tỷ lệ cặp có cả hai kỳ báo động = tỷ lệ bật recommend_retrain qua nhánh hai kỳ. Nhánh PSI không mô phỏng (không có dữ liệu drift ghép với mẫu kiểm); chỉ kiểm logic bằng tests.",
+  "replicates": {"count": 2000, "seed_base": 20261212, "rule": "Một numpy.random.default_rng(seed_base + chỉ số ô) cho mỗi ô, chỉ số theo thứ tự cố định trong tool (khối chọn V_A, rồi V_B lưới rates, rồi S4). Monte Carlo SE của power 0,90 với 2.000 replicate khoảng 0,007."},
+  "runtime_budget": "Ước tính dưới vài phút CPU trên laptop (v1: 288 ô x 2.000 replicate khoảng 4 giây). Nếu vượt 15 phút thì dừng và khai báo protocol mới với ít replicate hơn, không tự giảm.",
+  "status_file": {
+    "cli": "python -m evaluation.audit_channel status --period PERIOD.json [--previous-status PREV.json] [--psi-max X | --monitor-report online-report.json] --output audit-status.json",
+    "schema": "soc-audit-status-v1: period_id, thiết kế (pi theo tầng), số flow không flag và số flow kiểm theo tầng, positive đã xác nhận theo tầng, chờ người thứ hai, bất đồng, unsure, TP/FP alert, FN/recall/FPR HT kèm CI 95%, alarm, low_stratum_positive, PSI, recommend_retrain, lý do.",
+    "integration": "Module độc lập; monitor đọc file JSON này. Không sửa online_monitor (tránh xung đột PR #188), không sửa contracts/ hay shared/, không UI."
+  },
+  "no_post_hoc": "Không thêm kịch bản, tầng, tỷ lệ, budget hay tiêu chí sau khi thấy kết quả. Phân tích thêm nếu có ghi post_hoc: true và không dùng cho kết luận đạt/trượt.",
+  "outputs": "evaluation/reports/v1.0.0-A-audit-sampling-v2/: audit-channel.json (mọi ô, r*, kết luận từng kịch bản, hash input, số flow ns-3 theo tầng, commit), README.md tiếng Việt kể cả kết quả trượt.",
+  "limits": [
+    "Validation UNSW-NB15 là tổng thể tĩnh; S2 tạo recall thấp bằng cách nâng ngưỡng, không phải dịch phân phối thật.",
+    "S3 dùng phân phối score của testbed ns-3 (OOD, chưa kiểm độ trung thực) chỉ để đặt attack bị bỏ sót vào tầng; không phải ước lượng tỷ lệ bỏ sót thực tế.",
+    "S4 phóng to V_B tuyến tính; mạng thật có tỷ lệ attack và phân phối score khác.",
+    "Analyst mô phỏng bằng nhãn ground truth và mô hình nhiễu giả định; nhãn alert (TP, FP) giả định đúng.",
+    "Các kỳ trong mô phỏng cờ train lại giả định độc lập."
+  ]
+}

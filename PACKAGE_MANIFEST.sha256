@@ -88,6 +88,7 @@ ef6abde8a8ae2d5103ff00923a8f5c917c599ce8ada303f8a8b8d19b0ca7488b  data/notebooks
 fd48c71b2aa951f4ad58e08783ecf845dd6ebd4a8d4b31f6626e91b22255838d  data/prepare_grouped.py
 d6c10c9cb397742ef035d87ea7419c9d7c6eef0710ce4ca7b157ff52ed742ae7  data/prepare_split.py
 8ee30c723cfa7c357376b95ecc13fe8876b0dbbe333f7daae031ff6e9b52d485  data/protocols/audit-sampling.v1.json
+9964e2c94be640307ff4e53025abdd1196b0c7c5cff502f9f4ae1fca7b135dd3  data/protocols/audit-sampling.v2.json
 e946fb371605ca929700bf0a01960705a2619edcf620de09ff49e0101e5b603a  data/protocols/final-ml-tiered.v1.json
 46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c  data/protocols/final-ml-tiered.v2.json
 b18ff7c4e8c37453a3d0f19a69a8b160acf7535eb7d3962c2ab41f576cfa8df7  data/protocols/missingness-encoding-check.v1.json
@@ -177,6 +178,7 @@ d867930e43ca676f7275b864f8fc9371929193568bbf456ec9e06206b08e4aa9  docs/reports/v
 cd0885473d27128e64913c92a17d3b5db58168175b420471af47246ad01fc3af  evaluation/TERMINAL_PROTOCOL.md
 fbc2e6e54d4488282c17738f6c2deeacb58e58c94f132e3fcbd9fa00dd4a4f37  evaluation/__init__.py
 c4bf1bf79b0ace592d5ede95458a8a7140dfb2877a1300d085eaf906fd75a823  evaluation/artifact_intake.py
+255d5d114e97f42ff1c696079b7360158885192854e7645d5f5ab54608da4062  evaluation/audit_channel.py
 2ce3f5e6015fe35e1128dfaf77a4746ac44698d2e3843c20108be2ba0bfe3e77  evaluation/audit_sampling.py
 bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e  evaluation/brief_reviews.py
 6d7c35158fd9d91d5aba4ce323d5ba8eb639d07b2408f1aec298569e5fe944e5  evaluation/cohort_plans.py
@@ -231,6 +233,8 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 2696cc70df15f1a8c8681fb2067fd2c069d8f234855f3b2b1ba47881223a431e  evaluation/reports/v0.6.0-A-load-smoke/first/attempts.jsonl
 1dab8590b5d1079f40c16cac1a89518c874607329e7af23468a8d43fe0be40a4  evaluation/reports/v0.6.0-A-load-smoke/first/run_report.json
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
+5dc96886872611b72f352f67c950e4ba9c030066686c5105b4b75f19d99f9fad  evaluation/reports/v1.0.0-A-audit-sampling-v2/README.md
+16314ac5d97da8010c0b42f7624e7c17f9b192e0332ee063bf12cd7bc6650b6f  evaluation/reports/v1.0.0-A-audit-sampling-v2/audit-channel.json
 da5cf8c4356614c53af54e3c69033d81a10c1d4dd8b6de5f89346c1ac7fd73ed  evaluation/reports/v1.0.0-A-audit-sampling/audit-sampling.csv
 13f892ee73ba327e1f775ddaf100a2b8c0de8a1129689207815c92a715cf7e53  evaluation/reports/v1.0.0-A-audit-sampling/audit-sampling.json
 16ce7427fa16ca7a835d15cea95cbf604ba18867c68cc01637146c5491c1a2a8  evaluation/reports/v1.0.0-A-audit-sampling/summary.md
@@ -305,6 +309,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 6b7a7984c87c2f736b2af131c7869da8edf6781ffe7f8f3cf65ac4a709fb5d10  handoffs/v0.5.0/v0.5.0-D-evaluation-run.md
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
+e528dcb5b406bc87e5de075dc836f786e6f924985cc0ac64c1d066be82253d56  handoffs/v1.0.0/v1.0.0-A-audit-monitor-v2-20261212.md
 e10ccdf8443ca6cb7b4825dca7d3d6455a1eab077cb24a6e9617d726a520314b  handoffs/v1.0.0/v1.0.0-A-audit-sampling-20261212.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
@@ -713,6 +718,7 @@ b37eea4c6059b75a5676f70e9577840a63ba0c2e63907cf597cd3167ea43c08c  tests/data/tes
 3c5b089a3c7acae357ac9f6f43bf0bd0c5532ded4ca32fbd98ac8f99f95bb001  tests/data/test_verify_handoff.py
 72200003911c700f1f2f599748a002913c975a8b1007b502d738b0215ae754b9  tests/evaluation/run_prototype_probe.py
 9a34ae4cd963e0678544a02c8873b0196526292f6985501b61601e016fdb2982  tests/evaluation/test_artifact_intake.py
+8ea334cf08b29abbebf8116c7e91638e47b826d603b57d597890fead8b01ac99  tests/evaluation/test_audit_channel.py
 a002baa4ede14ab0c020dbb8fb40173eb7d65e64d7e984d0a4f15a1ee45a177b  tests/evaluation/test_audit_sampling.py
 ab17ca17339a4a3c71e517fa6bdd94f1c30612685a3840fa6a0a9882be37ba17  tests/evaluation/test_brief_reviews.py
 b8fea100c0f2d277d473423e093bfe281abad5491283deac7c479bab6ab3c3db  tests/evaluation/test_cohort_plans.py
