@@ -26,9 +26,12 @@ def registry_with(production, shadow):
     """Registry đã commit với stage đặt lại, để test không phụ thuộc #132 đã merge hay chưa.
 
     Entry shadow khác (vd candidate V3 thêm sau) chuyển về experiment để giữ đúng trạng thái lịch sử.
+    Trường protocol v2 (rollback_target, promotion_blocked) có sau các trạng thái đó nên bị bỏ.
     """
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
     for m in reg["models"]:
+        m.pop("rollback_target", None)
+        m.pop("promotion_blocked", None)
         if m["model_version"] == production:
             m["stage"] = "production"
         elif m["model_version"] == shadow:

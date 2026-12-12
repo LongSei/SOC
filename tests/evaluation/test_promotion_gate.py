@@ -386,3 +386,38 @@ def test_r6_still_passes_candidate_without_promotion_blocked():
     # Gỡ chặn ở PR trước (base không còn trường) thì PR nâng model đạt như v1.
     unblocked = registry()
     assert pg.check_transition(unblocked, promoted(unblocked), ok)["passed"]
+
+
+V3 = "v1.0.0-B-v3-nottl-seed-42"
+V3_DECISION = ROOT / "evaluation/reports/v1.0.0-A-v3-shadow-gate/promotion-decision.json"
+
+
+def test_committed_registry_marks_rollback_target_and_blocks_v3():
+    head = committed()
+    assert head["protocol"] == pg.PROTOCOL_PATH.as_posix()
+    assert [m["model_version"] for m in head["models"] if "rollback_target" in m] == [OLD_PRODUCTION]
+    assert pg.model_entry(head, OLD_PRODUCTION)["stage"] == "shadow"
+    shadows = [m["model_version"] for m in head["models"] if m["stage"] == "shadow"]
+    assert shadows == [V3, OLD_PRODUCTION]
+    assert pg._promotion_blocked_errors(pg.model_entry(head, V3)["promotion_blocked"]) == []
+
+
+def test_r6_blocks_hypothetical_v3_promotion_with_eligible_gate_decision():
+    # Quyết định thật của gate R1-R5 cho V3 (run 48985181135) là eligible; R6 v2 vẫn phải chặn.
+    decision = json.loads(V3_DECISION.read_text(encoding="utf-8"))
+    assert (decision["candidate"], decision["decision"]) == (V3, "eligible_for_promotion_pr")
+    base = committed()
+    head = copy.deepcopy(base)
+    for m in head["models"]:
+        if m["model_version"] == V3:
+            m["stage"] = "production"
+        elif m["stage"] == "production":
+            m["stage"] = "shadow"
+    result = pg.check_transition(base, head, decision)
+    assert result["production_changed"] and result["head_production"] == V3 and not result["passed"]
+    assert any("promotion_blocked ở registry base" in f for f in result["failures"])
+    # Bỏ trường trong cùng PR vẫn bị chặn vì base còn trường.
+    for m in head["models"]:
+        m.pop("promotion_blocked", None)
+    result = pg.check_transition(base, head, decision)
+    assert not result["passed"] and len(result["failures"]) == 1 and "registry base" in result["failures"][0]
