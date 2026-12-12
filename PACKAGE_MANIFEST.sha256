@@ -213,6 +213,9 @@ dca5ef03894d2019365dd50551751a74ca380142b87c225647d982615f16b1f8  evaluation/rep
 e952f08446c69d8f2ab65bbe7c7509a04fbb6f296c612e9f136e7faa6116ec16  evaluation/reports/v1.0.0-A-base-rate-grouping/base-rate-precision.md
 4e7256d18b16f19edd274dd91f5c9fdb71b18ba47d49abbeb6ea6542c44b9816  evaluation/reports/v1.0.0-A-base-rate-grouping/fp-host-curve.csv
 2d572aef8d9c224a24c9fe43eaaceee3aed97af0e0627bb33144233ffd3f2f88  evaluation/reports/v1.0.0-A-base-rate-grouping/summary.md
+6d71702e7fff0773fc9212b8a2b960e3560aad60196f4e05752cf127b70dd325  evaluation/reports/v1.0.0-A-case-grouping-stress/README.md
+3d3e8968c7f692b4b207a37a9be9f846b85148551d8c75ee24d96ea2c0247919  evaluation/reports/v1.0.0-A-case-grouping-stress/case-grouping-stress.json
+5eacce400f1fead6b85a5c6a8dfa78b7e15b692065e001890bdfc5dcbc248e64  evaluation/reports/v1.0.0-A-case-grouping-stress/stress-curve.csv
 8155fd1fbe81b169592c8fce7fb546591028a2721854a3b8a46c2f7f71a0b8b7  evaluation/reports/v1.0.0-A-case-review-budget/README.md
 09a63585e984cb896f9bded4f32d0dc8b1bd38ecebe8d81d4915b16539765892  evaluation/reports/v1.0.0-A-case-review-budget/case-review-budget.json
 4d0c1045c8c974c9186e1e4469acac816c2acf5ab88666c67cc529a778e13edc  evaluation/reports/v1.0.0-A-case-review-budget/tables.md
@@ -283,6 +286,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 da12dadc566e7eadbf3dae2c7cbf44c1efe601ede5a6145dce9eb48185d51126  handoffs/v1.0.0/v1.0.0-A-alert-grouping-proposal.md
+29a9193efda525b3601f6da37d9adf451e5e9500cecdcd59610bf15ce11a82cc  handoffs/v1.0.0/v1.0.0-A-case-grouping-stress-20261212.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
