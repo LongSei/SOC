@@ -233,6 +233,8 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 2696cc70df15f1a8c8681fb2067fd2c069d8f234855f3b2b1ba47881223a431e  evaluation/reports/v0.6.0-A-load-smoke/first/attempts.jsonl
 1dab8590b5d1079f40c16cac1a89518c874607329e7af23468a8d43fe0be40a4  evaluation/reports/v0.6.0-A-load-smoke/first/run_report.json
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
+5dc96886872611b72f352f67c950e4ba9c030066686c5105b4b75f19d99f9fad  evaluation/reports/v1.0.0-A-audit-sampling-v2/README.md
+16314ac5d97da8010c0b42f7624e7c17f9b192e0332ee063bf12cd7bc6650b6f  evaluation/reports/v1.0.0-A-audit-sampling-v2/audit-channel.json
 da5cf8c4356614c53af54e3c69033d81a10c1d4dd8b6de5f89346c1ac7fd73ed  evaluation/reports/v1.0.0-A-audit-sampling/audit-sampling.csv
 13f892ee73ba327e1f775ddaf100a2b8c0de8a1129689207815c92a715cf7e53  evaluation/reports/v1.0.0-A-audit-sampling/audit-sampling.json
 16ce7427fa16ca7a835d15cea95cbf604ba18867c68cc01637146c5491c1a2a8  evaluation/reports/v1.0.0-A-audit-sampling/summary.md
@@ -307,6 +309,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 6b7a7984c87c2f736b2af131c7869da8edf6781ffe7f8f3cf65ac4a709fb5d10  handoffs/v0.5.0/v0.5.0-D-evaluation-run.md
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
+e528dcb5b406bc87e5de075dc836f786e6f924985cc0ac64c1d066be82253d56  handoffs/v1.0.0/v1.0.0-A-audit-monitor-v2-20261212.md
 e10ccdf8443ca6cb7b4825dca7d3d6455a1eab077cb24a6e9617d726a520314b  handoffs/v1.0.0/v1.0.0-A-audit-sampling-20261212.md
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
