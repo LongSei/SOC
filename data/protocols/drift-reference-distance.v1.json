@@ -1,0 +1,110 @@
+{
+  "protocol_version": "soc-drift-reference-distance-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-13",
+  "nature": "Pilot khám phá. Cửa sổ V_A, V_B, giai đoạn P1/P2 và flow testbed ns-3 đã được dùng hoặc xem trong các nghiên cứu trước (audit-sampling v1-v3, fidelity testbed), nên mọi kết quả ở đây là khám phá, không phải xác nhận độc lập. Chỉ thêm metric như shadow cạnh PSI; không đổi t_R, alert hay cổng promotion.",
+  "review": "Thiết kế theo quyết định review vòng 9 (2 reviewer: khoa học, vận hành; kết luận chung MODIFY). Chỉ làm phần A (điểm khoảng cách đa biến). Phần B (độ nhạy score) HOÃN, không làm trong PR này.",
+  "question": "Điểm sliced Wasserstein tới họ trộn của các cửa sổ tham chiếu (K khối thời gian của train) có giá trị tăng thêm so với PSI và các baseline đa biến đơn giản để phát hiện thay đổi phân phối đầu vào ở mức cửa sổ 1.000 flow, ở cùng quy tắc ngưỡng, mà vẫn giữ báo động giả thấp trên cửa sổ nền?",
+  "disclosure_before_declaring": [
+    "Đã xem: số flow và nhãn kịch bản của 4 lần chạy ns-3 (C0, C1, C2, C2_noisn), bản tóm tắt fidelity testbed (swin/dwin, stcpb/dtcpb, timing khác UNSW), số dòng và stime của train/validation (tỷ lệ P1 khoảng 0,50).",
+    "Đã chạy trên train (phần fit và phần dev, rời phần tham chiếu và phần mixture tổng hợp): thống kê phương sai từng cột của biểu diễn và kiểm ổn định L (development_steps).",
+    "Chưa xem: bất kỳ điểm drift nào trên V_A, V_B, mixture tổng hợp đánh giá hay cửa sổ trộn ns-3; chưa có ngưỡng nào."
+  ],
+  "tools": {
+    "module": "evaluation/drift_reference.py (biểu diễn, sliced W2, họ trộn, MMD, PSI wrapper, quy tắc ngưỡng, bootstrap ghép cặp)",
+    "study": "python -m evaluation.drift_reference_study run --dataset-root DS --ns3-root NS3 --output-dir OUT --report-dir evaluation/reports/v1.0.0-A-drift-reference-distance",
+    "tests": "tests/evaluation/test_drift_reference.py",
+    "runtime": "Chạy local trên laptop, offline (không mạng, không Vast, không API). Giới hạn cứng: <= 20 phút CPU và <= 6 GB RAM cho toàn study; tool tự dừng khi vượt. Nếu vượt thì khai báo protocol mới với ít cửa sổ hơn, không tự giảm trong v1."
+  },
+  "inputs": {
+    "dataset": "UNSW-NB15 dataset v2 (split_manifest data/reports/unsw-nb15-dataset-v2/split_manifest.json); chỉ đọc train_* và validation_* (kiểm sha256 theo manifest, lệch thì dừng). Không đọc test_*. Không đọc nhãn UNSW (ground_truth) ở bất kỳ bước nào.",
+    "features": "43 feature Event theo feature_columns của split_manifest (proto, state, service là danh mục).",
+    "ns3_runs": {
+      "C0": {"path": "run-20261212T0654Z/fixed", "replay_sha256": "2aed2935e8ec2f70ba0aa113193d519f64a546297ac8a1959213a262bb642edd", "ground_truth_sha256": "4913d106ef2399004cdee7c02c64b0385b4f826cc29372c3713f0ba6aa473bc9", "flows": 8190, "attack": 6972, "benign": 1218, "note": "lần chạy cũ (trước khi sửa extractor), đủ 43 feature"},
+      "C1": {"path": "run-20261212T1504Z/work/c1", "replay_sha256": "a5b62c51c4517e9f07eaa5ca4b9a8969bc0d65a15082d64edbb5b90242be2dc7", "ground_truth_sha256": "a05eb7ecfb4fe4a4d1e8d47d2c88af149eb215a02a65a4c102b6a7533be24483", "flows": 8190, "attack": 6972, "benign": 1218},
+      "C2": {"path": "run-20261212T1504Z/work/c2", "replay_sha256": "81a9080c46bc3bc945d3fa6e882382c4971edbc7da60e3f830f0aa664123abf8", "ground_truth_sha256": "6e8c3f0e0cd1d379a6b8fb3f485282242b760d89d5d97d62a65e4ee97161e445", "flows": 8140, "attack": 6976, "benign": 1164, "note": "chính cho tiêu chí (b): lần chạy sau khi sửa extractor có nhiều feature qua kiểm fidelity nhất"},
+      "C2_noisn": {"path": "run-20261212T1504Z/work/c2-noisn", "replay_sha256": "f742adebae673382d84804e124502d9a2543298d93e83e4a41c8eab5486d6c4f", "ground_truth_sha256": "3d83d77ac1355ed4a631c2b9396d221b0961bec6cca7191610d83af81b77aa72", "flows": 8140, "attack": 6976, "benign": 1164},
+      "root": "Artifact ngoài repo (thư mục attack-testbed trong vùng dữ liệu của A). Lệch hash thì dừng. Nhãn is_attack chỉ dùng để tách nguồn benign-only/attack-only khi trộn, không vào điểm.",
+      "reporting": "Mỗi lần chạy báo riêng; chỉ C2 dùng cho kết luận (b)."
+    }
+  },
+  "train_partition": {
+    "time_blocks": "Sắp train theo stime (ổn định), chia K = 5 khối đều số dòng.",
+    "parts": "numpy default_rng([20261214, 1]): 50.000 dòng ngẫu nhiên là phần fit (biểu diễn, bins PSI); từ mỗi khối lấy 1.000 dòng không thuộc fit làm mẫu tham chiếu R_k; phần còn lại chia ngẫu nhiên 10% dev (chỉ cho bước phát triển) và 90% synth (cửa sổ mixture tổng hợp đánh giá). Bốn phần rời nhau; tool kiểm khóa record_id của phần fit/tham chiếu không giao dữ liệu đánh giá.",
+    "mmd_reference": "1.000 flow: 200 flow ngẫu nhiên (default_rng([20261214, 4])) từ mỗi R_k."
+  },
+  "representation": {
+    "numeric": "Cột số: nếu không âm và skewness > 2 trên phần fit thì t = log1p(x / c), c = median của giá trị dương trong phần fit (log1p có dấu); rồi (t - median) / IQR. IQR = 0 thì chia độ lệch chuẩn; độ lệch chuẩn = 0 thì chia 1. Không clip.",
+    "missing": "Cột số có NaN trong phần fit: thêm cột chỉ báo thiếu (0/1), giá trị thiếu điền median trước biến đổi. NaN ở cột khác khi đánh giá: điền median, không chỉ báo.",
+    "categorical": "One-hot proto, state, service; từ vựng = giá trị xuất hiện >= 50 lần trong phần fit (NaN là một giá trị); còn lại hoặc chưa thấy vào __other__.",
+    "fit_only_on": "Phần fit của train. transform không học gì (có test)."
+  },
+  "parameters": {
+    "n_window": 1000,
+    "K": 5,
+    "L": 64,
+    "seed": 20261214,
+    "directions": "L vector Gaussian chuẩn hóa, default_rng(20261214), cố định cho mọi cửa sổ.",
+    "cvm_grid_points": 256
+  },
+  "methods": {
+    "mix_sw": "Ứng viên. Cửa sổ chia đôi ngẫu nhiên (default_rng([20261214, 7, khóa cửa sổ])). Trên mỗi nửa: trọng số w trên simplex (dùng chung mọi hướng) cực tiểu trung bình theo hướng và 256 điểm lưới (phân vị của tham chiếu gộp trên hướng đó) của (F_nửa(t) - sum_k w_k F_k(t))^2; mục tiêu bậc hai lồi theo w, giải scipy SLSQP (ràng buộc w >= 0, tổng 1, khởi tạo đều). Đo SW2 (căn của trung bình theo hướng của W2^2 một chiều) giữa nửa kia và phân phối trộn sum_k w_k R_k, quantile của phân phối trộn tính số trên từng hướng tại mức (j - 0,5)/m. Điểm = trung bình hai chiều (cross-fitting). Báo trọng số trung bình của hai nửa. Gọi là khoảng cách tới họ trộn của các cửa sổ tham chiếu; không dùng trung bình quantile/barycenter, không softmax/tau.",
+    "pooled_sw": "Baseline: SW2 giữa cả cửa sổ và train gộp (trộn đều 5 mẫu R_k, tức 5.000 flow).",
+    "nearest_sw": "Baseline: min_k SW2 giữa cả cửa sổ và R_k (cửa sổ tham chiếu gần nhất, đỉnh simplex).",
+    "psi_max": "Baseline: max PSI theo feature, bins của evaluation.drift.Reference (10 bin quantile, top-15 danh mục, NaN là bin riêng) fit trên phần fit; cùng flow của cửa sổ (PSI bất biến với biến đổi đơn điệu từng cột nên tương đương biểu diễn chung).",
+    "psi_count": "Baseline: số feature có PSI >= 0,2 trong cửa sổ.",
+    "mmd": "Baseline: MMD^2 không chệch, kernel RBF, băng thông = median khoảng cách cặp trên mẫu tham chiếu MMD (cố định), cửa sổ 1.000 flow so với 1.000 flow tham chiếu.",
+    "dropped": "Bỏ classifier two-sample trong PR này (theo review)."
+  },
+  "windows": {
+    "validation_halves": "V_A/V_B: int(sha256(record_id), 16) mod 2, chẵn V_A (như audit-sampling).",
+    "time_windows": "Mỗi nửa sắp theo stime (ổn định); cửa sổ 1.000 flow liên tiếp. Hiệu chỉnh trên V_A dùng cửa sổ trượt bước 250. Đánh giá V_B dùng cửa sổ rời (bước 1.000) làm đơn vị độc lập theo khối thời gian; cửa sổ trượt bước 250 trên V_B chỉ mô tả.",
+    "synthetic_mixtures": "300 cửa sổ: mỗi cửa sổ chọn hai đoạn 1.000 flow liên tiếp theo thời gian của phần synth (hai đoạn cách nhau >= 1.000 vị trí), tỷ lệ a ~ U(0, 1), lấy round(1.000 a) flow từ đoạn 1 và phần còn lại từ đoạn 2 (default_rng([20261214, 3])). Độc lập với mẫu tham chiếu và phần fit.",
+    "ns3_dose": "Với mỗi cửa sổ rời của V_B, mỗi lần chạy ns-3, mỗi loại (benign-only, attack-only) và liều p trong {1%, 5%, 20%}: thay round(1.000 p) flow chọn ngẫu nhiên của cửa sổ bằng cùng số flow ns-3 lấy không hoàn lại từ nguồn tương ứng (default_rng([20261214, 5, run, loại, liều, cửa sổ])). Liều 0% là chính cửa sổ V_B nền. Cỡ cửa sổ giữ 1.000.",
+    "periods": "P1 nếu median stime của cửa sổ < 2015-02-01 UTC, ngược lại P2 (như temporal-shift). Chỉ mô tả."
+  },
+  "threshold_rule": "Mỗi phương pháp: ngưỡng tau = phân vị 0,99 (numpy method='higher') của điểm trên các cửa sổ V_A trượt bước 250; báo động khi điểm > tau. Cùng quy tắc cho mọi phương pháp, khóa trước khi chấm V_B, mixture tổng hợp hay ns-3.",
+  "criteria_A4": {
+    "a_false_alarm": {
+      "rule": "Cho mix_sw, trên (a1) cửa sổ V_B nền rời và (a2) 300 mixture tổng hợp: KHÔNG ĐẠT nếu tỷ lệ báo động quan sát > 2%; CHƯA ĐỦ BẰNG CHỨNG nếu tỷ lệ quan sát <= 2% nhưng cận trên Clopper-Pearson 95% (hai phía) > 2%; ĐẠT nếu cận trên <= 2%.",
+      "feasibility_declared": "V_B có khoảng 103.000 flow nên khoảng 103 cửa sổ rời; kể cả 0 báo động, cận trên CP 95% khoảng 3,5% > 2%. Vì vậy (a1) tốt nhất chỉ đạt CHƯA ĐỦ BẰNG CHỨNG ở cỡ dữ liệu này; cần >= 183 cửa sổ độc lập để 0 báo động cho cận trên <= 2%. Không đổi n, không dùng V_A hay cửa sổ trượt để vá."
+    },
+    "b_sensitivity": {
+      "rule": "Ở liều 5% flow ns-3 trộn vào cửa sổ V_B rời, lần chạy C2, tách benign-only và attack-only: sensitivity của mix_sw (tỷ lệ cửa sổ báo động) >= 80% VÀ hơn baseline mạnh nhất (sensitivity cao nhất trong pooled_sw, nearest_sw, psi_max, psi_count, mmd ở cùng điều kiện) >= 10 điểm phần trăm VÀ cận dưới CI 95% của chênh lệch > 0. (b) đạt khi cả benign-only và attack-only đạt.",
+      "ci": "Bootstrap ghép cặp theo cửa sổ (mỗi cửa sổ V_B rời là một khối thời gian), 2.000 lần lấy lại, percentile 2,5% và 97,5%, default_rng([20261214, 11, run, loại, liều]). Sensitivity báo kèm CP 95%."
+    },
+    "verdict": "Có phần KHÔNG ĐẠT thì A4 = KHÔNG ĐẠT. Không có phần KHÔNG ĐẠT nhưng có phần CHƯA ĐỦ BẰNG CHỨNG thì A4 = 'chưa kết luận, phần đo được đều đạt'. Chỉ ghi ĐẠT khi (a1), (a2), (b) đều đạt."
+  },
+  "reported_without_threshold": [
+    "Đáp ứng liều 0/1/5/20% cho mọi phương pháp, mọi lần chạy ns-3 (C0, C1, C2, C2_noisn), benign-only và attack-only, kèm CP 95% và chênh lệch so với baseline mạnh nhất.",
+    "Báo động giả của mọi baseline trên V_B rời, mixture tổng hợp; tỷ lệ trên cửa sổ trượt V_B (mô tả).",
+    "P1/P2 trên V_B: số cửa sổ, tỷ lệ báo động, median điểm, trọng số trộn trung bình, khối gần nhất.",
+    "Runtime CPU và wall từng phương pháp (tổng và mỗi cửa sổ), đỉnh cấp phát khi chấm 10 cửa sổ, kích thước trạng thái, CPU/RSS toàn tiến trình."
+  ],
+  "development_steps": {
+    "unit_free_log": "Trên phần fit của train, bản đầu dùng log1p(x) rồi median/IQR: ba cột thời gian TCP (ackdat, tcprtt, synack, đơn vị giây, IQR khoảng 1e-4) chiếm khoảng 99% tổng phương sai biểu diễn, nên SW gần như chỉ đo 3 cột. Đổi thành log1p(x / c) với c = median giá trị dương (trên phần fit); ba cột lớn nhất còn khoảng 19% tổng phương sai. Chỉ dùng train.",
+    "L_stability": "100 mixture tổng hợp từ phần dev của train (default_rng([20261214, 2])), sau khi đổi log: Spearman giữa L = 64 và L = 128 là 0,952 cho mix_sw và 0,974 cho pooled_sw (luật khai báo trong tool: >= 0,95 cho cả hai thì khóa L = 64). Khóa L = 64. Ghi chú: mix_sw sát ngưỡng ổn định; chênh tương đối median 6,8%.",
+    "after_lock": "Không đổi biểu diễn, L, n, K, seed, ngưỡng hay tiêu chí sau commit này. Phân tích thêm ghi post_hoc: true và không dùng cho kết luận."
+  },
+  "allowed_claims": {
+    "may_say_if_pass": "Điểm khoảng cách đa biến có giá trị tăng thêm so với PSI trong các điều kiện đã kiểm.",
+    "must_not_say": [
+      "Phát hiện tấn công mới.",
+      "Bảo đảm an toàn.",
+      "Chứng minh nội suy/ngoại suy hay chứng minh cửa sổ nằm trong vùng tham chiếu.",
+      "Kết quả V_A/V_B/P1/P2 là xác nhận độc lập."
+    ]
+  },
+  "integration_if_pass": "Chỉ shadow metric cạnh PSI, có cờ bật/tắt, không đổi t_R, alert hay cổng promotion. Không đạt hoặc chưa kết luận: báo chênh lệch, bất định, chi phí và lý do dừng.",
+  "limits": [
+    "Chỉ thấy thay đổi phân phối đầu vào; không đo concept drift hay chất lượng model.",
+    "Flow ns-3 là drift nguồn (testbed khác UNSW), không phải bằng chứng phát hiện tấn công; phát hiện ns-3 = phát hiện drift nguồn.",
+    "V_A/V_B/P1/P2 đã được xem trong nghiên cứu trước: kết quả là khám phá.",
+    "Tham chiếu là 5 khối thời gian của train UNSW; họ trộn chỉ đại diện các chế độ lưu lượng có trong train.",
+    "Khoảng 103 cửa sổ V_B rời giới hạn độ chính xác của báo động giả (xem feasibility_declared).",
+    "Trộn ns-3 bằng thay flow ngẫu nhiên, không mô phỏng phụ thuộc thời gian trong cửa sổ."
+  ],
+  "deferred": "Phần B (độ nhạy score) hoãn theo review vòng 9; không làm trong PR này.",
+  "outputs": "evaluation/reports/v1.0.0-A-drift-reference-distance/: drift-reference-distance.json (mọi ô, ngưỡng, kết luận, hash input, runtime; không có đường dẫn máy) và README.md tiếng Việt kể cả khi không đạt. Điểm từng cửa sổ chỉ lưu ngoài repo (sha256 ghi trong report)."
+}
