@@ -1,0 +1,92 @@
+{
+  "protocol_version": "soc-attack-testbed-fidelity-v1",
+  "status": "declared_before_run",
+  "owner": "A (data/, simulator/, evaluation/)",
+  "reviewers": ["B (đặc trưng/model)", "C (simulator/ingest)"],
+  "declared_at": "2026-12-12",
+  "extends": "data/protocols/attack-testbed-ood.v1.json (không sửa file cũ; số cũ giữ nguyên trong evaluation/reports/v1.0.0-A-attack-testbed/)",
+  "purpose": "Kiểm độ trung thực của bộ trích 43 đặc trưng trên pcap testbed ns-3 so với phân phối train UNSW-NB15, phân loại từng lệch thành lỗi bộ trích / tham số testbed / khác biệt thật của kiểu tấn công, sửa lỗi bộ trích, chỉnh tham số testbed khi ns-3 hỗ trợ, chạy lại với seed mới và chấm lại V0, V3 CHỈ ĐỂ MÔ TẢ.",
+
+  "seen_before_declaring": [
+    "Phiên chính đã so mô tả (không chọn gì) testbed cũ với 1.000 event demo từ validation (data/fixtures/unsw-v2-demo-val) và nêu 4 nghi phạm: swin/dwin sai thang; stcpb/dtcpb gần 0; flow tấn công dur ~15 s, sintpkt ~6.000 ms với 3 gói (nghi gộp flow); synack/tcprtt ~0,06 s so với ~0,001 s và ct_* lớn hơn nhiều vùng train.",
+    "Agent thực hiện đã xem trước khi khai báo, trên run cũ (seed 42): số kết nối Zeek theo 5-tuple so với số flow Argus; trình tự gói của một kết nối tấn công bằng tcpdump; synack và dur theo cửa sổ thời gian (trước/trong tấn công); phân bố swin/dwin của TCP trong UNSW-NB15_1.csv; tính xác định của ct_state_ttl theo (state, sttl, dttl) trong UNSW-NB15_1.csv; tỷ lệ khớp đúng của luật ct_* hiện tại trên 30.000 dòng đầu UNSW-NB15_1.csv.",
+    "Chưa xem: kết quả chấm V0/V3 sau sửa, bất kỳ số nào của run seed mới."
+  ],
+
+  "reference": {
+    "train_bins": "evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json (dựng từ train_features.csv dataset v2, hash khớp split_manifest; numeric 10 quantile, categorical top-15 + other, bin riêng cho thiếu). Bảng này đóng băng, không dựng lại.",
+    "encoding_facts": "Định nghĩa NUSW-NB15_features.csv và các file raw UNSW-NB15_1..4.csv (không đọc cột nhãn) chỉ để suy luật mã hóa (swin/dwin, ct_state_ttl, ct_*), không để chọn gì cho model."
+  },
+
+  "per_feature_criteria": {
+    "psi": "PSI so với train-reference (cùng bins, eps 1e-4, cách tính của evaluation/online_monitor.FrozenReference, cột thiếu tính trên giá trị quan sát) cho (a) flow nền, (b) mọi flow.",
+    "outer_bins": "Tỷ lệ giá trị rơi vào bin dưới cạnh decile đầu và trên cạnh decile cuối, so với tỷ lệ kỳ vọng của train.",
+    "pass_rule": "Đặc trưng đạt nếu PSI trên flow nền < 0,25 (ngưỡng alarm của online monitor). Báo số đặc trưng đạt trên 43, trước và sau sửa. Flow nền testbed vẫn khác hỗn hợp traffic train nên tiêu chí này mô tả, không chứng minh trung thực."
+  },
+
+  "suspect_checks": {
+    "S1_swin_dwin": {
+      "check": "Tỷ lệ flow TCP có swin hoặc dwin > 255; so phân bố UNSW (TCP gần như luôn 255, max 255).",
+      "if_extractor": "Argus in cửa sổ đã nhân window scale (ví dụ 65535<<2 = 262140), UNSW giữ trong [0,255]. Sửa bộ trích: kẹp về [0,255] (min(giá trị, 255)), ghi rõ luật suy từ phân phối vì UNSW không công bố.",
+      "pass_after_fix": "100% swin/dwin trong [0,255]."
+    },
+    "S2_stcpb_dtcpb": {
+      "check": "Tỷ lệ flow TCP có SYN mà stcpb thuộc {0,1}. UNSW: ISN ngẫu nhiên phủ 0..2^32.",
+      "classification_rule": "Nếu do ns-3 luôn dùng ISN 0 thì là tham số testbed. ns-3.42 không có thuộc tính ISN (bằng chứng: grep mã TcpSocketBase trên máy chạy, ghi vào log). Chỉnh bằng bước hậu xử lý pcap: cộng một offset 32-bit cố định cho mỗi (srcip, sport, dstip, dport) theo hướng vào seq và vào ack của chiều ngược lại, offset suy từ seed bằng SHA-256; tính lại checksum TCP. Không đổi thời gian, kích thước hay cờ gói.",
+      "pass_after_fix": "< 5% flow TCP có SYN mà stcpb thuộc {0,1}."
+    },
+    "S3_flow_merge": {
+      "check": "So số kết nối Zeek (conn.log) với số flow Argus theo 5-tuple; đếm 5-tuple có > 1 kết nối Zeek bắt đầu bằng SYN (dùng lại 5-tuple thật). Đo khoảng cách thời gian giữa các mảnh Zeek cùng 5-tuple.",
+      "classification_rule": "Nếu có 5-tuple dùng lại mà Argus/racluster gộp thành một flow: lỗi bộ trích, sửa (tách theo SYN mới). Nếu không có dùng lại và dur dài do gói đến trễ trong pcap: không phải lỗi bộ trích; xét S4.",
+      "extractor_stat": "Bộ trích báo thêm số 5-tuple có > 1 kết nối Zeek bắt đầu bằng SYN (zeek_syn_reuse_tuples)."
+    },
+    "S4_timing_ct": {
+      "check_timing": "Trung vị synack của flow nền TCP trước khi tấn công bắt đầu (stime < 10 s) và trong lúc tấn công; tỷ lệ gói trễ (mảnh Zeek muộn).",
+      "classification_rule_timing": "Nếu synack nền tăng mạnh khi tấn công bắt đầu: kênh CSMA bão hòa. Trong ns-3 CSMA, kênh bận cả thời gian truyền và thời gian lan truyền (Delay) của mỗi gói; Delay 2 ms giới hạn kênh khoảng 500 gói/s, nhỏ hơn tải tấn công. Đây là tham số testbed. Chỉnh: Delay CSMA 2 ms -> 100 us (giữ 100 Mbps, giữ nguyên lịch và tốc độ tấn công). synack của testbed vẫn có thể nhỏ hơn UNSW (khoảng 0,5 ms) vì điểm bắt gói ở victim; ghi là khác biệt còn lại.",
+      "pass_after_fix_timing": "Trung vị synack flow nền TCP trong lúc tấn công <= 5 lần trung vị trước tấn công và <= 0,01 s.",
+      "check_ct": "Luật ct_* của bộ trích (cửa sổ 100 kết nối gần nhất theo stime, tính cả kết nối hiện tại) thử trên dòng raw UNSW: tỷ lệ khớp đúng từng cột ct_*.",
+      "ct_rule_search": "Họ luật khai báo trước: cửa sổ W thuộc {5,10,15,20,25,30,40,50,60,70,80,90,100} bản ghi; thứ tự theo stime hoặc ltime; tính hoặc không tính kết nối hiện tại (13 x 2 x 2 = 52 cấu hình). Chọn cấu hình có trung bình tỷ lệ khớp đúng 7 cột ct_* cao nhất trên 50.000 dòng đầu UNSW-NB15_1.csv; kiểm trên 50.000 dòng đầu UNSW-NB15_3.csv. Chỉ đổi luật nếu tỷ lệ khớp trung bình trên file kiểm >= 0,80 và cao hơn luật hiện tại; nếu không giữ luật hiện tại và ghi ct_* là 'không tái tạo được'. Không dùng nhãn, không dùng điểm model.",
+      "ct_state_ttl": "Nếu ct_state_ttl là hàm xác định của (state, sttl, dttl) trong raw: ghi; ns-3 TTL 64/64 không có trong bảng UNSW, bộ trích giữ 0 (khóa vắng mặt) và ghi là khác biệt tham số testbed (TTL)."
+    },
+    "S5_service_join": {
+      "check": "Tỷ lệ flow Argus TCP mà 5-tuple có service khác '-' trong một kết nối Zeek nhưng feature service ra '-'. Phát hiện khi đọc mã: build_service_index ghi đè theo thứ tự, mảnh Zeek muộn không service ghi đè service đúng.",
+      "if_extractor": "Sửa: giữ service khác '-' đầu tiên của 5-tuple."
+    },
+    "attack_shape": "State RST, không service của flow tấn công (connect scan, connect-storm) so với tấn công UNSW chủ yếu INT: khác biệt thật của kiểu tấn công chế độ B, giữ nguyên."
+  },
+
+  "regression_tests": "Mỗi sửa bộ trích có test hồi quy trong tests/simulator/attack_testbed/ phải trượt khi bỏ sửa (kiểm bằng cách hoàn tác tạm và chạy lại test, ghi kết quả vào handoff).",
+
+  "run": {
+    "seed_new": 1213,
+    "seed_old": 42,
+    "duration_seconds": 120,
+    "scenario": "Giữ nguyên lịch, host, tốc độ và payload của scenarios/attack_testbed_modeB.cc và scenario_rules.modeB.json; chỉ đổi Delay CSMA (S4) và thêm hậu xử lý ISN (S2).",
+    "conditions": {
+      "C0": "pcap cũ (seed 42, Delay 2 ms) + bộ trích cũ: số đã có trong run cũ, không chạy lại.",
+      "C1": "pcap cũ + bộ trích mới (chạy lại Argus/Zeek trên pcap cũ ở máy thuê): tách tác động của sửa bộ trích.",
+      "C2": "pcap mới (seed 1213, Delay 100 us, ISN hậu xử lý) + bộ trích mới: kết quả chính sau sửa.",
+      "C2_noisn": "pcap mới chưa hậu xử lý ISN + bộ trích mới: chẩn đoán riêng tác động ISN."
+    },
+    "compute": "Một máy CPU thuê (<= 0,10 USD/giờ, trần 0,50 USD), image ubuntu:22.04, ns-3.42, Argus/Zeek từ apt như run cũ. Chấm V0/V3 là suy luận, chạy local."
+  },
+
+  "scoring_descriptive_only": {
+    "V0": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42, t_R = 0.617296224162088 (DEC04).",
+    "V3": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42 trên branch v1.0/b-v3-candidate (commit 84eba87), t_R = 0.7239787995642257. Lấy file bằng git show ra ngoài repo, không merge branch.",
+    "measures": "Recall theo kịch bản (Wilson 95%), FPR nền (Wilson 95%), cho C0, C1, C2 (và C2_noisn). Đủ mẫu số.",
+    "rule": "Chỉ mô tả. Không train, không chọn ngưỡng, không chọn model, không dùng để quyết định sửa bộ trích hay tham số testbed. Sửa bộ trích chỉ dựa trên tiêu chí trung thực ở trên."
+  },
+
+  "rules": [
+    "Không sửa protocol cũ. Kết quả không đạt vẫn ghi report.",
+    "Nhãn kịch bản, IP, thời gian nguồn không vào Event.",
+    "Không commit pcap, log thô hay đường dẫn máy; dữ liệu thô lưu ngoài repo.",
+    "Nếu chạy máy thuê lỗi giữa chừng: hủy instance, ghi lại, không bịa số C1/C2."
+  ],
+
+  "outputs": {
+    "report": "evaluation/reports/v1.0.0-A-attack-testbed-fidelity/ (README.md tiếng Việt + JSON)",
+    "handoff": "handoffs/v1.0.0/v1.0.0-A-ns3-fidelity-20261212.md"
+  }
+}
