@@ -211,6 +211,9 @@ dca5ef03894d2019365dd50551751a74ca380142b87c225647d982615f16b1f8  evaluation/rep
 e952f08446c69d8f2ab65bbe7c7509a04fbb6f296c612e9f136e7faa6116ec16  evaluation/reports/v1.0.0-A-base-rate-grouping/base-rate-precision.md
 4e7256d18b16f19edd274dd91f5c9fdb71b18ba47d49abbeb6ea6542c44b9816  evaluation/reports/v1.0.0-A-base-rate-grouping/fp-host-curve.csv
 2d572aef8d9c224a24c9fe43eaaceee3aed97af0e0627bb33144233ffd3f2f88  evaluation/reports/v1.0.0-A-base-rate-grouping/summary.md
+8155fd1fbe81b169592c8fce7fb546591028a2721854a3b8a46c2f7f71a0b8b7  evaluation/reports/v1.0.0-A-case-review-budget/README.md
+09a63585e984cb896f9bded4f32d0dc8b1bd38ecebe8d81d4915b16539765892  evaluation/reports/v1.0.0-A-case-review-budget/case-review-budget.json
+4d0c1045c8c974c9186e1e4469acac816c2acf5ab88666c67cc529a778e13edc  evaluation/reports/v1.0.0-A-case-review-budget/tables.md
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
 d341ade0b8cbf2b66d17b1194d028fa8167ac2f4179130455da8b8f5d345c2ee  evaluation/reports/v1.0.0-A-release-input/release-input.yaml
