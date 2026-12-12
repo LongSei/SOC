@@ -5,8 +5,11 @@ Gate không sửa registry, không đổi cấu hình server; đổi stage là P
 
     python -m evaluation.promotion_gate validate --registry ml/registry/models.v1.json
     python -m evaluation.promotion_gate gate --registry R --candidate VERSION --shadow-report online-report.json \
-        [--candidate-bundle DIR] --output promotion-decision.json
+        [--candidate-bundle DIR] [--validation-events V.csv] [--shadow-events S.jsonl] --output promotion-decision.json
     python -m evaluation.promotion_gate transition --base BASE.json --head HEAD.json [--decision D.json]
+
+R3 và R5 ghi thêm details.cluster_ci (khoảng tin cậy theo cụm, protocol data/protocols/promotion-gate-cluster-ci.v1.json)
+khi có input per-event; chỉ báo cáo, không đổi luật pass.
 """
 from __future__ import annotations
 
@@ -162,7 +165,23 @@ def gate_bundles(registry, candidate_version, candidate_bundle: Optional[Path], 
     return _result("R2_bundle_integrity", failures, details)
 
 
-def gate_offline(registry, candidate_version, root: Path) -> Dict[str, Any]:
+def _cluster_ci(kind: str, *args: Any) -> Dict[str, Any]:
+    """details.cluster_ci của R3/R5: chỉ báo cáo; mọi lỗi (kể cả thiếu numpy) thành status, không đổi pass."""
+    try:
+        from evaluation import cluster_ci
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "error", "reason": f"{type(exc).__name__}: {exc}", "affects_pass": False}
+    return cluster_ci.safe_offline(*args) if kind == "R3" else cluster_ci.safe_shadow(*args)
+
+
+def gate_offline(registry, candidate_version, root: Path, validation_events: Optional[Path] = None) -> Dict[str, Any]:
+    result = _gate_offline_rules(registry, candidate_version, root)
+    threshold = (model_entry(registry, candidate_version) or {}).get("threshold")
+    result["details"]["cluster_ci"] = _cluster_ci("R3", validation_events, threshold, result["details"].get("recall"))
+    return result
+
+
+def _gate_offline_rules(registry, candidate_version, root: Path) -> Dict[str, Any]:
     entry = model_entry(registry, candidate_version) or {}
     evidence = entry.get("validation_evidence") or {}
     failures, details = [], {}
@@ -229,7 +248,14 @@ def gate_shadow_operational(report: Dict[str, Any], candidate_version: str) -> D
             failures.append(f"Acceptance monitor không đạt: {key}")
     return _result("R4_shadow_operational", failures)
 
-def gate_shadow_quality(report: Dict[str, Any]) -> Dict[str, Any]:
+def gate_shadow_quality(report: Dict[str, Any], shadow_events: Optional[Path] = None) -> Dict[str, Any]:
+    result = _gate_shadow_quality_rules(report)
+    evaluation = (((report.get("cohorts") or {}).get("demo") or {}).get("evaluation") or {})
+    result["details"]["cluster_ci"] = _cluster_ci("R5", shadow_events, evaluation)
+    return result
+
+
+def _gate_shadow_quality_rules(report: Dict[str, Any]) -> Dict[str, Any]:
     demo = (report.get("cohorts") or {}).get("demo") or {}
     evaluation = demo.get("evaluation") or {}
     production, candidate = evaluation.get("production_served"), evaluation.get("candidate_shadow")
@@ -250,16 +276,21 @@ def gate_shadow_quality(report: Dict[str, Any]) -> Dict[str, Any]:
     return _result("R5_shadow_quality", failures, details)
 
 
+def _sha_or_none(path: Optional[Path]) -> Optional[str]:
+    return sha256_file(path) if path is not None and Path(path).is_file() else None
+
+
 def run_gate(registry_path: Path, candidate_version: str, shadow_report_path: Path,
-             candidate_bundle: Optional[Path] = None, root: Path = Path("."), loader=_load_adapter) -> Dict[str, Any]:
+             candidate_bundle: Optional[Path] = None, root: Path = Path("."), loader=_load_adapter,
+             validation_events: Optional[Path] = None, shadow_events: Optional[Path] = None) -> Dict[str, Any]:
     registry = load_json(registry_path)
     report = load_json(shadow_report_path)
     gates = [
         gate_registry(registry, candidate_version),
         gate_bundles(registry, candidate_version, candidate_bundle, root, loader=loader),
-        gate_offline(registry, candidate_version, root),
+        gate_offline(registry, candidate_version, root, validation_events),
         gate_shadow_operational(report, candidate_version),
-        gate_shadow_quality(report),
+        gate_shadow_quality(report, shadow_events),
     ]
     eligible = all(g["passed"] for g in gates)
     return {
@@ -269,7 +300,9 @@ def run_gate(registry_path: Path, candidate_version: str, shadow_report_path: Pa
         "production": (production_entry(registry) or {}).get("model_version"),
         "inputs": {"registry_sha256": sha256_file(registry_path),
                    "shadow_report_sha256": sha256_file(shadow_report_path),
-                   "shadow_report_commit": report.get("commit")},
+                   "shadow_report_commit": report.get("commit"),
+                   "validation_events_sha256": _sha_or_none(validation_events),
+                   "shadow_events_sha256": _sha_or_none(shadow_events)},
         "gates": gates,
         "decision": "eligible_for_promotion_pr" if eligible else "blocked",
         "note": "Gate không sửa registry hay cấu hình server; nâng model là PR do người duyệt.",
@@ -306,6 +339,24 @@ def summary_markdown(decision: Dict[str, Any]) -> str:
     for gate in decision["gates"]:
         reason = "; ".join(gate["failures"]) if gate["failures"] else "-"
         lines.append(f"| {gate['gate']} | {'đạt' if gate['passed'] else 'không đạt'} | {reason} |")
+    lines += ["", "### Khoảng tin cậy 95% theo cụm (chỉ báo cáo, không đổi quyết định)", ""]
+    for gate in decision["gates"]:
+        ci = (gate.get("details") or {}).get("cluster_ci")
+        if not ci:
+            continue
+        if ci.get("status") != "computed":
+            lines.append(f"- {gate['gate']}: {ci.get('status')} ({ci.get('reason')})")
+            continue
+        clusters = ci["clusters"]
+        lines.append(f"- {gate['gate']}: khóa `{clusters['key']}`, {clusters['clusters_total']} cụm, "
+                     f"{clusters['rows']} dòng.")
+        for name, metric in ci["metrics"].items():
+            if metric.get("status") == "ok":
+                lo, hi = metric["cluster"]["ci_95"]
+                ilo, ihi = metric["iid"]["ci_95"]
+                lines.append(f"  - {name}: {metric['point']:.4f}, cụm [{lo:.4f}, {hi:.4f}], iid [{ilo:.4f}, {ihi:.4f}]")
+            else:
+                lines.append(f"  - {name}: {metric.get('status')} ({metric.get('reason')})")
     lines += ["", decision["note"], ""]
     return "\n".join(lines)
 
@@ -322,6 +373,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_gate.add_argument("--candidate-bundle", type=Path)
     p_gate.add_argument("--output", type=Path, required=True)
     p_gate.add_argument("--summary", type=Path)
+    p_gate.add_argument("--validation-events", type=Path,
+                        help="Per-event tập xác nhận (label, score|pred, stime/srcip/dstip/period) cho CI theo cụm R3")
+    p_gate.add_argument("--shadow-events", type=Path,
+                        help="Per-event cohort demo (label, production_pred, candidate_pred, stime...) cho CI theo cụm R5")
     p_tr = sub.add_parser("transition")
     p_tr.add_argument("--base", type=Path, required=True)
     p_tr.add_argument("--head", type=Path, required=True)
@@ -333,7 +388,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps({"valid": not errors, "errors": errors}, ensure_ascii=False, indent=2))
         return 0 if not errors else 1
     if args.command == "gate":
-        decision = run_gate(args.registry, args.candidate, args.shadow_report, args.candidate_bundle)
+        decision = run_gate(args.registry, args.candidate, args.shadow_report, args.candidate_bundle,
+                            validation_events=args.validation_events, shadow_events=args.shadow_events)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(decision, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if args.summary:
