@@ -1,0 +1,22 @@
+{
+  "R6_actual_this_branch": {
+    "gate": "R6_transition",
+    "production_changed": false,
+    "base_production": "v0.2.0-baseline-seed-42",
+    "head_production": "v0.2.0-baseline-seed-42",
+    "passed": true,
+    "failures": []
+  },
+  "R6_hypothetical_v3_to_production": {
+    "what": "head giả định: V3 production, DEC04 xuống shadow; decision = promotion-decision.json của run 48985181135",
+    "machine_result": {
+      "gate": "R6_transition",
+      "production_changed": true,
+      "base_production": "v0.2.0-baseline-seed-42",
+      "head_production": "v1.0.0-B-v3-nottl-seed-42",
+      "passed": true,
+      "failures": []
+    },
+    "human_decision": "blocked: V_B đã dùng để chọn ở #204, chưa có xác nhận sạch (quyết định review vòng 7, P1)"
+  }
+}

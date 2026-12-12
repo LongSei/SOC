@@ -1,0 +1,158 @@
+{
+  "task": "v1.0.0-A-v3-shadow-gate",
+  "note": "Tóm tắt từ artifact CI; file đầy đủ nằm trong artifact của run (giữ 30 ngày). Cohort demo lấy từ validation, đã dùng chọn model/ngưỡng: số chỉ mô tả.",
+  "commit": "f848ecc68d2c7f19d6837945bfe0693ff8d087d7",
+  "runs": {
+    "online_monitor": {
+      "workflow": "online-monitor",
+      "run_id": 48985181114,
+      "artifact": "online-monitor-48985181114",
+      "conclusion": "success",
+      "online_report_sha256": "da72704bbb18ec1166f6d31e2bf074290fbd4680399ac5f3f3f3051c426bcff2"
+    },
+    "model_promotion": {
+      "workflow": "model-promotion",
+      "run_id": 48985181135,
+      "trigger": "push",
+      "artifact": "model-promotion-48985181135",
+      "conclusion": "success",
+      "shadow_online_report_sha256": "3d6419b6f9245b7c3a37e82311eff7545d6199d2825bfcc54e199f946a6d56a2",
+      "promotion_decision_sha256": "565cfea3b1c45de2f6b2cbc936e101f23b3eddf378853d14481e6dd6e627896d"
+    },
+    "ci": {
+      "workflow": "ci",
+      "run_id": 48985181069,
+      "conclusion": "failure",
+      "reason": "tests/app/test_ml_serving_guard.py giả định registry có đúng 1 model shadow (vùng C)"
+    },
+    "container": {
+      "workflow": "container",
+      "run_id": 48985181070,
+      "conclusion": "failure",
+      "reason": "bước 'Rollback config serves shadow model at its own threshold': deployment/container_smoke.py cần đúng 1 model shadow (vùng C)"
+    }
+  },
+  "protocol": "soc-online-monitor-v1",
+  "amendment": "data/protocols/online-monitor-registry-period-fpr.v1.json",
+  "production": {
+    "model_version": "v0.2.0-baseline-seed-42",
+    "threshold": 0.617296224162088,
+    "manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa",
+    "bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42"
+  },
+  "candidate": {
+    "model_version": "v1.0.0-B-v3-nottl-seed-42",
+    "status": "loaded",
+    "threshold": 0.7239787995642257,
+    "threshold_source": "bundle_metadata",
+    "registry_stage": "shadow",
+    "source": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42 (registry stage shadow)"
+  },
+  "cohorts": {
+    "demo": {
+      "run_id": "demo-unsw-v2-val",
+      "sent": 1000,
+      "accepted": 1000,
+      "kpis": {
+        "alerts": 286,
+        "flag_rate": 0.286,
+        "unscored_rate": 0.0,
+        "prediction_error_but_not_flagged": 0
+      },
+      "parity": {
+        "compared": 1000,
+        "max_abs_score_diff": 0.0,
+        "binary_mismatch": 0,
+        "status_mismatch": 0,
+        "passed": true
+      },
+      "shadow": {
+        "compared": 1000,
+        "candidate_errors": 0,
+        "agreement": {
+          "both_flag": 286,
+          "production_only": 0,
+          "candidate_only": 0,
+          "neither": 714
+        },
+        "agreement_rate": 1.0,
+        "production_flagged": 286,
+        "candidate_flagged": 286,
+        "spearman_score": 0.784083
+      },
+      "drift_alarm_windows": 4,
+      "drift_windows": 4,
+      "ttl_drift_alarm_windows": 0,
+      "evaluation": {
+        "production_served": {
+          "events": 1000,
+          "attacks": 263,
+          "tp": 263,
+          "fp": 23,
+          "fn": 0,
+          "tn": 714,
+          "no_prediction_counted_as_negative": 0,
+          "precision": 0.91958,
+          "recall": 1.0
+        },
+        "candidate_shadow": {
+          "events": 1000,
+          "attacks": 263,
+          "tp": 263,
+          "fp": 23,
+          "fn": 0,
+          "tn": 714,
+          "no_prediction_counted_as_negative": 0,
+          "precision": 0.91958,
+          "recall": 1.0
+        }
+      }
+    },
+    "shifted": {
+      "run_id": "demo-unsw-v2-val-shifted",
+      "sent": 1000,
+      "accepted": 1000,
+      "kpis": {
+        "alerts": 286,
+        "flag_rate": 0.286,
+        "unscored_rate": 0.0,
+        "prediction_error_but_not_flagged": 0
+      },
+      "parity": {
+        "compared": 1000,
+        "max_abs_score_diff": 0.0,
+        "binary_mismatch": 0,
+        "status_mismatch": 0,
+        "passed": true
+      },
+      "shadow": {
+        "compared": 1000,
+        "candidate_errors": 0,
+        "agreement": {
+          "both_flag": 286,
+          "production_only": 0,
+          "candidate_only": 8,
+          "neither": 706
+        },
+        "agreement_rate": 0.992,
+        "production_flagged": 286,
+        "candidate_flagged": 294,
+        "spearman_score": 0.773212
+      },
+      "drift_alarm_windows": 4,
+      "drift_windows": 4,
+      "ttl_drift_alarm_windows": 0,
+      "evaluation": null
+    }
+  },
+  "acceptance": {
+    "shifted_all_windows_alarm_on_scaled_columns": true,
+    "parity_passed_all_cohorts": true,
+    "no_prediction_error_reported_as_not_flagged": true,
+    "served_model_version_matches_registry": true
+  },
+  "model_promotion_shadow_matches": {
+    "demo_shadow_equal": true,
+    "demo_evaluation_equal": true
+  }
+}
