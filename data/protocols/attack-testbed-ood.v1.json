@@ -1,0 +1,81 @@
+{
+  "protocol_version": "soc-attack-testbed-ood-v1",
+  "status": "declared_before_run",
+  "owner": "A (data/, simulator/, evaluation/)",
+  "reviewers": ["B (đặc trưng/model)", "C (simulator/ingest)"],
+  "declared_at": "2026-12-12",
+  "issue": "190",
+  "purpose": "Kiểm model có học 'tấn công' hay chỉ học đặc điểm testbed UNSW-NB15, bằng một testbed tấn công ns-3 tách biệt hoàn toàn (TTL/IP/nhịp traffic khác). Kết quả chỉ dùng làm tập test OOD; KHÔNG train, KHÔNG chọn ngưỡng, KHÔNG so sánh benchmark cuối.",
+  "motivation": [
+    "Luật chỉ theo sttl đúng 263/263 cảnh báo trên cohort demo (kênh TTL, #160).",
+    "2708/2709 FP trên validation đến từ 4 IP tấn công của testbed (#175).",
+    "Testbed có TTL, IP và nhịp traffic khác sẽ cho biết model còn phát hiện được gì khi rời phân phối huấn luyện."
+  ],
+  "scope": {
+    "in": ["port scan", "DoS (SYN flood)", "DoS chậm (slowloris)", "fuzz HTTP", "traffic nền web/DNS/FTP"],
+    "out": ["Exploits", "Backdoor", "Shellcode", "Worms"],
+    "out_reason": "Các họ này cần lỗ hổng/payload khai thác thật; ngoài phạm vi testbed sinh traffic cô lập này. Ghi là giới hạn, không thay bằng nhãn giả."
+  },
+  "isolation_and_safety": {
+    "subnet": "10.77.0.0/16 (dải riêng); topology chế độ B dùng 10.77.1.0/24",
+    "guard": "Mọi script/ứng dụng tấn công gọi simulator/attack_testbed/guard.py; từ chối mọi đích ngoài subnet testbed và ngoài dải riêng. Có unit test cho guard.",
+    "statement": "Kiểm thử bảo mật trong mạng cô lập của chính nhóm; không nhắm bất kỳ hệ thống nào ngoài testbed."
+  },
+  "modes": {
+    "A_realistic": {
+      "description": "ns-3 3.42 real-time scheduler + TapBridge nối container/namespace thật; công cụ thật nmap/hping3/slowloris/fuzzer; traffic nền web/DNS/FTP.",
+      "requires": ["CAP_NET_ADMIN", "/dev/net/tun"],
+      "feasibility": "Thường khả thi trên runner GitHub Actions ubuntu (sudo/docker) và VM đầy đủ; thường KHÔNG khả thi trên container máy thuê hạn chế quyền. run_remote.sh tự dò quyền; thiếu thì ghi 'không khả thi trên máy này' và dùng chế độ B."
+    },
+    "B_unprivileged": {
+      "description": "Traffic tấn công + nền sinh bằng ứng dụng ns-3 (socket app tự viết: quét cổng, SYN-flood kiểu connect-storm, HTTP-like/fuzz); xuất pcap từ ns-3.",
+      "requires": [],
+      "note": "SYN-flood chế độ B là connect-storm ở mức flow (không raw socket); tạo nhiều bản ghi trạng thái tới cùng (dstip,dsport). Ghi rõ khác biệt với SYN flood nửa-mở thật ở chế độ A."
+    }
+  },
+  "pipeline": "pcap -> Argus (ra CSV) + Zeek (conn/http/ftp log) -> simulator/attack_testbed/features.py dựng 43 feature (tên cột/encoding như bundle DEC04 mong đợi) -> build_events.py dựng Event JSONL đúng contract Event v1.0.0; nhãn kịch bản để ở ground_truth.jsonl riêng, không vào Event.",
+  "feature_mapping_reference": "simulator/attack_testbed/README.md (bảng Argus/Zeek/tính toán/khó tái tạo).",
+  "seed": 42,
+  "duration_seconds": 120,
+  "scenario_timeline": "scenarios/scenario_rules.modeB.json (khai báo trước theo srcip + cửa sổ thời gian lịch ns-3).",
+  "fidelity_precondition": {
+    "rule": "Điều kiện tiên quyết: chạy Argus+Zeek+features.py trên một phần pcap gốc UNSW-NB15, join với CSV gốc theo srcip/sport/dstip/dsport/stime (dung sai stime 1.0s), đo sai lệch từng feature. Nếu không đạt ngưỡng dưới đây thì DỪNG, không chạy/không tin campaign.",
+    "thresholds": {
+      "core_exact_fraction_min": 0.90,
+      "min_matched_flows": 20
+    },
+    "core_features": "Mọi feature số không thuộc nhóm khó tái tạo phải khớp (rel_tol 1e-6) trên >= 90% flow khớp.",
+    "hard_to_reproduce": ["ct_state_ttl", "swin", "dwin", "stcpb", "dtcpb", "ct_srv_src", "ct_srv_dst", "ct_dst_ltm", "ct_src_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm", "ct_dst_src_ltm"],
+    "hard_reason": "ct_state_ttl không có luật tính công bố (dùng bảng tra từ TRAIN nếu có, nếu không trả 0 và đếm miss); swin/dwin/stcpb/dtcpb và nhóm ct_* phụ thuộc phiên bản Argus và luật cửa sổ 100 kết nối. Sai lệch các feature này báo riêng, không chặn verdict lõi nhưng phải ghi vào report.",
+    "on_fail": "Ghi fidelity-report.json và report tổng hợp nêu rõ không đạt; không công bố số detection như kết luận về model."
+  },
+  "scoring": {
+    "bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 (model_version v0.2.0-baseline-seed-42, 43 feature), load bằng ml.adapter.PredictionAdapter có kiểm hash.",
+    "threshold": "t_R = 0.617296224162088 (DEC04, docs/decisions.yaml, status locked). Chế độ binary-review.",
+    "rule": "Chỉ chấm; không train lại, không sửa trọng số, không chọn/điều chỉnh ngưỡng theo kết quả testbed."
+  },
+  "measures": [
+    "Recall theo kịch bản (port_scan, syn_flood, slowloris nếu có, http_fuzz) trên flow tấn công: support, số gắn cờ, recall, Wilson 95%.",
+    "FPR trên traffic nền (benign): số FP / số flow nền, Wilson 95%.",
+    "Recall tổng và Wilson 95%.",
+    "Phân bố score: phân vị p01..p99 trên toàn bộ flow; min/median/max theo kịch bản.",
+    "Kênh TTL: ghi phân bố sttl/dttl của testbed so với dải UNSW-NB15 để kiểm giả thuyết shortcut TTL (báo trong report tổng hợp)."
+  ],
+  "rules": [
+    "Chỉ test OOD. Không dùng kết quả để train hay chọn ngưỡng.",
+    "Nhãn kịch bản, IP, thời gian nguồn không bao giờ vào Event.",
+    "Kết quả xấu hoặc dừng sớm vẫn lưu report và nêu giới hạn; không đổi target hay gán N/A để hợp thức hóa.",
+    "Record bị méo do công cụ/phiên bản không mặc nhiên giữ nhãn detection; mẫu số không bị giảm để tăng điểm.",
+    "Không commit secrets, pcap thô lớn hay raw log vào repo; chỉ report tổng hợp (không IP thật, không thông tin máy)."
+  ],
+  "outputs": {
+    "aggregate_report": "evaluation/reports/v1.0.0-A-attack-testbed/ (tiếng Việt)",
+    "raw_offline": "ngoài repo, thư mục dữ liệu SOC: SOC-data/attack-testbed/"
+  },
+  "acceptance_declared_now": [
+    "Fidelity đạt ngưỡng lõi (>=90% exact trên feature lõi, >=20 flow khớp) trước khi tin số detection; nếu không, báo không đạt và không kết luận về model.",
+    "Guard từ chối mọi đích ngoài subnet testbed (unit test xanh).",
+    "Event dựng ra đúng contract Event v1.0.0 (validate_event xanh); không feature nào là nhãn/metadata.",
+    "Report ghi đủ mẫu số, recall theo kịch bản, FPR nền, phân bố score và phân bố TTL."
+  ]
+}
