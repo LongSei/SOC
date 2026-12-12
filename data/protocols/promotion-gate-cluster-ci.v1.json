@@ -1,0 +1,73 @@
+{
+  "protocol_version": "soc-promotion-gate-cluster-ci-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "reviewer": "B",
+  "declared_at": "2026-12-12",
+  "issue": "#193",
+  "extends": "data/protocols/model-promotion.v1.json",
+  "scope": "Chỉ báo cáo. Gate R3 và R5 ghi thêm mục cluster_ci trong details. Luật pass/fail của R1-R6, quyết định eligible_for_promotion_pr | blocked và mọi hằng số của model-promotion.v1 giữ nguyên. Đổi luật dựa trên CI theo cụm cần protocol mới được B và C đồng ý.",
+  "motivation": "Lỗi của model tập trung theo host và theo khoảng thời gian, nên các flow không độc lập. CI i.i.d. theo dòng khi đó hẹp hơn thực tế (#159 đo trên V_B: hẹp hơn nhiều lần với FPR). Một candidate có thể qua gate chỉ vì hơn production do may trên một mẫu nhỏ.",
+  "tool": "evaluation/cluster_ci.py, gọi từ evaluation/promotion_gate.py",
+  "inputs": {
+    "validation_events": {
+      "gate": "R3_offline_validation",
+      "cli": "--validation-events FILE (CSV hoặc JSONL)",
+      "columns": {
+        "label": "bắt buộc, 0 hoặc 1 (evaluator)",
+        "score": "điểm của candidate; dự đoán = score >= ngưỡng registry của candidate. Hoặc cột pred (0/1).",
+        "stime, srcip, dstip, period": "tùy chọn, chỉ để dựng cụm và tầng"
+      },
+      "expected_source": "Score từng dòng của tập xác nhận (V_B) do B xuất từ lần chạy chọn ngưỡng; chưa có trong repo."
+    },
+    "shadow_events": {
+      "gate": "R5_shadow_quality",
+      "cli": "--shadow-events FILE (CSV hoặc JSONL)",
+      "columns": {
+        "label": "bắt buộc, 0 hoặc 1 (evaluator)",
+        "production_pred, candidate_pred": "bắt buộc, 0, 1 hoặc rỗng; rỗng (không có dự đoán) tính là không phát hiện như evaluation/online_monitor.confusion và được đếm riêng",
+        "stime, srcip, dstip, period": "tùy chọn, chỉ để dựng cụm và tầng"
+      },
+      "expected_source": "Dự đoán từng event của cohort demo trong nhánh shadow, nối nhãn và stime từ evaluator/ground_truth.csv; online_pipeline hiện chưa xuất file này."
+    },
+    "evaluator_only_fields": "label, stime, srcip, dstip, period chỉ đọc trong evaluator để tính chỉ số và dựng cụm; không vào feature, preprocessing hay inference."
+  },
+  "missing_input": "Thiếu file, file rỗng, thiếu cột bắt buộc hoặc không có cột khóa cụm: cluster_ci = {status: not_available, reason}. Lỗi tính toán: {status: error, reason}. Cả hai không làm gate fail.",
+  "clusters": {
+    "primary_key": "session nếu input có cả cột srcip và dstip: cặp {srcip, dstip} không thứ tự x khối 15 phút floor(stime / 900). Nếu không có srcip/dstip mà có stime: time15, khối 15 phút floor(stime / 900). Ghi khóa đã dùng trong output.",
+    "missing_key_rows": "Dòng thiếu stime (hoặc thiếu srcip/dstip khi dùng session) là một cụm riêng; đếm trong rows_singleton_missing_key.",
+    "strata": "Nếu có cột period: mỗi cụm kèm đợt, lấy lại có hoàn lại đúng số cụm trong từng đợt; dòng period rỗng vào tầng unknown, mỗi dòng một cụm. Không có cột period: một tầng duy nhất all.",
+    "iid_comparison": "Cùng tầng, mỗi dòng một cụm."
+  },
+  "bootstrap": {
+    "replicates": 2000,
+    "seed": 193,
+    "rng": "numpy default_rng([193, mã gate, mã sơ đồ]); mã gate 3 cho R3, 5 cho R5; mã sơ đồ 0 cho cụm, 1 cho iid.",
+    "paired": "R5: cùng một mẫu cụm áp cho production và candidate, nên hiệu và tỷ số được ghép cặp.",
+    "threshold": "R3 dùng ngưỡng registry cố định; CI không gồm biến thiên do chọn ngưỡng.",
+    "interval": "Phân vị 2,5 và 97,5 của các mẫu hữu hạn. Mẫu có mẫu số 0 bị bỏ và được đếm (n_valid_replicates).",
+    "comparison": "Mỗi chỉ số: CI cụm, CI iid, tỷ số độ rộng cụm/iid, design effect = phương sai bootstrap cụm / phương sai bootstrap iid."
+  },
+  "metrics": {
+    "R3_offline_validation": ["recall", "fpr", "precision"],
+    "R5_shadow_quality": ["production_recall", "candidate_recall", "recall_diff (candidate - production)", "production_fpr", "candidate_fpr", "fpr_diff", "production_precision", "candidate_precision", "alert_ratio (alert candidate / alert production)"],
+    "precision": "Chỉ báo khi có dòng được dự đoán dương; nếu không thì null."
+  },
+  "min_clusters": {
+    "compute": "Một chỉ số chỉ có CI khi số cụm chứa dòng thuộc mẫu số của nó >= 5 (recall: cụm có attack; fpr: cụm có benign; precision và alert_ratio: cụm có dự đoán dương). Ít hơn: status insufficient_clusters, không ghi CI. Một cụm duy nhất luôn rơi vào trường hợp này.",
+    "warning": "Từ 5 đến 29 cụm: few_clusters = true; bootstrap phân vị theo cụm với ít cụm thường cho CI hẹp hơn thực tế."
+  },
+  "informational_checks": {
+    "R3": "recall_ci_lower >= 0.995 (recall_target của R3).",
+    "R5": "recall_diff_ci_lower >= -0.005 (non-inferiority của R5) và alert_ratio_ci_upper <= 1.10 (trần khối lượng alert của R5).",
+    "affects_pass": false,
+    "note": "Đây là so sánh mô tả để người duyệt PR nâng model thấy candidate có hơn chắc chắn hay chỉ hơn do mẫu. Không đổi decision."
+  },
+  "consistency_check": "R5: tp, fp của từng model tính từ shadow_events so với cohort demo trong online-report; R3: recall điểm so với recall trong bằng chứng validation. Lệch thì ghi trong cluster_ci, không đổi pass.",
+  "limits": [
+    "Cohort demo hiện có 1.000 event trong khoảng 5 phút và không có srcip/dstip, nên time15 cho 1 cụm: R5 sẽ là insufficient_clusters cho đến khi có cohort dài hơn hoặc có khóa host.",
+    "Cụm theo thời gian/cặp host chỉ xấp xỉ phụ thuộc thật; không phản ánh dịch sang mạng khác.",
+    "CI R3 không gồm biến thiên chọn ngưỡng và biến thiên seed; xem data/protocols/dec04-cluster-ci.v1.json (#159) cho phân tích đầy đủ."
+  ],
+  "outputs": "promotion-decision.json: gates[R3_offline_validation|R5_shadow_quality].details.cluster_ci; inputs.validation_events_sha256 và inputs.shadow_events_sha256."
+}
