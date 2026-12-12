@@ -40,6 +40,9 @@ def label_for(join_key, scenario_rules, default="benign"):
     src = join_key.get("srcip")
     stime = join_key.get("stime")
     for rule in scenario_rules:
+        if "scenario" not in rule:
+            # Mục chú thích (ví dụ "_comment") không phải luật; trước đây nó khớp mọi flow.
+            continue
         if rule.get("src") not in (None, "", src):
             continue
         lo, hi = rule.get("stime_from"), rule.get("stime_to")

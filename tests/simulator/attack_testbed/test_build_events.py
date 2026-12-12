@@ -74,3 +74,24 @@ class TestBuildEvents(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestScenarioRulesComment(unittest.TestCase):
+    """Hồi quy: mục chú thích đứng đầu file luật không được khớp mọi flow."""
+
+    def test_comment_entry_is_not_a_rule(self):
+        rules = [{"_comment": "mô tả topology"}] + RULES
+        self.assertEqual(build_events.label_for({"srcip": "10.77.1.6", "stime": 15.0}, rules),
+                         ("port_scan", True))
+        self.assertEqual(build_events.label_for({"srcip": "10.77.1.3", "stime": 15.0}, rules),
+                         ("benign", False))
+
+    def test_shipped_mode_b_rules_label_attackers(self):
+        import json
+        from pathlib import Path
+        path = Path(build_events.__file__).parent / "scenarios" / "scenario_rules.modeB.json"
+        rules = json.loads(path.read_text())
+        self.assertEqual(build_events.label_for({"srcip": "10.77.1.7", "stime": 50.0}, rules),
+                         ("syn_flood", True))
+        self.assertEqual(build_events.label_for({"srcip": "10.77.1.4", "stime": 50.0}, rules),
+                         ("benign", False))

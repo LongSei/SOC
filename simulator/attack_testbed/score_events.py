@@ -124,6 +124,8 @@ def main(argv=None):
     parser.add_argument("--bundle", required=True, help="Thư mục bundle DEC04")
     parser.add_argument("--threshold", type=float, default=DEC04_T_R)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--scores-out", default=None,
+                        help="Tùy chọn: JSONL điểm từng event (event_id, score, flagged, scenario, is_attack)")
     args = parser.parse_args(argv)
 
     rows, adapter = score(args.replay, args.ground_truth, args.bundle,
@@ -135,6 +137,10 @@ def main(argv=None):
         "threshold_source": adapter.threshold_source,
     }
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    if args.scores_out:
+        with open(args.scores_out, "w", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(json.dumps({"total": report["total_flows"],
                       "overall_recall": report["overall_recall"],
                       "fpr_background": report["fpr_background"]},

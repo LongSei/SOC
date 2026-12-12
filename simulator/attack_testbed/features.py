@@ -144,6 +144,21 @@ def _read_zeek_log(path_or_text):
     return rows
 
 
+# `ra -nn` in số giao thức (6, 17, ...) thay vì tên; UNSW-NB15 và bundle dùng tên
+# (tcp, udp, arp, ...). Đổi số sang tên theo IANA (và EtherType 2054 = arp).
+PROTO_NUMBER_TO_NAME = {
+    "1": "icmp", "2": "igmp", "6": "tcp", "17": "udp", "41": "ipv6", "47": "gre",
+    "50": "esp", "51": "ah", "58": "ipv6-icmp", "89": "ospf", "132": "sctp",
+    "2054": "arp",
+}
+
+
+def normalize_proto(value):
+    """Tên giao thức chữ thường; số IANA/EtherType đổi sang tên, số lạ giữ nguyên."""
+    proto = str(value or "").strip().lower()
+    return PROTO_NUMBER_TO_NAME.get(proto, proto)
+
+
 def _flow_key(src, sport, dst, dport, proto):
     return (str(src), str(sport), str(dst), str(dport), str(proto).lower())
 
@@ -309,7 +324,10 @@ def build_records(argus_rows, conn_rows=None, http_rows=None, ftp_rows=None,
         dst = str(row.get("daddr") or "").strip()
         sport = normalize_port(row.get("sport"))
         dsport = normalize_port(row.get("dport"))
-        proto = str(row.get("proto") or "").strip().lower()
+        proto = normalize_proto(row.get("proto"))
+        if proto == "man":
+            # Bản ghi quản lý của Argus, không phải flow mạng.
+            continue
         state = str(row.get("state") or "").strip().upper()
         flow_key = _flow_key(src, row.get("sport"), dst, row.get("dport"), proto)
 

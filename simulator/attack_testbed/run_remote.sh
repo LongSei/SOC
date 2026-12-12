@@ -84,7 +84,8 @@ if [ -n "${BUNDLE:-}" ]; then
   "$PY" -m simulator.attack_testbed.score_events \
     --replay "$WORK/events/runtime/replay.jsonl" \
     --ground-truth "$WORK/events/ground_truth.jsonl" \
-    --bundle "$BUNDLE" --output "$WORK/score-report.json"
+    --bundle "$BUNDLE" --output "$WORK/score-report.json" \
+    --scores-out "$WORK/scores.jsonl"
 else
   log "Bo qua cham diem: thieu BUNDLE"
 fi

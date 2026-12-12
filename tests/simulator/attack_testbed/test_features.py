@@ -153,3 +153,17 @@ class TestConnectionCounters(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+from simulator.attack_testbed import features  # noqa: E402
+
+
+class TestProtoNormalization(unittest.TestCase):
+    """Hồi quy: `ra -nn` in số giao thức; bundle cần tên như UNSW-NB15."""
+
+    def test_numeric_proto_mapped_to_name(self):
+        self.assertEqual(features.normalize_proto("6"), "tcp")
+        self.assertEqual(features.normalize_proto("17"), "udp")
+        self.assertEqual(features.normalize_proto("2054"), "arp")
+        self.assertEqual(features.normalize_proto(" TCP "), "tcp")
+        self.assertEqual(features.normalize_proto("999"), "999")
