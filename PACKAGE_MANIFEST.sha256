@@ -64,6 +64,7 @@ fd48c71b2aa951f4ad58e08783ecf845dd6ebd4a8d4b31f6626e91b22255838d  data/prepare_g
 d6c10c9cb397742ef035d87ea7419c9d7c6eef0710ce4ca7b157ff52ed742ae7  data/prepare_split.py
 7d7fe8e8e751be691c75a24696343dc31b054c9fdb9f7253c724621c7814a69b  data/protocols/alert-grouping-offline.v1.json
 727755281cf60213999c9e47800521b94208e7f9f9a38e6d32d968d1508b2488  data/protocols/base-rate-precision.v1.json
+fd1adf276ec540ab4e49493dde4f5d478bfa6265634572dc91f2dcd3e3661c43  data/protocols/case-grouping-stress.v1.json
 18b1026ada128e9ff4af40489a6bacc0b38232b1b63a96e7dcb66ee7aafa75b1  data/protocols/case-review-budget-offline.v1.json
 e946fb371605ca929700bf0a01960705a2619edcf620de09ff49e0101e5b603a  data/protocols/final-ml-tiered.v1.json
 46ff775afb1e3651a7600eea39b5a14219936af80aba80ab1fa961764569e07c  data/protocols/final-ml-tiered.v2.json
@@ -151,6 +152,7 @@ fdf4ac9599607ff04a6fcc95607c5dce1055d1f0ac8266e209c38203d73e64b5  evaluation/ale
 c4bf1bf79b0ace592d5ede95458a8a7140dfb2877a1300d085eaf906fd75a823  evaluation/artifact_intake.py
 b160759d89ed384297227883a51f381ef42a222e1ca51416e83d7ac245504cc4  evaluation/base_rate_precision.py
 bd07a79c6420be4fe5105b639215795c6e67a4a83993a2d3934f2f5fe5b1209e  evaluation/brief_reviews.py
+b10cad956e16bcb1659768576628afbe35f976d4d44334ed472f1318fe0d3fdc  evaluation/case_grouping_stress.py
 df785e70cb449b0d247631ce03694e2ba362abc78581dcbdbb47ee0596d5a9d8  evaluation/case_review_budget.py
 6d7c35158fd9d91d5aba4ce323d5ba8eb639d07b2408f1aec298569e5fe944e5  evaluation/cohort_plans.py
 fc137d1184e24312b55aec8873588c7e0f5ed813765be9a078a0e619a0f6e02d  evaluation/cohorts.py
@@ -211,6 +213,9 @@ dca5ef03894d2019365dd50551751a74ca380142b87c225647d982615f16b1f8  evaluation/rep
 e952f08446c69d8f2ab65bbe7c7509a04fbb6f296c612e9f136e7faa6116ec16  evaluation/reports/v1.0.0-A-base-rate-grouping/base-rate-precision.md
 4e7256d18b16f19edd274dd91f5c9fdb71b18ba47d49abbeb6ea6542c44b9816  evaluation/reports/v1.0.0-A-base-rate-grouping/fp-host-curve.csv
 2d572aef8d9c224a24c9fe43eaaceee3aed97af0e0627bb33144233ffd3f2f88  evaluation/reports/v1.0.0-A-base-rate-grouping/summary.md
+6d71702e7fff0773fc9212b8a2b960e3560aad60196f4e05752cf127b70dd325  evaluation/reports/v1.0.0-A-case-grouping-stress/README.md
+3d3e8968c7f692b4b207a37a9be9f846b85148551d8c75ee24d96ea2c0247919  evaluation/reports/v1.0.0-A-case-grouping-stress/case-grouping-stress.json
+5eacce400f1fead6b85a5c6a8dfa78b7e15b692065e001890bdfc5dcbc248e64  evaluation/reports/v1.0.0-A-case-grouping-stress/stress-curve.csv
 8155fd1fbe81b169592c8fce7fb546591028a2721854a3b8a46c2f7f71a0b8b7  evaluation/reports/v1.0.0-A-case-review-budget/README.md
 09a63585e984cb896f9bded4f32d0dc8b1bd38ecebe8d81d4915b16539765892  evaluation/reports/v1.0.0-A-case-review-budget/case-review-budget.json
 4d0c1045c8c974c9186e1e4469acac816c2acf5ab88666c67cc529a778e13edc  evaluation/reports/v1.0.0-A-case-review-budget/tables.md
@@ -281,6 +286,7 @@ de3963455c2c9d69d6c9e9b742c125cf4d0f98a871d01c4956819f65d6bf6421  handoffs/v0.4.
 134ab067d6dd3864865a96cfe3068aa4c0438edb2c43e3ed3d52cdb9174567d4  handoffs/v0.6.0/v0.6.0-A-drift-load-fault.md
 e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.0/v0.6.0-D-cost-fallback.md
 da12dadc566e7eadbf3dae2c7cbf44c1efe601ede5a6145dce9eb48185d51126  handoffs/v1.0.0/v1.0.0-A-alert-grouping-proposal.md
+29a9193efda525b3601f6da37d9adf451e5e9500cecdcd59610bf15ce11a82cc  handoffs/v1.0.0/v1.0.0-A-case-grouping-stress-20261212.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
@@ -677,6 +683,7 @@ b37eea4c6059b75a5676f70e9577840a63ba0c2e63907cf597cd3167ea43c08c  tests/data/tes
 9a34ae4cd963e0678544a02c8873b0196526292f6985501b61601e016fdb2982  tests/evaluation/test_artifact_intake.py
 a859907172bb80337776be656685f62334552a0c373fb6d3536d8f3c36db7b6a  tests/evaluation/test_base_rate_precision.py
 ab17ca17339a4a3c71e517fa6bdd94f1c30612685a3840fa6a0a9882be37ba17  tests/evaluation/test_brief_reviews.py
+45f159447ac59ea565db789aaa508de0e248b089d99c0ba7b383e23f1eb4004e  tests/evaluation/test_case_grouping_stress.py
 1f368584730a9615e4515845ce8591643ad936f6c2cbfd17d1c511ff1a7367b3  tests/evaluation/test_case_review_budget.py
 b8fea100c0f2d277d473423e093bfe281abad5491283deac7c479bab6ab3c3db  tests/evaluation/test_cohort_plans.py
 a15ea85c583dae62cc2733939e658ec0344378ce08980ca781e221db1a18ed77  tests/evaluation/test_cohorts.py
