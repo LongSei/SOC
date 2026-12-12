@@ -5,6 +5,7 @@ import re
 import shlex
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -236,6 +237,60 @@ def test_smoke_reads_expected_model_from_registry_and_parses_model_info():
     shadow = smoke.production_model(stage="shadow")
     assert shadow["model_version"] == "v0.2.0_f2_optimized" and abs(shadow["threshold"] - 0.85) < 1e-9
     assert smoke.model_info_matches(old, shadow)
+
+
+def _smoke_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("container_smoke", ROOT / "deployment" / "container_smoke.py")
+    smoke = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(smoke)
+    return smoke
+
+
+def _registry_file(tmp_path, models):
+    import json
+
+    path = tmp_path / "models.v1.json"
+    path.write_text(json.dumps({"registry_version": 1, "models": models}), encoding="utf-8")
+    return path
+
+
+def _entry(version, stage, threshold, **extra):
+    return {"model_version": version, "stage": stage, "threshold": threshold, **extra}
+
+
+def test_smoke_rollback_picks_marked_entry_when_two_shadows(tmp_path):
+    smoke = _smoke_module()
+    models = [_entry("cand-v3", "shadow", 0.72), _entry("old-f2", "shadow", 0.85, rollback_target=True),
+              _entry("prod", "production", 0.61, policy_mode="binary-review", high_tier="disabled")]
+    shadow = smoke.production_model(_registry_file(tmp_path, models), stage="shadow")
+    assert shadow["model_version"] == "old-f2" and shadow["threshold"] == 0.85
+    # Thứ tự entry không đổi đích rollback.
+    shadow = smoke.production_model(_registry_file(tmp_path, models[::-1]), stage="shadow")
+    assert shadow["model_version"] == "old-f2"
+    assert smoke.production_model(_registry_file(tmp_path, models))["model_version"] == "prod"
+
+
+def test_smoke_rollback_keeps_old_behaviour_without_marker(tmp_path):
+    smoke = _smoke_module()
+    prod = _entry("prod", "production", 0.61)
+    one = smoke.production_model(_registry_file(tmp_path, [_entry("old-f2", "shadow", 0.85), prod]), stage="shadow")
+    assert one["model_version"] == "old-f2"
+    two = _registry_file(tmp_path, [_entry("cand-v3", "shadow", 0.72), _entry("old-f2", "shadow", 0.85), prod])
+    with pytest.raises(smoke.SmokeError, match="đúng 1 model shadow, có 2"):
+        smoke.production_model(two, stage="shadow")
+
+
+@pytest.mark.parametrize("models", [
+    [_entry("a", "shadow", 0.7, rollback_target=True), _entry("b", "shadow", 0.8, rollback_target=True)],
+    [_entry("a", "production", 0.7, rollback_target=True), _entry("b", "shadow", 0.8)],
+    [_entry("a", "shadow", 0.7, rollback_target=False), _entry("b", "shadow", 0.8)],
+])
+def test_smoke_rejects_invalid_rollback_marker(tmp_path, models):
+    smoke = _smoke_module()
+    with pytest.raises(smoke.SmokeError, match="rollback_target"):
+        smoke.production_model(_registry_file(tmp_path, models), stage="shadow")
 
 
 def test_ci_checks_guard_and_rollback_in_real_container():

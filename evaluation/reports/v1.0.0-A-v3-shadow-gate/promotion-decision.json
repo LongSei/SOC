@@ -1,0 +1,72 @@
+{
+  "protocol": "data/protocols/model-promotion.v1.json",
+  "protocol_sha256": "ed0eb5c5fcbde110c49b885b3fe2f7610621885a846eca559d44578007d4db9c",
+  "candidate": "v1.0.0-B-v3-nottl-seed-42",
+  "production": "v0.2.0-baseline-seed-42",
+  "inputs": {
+    "registry_sha256": "70899e5bd1bfa89002e78370a4af0850c1a3f5db77a9490d2ccbf3e4a559474a",
+    "shadow_report_sha256": "3d6419b6f9245b7c3a37e82311eff7545d6199d2825bfcc54e199f946a6d56a2",
+    "shadow_report_commit": "f848ecc68d2c7f19d6837945bfe0693ff8d087d7"
+  },
+  "gates": [
+    {
+      "gate": "R1_registry",
+      "passed": true,
+      "failures": [],
+      "details": {}
+    },
+    {
+      "gate": "R2_bundle_integrity",
+      "passed": true,
+      "failures": [],
+      "details": {
+        "candidate": {
+          "model_version": "v1.0.0-B-v3-nottl-seed-42",
+          "bundle_source": "override",
+          "manifest_sha256": "d91683202b73daffd8cfcbb45c1fda5c60064707632ace14e99d0411ad6912b3"
+        },
+        "production": {
+          "model_version": "v0.2.0-baseline-seed-42",
+          "bundle_source": "checkout",
+          "manifest_sha256": "0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa"
+        }
+      }
+    },
+    {
+      "gate": "R3_offline_validation",
+      "passed": true,
+      "failures": [],
+      "details": {
+        "file": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/metadata.json",
+        "file_sha256": "cb663dcdcb557aff468c03df41d71dcff4779fea1707a6f471a003b90c93720d",
+        "pointer": "/evaluation/at_threshold/V_B",
+        "threshold": 0.7239787995642257,
+        "recall": 0.9972094877416783,
+        "fpr": 0.013905930470347648,
+        "split": "V_B (tái lập sau khi chọn, không độc lập)"
+      }
+    },
+    {
+      "gate": "R4_shadow_operational",
+      "passed": true,
+      "failures": [],
+      "details": {}
+    },
+    {
+      "gate": "R5_shadow_quality",
+      "passed": true,
+      "failures": [],
+      "details": {
+        "production_recall": 1.0,
+        "candidate_recall": 1.0,
+        "production_alerts": 286,
+        "candidate_alerts": 286,
+        "alert_ratio": 1.0,
+        "production_precision": 0.91958,
+        "candidate_precision": 0.91958
+      }
+    }
+  ],
+  "decision": "eligible_for_promotion_pr",
+  "note": "Gate không sửa registry hay cấu hình server; nâng model là PR do người duyệt."
+}

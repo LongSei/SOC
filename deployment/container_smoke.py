@@ -18,7 +18,9 @@ Token đọc từ biến môi trường, không in ra. Phase `seed`:
   alert High/Critical.
 Phase `persisted` (sau `docker restart`): trace của event đó vẫn còn (SQLite nằm trên volume).
 Phase `model`: chỉ kiểm model production theo registry (/ready 200, /api/v1/status và /metrics), cần
-token reader. `--stage shadow` kiểm model stage shadow (cấu hình rollback, RUNBOOK mục 7).
+token reader. `--stage shadow` kiểm đích rollback (cấu hình rollback, RUNBOOK mục 7): entry có
+`rollback_target: true` trong registry (protocol model-promotion v2); registry không đánh dấu entry nào thì
+giữ hành vi cũ, cần đúng 1 model stage shadow.
 Phase `blocked`: cặp (bundle, ngưỡng) sai (ví dụ bundle cũ + ngưỡng DEC04) phải bị chặn: /ready 503
 với `reasons.ml_adapter_loaded` = `--expect-reason`, event gửi vào thành Unscored (cần token ingest).
 """
@@ -79,10 +81,30 @@ def token(name):
     return value
 
 
+def rollback_rows(models):
+    """Đích rollback: entry ``rollback_target: true`` (protocol model-promotion v2), tối đa một, ở stage shadow.
+
+    Không entry nào có trường ``rollback_target``: hành vi cũ, mọi model stage shadow (smoke cần đúng 1).
+    """
+    marked = [m for m in models if "rollback_target" in m]
+    if not marked:
+        return [m for m in models if m.get("stage") == "shadow"]
+    if len(marked) > 1 or marked[0].get("rollback_target") is not True or marked[0].get("stage") != "shadow":
+        raise SmokeError("rollback_target cần đúng 1 entry, giá trị true, stage shadow; registry có "
+                         + ", ".join(f"{m.get('model_version')} ({m.get('stage')}, {m.get('rollback_target')!r})"
+                                     for m in marked))
+    return marked
+
+
 def production_model(registry_path=REGISTRY, stage="production"):
-    """Model duy nhất ở ``stage`` (mặc định production) trong registry B (#127); smoke không sửa registry."""
+    """Model ``stage`` trong registry B (#127); smoke không sửa registry.
+
+    ``production``: model production duy nhất. ``shadow``: đích rollback (``rollback_rows``); registry có thể
+    có thêm candidate shadow khác (vd V3, #209) mà không đổi đích rollback.
+    """
     data = json.loads(Path(registry_path).read_text(encoding="utf-8"))
-    rows = [m for m in data.get("models", []) if m.get("stage") == stage]
+    models = [m for m in data.get("models", []) if isinstance(m, dict)]
+    rows = rollback_rows(models) if stage == "shadow" else [m for m in models if m.get("stage") == stage]
     if len(rows) != 1:
         raise SmokeError(f"registry cần đúng 1 model {stage}, có {len(rows)}")
     row = rows[0]
@@ -254,7 +276,7 @@ def main(argv=None):
     parser.add_argument("--registry", type=Path, default=REGISTRY,
                         help="registry model B; phase seed kiểm server chạy đúng model stage production")
     parser.add_argument("--stage", default="production", choices=("production", "shadow"),
-                        help="phase model: stage registry kỳ vọng (shadow = cấu hình rollback)")
+                        help="phase model: stage registry kỳ vọng (shadow = đích rollback, entry rollback_target)")
     parser.add_argument("--expect-reason", default="THRESHOLD_OVERRIDE_REGISTRY_MISMATCH",
                         help="phase blocked: mã lỗi kỳ vọng trong /ready reasons.ml_adapter_loaded")
     parser.add_argument("--ready-deadline-s", type=float, default=120.0)

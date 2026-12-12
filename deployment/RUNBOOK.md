@@ -201,6 +201,10 @@ curl -s http://127.0.0.1:30100/ready
   `SMOKE_READER_TOKEN=... python3 deployment/container_smoke.py model --stage shadow`
   (`/ready` 200, `model_version` `v0.2.0_f2_optimized`, ngưỡng 0,85). Chỉ đổi bundle mà giữ ngưỡng
   DEC04 thì bị chặn như trên. Registry đổi stage qua PR riêng (B).
+  Đích rollback là entry có `rollback_target: true` trong registry (protocol
+  `data/protocols/model-promotion.v2.json`), không phải "model shadow duy nhất": registry có thể có thêm
+  candidate shadow chạy song song (vd V3, #209). Smoke `--stage shadow` chọn entry đánh dấu; registry
+  không đánh dấu entry nào thì cần đúng 1 model shadow như trước.
 - **Volume**: SQLite ở `/data/soc_app.db` trên named volume `soc-data`, giữ qua restart/rebuild.
   Bind mount thư mục host thì thư mục đó phải ghi được bởi uid 10001.
 - **Backup/restore trong container**: DB chạy WAL (`app/backend/core/database.py`), giao dịch đã

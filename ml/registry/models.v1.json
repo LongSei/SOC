@@ -2,13 +2,32 @@
   "registry_version": 1,
   "owner": "B",
   "gate_owner": "A",
-  "protocol": "data/protocols/model-promotion.v1.json",
+  "protocol": "data/protocols/model-promotion.v2.json",
   "rule": "Đổi stage chỉ qua PR sửa file này. Model chỉ lên production từ shadow, khi workflow model-promotion trả eligible_for_promotion_pr cho đúng model_version đó; người review (B và C) duyệt PR. Gate không tự sửa file này và không tự đổi cấu hình server.",
   "stages": ["experiment", "shadow", "production", "retired"],
   "models": [
     {
+      "model_version": "v1.0.0-B-v3-nottl-seed-42",
+      "stage": "shadow",
+      "bundle_dir": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42",
+      "manifest_sha256": "d91683202b73daffd8cfcbb45c1fda5c60064707632ace14e99d0411ad6912b3",
+      "threshold": 0.7239787995642257,
+      "threshold_source": "t_R seed 42, max_recall_threshold(V_A, 0.998) theo protocol ml/experiments/v1.0.0-B-v3-candidate.prereg.json",
+      "validation_evidence": {
+        "file": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/metadata.json",
+        "pointer": "/evaluation/at_threshold/V_B",
+        "split": "V_B (tái lập sau khi chọn, không độc lập)"
+      },
+      "notes": "Candidate bỏ TTL (#208). V_B đã dùng để chọn ở #204 nên không độc lập; không được lên production (R6) khi chưa có xác nhận sạch.",
+      "promotion_blocked": {
+        "reason": "V_B đã dùng để chọn V3 ở #204 nên không độc lập; chưa có xác nhận sạch.",
+        "until": "Có xác nhận trên dữ liệu chưa dùng để chọn model/ngưỡng, khai báo trước, B và C duyệt; gỡ chặn bằng PR riêng xóa trường này trước PR nâng model."
+      }
+    },
+    {
       "model_version": "v0.2.0_f2_optimized",
       "stage": "shadow",
+      "rollback_target": true,
       "bundle_dir": "ml/bundle",
       "manifest_sha256": "08983ad11d749abdf5cdfa496a578dbec24dab1f189932c87f8fc13739742631",
       "threshold": 0.8500000000000002,

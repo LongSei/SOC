@@ -19,16 +19,25 @@ REFERENCE = ROOT / "evaluation/reports/v1.0.0-A-online-monitor/reference/train-r
 F2 = "v0.2.0_f2_optimized"
 SEED42 = "v0.2.0-baseline-seed-42"
 T_R = 0.617296224162088
+V3 = "v1.0.0-B-v3-nottl-seed-42"
 
 
 def registry_with(production, shadow):
-    """Registry đã commit với stage đặt lại, để test không phụ thuộc #132 đã merge hay chưa."""
+    """Registry đã commit với stage đặt lại, để test không phụ thuộc #132 đã merge hay chưa.
+
+    Entry shadow khác (vd candidate V3 thêm sau) chuyển về experiment để giữ đúng trạng thái lịch sử.
+    Trường protocol v2 (rollback_target, promotion_blocked) có sau các trạng thái đó nên bị bỏ.
+    """
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
     for m in reg["models"]:
+        m.pop("rollback_target", None)
+        m.pop("promotion_blocked", None)
         if m["model_version"] == production:
             m["stage"] = "production"
         elif m["model_version"] == shadow:
             m["stage"] = "shadow"
+        elif m["stage"] in ("shadow", "production"):
+            m["stage"] = "experiment"
     return reg
 
 
@@ -114,7 +123,8 @@ def test_committed_registry_resolves(tmp_path):
     models = op.resolve_models(REGISTRY, loader=fake_loader)
     assert models["registry"] == "ml/registry/models.v1.json"
     assert models["production"]["model_version"] in (F2, SEED42)
-    assert models["shadow_entry"]["model_version"] in (F2, SEED42)
+    # Shadow đầu tiên là candidate monitor chạy cạnh production: V3 (#208) đứng trước f2_optimized.
+    assert models["shadow_entry"]["model_version"] in (F2, SEED42, V3)
 
 
 def test_shadow_failure_is_recorded_not_fatal(tmp_path):

@@ -1,0 +1,160 @@
+{
+  "kind": "mô tả, không thuộc luật pass (affects_pass false)",
+  "source_code": {
+    "file": "evaluation/cluster_ci.py",
+    "commit": "d9147b5184bf31419960dc47ed23fb70b4cb7313",
+    "pr": 199,
+    "in_base": false,
+    "how": "git show d9147b5:evaluation/cluster_ci.py ra file tạm ngoài repo, gọi safe_shadow/safe_offline"
+  },
+  "R5_demo": {
+    "input": "dự đoán từng event của cohort demo (1.000 event) chấm lại ngoài CI bằng đúng hai bundle theo registry (production DEC04 tại t_R, candidate V3 tại t_R của V3); khớp số tp/fp của online-report run 48985181114 (consistency)",
+    "result": {
+      "status": "computed",
+      "protocol": "data/protocols/promotion-gate-cluster-ci.v1.json",
+      "affects_pass": false,
+      "gate": "R5",
+      "bootstrap": {
+        "replicates": 2000,
+        "seed": 193,
+        "rng": [
+          193,
+          5
+        ],
+        "interval": "percentile 2.5-97.5"
+      },
+      "clusters": {
+        "key": "time15",
+        "stratified_by": null,
+        "rows": 1000,
+        "clusters_total": 2,
+        "clusters_by_stratum": {
+          "all": 2
+        },
+        "rows_singleton_missing_key": 0,
+        "rows_singleton_unknown_period": 0
+      },
+      "counts": {
+        "events": 1000,
+        "attacks": 263,
+        "benign": 737,
+        "production": {
+          "tp": 263,
+          "fp": 23,
+          "no_prediction_counted_as_negative": 0
+        },
+        "candidate": {
+          "tp": 263,
+          "fp": 23,
+          "no_prediction_counted_as_negative": 0
+        }
+      },
+      "largest_cluster_share": {
+        "attacks": 0.9467680608365019,
+        "benign": 0.8317503392130258
+      },
+      "metrics": {
+        "production_recall": {
+          "point": 1.0,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        },
+        "candidate_recall": {
+          "point": 1.0,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        },
+        "recall_diff": {
+          "point": 0.0,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        },
+        "production_fpr": {
+          "point": 0.031207598371777476,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        },
+        "candidate_fpr": {
+          "point": 0.031207598371777476,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        },
+        "fpr_diff": {
+          "point": 0.0,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        },
+        "production_precision": {
+          "point": 0.9195804195804196,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        },
+        "candidate_precision": {
+          "point": 0.9195804195804196,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        },
+        "alert_ratio": {
+          "point": 1.0,
+          "clusters_in_denominator": 2,
+          "status": "insufficient_clusters",
+          "reason": "2 cụm trong mẫu số, cần >= 5"
+        }
+      },
+      "informational_checks": {
+        "affects_pass": false,
+        "recall_diff_ci_lower_ge_minus_noninferiority": null,
+        "alert_ratio_ci_upper_le_max": null,
+        "recall_noninferiority": 0.005,
+        "alert_volume_max_ratio": 1.1
+      },
+      "consistency": {
+        "matches_online_report": true,
+        "mismatches": []
+      }
+    }
+  },
+  "R3_V_B": {
+    "result": {
+      "status": "not_available",
+      "reason": "Không có input per-event cho tập xác nhận (--validation-events); score từng dòng V_B chưa có trong repo",
+      "protocol": "data/protocols/promotion-gate-cluster-ci.v1.json",
+      "affects_pass": false
+    },
+    "context_from_208": {
+      "note": "Không tính lại ở đây: số từ ml/reports/v1.0.0-B-v3-candidate/summary.md (#208), CI cụm time15 95% của hiệu V3 - V0 trên V_B (điểm %). V_B đã dùng để chọn ở #204.",
+      "seed42": {
+        "dRecall": -0.12,
+        "ci": [
+          -0.292,
+          0.041
+        ],
+        "dFPR": 0.069,
+        "ci_fpr": [
+          0.045,
+          0.094
+        ]
+      },
+      "primary_5_new_seeds": {
+        "dRecall": -0.136,
+        "ci": [
+          -0.225,
+          -0.053
+        ],
+        "dFPR": 0.045,
+        "ci_fpr": [
+          0.024,
+          0.069
+        ]
+      }
+    }
+  }
+}

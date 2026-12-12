@@ -1,0 +1,56 @@
+{
+  "R6_actual_this_branch": {
+    "gate": "R6_transition",
+    "production_changed": false,
+    "base_production": "v0.2.0-baseline-seed-42",
+    "head_production": "v0.2.0-baseline-seed-42",
+    "passed": true,
+    "failures": []
+  },
+  "R6_hypothetical_v3_to_production": {
+    "what": "head giả định: V3 production, DEC04 xuống shadow; decision = promotion-decision.json của run 48985181135",
+    "machine_result": {
+      "gate": "R6_transition",
+      "production_changed": true,
+      "base_production": "v0.2.0-baseline-seed-42",
+      "head_production": "v1.0.0-B-v3-nottl-seed-42",
+      "passed": true,
+      "failures": []
+    },
+    "human_decision": "blocked: V_B đã dùng để chọn ở #204, chưa có xác nhận sạch (quyết định review vòng 7, P1)",
+    "protocol": "data/protocols/model-promotion.v1.json (code trước commit d9155a8)"
+  },
+  "R6_v2_hypothetical_v3_to_production": {
+    "protocol": "data/protocols/model-promotion.v2.json",
+    "registry_commit": "90f920d",
+    "what": "base = registry đã commit (V3 shadow có promotion_blocked, f2 rollback_target); head giả định: V3 production, DEC04 xuống shadow; decision = promotion-decision.json của run 48985181135 (eligible_for_promotion_pr)",
+    "machine_result": {
+      "gate": "R6_transition",
+      "production_changed": true,
+      "base_production": "v0.2.0-baseline-seed-42",
+      "head_production": "v1.0.0-B-v3-nottl-seed-42",
+      "passed": false,
+      "failures": [
+        "head: v1.0.0-B-v3-nottl-seed-42: promotion_blocked nên không được ở production",
+        "v1.0.0-B-v3-nottl-seed-42 có promotion_blocked ở registry base: 'V_B đã dùng để chọn V3 ở #204 nên không độc lập; chưa có xác nhận sạch.'",
+        "v1.0.0-B-v3-nottl-seed-42 có promotion_blocked ở registry head: 'V_B đã dùng để chọn V3 ở #204 nên không độc lập; chưa có xác nhận sạch.'"
+      ]
+    },
+    "exit_code": 1
+  },
+  "R6_v2_hypothetical_v3_to_production_field_removed_same_pr": {
+    "protocol": "data/protocols/model-promotion.v2.json",
+    "what": "như trên nhưng head xóa promotion_blocked trong cùng PR nâng model",
+    "machine_result": {
+      "gate": "R6_transition",
+      "production_changed": true,
+      "base_production": "v0.2.0-baseline-seed-42",
+      "head_production": "v1.0.0-B-v3-nottl-seed-42",
+      "passed": false,
+      "failures": [
+        "v1.0.0-B-v3-nottl-seed-42 có promotion_blocked ở registry base: 'V_B đã dùng để chọn V3 ở #204 nên không độc lập; chưa có xác nhận sạch.'"
+      ]
+    },
+    "exit_code": 1
+  }
+}

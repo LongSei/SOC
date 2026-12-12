@@ -1,0 +1,109 @@
+{
+  "model_identification": {
+    "model_name": "SOC_Prediction_Component_B",
+    "model_version": "v1.0.0-B-v3-nottl-seed-42",
+    "training_timestamp": "2026-12-12T13:49:56.210933Z",
+    "model_type": "HistGradientBoostingClassifier",
+    "artifacts": {
+      "model.joblib": {
+        "sha256": "d7575ab670ab8e4d59d1d99008b62e16d31e1913f8ecc10890a4326c4e09edbb"
+      },
+      "preprocessor.joblib": {
+        "sha256": "ecb633d8823fbfb034e2ac044c4d4ff923215ad9843b0046b07fc08d28d86998"
+      },
+      "metadata.json": {
+        "sha256": "cb663dcdcb557aff468c03df41d71dcff4779fea1707a6f471a003b90c93720d"
+      }
+    },
+    "artifact_role": "candidate_v3_no_ttl",
+    "preprocessing_version": "preproc-v1.0.0-a-v2-43in-40f-nottl"
+  },
+  "dataset_provenance": {
+    "dataset_name": "UNSW-NB15",
+    "dataset_version": "2.0.0",
+    "train_samples": 1647531,
+    "validation_samples": 205941,
+    "training_label_counts": {
+      "0": 1567817,
+      "1": 79714
+    },
+    "validation_label_counts": {
+      "0": 195977,
+      "1": 9964
+    },
+    "positive_class": 1,
+    "positive_class_description": "malicious/attack",
+    "input_file_sha256": {
+      "split_manifest.json": "c816f4f7410b10b5981922c61ebfd823315a461f88d0dfd129f28e35c9cb914a",
+      "train_features.csv": "6f9ed0214cf6ad95486a99990a27ee526dc72eeaa0270c326970eeca54e2bd6a",
+      "train_ids.csv": "6e0c3fb17d240e136ad9d66343cff522b0a9e37a88dd57d6ac43f092b8f8c616",
+      "train_ground_truth.csv": "6af6e1bd7c860c82ae5abe9b954f4343774856633b3befe9f22fe195fefdbba1",
+      "validation_features.csv": "c33d9254a5795608356128f260478d89586495ca0184bf6473520bb15c90e955",
+      "validation_ids.csv": "ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c",
+      "validation_ground_truth.csv": "f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee"
+    }
+  },
+  "environment": {
+    "python_version": "3.11.18",
+    "os_platform": "linux (máy thuê CPU)",
+    "scikit_learn_version": "1.9.1",
+    "pandas_version": "2.3.0",
+    "numpy_version": "2.2.6",
+    "joblib_version": "1.5.3"
+  },
+  "training_configuration": {
+    "git_commit": "bd154eda9a288070f12f70ce631cc6740eb60e8f",
+    "working_tree_status": "git archive của commit đã push",
+    "random_seed": 42,
+    "hyperparameters": {
+      "categorical_features": "from_dtype",
+      "class_weight": "balanced",
+      "early_stopping": "auto",
+      "interaction_cst": null,
+      "l2_regularization": 0.0,
+      "learning_rate": 0.1,
+      "loss": "log_loss",
+      "max_bins": 255,
+      "max_depth": null,
+      "max_features": 1.0,
+      "max_iter": 100,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 20,
+      "monotonic_cst": null,
+      "n_iter_no_change": 10,
+      "random_state": 42,
+      "scoring": "loss",
+      "tol": 1e-07,
+      "validation_fraction": 0.1,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "class_weighting": "balanced",
+    "dependencies": {
+      "python": "3.11.18",
+      "numpy": "2.2.6",
+      "pandas": "2.3.0",
+      "scipy": "1.15.3",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.5.3",
+      "threadpoolctl": "3.6.0",
+      "PyYAML": "6.0.3"
+    },
+    "source_sha256": {
+      "ml/experiments/v3_candidate/v3_candidate.py": "beb6baa3d173291bb294a81447efee53812d1c22f2308f6eb6ea3fcc52e492f7",
+      "ml/experiments/ttl_ablation/ttl_ablation_recal.py": "f1c1c03425bf74e5e5a3f87add6a0f45c49f7b239a763a8e01631e6722a8a839",
+      "ml/train_compare.py": "50cfb8555f146f7974752f390cd8557c40a6934eba5e6e1a1cb027ea6753a248",
+      "ml/preprocess.py": "5bebd6e459c37c3256369cebeab1a97342445b4629e934acba68d801ea48aa22",
+      "ml/features.py": "4850b04483166e7ea8c32cb2ade762fa273f2c05ee723d8d7e18fe7797b1a9a2",
+      "ml/metrics.py": "a59f6d7a1ce698f16bdd5c9d5bcf811b1166c3f23b04664d9393223665c185d4",
+      "ml/provenance.py": "3be0e1a3202e6c7b775f6aea165e2cd7f0a071d0e686220069d7daca1856731e",
+      "ml/experiments/v1.0.0-B-v3-candidate.prereg.json": "2e65a4355d113fbc59686c8b8c4490c3085dd2ba838875b706db054d02a3462f"
+    }
+  },
+  "evaluation_provenance": {
+    "protocol": "ml/experiments/v1.0.0-B-v3-candidate.prereg.json",
+    "threshold": 0.7239787995642257,
+    "metadata_pointer_V_B": "/evaluation/at_threshold/V_B",
+    "final_test_accessed": false
+  }
+}

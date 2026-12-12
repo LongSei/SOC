@@ -226,8 +226,12 @@ def test_committed_registry_promotes_seed42_and_keeps_old_bundle_as_shadow():
     keep = ("bundle_dir", "manifest_sha256", "threshold", "threshold_source", "validation_evidence")
     for version in (CANDIDATE, OLD_PRODUCTION):
         assert {k: pg.model_entry(head, version)[k] for k in keep} == {k: pg.model_entry(base, version)[k] for k in keep}
-    others = [m for m in head["models"] if m["model_version"] not in (CANDIDATE, OLD_PRODUCTION)]
+    # Entry có từ trước giữ nguyên; entry thêm sau (vd candidate V3 ở shadow, #208) không bao giờ là production.
+    base_versions = {m["model_version"] for m in base["models"]}
+    others = [m for m in head["models"]
+              if m["model_version"] not in (CANDIDATE, OLD_PRODUCTION) and m["model_version"] in base_versions]
     assert others == [m for m in base["models"] if m["model_version"] not in (CANDIDATE, OLD_PRODUCTION)]
+    assert all(m["stage"] != "production" for m in head["models"] if m["model_version"] not in base_versions)
     for entry in (new, old):
         assert pg.sha256_file(ROOT / entry["bundle_dir"] / "manifest.json") == entry["manifest_sha256"]
 
@@ -313,3 +317,107 @@ def test_validate_registry_rejects_malformed_container_shapes():
     bad = registry(); bad["models"][0]["validation_evidence"] = []; malformed.append(bad)
     for doc in malformed:
         assert pg.validate_registry(doc), doc
+
+
+# ---- Protocol v2 (data/protocols/model-promotion.v2.json): rollback_target, promotion_blocked, R6 tự chặn ----
+BLOCK = {"reason": "V_B đã dùng để chọn", "until": "có xác nhận sạch trên dữ liệu chưa dùng để chọn"}
+
+
+def test_gate_uses_protocol_v2_and_v1_is_kept():
+    assert pg.PROTOCOL_PATH.as_posix() == "data/protocols/model-promotion.v2.json"
+    v1 = json.loads((ROOT / "data/protocols/model-promotion.v1.json").read_text(encoding="utf-8"))
+    v2 = json.loads((ROOT / pg.PROTOCOL_PATH).read_text(encoding="utf-8"))
+    assert (v1["protocol_version"], v2["protocol_version"]) == ("soc-model-promotion-v1", "soc-model-promotion-v2")
+    assert v2["supersedes"]["protocol"] == "data/protocols/model-promotion.v1.json"
+    for name in ("R2_bundle_integrity", "R3_offline_validation", "R4_shadow_operational", "R5_shadow_quality"):
+        assert v2["gates"][name] == v1["gates"][name]
+    assert "promotion_blocked" in v2["gates"]["R6_transition"] and "rollback_target" in v2["gates"]["R1_registry"]
+
+
+def test_optional_v2_fields_are_valid_on_shadow():
+    reg = registry()
+    reg["models"][1].update(rollback_target=True, promotion_blocked=dict(BLOCK))
+    assert pg.validate_registry(reg) == []
+
+
+@pytest.mark.parametrize("mutate, message", [
+    (lambda r: r["models"][1].update(rollback_target=False), "rollback_target chỉ nhận true"),
+    (lambda r: r["models"][0].update(rollback_target=True), "rollback_target phải ở stage shadow"),
+    (lambda r: r["models"][2].update(rollback_target=True), "rollback_target phải ở stage shadow"),
+    (lambda r: (r["models"][1].update(rollback_target=True), r["models"].append(
+        copy.deepcopy(r["models"][1]) | {"model_version": "x-shadow-2"})), "Tối đa một rollback_target"),
+    (lambda r: r["models"][1].update(promotion_blocked="yes"), "promotion_blocked phải là object"),
+    (lambda r: r["models"][1].update(promotion_blocked={"reason": "x"}), "promotion_blocked cần until"),
+    (lambda r: r["models"][1].update(promotion_blocked={"reason": " ", "until": "x"}), "promotion_blocked cần reason"),
+    (lambda r: r["models"][0].update(promotion_blocked=dict(BLOCK)), "không được ở production"),
+])
+def test_v2_field_schema_errors(mutate, message):
+    reg = registry()
+    mutate(reg)
+    assert any(message in e for e in pg.validate_registry(reg)), pg.validate_registry(reg)
+
+
+def test_r6_blocks_promoting_entry_with_promotion_blocked():
+    ok = {"candidate": CANDIDATE, "decision": "eligible_for_promotion_pr"}
+    base = registry()
+    base["models"][1]["promotion_blocked"] = dict(BLOCK)
+    # Giữ trường trong head: head không hợp lệ và R6 ghi rõ lý do chặn.
+    head = promoted(base)
+    result = pg.check_transition(base, head, ok)
+    assert result["production_changed"] and not result["passed"]
+    assert any("promotion_blocked ở registry base" in f for f in result["failures"])
+    assert any("promotion_blocked ở registry head" in f for f in result["failures"])
+    # Xóa trường trong cùng PR nâng model vẫn bị chặn (gỡ chặn phải là PR riêng).
+    del head["models"][1]["promotion_blocked"]
+    result = pg.check_transition(base, head, ok)
+    assert not result["passed"] and result["failures"] == [
+        f"{CANDIDATE} có promotion_blocked ở registry base: {BLOCK['reason']!r}"]
+    # PR không đổi production thì trường này không làm R6 trượt.
+    assert pg.check_transition(base, base, None)["passed"]
+
+
+def test_r6_still_passes_candidate_without_promotion_blocked():
+    ok = {"candidate": CANDIDATE, "decision": "eligible_for_promotion_pr"}
+    base = registry()
+    # Entry khác bị chặn không ảnh hưởng candidate không bị chặn.
+    base["models"][2]["promotion_blocked"] = dict(BLOCK)
+    result = pg.check_transition(base, promoted(base), ok)
+    assert result["passed"] and result["production_changed"], result["failures"]
+    # Gỡ chặn ở PR trước (base không còn trường) thì PR nâng model đạt như v1.
+    unblocked = registry()
+    assert pg.check_transition(unblocked, promoted(unblocked), ok)["passed"]
+
+
+V3 = "v1.0.0-B-v3-nottl-seed-42"
+V3_DECISION = ROOT / "evaluation/reports/v1.0.0-A-v3-shadow-gate/promotion-decision.json"
+
+
+def test_committed_registry_marks_rollback_target_and_blocks_v3():
+    head = committed()
+    assert head["protocol"] == pg.PROTOCOL_PATH.as_posix()
+    assert [m["model_version"] for m in head["models"] if "rollback_target" in m] == [OLD_PRODUCTION]
+    assert pg.model_entry(head, OLD_PRODUCTION)["stage"] == "shadow"
+    shadows = [m["model_version"] for m in head["models"] if m["stage"] == "shadow"]
+    assert shadows == [V3, OLD_PRODUCTION]
+    assert pg._promotion_blocked_errors(pg.model_entry(head, V3)["promotion_blocked"]) == []
+
+
+def test_r6_blocks_hypothetical_v3_promotion_with_eligible_gate_decision():
+    # Quyết định thật của gate R1-R5 cho V3 (run 48985181135) là eligible; R6 v2 vẫn phải chặn.
+    decision = json.loads(V3_DECISION.read_text(encoding="utf-8"))
+    assert (decision["candidate"], decision["decision"]) == (V3, "eligible_for_promotion_pr")
+    base = committed()
+    head = copy.deepcopy(base)
+    for m in head["models"]:
+        if m["model_version"] == V3:
+            m["stage"] = "production"
+        elif m["stage"] == "production":
+            m["stage"] = "shadow"
+    result = pg.check_transition(base, head, decision)
+    assert result["production_changed"] and result["head_production"] == V3 and not result["passed"]
+    assert any("promotion_blocked ở registry base" in f for f in result["failures"])
+    # Bỏ trường trong cùng PR vẫn bị chặn vì base còn trường.
+    for m in head["models"]:
+        m.pop("promotion_blocked", None)
+    result = pg.check_transition(base, head, decision)
+    assert not result["passed"] and len(result["failures"]) == 1 and "registry base" in result["failures"][0]
