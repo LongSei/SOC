@@ -426,8 +426,10 @@ def run(output_dir: Path, paths: Optional[Mapping[str, Path]] = None, replicates
         "cells": cells,
     }
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "audit-sampling.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n",
-                                                    encoding="utf-8")
+    head = {k: v for k, v in report.items() if k != "cells"}
+    text = json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ',\n "cells": [\n'
+    text += ",\n".join("  " + json.dumps(c, ensure_ascii=False, separators=(",", ":")) for c in cells) + "\n ]\n}\n"
+    (output_dir / "audit-sampling.json").write_text(text, encoding="utf-8")
     write_csv(output_dir / "audit-sampling.csv", cells)
     return report
 
