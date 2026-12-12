@@ -378,11 +378,11 @@ a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  evaluation/rep
 302e566fd90c24acb5d5fd5ca45206f67c8fdd9bb0fb09df387103605b13a677  evaluation/reports/v1.0.0-A-temporal-shift/run-log.txt
 217f1a42a429127522010a66cb6f5527fd1f4871b5024b4efbe4f53e1972d485  evaluation/reports/v1.0.0-A-temporal-shift/summary.md
 d3011acb607807608b1d881fb3aa4f276877110675792da32d87d07ac192d015  evaluation/reports/v1.0.0-A-temporal-shift/temporal-shift.json
-813cbe2b93ef206c4ea37144af7cfb5c86211d17ec8df72d1eb56a84657b44be  evaluation/reports/v1.0.0-A-v3-shadow-gate/README.md
+9afc8185d6f4b10d15e89133e886df7f2f70077aaf73405928027f8a37ad6f5b  evaluation/reports/v1.0.0-A-v3-shadow-gate/README.md
 56f4209dbdae8b0ebe32698a5b9a49cffc56ceb03556ed8e0e282340fbd80bad  evaluation/reports/v1.0.0-A-v3-shadow-gate/cluster-ci.json
 3c83e90f2f65ffb223c0d5e520393dde9781befb9db785472d611c5a27d98d7e  evaluation/reports/v1.0.0-A-v3-shadow-gate/online-report-summary.json
 565cfea3b1c45de2f6b2cbc936e101f23b3eddf378853d14481e6dd6e627896d  evaluation/reports/v1.0.0-A-v3-shadow-gate/promotion-decision.json
-b36667717f51858fb5bfd263f0a21784a1b030eea283678c08c8f1bfa7131771  evaluation/reports/v1.0.0-A-v3-shadow-gate/r6-transition.json
+365a34f5858fa21f93d70d33461d0d9095b2cdec6396bc89aa09feed578da58a  evaluation/reports/v1.0.0-A-v3-shadow-gate/r6-transition.json
 ffd7bb09d6a387705484461b74103fe566a38ff5ae62e96bb1e3d7d4b9e17fa3  evaluation/rerun.py
 995a97e247db6c8a123456ebeb35a86eab3d2dc4b7742ad71a226092c44601f4  evaluation/schemas/monitor-status.v1.schema.json
 5a87b4dcff4d81e71e4c6209d05b71d9d0f9454327cb2fc0950a30eccf4a6757  evaluation/temporal_shift.py
@@ -459,7 +459,7 @@ fb124f555e2a410ed6f21a445600afd7b900ecc2871c8a784617dc3e834c380d  handoffs/v1.0.
 3d6e2611bdf24f0e332310055b47276d11da7eb8b5ee3b7b24acae814c357ff6  handoffs/v1.0.0/v1.0.0-A-simulator-continuous-20261210.md
 e4bf45bd309af42bd121b5fdbe4eef49d1959c37b081afdb66da0313015842ef  handoffs/v1.0.0/v1.0.0-A-temporal-shift-20261209.md
 f341eaa7e56ef64c5692dee630519938a8308bcc36554e52ede16a3c6fed800e  handoffs/v1.0.0/v1.0.0-A-user-study-kit.md
-fc7f3789dceecc94aa2ad9e5b1b798089bd8cb345c87c8fae635e20dc9728d8d  handoffs/v1.0.0/v1.0.0-A-v3-shadow-gate-20261212.md
+7847c9ecaad54e25ccd2dc2db1f40509e4d358137c9a49d4d1175dfbb692ed31  handoffs/v1.0.0/v1.0.0-A-v3-shadow-gate-20261212.md
 198137813a95b3303f80ee7af06702c467a3aae41e66afef6a732337070d4dd2  handoffs/v1.0.0/v1.0.0-C-compose-llm-monitor-20261210.md
 6af6912081263be76f9a6ea542004ad7511d0229bd08e9c1625de3a2fdadc690  handoffs/v1.0.0/v1.0.0-C-dashboard-model-health-20261210.md
 c0c31d6630bdc0c7b5a4addf5b048fc677365b221fb38f0d1d21792718f07f91  handoffs/v1.0.0/v1.0.0-C-ui-feature-deviation-20261210.md

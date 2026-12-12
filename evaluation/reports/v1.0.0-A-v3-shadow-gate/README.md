@@ -22,8 +22,8 @@ Mọi số ở đây là mô tả. Cohort demo lấy từ validation và đã đ
 [Cổng R1-R5]  CI run 48985181135 (model-promotion, push): eligible_for_promotion_pr
             |
             v
-[R6 lên production]  BỊ CHẶN theo quyết định người: V_B không độc lập (đã dùng ở #204),
-                     chưa có xác nhận sạch. Máy kiểm R6 hiện không tự chặn (xem mục R6).
+[R6 lên production]  BỊ CHẶN: V_B không độc lập (đã dùng ở #204), chưa có xác nhận sạch.
+                     Từ protocol v2 máy tự chặn qua promotion_blocked (xem mục R6).
 ```
 
 ## Thay đổi
@@ -42,6 +42,16 @@ Mọi số ở đây là mô tả. Cohort demo lấy từ validation và đã đ
 | ci | 48985181069 | failure | `tests/app/test_ml_serving_guard.py` giả định đúng 1 model shadow |
 | container | 48985181070 | failure | bước rollback: `deployment/container_smoke.py --stage shadow` cần đúng 1 model shadow |
 
+## CI sau khi sửa (commit `8c68bbe7ce4b695eeee7793e8781d124cb2049ac`)
+
+| Workflow | Run push | Run pull_request | Kết quả |
+|---|---|---|---|
+| ci | 48988691179 | 48988696507 | success |
+| container | 48988691157 | 48988696520 | success (gồm bước rollback `container_smoke.py model --stage shadow`) |
+| online-monitor | 48988691274 | - | success |
+| model-promotion | 48988691169 | 48988696491 | success; run PR: protocol `model-promotion.v2.json` (sha256 `ab32568970d4...` khớp file), candidate V3, R1-R5 `eligible_for_promotion_pr`, R6 (base `rc-final`) `production_changed: false`, đạt |
+| release-gate | - | 48988696583 | success |
+
 File trong thư mục này: `online-report-summary.json` (tóm tắt online-report và run id), `promotion-decision.json` (bản sao quyết định gate từ run 48985181135), `r6-transition.json`, `cluster-ci.json`. File đầy đủ nằm trong artifact của run.
 
 ## Quyết định cổng cho V3
@@ -53,14 +63,15 @@ File trong thư mục này: `online-report-summary.json` (tóm tắt online-repo
 | R3 offline | đạt (máy) | V_B tại 0.72398: recall 0.99721 (TP 5003, FN 14), FPR 1.391%. V_B là tái lập sau khi chọn, không độc lập |
 | R4 vận hành shadow | đạt | cohort demo và shifted đủ; parity đạt; candidate_errors 0; prediction error báo Not flagged 0; 4 acceptance đều true |
 | R5 chất lượng shadow | đạt | demo: recall 1.000 vs 1.000; alert 286 vs 286 (tỷ số 1.00) |
-| R6 lên production | **bị chặn (quyết định người)** | Chưa có xác nhận sạch; xem dưới |
+| R6 lên production | **bị chặn (máy, protocol v2)** | V3 có `promotion_blocked` trong registry; xem dưới |
 
 Quyết định máy: `eligible_for_promotion_pr`. Quyết định của nhóm: V3 ở lại shadow.
 
 ### R6
 
 - Trên branch này production không đổi: `transition` cho `production_changed: false`, đạt.
-- Kiểm giả định (head đặt V3 production, DEC04 xuống shadow, dùng quyết định của run 48985181135): `check_transition` trả **đạt**. Tức là máy kiểm R6 hiện tại không biết "chưa có xác nhận sạch"; chặn R6 cho V3 chỉ dựa vào ghi chú registry và người review. Muốn máy chặn cần protocol mới (vd cờ bằng chứng xác nhận độc lập trong registry) được B và C đồng ý; chưa làm trong PR này.
+- Protocol v1 (trước commit `d9155a8`), kiểm giả định (head đặt V3 production, DEC04 xuống shadow, dùng quyết định của run 48985181135): `check_transition` trả **đạt**. Máy không biết "chưa có xác nhận sạch".
+- Protocol v2 (mục "R6 tự chặn" bên dưới): cùng kiểm giả định trả **không đạt**, exit 1.
 
 ## Số shadow chính (cohort demo, 1.000 event, 263 attack)
 
@@ -84,14 +95,26 @@ Code `evaluation/cluster_ci.py` từ PR #199 (commit `d9147b5`, chưa có trong 
 - R5 (demo): dự đoán từng event chấm lại bằng đúng hai bundle theo registry; số tp/fp khớp online-report. Cohort demo trải 313 giây nên khóa 15 phút chỉ cho 2 cụm: mọi chỉ số `insufficient_clusters` (cần >= 5 cụm), không có CI.
 - R3 (V_B): `not_available`, vì score từng dòng V_B không có trong repo. Bối cảnh từ #208 (không tính lại ở đây, CI cụm time15 95%, điểm %): seed 42 dRecall V3-V0 -0.120 [-0.292; +0.041], dFPR +0.069 [+0.045; +0.094]; 5 seed mới dRecall -0.136 [-0.225; -0.053], dFPR +0.045 [+0.024; +0.069].
 
-## Vấn đề cần C và B quyết định
+## Đích rollback tách khỏi stage shadow (sửa vùng C, A làm thay, cần Dung review)
 
-Registry đang gộp hai nghĩa của stage `shadow`: "candidate chạy song song" và "đích rollback". Code và test vùng C giả định đúng một model shadow là bundle rollback `v0.2.0_f2_optimized`:
+Registry gộp hai nghĩa của stage `shadow`: "candidate chạy song song" và "đích rollback". Code và test vùng C giả định đúng một model shadow, nên ci và container đỏ ở commit `f848ecc` (`deployment/container_smoke.py --stage shadow`: "registry cần đúng 1 model shadow, có 2"; `tests/app/test_ml_serving_guard.py` lỗi lúc collect; 1 test trong `tests/app/test_container_files.py`).
 
-- `deployment/container_smoke.py` (`production_model(stage="shadow")`), workflow container bước rollback.
-- `tests/app/test_ml_serving_guard.py` (lỗi lúc collect, làm dừng cả job python của ci), `tests/app/test_container_files.py::test_smoke_reads_expected_model_from_registry_and_parses_model_info`.
+Cách sửa (protocol `data/protocols/model-promotion.v2.json`, người dùng A cho phép sửa vùng B và C):
 
-PR này không sửa vùng C. Hướng có thể chọn: trường riêng đánh dấu đích rollback trong registry, hoặc smoke chọn shadow theo model_version. Đến khi C chọn, ci và container trên branch này đỏ.
+- Registry: trường tùy chọn `rollback_target: true`, đặt trên `v0.2.0_f2_optimized` (commit `90f920d`). Validate (`evaluation/promotion_gate.py`): tối đa một entry, giá trị chỉ `true`, entry đó ở stage shadow (không phải production).
+- `deployment/container_smoke.py` (commit `8c68bbe`): `--stage shadow` chọn entry `rollback_target: true`; không entry nào có trường này thì giữ hành vi cũ (đúng 1 model shadow). Đánh dấu sai (hai entry, giá trị khác true, không ở shadow) thì smoke báo lỗi.
+- `tests/app/test_ml_serving_guard.py` lấy bundle rollback theo cùng luật. `deployment/RUNBOOK.md` mục rollback ghi luật mới.
+- Test mới (`tests/app/test_container_files.py`): chọn đúng entry đánh dấu khi có 2 shadow (cả khi đảo thứ tự); không đánh dấu thì 1 shadow vẫn chạy, 2 shadow vẫn báo lỗi như cũ; 3 trường hợp đánh dấu sai bị từ chối.
+- Không sửa `.github/`. Workflow container vẫn gọi `container_smoke.py model --stage shadow`.
+
+## R6 tự chặn (protocol v2)
+
+- Protocol mới `data/protocols/model-promotion.v2.json` (commit `ed0da19`, trước code). v1 giữ nguyên; R2-R5 và hằng số không đổi.
+- Registry: trường tùy chọn `promotion_blocked: {reason, until}` trên V3. `reason`: V_B đã dùng để chọn ở #204, chưa có xác nhận sạch. `until`: có xác nhận trên dữ liệu chưa dùng để chọn, khai báo trước, B và C duyệt; gỡ chặn bằng PR riêng xóa trường trước PR nâng model.
+- Luật (commit `d9155a8`): entry có `promotion_blocked` không được ở production (lỗi schema R1); R6 trượt khi PR đổi production sang entry có `promotion_blocked` ở registry base hoặc head. Vì kiểm cả base, xóa trường trong cùng PR nâng model vẫn bị chặn.
+- Bằng chứng (`r6-transition.json`): base = registry đã commit, head giả định V3 production và DEC04 xuống shadow, quyết định gate là `eligible_for_promotion_pr` của run 48985181135. Kết quả `passed: false`, exit 1, 3 lý do (head không hợp lệ, `promotion_blocked` ở base và ở head). Head xóa trường trong cùng PR: vẫn `passed: false`, 1 lý do (`promotion_blocked` ở base).
+- Test (`tests/evaluation/test_promotion_gate.py`): R6 trượt khi đưa entry `promotion_blocked` lên production (kể cả xóa trường cùng PR); R6 vẫn đạt với candidate không bị chặn; schema của hai trường; protocol v2 giữ R2-R5 của v1; PR giả định đưa V3 lên production với quyết định gate thật bị chặn.
+- Giới hạn: máy chỉ kiểm có/không có `promotion_blocked`, không kiểm bằng chứng xác nhận sạch. Workflow `model-promotion` không đổi: comment đầu file và bộ lọc `paths` vẫn ghi protocol v1 (vùng C sửa sau nếu cần); workflow vẫn chạy khi PR sửa registry hoặc `promotion_gate.py`, và `promotion-decision.json` ghi đường dẫn và sha256 protocol v2.
 
 ## Câu được nói / không được nói
 
