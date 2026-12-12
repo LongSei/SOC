@@ -1,0 +1,18 @@
+{
+  "addendum_to": "llm/evaluation/nl-filter-blind-protocol.v1.json",
+  "supersedes_writer_of": "llm/evaluation/nl-filter-blind-protocol.v1.addendum-1.json",
+  "addendum_version": "nl-filter-blind.v1.addendum-2",
+  "date": "2026-12-12",
+  "status": "Khai báo và commit trước khi gọi người viết. Chưa có câu hỏi nào được sinh, chưa có lần gọi LLM dịch nào.",
+  "deviation": "Đổi người viết lần hai. Theo addendum-1 đã thử Gemini 4 Hydrogen (High) rồi Gemini 4 Carbon (High) qua CLI: cả hai trả HTTP 429 RESOURCE_EXHAUSTED, không có output (trước đó Neon high/xhigh cũng 429). Quota CLI dùng chung cho mọi model nên không chờ.",
+  "new_writer": {
+    "model": "google/gemini-3.1-flash-lite qua OpenRouter (API chat completions).",
+    "prompt": "llm/evaluation/nl-filter-blind-writer-prompt.v1.txt, gửi nguyên văn làm một message role user duy nhất, không có system message, không đổi chữ nào (sha256 2b538e352a8ccac76509baf8ffd851208910801aa0093a0a2d9a280fa8b81d4f).",
+    "params": "max_tokens 12000, response_format json_object, không đặt temperature/seed (mặc định provider).",
+    "calls": "Một lần gọi. Nếu output không parse được JSON (sau khi chỉ gỡ khối bọc markdown) hoặc không có output: thử lại đúng một lần với cùng tham số rồi dừng. Không gọi lại để chọn bộ câu khác.",
+    "why_still_blind": "Người viết là model khác tác giả bộ luật và khác model được chấm (DeepSeek), chỉ thấy đặc tả trường của bộ lọc; không thấy bộ luật, từ khóa, guard, chỉ dẫn LLM hay bộ 29 câu.",
+    "rates_usd_per_1m": {"prompt": 0.25, "completion": 1.5, "source": "Danh sách model công khai của OpenRouter, kiểm ngày 2026-12-12."}
+  },
+  "caps": "Trần tổng của cả đánh giá (lần gọi người viết + llm-1024 + llm-2048) vẫn là 80 lần gọi và 0,10 USD ước tính. Người viết tối đa 2 lần gọi; mỗi cấu hình dịch giữ --max-calls 40 --max-cost-usd 0.05 và tổng số câu thực tế quyết định số lần gọi.",
+  "unchanged": "Mọi mục khác của protocol gốc giữ nguyên: thiết kế 35 câu, cách xử lý output, cách chấm, góc nhìn, chỉ số, cấu hình llm-1024/llm-2048, không tune."
+}

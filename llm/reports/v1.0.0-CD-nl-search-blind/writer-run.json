@@ -1,0 +1,12 @@
+{
+  "writer_model": "google/gemini-3.1-flash-lite",
+  "provider": "Google",
+  "calls": 1,
+  "finish_reason": "stop",
+  "prompt_tokens": 1522,
+  "completion_tokens": 2946,
+  "cost_usd_reported_by_provider": 0.0047995,
+  "latency_s": 8.0,
+  "json_syntax_fixes": "không có (output parse được nguyên văn)",
+  "writer_answers_invalid": "không có (35/35 đáp án hợp lệ schema)"
+}
