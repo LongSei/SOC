@@ -547,7 +547,7 @@ def run(raw_root: Path, output_dir: Path, scores: Path, ids: Path, ground_truth:
               "test_split_accessed": False, "model_trained": False, "threshold_t_R": T_R, "threshold_t_H": T_H,
               "cycle_minutes": CYCLE_SECONDS // 60, "input_sha256": inputs, "ip_in_output": False, **result}
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "case-review-budget.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n",
+    (output_dir / "case-review-budget.json").write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n",
                                                         encoding="utf-8")
     (output_dir / "tables.md").write_text(render_markdown(report), encoding="utf-8")
     return report
