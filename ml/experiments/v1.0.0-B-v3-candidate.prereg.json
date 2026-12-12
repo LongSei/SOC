@@ -1,0 +1,100 @@
+{
+  "protocol_version": "soc-v3-candidate-v1",
+  "status": "declared_before_run",
+  "owner": "B (ml/). A làm thay theo cho phép của người dùng; B (Minh) duyệt kết luận, C xem phần bundle/vận hành.",
+  "declared_at": "2026-12-12",
+  "based_on": {
+    "protocol": "ml/experiments/v1.0.0-B-ttl-ablation-recal.prereg.json (soc-ttl-ablation-recal-v1, sha256 5b27eb2642e860e7dcb95af8abba272671f4f7befe8859dba254b6b526203e08). Không sửa file đó.",
+    "code": "ml/experiments/ttl_ablation/ttl_ablation_recal.py (commit 07d2ccae1212862b11d4ae94e93ccb2ec6659722), chỉ import: variant_specs, fit_variant, score_variant, metrics, counts, safe_threshold, eval_masks, load_real. Không sửa file đó.",
+    "report": "ml/reports/v1.0.0-B-ttl-ablation-recal/"
+  },
+  "history_and_honesty": [
+    "V3 (bỏ sttl, dttl, ct_state_ttl; 40 feature) được chọn ở #204 bằng luật E1-E4 đọc V_B (seed 42-46). Trọng số không được giữ.",
+    "Vì V_B đã dùng để chọn V3, mọi số V_B ở đây là 'tái lập sau khi chọn', không phải xác nhận độc lập. Seed 101-105 là seed mới nhưng các dòng V_B vẫn là các dòng đã xem.",
+    "CV theo khối thời gian trên train + V_A là bằng chứng bổ sung không dùng V_B; nó vẫn dùng cùng dataset UNSW-NB15 nên không phải dữ liệu chưa thấy."
+  ],
+  "question": "V3 train lại bằng đúng code của #204 có giữ được chất lượng so với V0 (DEC04, 43 feature) khi ghép cặp theo seed mới, có bất biến với nhiễu TTL, và bundle seed 42 có đạt R3 để đề xuất đi stage shadow không?",
+  "tool": "ml/experiments/v3_candidate/v3_candidate.py",
+  "inputs": {
+    "dataset": "Dataset v2 dựng lại từ raw UNSW-NB15 trên máy thuê bằng python -m data.prepare_grouped, như #204. sha256 của 8 artifact train_* và validation_* phải khớp data/reports/unsw-nb15-dataset-v2/split_manifest.json, nếu không thì dừng.",
+    "test_split": "Không mở test_* (không đọc, không hash, không dùng). File test_* do bước dựng ghi ra bị xóa ngay sau khi dựng.",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: int(sha256(record_id), 16) mod 2, chẵn V_A, lẻ V_B. V_A chọn ngưỡng. V_B chỉ để đo (tái lập sau khi chọn).",
+    "period_rule": "Như #126/#158/#204: ngày UTC của stime < 2015-02-01 là P1, còn lại P2; stime trống hoặc không đọc được là unknown.",
+    "dec04_bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 (khôi phục CRLF trên bản sao khi hash khớp manifest, như #158/#204); chỉ để đối chiếu V0 và chấm ns-3 mô tả. Không đổi."
+  },
+  "variants": {
+    "V0": "43 feature của split_manifest, recipe DEC04 (đối chứng).",
+    "V3": "40 feature: bỏ sttl, dttl, ct_state_ttl (variant_specs['V3'] của #204)."
+  },
+  "recipe": {
+    "preprocessor": "Preprocessor(forbidden_columns=EVENT_43_FORBIDDEN_COLUMNS) fit chỉ trên tập fit, với feature list của biến thể (fit_variant của #204).",
+    "model": "estimator_pair(seed, 200)['baseline'] của ml/train_compare.py: HistGradientBoostingClassifier(max_iter=100, learning_rate=0.1, max_leaf_nodes=31, l2_regularization=0.0, class_weight='balanced', random_state=seed).",
+    "bundle_seed": 42,
+    "primary_seeds": [101, 102, 103, 104, 105],
+    "reference_seed": 42,
+    "seed_note": "V0 và V3 train với cùng seed, cùng tập train, cùng code. Thống kê của luật chỉ dùng 5 seed mới 101-105; seed 42 báo riêng để đối chiếu với #204 và vì là seed của bundle."
+  },
+  "threshold_rule": {
+    "rule": "Mỗi cặp (biến thể, seed): t_R = max_recall_threshold(score V_A, nhãn V_A, 0.998), tức ngưỡng lớn nhất giữ recall V_A >= 0.998, so sánh score >= t_R. Đây là bước theo từng seed của DEC04 (trường t_R_per_seed_on_V_A của #204).",
+    "per_seed_not_common": "DEC04/#204 lấy thêm min qua seed 42-44 làm ngưỡng chung. Ở đây mỗi seed là một lần lặp lại trọn pipeline (train + chọn ngưỡng) nên dùng ngưỡng riêng của seed. Bundle seed 42 dùng t_R(V3, 42).",
+    "reproduction_expectations": {
+      "t_R_V0_seed42": 0.6837831378644441,
+      "t_R_V3_seed42": 0.7239787995642257,
+      "V0_seed42_V_B_at_DEC04_t_R_0.617296224162088": {"TP": 5009, "FN": 8, "FP": 1350},
+      "on_mismatch": "Ghi lệch vào report và PR; không dừng, không đổi luật."
+    }
+  },
+  "paired_statistics": {
+    "set": "V_B (tái lập sau khi chọn).",
+    "per_seed": "d_recall(s) = recall_V_B(V3, s, t_R(V3, s)) - recall_V_B(V0, s, t_R(V0, s)); d_fpr(s) tương tự với FPR.",
+    "statistic": "Trung bình của d qua 5 seed 101-105.",
+    "ci": "Bootstrap cụm time15: khối 15 phút theo stime, phân tầng theo đợt, cùng mẫu cụm cho mọi biến thể và seed, 2000 lần, rng seed 42, khoảng percentile 95%. Mỗi lần lặp tính lại recall/FPR của từng (biến thể, seed) trên mẫu cụm rồi lấy trung bình hiệu. Ngưỡng giữ cố định (V_A không lấy mẫu lại).",
+    "descriptive": "Cũng báo CI cho riêng seed 42 và cho trung bình 6 seed (42 + 101-105); không thuộc luật."
+  },
+  "decision_rule": {
+    "L1_recall": "Cận dưới CI 95% của trung bình d_recall (5 seed mới) >= -0.0050 (-0,50 điểm).",
+    "L2_fpr": "Cận trên CI 95% của trung bình d_fpr (5 seed mới) <= +0.0015 (+0,15 điểm).",
+    "L3_alerts": "Tổng số alert trên V_B qua 5 seed mới: V3 <= 1.10 x V0.",
+    "L4_bundle_R3": "Bundle V3 seed 42 xuất ra, load bằng ml.adapter.PredictionAdapter (kiểm hash) với ngưỡng trong metadata, recall V_B >= 0.995 (recall_target DEC04, cổng R3 của data/protocols/model-promotion.v1.json).",
+    "L5_ttl_invariance_E4": "Với mọi seed trong {42, 101..105}, V3 trên V_B dưới từng nhiễu {sttl và dttl cùng dịch -1, cùng dịch +1 (kẹp 0-255, ct_state_ttl giữ nguyên, shift_ttl của #158), thay (sttl, dttl, ct_state_ttl) = (31, 29, 0) trên mọi dòng (swap_ttl của #158)}: TP, FN, FP, TN và số alert đúng bằng khi không nhiễu (dRecall = dFPR = 0, số alert không đổi). Thêm: qua đường bundle (adapter nhận 43 feature Event), score seed 42 dưới mỗi nhiễu chênh 0 so với không nhiễu.",
+    "outcome_pass": "Đạt cả L1-L5: 'đề xuất đưa V3 seed 42 vào stage shadow cạnh shadow DEC04; production vẫn bị chặn (R6) vì chưa có xác nhận sạch'. Đổi registry là việc của PR khác, có người duyệt.",
+    "outcome_fail": "Trượt bất kỳ điều kiện nào: 'giữ V3 ở stage experiment', ghi điều kiện trượt.",
+    "not_in_rule": "CV theo khối thời gian, ns-3, AP, recall theo attack_cat, theo đợt: mô tả."
+  },
+  "time_block_cv": {
+    "role": "Bằng chứng bổ sung, mô tả, không thuộc luật. Không dùng V_B, không dùng test.",
+    "pool": "train ∪ V_A; dòng đợt unknown bị loại (báo số dòng).",
+    "folds": "Trong mỗi đợt P1, P2: sắp theo (stime, record_id), chia 3 khối liền nhau có số dòng bằng nhau (chia lấy phần nguyên, dư vào khối cuối). Tổng 6 fold F1-F6 (P1 trước, P2 sau).",
+    "purge": "Với fold k, khối giữ lại H_k. Loại khỏi tập fit và tập chọn ngưỡng: (a) mọi dòng có stime trong [min stime H_k - 900 s, max stime H_k + 900 s]; (b) mọi dòng có bộ 43 feature trùng chính xác (ô trống coi là bằng nhau) với một dòng của H_k.",
+    "fit": "Tập fit = dòng train không thuộc H_k và không bị loại. Preprocessor fit lại trên tập fit (theo feature list của biến thể), HGB seed 101.",
+    "threshold": "Tập chọn ngưỡng = dòng V_A không thuộc H_k và không bị loại; t_R_k = max_recall_threshold(0.998) theo luật trên. Tập chọn ngưỡng không có attack thì bỏ fold (báo).",
+    "evaluate": "Mọi dòng của H_k (gốc train và V_A) tại t_R_k: TP/FN/FP/TN, recall, FPR, số alert cho V0 và V3; hiệu V3 - V0 theo fold.",
+    "pooled": "Gộp mọi fold (mỗi dòng pool được chấm đúng một lần): recall, FPR, alert, hiệu V3 - V0, CI bootstrap cụm time15 phân tầng theo đợt (2000 lần, rng seed 42).",
+    "stability": "t_R_k theo fold cho từng biến thể (min, max, khoảng); recall/FPR theo fold.",
+    "limits": "Khối thời gian của UNSW-NB15 không đồng nhất về loại tấn công; fold có ít attack có recall nhiễu. Loại trùng (b) dùng bộ 43 feature nên các dòng chỉ khác TTL vẫn có thể nằm ở hai phía với V3."
+  },
+  "bundle_export": {
+    "path_in_repo": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/",
+    "files": "manifest.json (sha256 và size từng artifact), metadata.json, model.joblib, preprocessor.joblib, training_receipt.json, định dạng như bundle DEC04 (ml/train_compare.py).",
+    "schema": "event_feature_columns = 43 feature của split_manifest (Event đầy đủ, adapter kiểm schema chặt); model_feature_columns = 40 feature của V3; excluded_from_model_features = sttl, dttl, ct_state_ttl. Preprocessor của bundle fit trên 43 cột của train (Preprocessor xử lý từng cột độc lập); kiểm ma trận 40 cột của nó trùng từng giá trị và dtype với ma trận dùng khi train, nếu không thì dừng.",
+    "model": "Chính model V3 seed 42 đã train ở trên (không train lại riêng cho bundle).",
+    "threshold": "metadata.threshold = t_R(V3, 42); metadata.evaluation có metrics V_A và V_B tại ngưỡng đó (có trường threshold và recall cho pointer R3).",
+    "verification": "Load bằng PredictionAdapter: hash khớp, score trên validation trùng score của model trong lần chạy (chênh lớn nhất 0), predict() trên một Event 43 feature trả success.",
+    "registry": "Không sửa ml/registry/models.v1.json ở branch này."
+  },
+  "ns3_appendix": {
+    "role": "Chỉ mô tả, phụ lục, không thuộc luật, không dùng chọn gì. Độ trung thực của testbed chưa được kiểm.",
+    "data": "Event của testbed ns-3 (lần chạy 2026-12-12, chế độ fixed, 8.190 flow): replay.jsonl (Event không nhãn) + ground_truth.jsonl (nhãn kịch bản, chỉ dùng khi tính chỉ số).",
+    "tool": "simulator/attack_testbed/score_events.py của branch v1.0/a-ns3-attack-testbed (chỉ suy luận, chạy trên máy cá nhân).",
+    "models": "Bundle DEC04 tại 0.617296224162088; bundle V3 seed 42 tại t_R(V3, 42).",
+    "reported": "Recall theo kịch bản, FPR trên nền, phân bố score. Không commit đường dẫn máy hay score từng flow."
+  },
+  "label_separation": "label và attack_cat chỉ dùng làm y khi train, khi chọn ngưỡng trên V_A và trong hàm chấm. stime chỉ dùng chia đợt, khối CV, purge và cụm bootstrap. Preprocessor loại srcip, dstip, stime, ltime, label, attack_cat.",
+  "no_tuning": "Không đổi siêu tham số, seed, feature list, luật ngưỡng, thiết kế fold, luật quyết định sau khi xem kết quả. Kết quả trượt vẫn ghi report và PR.",
+  "allowed_claims": {
+    "may_say": "Bỏ TTL loại được đường tắt làm sập recall khi TTL đổi sang giá trị benign (V0 0,22% so với V3 99,74% ở #204), nếu luật đạt thì V3 không kém hơn V0 theo ngưỡng khai báo và đủ điều kiện đi shadow.",
+    "must_not_say": "V3 đã được xác nhận trên dữ liệu chưa thấy; V3 sẵn sàng production; V3 tổng quát hóa OOD hay trên ns-3."
+  },
+  "compute": "Một máy thuê Vast CPU (<= 0,10 USD/giờ, trần 1 USD), label soc-v3-seeds, image ubuntu:22.04, hủy ngay khi xong hoặc lỗi. Không train trên máy cá nhân. Test local chỉ chạy dữ liệu tổng hợp nhỏ.",
+  "outputs": "ml/reports/v1.0.0-B-v3-candidate/: v3-candidate.json, summary.md, cv-folds.csv, README.md, rebuild-hash-check.json, run-log.txt, ns3-appendix.json; bundle ở bundles/v3/seed-42/. Không commit score từng dòng; bản thô lưu ngoài repo."
+}

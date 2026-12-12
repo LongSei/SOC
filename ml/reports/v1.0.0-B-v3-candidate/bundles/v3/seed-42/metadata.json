@@ -1,0 +1,355 @@
+{
+  "model_version": "v1.0.0-B-v3-nottl-seed-42",
+  "preprocessing_version": "preproc-v1.0.0-a-v2-43in-40f-nottl",
+  "event_schema_version": "1.0.0",
+  "feature_schema_version": "unsw-nb15-v2.0.0-43f",
+  "event_feature_columns": [
+    "sport",
+    "dsport",
+    "proto",
+    "state",
+    "dur",
+    "sbytes",
+    "dbytes",
+    "sttl",
+    "dttl",
+    "sloss",
+    "dloss",
+    "service",
+    "sload",
+    "dload",
+    "spkts",
+    "dpkts",
+    "swin",
+    "dwin",
+    "stcpb",
+    "dtcpb",
+    "smeansz",
+    "dmeansz",
+    "trans_depth",
+    "res_bdy_len",
+    "sjit",
+    "djit",
+    "sintpkt",
+    "dintpkt",
+    "tcprtt",
+    "synack",
+    "ackdat",
+    "is_sm_ips_ports",
+    "ct_state_ttl",
+    "ct_flw_http_mthd",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_srv_src",
+    "ct_srv_dst",
+    "ct_dst_ltm",
+    "ct_src_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm"
+  ],
+  "model_feature_columns": [
+    "sport",
+    "dsport",
+    "proto",
+    "state",
+    "dur",
+    "sbytes",
+    "dbytes",
+    "sloss",
+    "dloss",
+    "service",
+    "sload",
+    "dload",
+    "spkts",
+    "dpkts",
+    "swin",
+    "dwin",
+    "stcpb",
+    "dtcpb",
+    "smeansz",
+    "dmeansz",
+    "trans_depth",
+    "res_bdy_len",
+    "sjit",
+    "djit",
+    "sintpkt",
+    "dintpkt",
+    "tcprtt",
+    "synack",
+    "ackdat",
+    "is_sm_ips_ports",
+    "ct_flw_http_mthd",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_srv_src",
+    "ct_srv_dst",
+    "ct_dst_ltm",
+    "ct_src_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm"
+  ],
+  "excluded_from_model_features": [
+    "sttl",
+    "dttl",
+    "ct_state_ttl"
+  ],
+  "score_type": "uncalibrated_predict_proba",
+  "algorithm": "HistGradientBoostingClassifier",
+  "model_role": "candidate_v3_no_ttl",
+  "seed": 42,
+  "model_config": {
+    "categorical_features": "from_dtype",
+    "class_weight": "balanced",
+    "early_stopping": "auto",
+    "interaction_cst": null,
+    "l2_regularization": 0.0,
+    "learning_rate": 0.1,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 100,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "threshold": 0.7239787995642257,
+  "threshold_selection_status": "t_R theo seed trên V_A (max_recall_threshold 0.998), protocol soc-v3-candidate-v1",
+  "score_semantics": "uncalibrated predict_proba for binary class 1",
+  "protocol": "ml/experiments/v1.0.0-B-v3-candidate.prereg.json",
+  "stage_note": "experiment; registry chưa đổi. Production bị chặn (R6) cho đến khi có xác nhận sạch.",
+  "evaluation": {
+    "protocol": "ml/experiments/v1.0.0-B-v3-candidate.prereg.json",
+    "threshold_rule": "t_R = max_recall_threshold(score V_A, nhãn V_A, 0.998), so sánh score >= t_R",
+    "V_B_role": "tái lập sau khi chọn: V_B đã dùng để chọn V3 ở #204, không phải xác nhận độc lập",
+    "at_threshold": {
+      "V_B": {
+        "samples": 102817,
+        "positive_samples": 5017,
+        "negative_samples": 97800,
+        "positive_prevalence": 0.048795432661913885,
+        "threshold": 0.7239787995642257,
+        "precision": 0.7862643407197862,
+        "recall": 0.9972094877416783,
+        "fpr": 0.013905930470347648,
+        "f1": 0.8792618629173989,
+        "f2": 0.9464265445877946,
+        "average_precision": 0.9835101561069273,
+        "pr_auc_trapezoid": 0.9796305121917126,
+        "confusion_matrix": {
+          "TP": 5003,
+          "FP": 1360,
+          "TN": 96440,
+          "FN": 14
+        },
+        "alerts": 6363,
+        "recall_wilson_95": [
+          0.9953211633591034,
+          0.9983369795872837
+        ],
+        "fpr_wilson_95": [
+          0.013190887329947842,
+          0.014659158416645245
+        ]
+      },
+      "V_B_P1": {
+        "samples": 51104,
+        "positive_samples": 714,
+        "negative_samples": 50390,
+        "positive_prevalence": 0.013971509079524108,
+        "threshold": 0.7239787995642257,
+        "precision": 0.801354401805869,
+        "recall": 0.9943977591036415,
+        "fpr": 0.003492756499305418,
+        "f1": 0.8875,
+        "f2": 0.948690539818279,
+        "average_precision": 0.9730847375070157,
+        "pr_auc_trapezoid": 0.9676194980565104,
+        "confusion_matrix": {
+          "TP": 710,
+          "FP": 176,
+          "TN": 50214,
+          "FN": 4
+        },
+        "alerts": 886,
+        "recall_wilson_95": [
+          0.9856847699309206,
+          0.9978193051330249
+        ],
+        "fpr_wilson_95": [
+          0.0030141252374734245,
+          0.004047083999997982
+        ]
+      },
+      "V_B_P2": {
+        "samples": 51713,
+        "positive_samples": 4303,
+        "negative_samples": 47410,
+        "positive_prevalence": 0.08320925105872798,
+        "threshold": 0.7239787995642257,
+        "precision": 0.7838232609092569,
+        "recall": 0.9976760399721125,
+        "fpr": 0.024973634254376712,
+        "f1": 0.8779141104294479,
+        "f2": 0.9460531535105117,
+        "average_precision": 0.9852147205565,
+        "pr_auc_trapezoid": 0.9852146339671772,
+        "confusion_matrix": {
+          "TP": 4293,
+          "FP": 1184,
+          "TN": 46226,
+          "FN": 10
+        },
+        "alerts": 5477,
+        "recall_wilson_95": [
+          0.9957271262248476,
+          0.9987371559994574
+        ],
+        "fpr_wilson_95": [
+          0.023607019769854933,
+          0.026417221798520362
+        ]
+      },
+      "V_A": {
+        "samples": 103124,
+        "positive_samples": 4947,
+        "negative_samples": 98177,
+        "positive_prevalence": 0.04797137426787169,
+        "threshold": 0.7239787995642257,
+        "precision": 0.784556720686368,
+        "recall": 0.9981807155852032,
+        "fpr": 0.013811788911863267,
+        "f1": 0.8785695222844943,
+        "f2": 0.9466298596733379,
+        "average_precision": 0.9870520050468738,
+        "pr_auc_trapezoid": 0.9870464935195198,
+        "confusion_matrix": {
+          "TP": 4938,
+          "FP": 1356,
+          "TN": 96821,
+          "FN": 9
+        },
+        "alerts": 6294,
+        "recall_wilson_95": [
+          0.9965457794399648,
+          0.9990425545831778
+        ],
+        "fpr_wilson_95": [
+          0.013100535770300625,
+          0.014561087602114456
+        ]
+      }
+    },
+    "by_attack_cat_V_B": [
+      {
+        "attack_cat": "Analysis",
+        "samples": 112,
+        "TP": 108,
+        "FN": 4,
+        "recall": 0.9642857142857143,
+        "recall_wilson_95": [
+          0.9117533615468005,
+          0.9860253876053231
+        ]
+      },
+      {
+        "attack_cat": "Backdoor",
+        "samples": 109,
+        "TP": 109,
+        "FN": 0,
+        "recall": 1.0,
+        "recall_wilson_95": [
+          0.9659570262486751,
+          1.0
+        ]
+      },
+      {
+        "attack_cat": "DoS",
+        "samples": 295,
+        "TP": 295,
+        "FN": 0,
+        "recall": 1.0,
+        "recall_wilson_95": [
+          0.9871454956890737,
+          1.0
+        ]
+      },
+      {
+        "attack_cat": "Exploits",
+        "samples": 1393,
+        "TP": 1390,
+        "FN": 3,
+        "recall": 0.9978463747307968,
+        "recall_wilson_95": [
+          0.993687182489497,
+          0.9992673086887626
+        ]
+      },
+      {
+        "attack_cat": "Fuzzers",
+        "samples": 1100,
+        "TP": 1094,
+        "FN": 6,
+        "recall": 0.9945454545454545,
+        "recall_wilson_95": [
+          0.9881509849257831,
+          0.9974978066700512
+        ]
+      },
+      {
+        "attack_cat": "Generic",
+        "samples": 1271,
+        "TP": 1271,
+        "FN": 0,
+        "recall": 1.0,
+        "recall_wilson_95": [
+          0.9969867164311962,
+          0.9999999999999999
+        ]
+      },
+      {
+        "attack_cat": "Reconnaissance",
+        "samples": 662,
+        "TP": 661,
+        "FN": 1,
+        "recall": 0.9984894259818731,
+        "recall_wilson_95": [
+          0.9914936555797881,
+          0.9997332968075864
+        ]
+      },
+      {
+        "attack_cat": "Shellcode",
+        "samples": 65,
+        "TP": 65,
+        "FN": 0,
+        "recall": 1.0,
+        "recall_wilson_95": [
+          0.9441984686771432,
+          1.0
+        ]
+      },
+      {
+        "attack_cat": "Worms",
+        "samples": 10,
+        "TP": 10,
+        "FN": 0,
+        "recall": 1.0,
+        "recall_wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      }
+    ],
+    "final_test_accessed": false
+  }
+}

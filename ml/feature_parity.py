@@ -42,6 +42,12 @@ PRODUCTION_EXCLUSION_REASONS = {
     "sintpkt": "ml/train.py drop_cols (bỏ trước khi fit, code không ghi lý do)",
     "dintpkt": "ml/train.py drop_cols (bỏ trước khi fit, code không ghi lý do)",
 }
+# Bundle candidate không phải production: cột bỏ có chủ đích, có protocol khai báo trước.
+CANDIDATE_EXCLUSION_REASONS = {
+    "sttl": "candidate V3 bỏ TTL có chủ đích (ml/experiments/v1.0.0-B-v3-candidate.prereg.json)",
+    "dttl": "candidate V3 bỏ TTL có chủ đích (ml/experiments/v1.0.0-B-v3-candidate.prereg.json)",
+    "ct_state_ttl": "candidate V3 bỏ TTL có chủ đích (ml/experiments/v1.0.0-B-v3-candidate.prereg.json)",
+}
 
 
 def _sha256(data: bytes) -> str:
@@ -193,7 +199,9 @@ def collect_bundle(root: Path, bundle: str) -> dict:
             None if manifest.get("event_feature_columns") is None
             else list(manifest["event_feature_columns"])
         ),
-        "manifest_unused_features": list(manifest.get("unused_A_features") or []),
+        # Bundle production ghi unused_A_features; bundle định dạng train_compare ghi excluded_from_model_features.
+        "manifest_unused_features": list(
+            manifest.get("unused_A_features") or manifest.get("excluded_from_model_features") or []),
         "manifest_aliases": dict(manifest.get("aliases") or {}),
         "model_feature_names_in": None if names is None else [str(n) for n in names],
         "model_n_features_in": int(getattr(model, "n_features_in_", -1)),
@@ -241,7 +249,7 @@ def bundle_checks(info: dict, canonical: list[str], event_schema: list[str]) -> 
         missing = [c for c in canonical if c not in set(model)]
         checks["canonical_minus_model_eq_manifest_unused"] = missing == info["manifest_unused_features"]
         checks["every_excluded_column_has_reason"] = all(
-            c in PRODUCTION_EXCLUSION_REASONS for c in missing
+            c in PRODUCTION_EXCLUSION_REASONS or c in CANDIDATE_EXCLUSION_REASONS for c in missing
         )
     return checks
 
