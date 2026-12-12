@@ -1,0 +1,13 @@
+{
+  "train_features.csv": "match",
+  "train_ground_truth.csv": "match",
+  "train_ids.csv": "match",
+  "train_metadata.csv": "match",
+  "validation_features.csv": "match",
+  "validation_ground_truth.csv": "match",
+  "validation_ids.csv": "match",
+  "validation_metadata.csv": "match",
+  "checked": 8,
+  "test_files_present": [],
+  "all_match": true
+}

@@ -607,11 +607,15 @@ d3ef23a956176dc25fc9cf31bcdd3dd927ba496afabb2caac2dc8eac9ef444c5  ml/benchmark.p
 bef53565b02a0897a6be59c0d7fbd8fc1810fc62fdc692710e2bbd6aec345535  ml/evaluate.py
 0ba9f4f94483528231d449c8c9da33954a08ce0d6fa2082e30008d6ae204e3e9  ml/evaluate_test.py
 8a18cddcd394ef6d1eec05a8ac99473f5686a0b66338912102227aa769e07fd6  ml/experiments/threshold_sweep_b2.py
+a4deb4f42924e71a5445437850446a97a408e4fea0bcf0ed82e94d6dca51d204  ml/experiments/ttl_ablation/README.md
+525f9c5d982950a0f3aa0f3bc2da27985cd2e2bb678d464140427a70ceedff94  ml/experiments/ttl_ablation/run_remote.sh
+f1c1c03425bf74e5e5a3f87add6a0f45c49f7b239a763a8e01631e6722a8a839  ml/experiments/ttl_ablation/ttl_ablation_recal.py
 cf11a09e4540ddddfdedb11915096973621b74b984c2c1b52b4f9b1c960fa76d  ml/experiments/v0.4.0-B-grouping.prereg.json
 a2e6d2180f03cd6cdf2e9151fdcc615bc468b02d86d787f32092d034459c10fc  ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.json
 0db0e15e36ba3909a34fd4028837c6d50963e4d4cc04e7db1cc7711b75a9053d  ml/experiments/v0.4.0-B-grouping/eligibility/alert-queue-eligibility.v1.md
 68e11348d988d907123e194dca8e742e0305a71fb2a31a13aa1efa5039b19f0e  ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/report.json
 7da7ae00b40341d37de2e58c2556f84ef4b0f692b0bb9445163a906c098910d7  ml/experiments/v0.4.0-B-grouping/near-duplicate-audit/summary.md
+5b27eb2642e860e7dcb95af8abba272671f4f7befe8859dba254b6b526203e08  ml/experiments/v1.0.0-B-ttl-ablation-recal.prereg.json
 d9aaaa144b63600abeb8ce968fa13fc3cf444ce85b47dac563f74ea52878c77a  ml/export_test_scores_v05.py
 4850b04483166e7ea8c32cb2ade762fa273f2c05ee723d8d7e18fe7797b1a9a2  ml/features.py
 a59f6d7a1ce698f16bdd5c9d5bcf811b1166c3f23b04664d9393223665c185d4  ml/metrics.py
@@ -628,6 +632,12 @@ a51a2bd93af8a04a09e57239b271a9a1aea484afad1d47b820f988fe33bb3578  ml/reports/v0.
 2b049da068b03651878cdb65aa1075077a734ea70d5c0fac24973a8a1c8ce863  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-42.csv
 9e5860799b8b449c1ce568bbe1b7e8f9f80f24417ea9f9f31c15e8897d91e452  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-43.csv
 25417fb22cd7be0ed75e9cf2b3311bb11caf7266c5492fabc04a3fc7115aba62  ml/reports/v0.5.0-B-final-test-scores/test-scores-candidate-seed-44.csv
+16c55232c750076828142fb9234adcece4a872959ab80f7fc65aaffc104566c3  ml/reports/v1.0.0-B-ttl-ablation-recal/README.md
+a122f2f46c5925d475ebd696c9f38fb031f21a8b3cc00384867a405a0074860d  ml/reports/v1.0.0-B-ttl-ablation-recal/rebuild-hash-check.json
+5e45a403304310b291a873bc75b46dbd4ce142cd942441d2d35241a1ef0d2d96  ml/reports/v1.0.0-B-ttl-ablation-recal/recal-blocks.csv
+841c3e896283a8b6f3dbb0cc4a0aacabf55a509b370df364e16e89e009a1d2dd  ml/reports/v1.0.0-B-ttl-ablation-recal/run-log.txt
+1015b0ffda8ed1061e0a859878b0d99f9f1c8886ad0d9281c12a59c7491a379f  ml/reports/v1.0.0-B-ttl-ablation-recal/summary.md
+629f1ff1ce42c2209cf5928b6d80d5988f7f54267dc3f9bb825ad213d33cbd57  ml/reports/v1.0.0-B-ttl-ablation-recal/ttl-ablation-recal.json
 0f5f7b7f0e48e13f3f3dcccb580cf5d6f6c34aeb777b254c7dcb7ba99f5c1c60  ml/reports/validation-serving-fix.json
 83c86f379674671fb9c501d49b49a40a30e21cf7c1255e98af07a2e44553d876  ml/reports/verification-serving-fix.json
 550d4f2ab6b82165ec8a11259956c69c931835c0487e3be7dbfce1319275638a  ml/requirements-test.txt
@@ -784,6 +794,7 @@ b5d6e1f8535d13a14b600b5012f8c0ae1253923e14bd36c857837503389ab291  tests/ml/test_
 20886e843208fbe73ccd7a79d9a3b7bdb2a7114927dca2436a9912ec89eee8f7  tests/ml/test_policy.py
 c1647f6162e4630cb8c4887bcfea5a358440dc3c795f9e8e1dc7ab80d33498f9  tests/ml/test_threshold_sweep_b2.py
 43620c67d7064f757fbff48cbb97b6ec053c61e8915236ebb6d8c122548a41e3  tests/ml/test_train_compare.py
+14d08ce855dbe5827ae3a2ab777401a27e5b2ffdfe667307bed332176b15935a  tests/ml/test_ttl_ablation_recal.py
 cb3fb6778eb53f3895ffd306f3c8d7854e224226d9b98b04a37287c4f4069b3f  tests/ml/test_v030_43_bundle.py
 6a584c890272d2fe3c2d6b79c9771aae684a261fc308304200e9890b334f5d9a  tests/ml/test_v030_b.py
 3f89ffd137bb05b43359fcaac77fe2277e3d045730f65f0e12f5c10110e82589  tests/prototype/conftest.py

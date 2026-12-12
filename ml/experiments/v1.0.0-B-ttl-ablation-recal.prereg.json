@@ -1,0 +1,101 @@
+{
+  "protocol_version": "soc-ttl-ablation-recal-v1",
+  "status": "declared_before_run",
+  "owner": "B (ml/). A chuẩn bị code và protocol theo issue #194; B (Minh) duyệt kết luận và mọi bước tiếp theo.",
+  "declared_at": "2026-12-12",
+  "issue": "#194",
+  "questions": {
+    "Q1_ttl_ablation": "Train lại recipe DEC04 (HGB baseline, Preprocessor fit train-only) với feature TTL bị bỏ hoặc thay bằng số hop suy ra thì chất lượng trên validation (recall/FPR/PR-AUC theo đợt P1/P2, theo attack_cat) và độ phụ thuộc TTL thay đổi ra sao? Có biến thể nào đủ điều kiện khai báo dưới đây để B cân nhắc đưa vào shadow không?",
+    "Q2_threshold_recal": "Ngưỡng tính lại trên cửa sổ có nhãn gần đây (khai báo trước, chỉ validation) có giữ recall và giảm FPR so với ngưỡng cố định khi dữ liệu chuyển giai đoạn không?"
+  },
+  "motivation": [
+    "#160: luật chỉ theo sttl khớp 263/263 cảnh báo trên cohort demo.",
+    "#158 (ml/reports/v1.0.0-B-ttl-perturbation): dịch TTL -1 hop làm recall V_B của DEC04 rơi 20,43 điểm; bỏ sttl, dttl, ct_state_ttl khi train lại gần như không đổi recall/FPR trên V_B.",
+    "#126: ngưỡng chọn trên P1 (0,828) không chuyển được sang P2 (cần 0,426 để giữ recall 0,995)."
+  ],
+  "tool": "ml/experiments/ttl_ablation/ttl_ablation_recal.py",
+  "reused_code_import_only": [
+    "ml.preprocess.Preprocessor (EVENT_43_FORBIDDEN_COLUMNS), ml.features.transform_for_model",
+    "ml.train_compare.estimator_pair(seed)['baseline'] (siêu tham số HGB của DEC04)",
+    "ml.experiments.threshold_sweep_b2.max_recall_threshold (luật t_R của DEC04)",
+    "ml.metrics.binary_metrics (AP và PR-AUC hình thang tách riêng), ml.metrics.attack_recall_slices",
+    "ml.experiments.ttl_perturbation: load_inputs, validation_half, period_of, wilson, shift_ttl, swap_ttl, restore_crlf_if_matches",
+    "evaluation.simple_rule_baseline: cluster_codes, cluster_bootstrap (CI cụm time15)",
+    "Không sửa file nào ở trên."
+  ],
+  "inputs": {
+    "dataset": "dataset v2 dựng lại từ raw UNSW-NB15 trên máy thuê bằng python -m data.prepare_grouped. sha256 của 8 artifact train_* và validation_* phải khớp data/reports/unsw-nb15-dataset-v2/split_manifest.json, nếu không thì dừng.",
+    "test_split": "Không mở test_* (features, ids, metadata, ground truth): không đọc, không hash, không dùng để chọn hay báo cáo. File test_* do bước dựng dataset ghi ra bị xóa ngay sau khi dựng.",
+    "validation_partition": "V_A/V_B theo docs/decisions.yaml: int(sha256(record_id), 16) mod 2, chẵn V_A, lẻ V_B. V_A chỉ để chọn ngưỡng (t_R, ngưỡng cửa sổ). V_B để đo và áp luật chọn.",
+    "period_rule": "Như #126/#158: ngày UTC của stime < 2015-02-01 là P1, còn lại P2; stime trống hoặc không đọc được là unknown, báo số dòng, loại khỏi phần theo đợt và luồng thời gian.",
+    "dec04_bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42, load bằng ml.adapter.PredictionAdapter có kiểm hash; chỉ để chấm V_B làm đối chiếu và kiểm tái lập V0. CRLF chỉ được khôi phục trên bản sao khi sha256 sau khôi phục khớp manifest (như #158). Không train lại, không sửa trọng số, không thay bundle production hay registry."
+  },
+  "recipe": {
+    "preprocessor": "Preprocessor(forbidden_columns=EVENT_43_FORBIDDEN_COLUMNS) fit chỉ trên train với đúng feature list của biến thể.",
+    "model": "estimator_pair(seed)['baseline'] của ml/train_compare.py: HistGradientBoostingClassifier(max_iter=100, learning_rate=0.1, max_leaf_nodes=31, l2_regularization=0.0, class_weight='balanced', random_state=seed), các tham số khác mặc định sklearn 1.9.1.",
+    "seeds": [42, 43, 44, 45, 46],
+    "threshold_seeds": [42, 43, 44],
+    "threshold_rule": "Luật DEC04: mỗi seed trong threshold_seeds lấy ngưỡng lớn nhất giữ recall >= 0.998 trên V_A (max_recall_threshold, so sánh >=); t_R của biến thể = nhỏ nhất qua các seed đó. t_R áp chung cho cả 5 seed.",
+    "eval_seed": 42,
+    "binary_mode": "binary-review, chỉ t_R; t_H tắt."
+  },
+  "variants": {
+    "V0": {"desc": "Baseline DEC04 train lại cùng recipe, 43 feature. Kiểm tái lập.", "features": "43 feature của split_manifest"},
+    "V1": {"desc": "Bỏ sttl, dttl (giữ ct_state_ttl).", "features": "41"},
+    "V2": {"desc": "Thay sttl, dttl bằng s_hops, d_hops (giữ ct_state_ttl).", "features": "43 (41 + 2 cột hop, đặt đúng vị trí sttl/dttl)"},
+    "V3": {"desc": "Bỏ mọi feature TTL hoặc dẫn xuất TTL: sttl, dttl, ct_state_ttl. Trùng cấu hình no_ttl của #156/#158.", "features": "40"},
+    "V4": {"desc": "Bổ sung: V3 cộng s_hops, d_hops (tách tác dụng của hop khi không còn ct_state_ttl). Biến thể phụ, B có thể bỏ.", "features": "42"},
+    "ttl_derived_note": "Trong 43 feature của dataset v2, cột dẫn xuất TTL duy nhất là ct_state_ttl (UNSW-NB15 tính theo state và khoảng sttl/dttl). V1 và V2 vẫn giữ ct_state_ttl nên chưa phải không TTL."
+  },
+  "hop_feature": {
+    "initial_ttls": [32, 64, 128, 255],
+    "rule": "hops(t) = min(I - t) với I trong initial_ttls và I >= t, cho 1 <= t <= 255. t <= 0 (ví dụ dttl = 0 khi không có phản hồi) cho -1. Ô trống giữ trống (Preprocessor điền median train như mọi cột số). Giá trị không nguyên được làm tròn xuống trước khi tính.",
+    "examples": {"254": 1, "62": 2, "31": 1, "29": 3, "252": 3, "0": -1},
+    "perturbation_order": "Nhiễu TTL áp vào sttl/dttl thô trước, rồi mới suy ra hop (đúng như pipeline thật sẽ tính)."
+  },
+  "measures": {
+    "quality": "Mỗi biến thể x seed, tại t_R: TP/FP/FN/TN, recall, FPR, precision, số alert, AP và PR-AUC hình thang (ml.metrics.binary_metrics) trên V_B, V_B ∩ P1, V_B ∩ P2; cũng báo V_A. Wilson 95% cho recall và FPR (seed 42). Recall theo attack_cat trên V_B (seed 42, Wilson 95%). Tóm tắt qua 5 seed: trung bình, min, max.",
+    "cluster_ci": "Bootstrap cụm time15 (khối 15 phút theo stime, phân tầng theo đợt, 2000 lần, seed 42) trên V_B, seed 42: CI 95% của recall, FPR và hiệu so với V0.",
+    "ttl_dependence": {
+      "sttl_rule": "Luật R_sttl: alert khi sttl >= a, a chọn trên TRAIN bằng luật DEC04 (ngưỡng lớn nhất giữ recall train >= 0.998). Kiểm khớp R1-sttl của simple-rule-baseline (a = 62); lệch thì ghi.",
+      "ttl_rule_overlap": "Tỷ lệ alert (V_B, seed 42, tại t_R) mà R_sttl cũng alert. Mô tả; trên testbed này mọi model recall cao đều có overlap cao, nên không dùng làm luật chọn.",
+      "benign_swap_fixed": "Thay (sttl, dttl, ct_state_ttl) = (31, 29, 0) trên mọi dòng V_B như #158: recall, FPR và tỷ lệ alert biến mất (alert gốc không còn alert sau nhiễu, trên số alert gốc).",
+      "hop_shift_both": "sttl, dttl cùng dịch k thuộc {-1, +1} (kẹp 0-255, ct_state_ttl giữ nguyên) như #158: recall, FPR, drop recall so với không nhiễu."
+    },
+    "ood_testbed": "Testbed OOD (#190) chưa có. Khi có sẽ khai báo protocol mới; lần chạy này không có phần OOD."
+  },
+  "variant_selection_rule": {
+    "scope": "Chỉ trên validation; không mở test. Chỉ áp cho V1-V4; V0 là đối chứng.",
+    "eligible_if_all": [
+      "E1: recall V_B (seed 42, t_R của biến thể) >= 0.995 (recall_target DEC04).",
+      "E2: FPR V_B (seed 42) <= FPR V_B của V0 (seed 42) + 0.0025.",
+      "E3: min recall V_B qua 5 seed >= 0.995.",
+      "E4: drop recall V_B dưới hop_shift_both -1 < 0.02 (2 điểm)."
+    ],
+    "ranking": "Trong các biến thể đủ điều kiện: recall V_B dưới benign_swap_fixed cao hơn trước, rồi FPR V_B thấp hơn, rồi ít feature hơn.",
+    "output": "Nếu có: 'đề xuất B cân nhắc <biến thể> cho shadow (cổng R1-R6 của data/protocols/model-promotion.v1.json)'. Nếu không: 'không biến thể nào đủ điều kiện; giữ DEC04'.",
+    "honesty_note": "V_B dùng cho luật chọn nên số V_B của biến thể được chọn lạc quan. Bước kiểm tiếp theo là shadow và cổng R1-R6, không phải số V_B."
+  },
+  "threshold_recalibration": {
+    "models": "Mọi biến thể, seed 42, train trên toàn bộ train (luồng S0). Kết luận chỉ đọc trên V0; biến thể khác mô tả.",
+    "stream": "Mọi dòng validation có đợt biết được, sắp theo (stime, record_id) tăng dần. P1 đến trước, P2 sau, nên ranh giới đợt nằm trong luồng.",
+    "blocks": "Khối liên tiếp 10000 dòng của luồng (khớp K_scope per_batch_of_10000_events của DEC04); khối cuối có thể thiếu. Khối 0 dùng ngưỡng cố định ở mọi chính sách và bị loại khỏi phép so sánh.",
+    "policies": {
+      "fixed": "t_R của biến thể (V0: t_R tính lại trong lần chạy; dòng bundle DEC04 dùng 0.617296224162088).",
+      "window_primary": "Với khối j >= 1: cửa sổ = 20000 dòng V_A cuối cùng có vị trí luồng nhỏ hơn đầu khối j (trễ nhãn 0 khối). Nếu cửa sổ có >= 50 attack: ngưỡng = max_recall_threshold(score, label, 0.998) trên cửa sổ; nếu không: giữ ngưỡng của khối trước (khởi đầu là t_R), đếm số khối giữ.",
+      "window_descriptive": "Mô tả, không dùng cho kết luận: cửa sổ 5000 và 50000 dòng V_A; trễ nhãn 1 khối (cửa sổ kết thúc trước đầu khối j-1); mục tiêu recall 0.995.",
+      "period_oracle": "Mô tả: ngưỡng DEC04 tính trên V_A cùng đợt (cần nhãn của cả đợt, kể cả tương lai), áp cho V_B của đợt đó."
+    },
+    "evaluation": "Trên các dòng V_B thuộc khối >= 1: TP/FP/FN/TN, recall, FPR, alert gộp và theo đợt; bảng theo khối (ngưỡng, attack, alert); CI cụm time15 của hiệu window - fixed (cùng mẫu cụm).",
+    "decision_rule_V0": "Ghi 'đề xuất thử hiệu chỉnh ngưỡng theo cửa sổ ở shadow' nếu window_primary trên V0 có recall gộp >= 0.995 VÀ (FPR fixed - FPR window >= 0.0025, HOẶC recall window - recall fixed >= 0.005 trong khi FPR window <= FPR fixed + 0.0025). Ngược lại ghi 'không đề xuất hiệu chỉnh theo cửa sổ'.",
+    "shift_arm_S1": {
+      "desc": "Mô tả, tái hiện bối cảnh #126: mỗi biến thể seed 42 train trên train ∩ P1 (Preprocessor fit trên train ∩ P1), ngưỡng cố định = max_recall_threshold(V_A ∩ P1, 0.998). Chấm trên luồng chỉ gồm dòng P2 của validation với cùng khối/cửa sổ như trên (khối 0 dùng ngưỡng P1).",
+      "reported": "recall/FPR V_B ∩ P2 khối >= 1: fixed vs window_primary; ngưỡng cần để đạt recall 0.995 trên V_B ∩ P2 (để so với 0,426 của #126; #126 chọn ngưỡng ở recall 0,995, ở đây 0,998)."
+    }
+  },
+  "label_separation": "label và attack_cat chỉ dùng làm y khi train, trong hàm chấm và để tính ngưỡng trên V_A; không là feature. stime chỉ dùng để chia đợt, sắp luồng và tạo cụm; Preprocessor loại srcip, dstip, stime, ltime, label, attack_cat. Không đọc srcip/dstip.",
+  "no_tuning": "Không đổi siêu tham số, seed, biến thể, kích thước khối/cửa sổ, luật ngưỡng hay luật chọn sau khi xem kết quả. Kết quả không đạt vẫn ghi report.",
+  "scope_of_conclusions": "Mọi kết luận là đề xuất cho B. Không đổi model production, feature list, ngưỡng DEC04, policy, bundle hay registry. Model mới chỉ được đề xuất đi shadow và cổng R1-R6.",
+  "compute": "Một máy thuê Vast CPU, label soc-ttl-recal, hủy ngay khi xong hoặc lỗi. Không train trên máy cá nhân. CI chỉ chạy chế độ --smoke trên dữ liệu tổng hợp nhỏ.",
+  "outputs": "ml/reports/v1.0.0-B-ttl-ablation-recal/: ttl-ablation-recal.json, summary.md, recal-blocks.csv, README.md, rebuild-hash-check.json, run-log.txt. Không commit model hay score từng dòng; bản thô lưu ngoài repo."
+}
