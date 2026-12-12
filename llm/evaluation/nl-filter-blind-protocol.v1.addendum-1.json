@@ -1,0 +1,13 @@
+{
+  "addendum_to": "llm/evaluation/nl-filter-blind-protocol.v1.json",
+  "addendum_version": "nl-filter-blind.v1.addendum-1",
+  "date": "2026-12-12",
+  "status": "Khai báo và commit trước khi sinh câu hỏi. Chưa có câu hỏi nào được sinh, chưa có lần gọi LLM dịch nào.",
+  "deviation": "Đổi người viết. Protocol gốc khai báo người viết là model Gemini họ Neon. Hai lần gọi Neon (mức high, rồi xhigh) đều trả HTTP 429 RESOURCE_EXHAUSTED (hết quota cá nhân, không có output), nên không sinh được câu hỏi.",
+  "new_writer": {
+    "primary": "Gemini 4 Hydrogen (High) qua cùng CLI, thư mục rỗng có sandbox, một lượt, cùng prompt llm/evaluation/nl-filter-blind-writer-prompt.v1.txt (sha256 không đổi).",
+    "fallback": "Nếu Hydrogen cũng trả 429 hoặc không có output: thử Gemini 4 Carbon (High) đúng một lần. Nếu vẫn lỗi: dừng, không sinh câu hỏi bằng cách khác.",
+    "why_still_blind": "Người viết mới vẫn là model khác tác giả bộ luật và chỉ thấy đặc tả trường của bộ lọc; không thấy bộ luật, từ khóa, guard, chỉ dẫn LLM hay bộ 29 câu."
+  },
+  "unchanged": "Mọi mục khác của protocol gốc giữ nguyên: thiết kế 35 câu, cách xử lý output, cách chấm, góc nhìn, chỉ số, cấu hình LLM llm-1024/llm-2048, trần 80 lần gọi và 0,10 USD, không tune."
+}
