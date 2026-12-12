@@ -302,6 +302,7 @@ e48d3d72c2b0d91f91bf085b1276eda91bc53e8f779e903d2ef7693bc03d7a17  handoffs/v0.6.
 9ff2d48269d35e5385656f1099f32c88991e5e45dd6e5716e93270502aa9fd2b  handoffs/v1.0.0/v1.0.0-A-encoding-check-demo-cohort-20261208.md
 68b62ea367af4bfb14480388d40770bb97221a3eb2bc7bc4370c874325b84004  handoffs/v1.0.0/v1.0.0-A-evidence-index-20261203.md
 382a4890eff5c8f55b61f9272776aa70eea205b12282470a4e8113538d5cd259  handoffs/v1.0.0/v1.0.0-A-reproducible-evaluator.md
+c14a65b3af1666aa3c6ca8e6acf660636477582c201cae4d112fb3e5722b5924  handoffs/v1.0.0/v1.0.0-B-v3-candidate-20261212.md
 6a57a62c63440e30878f3ac2d051ebdc1ef7d9920f33ffa175cff3f59e085086  handoffs/v1.0.0/v1.0.0-D-ai-assisted-review-20261202.md
 4fdc2b9f3711a514e218bc46957811c0b14980f42fa0416caffa08b41d97d72d  handoffs/v1.0.0/v1.0.0-D-audit-followup-20261202.md
 cc2831c5ef3e62610c81aeee0f1e297776a39b95859aa59cc5622513235cf966  handoffs/v1.0.0/v1.0.0-D-blind-relevance-20261203.md
@@ -641,6 +642,18 @@ a122f2f46c5925d475ebd696c9f38fb031f21a8b3cc00384867a405a0074860d  ml/reports/v1.
 841c3e896283a8b6f3dbb0cc4a0aacabf55a509b370df364e16e89e009a1d2dd  ml/reports/v1.0.0-B-ttl-ablation-recal/run-log.txt
 1015b0ffda8ed1061e0a859878b0d99f9f1c8886ad0d9281c12a59c7491a379f  ml/reports/v1.0.0-B-ttl-ablation-recal/summary.md
 629f1ff1ce42c2209cf5928b6d80d5988f7f54267dc3f9bb825ad213d33cbd57  ml/reports/v1.0.0-B-ttl-ablation-recal/ttl-ablation-recal.json
+0ca3ee72a93cca798f23ec153d3b9937e97860e40d33241406010c31c3a07737  ml/reports/v1.0.0-B-v3-candidate/README.md
+d91683202b73daffd8cfcbb45c1fda5c60064707632ace14e99d0411ad6912b3  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/manifest.json
+cb663dcdcb557aff468c03df41d71dcff4779fea1707a6f471a003b90c93720d  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/metadata.json
+d7575ab670ab8e4d59d1d99008b62e16d31e1913f8ecc10890a4326c4e09edbb  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/model.joblib
+ecb633d8823fbfb034e2ac044c4d4ff923215ad9843b0046b07fc08d28d86998  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/preprocessor.joblib
+6e57820140e8d2968ada8186d97e9ab144026f6230b63d621cc1c79881beefa2  ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42/training_receipt.json
+b070ebd343b192aa336f30fb5eb55f98d6fd8ff8b5b24a5350ec5145076c3832  ml/reports/v1.0.0-B-v3-candidate/cv-folds.csv
+d49aec384c4b6c225fd4e8a62a4c50ef5fe246a7d57691b128859ccec971aa15  ml/reports/v1.0.0-B-v3-candidate/ns3-appendix.json
+a122f2f46c5925d475ebd696c9f38fb031f21a8b3cc00384867a405a0074860d  ml/reports/v1.0.0-B-v3-candidate/rebuild-hash-check.json
+338474995f1636ccc0dfb07c004bef8edfc3a7b21ab2e6d3629f2980f4417db9  ml/reports/v1.0.0-B-v3-candidate/run-log.txt
+eeb9e995c99cd4b5e2e3cf6620df623caad5d335a60cbd6240997f36f6d2ecd4  ml/reports/v1.0.0-B-v3-candidate/summary.md
+f1f4ca72b1b9cc8568a8a54a96649f2ac5fd34d42d78251c3d4f4bdce1b2bc31  ml/reports/v1.0.0-B-v3-candidate/v3-candidate.json
 0f5f7b7f0e48e13f3f3dcccb580cf5d6f6c34aeb777b254c7dcb7ba99f5c1c60  ml/reports/validation-serving-fix.json
 83c86f379674671fb9c501d49b49a40a30e21cf7c1255e98af07a2e44553d876  ml/reports/verification-serving-fix.json
 550d4f2ab6b82165ec8a11259956c69c931835c0487e3be7dbfce1319275638a  ml/requirements-test.txt
@@ -800,7 +813,7 @@ c1647f6162e4630cb8c4887bcfea5a358440dc3c795f9e8e1dc7ab80d33498f9  tests/ml/test_
 14d08ce855dbe5827ae3a2ab777401a27e5b2ffdfe667307bed332176b15935a  tests/ml/test_ttl_ablation_recal.py
 cb3fb6778eb53f3895ffd306f3c8d7854e224226d9b98b04a37287c4f4069b3f  tests/ml/test_v030_43_bundle.py
 6a584c890272d2fe3c2d6b79c9771aae684a261fc308304200e9890b334f5d9a  tests/ml/test_v030_b.py
-e75ee564880c5573e4b666c7aa7fdcf2973f23778babbd0a8206cab81133d973  tests/ml/test_v3_candidate.py
+32c847be2a728663721bfd05e4d891f293dd51b5dd2d10045ce410f37a2958da  tests/ml/test_v3_candidate.py
 3f89ffd137bb05b43359fcaac77fe2277e3d045730f65f0e12f5c10110e82589  tests/prototype/conftest.py
 24108415a1dc90b3d37777f1cccec6bc8649c0f5287896e2328bc743757ae1f7  tests/prototype/test_a_trigger.py
 9f34d7f4f1e96a71b115e60c6e3a6a7023a44160e9d10a18ad180850bd785a04  tests/prototype/test_dashboard_root.py
@@ -899,9 +912,9 @@ dd2d150251faa01677b806fe61e7f78ac3bef741864ec2fb25406dd07e16b2a2  evaluation/rep
 f217efb0c990aa2328862f334edb9cba0de124da5c990ea9bd14fe57610522de  evaluation/reports/v1.0.0-A-simple-rule-baseline/summary.md
 9020167f52a0b268e77c4119be944bb6047469b7bd64bc462a9c5c37e55248e4  evaluation/simple_rule_baseline.py
 5ef08accf95ff773bfaab982e1131b062098071f791508a508725ec21708df23  tests/evaluation/test_simple_rule_baseline.py
-53832ab3696c00d721680f236c924ab3417aafeea58cb4ac4ee057eebac215ec  ml/feature_parity.py
+ee91e8cce68c0ea09fc4be7cc4168821adc75b4be596370f01230dcf6890ad31  ml/feature_parity.py
 86999f337e379431393d15bbbfc51e24b58e233a4817d4d939ce3246d0650b72  ml/reports/v1.0.0-B-feature-parity/README.md
-406e627e3ebd065419420e6dd862f07d8fd922ba6bfa4b95bb7b6c3809dc763f  ml/reports/v1.0.0-B-feature-parity/feature-parity.json
+e605f4318938593d2100ef74076a520ec08bae12574ead11347216a8b7311f1c  ml/reports/v1.0.0-B-feature-parity/feature-parity.json
 ffecdf48c001234e5a00a9d302f1ee1cc9dfbfc5e28d1118e27504113640cc74  ml/reports/v1.0.0-B-feature-parity/protocol.v1.json
 a75ca7d29c449cc55adf10167cd8c93569001fb7991209161ab8d07ca6e9c10f  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rebuild-hash-check.json
 d5fdf0eba0c189b8cb0f602e082cbb16b0e9e6edcb7839806426599e32d2429c  ml/reports/v1.0.0-B-feature-parity/vast-20261210/rescore-validation.json

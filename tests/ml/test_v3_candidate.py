@@ -182,3 +182,26 @@ def test_smoke_bundle_loads_with_adapter(smoke_report):
     for c in ("proto", "state", "service"):
         event["features"][c] = "tcp" if c == "proto" else "-"
     assert adapter.predict(event)["status"] == "error"
+
+
+def test_committed_bundle_loads_and_ignores_ttl():
+    """Bundle V3 seed 42 đã commit: load qua adapter (kiểm hash), đúng schema, bằng chứng R3, bất biến TTL."""
+    from ml.adapter import PredictionAdapter
+
+    bundle = ROOT / "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42"
+    if not (bundle / "manifest.json").is_file():
+        pytest.skip("bundle chưa commit")
+    adapter = PredictionAdapter(bundle)
+    metadata = json.loads((bundle / "metadata.json").read_text(encoding="utf-8"))
+    assert adapter.model_version == v3c.MODEL_VERSION
+    assert len(adapter.event_feature_columns) == 43 and len(adapter.model_feature_columns) == 40
+    assert not set(adapter.model_feature_columns) & {"sttl", "dttl", "ct_state_ttl"}
+    vb = metadata["evaluation"]["at_threshold"]["V_B"]
+    assert vb["threshold"] == adapter.threshold == metadata["threshold"]
+    assert vb["recall"] >= 0.995
+    rng = np.random.default_rng(1)
+    frame = pd.DataFrame({c: rng.random(20) * 100 for c in adapter.event_feature_columns})
+    frame["proto"], frame["state"], frame["service"] = "tcp", "FIN", "-"
+    base = adapter.predict_proba_df(frame).to_numpy()
+    for perturb in v3c.PERTURBATIONS.values():
+        assert np.array_equal(adapter.predict_proba_df(perturb(frame)).to_numpy(), base)
