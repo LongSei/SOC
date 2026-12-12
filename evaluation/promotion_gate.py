@@ -1,7 +1,11 @@
-"""Gate nâng model từ shadow lên production (protocol data/protocols/model-promotion.v1.json).
+"""Gate nâng model từ shadow lên production (protocol data/protocols/model-promotion.v2.json).
 
 Gate chỉ đọc registry, bundle, bằng chứng validation và online-report của nhánh shadow, rồi trả quyết định.
 Gate không sửa registry, không đổi cấu hình server; đổi stage là PR do người duyệt.
+
+Protocol v2 (thay v1, R2-R5 giữ nguyên) thêm hai trường registry tùy chọn: ``rollback_target`` (đích rollback,
+tối đa một entry, ở stage shadow) và ``promotion_blocked`` ({reason, until}); R6 trượt nếu PR đưa entry có
+``promotion_blocked`` (ở base hoặc head) lên production.
 
     python -m evaluation.promotion_gate validate --registry ml/registry/models.v1.json
     python -m evaluation.promotion_gate gate --registry R --candidate VERSION --shadow-report online-report.json \
@@ -28,7 +32,7 @@ REQUIRED_SHADOW_ACCEPTANCE = (
     "parity_passed_all_cohorts",
     "no_prediction_error_reported_as_not_flagged",
 )
-PROTOCOL_PATH = Path("data/protocols/model-promotion.v1.json")
+PROTOCOL_PATH = Path("data/protocols/model-promotion.v2.json")
 
 
 def sha256_file(path: Path) -> str:
@@ -76,6 +80,7 @@ def validate_registry(registry: Any) -> List[str]:
         return errors + ["models phải là danh sách không rỗng"]
     seen = set()
     production = []
+    rollback_targets = []
     for index, model in enumerate(models):
         where = f"models[{index}]"
         if not isinstance(model, dict):
@@ -104,9 +109,28 @@ def validate_registry(registry: Any) -> List[str]:
             evidence = model.get("validation_evidence")
             if not isinstance(evidence, dict) or not {"file", "pointer"} <= set(evidence):
                 errors.append(f"{version}: validation_evidence cần file và pointer")
+        if "rollback_target" in model:
+            rollback_targets.append(version)
+            if model["rollback_target"] is not True:
+                errors.append(f"{version}: rollback_target chỉ nhận true")
+            if stage != "shadow":
+                errors.append(f"{version}: rollback_target phải ở stage shadow, đang {stage!r}")
+        if "promotion_blocked" in model:
+            errors.extend(f"{version}: {e}" for e in _promotion_blocked_errors(model["promotion_blocked"]))
+            if stage == "production":
+                errors.append(f"{version}: promotion_blocked nên không được ở production")
     if len(production) != 1:
         errors.append(f"Cần đúng một model production, đang có {len(production)}: {production}")
+    if len(rollback_targets) > 1:
+        errors.append(f"Tối đa một rollback_target, đang có {len(rollback_targets)}: {rollback_targets}")
     return errors
+
+
+def _promotion_blocked_errors(value: Any) -> List[str]:
+    if not isinstance(value, dict):
+        return ["promotion_blocked phải là object {reason, until}"]
+    return [f"promotion_blocked cần {key} là chuỗi không rỗng" for key in ("reason", "until")
+            if not isinstance(value.get(key), str) or not value.get(key).strip()]
 
 
 def model_entry(registry: Dict[str, Any], version: str) -> Optional[Dict[str, Any]]:
@@ -307,6 +331,11 @@ def check_transition(base: Dict[str, Any], head: Dict[str, Any],
         old_in_head = model_entry(head, old["model_version"])
         if not old_in_head or old_in_head.get("stage") not in ("retired", "shadow"):
             failures.append(f"Production cũ {old['model_version']} phải chuyển sang retired hoặc shadow")
+        # Protocol v2: chặn do người khai báo; gỡ chặn là PR riêng, nên kiểm cả base lẫn head.
+        for side, entry in (("base", base_new), ("head", new)):
+            if isinstance(entry, dict) and "promotion_blocked" in entry:
+                reason = entry["promotion_blocked"].get("reason") if isinstance(entry["promotion_blocked"], dict) else None
+                failures.append(f"{new['model_version']} có promotion_blocked ở registry {side}: {reason!r}")
     return {"gate": "R6_transition", "production_changed": changed,
             "base_production": (old or {}).get("model_version"), "head_production": (new or {}).get("model_version"),
             "passed": not failures, "failures": failures}
