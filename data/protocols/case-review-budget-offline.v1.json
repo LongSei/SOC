@@ -1,0 +1,106 @@
+{
+  "protocol_version": "soc-case-review-budget-offline-v1",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-12",
+  "related": "Issue #191. Tái dùng code gom và nối dòng của data/protocols/alert-grouping-offline.v1.json (#175); không sửa protocol đó.",
+  "audience": "Số liệu để nhóm quyết định có nên đưa case và ngân sách review vào sản phẩm sau v1.0.0. Reviewer: B (ngưỡng), C (case trong sản phẩm). Không đổi contract, model, policy hay app trong PR này.",
+  "question": "Nếu analyst review theo case (host + cửa sổ thời gian) với ngân sách B case mỗi chu kỳ, thì ngưỡng cố định t_R và một bộ điều chỉnh ngưỡng online đơn giản khác nhau thế nào về số chu kỳ vượt B, recall theo case tấn công, flow tấn công nằm ngoài ngân sách và độ trễ phát hiện; và bộ điều chỉnh có nâng ngưỡng làm mất case tấn công khi lưu lượng tấn công tăng vọt không?",
+  "tool": "evaluation/case_review_budget.py",
+  "safety_rule": {
+    "stored_alerts": "Tập alert lưu trữ cố định: mọi flow có score >= t_R. Ngân sách và bộ điều chỉnh không xóa, không ẩn, không đổi score hay priority của alert nào; mọi alert vẫn lưu và xem được.",
+    "budget_meaning": "Ngân sách chỉ quyết định thứ tự review: B case đầu của mỗi chu kỳ vào hàng 'trong ngân sách'; case và alert còn lại vẫn trong hàng đợi, xem được, chỉ xếp sau.",
+    "controller_floor": "Ngưỡng điều khiển không xuống dưới t_R, nên hàng review luôn là tập con của alert lưu trữ; ngưỡng không vượt t_H.",
+    "spike": "Kịch bản tăng vọt được đo riêng: nếu bộ điều chỉnh nâng ngưỡng và làm mất case tấn công so với ngưỡng cố định, report ghi rõ, không che."
+  },
+  "precondition_checked_before_declaring": {
+    "what_was_read": "Chỉ cột stime của validation (nối raw qua source_file/source_row như #175). Không đọc score hay nhãn khi chọn đơn vị chu kỳ.",
+    "time_span": "P1 (stime trước 2015-02-01 UTC, như #126): 102357 flow, 2015-01-22 11:50 đến 2015-01-23 00:25 UTC, khoảng 12,6 giờ, 51 bin 15 phút có flow. P2: 103584 flow, 2015-02-18 00:23 đến 12:21 UTC, khoảng 12,0 giờ, 49 bin 15 phút có flow. stime đọc được 205941/205941.",
+    "cycle_choice": "Chu kỳ theo ngày cho 2 chu kỳ, theo giờ cho 27 chu kỳ (quá ít để tách phần chọn bước và phần đánh giá). Chọn chu kỳ 15 phút: khoảng 100 chu kỳ, khoảng 2000 flow validation mỗi chu kỳ. Lựa chọn dựa trên độ dài dữ liệu, không dựa trên kết quả."
+  },
+  "inputs": {
+    "scores_ids_ground_truth": "Như data/protocols/base-rate-precision.v1.json (cùng file, cùng sha256, kiểm lại mỗi lần chạy).",
+    "raw_csv": "Bốn file raw UNSW-NB15_1..4.csv, kiểm sha256 theo data/manifests/unsw-nb15-kaggle-v1/file_manifest.csv; đọc srcip, dstip, stime.",
+    "thresholds": "t_R = 0.617296224162088 và t_H = 0.9496288076093665 theo DEC04 (docs/decisions.yaml). Không chọn ngưỡng mới."
+  },
+  "subset": "validation_all (V_A + V_B, 205941 dòng), sắp theo stime. Không mở test. Không train, không chấm lại model.",
+  "cycles": {
+    "length_minutes": 15,
+    "rule": "Chu kỳ = bin cố định theo epoch floor(stime / 900). Mỗi đợt (P1, P2) gồm mọi bin từ bin của flow sớm nhất đến bin của flow muộn nhất; bin không có flow (nếu có) là chu kỳ 0 case. Không có chu kỳ trong khoảng trống giữa hai đợt.",
+    "segments": {
+      "calibration": "floor(n_P1 / 2) chu kỳ đầu của P1 (P1 đầu). Chỉ dùng để tính mức B và chọn bước điều chỉnh.",
+      "E1": "Các chu kỳ P1 còn lại (P1 sau).",
+      "E2": "Mọi chu kỳ P2.",
+      "evaluation": "E1 rồi E2 liên tục; trạng thái bộ điều chỉnh mang qua khoảng trống giữa hai đợt. Báo riêng E1, E2 và gộp."
+    }
+  },
+  "case_definition": {
+    "primary": {"name": "src_5m", "key": "srcip", "window_minutes": 5},
+    "sensitivity": {"name": "pair_5m", "key": "cặp có thứ tự (srcip, dstip)", "window_minutes": 5},
+    "rule": "Case = khóa host + cửa sổ cố định floor(stime / 300), chỉ gồm flow có score >= ngưỡng đang dùng trong chu kỳ đó. Cửa sổ 5 phút nằm trọn trong một chu kỳ 15 phút. #175 không khai báo cấu hình tốt nhất; ở đây khai báo rõ: srcip là thực thể analyst điều tra, 5 phút là cửa sổ giữa của #175; cặp 5 phút là phân tích độ nhạy.",
+    "case_score": "Score lớn nhất của flow trong case.",
+    "review_order": "Trong mỗi chu kỳ, case xếp theo case_score giảm dần, hòa: số flow giảm dần, rồi mã nhóm nội bộ. B case đầu là 'trong ngân sách'.",
+    "label_use": "Bước gom và bộ điều chỉnh chỉ nhận score, srcip, dstip, stime. Nhãn chỉ dùng sau đó để đo. Có test chứng minh ngưỡng và case không đổi khi hoán vị nhãn."
+  },
+  "budget": {
+    "levels": "B lấy từ số case mỗi chu kỳ tại t_R trên các chu kỳ calibration (không dùng nhãn): phân vị 50, 75, 90, làm tròn lên, tối thiểu 1. Mức trùng nhau chỉ chạy một lần và ghi lại.",
+    "per_case_definition": "Mức B tính riêng cho từng định nghĩa case."
+  },
+  "methods": {
+    "fixed_tR": "Ngưỡng cố định t_R; review B case đầu mỗi chu kỳ. Đây là phương án so sánh chính.",
+    "fixed_tH": "Tham khảo: ngưỡng cố định t_H; review B case đầu. Không dùng để chọn gì.",
+    "no_budget_tR": "Tham khảo cận trên: mọi case tại t_R đều được review.",
+    "add": {
+      "rule": "Cập nhật cộng sau mỗi chu kỳ k: t_{k+1} = clip(t_k + eta * (n_k - B) / B, t_R, t_H), n_k = số case tại t_k trong chu kỳ k.",
+      "eta_grid": [0.002, 0.005, 0.01, 0.02, 0.05]
+    },
+    "mul": {
+      "rule": "Cập nhật nhân trên odds của ngưỡng: logit(t_{k+1}) = logit(t_k) + eta * ln((n_k + 1) / (B + 1)), rồi clip vào [t_R, t_H].",
+      "eta_grid": [0.05, 0.1, 0.2, 0.5, 1.0]
+    },
+    "online": "Ngưỡng của chu kỳ k chỉ phụ thuộc số case của các chu kỳ trước k. Không nhìn trước."
+  },
+  "step_selection": {
+    "where": "Chỉ trên chu kỳ calibration, chạy từ t_0 = t_R. Không chọn trên E1/E2, không chọn sau khi nhìn cả chuỗi.",
+    "criterion": "Không dùng nhãn: nhỏ nhất trung bình |n_k - B| trên chu kỳ calibration; hòa: eta nhỏ hơn. Chọn riêng cho mỗi (định nghĩa case, B, bộ điều chỉnh).",
+    "report_all": "Báo kết quả đánh giá của mọi eta trong lưới để thấy độ nhạy, nhưng chỉ eta đã chọn là kết quả chính."
+  },
+  "start_modes": {
+    "cold": "Ngưỡng tại chu kỳ đánh giá đầu tiên là t_R (không có lịch sử).",
+    "warm": "Ngưỡng tại chu kỳ đánh giá đầu tiên là ngưỡng bộ điều chỉnh đạt được sau khi chạy hết chu kỳ calibration với eta đã chọn.",
+    "report": "Báo cả hai."
+  },
+  "metrics": {
+    "per_method_and_segment": [
+      "số chu kỳ, số chu kỳ có n_k > B và tỷ lệ",
+      "số case, case trong ngân sách, case ngoài ngân sách; case trong ngân sách không chứa flow tấn công",
+      "ngưỡng: trung bình, max, số chu kỳ ở t_H",
+      "recall theo case tấn công: case tấn công tham chiếu có ít nhất một flow tấn công nằm trong case trong ngân sách; kèm recall trong hàng (mọi case tại ngưỡng đang dùng) và recall lưu trữ (tại t_R)",
+      "flow tấn công: tổng; trong case trong ngân sách; ngoài ngân sách chia ba loại: alert lưu trữ nhưng thuộc case ngoài ngân sách, alert lưu trữ nhưng dưới ngưỡng điều khiển (t_R <= score < t_k), không phải alert (score < t_R)",
+      "độ trễ phát hiện: số đợt tấn công, số được phát hiện, trung vị/p90/max phút, số không phát hiện"
+    ],
+    "reference_attack_case": "Nhóm flow nhãn attack (mọi score) theo cùng khóa và cửa sổ 5 phút của định nghĩa case. Mẫu số của recall theo case.",
+    "attack_episode": "Chuỗi cửa sổ 5 phút liên tiếp của cùng khóa có flow nhãn attack, trong một đoạn đánh giá. Phát hiện khi một case trong ngân sách của khóa đó, trong chuỗi đó, chứa flow tấn công. Độ trễ = cuối chu kỳ của lần phát hiện đầu trừ stime flow tấn công đầu tiên của chuỗi (review xảy ra cuối chu kỳ).",
+    "threshold_curve": "Lưới ngưỡng t_R, 0.62, 0.63, ..., 0.94, t_H trên chu kỳ đánh giá: tổng số alert và tổng số case; mỗi bước: alert giảm, case giảm, số chu kỳ có case tăng, số bước case không giảm trong khi alert giảm (bậc phẳng), bước giảm case lớn nhất. Gom theo cửa sổ cố định cho số case không tăng khi tăng ngưỡng theo cấu trúc; câu hỏi là case có giảm đều hay theo bậc."
+  },
+  "spike_scenario": {
+    "definition": "Chu kỳ tăng vọt = chu kỳ đánh giá có số flow nhãn attack (mọi score) >= phân vị 90 của số flow attack mỗi chu kỳ đánh giá. Nhãn chỉ dùng để chọn tập đo, không vào bộ điều chỉnh. Báo cả chu kỳ ngay sau chu kỳ tăng vọt (bộ điều chỉnh phản ứng trễ một chu kỳ).",
+    "metrics": [
+      "ngưỡng trung bình và max của bộ điều chỉnh trên chu kỳ tăng vọt và chu kỳ ngay sau",
+      "case tấn công tham chiếu trong ngân sách theo fixed_tR và theo bộ điều chỉnh; số case fixed_tR giữ mà bộ điều chỉnh mất, và ngược lại",
+      "flow tấn công lưu trữ nhưng dưới ngưỡng điều khiển trên các chu kỳ này"
+    ]
+  },
+  "anonymization": "Không ghi IP hay khóa host trong output. Chu kỳ ghi bằng chỉ số và mốc giờ UTC; chỉ có số đếm tổng hợp.",
+  "outputs": "evaluation/reports/v1.0.0-A-case-review-budget/: case-review-budget.json (tổng hợp), README.md (tiếng Việt). Không commit dữ liệu từng dòng.",
+  "reporting_rules": [
+    "Báo đủ mẫu số, mọi mức B, mọi phương pháp, cả khởi động lạnh và ấm, kể cả khi kết quả xấu.",
+    "Không gán đạt/không đạt. Không đổi eta, B hay định nghĩa sau khi xem kết quả; phân tích thêm sau khi xem kết quả phải ghi là không khai báo trước."
+  ],
+  "limitations_declared": [
+    "Testbed chỉ có 4 IP tấn công trong một /24 (#175), nên số case tấn công mỗi chu kỳ bị chặn trên bởi số host; khóa srcip cho rất ít case.",
+    "Validation là mẫu khoảng 10% flow sau dedup, không liên tục theo thời gian; số case mỗi chu kỳ thưa hơn luồng thật.",
+    "Chỉ khoảng 25 giờ dữ liệu, hai đợt cách nhau gần 4 tuần; calibration chỉ khoảng 6 giờ đầu của P1.",
+    "Host chỉ dùng offline trong evaluator; Event v1 không có host nên sản phẩm chưa gom được."
+  ]
+}
