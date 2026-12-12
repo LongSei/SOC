@@ -13,6 +13,9 @@
 #   DURATION      thoi luong mo phong (mac dinh 120)
 #   SEED          seed (mac dinh 42)
 #   BUNDLE        thu muc bundle DEC04 (bat buoc de cham diem)
+#   CSMA_DELAY_US delay kenh CSMA (mac dinh 100; ban dau 2000, xem protocol
+#                 attack-testbed-fidelity.v1 S4)
+#   ISN_SEED      seed hau xu ly ISN TCP (mac dinh = SEED; "off" de tat, S2)
 #   REF_PCAP,REF_CSV  pcap goc UNSW + CSV goc (tuy chon, cho fidelity)
 #   REPO_ROOT     goc repo SOC (mac dinh suy tu vi tri script)
 set -eu
@@ -22,6 +25,8 @@ REPO_ROOT="${REPO_ROOT:-$(cd "$HERE/../.." && pwd)}"
 WORK="${WORK:-$PWD/ns3-testbed-work}"
 DURATION="${DURATION:-120}"
 SEED="${SEED:-42}"
+CSMA_DELAY_US="${CSMA_DELAY_US:-100}"
+ISN_SEED="${ISN_SEED:-$SEED}"
 PY="${PYTHON:-python3}"
 RUN_ID="${RUN_ID:-attack-testbed-modeB-$SEED}"
 mkdir -p "$WORK"
@@ -47,14 +52,23 @@ fi
 cp "$HERE/scenarios/attack_testbed_modeB.cc" "$NS3_DIR/scratch/"
 cp "$HERE/scenarios/attack_testbed_modeA_tap.cc" "$NS3_DIR/scratch/" || true
 ( cd "$NS3_DIR" && ./ns3 build attack_testbed_modeB )
-( cd "$NS3_DIR" && ./ns3 run "attack_testbed_modeB --duration=$DURATION --seed=$SEED --pcap=$WORK/modeB" )
+( cd "$NS3_DIR" && ./ns3 run "attack_testbed_modeB --duration=$DURATION --seed=$SEED --csmaDelayUs=$CSMA_DELAY_US --pcap=$WORK/modeB" )
 
-PCAP="$(ls -1 "$WORK"/modeB-*.pcap 2>/dev/null | head -1 || true)"
+PCAP="$(ls -1 "$WORK"/modeB-[0-9]*.pcap 2>/dev/null | head -1 || true)"
 if [ -z "$PCAP" ]; then log "Khong thay pcap che do B; dung."; exit 5; fi
 log "pcap che do B: $PCAP"
 
+# 1b) ns-3 luon dung ISN 0: cong offset co dinh theo huong vao seq/ack (S2).
+if [ "$ISN_SEED" != "off" ]; then
+  "$PY" -m simulator.attack_testbed.pcap_isn --seed "$ISN_SEED" "$PCAP" "$WORK/modeB-isn.pcap"
+  FEAT_PCAP="$WORK/modeB-isn.pcap"
+else
+  FEAT_PCAP="$PCAP"
+fi
+log "pcap dung trich feature: $FEAT_PCAP"
+
 # 2) Trich feature tu pcap.
-bash "$HERE/pcap_to_features.sh" "$PCAP" "$WORK/features"
+bash "$HERE/pcap_to_features.sh" "$FEAT_PCAP" "$WORK/features"
 
 # 3) Fidelity (tuy chon).
 if [ -n "${REF_PCAP:-}" ] && [ -n "${REF_CSV:-}" ]; then
