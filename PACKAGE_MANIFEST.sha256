@@ -230,6 +230,8 @@ dafef836ace87e5fa1a6cf56f5c73b381364a3ca46b762ce805e1c1c45a19a23  evaluation/rep
 2696cc70df15f1a8c8681fb2067fd2c069d8f234855f3b2b1ba47881223a431e  evaluation/reports/v0.6.0-A-load-smoke/first/attempts.jsonl
 1dab8590b5d1079f40c16cac1a89518c874607329e7af23468a8d43fe0be40a4  evaluation/reports/v0.6.0-A-load-smoke/first/run_report.json
 b47164bf090d20d5f7b9c171b17df2fd0e8a73d060032fe1f1f32ef4872caa86  evaluation/reports/v0.6.0-A-load-smoke/integration_report.json
+da5cf8c4356614c53af54e3c69033d81a10c1d4dd8b6de5f89346c1ac7fd73ed  evaluation/reports/v1.0.0-A-audit-sampling/audit-sampling.csv
+13f892ee73ba327e1f775ddaf100a2b8c0de8a1129689207815c92a715cf7e53  evaluation/reports/v1.0.0-A-audit-sampling/audit-sampling.json
 0758d3a4d458f024e16f0936db3349d964ae46c205849760834e45d445e33dfc  evaluation/reports/v1.0.0-A-evidence-index/index.json
 8d13b09dedcadee82feecd945735cc548011034c9836b9a8dedb9cea82fa5469  evaluation/reports/v1.0.0-A-evidence-index/index.md
 8594124221c8024231ef45285309a59549e4b82cc3b2229de5058b8f07d146ab  evaluation/reports/v1.0.0-A-missingness-encoding/README.md
