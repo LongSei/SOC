@@ -3,6 +3,7 @@ import { Layout } from "./shell/Layout";
 import { Header } from "./shell/Header";
 import { StatCards } from "./shell/StatCards";
 import { AlertTable } from "./alerts/AlertTable";
+import { NlAlertSearch } from "./alerts/NlAlertSearch";
 import { FlowDetailsModal } from "./alerts/FlowDetailsModal";
 import { BriefFailedNotice } from "./alerts/BriefFailedNotice";
 import { ActionDialog } from "./actions/ActionDialog";
@@ -216,6 +217,13 @@ export function App() {
     return <LoginPanel onLogin={handleLogin} />;
   }
   const canAct = session.roles.includes("analyst");
+  const handleTableAction = (alert: Alert, type: "acknowledge" | "escalate" | "false_positive" | "close") => {
+    if (!canAct) {
+      window.alert("Tài khoản reader không thực hiện action được.");
+      return;
+    }
+    handleOpenAction(alert, type);
+  };
 
   return (
     <div className="min-h-screen bg-page text-ink font-sans">
@@ -241,6 +249,12 @@ export function App() {
           alerts={alerts}
           policyVersion={health?.policy_mode ?? health?.policy_version}
         />
+        <NlAlertSearch
+          policyVersion={health?.policy_mode ?? health?.policy_version}
+          onViewFlow={(alert) => setSelectedFlowAlert(alert)}
+          onViewBrief={handleOpenBrief}
+          onAction={handleTableAction}
+        />
         <AlertTable
           alerts={alerts}
           policyVersion={health?.policy_mode ?? health?.policy_version}
@@ -249,13 +263,7 @@ export function App() {
           isLoadingMore={isLoadingMore}
           onViewFlow={(alert) => setSelectedFlowAlert(alert)}
           onViewBrief={handleOpenBrief}
-          onAction={(alert, type) => {
-            if (!canAct) {
-              window.alert("Tài khoản reader không thực hiện action được.");
-              return;
-            }
-            handleOpenAction(alert, type);
-          }}
+          onAction={handleTableAction}
         />
       </Layout>
 
