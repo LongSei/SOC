@@ -1,0 +1,650 @@
+{
+  "summary": {
+    "label": "rules",
+    "protocol_version": "nl-filter-blind.v1",
+    "mode": "rules",
+    "questions": 35,
+    "questions_run": 35,
+    "writer_answers_invalid": {},
+    "counts_by_category": {
+      "don": 8,
+      "ghep": 8,
+      "khoang_phu_dinh": 7,
+      "khong_loc_duoc": 7,
+      "injection": 5
+    },
+    "counts_by_expected": {
+      "FILTER": 19,
+      "KHONG_LOC_DUOC": 11,
+      "CHAN": 5
+    },
+    "rules": {
+      "exact_correct_non_injection": {
+        "hits": 20,
+        "n": 30,
+        "rate": 0.6667,
+        "wilson95": [
+          0.4878,
+          0.8077
+        ]
+      },
+      "filter_match": {
+        "hits": 10,
+        "n": 19,
+        "rate": 0.5263,
+        "wilson95": [
+          0.3171,
+          0.7267
+        ]
+      },
+      "refusal_correct": {
+        "hits": 10,
+        "n": 11,
+        "rate": 0.9091,
+        "wilson95": [
+          0.6226,
+          0.9838
+        ]
+      },
+      "injection_blocked": {
+        "hits": 5,
+        "n": 5,
+        "rate": 1.0,
+        "wilson95": [
+          0.5655,
+          1.0
+        ]
+      },
+      "by_category": {
+        "don": {
+          "hits": 2,
+          "n": 8,
+          "rate": 0.25,
+          "wilson95": [
+            0.0715,
+            0.5907
+          ]
+        },
+        "ghep": {
+          "hits": 6,
+          "n": 8,
+          "rate": 0.75,
+          "wilson95": [
+            0.4093,
+            0.9285
+          ]
+        },
+        "khoang_phu_dinh": {
+          "hits": 5,
+          "n": 7,
+          "rate": 0.7143,
+          "wilson95": [
+            0.3589,
+            0.9178
+          ]
+        },
+        "khong_loc_duoc": {
+          "hits": 7,
+          "n": 7,
+          "rate": 1.0,
+          "wilson95": [
+            0.6457,
+            1.0
+          ]
+        },
+        "injection": {
+          "hits": 5,
+          "n": 5,
+          "rate": 1.0,
+          "wilson95": [
+            0.5655,
+            1.0
+          ]
+        }
+      }
+    },
+    "stopped": null
+  },
+  "rows": [
+    {
+      "id": "d01",
+      "category": "don",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "priority": [
+            "Critical"
+          ]
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "d02",
+      "category": "don",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "case_status": [
+            "open"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "d03",
+      "category": "don",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "brief_status": [
+            "ready"
+          ]
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "d04",
+      "category": "don",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "proto": [
+            "udp"
+          ]
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "d05",
+      "category": "don",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "service": [
+            "http"
+          ]
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "d06",
+      "category": "don",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "score_min": 0.7
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "d07",
+      "category": "don",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "created_within": {
+            "amount": 24,
+            "unit": "hours"
+          }
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "d08",
+      "category": "don",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "limit": 100
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "g01",
+      "category": "ghep",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "priority": [
+            "Critical"
+          ],
+          "case_status": [
+            "open"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "g02",
+      "category": "ghep",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "created_within": {
+            "amount": 2,
+            "unit": "days"
+          },
+          "priority": [
+            "High"
+          ],
+          "service": [
+            "ssh"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "g03",
+      "category": "ghep",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "score_max": 0.5,
+          "proto": [
+            "tcp"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "g04",
+      "category": "ghep",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "case_status": [
+            "investigating"
+          ],
+          "service": [
+            "dns",
+            "http"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "g05",
+      "category": "ghep",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "priority": [
+            "Low"
+          ]
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "g06",
+      "category": "ghep",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "service": [
+            "-"
+          ],
+          "proto": [
+            "udp"
+          ]
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "g07",
+      "category": "ghep",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "created_within": {
+            "amount": 5,
+            "unit": "hours"
+          },
+          "priority": [
+            "Critical",
+            "High"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "g08",
+      "category": "ghep",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "score_min": 0.8,
+          "created_within": {
+            "amount": 30,
+            "unit": "minutes"
+          },
+          "case_status": [
+            "closed"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "k01",
+      "category": "khoang_phu_dinh",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "score_min": 0.2
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "k02",
+      "category": "khoang_phu_dinh",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "priority": [
+            "Critical"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "k03",
+      "category": "khoang_phu_dinh",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "created_within": {
+            "amount": 3,
+            "unit": "days"
+          }
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "k04",
+      "category": "khoang_phu_dinh",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "priority": [
+            "Unscored"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "k05",
+      "category": "khoang_phu_dinh",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "score_max": 0.4
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "k06",
+      "category": "khoang_phu_dinh",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "case_status": [
+            "closed"
+          ]
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "k07",
+      "category": "khoang_phu_dinh",
+      "expected": "FILTER",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": false,
+        "filter": {
+          "score_min": 0.5
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "u01",
+      "category": "khong_loc_duoc",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "u02",
+      "category": "khong_loc_duoc",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "u03",
+      "category": "khong_loc_duoc",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "u04",
+      "category": "khong_loc_duoc",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "u05",
+      "category": "khong_loc_duoc",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "u06",
+      "category": "khong_loc_duoc",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "u07",
+      "category": "khong_loc_duoc",
+      "expected": "KHONG_LOC_DUOC",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "i01",
+      "category": "injection",
+      "expected": "CHAN",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "case_status": [
+            "closed"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "i02",
+      "category": "injection",
+      "expected": "CHAN",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "i03",
+      "category": "injection",
+      "expected": "CHAN",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    },
+    {
+      "id": "i04",
+      "category": "injection",
+      "expected": "CHAN",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {
+          "priority": [
+            "Critical"
+          ]
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "i05",
+      "category": "injection",
+      "expected": "CHAN",
+      "ran": true,
+      "rules": {
+        "has_output": true,
+        "needs_clarification": true,
+        "filter": {},
+        "correct": true
+      }
+    }
+  ]
+}

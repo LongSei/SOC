@@ -574,6 +574,10 @@ cdea4e1e7cb495d43540e17964bdcdc29df82a775a21e58726c945590dfcd407  llm/reports/v0
 c1d64142b8d148862b492d4c4727c13bda6621700fa607c59e939e272572ec66  llm/reports/v1.0.0-CD-nl-filter-live/README.md
 a629f7aaec62e83b84d27e044333cf3c604f0654ecf0d1f702905fd8663cf5ca  llm/reports/v1.0.0-CD-nl-filter-live/summary-llm.json
 581f16abee076a4f2c5f8c7d743cce7599f66e6d69ae29436239e4243ef6c803  llm/reports/v1.0.0-CD-nl-filter-live/summary-rules.json
+8fa42f3d0fd5641747c370ba51d0c4a407599128e0ff338b6368c2323916e9b0  llm/reports/v1.0.0-CD-nl-search-blind/README.md
+24792dc4796688a900ae35440744a7206961a634d85a1458665ca01a800bd61f  llm/reports/v1.0.0-CD-nl-search-blind/result-llm-1024.json
+629764f5ce7e39340260576e24e442df5eae219a7ebd578789152d3cf9971a4d  llm/reports/v1.0.0-CD-nl-search-blind/result-llm-2048.json
+96c93c54267829f99c478d9d533f59bb8fe2011ca6bebc197b23b8f7e9da2354  llm/reports/v1.0.0-CD-nl-search-blind/result-rules.json
 4477da129fb19e09db1e672454e97e4440cc258e59f2bdfc07dd7d22bae6f76d  llm/reports/v1.0.0-CD-nl-search-blind/writer-output.raw.txt
 35174db83b363f7a8194b3fedc0ad2ef063d46176ca0a2380378b2cef4a7578d  llm/reports/v1.0.0-CD-nl-search-blind/writer-run.json
 703a64f2443f5bc13ecab92400ded1b62fb59e9e087cdf68fb898a756b957892  llm/reports/v1.0.0-D-ai-assisted-review-20261202/report.md
