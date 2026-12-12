@@ -1,0 +1,14 @@
+[
+  {"_comment": "Khai báo trước: gán nhãn kịch bản theo srcip (host tấn công) và cửa sổ thời gian lịch ns-3. Khớp topology mặc định chế độ B: 3 client, 2 attacker. Node0=10.77.1.1 sink, node1=10.77.1.2 victim, node2-4=client (10.77.1.3-.5), node5-6=attacker (10.77.1.6-.7). stime là giây mô phỏng từ 0."},
+
+  {"src": "10.77.1.6", "stime_from": 10.0, "stime_to": 39.9, "scenario": "port_scan", "attacker": true},
+  {"src": "10.77.1.6", "stime_from": 40.0, "stime_to": 69.9, "scenario": "syn_flood", "attacker": true},
+  {"src": "10.77.1.6", "stime_from": 70.0, "stime_to": null, "scenario": "http_fuzz", "attacker": true},
+
+  {"src": "10.77.1.7", "stime_from": 15.0, "stime_to": 44.9, "scenario": "port_scan", "attacker": true},
+  {"src": "10.77.1.7", "stime_from": 45.0, "stime_to": 74.9, "scenario": "syn_flood", "attacker": true},
+  {"src": "10.77.1.7", "stime_from": 75.0, "stime_to": null, "scenario": "http_fuzz", "attacker": true},
+
+  {"src": "10.77.1.6", "stime_from": null, "stime_to": null, "scenario": "attacker_other", "attacker": true},
+  {"src": "10.77.1.7", "stime_from": null, "stime_to": null, "scenario": "attacker_other", "attacker": true}
+]

@@ -1,0 +1,160 @@
+{
+ "protocol": "data/protocols/attack-testbed-ood.v1.json",
+ "mode": "B_unprivileged",
+ "mode_A": "không khả thi trên máy thuê (thiếu CAP_NET_ADMIN, /dev/net/tun)",
+ "fidelity": "chưa kiểm độ trung thực (không có pcap gốc UNSW-NB15); theo protocol kết quả không dùng để kết luận",
+ "seed": 42,
+ "duration_seconds": 120,
+ "bundle": {
+  "model_version": "v0.2.0-baseline-seed-42",
+  "score_semantics": "uncalibrated predict_proba for binary class 1",
+  "threshold_source": "diagnostic_override"
+ },
+ "threshold_t_R": 0.617296224162088,
+ "runs": {
+  "remote_as_run": {
+   "note": "lỗi gán nhãn: mục _comment khớp mọi flow nên mọi flow là benign; proto dạng số",
+   "total_flows": 8191,
+   "false_positives": 804
+  },
+  "relabel_only": {
+   "note": "sửa gán nhãn, proto vẫn dạng số (6/17)",
+   "overall_recall": 0.0,
+   "fpr_background": 0.6595570139458573,
+   "false_positives": 804,
+   "benign_flows": 1219
+  },
+  "fixed": {
+   "threshold_t_R": 0.617296224162088,
+   "total_flows": 8190,
+   "attack_flows": 6972,
+   "benign_flows": 1218,
+   "overall_recall": 0.0,
+   "overall_recall_wilson_95": [
+    0.0,
+    0.0005507005778342214
+   ],
+   "fpr_background": 0.6642036124794746,
+   "fpr_background_wilson_95": [
+    0.6372011321640796,
+    0.6901735455355502
+   ],
+   "false_positives": 809,
+   "per_scenario": {
+    "attacker_other": {
+     "flows": 8,
+     "attack_flows": 8,
+     "flagged_attack": 0,
+     "recall": 0.0,
+     "recall_wilson_95": [
+      0.0,
+      0.3244156195108769
+     ],
+     "score_min": 0.0002450653481248615,
+     "score_median": 0.0002450653481248615,
+     "score_max": 0.1013291548498223
+    },
+    "benign": {
+     "flows": 1218,
+     "attack_flows": 0,
+     "flagged_attack": 0,
+     "recall": null,
+     "recall_wilson_95": [
+      null,
+      null
+     ],
+     "score_min": 2.3645155152872763e-05,
+     "score_median": 0.8063201421833274,
+     "score_max": 0.9951236858377679
+    },
+    "http_fuzz": {
+     "flows": 2031,
+     "attack_flows": 2031,
+     "flagged_attack": 0,
+     "recall": 0.0,
+     "recall_wilson_95": [
+      0.0,
+      0.0018879110786805223
+     ],
+     "score_min": 1.6462888125062808e-07,
+     "score_median": 0.02734148146596585,
+     "score_max": 0.23214549643258192
+    },
+    "port_scan": {
+     "flows": 2050,
+     "attack_flows": 2050,
+     "flagged_attack": 0,
+     "recall": 0.0,
+     "recall_wilson_95": [
+      0.0,
+      0.0018704460947718653
+     ],
+     "score_min": 1.0064804312328656e-05,
+     "score_median": 6.938886451208493e-05,
+     "score_max": 0.26739235250476284
+    },
+    "syn_flood": {
+     "flows": 2883,
+     "attack_flows": 2883,
+     "flagged_attack": 0,
+     "recall": 0.0,
+     "recall_wilson_95": [
+      0.0,
+      0.0013307276713762197
+     ],
+     "score_min": 6.440852927958313e-07,
+     "score_median": 0.0002450653481248615,
+     "score_max": 0.19600812207733526
+    }
+   },
+   "score_distribution_quantiles": {
+    "p01": 2.715321298836664e-05,
+    "p05": 4.405927246060654e-05,
+    "p25": 0.00013314626258400202,
+    "p50": 0.0002450653481248615,
+    "p75": 0.05096763979638184,
+    "p95": 0.8465428758208231,
+    "p99": 0.9907394121037194
+   },
+   "caveat": "Testbed OOD tách biệt UNSW-NB15; số chỉ mô tả khả năng phát hiện ngoài phân phối, không dùng để chọn ngưỡng hay so sánh benchmark cuối.",
+   "bundle": {
+    "model_version": "v0.2.0-baseline-seed-42",
+    "score_semantics": "uncalibrated predict_proba for binary class 1",
+    "threshold_source": "diagnostic_override"
+   }
+  }
+ },
+ "posthoc_ttl_counterfactual": {
+  "note": "chẩn đoán sau khi xem kết quả, không khai báo trước: gán cùng một cặp sttl/dttl cho mọi flow rồi chấm lại; tỷ lệ flow bị flag theo kịch bản",
+  "rates": {
+   "observed": {
+    "attacker_other": 0.0,
+    "benign": 0.6642,
+    "http_fuzz": 0.0,
+    "port_scan": 0.0,
+    "syn_flood": 0.0
+   },
+   "sttl=254,dttl=252": {
+    "attacker_other": 0.0,
+    "benign": 0.7685,
+    "http_fuzz": 0.0,
+    "port_scan": 0.0039,
+    "syn_flood": 0.0007
+   },
+   "sttl=62,dttl=252": {
+    "attacker_other": 0.0,
+    "benign": 0.6938,
+    "http_fuzz": 0.0,
+    "port_scan": 0.001,
+    "syn_flood": 0.0
+   },
+   "sttl=31,dttl=29": {
+    "attacker_other": 0.0,
+    "benign": 0.0,
+    "http_fuzz": 0.0,
+    "port_scan": 0.0,
+    "syn_flood": 0.0
+   }
+  }
+ }
+}

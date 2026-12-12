@@ -1,0 +1,80 @@
+# ĐỀ XUẤT workflow CI cho testbed tấn công ns-3 (chưa đặt vào .github/workflows/).
+#
+# .github/workflows/ là vùng C. File này là bản đề xuất; cần C duyệt và chuyển
+# vào .github/workflows/ thì mới chạy. Đặt ở đây để không ghi vào vùng C.
+#
+# Chỉ workflow_dispatch (chạy thủ công), không chạy tự động trên push/PR, vì
+# campaign cần phê duyệt chi phí và chỉ dùng làm test OOD.
+name: attack-testbed-ood
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Thoi luong mo phong (giay)"
+        default: "120"
+      seed:
+        description: "Seed RNG"
+        default: "42"
+      run_mode_a:
+        description: "Thu che do A (can quyen NET_ADMIN)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  testbed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cai cong cu (argus, zeek, ns-3 deps)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y argus-client argus-server zeek \
+            g++ cmake ninja-build python3 python3-pip libsqlite3-dev
+          echo "zeek o /opt/zeek/bin neu goi apt khong dat PATH"
+
+      - name: Tai + build ns-3.42
+        run: |
+          curl -L -o ns3.tar.bz2 https://www.nsnam.org/releases/ns-allinone-3.42.tar.bz2
+          tar xjf ns3.tar.bz2
+          cd ns-allinone-3.42/ns-3.42
+          ./ns3 configure --enable-examples=false --enable-tests=false
+          echo "NS3_DIR=$PWD" >> "$GITHUB_ENV"
+
+      - name: Moi truong Python
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -r tooling-requirements.txt
+          pip install scikit-learn==1.9.1 pandas joblib
+
+      - name: Unit test bo trich + guard
+        run: |
+          . .venv/bin/activate
+          python -m pytest tests/simulator/attack_testbed -p no:cacheprovider -q
+
+      - name: Chay campaign che do B + cham diem
+        env:
+          NS3_DIR: ${{ env.NS3_DIR }}
+          BUNDLE: ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42
+          DURATION: ${{ github.event.inputs.duration }}
+          SEED: ${{ github.event.inputs.seed }}
+        run: |
+          . .venv/bin/activate
+          export PATH="/opt/zeek/bin:$PATH"
+          bash simulator/attack_testbed/run_remote.sh
+
+      - name: Luu artifact report (khong raw log lon)
+        uses: actions/upload-artifact@v4
+        with:
+          name: attack-testbed-reports
+          path: |
+            ns3-testbed-work/score-report.json
+            ns3-testbed-work/fidelity-report.json
+            ns3-testbed-work/events/build_meta.json
+          if-no-files-found: warn
