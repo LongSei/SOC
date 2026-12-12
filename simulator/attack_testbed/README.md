@@ -72,14 +72,15 @@ Exit 0 nếu được phép, 2 nếu bị từ chối. Có unit test (`tests/...
 | Feature | Nguồn | Ghi chú |
 |---|---|---|
 | dur, sbytes, dbytes, sttl, dttl, sloss, dloss, sload, dload, spkts, dpkts, smeansz, dmeansz, sjit, djit, sintpkt, dintpkt, tcprtt, synack, ackdat | Argus (`ra`) | Trường flow trực tiếp của Argus, trùng tên nhãn ra |
-| swin, dwin, stcpb, dtcpb | Argus (`ra`) | **Khó tái tạo**: phụ thuộc phiên bản Argus/tùy chọn TCP |
+| swin, dwin | Argus (`ra`), kẹp về [0, 255] | Argus in cửa sổ đã nhân window scale (65535<<2 = 262140); UNSW giữ trong [0, 255] (TCP gần như luôn 255). Luật kẹp suy từ phân phối, UNSW không công bố |
+| stcpb, dtcpb | Argus (`ra`) trên pcap đã hậu xử lý ISN | ns-3 luôn dùng ISN 0; `pcap_isn.py` cộng offset cố định theo hướng (suy từ seed) vào seq/ack/SACK trước khi trích |
 | proto, state | Argus | proto lowercase; state uppercase (unknown để OrdinalEncoder xử lý) |
 | sport, dsport | Argus + parse repo | Parse cổng: `-1` sentinel, hex `0x`, ngoài dải -> `-1` |
-| service | Zeek `conn.log` | lowercase; `-` nếu rỗng; khớp vocab bundle |
+| service | Zeek `conn.log` | lowercase; `-` nếu rỗng; khớp vocab bundle; giữ service khác `-` đầu tiên của 5-tuple (mảnh Zeek muộn không ghi đè) |
 | trans_depth, res_bdy_len, ct_flw_http_mthd | Zeek `http.log` | trans_depth = max, res_bdy_len = tổng, ct_flw_http_mthd = số request GET/POST...; null nếu không có http |
 | is_ftp_login, ct_ftp_cmd | Zeek `ftp.log` | is_ftp_login=1 nếu có user+password; ct_ftp_cmd = số command; null nếu không có ftp |
 | is_sm_ips_ports | Tính | 1 nếu srcip==dstip và sport==dsport (testbed thường 0) |
-| ct_srv_src, ct_srv_dst, ct_dst_ltm, ct_src_ltm, ct_src_dport_ltm, ct_dst_sport_ltm, ct_dst_src_ltm | Tính trên 100 kết nối gần nhất | **Khó tái tạo**: cửa sổ 100 bản ghi theo stime; khớp mô tả UNSW nhưng luật cửa sổ không công bố chính xác |
+| ct_srv_src, ct_srv_dst, ct_dst_ltm, ct_src_ltm, ct_src_dport_ltm, ct_dst_sport_ltm, ct_dst_src_ltm | Tính trên 100 kết nối gần nhất | **Khó tái tạo**: cửa sổ 100 bản ghi theo stime; khớp mô tả UNSW nhưng luật cửa sổ không công bố chính xác. Thử trên raw UNSW: luật này khớp đúng trung bình 39% (file 1) và 24% (file 3); cấu hình tốt nhất trong họ 52 luật khai báo trước chỉ đạt 26% trên file kiểm, nên giữ luật và ghi "không tái tạo được" (fidelity v1) |
 | ct_state_ttl | Bảng tra (tùy chọn) từ TRAIN | **Khó tái tạo nhất**: UNSW không công bố luật tính; không có bảng tra thì trả 0 và đếm miss |
 
 Nhóm "khó tái tạo" được fidelity báo riêng, không chặn verdict lõi nhưng phải
@@ -98,6 +99,27 @@ python -m simulator.attack_testbed.fidelity.check_fidelity \
   --argus ref/argus.csv --conn ref/conn.log --http ref/http.log --ftp ref/ftp.log \
   --reference-csv unsw_original_with_header.csv --output fidelity-report.json
 ```
+
+## Kiểm độ trung thực trên chính testbed (protocol fidelity v1)
+
+Protocol `data/protocols/attack-testbed-fidelity.v1.json`. Không có pcap gốc
+UNSW nên so phân phối đặc trưng testbed với train-reference đóng băng của online
+monitor và kiểm riêng từng nghi phạm:
+
+```sh
+python -m simulator.attack_testbed.fidelity.testbed_fidelity \
+  --replay events/runtime/replay.jsonl --ground-truth events/ground_truth.jsonl \
+  --reference evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json \
+  --argus features/argus.csv --conn features/conn.log --output fidelity.json
+# Thử họ luật ct_* trên raw UNSW (không đọc nhãn):
+python -m simulator.attack_testbed.fidelity.ct_rule_search \
+  --select-csv UNSW-NB15_1.csv --check-csv UNSW-NB15_3.csv --output ct-rule-search.json
+```
+
+Tham số testbed đã chỉnh theo protocol này: Delay CSMA 2 ms -> 100 us
+(`--csmaDelayUs`, kênh CSMA ns-3 bận cả thời gian lan truyền nên 2 ms làm kênh
+bão hòa khi tấn công) và hậu xử lý ISN (`ISN_SEED`, mặc định bằng `SEED`; `off`
+để tắt). Kết quả: `evaluation/reports/v1.0.0-A-attack-testbed-fidelity/`.
 
 ## Cách chạy (trên máy thuê/CI, KHÔNG chạy trên laptop)
 

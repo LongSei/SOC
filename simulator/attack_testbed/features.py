@@ -253,8 +253,8 @@ def count_syn_reuse_tuples(conn_rows):
     return sum(1 for count in starts.values() if count > 1)
 
 
-# UNSW-NB15 giữ swin/dwin trong [0, 255] (TCP gần như luôn 255, max 255 trên
-# toàn bộ raw). Argus của ta in cửa sổ đã nhân window scale (ví dụ 65535 << 2 =
+# UNSW-NB15 giữ swin/dwin trong [0, 255] (UNSW-NB15_1.csv: 99,99% flow TCP là 255, không giá trị nào
+# vượt 255). Argus của ta in cửa sổ đã nhân window scale (ví dụ 65535 << 2 =
 # 262140). UNSW không công bố luật; kẹp về [0, 255] là luật suy từ phân phối
 # (protocol attack-testbed-fidelity.v1, S1).
 TCP_WINDOW_MAX = 255
