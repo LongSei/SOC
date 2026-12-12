@@ -48,7 +48,7 @@ POWER_MIN, FALSE_ALARM_MAX, COVERAGE_MIN, AUDIT_MAX = 0.90, 0.05, 0.94, 1000.0
 PRIMARY_DESIGN = "v3_neyman"
 EXPECTED = {
     "v0_model_sha256": "9bb2a0b4fb89d7f0b5b313a01ae69289c6b9493434cf30025ccd1ac6866723bf",
-    "v3_model_sha256": None,  # điền khi khai báo protocol (bundle V3 seed 42)
+    "v3_model_sha256": "d7575ab670ab8e4d59d1d99008b62e16d31e1913f8ecc10890a4326c4e09edbb",
     "ns3_replay_sha256": "2aed2935e8ec2f70ba0aa113193d519f64a546297ac8a1959213a262bb642edd",
     "ns3_ground_truth_sha256": "4913d106ef2399004cdee7c02c64b0385b4f826cc29372c3713f0ba6aa473bc9",
     "ns3_v0_scores_sha256": "c19279346c8a29b856b6b085b6d34ae148aa127b21addf90a27e543db011dd8e",

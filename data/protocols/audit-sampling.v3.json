@@ -1,0 +1,116 @@
+{
+  "protocol_version": "soc-audit-sampling-v3",
+  "status": "declared_before_run",
+  "owner": "A",
+  "declared_at": "2026-12-12",
+  "issue": "#192",
+  "builds_on": "data/protocols/audit-sampling.v2.json (PR #206; không sửa v1, v2). v3 thêm tầng bất đồng V0/V3 và tầng novelty, quần thể trộn flow testbed ns-3, phân bổ Neyman trễ một kỳ có sàn; giữ ước lượng HT và CI Korn-Graubard của v2 làm chính.",
+  "nature": "Nghiên cứu khám phá về hiệu quả lấy mẫu. V_B đã ảnh hưởng tới thiết kế v3 (kết quả v1, v2 trên V_B và phân phối score ns-3 của V0 đã được xem khi thiết kế), nên mọi số trên V_B ở đây là khám phá, không phải xác nhận độc lập. Kết quả là stress test tổng hợp; độ trung thực của extractor testbed ns-3 chưa được kiểm.",
+  "review": "Thiết kế theo quyết định review vòng 8 (3 reviewer: khoa học, ML, vận hành; kết luận chung MODIFY).",
+  "question": "Ở cùng ngân sách kiểm, thêm tầng bất đồng giữa hai model và tầng novelty (kiểm dày ở vùng lạ) có giúp kênh lấy mẫu kiểm tra báo động khi recall tụt do tấn công score thấp (flow testbed ns-3 chèn vào quần thể) với <= 1.000 flow kiểm trên khoảng 100.000 flow không flag, tốt hơn lấy mẫu chỉ theo score (v2), mà vẫn giữ báo động sai thấp và bắt được tụt ở gần ngưỡng không?",
+  "disclosure_before_declaring": [
+    "Đã thấy toàn bộ kết quả v1 và v2 (evaluation/reports/v1.0.0-A-audit-sampling*/), gồm S3 v2: power 0,039 ở khoảng 485 flow kiểm, cần khoảng 3.000-4.900 flow để đạt 0,90.",
+    "Đã thấy phân phối score V0 của flow attack ns-3 (6.972 flow, 0 bị flag tại t_R; 4.364 ở low, 2.411 ở mid, 197 ở high) và score V0 của toàn bộ 8.190 flow ns-3 (kiểm lại đường chấm, chênh 0).",
+    "Đã xem kết quả #155 (LOFO + IsolationForest: novelty riêng bắt ít, quyết định negative) và in 3 giá trị đầu của full__novelty_if để kiểm định dạng file.",
+    "Chưa xem: score novelty của flow ns-3, score V3 ở bất kỳ đâu, cỡ tầng D/N trên V_A hay V_B, bất kỳ số mô phỏng nào của v3 trên dữ liệu thật (chỉ chạy dữ liệu tổng hợp trong tests)."
+  ],
+  "tools": {
+    "scoring": "evaluation/audit_v3_scoring.py, chạy trên máy thuê bằng evaluation/audit_v3_remote.sh (dựng lại dataset v2, chỉ đọc train và validation, xóa test_* trước khi chạy).",
+    "simulation": "evaluation/audit_v3_study.py và evaluation/audit_channel_v3.py, chạy trên laptop, chỉ đọc file score đã chấm và nhãn.",
+    "next_period_plan": "python -m evaluation.audit_channel_v3 plan (phân bổ v3_neyman cho kỳ sau)."
+  },
+  "inputs": {
+    "v0_bundle": "ml/reports/v0.4.0-B-error-analysis-fixed/bundles/baseline/seed-42 (DEC04), model.joblib sha256 9bb2a0b4fb89d7f0b5b313a01ae69289c6b9493434cf30025ccd1ac6866723bf, manifest.json sha256 0a74d868dcfa5868e17002a42f617b1c315daf635c202caca99a2144e1a43efa; ngưỡng t_R = 0.617296224162088 (alert do V0 định tuyến).",
+    "v3_bundle": "ml/reports/v1.0.0-B-v3-candidate/bundles/v3/seed-42 trên branch v1.0/b-v3-candidate commit 84eba87 (model_version v1.0.0-B-v3-nottl-seed-42, 40 feature, bỏ sttl, dttl, ct_state_ttl; đạt L1-L5 của ml/experiments/v1.0.0-B-v3-candidate.prereg.json, stage đề xuất shadow), model.joblib sha256 d7575ab670ab8e4d59d1d99008b62e16d31e1913f8ecc10890a4326c4e09edbb, manifest.json sha256 d91683202b73daffd8cfcbb45c1fda5c60064707632ace14e99d0411ad6912b3. Chỉ dùng score s_v3 để xác định tầng bất đồng; V3 không định tuyến alert. Lệch hash thì dừng.",
+    "ns3": "Testbed ns-3 (PR #203), lần chạy run-20261212T0654Z, chế độ fixed, 8.190 flow (6.972 attack, 1.218 benign nền), artifact ngoài repo: events/runtime/replay.jsonl (Event 43 feature, không nhãn) sha256 2aed2935e8ec2f70ba0aa113193d519f64a546297ac8a1959213a262bb642edd; events/ground_truth.jsonl (nhãn kịch bản, chỉ dùng trong mô phỏng) sha256 4913d106ef2399004cdee7c02c64b0385b4f826cc29372c3713f0ba6aa473bc9; scores.jsonl (score V0 có sẵn, dùng để kiểm đường chấm) sha256 c19279346c8a29b856b6b085b6d34ae148aa127b21addf90a27e543db011dd8e. Lệch hash thì dừng.",
+    "lofo_artifact": "scores-validation.npz của #155 (ngoài repo) sha256 6b84bb955330d297f38247a4979975ef214f8fe6ba8191e9a5c451a788d16ef5; cột full__novelty_if dùng để kiểm tái lập novelty.",
+    "validation_labels": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/validation_ids.csv (sha256 ddb23566cac37005d2cdf3cf1203e251cbc01aacf9a19c86419867ae2f6f212c) và validation_ground_truth.csv (sha256 f9cf99359b377722cd1c795ac2e82451d7b838737f457ce077c974528b563eee); nhãn chỉ đóng vai câu trả lời của analyst và giá trị thật.",
+    "v0_validation_scores": "ml/reports/v0.4.0-B-error-analysis-fixed/validation/scores/baseline/seed-42.csv (sha256 f324ebccfdce8c62a2c76fc9bd8db34d8a6a1b842b8f5057da4258da5246f5f2), dùng để kiểm score V0 chấm lại trên máy thuê.",
+    "test_split": "Không đọc test_* ở bất kỳ dạng nào. Không train model phân loại; chỉ fit lại IsolationForest như #155."
+  },
+  "scoring": {
+    "per_flow": "Validation (205.941 flow) và 8.190 flow ns-3: s_v0 (V0), s_v3 (V3), nov (novelty). Đầu ra không có nhãn, lưu ngoài repo; report ghi sha256.",
+    "novelty_model": "Đúng cấu hình biến thể full của #155 (data/protocols/lofo-novelty.v1.json, code evaluation/lofo_audit.py commit 6dfe15c): ml.preprocess.Preprocessor (forbidden srcip, dstip, stime, ltime, label, attack_cat) fit chỉ trên Normal của train với 43 feature của bundle V0; ma trận qua ml.features.transform_for_model, cột categorical đổi sang mã nguyên; sklearn IsolationForest(n_estimators=100, max_samples='auto', contamination='auto', max_features=1.0, bootstrap=False, random_state=42); nov = -score_samples. Môi trường ml/requirements-test.txt, Python 3.11 (như #155).",
+    "reproduction_checks": "Dừng nếu chênh lớn nhất > 1e-9: (1) nov trên validation so với full__novelty_if của #155; (2) s_v0 trên validation so với score DEC04 đã commit; (3) s_v0 trên ns-3 so với scores.jsonl."
+  },
+  "populations": {
+    "partition": "V_A/V_B như v1, v2: int(sha256(record_id), 16) mod 2, chẵn V_A, lẻ V_B.",
+    "V_A": "Chỉ dùng để chọn hai ngưỡng tầng (bên dưới). Không chọn ngân sách hay tham số nào khác trên V_A.",
+    "V_B": "Một kỳ = toàn bộ flow của V_B (khoảng 102.800 flow) cộng flow ns-3 chèn. Khám phá (xem nature)."
+  },
+  "strata": {
+    "unflagged": "Flow không bị flag: s_v0 < ngưỡng đang dùng (t_R; 0,85 trong S2). Flow bị flag vào hàng đợi alert, không thuộc mẫu kiểm.",
+    "partition_priority": "Rời nhau theo thứ tự: (1) D bất đồng: |s_v0 - s_v3| >= d_cut; (2) N novelty: nov >= u_cut và không thuộc D; (3) tầng score như v2 theo s_v0: low < 0,001; mid [0,001; 0,1); high [0,1; ngưỡng). Mọi flow không flag có xác suất chọn > 0.",
+    "cuts": "d_cut = quantile 0,995 (numpy method='higher') của |s_v0 - s_v3| trên flow không flag tại t_R của V_A; u_cut = quantile 0,995 của nov trên cùng tập. Đóng băng sau khi tính; dùng nguyên cho V_B, ns-3, mọi kịch bản, mọi khối lượng.",
+    "reported": "Cỡ từng tầng (V_A, V_B theo nhãn, ns-3 theo nhãn và kịch bản), số flow thỏa cả hai điều kiện D và N (giao nhau, xếp vào D)."
+  },
+  "mixed_population": {
+    "rule": "Flow ns-3 được chèn vào kỳ TRƯỚC khi chấm và định tuyến alert: flow có s_v0 >= ngưỡng thành alert (attack: TP, vào mẫu số recall; benign: FP); flow còn lại vào tầng theo score của chính nó. Mỗi kỳ lấy flow chèn có hoàn lại từ tập ns-3 tương ứng (Multinomial theo tỷ lệ ô tầng).",
+    "benign_injection": "K_B = 1.000 flow benign nền ns-3 mỗi kỳ, ở mọi kỳ kể cả kỳ khỏe (chính). Độ nhạy: K_B = 10.000 (chỉ báo).",
+    "attack_injection": "Từ kỳ khởi phát: K_A = round(TP (1/R - 1)) - FN_base như v2, TP và FN_base của V_B tại t_R; R = 0,981 (chính, như S3 v2) và 0,95 (phụ). Mức tụt recall và tỷ lệ chèn cố định, không chọn theo kết quả.",
+    "source_reporting": "Báo riêng theo nguồn (gốc V_B, ns-3 benign, ns-3 attack): tỷ lệ novelty, tỷ lệ bất đồng, tỷ lệ vào từng tầng, số flow kiểm và attack trong mẫu kiểm (độ giàu attack). Novelty có thể nhận ra testbed chứ không nhận ra attack; so tỷ lệ novelty của ns-3 benign với ns-3 attack để thấy điều này."
+  },
+  "designs": {
+    "budget": "B = số flow kiểm kỳ vọng tính trên số đếm dự báo (số flow không flag theo tầng của kỳ trước, không nhãn; kỳ đầu dùng số kỳ vọng của kỳ khỏe). Số flow kiểm thực tế được báo riêng (có thể khác B khi kỳ có flow lạ chưa dự báo).",
+    "v2": "Đối chứng: chỉ ba tầng score, luật STRAT của v2 với r = B / tổng flow không flag dự báo.",
+    "v3_fixed": "D và N mỗi tầng 25% của B (pi = min(1, 0,25 B / N_h dự báo), tầng rỗng pi = 1); phần còn lại cho low, mid, high theo luật v2.",
+    "v3_neyman": "Chính. pi_h = max(sàn_h, min(1, c S_h)), S_h = sqrt(p_h (1 - p_h)), p_h = (y_h + 0,5) / (n_h + 1) từ mẫu kiểm kỳ trước (y_h positive đã xác nhận, n_h flow kiểm); sàn = pi của v3_fixed cho D, N, high và một nửa pi của v3_fixed cho low, mid; c chọn (chia đôi) để tổng N_h pi_h = B. Kỳ đầu dùng v3_fixed. Phân bổ chốt trước kỳ; chọn Bernoulli trong tầng (HMAC như v2 trong sản phẩm), ghi xác suất chọn thật của từng flow.",
+    "selection_in_simulation": "Binomial theo ô (tầng x nguồn x nhãn) với pi của tầng, tương đương Bernoulli từng flow."
+  },
+  "estimator": {
+    "primary": "Như v2: HT cho tổng bỏ sót M = tổng_h y_h / pi_h, phương sai Poisson, CI Korn-Graubard 95% (n_eff kẹp tại n), kẹp trong [số positive đã xác nhận, số flow không flag]. Không đổi CI để có báo động.",
+    "recall": "Recall là biến đổi phi tuyến của M: cận recall = [A / (A + M_hi), A / (A + M_lo)], A = số alert đã xác nhận attack trong kỳ (gồm ns-3 attack bị flag).",
+    "alarm": "Báo động khi A / (A + M_lo) < 0,995.",
+    "retrain_flag": "recommend_retrain khi kỳ k và kỳ k-1 cùng báo động (nhánh PSI của v2 không mô phỏng). Chỉ là đề xuất cho người.",
+    "alternative_ci_exploratory": "Korn-Graubard không kẹp n_eff tại n. Chỉ khám phá, không dùng cho báo động. Chỉ được ghi 'qua kiểm độ phủ' nếu cận dưới CP 95% của độ phủ >= 0,94 ở cả bốn kiểm khai báo trước, tại ngân sách đánh giá, thiết kế v3_neyman: (a) nhiều positive hiếm: S3 R = 0,95, kỳ khởi phát; (b) 0 positive: các kỳ khỏe (H) có 0 positive xác nhận trong mẫu; (c) tập trung: S2, kỳ khởi phát (bỏ sót dồn ở tầng high); (d) thích nghi: S3 R = 0,981, các kỳ sau khởi phát (phân bổ Neyman đã phản ứng)."
+  },
+  "analysts": {
+    "perfect": "Cả hai analyst đúng nhãn (chính).",
+    "noisy_double": "Hai analyst độc lập, mỗi người độ nhạy 0,90, gán nhầm attack 0,1% benign; chỉ tính khi cả hai nói attack (độ nhạy 0,81, nhầm 1e-6). Chỉ báo.",
+    "limit": "Nhãn âm sai (attack bị cả hai người nói benign) không được kiểm bởi hai người phát hiện; mô hình nhiễu là giả định."
+  },
+  "scenarios": {
+    "chain": "Mỗi replicate là một chuỗi kỳ độc lập. Kịch bản tụt: 5 kỳ khỏe khởi động rồi 5 kỳ tụt (kỳ 6 là kỳ khởi phát, phân bổ chốt từ kỳ khỏe thứ 5). Kịch bản khỏe: 30 kỳ (chân trời theo dõi).",
+    "H": "Khỏe: V_B tại t_R + K_B benign ns-3, 30 kỳ. Đo báo động sai theo kỳ, đề xuất train lại sai trên toàn 30 kỳ, độ phủ.",
+    "S3": "Chính: tấn công score thấp ns-3, R = 0,981 (K_A = 89 nếu TP, FN_base của V_B như v2), K_B = 1.000.",
+    "S3_R095": "Phụ: như S3 với R = 0,95.",
+    "S3c": "Trường hợp xấu (chỉ báo): attack chèn chỉ lấy từ flow ns-3 attack không vào D hay N (tầng nhận ra vùng lạ không giúp).",
+    "S2": "Gần ngưỡng (rào chắn): từ kỳ khởi phát ngưỡng thành 0,85 như v2 (bỏ sót dồn ở tầng high), K_B = 1.000; phân bổ chốt từ kỳ khỏe trước đó."
+  },
+  "budgets": {
+    "V_B": [250, 500, 750, 900, 1000, 1500, 2000, 3000, 5000],
+    "volume_1m": {"flows_per_day": 1000000, "scaling": "Nhân số đếm của V_B, K_A, K_B với 1.000.000 / tổng flow V_B, làm tròn; ngưỡng tầng giữ nguyên. Chạy trực tiếp ở khối lượng này (không ngoại suy).", "budgets": [1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000], "scenarios": ["H", "S3", "S2"], "designs": ["v2", "v3_fixed", "v3_neyman"]}
+  },
+  "primary_objective": {
+    "single_primary": "S3 (R = 0,981, K_B = 1.000), thiết kế v3_neyman, analyst đúng, kỳ khởi phát.",
+    "P1": "Có ngân sách trong lưới V_B mà cận dưới Clopper-Pearson 95% của power (tỷ lệ chuỗi báo động ở kỳ khởi phát) >= 0,90 VÀ số flow kiểm thực tế trung bình ở kỳ khởi phát <= 1.000. B* = ngân sách nhỏ nhất như vậy (n_90).",
+    "P2": "Tại B* (hoặc B = 1.000 nếu P1 trượt): CI 95% Newcombe của (power v3_neyman - power v2) có cận dưới > 0.",
+    "verdict": "Đạt khi P1 và P2 cùng đạt. Báo thêm n_90 của từng thiết kế và độ giàu attack trong mẫu kiểm."
+  },
+  "guardrails": {
+    "evaluated_at": "B* nếu P1 đạt, ngược lại B = 1.000; thiết kế v3_neyman, analyst đúng.",
+    "G1_false_alarm": "H: tỷ lệ báo động sai gộp qua 30 kỳ, cận trên Clopper-Pearson 95% tính với n = số chuỗi (bảo thủ) <= 0,05.",
+    "G2_near_threshold": "S2: cận dưới CP 95% của power ở kỳ khởi phát >= 0,90.",
+    "G3_coverage": "Cận dưới CP 95% của độ phủ CI recall (Korn-Graubard chính) >= 0,94 ở S3 kỳ khởi phát, S2 kỳ khởi phát và H gộp (n = số chuỗi).",
+    "reported_no_threshold": "Đề xuất train lại sai trên toàn chân trời 30 kỳ (tỷ lệ chuỗi khỏe có >= 1 lần hai kỳ báo động liên tiếp) kèm CP 95%; tỷ lệ báo động sai từng kỳ; phát hiện trong 1-5 kỳ sau khởi phát."
+  },
+  "volume_1m_reporting": "Số flow kiểm mỗi ngày ở 1 triệu flow/ngày: n_90 (ngân sách nhỏ nhất trong lưới 1M có cận dưới power >= 0,90 ở kỳ khởi phát) và số flow kiểm thực tế tương ứng, cho S3 và S2, từng thiết kế; báo động sai H theo ngân sách. Chỉ báo, không có ngưỡng đạt.",
+  "replicates": {"count": 2000, "seed_base": 20261213, "rule": "numpy.random.default_rng(seed_base + chỉ số chuỗi), chỉ số theo thứ tự cố định trong tool: lưới V_B (kịch bản H, S3, S2, S3_R095, S3c; thiết kế v2, v3_fixed, v3_neyman; ngân sách; analyst perfect rồi noisy_double), rồi K_B = 10.000 (H, S3), rồi 1M (H, S3, S2). Monte Carlo SE của power 0,90 với 2.000 chuỗi khoảng 0,007."},
+  "runtime": "Chấm score trên máy thuê CPU (<= 0,10 USD/giờ, trần 1 USD, label soc-audit-v3, image ubuntu:22.04, hủy ngay khi xong hoặc lỗi). Mô phỏng trên laptop (ước tính dưới 15 phút); vượt 30 phút thì dừng và khai báo protocol mới, không tự giảm replicate.",
+  "without_v3": "Nếu bundle V3 không có hoặc không qua luật của nó, không dùng protocol này: khai báo protocol mới không có tầng D (ghi lý do) sau khi phiên chính đồng ý.",
+  "learning_loop": "Chỉ handoff, không chạy: giữ xác suất chọn từng flow (alert = 1) để gắn trọng số; kỳ dùng để train không dùng để ước lượng recall; model mới qua cổng R1-R6 và được đánh giá trên kỳ mới.",
+  "no_post_hoc": "Không thêm hay đổi tầng, quantile, ngân sách, thiết kế, kịch bản, tỷ lệ chèn, mục tiêu, rào chắn sau khi thấy kết quả. Phân tích thêm ghi post_hoc: true và không dùng cho kết luận đạt/trượt.",
+  "outputs": "evaluation/reports/v1.0.0-A-audit-sampling-v3/: audit-sampling-v3.json (mọi ô, kết luận, hash input và score), scoring-report.json (kiểm tái lập, không có đường dẫn máy), README.md tiếng Việt kể cả kết quả trượt, có mục 'Câu được nói / không được nói'. Không commit score từng flow.",
+  "allowed_claims": {
+    "may_say_if_primary_passes": "Kiểm dày ở vùng lạ giúp phát hiện recall tụt do tấn công score thấp với <= 1.000 flow kiểm trên khoảng 100.000 flow không flag, tốt hơn lấy mẫu theo score, trong stress test tổng hợp.",
+    "must_not_say": ["Đã chứng minh phát hiện tin cậy tấn công mới ngoài thực tế.", "Recall >= 99,5% trên traffic production.", "Không có báo động nghĩa là recall đạt mục tiêu.", "Kết quả V_B là xác nhận độc lập."]
+  },
+  "limits": [
+    "V_B đã ảnh hưởng thiết kế; kết quả là khám phá.",
+    "Flow ns-3 là testbed OOD, độ trung thực extractor chưa kiểm; stress test tổng hợp, không phải tỷ lệ bỏ sót thực tế.",
+    "Mỗi kỳ dùng lại cùng tổng thể V_B (tĩnh); chỉ flow chèn và lựa chọn mẫu thay đổi giữa các kỳ.",
+    "Khối lượng 1M phóng to V_B tuyến tính.",
+    "Nhãn alert (A) giả định đúng; nhãn âm sai của analyst không được phát hiện bởi hai người.",
+    "Novelty fit trên Normal của train UNSW-NB15; tầng N có thể nhận ra khác biệt testbed thay vì tấn công."
+  ]
+}
