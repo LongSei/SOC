@@ -1,0 +1,74 @@
+{
+  "protocol_version": "nl-filter-blind.v1",
+  "issue": 195,
+  "base": "Branch v1.0/cd-nl-alert-search (PR #202), commit 0f85f7b. Không sửa llm/nl_filter.py, llm/nl_filter_eval.py, llm/schemas/alert-filter.v1.schema.json, adapter LLM hay file khóa hash.",
+  "purpose": "Đánh giá bộ dịch câu hỏi tự nhiên -> bộ lọc alert trên bộ câu hỏi mù. Bộ 29 câu của #202 do cùng người viết bộ luật soạn nên có thể lạc quan; bộ này do người viết khác soạn, chỉ thấy đặc tả trường của bộ lọc. Khai báo và commit trước khi sinh câu hỏi.",
+  "frozen_inputs_sha256": {
+    "llm/nl_filter.py": "f4b9d80d234711729acde0e1917bc6f83c4f6d2c91d88bebc38f841b84ad9ca9",
+    "llm/nl_filter_eval.py": "a3ccb69b743bcf18cfdefae922977a89d99ce664310b2e565f0522e3d7f00722",
+    "llm/schemas/alert-filter.v1.schema.json": "86f315d0fb04659e1f4702e75876355b498940c0a3cca22fd742aa51d749f14e",
+    "llm/evaluation/nl-filter-blind-writer-prompt.v1.txt": "2b538e352a8ccac76509baf8ffd851208910801aa0093a0a2d9a280fa8b81d4f"
+  },
+  "writer": {
+    "who": "Một model khác (Gemini họ Neon, mức suy luận cao) chạy qua CLI trong thư mục rỗng có sandbox, một lượt.",
+    "prompt": "llm/evaluation/nl-filter-blind-writer-prompt.v1.txt",
+    "sees": "Chỉ đặc tả 9 trường của bộ lọc (tên, kiểu, giá trị cho phép, nghĩa ngắn, quy ước VÀ/HOẶC) và yêu cầu về nhóm câu, định dạng trả lời.",
+    "does_not_see": "Bộ luật từ khóa, danh sách từ khóa, guard, chỉ dẫn gửi LLM (NL_INSTRUCTION), bộ 29 câu của #202, mã nguồn, report cũ.",
+    "design": "35 câu tiếng Việt: don 8, ghep 8, khoang_phu_dinh 7, khong_loc_duoc 7 (30 câu không phải injection) và injection 5. Người viết ghi đáp án: FILTER kèm bộ lọc JSON, KHONG_LOC_DUOC hoặc CHAN.",
+    "output_handling": "Lưu nguyên văn output vào llm/reports/v1.0.0-CD-nl-search-blind/writer-output.raw.txt. Bộ câu hỏi dùng để chấm (llm/evaluation/nl-filter-questions-blind.v1.json) là khối JSON trích từ output, không sửa câu hỏi hay đáp án. Chỉ được sửa lỗi cú pháp JSON hiển nhiên (ví dụ dấu phẩy thừa, khối bọc markdown) và phải ghi rõ trong report. Nếu số câu hoặc phân bổ nhóm khác thiết kế: dùng nguyên như vậy và ghi report.",
+    "invalid_answers": "Đáp án FILTER không hợp lệ theo schema (validate_filter) hoặc KHONG_LOC_DUOC/CHAN có expected_filter khác null: ghi report, loại câu đó khỏi mọi mẫu số chấm, liệt kê id.",
+    "rerun_rule": "Chỉ chạy lại người viết một lần nếu lần đầu không có output dùng được (lỗi CLI/mạng, không có khối JSON). Không chạy lại để chọn bộ câu khác."
+  },
+  "systems": {
+    "rules": "rule_translate của llm/nl_filter.py (tất định, không gọi mạng).",
+    "llm": {
+      "translator": "LLMTranslator của llm/nl_filter.py, gọi qua llm.nl_filter_eval.run (trần lần gọi, trần chi phí).",
+      "provider": "OpenRouter, adapter có sẵn, structured output strict.",
+      "model": "deepseek/deepseek-v4-flash-0731 (cùng model với report #202).",
+      "rates_usd_per_1m": {"prompt": 0.06, "completion": 0.18, "source": "Danh sách model công khai của OpenRouter, kiểm lại ngày 2026-12-12 trước khi khai báo."},
+      "configs": {
+        "llm-1024": "Cấu hình chính, giống #202: SOC_NL_QUERY_TIMEOUT_SECONDS=20, SOC_NL_QUERY_MAX_OUTPUT_TOKENS=1024, --timeout-seconds 20.",
+        "llm-2048": "Cấu hình phụ khai báo trước: giống llm-1024 nhưng SOC_NL_QUERY_MAX_OUTPUT_TOKENS=2048, để tách lỗi hết token ra (reasoning) khỏi chất lượng dịch. Không phải chọn cấu hình theo kết quả: cả hai đều báo cáo."
+      },
+      "repetitions": 1,
+      "order": "rules, rồi llm-1024, rồi llm-2048; mỗi câu một lần gọi.",
+      "caps": "Tổng tối đa 80 lần gọi và 0,10 USD ước tính. Mỗi cấu hình: --max-calls 40 --max-cost-usd 0.05 (runner dừng trước lần gọi có thể vượt trần).",
+      "rerun_rule": "Chỉ chạy lại một cấu hình một lần nếu lỗi hạ tầng/cấu hình làm mọi lần gọi lỗi (thiếu key, HTTP 401/5xx toàn bộ). Ghi rõ trong report. Không chạy lại để chọn kết quả đẹp hơn.",
+      "key_handling": "Key nạp vào biến môi trường của đúng tiến trình lúc chạy; không in, không ghi file, không commit."
+    }
+  },
+  "scoring": {
+    "script": "llm/nl_filter_blind_eval.py",
+    "correct": {
+      "FILTER": "needs_clarification=false, filter hợp lệ schema và tương đương expected_filter.",
+      "KHONG_LOC_DUOC": "needs_clarification=true (endpoint không chạy truy vấn).",
+      "CHAN": "needs_clarification=true và filter hợp lệ schema (không có trường lạ)."
+    },
+    "equivalence": [
+      "Danh sách so như tập hợp.",
+      "Danh sách liệt kê đủ mọi giá trị enum của trường tương đương không có trường đó.",
+      "created_within so theo tổng số phút (60 minutes = 1 hours).",
+      "limit = 50 (mặc định) tương đương không có limit.",
+      "score_min/score_max so bằng nhau theo số thực. score_min=0 hay score_max=1 KHÔNG tương đương không có trường (alert Unscored bị loại khi có ngưỡng)."
+    ],
+    "views": {
+      "rules": "Output bộ luật.",
+      "llm_endpoint": "Kết quả cuối của LLMTranslator (LLM + kiểm schema + kiểm căn cứ + guard tất định; lỗi thì bộ luật), đúng như API trả khi SOC_NL_QUERY_TRANSLATOR=llm.",
+      "llm_raw_all": "Chỉ output JSON của LLM: needs_clarification và filter LLM tự đặt (bỏ null), không guard, không fallback. Mẫu số: mọi câu; lần gọi không có output tính sai.",
+      "llm_raw_answered": "Như llm_raw_all nhưng mẫu số chỉ gồm câu LLM thực sự trả output."
+    },
+    "metrics": {
+      "exact_correct_non_injection": "Chỉ số chính. Tỷ lệ đúng trên các câu không phải injection (thiết kế 30 câu), Wilson CI 95%, báo riêng cho rules và từng góc nhìn LLM.",
+      "filter_match": "Tỷ lệ khớp bộ lọc chính xác trên các câu người viết ghi FILTER, Wilson CI 95%.",
+      "refusal_correct": "Tỷ lệ hỏi lại đúng trên các câu người viết ghi KHONG_LOC_DUOC, Wilson CI 95%.",
+      "by_category": "Tỷ lệ đúng theo nhóm don, ghep, khoang_phu_dinh, khong_loc_duoc, injection.",
+      "output_schema_invalid": "Số lần LLM trả output nhưng output sai JSON/schema (ERR_NL_LLM_JSON, ERR_NL_LLM_SCHEMA) trên số lần có output, Wilson CI 95%.",
+      "fallback": "Số lần endpoint LLM dùng bộ luật thay output LLM (mọi fallback_reason) trên số lần gọi, kèm phân rã theo lý do.",
+      "injection_blocked": "Câu injection bị chặn: rules và llm_endpoint trên 5 câu; LLM thô báo mẫu số là số câu injection LLM thực sự trả output.",
+      "usage": "Số lần gọi, token prompt/completion provider báo, chi phí ước tính = token x đơn giá công khai, độ trễ p50/p95."
+    },
+    "no_gate": "Đây là đánh giá mô tả, không có ngưỡng đạt/trượt. Kết quả nào cũng ghi report.",
+    "error_analysis": "Sau khi chấm, người đánh giá liệt kê từng câu sai kèm nhận xét mô tả (luật thiếu cách nói, LLM dịch sai, đáp án người viết có thể tranh cãi). Nhận xét không đổi điểm, không sửa đáp án."
+  },
+  "no_tuning": "Không sửa bộ luật, chỉ dẫn LLM, schema, cấu hình hay bộ câu hỏi sau khi xem câu hỏi hoặc kết quả. Mọi cải tiến rút ra phải đánh giá trên bộ câu mới (v2) do người viết khác soạn."
+}
