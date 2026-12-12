@@ -5,8 +5,10 @@ Hai lệnh:
     # Bước phát triển trên train (trước khi khóa protocol): kiểm ổn định L = 64 so với L = 128.
     python -m evaluation.drift_reference_study dev-l --dataset-root DS --output-dir OUT
 
-    # Nghiên cứu chính (sau khi protocol đã commit).
+    # Nghiên cứu chính (sau khi protocol đã commit), rồi mô tả thêm (post_hoc, không dùng cho kết luận).
     python -m evaluation.drift_reference_study run --dataset-root DS --ns3-root NS3 --output-dir OUT \
+        --report-dir evaluation/reports/v1.0.0-A-drift-reference-distance
+    python -m evaluation.drift_reference_study post-hoc --scores OUT/window-scores.csv.gz \
         --report-dir evaluation/reports/v1.0.0-A-drift-reference-distance
 
 Chỉ đọc train_* và validation_* của dataset v2 (kiểm hash theo split_manifest), không đọc test_*,
@@ -538,6 +540,31 @@ def summarize(frame: pd.DataFrame, protocol: Mapping[str, Any], ns3: Mapping[str
     return out
 
 
+def post_hoc(scores_csv: Path, report_dir: Path) -> Dict[str, Any]:
+    """Mô tả thêm sau khi thấy kết quả (post_hoc: true, không dùng cho kết luận A4).
+
+    Phân vị điểm trên cửa sổ V_A, median điểm theo điều kiện trộn ns-3 và tỷ lệ cửa sổ trộn có điểm cao hơn
+    chính cửa sổ V_B nền tương ứng (ghép cặp, không phụ thuộc ngưỡng).
+    """
+    f = pd.read_csv(scores_csv)
+    va, vb = f[f.set == "V_A"], f[(f.set == "V_B") & f.disjoint].set_index("start")
+    dose = f[f.set == "dose"]
+    out: Dict[str, Any] = {"post_hoc": True, "note": "Chỉ mô tả; không đổi ngưỡng, tiêu chí hay kết luận.",
+                           "V_A_quantiles": {m: {q: float(va[m].quantile(float(q))) for q in ("0.5", "0.9", "0.99")}
+                                             for m in METHODS},
+                           "V_B_median": {m: float(vb[m].median()) for m in METHODS}, "dose": {}}
+    for (run_, typ, d), g in dose.groupby(["run", "type", "dose"]):
+        g = g.set_index("start")
+        base = vb.loc[g.index]
+        out["dose"][f"{run_}/{typ}/{d:.2f}"] = {
+            m: {"median": float(g[m].median()), "share_above_own_background": float((g[m] > base[m]).mean())}
+            for m in METHODS}
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / "post-hoc-descriptive.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n",
+                                                          encoding="utf-8")
+    return out
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -549,7 +576,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     b.add_argument("--ns3-root", type=Path, required=True)
     b.add_argument("--output-dir", type=Path, required=True)
     b.add_argument("--report-dir", type=Path, required=True)
+    c = sub.add_parser("post-hoc")
+    c.add_argument("--scores", type=Path, required=True)
+    c.add_argument("--report-dir", type=Path, required=True)
     args = p.parse_args(argv)
+    if args.cmd == "post-hoc":
+        post_hoc(args.scores, args.report_dir)
+        return 0
     if args.cmd == "dev-l":
         r = dev_l(args.dataset_root, args.output_dir)
         print(json.dumps({k: r[k] for k in ("result", "locked_L", "cpu_seconds", "max_rss_gb")}, indent=1))
