@@ -686,6 +686,7 @@ main(int argc, char* argv[])
     double duration = 120.0;
     uint32_t seed = 42;
     std::string pcapPrefix = "attack-testbed-modeB";
+    uint32_t csmaDelayUs = 100;
 
     CommandLine cmd(__FILE__);
     cmd.AddValue("clients", "So client nen", nClients);
@@ -693,6 +694,7 @@ main(int argc, char* argv[])
     cmd.AddValue("duration", "Thoi luong mo phong (giay)", duration);
     cmd.AddValue("seed", "Seed RNG", seed);
     cmd.AddValue("pcap", "Tien to file pcap xuat", pcapPrefix);
+    cmd.AddValue("csmaDelayUs", "Delay lan truyen kenh CSMA (micro giay)", csmaDelayUs);
     cmd.Parse(argc, argv);
 
     RngSeedManager::SetSeed(seed);
@@ -702,9 +704,15 @@ main(int argc, char* argv[])
     NodeContainer nodes;
     nodes.Create(nNodes);
 
+    // Delay CSMA: trong ns-3 kênh CSMA bận cả thời gian truyền lẫn thời gian lan
+    // truyền của mỗi gói. Bản đầu dùng 2 ms nên kênh chỉ chịu khoảng 500 gói/s, nhỏ
+    // hơn tải tấn công: kênh bão hòa, synack của flow nền tăng từ 2 ms lên 0,3-1,1 s
+    // và gói đến trễ hàng chục giây làm dur dài giả. 100 us (tham số mạng LAN, không
+    // đổi lịch hay tốc độ tấn công) giữ kênh dưới bão hòa. Protocol
+    // attack-testbed-fidelity.v1, S4. Có thể đổi bằng --csmaDelayUs.
     CsmaHelper csma;
     csma.SetChannelAttribute("DataRate", StringValue("100Mbps"));
-    csma.SetChannelAttribute("Delay", TimeValue(MilliSeconds(2)));
+    csma.SetChannelAttribute("Delay", TimeValue(MicroSeconds(csmaDelayUs)));
     NetDeviceContainer devices = csma.Install(nodes);
 
     InternetStackHelper stack;

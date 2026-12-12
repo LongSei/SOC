@@ -215,15 +215,56 @@ def build_ftp_index(ftp_rows):
 
 
 def build_service_index(conn_rows):
-    """service theo 5-tuple từ conn.log của Zeek; '-' nếu rỗng."""
+    """service theo 5-tuple từ conn.log của Zeek; '-' nếu rỗng.
+
+    Zeek có thể tách một kết nối thành nhiều mảnh cùng 5-tuple (ví dụ FIN/RST
+    đến muộn sau khi Zeek đã đóng kết nối); mảnh muộn không có service. Giữ
+    service khác '-' đầu tiên của 5-tuple, không để mảnh muộn ghi đè thành '-'
+    (protocol attack-testbed-fidelity.v1, S5).
+    """
     index = {}
     for row in conn_rows:
         orig_h, orig_p, resp_h, resp_p = _zeek_endpoints(row)
         proto = str(row.get("proto") or "").lower()
         key = _flow_key(orig_h, orig_p, resp_h, resp_p, proto)
         service = str(row.get("service") or "").strip().lower()
-        index[key] = service if service and service != "-" else "-"
+        service = service if service and service != "-" else "-"
+        if index.get(key, "-") == "-":
+            index[key] = service
     return index
+
+
+def count_syn_reuse_tuples(conn_rows):
+    """Số 5-tuple có hơn một kết nối Zeek bắt đầu bằng SYN của bên khởi tạo.
+
+    Đó là dấu hiệu dùng lại 5-tuple thật (nhiều kết nối), khác với mảnh muộn
+    của cùng một kết nối. Argus gộp theo 5-tuple nên số này > 0 nghĩa là có
+    flow Argus gộp nhiều kết nối (protocol attack-testbed-fidelity.v1, S3).
+    """
+    starts = {}
+    for row in conn_rows:
+        history = str(row.get("history") or "")
+        if not history.startswith("S"):
+            continue
+        orig_h, orig_p, resp_h, resp_p = _zeek_endpoints(row)
+        proto = str(row.get("proto") or "").lower()
+        key = _flow_key(orig_h, orig_p, resp_h, resp_p, proto)
+        starts[key] = starts.get(key, 0) + 1
+    return sum(1 for count in starts.values() if count > 1)
+
+
+# UNSW-NB15 giữ swin/dwin trong [0, 255] (TCP gần như luôn 255, max 255 trên
+# toàn bộ raw). Argus của ta in cửa sổ đã nhân window scale (ví dụ 65535 << 2 =
+# 262140). UNSW không công bố luật; kẹp về [0, 255] là luật suy từ phân phối
+# (protocol attack-testbed-fidelity.v1, S1).
+TCP_WINDOW_MAX = 255
+
+
+def unsw_window(value):
+    number = _to_int_nonneg(value)
+    if number is None or number < 0:
+        return 0
+    return min(number, TCP_WINDOW_MAX)
 
 
 class ConnectionCounters:
@@ -359,8 +400,8 @@ def build_records(argus_rows, conn_rows=None, http_rows=None, ftp_rows=None,
             "dload": _to_float(row.get("dload")) or 0.0,
             "spkts": _to_int_nonneg(row.get("spkts")) or 0,
             "dpkts": _to_int_nonneg(row.get("dpkts")) or 0,
-            "swin": _to_int_nonneg(row.get("swin")) or 0,
-            "dwin": _to_int_nonneg(row.get("dwin")) or 0,
+            "swin": unsw_window(row.get("swin")),
+            "dwin": unsw_window(row.get("dwin")),
             "stcpb": _to_int_nonneg(row.get("stcpb")) or 0,
             "dtcpb": _to_int_nonneg(row.get("dtcpb")) or 0,
             "smeansz": _to_int_nonneg(row.get("smeansz")) or 0,
@@ -400,6 +441,7 @@ def build_records(argus_rows, conn_rows=None, http_rows=None, ftp_rows=None,
         "ct_state_ttl_key_misses": len(ct_misses),
         "http_flows": len(http_index),
         "ftp_flows": len(ftp_index),
+        "zeek_syn_reuse_tuples": count_syn_reuse_tuples(conn_rows),
     }
     return records, stats
 
