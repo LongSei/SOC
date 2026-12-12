@@ -31,8 +31,19 @@ def _registry_entry(stage):
     return rows[0]
 
 
+def _rollback_entry():
+    """Đích rollback: entry ``rollback_target: true`` (protocol model-promotion v2), không có thì shadow duy nhất.
+
+    Registry có thể có thêm candidate shadow (V3, #209); rollback vẫn là bundle cũ ml/bundle.
+    """
+    models = json.loads(REGISTRY.read_text(encoding="utf-8"))["models"]
+    rows = [m for m in models if m.get("rollback_target") is True] or [m for m in models if m["stage"] == "shadow"]
+    assert len(rows) == 1 and rows[0]["stage"] == "shadow"
+    return rows[0]
+
+
 PRODUCTION = _registry_entry("production")
-SHADOW = _registry_entry("shadow")
+SHADOW = _rollback_entry()
 
 
 def bearer(role):
