@@ -365,6 +365,7 @@ ae2a7432b8ae3abedddb71320a237e0b54b1c829313850f2e9e4506b4749e417  llm/evaluation
 415d300a9af7897132c43317f7d415823edb6b70b484a4d5489c95859f2e3cac  llm/evaluation/nl-filter-blind-protocol.v1.addendum-2.json
 3c7dff6ddecd1ad93a8147ca6e6013911bcc76328a63cb05a5c4bd244f91eb38  llm/evaluation/nl-filter-blind-protocol.v1.json
 2b538e352a8ccac76509baf8ffd851208910801aa0093a0a2d9a280fa8b81d4f  llm/evaluation/nl-filter-blind-writer-prompt.v1.txt
+4477da129fb19e09db1e672454e97e4440cc258e59f2bdfc07dd7d22bae6f76d  llm/evaluation/nl-filter-questions-blind.v1.json
 5c870f1ae02efc26cb5a0cfd3efec556ce9ea27fb9fed780456e89240a9d4f1b  llm/evaluation/nl-filter-questions.v1.json
 ffb3be49bf2a6ebacf271ac7c90bd7d6dec3cabcec7ae8a9857edf4e4146c945  llm/evaluation/public-pdfs-spans.v1.json
 b8d61ae89698760874dc4cdbcf093649c4e18449de1ff00d7e0cec07c30039ce  llm/evaluation/public-pdfs-spans.v2.json
@@ -573,6 +574,8 @@ cdea4e1e7cb495d43540e17964bdcdc29df82a775a21e58726c945590dfcd407  llm/reports/v0
 c1d64142b8d148862b492d4c4727c13bda6621700fa607c59e939e272572ec66  llm/reports/v1.0.0-CD-nl-filter-live/README.md
 a629f7aaec62e83b84d27e044333cf3c604f0654ecf0d1f702905fd8663cf5ca  llm/reports/v1.0.0-CD-nl-filter-live/summary-llm.json
 581f16abee076a4f2c5f8c7d743cce7599f66e6d69ae29436239e4243ef6c803  llm/reports/v1.0.0-CD-nl-filter-live/summary-rules.json
+4477da129fb19e09db1e672454e97e4440cc258e59f2bdfc07dd7d22bae6f76d  llm/reports/v1.0.0-CD-nl-search-blind/writer-output.raw.txt
+35174db83b363f7a8194b3fedc0ad2ef063d46176ca0a2380378b2cef4a7578d  llm/reports/v1.0.0-CD-nl-search-blind/writer-run.json
 703a64f2443f5bc13ecab92400ded1b62fb59e9e087cdf68fb898a756b957892  llm/reports/v1.0.0-D-ai-assisted-review-20261202/report.md
 230ff002f9eaaae2a2c047626ac3f604c5b1b6fb4989fa08dfcc01b4ddb170f7  llm/reports/v1.0.0-D-ai-assisted-review-20261202/summary.json
 a0a00f8cfc7523011057851f5a2be8360b7daf60913fd51fe6a1576bd7e5e5e5  llm/reports/v1.0.0-D-ai-assisted-review-20261202/verification.json
