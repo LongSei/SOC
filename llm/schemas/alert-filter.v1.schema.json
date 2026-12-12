@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "soc-copilot/alert-filter/v1",
+  "title": "AlertFilter v1 (tìm cảnh báo bằng câu hỏi tự nhiên, issue #195)",
+  "$comment": "Bộ lọc chỉ đọc trên danh sách alert. priority/case_status/brief_status lấy enum từ app/backend/models/contracts.py (Alert contract). proto/service là feature flow đã lưu cùng Event (features.proto, features.service). Vocabulary service lấy từ evaluation/reports/v1.0.0-A-online-monitor/reference/train-reference.json (bins.service.top). created_within là khoảng tương đối tính theo created_at_ms của alert (thời điểm hệ thống tạo alert, không phải thời gian gốc của flow). Trường lạ bị từ chối (additionalProperties=false). Không phải contract trong contracts/; đổi nghĩa trường phải tạo v2.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "priority": {
+      "description": "Mức ưu tiên alert do policy của C gán.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {"type": "string", "enum": ["Critical", "High", "Medium", "Low", "Unscored"]}
+    },
+    "case_status": {
+      "description": "Trạng thái xử lý case của analyst.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {"type": "string", "enum": ["open", "acknowledged", "investigating", "false_positive", "escalated", "closed"]}
+    },
+    "brief_status": {
+      "description": "Trạng thái tóm tắt (Incident Brief) của alert, tách khỏi case_status.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {"type": "string", "enum": ["not_requested", "pending", "ready", "failed"]}
+    },
+    "proto": {
+      "description": "Giao thức của flow (features.proto, chữ thường), ví dụ tcp, udp, icmp, arp, ospf, sctp, gre.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,15}$"}
+    },
+    "service": {
+      "description": "Dịch vụ của flow (features.service); '-' nghĩa là không xác định được dịch vụ.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 13,
+      "uniqueItems": true,
+      "items": {"type": "string", "enum": ["-", "dns", "http", "ftp-data", "smtp", "ssh", "ftp", "pop3", "ssl", "snmp", "dhcp", "irc", "radius"]}
+    },
+    "score_min": {
+      "description": "Score >= giá trị này. Score là điểm rủi ro của model, không phải xác suất; alert Unscored (score rỗng) bị loại khi có ngưỡng score.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "score_max": {
+      "description": "Score <= giá trị này (cùng lưu ý với score_min).",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "created_within": {
+      "description": "Alert tạo trong khoảng tương đối gần nhất, tối đa 30 ngày.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "unit"],
+      "properties": {
+        "amount": {"type": "integer", "minimum": 1, "maximum": 720},
+        "unit": {"type": "string", "enum": ["minutes", "hours", "days"]}
+      }
+    },
+    "limit": {
+      "description": "Số alert tối đa trả về một trang (mặc định 50).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    }
+  }
+}

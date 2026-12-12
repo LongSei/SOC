@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from app.backend import __version__
 from app.backend.api.actions import router as actions_router
 from app.backend.api.alerts import router as alerts_router
+from app.backend.api.nl_query import router as nl_query_router
 from app.backend.api.audit import router as audit_router
 from app.backend.api.briefs import router as briefs_router
 from app.backend.api.health import router as health_router
@@ -180,6 +181,7 @@ def create_app(*, reference_retriever=None) -> FastAPI:
     app.include_router(event_trace_router)
     app.include_router(ingest_router)
     app.include_router(alerts_router)
+    app.include_router(nl_query_router)
     app.include_router(actions_router)
     app.include_router(briefs_router)
     app.include_router(audit_router)

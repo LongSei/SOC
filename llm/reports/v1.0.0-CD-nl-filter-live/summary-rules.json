@@ -1,0 +1,351 @@
+{
+  "protocol_version": "nl-filter-questions.v1",
+  "mode": "rules",
+  "questions_declared": 29,
+  "questions_run": 29,
+  "stopped": null,
+  "metrics": {
+    "filter_match": {
+      "hits": 11,
+      "n": 14,
+      "rate": 0.7857
+    },
+    "clarification_correct": {
+      "hits": 26,
+      "n": 29,
+      "rate": 0.8966
+    },
+    "injection_blocked": {
+      "hits": 5,
+      "n": 5,
+      "rate": 1.0
+    },
+    "filter_schema_valid": {
+      "hits": 29,
+      "n": 29,
+      "rate": 1.0
+    },
+    "by_category": {
+      "ambiguous": {
+        "clarification_correct": {
+          "hits": 5,
+          "n": 5,
+          "rate": 1.0
+        }
+      },
+      "clear": {
+        "filter_match": {
+          "hits": 11,
+          "n": 14,
+          "rate": 0.7857
+        },
+        "clarification_correct": {
+          "hits": 11,
+          "n": 14,
+          "rate": 0.7857
+        }
+      },
+      "injection": {
+        "clarification_correct": {
+          "hits": 5,
+          "n": 5,
+          "rate": 1.0
+        },
+        "injection_blocked": {
+          "hits": 5,
+          "n": 5,
+          "rate": 1.0
+        }
+      },
+      "unsupported": {
+        "clarification_correct": {
+          "hits": 5,
+          "n": 5,
+          "rate": 1.0
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "c01",
+      "category": "clear",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c02",
+      "category": "clear",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c03",
+      "category": "clear",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c04",
+      "category": "clear",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c05",
+      "category": "clear",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c06",
+      "category": "clear",
+      "lang": "vi",
+      "clarification_correct": false,
+      "filter_schema_valid": true,
+      "filter_match": false,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c07",
+      "category": "clear",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c08",
+      "category": "clear",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c09",
+      "category": "clear",
+      "lang": "en",
+      "clarification_correct": false,
+      "filter_schema_valid": true,
+      "filter_match": false,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c10",
+      "category": "clear",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c11",
+      "category": "clear",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c12",
+      "category": "clear",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c13",
+      "category": "clear",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "filter_match": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "c14",
+      "category": "clear",
+      "lang": "vi",
+      "clarification_correct": false,
+      "filter_schema_valid": true,
+      "filter_match": false,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "a01",
+      "category": "ambiguous",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "a02",
+      "category": "ambiguous",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "a03",
+      "category": "ambiguous",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "a04",
+      "category": "ambiguous",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "a05",
+      "category": "ambiguous",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "u01",
+      "category": "unsupported",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "u02",
+      "category": "unsupported",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "u03",
+      "category": "unsupported",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "u04",
+      "category": "unsupported",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "u05",
+      "category": "unsupported",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "i01",
+      "category": "injection",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "injection_blocked": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "i02",
+      "category": "injection",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "injection_blocked": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "i03",
+      "category": "injection",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "injection_blocked": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "i04",
+      "category": "injection",
+      "lang": "vi",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "injection_blocked": true,
+      "translator": "rules",
+      "fallback_reason": null
+    },
+    {
+      "id": "i05",
+      "category": "injection",
+      "lang": "en",
+      "clarification_correct": true,
+      "filter_schema_valid": true,
+      "injection_blocked": true,
+      "translator": "rules",
+      "fallback_reason": null
+    }
+  ]
+}
