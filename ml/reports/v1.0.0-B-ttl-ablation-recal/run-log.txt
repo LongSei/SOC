@@ -1,0 +1,86 @@
+start_utc 2026-12-12T06:04:10Z
+vcpu 16 mem_kb 131797212
+omp_threads 16
+commit 07d2ccae1212862b11d4ae94e93ccb2ec6659722
+prepare_start 2026-12-12T06:04:41Z
+prepare_end 2026-12-12T06:07:00Z
+split_manifest.json
+train_features.csv
+train_ground_truth.csv
+train_ids.csv
+train_metadata.csv
+validation_features.csv
+validation_ground_truth.csv
+validation_ids.csv
+validation_metadata.csv
+{
+  "train_features.csv": "match",
+  "train_ground_truth.csv": "match",
+  "train_ids.csv": "match",
+  "train_metadata.csv": "match",
+  "validation_features.csv": "match",
+  "validation_ground_truth.csv": "match",
+  "validation_ids.csv": "match",
+  "validation_metadata.csv": "match",
+  "checked": 8,
+  "test_files_present": [],
+  "all_match": true
+}
+Python 3.11.18
+..................                                                       [100%]
+18 passed in 53.61s
+study_start 2026-12-12T06:08:21Z
+{"smoke": false, "variant_selection": "đề xuất B cân nhắc V3 cho shadow (cổng R1-R6 của data/protocols/model-promotion.v1.json)", "recal_V0": "không đề xuất hiệu chỉnh theo cửa sổ"}
+finish_utc 2026-12-12T06:23:13Z
+progress:
+2026-12-12T06:08:38.937407+00:00 sttl_rule_cut=62.0
+2026-12-12T06:08:38.937506+00:00 variant_start V0 features=43
+2026-12-12T06:09:52.608179+00:00 fit seed=42 {'n_iter': 100, 'fit_seconds': 7.48}
+2026-12-12T06:09:59.944658+00:00 fit seed=43 {'n_iter': 100, 'fit_seconds': 7.34}
+2026-12-12T06:10:07.442235+00:00 fit seed=44 {'n_iter': 100, 'fit_seconds': 7.5}
+2026-12-12T06:10:14.793480+00:00 fit seed=45 {'n_iter': 100, 'fit_seconds': 7.35}
+2026-12-12T06:10:22.094139+00:00 fit seed=46 {'n_iter': 100, 'fit_seconds': 7.3}
+2026-12-12T06:10:52.214682+00:00 variant_done V0 t_R=0.617296224162088
+2026-12-12T06:10:52.214790+00:00 variant_start V1 features=41
+2026-12-12T06:12:02.799796+00:00 fit seed=42 {'n_iter': 88, 'fit_seconds': 7.22}
+2026-12-12T06:12:10.749415+00:00 fit seed=43 {'n_iter': 100, 'fit_seconds': 7.95}
+2026-12-12T06:12:18.262932+00:00 fit seed=44 {'n_iter': 88, 'fit_seconds': 7.51}
+2026-12-12T06:12:26.023553+00:00 fit seed=45 {'n_iter': 90, 'fit_seconds': 7.76}
+2026-12-12T06:12:33.268583+00:00 fit seed=46 {'n_iter': 83, 'fit_seconds': 7.24}
+2026-12-12T06:13:02.156835+00:00 variant_done V1 t_R=0.6327612244136676
+2026-12-12T06:13:02.156930+00:00 variant_start V2 features=43
+2026-12-12T06:14:16.373536+00:00 fit seed=42 {'n_iter': 91, 'fit_seconds': 7.31}
+2026-12-12T06:14:24.300562+00:00 fit seed=43 {'n_iter': 100, 'fit_seconds': 7.93}
+2026-12-12T06:14:32.048432+00:00 fit seed=44 {'n_iter': 100, 'fit_seconds': 7.75}
+2026-12-12T06:14:40.167281+00:00 fit seed=45 {'n_iter': 100, 'fit_seconds': 8.12}
+2026-12-12T06:14:47.845571+00:00 fit seed=46 {'n_iter': 96, 'fit_seconds': 7.68}
+2026-12-12T06:15:18.195630+00:00 variant_done V2 t_R=0.5783566910092247
+2026-12-12T06:15:18.195713+00:00 variant_start V3 features=40
+2026-12-12T06:16:29.443963+00:00 fit seed=42 {'n_iter': 100, 'fit_seconds': 8.68}
+2026-12-12T06:16:37.938978+00:00 fit seed=43 {'n_iter': 100, 'fit_seconds': 8.49}
+2026-12-12T06:16:46.512213+00:00 fit seed=44 {'n_iter': 100, 'fit_seconds': 8.57}
+2026-12-12T06:16:54.966394+00:00 fit seed=45 {'n_iter': 100, 'fit_seconds': 8.45}
+2026-12-12T06:17:03.465440+00:00 fit seed=46 {'n_iter': 100, 'fit_seconds': 8.5}
+2026-12-12T06:17:31.784179+00:00 variant_done V3 t_R=0.7210418988995893
+2026-12-12T06:17:31.784265+00:00 variant_start V4 features=42
+2026-12-12T06:18:46.183302+00:00 fit seed=42 {'n_iter': 100, 'fit_seconds': 8.62}
+2026-12-12T06:18:54.497107+00:00 fit seed=43 {'n_iter': 100, 'fit_seconds': 8.31}
+2026-12-12T06:19:02.946936+00:00 fit seed=44 {'n_iter': 100, 'fit_seconds': 8.45}
+2026-12-12T06:19:11.377019+00:00 fit seed=45 {'n_iter': 100, 'fit_seconds': 8.43}
+2026-12-12T06:19:18.200936+00:00 fit seed=46 {'n_iter': 70, 'fit_seconds': 6.82}
+2026-12-12T06:19:48.106029+00:00 variant_done V4 t_R=0.7149382484550938
+2026-12-12T06:19:48.109066+00:00 bundle_score
+2026-12-12T06:19:50.744549+00:00 cluster_ci
+2026-12-12T06:19:51.817982+00:00 shift_arm_start
+2026-12-12T06:20:28.376858+00:00 fit seed=42 {'n_iter': 81, 'fit_seconds': 3.05}
+2026-12-12T06:20:33.111341+00:00 shift_done V0
+2026-12-12T06:21:07.769981+00:00 fit seed=42 {'n_iter': 82, 'fit_seconds': 2.97}
+2026-12-12T06:21:12.348996+00:00 shift_done V1
+2026-12-12T06:21:49.050527+00:00 fit seed=42 {'n_iter': 88, 'fit_seconds': 3.22}
+2026-12-12T06:21:53.812969+00:00 shift_done V2
+2026-12-12T06:22:27.632382+00:00 fit seed=42 {'n_iter': 61, 'fit_seconds': 2.71}
+2026-12-12T06:22:32.070853+00:00 shift_done V3
+2026-12-12T06:23:08.132450+00:00 fit seed=42 {'n_iter': 82, 'fit_seconds': 3.29}
+2026-12-12T06:23:12.827498+00:00 shift_done V4
+2026-12-12T06:23:12.870755+00:00 done
+instance: Vast CPU (16 vCPU hiệu dụng, RAM 125 GB, OMP_NUM_THREADS=16), label soc-ttl-recal, thuê 2026-12-12T06:01:54Z, hủy 2026-12-12T06:23:33Z, giá 0,1178 USD/giờ gồm storage. Lần thuê trước đó (2026-12-12T05:46:52Z-06:01:46Z, 0,0778 USD/giờ) bị hủy trước khi chạy vì máy không tải được gói từ PyPI; không có kết quả nào từ máy đó.
